@@ -86,4 +86,4 @@ A4 must verify exact branch HEAD: type-check, Admin build, route/permission cont
 
 ## Platform Audit and Security read-only slice
 
-The `/admin/audit-security` page consumes only the platform-scoped audit and security read endpoints. Its route and navigation use `platform.audit.read` / `platform.security.read`. The UI clearly identifies that only tenantless platform records are shown; it does not resolve security events or write audit data. Tenant-specific investigation and resolution remain outside this platform-wide read-only surface.
+The `/admin/platform/audit-security` page consumes only the platform-scoped audit and security read endpoints. Its route and navigation use `platform.audit.read` / `platform.security.read`. The UI clearly identifies that only tenantless platform records are shown; it does not resolve security events or write audit data. The existing `/admin/audit-security` route and tenant permissions remain intact as a separate tenant-scoped investigation workflow.
