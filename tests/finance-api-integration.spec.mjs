@@ -1,0 +1,223 @@
+import assert from 'node:assert/strict';
+import { expect, test } from '@playwright/test';
+
+const appUrl = process.env.FINANCE_API_INTEGRATION_APP_URL ?? 'http://127.0.0.1:4180/';
+const apiBaseUrl = process.env.FINANCE_API_BASE_URL ?? 'http://127.0.0.1:8000';
+
+function fixture() {
+  const keys = [
+    'TENANT_ID', 'OWNER_ID', 'OWNER_TOKEN', 'APPROVER_TOKEN', 'LIMITED_TOKEN',
+    'MAIN_ENTITY_ID', 'BRANCH_ENTITY_ID', 'FOREIGN_ENTITY_ID',
+    'MAIN_CASH_ID', 'MAIN_EQUITY_ID', 'BRANCH_CASH_ID', 'BRANCH_EQUITY_ID',
+    'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
+    'REPORT_DATE_GREGORIAN', 'REPORT_DATE_EC',
+  ];
+  const values = Object.fromEntries(keys.map((key) => {
+    const value = process.env['FINANCE_' + key];
+    assert.ok(value, 'Missing FINANCE_' + key + ' from the isolated fixture.');
+    return [key, value];
+  }));
+  return {
+    apiBaseUrl,
+    tenantId: Number(values.TENANT_ID),
+    ownerId: Number(values.OWNER_ID),
+    ownerToken: values.OWNER_TOKEN,
+    approverToken: values.APPROVER_TOKEN,
+    limitedToken: values.LIMITED_TOKEN,
+    mainEntityId: Number(values.MAIN_ENTITY_ID),
+    branchEntityId: Number(values.BRANCH_ENTITY_ID),
+    foreignEntityId: Number(values.FOREIGN_ENTITY_ID),
+    mainCashId: Number(values.MAIN_CASH_ID),
+    mainEquityId: Number(values.MAIN_EQUITY_ID),
+    branchCashId: Number(values.BRANCH_CASH_ID),
+    branchEquityId: Number(values.BRANCH_EQUITY_ID),
+    foreignCashId: Number(values.FOREIGN_CASH_ID),
+    shareholderId: values.SHAREHOLDER_ID,
+    effectiveDateEc: values.EFFECTIVE_DATE_EC,
+    reportDateGregorian: values.REPORT_DATE_GREGORIAN,
+    reportDateEc: values.REPORT_DATE_EC,
+  };
+}
+
+const fixtureConfig = fixture();
+
+async function requestApi(page, token, path, method = 'GET', body) {
+  return page.evaluate(async ({ base, tenantId, tokenValue, pathValue, methodValue, bodyValue }) => {
+    const response = await fetch(new URL(pathValue, base), {
+      method: methodValue,
+      headers: {
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + tokenValue,
+        'X-Tenant-ID': String(tenantId),
+        'Content-Type': 'application/json',
+      },
+      body: bodyValue === undefined ? undefined : JSON.stringify(bodyValue),
+    });
+    const text = await response.text();
+    let json;
+    try { json = text ? JSON.parse(text) : null; } catch { json = text; }
+    return { status: response.status, body: json };
+  }, {
+    base: apiBaseUrl,
+    tenantId: fixtureConfig.tenantId,
+    tokenValue: token,
+    pathValue: path,
+    methodValue: method,
+    bodyValue: body,
+  });
+}
+
+test('App Finance workspace interoperates with the pinned API over real authenticated HTTP', async ({ page }) => {
+  await page.addInitScript((config) => {
+    window.__ARNA_FINANCE_INTEGRATION__ = config;
+  }, fixtureConfig);
+
+  await page.goto(new URL('/tests/fixtures/finance-api-integration.html', appUrl).toString());
+  await expect(page.getByTestId('finance-workspace')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ፋይናንስ' })).toBeVisible();
+
+  const entitySelect = page.locator('.finance-workspace__filters select').first();
+  await expect(entitySelect.locator('option')).toHaveCount(2);
+  await expect(entitySelect).toContainText('Integration Main Entity');
+  await expect(entitySelect).toContainText('Integration Branch Entity');
+  await expect(entitySelect).not.toContainText('Must Never Be Visible');
+
+  await page.locator('.finance-workspace__filters input[type="date"]').fill(fixtureConfig.reportDateGregorian);
+  await expect(page.getByText('E.C. ' + fixtureConfig.reportDateEc)).toBeVisible();
+  await expect(page.getByText('Integration Cash')).toBeVisible();
+  await expect(page.getByText('Integration Equity')).toBeVisible();
+  await expect(page.getByText('FY-2026')).toBeVisible();
+
+  await entitySelect.selectOption(String(fixtureConfig.branchEntityId));
+  await expect(page.getByText('Branch Cash Only')).toBeVisible();
+  await expect(page.getByText('Branch Equity Only')).toBeVisible();
+  await expect(page.getByText('Integration Cash')).toHaveCount(0);
+  await entitySelect.selectOption(String(fixtureConfig.mainEntityId));
+  await expect(page.getByText('Integration Cash')).toBeVisible();
+  await expect(page.getByText('Branch Cash Only')).toHaveCount(0);
+
+  const foreignAccounts = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/accounts?legal_entity_id=' + fixtureConfig.foreignEntityId,
+  );
+  expect(foreignAccounts.status).toBe(404);
+
+  const crossEntityDraft = await requestApi(
+    page, fixtureConfig.ownerToken, '/api/finance/journals', 'POST',
+    {
+      legal_entity_id: fixtureConfig.mainEntityId,
+      journal_number: 'APP12-CROSS-ENTITY-REJECT',
+      effective_date_ec: fixtureConfig.effectiveDateEc,
+      currency: 'ETB',
+      description: 'Reject branch account in main entity journal',
+      idempotency_key: 'app12-cross-entity-' + crypto.randomUUID(),
+      lines: [
+        { account_id: fixtureConfig.mainCashId, debit_amount: '1.0000', credit_amount: '0' },
+        { account_id: fixtureConfig.branchEquityId, debit_amount: '0', credit_amount: '1.0000' },
+      ],
+    },
+  );
+  expect(crossEntityDraft.status).toBe(422);
+
+  await page.getByLabel('የጆርናል ቁጥር').fill('APP12-LIVE-001');
+  await page.getByLabel('የተፈጻሚነት ቀን (ዓ.ም.)').fill(fixtureConfig.effectiveDateEc);
+  await page.getByLabel('መግለጫ').fill('APP-12 live API integration journal');
+  const lines = page.locator('.finance-workspace__line');
+  await lines.nth(0).getByLabel('አካውንት').selectOption(String(fixtureConfig.mainCashId));
+  await lines.nth(0).getByLabel('ዴቢት').fill('123.4500');
+  await lines.nth(0).getByLabel('ክሬዲት').fill('0');
+  await lines.nth(1).getByLabel('አካውንት').selectOption(String(fixtureConfig.mainEquityId));
+  await lines.nth(1).getByLabel('ዴቢት').fill('0');
+  await lines.nth(1).getByLabel('ክሬዲት').fill('123.4500');
+
+  const createDraft = page.getByRole('button', { name: 'ረቂቅ ጆርናል ፍጠር' });
+  await expect(createDraft).toBeEnabled();
+  await createDraft.click();
+  const journalRow = page.getByRole('row').filter({ hasText: 'APP12-LIVE-001' });
+  await expect(journalRow).toBeVisible();
+
+  const journalList = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/journals?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(journalList.status).toBe(200);
+  const createdJournal = journalList.body?.data?.data?.find((item) => item.journal_number === 'APP12-LIVE-001');
+  assert.ok(createdJournal, 'The API must persist the App-created journal draft.');
+  expect(createdJournal.status).toBe('draft');
+
+  const deniedPost = await requestApi(
+    page, fixtureConfig.limitedToken,
+    '/api/finance/journals/' + createdJournal.id + '/post', 'POST', {},
+  );
+  expect(deniedPost.status).toBe(403);
+  const stillDraft = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/journals?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(stillDraft.body?.data?.data?.find((item) => item.id === createdJournal.id)?.status).toBe('draft');
+
+  page.on('dialog', (dialog) => dialog.accept());
+  await journalRow.getByRole('button', { name: 'መዝገብ ላይ ለጥፍ' }).click();
+  await expect.poll(async () => {
+    const response = await requestApi(
+      page, fixtureConfig.ownerToken,
+      '/api/finance/journals?legal_entity_id=' + fixtureConfig.mainEntityId,
+    );
+    return response.body?.data?.data?.find((item) => item.id === createdJournal.id)?.status;
+  }).toBe('posted');
+
+  await expect(page.getByText('123.4500 ETB').first()).toBeVisible();
+  const report = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/trial-balance?legal_entity_id=' + fixtureConfig.mainEntityId + '&as_of=' + fixtureConfig.reportDateGregorian,
+  );
+  expect(report.status).toBe(200);
+  expect(report.body?.data?.summary).toMatchObject({
+    total_debits: '123.4500',
+    total_credits: '123.4500',
+    difference: '0.0000',
+    is_balanced: true,
+  });
+  expect(report.body?.data?.as_of_ec).toBe(fixtureConfig.reportDateEc);
+
+  await page.getByLabel('የምንጭ መለያ').fill(fixtureConfig.shareholderId);
+  await page.getByLabel('የማዛመድ ምክንያት').fill('APP-12 verified tenant-owned shareholder source');
+  await page.getByRole('button', { name: 'ማዛመድ ጠይቅ' }).click();
+  const mappingRow = page.getByRole('row').filter({ hasText: fixtureConfig.shareholderId });
+  await expect(mappingRow).toBeVisible();
+  await page.getByLabel('የእርምጃ ምክንያት').fill('Creator self-approval must be rejected');
+  await mappingRow.getByRole('button', { name: 'አጽድቅ' }).click();
+  await expect(page.getByRole('alert')).toBeVisible();
+
+  const mappings = await requestApi(page, fixtureConfig.ownerToken, '/api/finance/source-mappings');
+  expect(mappings.status).toBe(200);
+  const pendingMapping = mappings.body?.data?.data?.find((item) => item.source_id === fixtureConfig.shareholderId);
+  assert.ok(pendingMapping, 'The API must persist the App-created source mapping request.');
+  expect(pendingMapping.status).toBe('pending');
+
+  const approved = await requestApi(
+    page, fixtureConfig.approverToken,
+    '/api/finance/source-mappings/' + pendingMapping.id + '/approve',
+    'POST',
+    { reason: 'Independent Finance approver confirms the source ownership.' },
+  );
+  expect(approved.status).toBe(200);
+  expect(approved.body?.data?.status).toBe('approved');
+
+  await page.reload();
+  await expect(page.getByTestId('finance-workspace')).toBeVisible();
+  const approvedRow = page.getByRole('row').filter({ hasText: fixtureConfig.shareholderId });
+  await expect(approvedRow).toBeVisible();
+  await expect(approvedRow).toContainText('approved');
+
+  const deniedMappingRequest = await requestApi(
+    page, fixtureConfig.limitedToken, '/api/finance/source-mappings', 'POST',
+    {
+      source_type: 'shareholder',
+      source_id: fixtureConfig.shareholderId,
+      legal_entity_id: fixtureConfig.mainEntityId,
+      reason: 'User without mapping management permission',
+    },
+  );
+  expect(deniedMappingRequest.status).toBe(403);
+});
