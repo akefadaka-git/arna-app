@@ -88,8 +88,12 @@ export async function verifyProxyIdentity(id: number, decision: 'verified' | 'fa
   return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/verify-identity`, { decision, note });
 }
 
-export async function verifyProxyDocuments(id: number, decision: 'verified' | 'failed', note?: string): Promise<ProxyAuthorization> {
-  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/verify-documents`, { decision, note });
+export async function verifyProxyDocuments(id: number, documentId: number, decision: 'verified' | 'failed', note?: string): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/verify-documents`, { document_id: documentId, decision, note });
+}
+
+export async function removeProxyDocument(id: number, documentId: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/governance/proxy-authorizations/${id}/documents/${documentId}`);
 }
 
 export async function reviewProxyAuthorization(id: number, decision: 'reviewed' | 'correction_requested', reason: string): Promise<ProxyAuthorization> {
