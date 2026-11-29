@@ -8,6 +8,7 @@ import {
   decideProxyAuthorization,
   listMyProxyAuthorizations,
   listProxyAuthorizations,
+  getProxyAuthorization,
   reviewProxyAuthorization,
   submitProxyAuthorization,
   updateProxyAuthorization,
@@ -125,7 +126,7 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
   }
 }
 
-function selected(row: ProxyAuthorization): void {
+async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
   reason.value = row.decision_reason ?? '';
 }
