@@ -78,8 +78,8 @@ test('App Finance workspace interoperates with the pinned API over real authenti
 
   const entitySelect = page.locator('.finance-workspace__filters select').first();
   await expect(entitySelect.locator('option')).toHaveCount(2);
-  await expect(entitySelect).toContainText('Integration Main Entity');
-  await expect(entitySelect).toContainText('Integration Branch Entity');
+  await expect(entitySelect).toContainText('A-MAIN');
+  await expect(entitySelect).toContainText('B-BRANCH');
   await expect(entitySelect).not.toContainText('Must Never Be Visible');
 
   await page.locator('.finance-workspace__filters input[type="date"]').fill(fixtureConfig.reportDateGregorian);
