@@ -1,0 +1,256 @@
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import {
+  attachProxyDocument,
+  changeProxyAuthorizationState,
+  createProxyAuthorization,
+  decideProxyAuthorization,
+  listMyProxyAuthorizations,
+  listProxyAuthorizations,
+  reviewProxyAuthorization,
+  submitProxyAuthorization,
+  verifyProxyDocuments,
+  verifyProxyIdentity,
+} from './proxy-api';
+import type { ProxyAuthorization } from './proxy-api';
+
+const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: boolean }>(), {
+  reviewMode: false,
+});
+const rows = ref<readonly ProxyAuthorization[]>([]);
+const loading = ref(false);
+const saving = ref(false);
+const error = ref('');
+const notice = ref('');
+const reason = ref('');
+const selectedId = ref<number | null>(null);
+const meetingId = ref('');
+const signedFile = ref<File | null>(null);
+const identityFile = ref<File | null>(null);
+const form = ref({
+  representative_name_am: '',
+  representative_name_en: '',
+  representative_identity_number: '',
+  representative_contact: '',
+  representative_user_id: '',
+  authority_scope: 'general' as 'general' | 'limited',
+  permitted_activities: '',
+  restrictions: '',
+  effective_from: new Date().toISOString().slice(0, 10),
+  effective_until: '',
+});
+
+async function load(): Promise<void> {
+  loading.value = true;
+  error.value = '';
+  try {
+    rows.value = props.reviewMode ? await listProxyAuthorizations() : await listMyProxyAuthorizations();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not load proxy authorizations.';
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function create(): Promise<void> {
+  if (!props.shareholderId) return;
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    const record = await createProxyAuthorization({
+      shareholder_id: props.shareholderId,
+      representative_name_am: form.value.representative_name_am || undefined,
+      representative_name_en: form.value.representative_name_en || undefined,
+      representative_identity_number: form.value.representative_identity_number || undefined,
+      representative_contact: form.value.representative_contact || undefined,
+      representative_user_id: form.value.representative_user_id ? Number(form.value.representative_user_id) : undefined,
+      authority_scope: form.value.authority_scope,
+      permitted_activities: form.value.authority_scope === 'limited'
+        ? form.value.permitted_activities.split(',').map((item) => item.trim()).filter(Boolean)
+        : undefined,
+      restrictions: form.value.restrictions || undefined,
+      effective_from: form.value.effective_from,
+      effective_until: form.value.effective_until || undefined,
+    });
+    selectedId.value = record.id;
+    notice.value = `Draft ${record.reference_code} created. Attach the signed instrument and representative identity document.`;
+    await load();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not create proxy authorization.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function attach(kind: 'signed_instrument' | 'representative_identity', file: File | null): Promise<void> {
+  if (!selectedId.value || !file) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    await attachProxyDocument(selectedId.value, file, kind);
+    notice.value = 'Document uploaded and attached.';
+    await load();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not attach document.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function runAction(action: () => Promise<unknown>, success: string): Promise<void> {
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    await action();
+    notice.value = success;
+    await load();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'The action could not be completed.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+function selected(row: ProxyAuthorization): void {
+  selectedId.value = row.id;
+  reason.value = row.decision_reason ?? '';
+}
+
+onMounted(() => { void load(); });
+</script>
+
+<template>
+  <main class="proxy-workspace" aria-labelledby="proxy-title">
+    <header>
+      <p class="eyebrow">Governance · Shareholder authority</p>
+      <h1 id="proxy-title">የውክልና ምዝገባና ማጽደቂያ / Proxy authorizations</h1>
+      <p>Register, verify and administer shareholder proxy authority with separate verification and approval steps.</p>
+      <button type="button" :disabled="loading" @click="load">Refresh</button>
+    </header>
+
+    <p v-if="notice" role="status" class="notice">{{ notice }}</p>
+    <p v-if="error" role="alert" class="error">{{ error }}</p>
+
+    <section v-if="!reviewMode && shareholderId" class="panel">
+      <h2>አዲስ ውክልና / New authorization</h2>
+      <form class="form-grid" @submit.prevent="create">
+        <label>Representative name (Amharic)
+          <input v-model="form.representative_name_am" maxlength="190" />
+        </label>
+        <label>Representative name (English)
+          <input v-model="form.representative_name_en" maxlength="190" />
+        </label>
+        <label>Representative ARNA user ID (optional)
+          <input v-model="form.representative_user_id" type="number" min="1" />
+        </label>
+        <label>Identity number (encrypted at rest)
+          <input v-model="form.representative_identity_number" maxlength="100" autocomplete="off" />
+        </label>
+        <label>Contact
+          <input v-model="form.representative_contact" maxlength="100" />
+        </label>
+        <label>Authority scope
+          <select v-model="form.authority_scope">
+            <option value="general">General authority</option>
+            <option value="limited">Limited authority</option>
+          </select>
+        </label>
+        <label v-if="form.authority_scope === 'limited'">Permitted activities (comma-separated)
+          <input v-model="form.permitted_activities" required />
+        </label>
+        <label>Restrictions
+          <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
+        </label>
+        <label>Effective from
+          <input v-model="form.effective_from" type="date" required />
+        </label>
+        <label>Effective until (optional)
+          <input v-model="form.effective_until" type="date" />
+        </label>
+        <button type="submit" :disabled="saving">Create draft</button>
+      </form>
+    </section>
+
+    <section class="workspace-grid">
+      <aside class="panel">
+        <h2>{{ reviewMode ? 'Review queue' : 'My authorizations' }}</h2>
+        <p v-if="loading">Loading…</p>
+        <p v-else-if="rows.length === 0">No proxy authorizations found.</p>
+        <button v-for="row in rows" :key="row.id" type="button" class="proxy-choice"
+          :aria-pressed="selectedId === row.id" @click="selected(row)">
+          <strong>{{ row.reference_code }}</strong>
+          <span>Shareholder #{{ row.shareholder_id }} · {{ row.status }}</span>
+          <span>{{ row.representative_name_am || row.representative_name_en || 'Representative pending' }}</span>
+        </button>
+      </aside>
+
+      <section v-if="selectedId" class="panel detail">
+        <template v-for="row in rows.filter((item) => item.id === selectedId)" :key="row.id">
+          <h2>{{ row.reference_code }}</h2>
+          <p>Status: <strong>{{ row.status }}</strong></p>
+          <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
+          <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p v-if="row.restrictions">Restrictions: {{ row.restrictions }}</p>
+          <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
+
+          <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
+            <h3>Supporting documents</h3>
+            <label>Signed proxy instrument
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="signedFile = ($event.target as HTMLInputElement).files?.[0] ?? null" />
+            </label>
+            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">Upload signed instrument</button>
+            <label>Representative identity document
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="identityFile = ($event.target as HTMLInputElement).files?.[0] ?? null" />
+            </label>
+            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">Upload identity document</button>
+            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">Submit for verification</button>
+          </div>
+
+          <div v-if="reviewMode" class="section-block">
+            <h3>Independent controls</h3>
+            <label>Decision reason / reviewer note
+              <textarea v-model="reason" rows="3" maxlength="2000" />
+            </label>
+            <div class="actions">
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'verified', reason), 'Document verification recorded.')">Verify documents</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">Complete review</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">Request correction</button>
+              <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
+              <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'rejected', reason), 'Proxy authorization rejected.')">Reject</button>
+              <button type="button" :disabled="saving || row.status !== 'approved' || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'suspend', reason), 'Authorization suspended.')">Suspend</button>
+              <button type="button" :disabled="saving || !['approved','suspended'].includes(row.status) || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'revoke', reason), 'Authorization revoked.')">Revoke</button>
+            </div>
+            <label>Assign to General Assembly meeting ID
+              <input v-model="meetingId" type="number" min="1" />
+            </label>
+            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => import('./proxy-api').then((m) => m.assignProxyAuthorizationToMeeting(Number(meetingId), row.id)), 'Proxy assigned to meeting.')">Assign to meeting</button>
+          </div>
+        </template>
+      </section>
+    </section>
+  </main>
+</template>
+
+<style scoped>
+.proxy-workspace { display: grid; gap: 1.25rem; max-width: 76rem; margin: 0 auto; padding: 1.25rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+header h1 { flex-basis: 100%; margin: 0; }
+.eyebrow, .muted { color: var(--color-text-muted, #667085); }
+.panel { border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; font: inherit; }
+button { padding: .65rem .9rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; cursor: pointer; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
+.proxy-choice { display: grid; width: 100%; text-align: left; margin: .4rem 0; gap: .25rem; }
+.proxy-choice span { font-size: .875rem; color: var(--color-text-muted, #667085); }
+.section-block { display: grid; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border, #d0d5dd); }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.notice { color: #067647; }
+.error { color: #b42318; }
+@media (max-width: 760px) { .workspace-grid { grid-template-columns: 1fr; } }
+</style>
