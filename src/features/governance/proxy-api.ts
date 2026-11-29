@@ -5,6 +5,15 @@ export type ProxyAuthorizationStatus =
   | 'draft' | 'submitted' | 'correction_requested' | 'reviewed'
   | 'approved' | 'rejected' | 'suspended' | 'revoked' | 'expired';
 
+export interface ProxyAuthorizationEvent {
+  readonly id: number;
+  readonly event_type: string;
+  readonly from_status: string | null;
+  readonly to_status: string | null;
+  readonly payload: string | Record<string, unknown> | null;
+  readonly occurred_at: string;
+}
+
 export interface ProxyAuthorization {
   readonly id: number;
   readonly tenant_id: number;
@@ -24,6 +33,7 @@ export interface ProxyAuthorization {
   readonly document_verification_status: 'pending' | 'verified' | 'failed';
   readonly decision_reason: string | null;
   readonly documents?: readonly ProxyAuthorizationDocument[];
+  readonly events?: readonly ProxyAuthorizationEvent[];
 }
 
 export interface ProxyAuthorizationDocument {
