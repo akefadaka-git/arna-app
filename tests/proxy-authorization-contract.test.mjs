@@ -7,6 +7,7 @@ const view = readFileSync(new URL('../src/features/governance/ProxyAuthorization
 const portal = readFileSync(new URL('../src/features/portal/MyProxyAuthorizationsPage.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const workspaceRoutes = readFileSync(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8');
+const notifications = readFileSync(new URL('../src/features/notifications/NotificationsCenter.vue', import.meta.url), 'utf8');
 
 test('proxy API exposes the full lifecycle and meeting assignment endpoints', () => {
   for (const path of [
