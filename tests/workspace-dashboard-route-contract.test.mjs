@@ -37,7 +37,7 @@ test('Finance client endpoints and response envelopes match API candidate dda51b
   ]) assert.ok(financeApi.includes(endpoint), `Missing API endpoint: ${endpoint}`);
 
   const proposals = financeApi.slice(financeApi.indexOf('export async function listFinanceAiProposals'), financeApi.indexOf('export async function listFinanceAccounts'));
-  assert.ok(proposals.includes('ApiEnvelope<FinanceAiProposal[]>') && proposals.includes('return result.data;'));
+  assert.ok(proposals.includes('ApiEnvelope<{ data: FinanceAiProposal[] }>') && proposals.includes('return result.data.data;'));
 
   const createDraft = financeApi.slice(financeApi.indexOf('export async function createFinanceJournalDraft'), financeApi.indexOf('export async function postFinanceJournal'));
   assert.ok(createDraft.includes('ApiEnvelope<FinanceJournal>') && createDraft.includes('return result.data;'));

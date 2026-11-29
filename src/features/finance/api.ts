@@ -114,10 +114,10 @@ export async function getFinanceEvidence(legalEntityId: number, asOfEc: string):
 }
 
 export async function listFinanceAiProposals(legalEntityId: number): Promise<FinanceAiProposal[]> {
-  const result = await api.get<ApiEnvelope<FinanceAiProposal[]>>('/api/finance/intelligence/proposals', {
+  const result = await api.get<ApiEnvelope<{ data: FinanceAiProposal[] }>>('/api/finance/intelligence/proposals', {
     params: { legal_entity_id: legalEntityId },
   });
-  return result.data;
+  return result.data.data;
 }
 
 export async function listFinanceAccounts(legalEntityId: number): Promise<FinanceAccount[]> {
