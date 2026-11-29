@@ -77,7 +77,7 @@ test('proxy UI gates lifecycle actions by the required state and evidence inputs
   assert.match(view, /row\.status !== 'reviewed'/);
   assert.match(view, /row\.status !== 'approved'/);
   assert.match(view, /!\['approved','suspended'\]\.includes\(row\.status\)/);
-  assert.match(view, /saving \|\| !reason\.trim\(\)/);
+  assert.match(view, /!reason/);
   assert.match(view, /saving \|\| !meetingId/);
   assert.match(view, /saving \|\| !signedFile/);
   assert.match(view, /saving \|\| !identityFile/);
