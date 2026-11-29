@@ -46,7 +46,7 @@ $fixture = DB::transaction(function (): array {
     ];
     $permissions = [];
     foreach ($slugs as $slug) {
-        $permissions[$slug] = Permission::query()->firstOrCreate(
+        $permissions[$slug] = Permission::query()->updateOrCreate(
             ['slug' => $slug],
             [
                 'name_en' => $slug, 'category' => 'finance', 'scope' => 'tenant',
