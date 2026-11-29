@@ -48,3 +48,26 @@ test('limited authority requires permitted activities and evidence upload preced
   assert.match(view, /representative_identity/);
   assert.match(view, /submitProxyAuthorization/);
 });
+
+test('proxy correction and evidence replacement remain draft-only API operations', () => {
+  assert.ok(api.includes('updateProxyAuthorization'));
+  assert.ok(api.includes('removeProxyDocument'));
+  assert.ok(api.includes('attachProxyDocument'));
+  assert.ok(api.includes('submitProxyAuthorization'));
+  assert.match(view, /correction_requested/);
+  assert.match(view, /removeProxyDocument/);
+});
+
+test('proxy decision, suspension and revocation are distinct lifecycle actions', () => {
+  for (const action of ['approve', 'reject', 'suspend', 'revoke']) {
+    assert.ok(api.includes(action), `missing lifecycle action: ${action}`);
+    assert.ok(view.toLowerCase().includes(action), `missing UI lifecycle action: ${action}`);
+  }
+});
+
+test('meeting attendance assignment is not presented as election vote casting', () => {
+  assert.ok(api.includes('assignProxyToMeeting'));
+  assert.ok(view.includes('Assign to meeting'));
+  assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
+  assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
+});
