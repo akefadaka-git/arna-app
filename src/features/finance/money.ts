@@ -1,4 +1,4 @@
-const MONEY_PATTERN = /^\\d{1,16}(?:\\.\\d{1,4})?$/;
+const MONEY_PATTERN = /^\d{1,16}(?:\.\d{1,4})?$/;
 const SCALE = 10_000n;
 
 export function parseMoneyUnits(value: string): bigint | null {
