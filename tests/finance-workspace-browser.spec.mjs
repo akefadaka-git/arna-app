@@ -114,7 +114,21 @@ test.describe('ARNA Finance workspace', () => {
     await lines.nth(1).getByLabel('አካውንት').selectOption('702');
     await lines.nth(1).getByLabel('ዴቢት').fill('0');
     await lines.nth(1).getByLabel('ክሬዲት').fill('100.2500');
-    await expect(page.getByRole('button', { name: 'ረቂቅ ጆርናል ፍጠር' })).toBeEnabled();
+    const createButton = page.getByRole('button', { name: 'ረቂቅ ጆርናል ፍጠር' });
+    const draftDiagnostics = await createButton.evaluate((button) => ({
+      disabled: button.disabled,
+      inputs: [...button.closest('form').querySelectorAll('input, select, textarea')].map((field) => ({
+        tag: field.tagName,
+        value: field.value,
+        required: field.required,
+        disabled: field.disabled,
+      })),
+      accountRows: [...document.querySelectorAll('.finance-workspace__line select')].map((select) => ({
+        value: select.value,
+        options: [...select.options].map((option) => ({ value: option.value, text: option.textContent })),
+      })),
+    }));
+    if (await createButton.isDisabled()) throw new Error(`Journal draft remained disabled: ${JSON.stringify(draftDiagnostics)}`);
     await page.getByRole('button', { name: 'ረቂቅ ጆርናል ፍጠር' }).click();
     await expect.poll(() => captured.draft).not.toBeNull();
     expect(captured.draft).toMatchObject({
@@ -138,7 +152,7 @@ test.describe('ARNA Finance workspace', () => {
     await installFinanceApi(page);
     await mount(page);
     await expect(page.getByText('100.0000 ETB').first()).toBeVisible();
-    await page.getByLabel('ሕጋዊ አካል').selectOption('72');
+    await page.locator('.finance-workspace__filters select').selectOption('72');
     await expect(page.getByText('250.0000 ETB')).toBeVisible();
     await expect(page.getByText('100.0000 ETB')).toHaveCount(0);
     await expect(page.getByText('E.C. 2019-03-17')).toBeVisible();
