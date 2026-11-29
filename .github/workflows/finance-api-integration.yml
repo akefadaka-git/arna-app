@@ -67,7 +67,6 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=12
-          --log-bin-trust-function-creators=1
     steps:
       - name: Check out exact App target
         uses: actions/checkout@v4
@@ -115,6 +114,7 @@ jobs:
           set -euo pipefail
           cp .env.example .env
           php artisan key:generate --force
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
           php artisan migrate:fresh --seed --force
 
       - name: Create disposable tenant, RBAC and Finance records
