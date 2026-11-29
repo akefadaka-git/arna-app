@@ -1750,6 +1750,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'governance.body.view',
   },
   {
+    id: 'governance-proxies',
+    label: 'የውክልና ማረጋገጫ',
+    to: '/governance/proxies',
+    icon: 'users',
+    permission: 'governance.proxy.view',
+  },
+  {
     id: 'appointments',
     label: 'የቀጠሮ ማስያዣ',
     to: '/appointments',
