@@ -784,6 +784,14 @@ export const routesWorkspace: RouteRecordRaw[] = [
         component: () => import('@/features/governance/GovernanceAttendanceView.vue'),
         meta: { permission: 'governance.body.view' },
       },
+
+      {
+        path: 'governance/proxies',
+        name: 'governance-proxy-authorizations',
+        component: () => import('@/features/governance/ProxyAuthorizationView.vue'),
+        props: { reviewMode: true },
+        meta: { permission: 'governance.proxy.view' },
+      },
       {
         path: 'governance/bodies',
         name: 'governance-bodies',
