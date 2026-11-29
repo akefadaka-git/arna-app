@@ -20,8 +20,8 @@ test('proxy API exposes the full lifecycle and meeting assignment endpoints', ()
     '/decision',
     '/api/governance/meetings/',
   ]) assert.ok(api.includes(path), `missing API route contract: ${path}`);
-  assert.match(api, /action: 'suspend' \\| 'revoke'/);
-  assert.match(api, /\\/\\$\\{action\\}/);
+  assert.ok(api.includes("action: 'suspend' | 'revoke'"));
+  assert.ok(api.includes('/${action}'));
 });
 
 test('shareholder page resolves its principal from the canonical self-service identity contract', () => {
