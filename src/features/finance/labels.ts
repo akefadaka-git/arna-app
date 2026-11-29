@@ -49,6 +49,17 @@ export interface FinanceWorkspaceLabels {
   readonly pending: string;
   readonly approved: string;
   readonly revoked: string;
+  readonly netDebit: string;
+  readonly netCredit: string;
+  readonly action: string;
+  readonly draft: string;
+  readonly posted: string;
+  readonly cancelled: string;
+  readonly reversed: string;
+  readonly sourceShareholder: string;
+  readonly sourceWallet: string;
+  readonly sourceLoan: string;
+  readonly sourceGovernanceSettlement: string;
 }
 
 export const financeWorkspaceLabels: FinanceWorkspaceLabels = {
@@ -102,6 +113,17 @@ export const financeWorkspaceLabels: FinanceWorkspaceLabels = {
   pending: 'በመጠባበቅ ላይ',
   approved: 'ጸድቋል',
   revoked: 'ተሰርዟል',
+  netDebit: 'የዴቢት ቀሪ',
+  netCredit: 'የክሬዲት ቀሪ',
+  action: 'እርምጃ',
+  draft: 'ረቂቅ',
+  posted: 'ተለጥፏል',
+  cancelled: 'ተሰርዟል',
+  reversed: 'ተመልሷል',
+  sourceShareholder: 'ባለአክሲዮን',
+  sourceWallet: 'የገንዘብ ማስቀመጫ',
+  sourceLoan: 'ብድር',
+  sourceGovernanceSettlement: 'የአስተዳደር ቅጣት ክፍያ',
 };
 
 export const financeWorkspaceEnglishLabels: FinanceWorkspaceLabels = {
@@ -155,4 +177,15 @@ export const financeWorkspaceEnglishLabels: FinanceWorkspaceLabels = {
   pending: 'Pending',
   approved: 'Approved',
   revoked: 'Revoked',
+  netDebit: 'Net debit',
+  netCredit: 'Net credit',
+  action: 'Action',
+  draft: 'Draft',
+  posted: 'Posted',
+  cancelled: 'Cancelled',
+  reversed: 'Reversed',
+  sourceShareholder: 'Shareholder',
+  sourceWallet: 'Wallet',
+  sourceLoan: 'Loan',
+  sourceGovernanceSettlement: 'Governance penalty settlement',
 };
