@@ -3,6 +3,12 @@ name: ARNA Executive Overview A4 frontend verification
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: "Exact App commit SHA to verify"
+        required: true
+        type: string
   push:
     branches: ["feat/**"]
     paths:
@@ -34,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -42,7 +48,7 @@ jobs:
           cache: npm
       - name: Verify exact checkout
         env:
-          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
           test "$(git rev-parse HEAD)" = "${EXPECTED_SHA}"
           echo "A4 target SHA: ${EXPECTED_SHA}"
