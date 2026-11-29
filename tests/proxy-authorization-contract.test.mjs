@@ -71,3 +71,14 @@ test('meeting attendance assignment is not presented as election vote casting', 
   assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
+
+test('proxy UI gates lifecycle actions by the required state and evidence inputs', () => {
+  assert.match(view, /row\.status !== 'submitted'/);
+  assert.match(view, /row\.status !== 'reviewed'/);
+  assert.match(view, /row\.status !== 'approved'/);
+  assert.match(view, /!\['approved','suspended'\]\.includes\(row\.status\)/);
+  assert.match(view, /saving \|\| !reason\.trim\(\)/);
+  assert.match(view, /saving \|\| !meetingId/);
+  assert.match(view, /saving \|\| !signedFile/);
+  assert.match(view, /saving \|\| !identityFile/);
+});
