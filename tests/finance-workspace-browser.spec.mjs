@@ -153,7 +153,7 @@ test.describe('ARNA Finance workspace', () => {
     await mount(page);
     await expect(page.getByText('100.0000 ETB').first()).toBeVisible();
     await page.locator('.finance-workspace__filters select').selectOption('72');
-    await expect(page.getByText('250.0000 ETB')).toBeVisible();
+    await expect(page.getByText('250.0000 ETB').first()).toBeVisible();
     await expect(page.getByText('100.0000 ETB')).toHaveCount(0);
     await expect(page.getByText('E.C. 2019-03-17')).toBeVisible();
   });
@@ -179,6 +179,13 @@ test.describe('ARNA Finance workspace', () => {
     const results = await new AxeBuilder({ page }).include('.finance-workspace').analyze();
     expect(results.violations).toEqual([]);
     const dimensions = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth }));
-    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport + 2);
+    if (dimensions.document > dimensions.viewport + 2) {
+      const overflow = await page.evaluate(() => [...document.querySelectorAll('body *')]
+        .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+        .filter(({ element, rect }) => rect.right > window.innerWidth + 1 && rect.width > 0)
+        .slice(0, 20)
+        .map(({ element, rect }) => ({ tag: element.tagName, className: element.className, right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth })));
+      throw new Error(`Finance workspace horizontal overflow: ${JSON.stringify({ dimensions, overflow })}`);
+    }
   });
 });
