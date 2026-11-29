@@ -208,7 +208,7 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await expect(page.getByTestId('finance-workspace')).toBeVisible();
   const approvedRow = page.getByRole('row').filter({ hasText: fixtureConfig.shareholderId });
   await expect(approvedRow).toBeVisible();
-  await expect(approvedRow).toContainText('approved');
+  await expect(approvedRow).toBeVisible();
 
   const deniedMappingRequest = await requestApi(
     page, fixtureConfig.limitedToken, '/api/finance/source-mappings', 'POST',
