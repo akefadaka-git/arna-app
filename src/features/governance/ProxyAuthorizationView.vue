@@ -10,6 +10,7 @@ import {
   listProxyAuthorizations,
   reviewProxyAuthorization,
   submitProxyAuthorization,
+  updateProxyAuthorization,
   verifyProxyDocuments,
   verifyProxyIdentity,
 } from './proxy-api';
@@ -53,13 +54,13 @@ async function load(): Promise<void> {
   }
 }
 
-async function create(): Promise<void> {
+async function saveDraft(): Promise<void> {
   if (!props.shareholderId) return;
   saving.value = true;
   error.value = '';
   notice.value = '';
   try {
-    const record = await createProxyAuthorization({
+    const payload = {
       shareholder_id: props.shareholderId,
       representative_name_am: form.value.representative_name_am || undefined,
       representative_name_en: form.value.representative_name_en || undefined,
@@ -73,9 +74,16 @@ async function create(): Promise<void> {
       restrictions: form.value.restrictions || undefined,
       effective_from: form.value.effective_from,
       effective_until: form.value.effective_until || undefined,
-    });
-    selectedId.value = record.id;
-    notice.value = `Draft ${record.reference_code} created. Attach the signed instrument and representative identity document.`;
+    };
+    const current = rows.value.find((item) => item.id === selectedId.value);
+    if (current && ['draft', 'correction_requested'].includes(current.status)) {
+      await updateProxyAuthorization(current.id, payload);
+      notice.value = `Draft ${current.reference_code} updated.`;
+    } else {
+      const record = await createProxyAuthorization(payload);
+      selectedId.value = record.id;
+      notice.value = `Draft ${record.reference_code} created. Attach the signed instrument and representative identity document.`;
+    }
     await load();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not create proxy authorization.';
@@ -139,7 +147,7 @@ onMounted(() => { void load(); });
 
     <section v-if="!reviewMode && shareholderId" class="panel">
       <h2>አዲስ ውክልና / New authorization</h2>
-      <form class="form-grid" @submit.prevent="create">
+      <form class="form-grid" @submit.prevent="saveDraft">
         <label>Representative name (Amharic)
           <input v-model="form.representative_name_am" maxlength="190" />
         </label>
@@ -173,7 +181,7 @@ onMounted(() => { void load(); });
         <label>Effective until (optional)
           <input v-model="form.effective_until" type="date" />
         </label>
-        <button type="submit" :disabled="saving">Create draft</button>
+        <button type="submit" :disabled="saving">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
       </form>
     </section>
 
@@ -197,7 +205,7 @@ onMounted(() => { void load(); });
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
           <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
           <p v-if="row.restrictions">Restrictions: {{ row.restrictions }}</p>
-          <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
+          <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>\n          <ul v-if="row.documents?.length" aria-label="Proxy documents">\n            <li v-for="document in row.documents" :key="document.id">{{ document.document_type }} · file #{{ document.file_id }} · {{ document.verification_status }}</li>\n          </ul>
 
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
             <h3>Supporting documents</h3>
@@ -218,8 +226,8 @@ onMounted(() => { void load(); });
               <textarea v-model="reason" rows="3" maxlength="2000" />
             </label>
             <div class="actions">
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'verified', reason), 'Document verification recorded.')">Verify documents</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'verified', reason), 'Document verification recorded.')">Verify documents</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'failed', reason), 'Document verification failure recorded.')">Mark documents failed</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">Complete review</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">Request correction</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
