@@ -74,7 +74,8 @@ jobs:
             "$ARNA_API_BASE_URL/api/health" -o "$health_file"
           node --input-type=commonjs -e '
             const fs = require("node:fs");
-            const body = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const raw = fs.readFileSync(process.argv[1], "utf8").replace(/^\\uFEFF/, "");
+            const body = JSON.parse(raw);
             if (body.success !== true || body.data?.status !== "ok") {
               throw new Error("ARNA API health response did not match the success envelope");
             }
