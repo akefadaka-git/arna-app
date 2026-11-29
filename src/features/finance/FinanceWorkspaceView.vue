@@ -67,6 +67,7 @@ const draftLines = ref<DraftLine[]>([
   { key: 2, accountId: null, debit: '', credit: '' },
 ]);
 let nextLineKey = 3;
+let workspaceLoadSequence = 0;
 
 const sourceType = ref<FinanceSourceType>('shareholder');
 const sourceId = ref('');
@@ -114,6 +115,24 @@ function permissionMessage(): string {
   return labels.value.permissionNotice;
 }
 
+function displayJournalStatus(status: string): string {
+  if (status === 'draft') return labels.value.draft;
+  if (status === 'posted') return labels.value.posted;
+  if (status === 'cancelled') return labels.value.cancelled;
+  if (status === 'reversed') return labels.value.reversed;
+  return status;
+}
+
+function displaySourceType(type: FinanceSourceType): string {
+  const map: Record<FinanceSourceType, string> = {
+    shareholder: labels.value.sourceShareholder,
+    wallet: labels.value.sourceWallet,
+    loan: labels.value.sourceLoan,
+    governance_penalty_settlement: labels.value.sourceGovernanceSettlement,
+  };
+  return map[type];
+}
+
 function displayStatus(status: FinanceMappingStatus | string): string {
   if (status === 'pending') return labels.value.pending;
   if (status === 'approved') return labels.value.approved;
@@ -146,6 +165,12 @@ async function loadWorkspace(): Promise<void> {
   error.value = '';
   sectionErrors.value = [];
   const entityId = selectedEntityId.value;
+  const sequence = ++workspaceLoadSequence;
+  accounts.value = [];
+  periods.value = [];
+  journals.value = [];
+  mappings.value = [];
+  trialBalance.value = null;
 
   const tasks = await Promise.allSettled([
     canViewAccounts.value ? listFinanceAccounts(entityId) : Promise.resolve(null),
@@ -155,6 +180,7 @@ async function loadWorkspace(): Promise<void> {
     listFinanceSourceMappings(),
   ]);
 
+  if (sequence !== workspaceLoadSequence || entityId !== selectedEntityId.value) return;
   const [accountResult, periodResult, journalResult, reportResult, mappingResult] = tasks;
   if (accountResult.status === 'fulfilled') accounts.value = accountResult.value?.data ?? [];
   else { accounts.value = []; sectionErrors.value.push(labels.value.accounts); }
@@ -179,11 +205,17 @@ watch(selectedEntityId, (next, previous) => {
 
 async function loadTrialBalance(): Promise<void> {
   if (selectedEntityId.value === null || !canViewReports.value) return;
+  const entityId = selectedEntityId.value;
+  const asOf = reportDate.value;
+  trialBalance.value = null;
   try {
-    trialBalance.value = await getFinanceTrialBalance(selectedEntityId.value, reportDate.value);
+    const result = await getFinanceTrialBalance(entityId, asOf);
+    if (selectedEntityId.value === entityId && reportDate.value === asOf) trialBalance.value = result;
   } catch (cause) {
-    trialBalance.value = null;
-    error.value = failureMessage(cause);
+    if (selectedEntityId.value === entityId && reportDate.value === asOf) {
+      trialBalance.value = null;
+      error.value = failureMessage(cause);
+    }
   }
 }
 
@@ -344,7 +376,7 @@ onMounted(loadEntities);
         </div>
         <div v-if="trialBalance" class="finance-workspace__table-wrap">
           <table>
-            <thead><tr><th scope="col">{{ labels.account }}</th><th scope="col">{{ labels.debit }}</th><th scope="col">{{ labels.credit }}</th><th scope="col">Net debit</th><th scope="col">Net credit</th></tr></thead>
+            <thead><tr><th scope="col">{{ labels.account }}</th><th scope="col">{{ labels.debit }}</th><th scope="col">{{ labels.credit }}</th><th scope="col">{{ labels.netDebit }}</th><th scope="col">{{ labels.netCredit }}</th></tr></thead>
             <tbody>
               <tr v-for="account in trialBalance.accounts" :key="account.id">
                 <th scope="row">{{ account.code }} — {{ locale.locale === 'en' ? account.name_en : (account.name_am || account.name_en) }}</th>
@@ -397,10 +429,10 @@ onMounted(loadEntities);
         </form>
         <p v-else class="finance-workspace__notice">{{ permissionMessage() }}</p>
         <div v-if="canViewJournals" class="finance-workspace__table-wrap">
-          <table><thead><tr><th scope="col">{{ labels.journalNumber }}</th><th scope="col">{{ labels.startDate }}</th><th scope="col">{{ labels.status }}</th><th scope="col">Action</th></tr></thead>
+          <table><thead><tr><th scope="col">{{ labels.journalNumber }}</th><th scope="col">{{ labels.startDate }}</th><th scope="col">{{ labels.status }}</th><th scope="col">{{ labels.action }}</th></tr></thead>
             <tbody>
               <tr v-for="journal in journals" :key="journal.id">
-                <th scope="row">{{ journal.journal_number }}</th><td>{{ journal.effective_date }}</td><td>{{ journal.status }}</td>
+                <th scope="row">{{ journal.journal_number }}</th><td>{{ journal.effective_date }}</td><td>{{ displayJournalStatus(journal.status) }}</td>
                 <td><button v-if="journal.status === 'draft' && canPostJournals" type="button" :disabled="postingId !== null" @click="postDraft(journal)">{{ postingId === journal.id ? labels.loading : labels.post }}</button><span v-else>—</span></td>
               </tr>
             </tbody>
@@ -412,7 +444,7 @@ onMounted(loadEntities);
       <section class="finance-workspace__panel" aria-labelledby="finance-source-mappings-title">
         <h2 id="finance-source-mappings-title">{{ labels.sourceMappings }}</h2>
         <form v-if="canManageMappings" class="finance-workspace__draft" @submit.prevent="submitMapping">
-          <label><span>{{ labels.sourceType }}</span><select v-model="sourceType"><option value="shareholder">Shareholder</option><option value="wallet">Wallet</option><option value="loan">Loan</option><option value="governance_penalty_settlement">Governance penalty settlement</option></select></label>
+          <label><span>{{ labels.sourceType }}</span><select v-model="sourceType"><option value="shareholder">{{ labels.sourceShareholder }}</option><option value="wallet">{{ labels.sourceWallet }}</option><option value="loan">{{ labels.sourceLoan }}</option><option value="governance_penalty_settlement">{{ labels.sourceGovernanceSettlement }}</option></select></label>
           <label><span>{{ labels.sourceId }}</span><input v-model.trim="sourceId" required maxlength="128"></label>
           <label class="finance-workspace__wide"><span>{{ labels.mappingReason }}</span><textarea v-model.trim="mappingReason" minlength="5" maxlength="2000" rows="2" required /></label>
           <button type="submit" :disabled="mappingBusyId !== null || !sourceId.trim() || mappingReason.trim().length < 5">{{ labels.requestMapping }}</button>
@@ -425,7 +457,7 @@ onMounted(loadEntities);
           <table><thead><tr><th scope="col">{{ labels.sourceType }}</th><th scope="col">{{ labels.sourceId }}</th><th scope="col">{{ labels.status }}</th><th scope="col">Action</th></tr></thead>
             <tbody>
               <tr v-for="mapping in visibleMappings" :key="mapping.id">
-                <td>{{ mapping.source_type }}</td><th scope="row">{{ mapping.source_id }}</th><td>{{ displayStatus(mapping.status) }}</td>
+                <td>{{ displaySourceType(mapping.source_type) }}</td><th scope="row">{{ mapping.source_id }}</th><td>{{ displayStatus(mapping.status) }}</td>
                 <td>
                   <button v-if="canManageMappings && mapping.status === 'pending'" type="button" :disabled="mappingBusyId !== null || actionReason.trim().length < 5" @click="changeMapping(mapping, 'approve')">{{ labels.approve }}</button>
                   <button v-else-if="canManageMappings && mapping.status === 'approved'" type="button" class="finance-workspace__secondary" :disabled="mappingBusyId !== null || actionReason.trim().length < 5" @click="changeMapping(mapping, 'revoke')">{{ labels.revoke }}</button>
