@@ -430,6 +430,18 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
             {{ labels.loansLinkDescription }}
           </span>
         </RouterLink>
+
+        <RouterLink
+          to="/my/proxies"
+          class="portal-home-page__link"
+        >
+          <span class="portal-home-page__link-title">
+            {{ labels.proxiesLinkLabel }}
+          </span>
+          <span class="portal-home-page__link-description">
+            {{ labels.proxiesLinkDescription }}
+          </span>
+        </RouterLink>
       </nav>
     </template>
   </div>
