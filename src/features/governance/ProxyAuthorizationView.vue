@@ -10,6 +10,7 @@ import {
   listProxyAuthorizations,
   getProxyAuthorization,
   reviewProxyAuthorization,
+  removeProxyDocument,
   submitProxyAuthorization,
   updateProxyAuthorization,
   verifyProxyDocuments,
@@ -212,7 +213,21 @@ onMounted(() => { void load(); });
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
           <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
-          <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>\n          <ul v-if="row.documents?.length" aria-label="Proxy documents">\n            <li v-for="document in row.documents" :key="document.id">{{ document.document_type }} · file #{{ document.file_id }} · {{ document.verification_status }}</li>\n          </ul>
+          <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
+          <section v-if="row.documents?.length" class="section-block" aria-label="Proxy evidence documents">
+            <h3>የማስረጃ ሰነዶች / Evidence documents</h3>
+            <article v-for="document in row.documents" :key="document.id" class="document-row">
+              <span>{{ document.document_type }} · file #{{ document.file_id }} · {{ document.verification_status }}</span>
+              <div class="actions" v-if="reviewMode && row.status === 'submitted'">
+                <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'verified', reason), 'Evidence document verified.')">Verify document</button>
+                <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'failed', reason), 'Evidence document marked failed.')">Mark failed</button>
+              </div>
+              <button v-else-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" type="button"
+                :disabled="saving" @click="runAction(() => removeProxyDocument(row.id, document.id), 'Evidence document removed. You can upload a replacement.')">
+                ሰነዱን አስወግድ / Remove document
+              </button>
+            </article>
+          </section>
 
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
             <h3>Supporting documents</h3>
@@ -233,8 +248,8 @@ onMounted(() => { void load(); });
               <textarea v-model="reason" rows="3" maxlength="2000" />
             </label>
             <div class="actions">
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'verified', reason), 'Document verification recorded.')">Verify documents</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'failed', reason), 'Document verification failure recorded.')">Mark documents failed</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">ማስተካከያ ጠይቅ / Request correction</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
@@ -269,6 +284,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .proxy-choice span { font-size: .875rem; color: var(--color-text-muted, #667085); }
 .section-block { display: grid; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border, #d0d5dd); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.document-row { display: grid; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--color-border, #d0d5dd); }
 .notice { color: #067647; }
 .error { color: #b42318; }
 @media (max-width: 760px) { .workspace-grid { grid-template-columns: 1fr; } }
