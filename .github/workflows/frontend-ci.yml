@@ -61,6 +61,8 @@ jobs:
         run: npm run test:notifications-locale-contract
       - name: Verify Owner-governed branch lifecycle workflow contract
         run: npm run test:owner-governed-lifecycle-workflow-contract
+      - name: Verify shareholder proxy authorization API and UI contract
+        run: npm run test:proxy-authorization-contract
       - name: Type-check and build all applications
         run: npm run build
       - name: Verify root entry points, local assets, and deployment policy
