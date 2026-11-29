@@ -374,7 +374,7 @@ onMounted(loadEntities);
           <div><span>{{ labels.totalCredits }}</span><strong>{{ trialBalance.summary.total_credits }} {{ trialBalance.currency }}</strong></div>
           <div><span>{{ labels.difference }}</span><strong>{{ trialBalance.summary.difference }} {{ trialBalance.currency }}</strong></div>
         </div>
-        <div v-if="trialBalance" class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.trialBalance">
+        <div v-if="trialBalance" class="finance-workspace__table-wrap" tabindex="0" role="group" :aria-label="labels.trialBalance">
           <table>
             <thead><tr><th scope="col">{{ labels.account }}</th><th scope="col">{{ labels.debit }}</th><th scope="col">{{ labels.credit }}</th><th scope="col">{{ labels.netDebit }}</th><th scope="col">{{ labels.netCredit }}</th></tr></thead>
             <tbody>
@@ -390,7 +390,7 @@ onMounted(loadEntities);
 
       <section v-if="canViewAccounts" class="finance-workspace__panel" aria-labelledby="finance-accounts-title">
         <h2 id="finance-accounts-title">{{ labels.accounts }}</h2>
-        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.accounts">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="group" :aria-label="labels.accounts">
           <table><thead><tr><th scope="col">{{ labels.code }}</th><th scope="col">{{ labels.name }}</th><th scope="col">{{ labels.type }}</th><th scope="col">{{ labels.status }}</th></tr></thead>
             <tbody><tr v-for="account in accounts" :key="account.id"><td>{{ account.code }}</td><th scope="row">{{ locale.locale === 'en' ? account.name_en : (account.name_am || account.name_en) }}</th><td>{{ account.account_type }}</td><td>{{ account.status }}</td></tr></tbody>
           </table>
@@ -400,7 +400,7 @@ onMounted(loadEntities);
 
       <section v-if="canViewPeriods" class="finance-workspace__panel" aria-labelledby="finance-periods-title">
         <h2 id="finance-periods-title">{{ labels.periods }}</h2>
-        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.periods">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="group" :aria-label="labels.periods">
           <table><thead><tr><th scope="col">{{ labels.code }}</th><th scope="col">{{ labels.startDate }}</th><th scope="col">{{ labels.endDate }}</th><th scope="col">{{ labels.status }}</th></tr></thead>
             <tbody><tr v-for="period in periods" :key="period.id"><th scope="row">{{ period.code }}</th><td>{{ period.starts_on }}</td><td>{{ period.ends_on }}</td><td>{{ period.status }}</td></tr></tbody>
           </table>
@@ -428,7 +428,7 @@ onMounted(loadEntities);
           </div>
         </form>
         <p v-else class="finance-workspace__notice">{{ permissionMessage() }}</p>
-        <div v-if="canViewJournals" class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.journals">
+        <div v-if="canViewJournals" class="finance-workspace__table-wrap" tabindex="0" role="group" :aria-label="labels.journals">
           <table><thead><tr><th scope="col">{{ labels.journalNumber }}</th><th scope="col">{{ labels.startDate }}</th><th scope="col">{{ labels.status }}</th><th scope="col">{{ labels.action }}</th></tr></thead>
             <tbody>
               <tr v-for="journal in journals" :key="journal.id">
@@ -453,7 +453,7 @@ onMounted(loadEntities);
           <label><span>{{ labels.actionReason }}</span><input v-model.trim="actionReason" minlength="5" maxlength="2000"></label>
         </div>
         <p v-if="!canManageMappings" class="finance-workspace__notice">{{ permissionMessage() }}</p>
-        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.sourceMappings">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="group" :aria-label="labels.sourceMappings">
           <table><thead><tr><th scope="col">{{ labels.sourceType }}</th><th scope="col">{{ labels.sourceId }}</th><th scope="col">{{ labels.status }}</th><th scope="col">Action</th></tr></thead>
             <tbody>
               <tr v-for="mapping in visibleMappings" :key="mapping.id">
