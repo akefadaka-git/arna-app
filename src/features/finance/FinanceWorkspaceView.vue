@@ -390,7 +390,7 @@ onMounted(loadEntities);
 
       <section v-if="canViewAccounts" class="finance-workspace__panel" aria-labelledby="finance-accounts-title">
         <h2 id="finance-accounts-title">{{ labels.accounts }}</h2>
-        <div class="finance-workspace__table-wrap">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.trialBalance">
           <table><thead><tr><th scope="col">{{ labels.code }}</th><th scope="col">{{ labels.name }}</th><th scope="col">{{ labels.type }}</th><th scope="col">{{ labels.status }}</th></tr></thead>
             <tbody><tr v-for="account in accounts" :key="account.id"><td>{{ account.code }}</td><th scope="row">{{ locale.locale === 'en' ? account.name_en : (account.name_am || account.name_en) }}</th><td>{{ account.account_type }}</td><td>{{ account.status }}</td></tr></tbody>
           </table>
@@ -400,7 +400,7 @@ onMounted(loadEntities);
 
       <section v-if="canViewPeriods" class="finance-workspace__panel" aria-labelledby="finance-periods-title">
         <h2 id="finance-periods-title">{{ labels.periods }}</h2>
-        <div class="finance-workspace__table-wrap">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.trialBalance">
           <table><thead><tr><th scope="col">{{ labels.code }}</th><th scope="col">{{ labels.startDate }}</th><th scope="col">{{ labels.endDate }}</th><th scope="col">{{ labels.status }}</th></tr></thead>
             <tbody><tr v-for="period in periods" :key="period.id"><th scope="row">{{ period.code }}</th><td>{{ period.starts_on }}</td><td>{{ period.ends_on }}</td><td>{{ period.status }}</td></tr></tbody>
           </table>
@@ -453,7 +453,7 @@ onMounted(loadEntities);
           <label><span>{{ labels.actionReason }}</span><input v-model.trim="actionReason" minlength="5" maxlength="2000"></label>
         </div>
         <p v-if="!canManageMappings" class="finance-workspace__notice">{{ permissionMessage() }}</p>
-        <div class="finance-workspace__table-wrap">
+        <div class="finance-workspace__table-wrap" tabindex="0" role="region" :aria-label="labels.trialBalance">
           <table><thead><tr><th scope="col">{{ labels.sourceType }}</th><th scope="col">{{ labels.sourceId }}</th><th scope="col">{{ labels.status }}</th><th scope="col">Action</th></tr></thead>
             <tbody>
               <tr v-for="mapping in visibleMappings" :key="mapping.id">
@@ -483,6 +483,7 @@ onMounted(loadEntities);
 .finance-workspace__filters input, .finance-workspace__filters select, .finance-workspace__draft input, .finance-workspace__draft select, .finance-workspace__draft textarea { width: 100%; min-width: 0; min-height: 44px; padding: var(--arna-space-3, 12px); border: 1px solid var(--arna-color-border-strong, #b9b1a2); border-radius: var(--arna-radius-md, 8px); background: var(--arna-color-surface-page, #fff); color: var(--arna-color-text-primary, #141009); font: inherit; }
 .finance-workspace__panel { display: grid; gap: var(--arna-space-3, 12px); min-width: 0; padding: var(--arna-space-4, 16px); border: 1px solid var(--arna-color-border-subtle, #e5e0d2); border-radius: var(--arna-radius-lg, 12px); background: var(--arna-color-surface-raised, #fff); }
 .finance-workspace__table-wrap { width: 100%; overflow-x: auto; }
+.finance-workspace__table-wrap:focus-visible { outline: 2px solid var(--arna-color-border-brand, #2446a8); outline-offset: 2px; }
 .finance-workspace table { width: 100%; border-collapse: collapse; text-align: start; }
 .finance-workspace th, .finance-workspace td { padding: var(--arna-space-2, 8px); border-bottom: 1px solid var(--arna-color-border-subtle, #e5e0d2); text-align: start; white-space: nowrap; }
 .finance-workspace__totals > div { display: grid; gap: 4px; padding: var(--arna-space-3, 12px); background: var(--arna-color-surface-subtle, #f8f6f0); border-radius: var(--arna-radius-md, 8px); }
