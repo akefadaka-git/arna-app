@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const api = readFileSync(new URL('../src/features/governance/proxy-api.ts', import.meta.url), 'utf8');
+const view = readFileSync(new URL('../src/features/governance/ProxyAuthorizationView.vue', import.meta.url), 'utf8');
+const portal = readFileSync(new URL('../src/features/portal/MyProxyAuthorizationsPage.vue', import.meta.url), 'utf8');
+const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
+const workspaceRoutes = readFileSync(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8');
+
+test('proxy API exposes the full lifecycle and meeting assignment endpoints', () => {
+  for (const path of [
+    '/api/governance/proxy-authorizations/mine',
+    '/api/governance/proxy-authorizations',
+    '/submit',
+    '/documents',
+    '/verify-identity',
+    '/verify-documents',
+    '/review',
+    '/decision',
+    '/suspend',
+    '/revoke',
+    '/api/governance/meetings/',
+  ]) assert.ok(api.includes(path), `missing API route contract: ${path}`);
+});
+
+test('shareholder page resolves its principal from the canonical self-service identity contract', () => {
+  assert.match(portal, /useMyShareholder/);
+  assert.match(portal, /identity\.shareholder\.value\.id/);
+  assert.match(portalRoutes, /path: 'my\/proxies'/);
+});
+
+test('workspace exposes separate verifier, reviewer, approver and lifecycle controls', () => {
+  assert.match(workspaceRoutes, /path: 'governance\/proxies'/);
+  for (const action of [
+    'Verify identity', 'Verify documents', 'Complete review',
+    'Request correction', 'Approve', 'Reject', 'Suspend', 'Revoke',
+    'Assign to meeting',
+  ]) assert.ok(view.includes(action), `missing workflow control: ${action}`);
+});
+
+test('limited authority requires permitted activities and evidence upload precedes submission', () => {
+  assert.match(view, /authority_scope === 'limited'/);
+  assert.match(view, /signed_instrument/);
+  assert.match(view, /representative_identity/);
+  assert.match(view, /submitProxyAuthorization/);
+});
