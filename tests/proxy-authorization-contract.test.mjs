@@ -66,7 +66,7 @@ test('proxy decision, suspension and revocation are distinct lifecycle actions',
 });
 
 test('meeting attendance assignment is not presented as election vote casting', () => {
-  assert.ok(api.includes('assignProxyToMeeting'));
+  assert.ok(api.includes('assignProxyAuthorizationToMeeting'));
   assert.ok(view.includes('Assign to meeting'));
   assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
