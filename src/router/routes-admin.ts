@@ -8,7 +8,7 @@
  * Version:   1.0.2
  * Status:    FROZEN
  * Authority: G1 — Admin Application Architecture (approved, §8.1)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2
+ *            ARNA UI architecture freeze §14.2
  *
  * -----------------------------------------------------------------------------
  * Revision history
