@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import {
   attachProxyDocument,
+  assignProxyAuthorizationToMeeting,
   changeProxyAuthorizationState,
   createProxyAuthorization,
   decideProxyAuthorization,
@@ -82,6 +83,9 @@ async function create(): Promise<void> {
     saving.value = false;
   }
 }
+
+function setSignedFile(event: Event): void { signedFile.value = (event.target as HTMLInputElement).files?.[0] ?? null; }
+function setIdentityFile(event: Event): void { identityFile.value = (event.target as HTMLInputElement).files?.[0] ?? null; }
 
 async function attach(kind: 'signed_instrument' | 'representative_identity', file: File | null): Promise<void> {
   if (!selectedId.value || !file) return;
@@ -198,11 +202,11 @@ onMounted(() => { void load(); });
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
             <h3>Supporting documents</h3>
             <label>Signed proxy instrument
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="signedFile = ($event.target as HTMLInputElement).files?.[0] ?? null" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setSignedFile" />
             </label>
             <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">Upload signed instrument</button>
             <label>Representative identity document
-              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="identityFile = ($event.target as HTMLInputElement).files?.[0] ?? null" />
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setIdentityFile" />
             </label>
             <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">Upload identity document</button>
             <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">Submit for verification</button>
@@ -226,7 +230,7 @@ onMounted(() => { void load(); });
             <label>Assign to General Assembly meeting ID
               <input v-model="meetingId" type="number" min="1" />
             </label>
-            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => import('./proxy-api').then((m) => m.assignProxyAuthorizationToMeeting(Number(meetingId), row.id)), 'Proxy assigned to meeting.')">Assign to meeting</button>
+            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => assignProxyAuthorizationToMeeting(Number(meetingId), row.id), 'Proxy assigned to meeting.')">Assign to meeting</button>
           </div>
         </template>
       </section>
