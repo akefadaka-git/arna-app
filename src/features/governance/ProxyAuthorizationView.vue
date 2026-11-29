@@ -17,11 +17,14 @@ import {
   verifyProxyIdentity,
 } from './proxy-api';
 import type { ProxyAuthorization } from './proxy-api';
+import { listGovernanceMeetings } from './attendance-api';
+import type { GovernanceMeeting } from './attendance-api';
 
 const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: boolean }>(), {
   reviewMode: false,
 });
 const rows = ref<readonly ProxyAuthorization[]>([]);
+const meetings = ref<readonly GovernanceMeeting[]>([]);
 const loading = ref(false);
 const saving = ref(false);
 const error = ref('');
@@ -94,6 +97,14 @@ async function saveDraft(): Promise<void> {
   }
 }
 
+async function loadMeetings(): Promise<void> {
+  try {
+    meetings.value = await listGovernanceMeetings();
+  } catch {
+    meetings.value = [];
+  }
+}
+
 function setSignedFile(event: Event): void { signedFile.value = (event.target as HTMLInputElement).files?.[0] ?? null; }
 function setIdentityFile(event: Event): void { identityFile.value = (event.target as HTMLInputElement).files?.[0] ?? null; }
 
@@ -138,7 +149,7 @@ async function selected(row: ProxyAuthorization): Promise<void> {
   }
 }
 
-onMounted(() => { void load(); });
+onMounted(() => { void load(); void loadMeetings(); });
 </script>
 
 <template>
@@ -269,8 +280,13 @@ onMounted(() => { void load(); });
               <button type="button" :disabled="saving || row.status !== 'approved' || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'suspend', reason), 'Authorization suspended.')">Suspend</button>
               <button type="button" :disabled="saving || !['approved','suspended'].includes(row.status) || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'revoke', reason), 'Authorization revoked.')">Revoke</button>
             </div>
-            <label>Assign to General Assembly meeting ID
-              <input v-model="meetingId" type="number" min="1" />
+            <label>ለጠቅላላ ጉባኤ መድብ / Assign to General Assembly meeting
+              <select v-model="meetingId">
+                <option value="">Select a scheduled meeting</option>
+                <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly' && item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
+                  {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
+                </option>
+              </select>
             </label>
             <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => assignProxyAuthorizationToMeeting(Number(meetingId), row.id), 'Proxy assigned to meeting.')">ለጉባኤ መድብ / Assign to meeting</button>
           </div>
