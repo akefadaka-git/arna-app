@@ -97,7 +97,8 @@ export async function reviewProxyAuthorization(id: number, decision: 'reviewed' 
 }
 
 export async function decideProxyAuthorization(id: number, decision: 'approved' | 'rejected', reason: string): Promise<ProxyAuthorization> {
-  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/decision`, { decision, reason });
+  const action = decision === 'approved' ? 'approve' : 'reject';
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/${action}`, { reason });
 }
 
 export async function changeProxyAuthorizationState(id: number, action: 'suspend' | 'revoke', reason: string): Promise<ProxyAuthorization> {
