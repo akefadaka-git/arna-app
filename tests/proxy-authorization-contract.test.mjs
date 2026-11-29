@@ -21,7 +21,9 @@ test('proxy API exposes the full lifecycle and meeting assignment endpoints', ()
     '/api/governance/meetings/',
   ]) assert.ok(api.includes(path), `missing API route contract: ${path}`);
   assert.ok(api.includes("action: 'suspend' | 'revoke'"));
-  assert.ok(api.includes("decision === 'approved' ? 'approve' : 'reject'"));\n  assert.ok(api.includes('document_id: documentId'));\n  assert.ok(api.includes('/documents/\${documentId}'));
+  assert.ok(api.includes("decision === 'approved' ? 'approve' : 'reject'"));
+  assert.ok(api.includes('document_id: documentId'));
+  assert.ok(api.includes('/documents/${documentId}'));
   assert.ok(api.includes('/${action}'));
 });
 
