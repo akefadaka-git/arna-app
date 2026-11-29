@@ -21,7 +21,7 @@ test('proxy API exposes the full lifecycle and meeting assignment endpoints', ()
     '/api/governance/meetings/',
   ]) assert.ok(api.includes(path), `missing API route contract: ${path}`);
   assert.ok(api.includes("action: 'suspend' | 'revoke'"));
-  assert.ok(api.includes("decision === 'approved' ? 'approve' : 'reject'"));
+  assert.ok(api.includes("decision === 'approved' ? 'approve' : 'reject'"));\n  assert.ok(api.includes('document_id: documentId'));\n  assert.ok(api.includes('/documents/\${documentId}'));
   assert.ok(api.includes('/${action}'));
 });
 
@@ -34,7 +34,7 @@ test('shareholder page resolves its principal from the canonical self-service id
 test('workspace exposes separate verifier, reviewer, approver and lifecycle controls', () => {
   assert.match(workspaceRoutes, /path: 'governance\/proxies'/);
   for (const action of [
-    'Verify identity', 'Verify documents', 'Complete review',
+    'Verify identity', 'Verify document', 'Mark failed', 'Complete review',
     'Request correction', 'Approve', 'Reject', 'Suspend', 'Revoke',
     'Assign to meeting',
   ]) assert.ok(view.includes(action), `missing workflow control: ${action}`);
