@@ -7,11 +7,11 @@ const nav = await readFile(new URL('../src/router/admin-labels.ts', import.meta.
 const page = await readFile(new URL('../src/router/pages/AdminPlatformAuditSecurityRoute.vue', import.meta.url), 'utf8');
 
 test('Platform Audit and Security uses separate global read permissions and platform-only API routes', () => {
-  assert.match(routes, /path: 'admin\/audit-security'/);
+  assert.match(routes, /path: 'admin\\/platform\\/audit-security'/);
   assert.match(routes, /name: 'admin-platform-audit-security'/);
   assert.match(routes, /permission: \['platform\.audit\.read', 'platform\.security\.read'\]/);
-  assert.match(nav, /to: '\/admin\/audit-security'/);
-  assert.match(nav, /permission: \['platform\.audit\.read', 'platform\.security\.read'\]/);
+  assert.match(nav, /to: '\\/admin\\/platform\\/audit-security'/);
+  assert.match(nav, /permission: \\['platform\\.audit\\.read', 'platform\\.security\\.read'\\]/);
   assert.match(page, /\/api\/admin\/platform\/audit-logs/);
   assert.match(page, /\/api\/admin\/platform\/security-events/);
 });
