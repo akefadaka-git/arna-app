@@ -59,6 +59,8 @@ test('reporting preserves server authority and both Ethiopian and Gregorian date
   assert.match(view, /getFinanceTrialBalance\(entityId, reportDate\.value\)/);
   assert.match(view, /trialBalance\.as_of_ec/);
   assert.match(view, /trialBalance\.as_of/);
+  assert.match(view, /workspaceLoadSequence/);
+  assert.match(view, /entityId !== selectedEntityId\.value/);
   assert.doesNotMatch(view, /reduce\([^)]*debit_amount|calculateTrialBalance/);
 });
 
