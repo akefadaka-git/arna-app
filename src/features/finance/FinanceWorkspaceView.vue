@@ -97,7 +97,7 @@ const validDraftLines = computed(() => draftLines.value.length >= 2 && draftLine
 const canCreateDraft = computed(() => canCreateJournals.value
   && selectedEntity.value?.base_currency === 'ETB'
   && journalNumber.value.trim().length > 0
-  && /^\\d{4}-\\d{2}-\\d{2}$/.test(effectiveDateEc.value)
+  && /^\d{4}-\d{2}-\d{2}$/.test(effectiveDateEc.value)
   && journalDescription.value.trim().length > 0
   && validDraftLines.value
   && totalsBalanced.value
@@ -475,6 +475,8 @@ onMounted(loadEntities);
 
 <style scoped>
 .finance-workspace { display: grid; gap: var(--arna-space-5, 20px); min-width: 0; }
+.finance-workspace__header > div { min-width: 0; flex: 1; }
+.finance-workspace__filters > label, .finance-workspace__line > * { min-width: 0; }
 .finance-workspace__header, .finance-workspace__panel-heading, .finance-workspace__draft-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--arna-space-3, 12px); flex-wrap: wrap; }
 .finance-workspace__header h1, .finance-workspace__panel h2 { margin: 0; color: var(--arna-color-text-primary, #141009); }
 .finance-workspace__header p, .finance-workspace__panel p { color: var(--arna-color-text-secondary, #514a3e); }
