@@ -137,7 +137,7 @@ test.describe('ARNA Finance workspace', () => {
   test('switches legal entities without showing stale trial-balance data', async ({ page }) => {
     await installFinanceApi(page);
     await mount(page);
-    await expect(page.getByText('100.0000 ETB')).toBeVisible();
+    await expect(page.getByText('100.0000 ETB').first()).toBeVisible();
     await page.getByLabel('ሕጋዊ አካል').selectOption('72');
     await expect(page.getByText('250.0000 ETB')).toBeVisible();
     await expect(page.getByText('100.0000 ETB')).toHaveCount(0);
