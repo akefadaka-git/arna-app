@@ -84,6 +84,7 @@ const NOTIFICATION_LIST_ROUTES = new Set([
   'portal-my-certificates',
   'portal-my-wallet',
   'portal-my-loans',
+  'portal-my-proxies',
   'dashboard',
   'launcher',
   'communications',

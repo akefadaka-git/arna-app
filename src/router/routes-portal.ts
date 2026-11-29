@@ -308,6 +308,12 @@ export const routesPortal: RouteRecordRaw[] = [
        * to the page's not-found state without a request.
        */
       {
+        path: 'my/proxies',
+        name: 'portal-my-proxies',
+        component: () => import('@/features/portal/MyProxyAuthorizationsPage.vue'),
+      },
+
+      {
         path: 'my/loans/:id',
         name: 'portal-my-loan-detail',
         component: () => import('@/features/portal/MyLoanDetailPage.vue'),

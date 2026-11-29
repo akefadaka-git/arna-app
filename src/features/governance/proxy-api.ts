@@ -1,0 +1,124 @@
+import { api } from '@/core/api/client';
+import { uploadFile } from '@/features/files/api';
+
+export type ProxyAuthorizationStatus =
+  | 'draft' | 'submitted' | 'correction_requested' | 'reviewed'
+  | 'approved' | 'rejected' | 'suspended' | 'revoked' | 'expired';
+
+export interface ProxyAuthorizationEvent {
+  readonly id: number;
+  readonly event_type: string;
+  readonly from_status: string | null;
+  readonly to_status: string | null;
+  readonly payload: string | Record<string, unknown> | null;
+  readonly occurred_at: string;
+}
+
+export interface ProxyAuthorization {
+  readonly id: number;
+  readonly tenant_id: number;
+  readonly shareholder_id: number;
+  readonly representative_user_id: number | null;
+  readonly representative_name_am: string | null;
+  readonly representative_name_en: string | null;
+  readonly representative_contact: string | null;
+  readonly reference_code: string;
+  readonly authority_scope: 'general' | 'limited';
+  readonly permitted_activities: readonly string[] | string | null;
+  readonly restrictions: string | null;
+  readonly effective_from: string;
+  readonly effective_until: string | null;
+  readonly status: ProxyAuthorizationStatus;
+  readonly identity_verification_status: 'pending' | 'verified' | 'failed';
+  readonly document_verification_status: 'pending' | 'verified' | 'failed';
+  readonly decision_reason: string | null;
+  readonly documents?: readonly ProxyAuthorizationDocument[];
+  readonly events?: readonly ProxyAuthorizationEvent[];
+}
+
+export interface ProxyAuthorizationDocument {
+  readonly id: number;
+  readonly file_id: number;
+  readonly document_type: 'signed_instrument' | 'representative_identity' | 'shareholder_identity' | 'supporting';
+  readonly verification_status: 'pending' | 'verified' | 'failed';
+  readonly verification_note: string | null;
+}
+
+export interface CreateProxyAuthorizationInput {
+  shareholder_id: number;
+  representative_user_id?: number;
+  representative_name_am?: string;
+  representative_name_en?: string;
+  representative_identity_number?: string;
+  representative_contact?: string;
+  authority_scope: 'general' | 'limited';
+  permitted_activities?: string[];
+  restrictions?: string;
+  effective_from: string;
+  effective_until?: string;
+}
+
+export async function listMyProxyAuthorizations(): Promise<readonly ProxyAuthorization[]> {
+  return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations/mine');
+}
+
+export async function listProxyAuthorizations(): Promise<readonly ProxyAuthorization[]> {
+  return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations');
+}
+
+export async function getProxyAuthorization(id: number): Promise<ProxyAuthorization> {
+  return api.get<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}`);
+}
+
+export async function createProxyAuthorization(input: CreateProxyAuthorizationInput): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>('/api/governance/proxy-authorizations', input);
+}
+
+export async function updateProxyAuthorization(id: number, input: Partial<CreateProxyAuthorizationInput>): Promise<ProxyAuthorization> {
+  return api.patch<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}`, input);
+}
+
+export async function attachProxyDocument(
+  id: number,
+  file: File,
+  documentType: ProxyAuthorizationDocument['document_type'],
+): Promise<ProxyAuthorizationDocument> {
+  const uploaded = await uploadFile({ file });
+  return api.post<ProxyAuthorizationDocument>(`/api/governance/proxy-authorizations/${id}/documents`, {
+    file_id: uploaded.id,
+    document_type: documentType,
+  });
+}
+
+export async function submitProxyAuthorization(id: number): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/submit`, {});
+}
+
+export async function verifyProxyIdentity(id: number, decision: 'verified' | 'failed', note?: string): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/verify-identity`, { decision, note });
+}
+
+export async function verifyProxyDocuments(id: number, documentId: number, decision: 'verified' | 'failed', note?: string): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/verify-documents`, { document_id: documentId, decision, note });
+}
+
+export async function removeProxyDocument(id: number, documentId: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/governance/proxy-authorizations/${id}/documents/${documentId}`);
+}
+
+export async function reviewProxyAuthorization(id: number, decision: 'reviewed' | 'correction_requested', reason: string): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/review`, { decision, reason });
+}
+
+export async function decideProxyAuthorization(id: number, decision: 'approved' | 'rejected', reason: string): Promise<ProxyAuthorization> {
+  const action = decision === 'approved' ? 'approve' : 'reject';
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/${action}`, { reason });
+}
+
+export async function changeProxyAuthorizationState(id: number, action: 'suspend' | 'revoke', reason: string): Promise<ProxyAuthorization> {
+  return api.post<ProxyAuthorization>(`/api/governance/proxy-authorizations/${id}/${action}`, { reason });
+}
+
+export async function assignProxyAuthorizationToMeeting(meetingId: number, authorizationId: number): Promise<unknown> {
+  return api.post<unknown>(`/api/governance/meetings/${meetingId}/proxy-authorizations/${authorizationId}`, {});
+}

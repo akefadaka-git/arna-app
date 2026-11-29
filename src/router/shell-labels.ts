@@ -1750,6 +1750,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'governance.body.view',
   },
   {
+    id: 'governance-proxies',
+    label: 'የውክልና ማረጋገጫ',
+    to: '/governance/proxies',
+    icon: 'users',
+    permission: 'governance.proxy.view',
+  },
+  {
     id: 'appointments',
     label: 'የቀጠሮ ማስያዣ',
     to: '/appointments',
@@ -1824,5 +1831,11 @@ export const portalNavItems: ReadonlyArray<NavItem> = [
     label: 'ብድሮቼ',
     to: '/my/loans',
     icon: 'coins',
+  },
+  {
+    id: 'my-proxies',
+    label: 'ውክልናዎቼ',
+    to: '/my/proxies',
+    icon: 'users',
   },
 ];
