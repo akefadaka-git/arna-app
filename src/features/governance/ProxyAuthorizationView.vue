@@ -129,6 +129,12 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
 async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
   reason.value = row.decision_reason ?? '';
+  try {
+    const detail = await getProxyAuthorization(row.id);
+    rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not load proxy details.';
+  }
 }
 
 onMounted(() => { void load(); });
