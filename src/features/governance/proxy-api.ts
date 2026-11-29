@@ -3,7 +3,7 @@ import { uploadFile } from '@/features/files/api';
 
 export type ProxyAuthorizationStatus =
   | 'draft' | 'submitted' | 'correction_requested' | 'reviewed'
-  | 'approved' | 'rejected' | 'suspended' | 'revoked';
+  | 'approved' | 'rejected' | 'suspended' | 'revoked' | 'expired';
 
 export interface ProxyAuthorization {
   readonly id: number;
