@@ -345,7 +345,7 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'integration-registry',
     label: 'የአቅራቢ ግንኙነቶች',
     to: '/admin/integrations',
-    icon: 'network',
+    icon: 'server',
     permission: 'platform.integrations.read',
   },
   {
@@ -359,14 +359,14 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'platform-settings',
     label: 'የመድረክ ቅንብሮች',
     to: '/admin/settings',
-    icon: 'settings',
+    icon: 'sliders',
     permission: 'platform.settings.read',
   },
   {
     id: 'platform-configuration',
     label: 'የመድረክ ውቅር',
     to: '/admin/configuration',
-    icon: 'sliders-horizontal',
+    icon: 'sliders',
     permission: 'platform.configuration.read',
   },
   {
