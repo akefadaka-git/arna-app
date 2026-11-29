@@ -1825,4 +1825,10 @@ export const portalNavItems: ReadonlyArray<NavItem> = [
     to: '/my/loans',
     icon: 'coins',
   },
+  {
+    id: 'my-proxies',
+    label: 'ውክልናዎቼ',
+    to: '/my/proxies',
+    icon: 'users',
+  },
 ];
