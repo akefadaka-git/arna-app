@@ -178,7 +178,8 @@ onMounted(() => { void load(); });
           </select>
         </label>
         <label v-if="form.authority_scope === 'limited'">የተፈቀዱ ተግባራት (በኮማ ይለዩ) / Permitted activities (comma-separated)
-          <input v-model="form.permitted_activities" required />
+          <input v-model="form.permitted_activities" placeholder="attend_meeting, vote, speak" required />
+          <small>Limited authority must explicitly include attend_meeting to represent attendance. Voting remains subject to the meeting's authorized ballot workflow.</small>
         </label>
         <label>ገደቦች / Restrictions
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
