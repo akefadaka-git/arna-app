@@ -2,7 +2,7 @@
 
 **Status:** A3 implementation contract / draft  
 **Authority:** Owner-authorized A3.1–A3.8  
-**Baseline:** `main` at `ffe0495c0eb7c8b5d2013419123aac5b68893d51`  
+**Baseline:** `main` at `329eaeaf10774c490d11a57cbf9cbd17a4168e3d`  
 **Target:** `admin.maalearna.com.et`  
 **Deployment:** Not authorized
 
