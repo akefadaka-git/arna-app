@@ -25,7 +25,7 @@ import {
 } from './api';
 import type { FinanceWorkspaceLabels } from './labels';
 import { financeWorkspaceEnglishLabels } from './labels';
-import { formatMoneyUnits, isSingleSidedPositive, parseMoneyUnits, sumMoney } from './money';
+import { formatMoneyUnits, isSingleSidedPositive, sumMoney } from './money';
 
 interface Props {
   labels: FinanceWorkspaceLabels;
