@@ -155,37 +155,37 @@ onMounted(() => { void load(); });
     <section v-if="!reviewMode && shareholderId" class="panel">
       <h2>አዲስ ውክልና / New authorization</h2>
       <form class="form-grid" @submit.prevent="saveDraft">
-        <label>Representative name (Amharic)
+        <label>የተወካይ ስም (አማርኛ) / Representative name (Amharic)
           <input v-model="form.representative_name_am" maxlength="190" />
         </label>
-        <label>Representative name (English)
+        <label>የተወካይ ስም (እንግሊዝኛ) / Representative name (English)
           <input v-model="form.representative_name_en" maxlength="190" />
         </label>
-        <label>Representative ARNA user ID (optional)
+        <label>የተወካይ ARNA መለያ ቁጥር (አማራጭ) / Representative ARNA user ID (optional)
           <input v-model="form.representative_user_id" type="number" min="1" />
         </label>
-        <label>Identity number (encrypted at rest)
+        <label>የመታወቂያ ቁጥር (በማከማቻ ጊዜ የተመሰጠረ) / Identity number (encrypted at rest)
           <input v-model="form.representative_identity_number" maxlength="100" autocomplete="off" />
         </label>
-        <label>Contact
+        <label>የመገኛ መረጃ / Contact
           <input v-model="form.representative_contact" maxlength="100" />
         </label>
-        <label>Authority scope
+        <label>የውክልና ወሰን / Authority scope
           <select v-model="form.authority_scope">
             <option value="general">General authority</option>
             <option value="limited">Limited authority</option>
           </select>
         </label>
-        <label v-if="form.authority_scope === 'limited'">Permitted activities (comma-separated)
+        <label v-if="form.authority_scope === 'limited'">የተፈቀዱ ተግባራት (በኮማ ይለዩ) / Permitted activities (comma-separated)
           <input v-model="form.permitted_activities" required />
         </label>
-        <label>Restrictions
+        <label>ገደቦች / Restrictions
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
         </label>
-        <label>Effective from
+        <label>የሚጀምርበት ቀን / Effective from
           <input v-model="form.effective_from" type="date" required />
         </label>
-        <label>Effective until (optional)
+        <label>የሚያበቃበት ቀን (አማራጭ) / Effective until (optional)
           <input v-model="form.effective_until" type="date" />
         </label>
         <button type="submit" :disabled="saving">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
@@ -211,20 +211,20 @@ onMounted(() => { void load(); });
           <p>Status: <strong>{{ row.status }}</strong></p>
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
           <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
-          <p v-if="row.restrictions">Restrictions: {{ row.restrictions }}</p>
+          <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
           <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>\n          <ul v-if="row.documents?.length" aria-label="Proxy documents">\n            <li v-for="document in row.documents" :key="document.id">{{ document.document_type }} · file #{{ document.file_id }} · {{ document.verification_status }}</li>\n          </ul>
 
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
             <h3>Supporting documents</h3>
-            <label>Signed proxy instrument
+            <label>የተፈረመ የውክልና ሰነድ / Signed proxy instrument
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setSignedFile" />
             </label>
-            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">Upload signed instrument</button>
-            <label>Representative identity document
+            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">የተፈረመ ሰነድ ጫን / Upload signed instrument</button>
+            <label>የተወካይ መታወቂያ ሰነድ / Representative identity document
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setIdentityFile" />
             </label>
-            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">Upload identity document</button>
-            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">Submit for verification</button>
+            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን / Upload identity document</button>
+            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ / Submit for verification</button>
           </div>
 
           <div v-if="reviewMode" class="section-block">
@@ -235,8 +235,8 @@ onMounted(() => { void load(); });
             <div class="actions">
               <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
               <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'verified', reason), 'Document verification recorded.')">Verify documents</button>\n              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyDocuments(row.id, 'failed', reason), 'Document verification failure recorded.')">Mark documents failed</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">Complete review</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">Request correction</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">ማስተካከያ ጠይቅ / Request correction</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'rejected', reason), 'Proxy authorization rejected.')">Reject</button>
               <button type="button" :disabled="saving || row.status !== 'approved' || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'suspend', reason), 'Authorization suspended.')">Suspend</button>
@@ -245,7 +245,7 @@ onMounted(() => { void load(); });
             <label>Assign to General Assembly meeting ID
               <input v-model="meetingId" type="number" min="1" />
             </label>
-            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => assignProxyAuthorizationToMeeting(Number(meetingId), row.id), 'Proxy assigned to meeting.')">Assign to meeting</button>
+            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => assignProxyAuthorizationToMeeting(Number(meetingId), row.id), 'Proxy assigned to meeting.')">ለጉባኤ መድብ / Assign to meeting</button>
           </div>
         </template>
       </section>
