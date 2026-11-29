@@ -85,6 +85,8 @@ jobs:
         run: npm run test:wallet-open-form-contract
       - name: Verify workspace dashboard route integration
         run: npm run test:workspace-dashboard-route-contract
+      - name: Verify Finance workspace route, API, ledger and source-mapping contracts
+        run: npm run test:finance-workspace-contract
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
       - name: Verify D08 Task workspace route, API ownership and RBAC contracts
