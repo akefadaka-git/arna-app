@@ -63,46 +63,6 @@ jobs:
         run: npm run test:owner-governed-lifecycle-workflow-contract
       - name: Verify Board Election shareholder source snapshot UI contract
         run: node --test tests/election-source-snapshot-contract.test.mjs
-      - name: Live read-only Governance API health and route authorization smoke
-        shell: bash
-        env:
-          ARNA_API_BASE_URL: https://api.maalearna.com.et
-        run: |
-          set -euo pipefail
-          health_file="$RUNNER_TEMP/arna-api-health.json"
-          curl --fail --silent --show-error --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30 \
-            "$ARNA_API_BASE_URL/api/health" -o "$health_file"
-          node --input-type=commonjs -e '
-            const fs = require("node:fs");
-            const raw = fs.readFileSync(process.argv[1], "utf8");
-            const body = JSON.parse(raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw);
-            if (body.success !== true || body.data?.status !== "ok") {
-              throw new Error("ARNA API health response did not match the success envelope");
-            }
-            console.log("Live API health:", JSON.stringify(body.data));
-          ' "$health_file"
-
-          routes=(
-            "/api/governance/elections"
-            "/api/governance/elections/1"
-            "/api/governance/elections/1/candidates"
-            "/api/governance/elections/1/authority-evidence"
-            "/api/governance/elections/1/committee/members"
-            "/api/governance/elections/1/shareholder-source-snapshots"
-            "/api/governance/elections/1/shareholder-source-snapshots/1"
-          )
-          for route in "${routes[@]}"; do
-            status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
-              -H 'Accept: application/json' -H 'Accept-Language: am' \
-              -o "$RUNNER_TEMP/arna-api-auth-response.json" -w '%{http_code}' \
-              "$ARNA_API_BASE_URL$route")"
-            if [[ "$status" != "401" ]]; then
-              echo "Expected unauthenticated read to be rejected with HTTP 401; got $status for $route"
-              cat "$RUNNER_TEMP/arna-api-auth-response.json"
-              exit 1
-            fi
-            echo "PASS: unauthenticated GET $route -> HTTP 401"
-          done
       - name: Type-check and build all applications
         run: npm run build
       - name: Verify root entry points, local assets, and deployment policy
@@ -257,3 +217,55 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
+      - name: Live read-only Governance API health and route authorization smoke
+        shell: bash
+        env:
+          ARNA_API_BASE_URL: https://api.maalearna.com.et
+        run: |
+          set -euo pipefail
+          health_file="$RUNNER_TEMP/arna-api-health.json"
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 --connect-timeout 10 --max-time 30 \
+            "$ARNA_API_BASE_URL/api/health" -o "$health_file"
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const raw = fs.readFileSync(process.argv[1], "utf8");
+            const body = JSON.parse(raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw);
+            if (body.success !== true || body.data?.status !== "ok") {
+              throw new Error("ARNA API health response did not match the success envelope");
+            }
+            console.log("Live API health:", JSON.stringify(body.data));
+          ' "$health_file"
+
+          routes=(
+            "/api/governance/elections"
+            "/api/governance/elections/1"
+            "/api/governance/elections/1/candidates"
+            "/api/governance/elections/1/authority-evidence"
+            "/api/governance/elections/1/committee/members"
+            "/api/governance/elections/1/shareholder-source-snapshots"
+            "/api/governance/elections/1/shareholder-source-snapshots/1"
+          )
+          failed=0
+          for route in "${routes[@]}"; do
+            status="$(curl --silent --show-error --connect-timeout 10 --max-time 30 \
+              -H 'Accept: application/json' -H 'Accept-Language: am' \
+              -o "$RUNNER_TEMP/arna-api-auth-response.json" -w '%{http_code}' \
+              "$ARNA_API_BASE_URL$route")"
+            if [[ "$status" != "401" ]]; then
+              echo "FAIL: expected HTTP 401, got $status for $route"
+              node --input-type=commonjs -e '
+                const fs = require("node:fs");
+                const raw = fs.readFileSync(process.argv[1], "utf8");
+                const body = JSON.parse(raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw);
+                console.log("Live route response:", JSON.stringify({ code: body.error?.code, message: body.error?.message }));
+              ' "$RUNNER_TEMP/arna-api-auth-response.json"
+              failed=1
+            else
+              echo "PASS: unauthenticated GET $route -> HTTP 401"
+            fi
+          done
+          if [[ "$failed" -ne 0 ]]; then
+            echo "Live Governance API route smoke failed; deployment baseline does not expose all required endpoints."
+            exit 1
+          fi
