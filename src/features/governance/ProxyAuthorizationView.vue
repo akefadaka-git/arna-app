@@ -229,6 +229,17 @@ onMounted(() => { void load(); });
             </article>
           </section>
 
+          <section v-if="row.events?.length" class="section-block" aria-label="Proxy audit history">
+            <h3>የለውጥ ታሪክ / Audit history</h3>
+            <ol class="event-list">
+              <li v-for="event in row.events" :key="event.id">
+                <strong>{{ event.event_type }}</strong>
+                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }}</span>
+                <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
+              </li>
+            </ol>
+          </section>
+
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
             <h3>Supporting documents</h3>
             <label>የተፈረመ የውክልና ሰነድ / Signed proxy instrument
@@ -285,6 +296,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .section-block { display: grid; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border, #d0d5dd); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .document-row { display: grid; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--color-border, #d0d5dd); }
+.event-list { display: grid; gap: .65rem; padding-left: 1.25rem; }
+.event-list li { display: grid; gap: .2rem; }
+.event-list time { color: var(--color-text-muted, #667085); font-size: .85rem; }
 .notice { color: #067647; }
 .error { color: #b42318; }
 @media (max-width: 760px) { .workspace-grid { grid-template-columns: 1fr; } }
