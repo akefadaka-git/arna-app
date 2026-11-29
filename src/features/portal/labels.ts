@@ -604,6 +604,8 @@ export interface PortalHomePageLabels extends PortalSharedLabels {
    */
   readonly loansLinkLabel: string;
   readonly loansLinkDescription: string;
+  readonly proxiesLinkLabel: string;
+  readonly proxiesLinkDescription: string;
 }
 
 // =============================================================================
@@ -1018,6 +1020,8 @@ export const portalHomePageLabels: PortalHomePageLabels = {
    */
   loansLinkLabel: 'ብድሮቼ',
   loansLinkDescription: 'የያዙት ብድሮች።',
+  proxiesLinkLabel: 'ውክልናዎቼ',
+  proxiesLinkDescription: 'የተመዘገቡ ውክልናዎችን ማስተዳደር።',
 };
 
 // -----------------------------------------------------------------------------
