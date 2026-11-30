@@ -175,18 +175,13 @@
  eight navigation targets.
 
  -----------------------------------------------------------------------------
- The draft chip
+ Document status chips
  -----------------------------------------------------------------------------
- A card whose document has status 'draft' renders a small chip
- with the label from legalCenterPageLabels.draftChipLabel. The
- chip is informational, not a warning — it tells the reader that
- the document exists and is a controlled draft, matching the
- document-control notice the document viewer renders when a
- document is opened.
-
- A document with status 'approved' renders no chip. The absence
- of a chip is the correct signal; a reader who wants the
- document's full status opens it and sees the metadata block.
+ Each card displays a status chip. Approved documents use the
+ approved label; controlled drafts retain the draft label. The
+ chip is text-based so status is not conveyed by color alone.
+ The individual document viewer repeats the status in metadata
+ and displays the corresponding approved/draft notice.
 
  -----------------------------------------------------------------------------
  Why <PageTitle> is used

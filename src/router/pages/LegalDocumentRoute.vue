@@ -490,6 +490,7 @@
  data-testid="legal-document-root"             on the outer <article>
  data-testid="legal-document-title"            on the <h1>
  data-testid="legal-document-draft-notice"     on the draft notice
+ data-testid="legal-document-approved-notice"  on the official approval notice
  data-testid="legal-document-metadata"         on the metadata <section>
  data-testid="legal-document-metadata-row"     on each metadata row
  data-testid="legal-document-toc"              on the TOC <nav>

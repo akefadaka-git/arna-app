@@ -70,25 +70,19 @@
  *     center link, and the not-found state's title and message.
  *
  * -----------------------------------------------------------------------------
- * Draft-status lifecycle
+ * Document-status lifecycle
  * -----------------------------------------------------------------------------
- * The Legal Center uses a document-control status model. In Stage 1
- * every document ships with status 'draft' — its legal text has
- * been authored but has not yet received final corporate/legal
- * approval. The document viewer renders the value from
- * `statusValues.draft` ("ረቂቅ") and the notice from `draftNotice`
- * whenever the document's status is 'draft'.
+ * The Legal Center supports draft, approved, superseded, and
+ * archived states. The current eight-document publication set is
+ * marked approved following the Company Owner's confirmation of
+ * shareholder and legal approval. The draft state and its notice
+ * remain available for future controlled revisions; superseded and
+ * archived states preserve historical lifecycle distinctions.
  *
- * The status values ('draft', 'approved', 'superseded', 'archived')
- * are the four states the UI can render. Stage 1 exercises only the
- * first two; the other two are present so the label set does not
- * have to be reissued when the lifecycle expands.
- *
- * The `draftNotice` wording is deliberate: "this document is a
- * draft submitted for legal review and final approval". It reads
- * like an enterprise document-control notice, not an error or a
- * placeholder warning. A reader sees a professionally-marked
- * controlled draft, not an unfinished page.
+ * The hub displays an explicit status chip. The document viewer
+ * displays the status in metadata and an approved-state notice or
+ * draft notice as appropriate. These are document-control signals;
+ * they do not modify legal body text.
  *
  * -----------------------------------------------------------------------------
  * Terms handled deliberately
