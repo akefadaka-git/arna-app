@@ -36,8 +36,10 @@ const pageComponents = computed(() => {
   const config = layoutConfig.value;
   if (!config) return [];
   const ids = config.page_templates[route.path] ?? [];
-  return ids.map((id) => config.components.find((component) => component.id === id))
-    .filter((component): component is NonNullable<typeof component> => Boolean(component && component.visible !== false));
+  return ids.flatMap((id) => {
+    const component = config.components.find((item) => item.id === id);
+    return component && component.visible !== false ? [component] : [];
+  });
 });
 function componentContent(component: PublicLayoutConfig['components'][number]): Record<string, unknown> {
   const value = component.content?.[locale.value];
