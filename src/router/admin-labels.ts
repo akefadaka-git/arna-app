@@ -321,6 +321,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     icon: 'globe',
     permission: 'public-content.review',
   },
+  {
+    id: 'public-site-layout',
+    label: 'የድረ-ገጽ አቀማመጥ አስተዳዳሪ',
+    to: '/admin/public-site-layout',
+    icon: 'layout-template',
+    permission: 'public-content.review',
+  },
 ];
 
 /**
