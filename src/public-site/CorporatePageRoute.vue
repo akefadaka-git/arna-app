@@ -2,8 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { fetchCorporatePage, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection } from '@/features/public-site/api';
-import { aranaBrandLabels } from '@/router/shell-labels';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
 const page = ref<CorporateSitePage | null>(null);
@@ -96,22 +95,15 @@ onMounted(() => void loadPage());
 </script>
 
 <template>
-  <div class="arna-site corporate-page-route">
-    <a class="skip-link" href="#page-content">{{ locale === 'am' ? 'ወደ ዋናው ይዘት ይሂዱ' : 'Skip to main content' }}</a>
-    <header class="site-header">
-      <div class="site-container site-header__inner">
-        <RouterLink class="brand" :to="{ path: '/', query: { locale } }">
-          <img class="public-home__emblem" src="/logo.png" alt="" width="43" height="43" />
-          <span class="brand__wordmark"><strong>{{ aranaBrandLabels.corporateName }}</strong><small>{{ aranaBrandLabels.productName }}</small></span>
-        </RouterLink>
-        <nav class="main-nav" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
-          <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
-          <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/${page?.alternate_slug || String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
-          <ThemePreferenceControl />
-        </nav>
-      </div>
-    </header>
-    <main id="page-content" class="site-container" aria-live="polite" tabindex="-1">
+  <PublicSiteLayout :locale="locale" corporate>
+    <template #navigation>
+      <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
+        <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
+        <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/${page?.alternate_slug || String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
+      </nav>
+    </template>
+    <div class="corporate-page-route">
+    <div id="page-content" class="site-container" aria-live="polite" tabindex="-1">
       <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
       <section v-else-if="failed || !page" role="status">
         <h1>{{ locale === 'am' ? 'ይህ ገጽ አልተገኘም' : 'Page not found' }}</h1>
@@ -150,18 +142,14 @@ onMounted(() => void loadPage());
           </a>
         </section>
       </article>
-    </main>
-  </div>
+    </div>
+    </div>
+  </PublicSiteLayout>
 </template>
 
 <style scoped>
 .site-container { width: min(100% - 2rem, 900px); margin-inline: auto; }
-.site-header { border-bottom: 1px solid var(--arna-public-border-subtle); }
-.site-header__inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; }
-.brand__wordmark { display: grid; gap: .2rem; }
-.brand__wordmark small { color: var(--arna-public-text-secondary); }
-.main-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.corporate-route-navigation { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; }
 .corporate-page-route__section { margin-block: 2rem; padding-block: 1.5rem; border-top: 1px solid var(--arna-public-border-subtle); }
 .corporate-page-route__section h2 { margin-block: 0 .75rem; }
 .corporate-page-route__image, .corporate-page-route__item img { display: block; max-width: 100%; height: auto; border-radius: .75rem; }
@@ -172,5 +160,5 @@ onMounted(() => void loadPage());
 .corporate-page-route__note { color: var(--arna-public-text-secondary); }
 .corporate-page-route__cta { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .65rem 1rem; border-radius: .5rem; text-decoration: none; border: 1px solid var(--arna-public-border-strong); }
 
-@media (max-width: 36rem) { .site-header__inner { padding-block: .75rem; } .main-nav { width: 100%; } }
+
 </style>

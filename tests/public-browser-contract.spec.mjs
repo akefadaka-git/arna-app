@@ -81,6 +81,21 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('ARNA public site browser contract', () => {
+  test('does not invent corporate sections when the CMS has no published homepage', async ({ page }) => {
+    await page.route('**/api/public/site/home*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: null }),
+      });
+    });
+
+    await page.goto(baseUrl);
+    await expect(page.getByRole('status')).toContainText('ገና የታተመ ዋና ገጽ የለም');
+    await expect(page.getByRole('heading', { name: 'Community Responsibility' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Shared progress.' })).toHaveCount(0);
+  });
+
   test('renders the Amharic CMS homepage at desktop and mobile widths without horizontal page overflow', async ({ page }) => {
     for (const viewport of [
       { width: 320, height: 740 },
@@ -106,8 +121,8 @@ test.describe('ARNA public site browser contract', () => {
 
   test('gives the public brand a visible accessible name and labels its navigation', async ({ page }) => {
     await page.goto(baseUrl);
-    const header = page.locator('.site-header');
-    const brand = header.locator('.site-header__inner > a.brand');
+    const header = page.locator('.public-site-layout__header');
+    const brand = header.locator('.public-site-layout__brand');
     const navigation = header.getByRole('navigation', { name: 'ዋና አሰሳ' });
     await expect(brand).toBeVisible();
     await expect(brand).toContainText('ARNA');
@@ -117,15 +132,33 @@ test.describe('ARNA public site browser contract', () => {
     await expect(navigation.getByRole('link', { name: 'ግባ' })).toHaveCount(0);
   });
 
+  test('uses the shared ARNA public shell, brand assets, theme control and footer', async ({ page }) => {
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-layout')).toBeVisible();
+    await expect(page.locator('.public-site-layout__header')).toBeVisible();
+    await expect(page.locator('.public-site-layout__brand img')).toHaveAttribute('src', '/logo.png');
+    await expect(page.getByTestId('theme-preference-control')).toBeVisible();
+    await expect(page.locator('.public-site-layout__footer')).toBeVisible();
+    await expect(page.locator('.public-site-layout__footer')).toContainText('ARNA');
+  });
+
+  test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
+    await page.goto(baseUrl);
+    const access = page.getByRole('navigation', { name: 'የተጠቃሚ መግቢያዎች' });
+    await expect(access.getByRole('link', { name: 'የድርጅት መግቢያ' })).toHaveAttribute('href', 'https://app.maalearna.com.et/');
+    await expect(access.getByRole('link', { name: 'የባለአክሲዮን መግቢያ' })).toHaveAttribute('href', 'https://portal.maalearna.com.et/');
+    await expect(access.getByRole('link', { name: 'የአስተዳደር መግቢያ' })).toHaveAttribute('href', 'https://admin.maalearna.com.et/');
+  });
+
   test('supports keyboard skip navigation and visible focus', async ({ page }) => {
     await page.goto(baseUrl);
     await page.keyboard.press('Tab');
-    const skipLink = page.locator('.skip-link');
+    const skipLink = page.locator('.public-site-layout__skip-link');
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeVisible();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#main-content$/);
-    await expect(page.locator('#main-content')).toBeVisible();
+    await expect(page).toHaveURL(/#public-site-main$/);
+    await expect(page.locator('#public-site-main')).toBeVisible();
   });
 
   test('provides labeled primary navigation and working public routes', async ({ page }) => {
@@ -250,6 +283,12 @@ test.describe('ARNA public site browser contract', () => {
     ];
     for (const routePath of ['/en/about', '/en/content/news/story', '/contribute']) {
       await page.goto(new URL(routePath, baseUrl).toString());
+      if (routePath !== '/contribute') {
+        await expect(page.getByTestId('public-site-layout')).toBeVisible();
+        await expect(page.locator('.public-site-layout__header')).toBeVisible();
+        await expect(page.locator('.public-site-layout__footer')).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'Application access' })).toBeVisible();
+      }
       const themeControl = page.getByTestId('theme-preference-control');
       await expect(themeControl).toBeVisible();
       await themeControl.selectOption('dark');
@@ -271,10 +310,10 @@ test.describe('ARNA public site browser contract', () => {
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.keyboard.press('Tab');
-      const skip = page.locator(routePath === '/contribute' ? '.contribute-skip-link' : '.skip-link');
+      const skip = page.locator(routePath === '/contribute' ? '.contribute-skip-link' : '.public-site-layout__skip-link');
       await expect(skip).toBeFocused();
       await page.keyboard.press('Enter');
-      const targetId = routePath === '/en/about' ? '#page-content' : routePath === '/en/content/news/story' ? '#entry-content' : '#contribute-main';
+      const targetId = routePath === '/en/about' || routePath === '/en/content/news/story' ? '#public-site-main' : '#contribute-main';
       await expect(page).toHaveURL(new RegExp(targetId.replace('#', '#')));
       await expect(page.locator(targetId)).toHaveAttribute('tabindex', '-1');
       await expect(page.locator(targetId)).toBeFocused();

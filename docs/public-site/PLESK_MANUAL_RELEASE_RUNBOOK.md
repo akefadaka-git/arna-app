@@ -22,7 +22,9 @@
 5. Take a full database backup and preserve the current API and public-site files for rollback. Record backup timestamp and restore location.
 6. Confirm there is a supported Plesk control-panel method to run Laravel Artisan commands with the site's PHP 8.3 runtime. Do not expose an unauthenticated web route or temporary public PHP script to run migrations.
 
-## 2. Build the public static site
+## 2. Build and publish the same corporate site at both public origins
+
+The exact same `dist-public/` artifact must serve both `https://www.maalearna.com.et/` and `https://api.maalearna.com.et/`. The API origin remains the canonical API endpoint for `/api/*`; its browser root and corporate deep links render the same public Vue application. Do not replace Laravel's `public/index.php` or its Laravel `.htaccess` when installing the static files on the API host.
 
 On a trusted build machine with Node.js 22 and npm 10 or later:
 
@@ -32,7 +34,7 @@ npm run build:public
 npm run test:public-build-smoke
 ```
 
-The production static output is `dist-public/`. Upload the **contents** of this directory to the `httpdocs` document root for `www.maalearna.com.et`, preserving the generated asset paths. Do not upload the repository, `node_modules`, source maps unless deliberately required, or development files.
+The production static output is `dist-public/`. Upload the **contents** of this directory to the `httpdocs` document root for `www.maalearna.com.et`, preserving the generated asset paths. Install the same build at the Laravel API host's `httpdocs`/`public` document root as well: copy `index.html`, `assets/`, `logo.png`, favicon files, and other generated public assets, but explicitly preserve Laravel's existing `index.php` and `.htaccess` (do not copy the static-site `.htaccess` over the Laravel file). The Laravel web root and non-API deep-link routes serve `public/index.html`; `/api/*` remains routed through Laravel API routes. Confirm the deployed artifact SHA is identical at both origins. Do not upload the repository, `node_modules`, source maps unless deliberately required, or development files.
 
 The app repository's other build outputs target separate subdomains. Do not overwrite the workspace, shareholder portal, or admin subdomain document roots as part of this public-site release.
 

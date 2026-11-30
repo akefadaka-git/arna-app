@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
@@ -56,7 +56,6 @@ const communitySection = (section: CorporateSiteSection) =>
 const visibleSections = computed(() => (page.value?.sections ?? []).filter((section) =>
   communitySection(section) || section.content.visible !== false
 ));
-const hasCommunitySection = computed(() => visibleSections.value.some(communitySection));
 const approvedProjects = (section: CorporateSiteSection) => {
   const projects = sectionData(section).projects ?? [];
   return projects.filter((project) => (project as typeof project & { public_approved?: boolean }).public_approved === true);
@@ -182,37 +181,23 @@ watch(() => route.query.locale, (value) => {
 </script>
 
 <template>
-  <div class="dynamic-corporate-site" data-testid="dynamic-corporate-site">
-    <a class="skip-link" href="#main-content">{{ locale === 'am' ? 'ወደ ዋናው ይዘት ይሂዱ' : 'Skip to main content' }}</a>
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" :href="locale === 'en' ? '/?locale=en' : '/'">
-          <img src="/logo.png" alt="" width="44" height="44">
-          <span><strong>{{ page?.title || 'Maale Arna' }}</strong><small>ARNA</small></span>
+  <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
+    <template #navigation>
+      <nav v-if="navSections.length || pages.length" class="corporate-home-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
+        <a v-for="(section, index) in navSections" :key="section.id || index" :href="`#${sectionId(section, index)}`">
+          {{ sectionData(section).nav_label || sectionData(section).title }}
         </a>
-        <nav v-if="navSections.length || pages.length" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
-          <a v-for="(section, index) in navSections" :key="section.id || index" :href="`#${sectionId(section, index)}`">
-            {{ sectionData(section).nav_label || sectionData(section).title }}
-          </a>
-          <a v-for="item in pages" :key="item.public_id" :href="`/${locale}/${item.slug}`">{{ item.title }}</a>
-        </nav>
-        <ThemePreferenceControl />
-        <button type="button" class="locale-switch" @click="switchLocale">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</button>
-      </div>
-    </header>
-
-    <main id="main-content" tabindex="-1">
+        <a v-for="item in pages" :key="item.public_id" :href="`/${locale}/${item.slug}`">{{ item.title }}</a>
+      </nav>
+    </template>
       <div v-if="loading" class="state-panel" role="status">{{ locale === 'am' ? 'ይዘት በመጫን ላይ…' : 'Loading published content…' }}</div>
       <template v-else-if="error">
         <div class="state-panel" role="alert">{{ locale === 'am' ? 'ይዘቱን ማምጣት አልተቻለም። እባክዎ ቆይተው ይሞክሩ።' : 'Published content could not be loaded. Please try again later.' }}</div>
-        <section class="content-section content-section--responsibility" aria-labelledby="responsibility-error-title">
-          <div class="content-section__inner"><h1 id="responsibility-error-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h1>
-            <p class="section-copy">{{ locale === 'am' ? 'የድርጅቱ ቅድሚያ አቅጣጫዎች ትምህርት፣ ጤና፣ አካባቢ ጥበቃ እና አካባቢያዊ ኢኮኖሚያዊ እድሎች ናቸው። የተወሰኑ ፕሮጀክቶች ሲጸድቁና ሲመዘገቡ ብቻ ይታያሉ።' : 'Corporate priorities are education, health, environmental care and local economic opportunity. Specific projects appear only after approval and documentation.' }}</p>
-          </div>
-        </section>
       </template>
+      <div v-else-if="!page" class="state-panel" role="status">
+        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በARNA አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ARNA Admin Console.' }}
+      </div>
       <template v-else>
-        <template v-if="page">
         <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
           class="content-section" :class="{ 'content-section--hero': ['hero', 'banner'].includes(section.type.toLowerCase()), 'content-section--responsibility': communitySection(section) }">
           <div class="content-section__inner">
@@ -242,12 +227,6 @@ watch(() => route.query.locale, (value) => {
             <div v-if="safePublicHref(sectionData(section).image_url || '')" class="section-image">
               <img :src="safePublicHref(sectionData(section).image_url || '')" :alt="sectionData(section).image_alt || sectionData(section).title || ''" loading="lazy">
             </div>
-            <div v-if="communitySection(section) && !sectionData(section).items?.length" class="content-grid">
-              <article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article>
-            </div>
             <div v-if="sectionData(section).items?.length" class="content-grid">
               <article v-for="(item, itemIndex) in sectionData(section).items" :key="itemIndex" class="content-card">
                 <img v-if="item.image_url" :src="item.image_url" :alt="item.image_alt || item.title || ''" loading="lazy">
@@ -268,26 +247,6 @@ watch(() => route.query.locale, (value) => {
           </div>
         </section>
         <p v-if="!visibleSections.length" class="state-panel">{{ locale === 'am' ? 'የታተሙ የይዘት ክፍሎች የሉም።' : 'No published page sections are available.' }}</p>
-        <section v-if="page && !hasCommunitySection" class="content-section content-section--responsibility" aria-labelledby="responsibility-fallback-title">
-          <div class="content-section__inner"><h2 id="responsibility-fallback-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h2>
-            <p class="section-copy">{{ locale === 'am' ? 'የድርጅቱ ቅድሚያ አቅጣጫዎች ትምህርት፣ ጤና፣ አካባቢ ጥበቃ እና አካባቢያዊ ኢኮኖሚያዊ እድሎች ናቸው። ፕሮጀክቶች የሚታዩት ሲጸድቁና በሰነድ ሲደገፉ ብቻ ነው።' : 'Corporate priorities are education, health, environmental care and local economic opportunity. Projects are published only after approval and documentation.' }}</p>
-            <div class="content-grid"><article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article></div>
-          </div>
-        </section>
-        </template>
-        <section v-else class="content-section content-section--responsibility" aria-labelledby="responsibility-fallback-title">
-          <div class="content-section__inner">
-            <p class="eyebrow">{{ locale === 'am' ? 'የድርጅቱ ቋሚ ቁርጠኝነት' : 'PERMANENT CORPORATE COMMITMENT' }}</p>
-            <h1 id="responsibility-fallback-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h1>
-            <p class="section-copy">{{ locale === 'am' ? 'በትምህርት፣ በጤና፣ በአካባቢ ጥበቃ እና በአካባቢያዊ ኢኮኖሚያዊ እድሎች ላይ የሚያተኩሩ የድርጅቱ ቅድሚያ አቅጣጫዎች። የተወሰኑ ፕሮጀክቶች በይፋ የሚታዩት ሲጸድቁና ሲመዘገቡ ብቻ ነው።' : 'Corporate priorities include education, community health, environmental care and local economic opportunity. Specific projects are published only after approval and documentation.' }}</p>
-            <div class="content-grid">
-              <article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article>
-            </div>
-          </div>
-        </section>
         <section v-for="group in feedGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
           <div class="content-section__inner">
             <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
@@ -352,26 +311,13 @@ watch(() => route.query.locale, (value) => {
           <div class="content-section__inner"><h2 class="section-title">{{ locale === 'am' ? 'የአክሲዮን ሰነድ ማረጋገጫ' : 'Share certificate verification' }}</h2><p class="section-copy">{{ locale === 'am' ? 'የአክሲዮን ሰነድዎን በይፋዊ የማረጋገጫ ገጽ ያረጋግጡ።' : 'Verify a share certificate through the official verification page.' }}</p><RouterLink to="/verify">{{ locale === 'am' ? 'ሰነድ ያረጋግጡ' : 'Verify document' }}</RouterLink></div>
         </section>
       </template>
-    </main>
-
-    <footer class="site-footer">
-      <p>{{ page?.title || 'Maale Arna' }}</p>
-      <small>{{ locale === 'am' ? 'ይፋዊ የድርጅት ድረ ገጽ' : 'Official corporate website' }}</small>
-    </footer>
-  </div>
+  </PublicSiteLayout>
 </template>
 
 <style scoped>
-.dynamic-corporate-site{min-height:100vh;background:var(--arna-public-page-surface);color:var(--arna-public-text-primary)}
-.skip-link{position:absolute;left:-9999px;top:1rem;z-index:10;background:var(--arna-public-surface);padding:.75rem}
-.skip-link:focus{left:1rem}
-.site-header{position:sticky;top:0;z-index:5;background:var(--arna-public-surface-overlay);border-bottom:1px solid var(--arna-public-border-subtle);backdrop-filter:blur(12px)}
-.site-header__inner{max-width:1200px;margin:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:1.5rem}
-.brand{display:flex;align-items:center;gap:.75rem;color:inherit;text-decoration:none;min-width:180px}
-.brand span{display:grid;gap:.1rem}.brand small{letter-spacing:.18em;font-size:.7rem}
-.site-header nav{display:flex;flex:1;flex-wrap:wrap;gap:.8rem;justify-content:center}
-.site-header nav a,.content-card a{color:inherit;text-decoration:none}.site-header nav a:hover,.content-card a:hover{text-decoration:underline}
-.locale-switch,.section-cta{border:1px solid currentColor;border-radius:999px;padding:.65rem 1rem;background:transparent;color:inherit;text-decoration:none;cursor:pointer}
+.corporate-home-navigation{display:flex;flex:1;align-items:center;flex-wrap:wrap;gap:.8rem;justify-content:center;min-width:0}
+.corporate-home-navigation a,.content-card a{color:inherit;text-decoration:none}.corporate-home-navigation a:hover,.content-card a:hover{text-decoration:underline}
+.section-cta{border:1px solid currentColor;border-radius:999px;padding:.65rem 1rem;background:transparent;color:inherit;text-decoration:none;cursor:pointer}
 .content-section{padding:clamp(3rem,7vw,6rem) 1.5rem;border-bottom:1px solid var(--arna-public-border-subtle)}
 .content-section__inner{max-width:1100px;margin:auto}
 .content-section--hero{background:linear-gradient(135deg,var(--arna-public-brand-anchor),var(--arna-public-action));color:var(--arna-public-surface);padding-block:clamp(5rem,12vw,9rem)}
@@ -389,6 +335,6 @@ watch(() => route.query.locale, (value) => {
 .section-image{max-width:900px;margin-top:2rem}.section-cta{display:inline-block;margin-top:1.5rem}
 .state-panel{max-width:900px;margin:5rem auto;padding:2rem;text-align:center}
 .public-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:850px}.public-form label{display:grid;gap:.4rem;font-weight:600}.public-form input,.public-form select,.public-form textarea{width:100%;min-width:0;padding:.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.5rem;background:var(--arna-public-surface);color:inherit;font:inherit}.public-form button{justify-self:start;border:0;border-radius:999px;padding:.8rem 1.4rem;background:var(--arna-public-action);color:white;font:inherit;cursor:pointer}.public-form button:disabled{opacity:.55;cursor:wait}.public-form .consent,.public-form p{grid-column:1/-1}.public-form .consent{display:flex;align-items:center}.public-form .consent input{width:auto}.honeypot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.site-footer{padding:2.5rem 1.5rem;text-align:center;background:var(--arna-public-brand-anchor);color:var(--arna-color-white)}.site-footer p{margin:0 0 .4rem}
-@media(max-width:760px){.public-form{grid-template-columns:1fr}.site-header__inner{align-items:flex-start;flex-wrap:wrap}.site-header nav{order:3;flex-basis:100%;justify-content:flex-start}.brand{flex:1}.content-section{padding-inline:1rem}}
+.content-section{scroll-margin-top:6rem}
+@media(max-width:760px){.public-form{grid-template-columns:1fr}.corporate-home-navigation{flex-basis:100%;justify-content:flex-start}.content-section{padding-inline:1rem}}
 </style>

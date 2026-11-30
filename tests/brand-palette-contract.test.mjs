@@ -63,19 +63,18 @@ test('public-site foreground roles meet WCAG AA normal-text contrast on assigned
 
 test('public home consumes shared semantic roles instead of its previous local palette', () => {
   assert.match(publicHome, /--arna-public-brand-anchor/);
-  assert.match(publicHome, /--arna-public-page-surface/);
+  assert.match(publicLayout, /--arna-public-page-surface/);
   assert.match(publicHome, /--arna-public-text-secondary/);
   assert.doesNotMatch(publicHome, /--public-(?:navy|blue|gold|ivory|ink)\s*:/);
   assert.doesNotMatch(publicHome, /#123f78|#168bff|#e5b542|#202b38|#5c6571|#4d5967|#596472|#65707c/i);
 });
 
 test('public branding uses approved emblem and shared semantic roles', () => {
-  assert.match(publicHome, /src="\/logo\.png"/);
-  assert.match(publicHome, /page\?\.title \|\| 'Maale Arna'/);
-  assert.match(publicHome, /<small>ARNA<\/small>/);
+  assert.match(publicLayout, /src="\/logo\.png"/);
+  assert.match(publicLayout, /<small>ARNA<\/small>/);
   assert.doesNotMatch(publicHome, /masesBrandLabels\.productName/);
   assert.match(publicLayout, /aranaBrandLabels\.fullCorporateIdentity/);
-  assert.match(publicHome, /class="brand"/);
+  assert.match(publicLayout, /class="public-site-layout__brand"/);
   assert.match(publicLayout, /--arna-public-page-surface/);
   assert.match(publicLayout, /--arna-public-text-primary/);
   assert.match(publicLayout, /--arna-public-border-subtle/);

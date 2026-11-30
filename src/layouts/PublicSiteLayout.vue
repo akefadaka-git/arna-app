@@ -3,9 +3,12 @@ import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { aranaBrandLabels } from '@/router/shell-labels';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
 
 const route = useRoute();
-const locale = computed(() => route.query.locale === 'en' ? 'en' : 'am');
+const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean; localeControl?: boolean }>(), { corporate: false, localeControl: false });
+const emit = defineEmits<{ (event: 'switch-locale'): void }>();
+const locale = computed(() => props.locale ?? (route.query.locale === 'en' ? 'en' : 'am'));
 const copy = computed(() => locale.value === 'en' ? {
   skip: 'Skip to main content',
   navigation: 'Main navigation',
@@ -28,15 +31,20 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
   <div class="public-site-layout" data-testid="public-site-layout" :lang="locale">
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header">
-      <nav class="public-site-layout__nav" :aria-label="copy.navigation">
-        <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}</span></RouterLink>
+      <div class="public-site-layout__nav">
+        <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="`${aranaBrandLabels.fullCorporateIdentity} ARNA`"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }} <small>ARNA</small></span></RouterLink>
         <div class="public-site-layout__links">
-          <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
-          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
-          <RouterLink :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
+          <slot name="navigation" />
+          <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
+          <nav v-if="!props.corporate" :aria-label="copy.navigation">
+            <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
+            <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+          </nav>
+          <button v-if="props.corporate && props.localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
+          <RouterLink v-else-if="!props.corporate" :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
           <ThemePreferenceControl />
         </div>
-      </nav>
+      </div>
     </header>
     <main id="public-site-main" class="public-site-layout__content" tabindex="-1">
       <slot />
@@ -119,6 +127,8 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
 .public-site-layout a:focus-visible,
 .public-site-layout__content:focus-visible { outline: 3px solid var(--arna-public-action); outline-offset: 3px; }
 .public-site-layout__content { flex: 1; min-width: 0; }
+.public-site-layout__locale { min-height:2.5rem; padding:.5rem .85rem; border:1px solid var(--arna-public-border-strong); border-radius:999px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.public-site-layout__locale:focus-visible { outline:3px solid var(--arna-public-action); outline-offset:3px; }
 @media (max-width: 36rem) {
   .public-site-layout__nav { align-items: flex-start; flex-direction: column; }
   .public-site-layout__links { justify-content: flex-start; }
