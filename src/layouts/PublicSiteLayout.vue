@@ -50,7 +50,7 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
     <footer class="public-site-layout__footer">
       <nav :aria-label="copy.footer">
         <RouterLink v-if="!props.corporate" to="/legal">{{ copy.legal }}</RouterLink>
-        <span v-if="!corporate" aria-hidden="true">·</span>
+        <span v-if="!props.corporate" aria-hidden="true">·</span>
         <RouterLink v-if="!corporate" to="/verify">{{ copy.verification }}</RouterLink>
         <strong v-else>{{ aranaBrandLabels.fullCorporateIdentity }}</strong>
       </nav>
