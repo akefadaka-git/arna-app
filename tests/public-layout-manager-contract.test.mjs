@@ -16,7 +16,7 @@ test('visual public layout manager is registered behind the existing public-cont
 });
 
 test('layout editor exposes visual regions, localized controls, responsive preview and governed lifecycle', () => {
-  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Save draft', 'Approve', 'Publish']) {
+  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Assign components to page', 'toggleTemplateComponent', 'component.content.am.title', 'component.content.en.title', 'Save draft', 'Approve', 'Publish']) {
     assert.ok(editor.includes(contract), `missing layout manager capability: ${contract}`);
   }
   assert.match(editor, /label\.am/);
@@ -32,7 +32,7 @@ test('public shell consumes only the published layout endpoint and keeps an acce
   assert.match(publicShell, /accessible built-in shell/);
   assert.match(publicShell, /public-site-layout__skip-link/);
   assert.match(publicShell, /public-site-layout__sidebar/);
-  assert.match(publicShell, /public-site-layout__footer-columns/);
+  assert.match(publicShell, /public-site-layout__footer-columns/);\n  assert.match(publicShell, /pageComponents/);\n  assert.match(publicShell, /data-component-type/);
   assert.doesNotMatch(publicShell, /\/api\/admin\/corporate-site\/layout/);
 });
 
