@@ -337,9 +337,12 @@ async function selected(row: ProxyAuthorization): Promise<void> {
   reason.value = row.decision_reason ?? '';
   if (props.reviewMode && row.appointment_scope_type === 'election' && row.appointment_scope_id) {
     try { electionClaims.value = await listProxyElectionEntitlementClaims(row.appointment_scope_id); } catch { electionClaims.value = []; }
+  } else {
+    electionClaims.value = row.entitlement_claims ?? [];
   }
   try {
     const detail = await getProxyAuthorization(row.id);
+    if (!props.reviewMode) electionClaims.value = detail.entitlement_claims ?? [];
     rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not load proxy details.';
@@ -500,13 +503,15 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             </article>
           </section>
 
-          <section v-if="reviewMode" class="section-block" aria-label="Election proxy voting eligibility">
+          <section v-if="row.appointment_scope_type === 'election'" class="section-block" aria-label="Election proxy voting eligibility">
             <h3>Election voting eligibility · separate from attendance</h3>
-            <label>Election ID
-              <input v-model="electionId" type="number" min="1" inputmode="numeric" />
-            </label>
-            <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId || Number(electionId) !== row.appointment_scope_id"
-              @click="checkElectionEligibility(row.id)">Check election voting eligibility</button>
+            <div v-if="reviewMode">
+              <label>Election ID
+                <input v-model="electionId" type="number" min="1" inputmode="numeric" />
+              </label>
+              <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId || Number(electionId) !== row.appointment_scope_id"
+                @click="checkElectionEligibility(row.id)">Check election voting eligibility</button>
+            </div>
             <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
             <div v-if="electionEligibility" role="status">
               <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
