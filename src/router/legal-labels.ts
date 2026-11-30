@@ -361,6 +361,9 @@ export interface LegalCenterPageLabels {
    */
   readonly draftChipLabel: string;
 
+  /** Status chip for a document approved by the Company's shareholders and legal review. */
+  readonly approvedChipLabel: string;
+
   /** Footer link label for the existing application login destination. */
   readonly backToLoginLabel: string;
 
@@ -518,6 +521,9 @@ export interface LegalDocumentPageLabels {
    */
   readonly draftNotice: string;
 
+  /** Official status notice for a document whose approval is confirmed. */
+  readonly approvedNotice: string;
+
   /**
    * The heading above the table of contents. Rendered as an <h2>
    * immediately above the <nav>.
@@ -589,6 +595,7 @@ export const legalCenterPageLabels: LegalCenterPageLabels = {
     additional: 'ሌሎች ሕጋዊ መረጃዎች',
   },
   draftChipLabel: 'ረቂቅ',
+  approvedChipLabel: 'ጸድቋል',
   backToLoginLabel: 'ወደ መግቢያ ይመለሱ',
   backToPublicHomeLabel: 'ወደ መነሻ ገጽ ይመለሱ',
 };
@@ -621,6 +628,8 @@ export const legalDocumentPageLabels: LegalDocumentPageLabels = {
   },
   draftNotice:
     'ይህ ሰነድ ለሕጋዊ ግምገማና ለመጨረሻ ማጽደቅ የቀረበ ረቂቅ ሰነድ ነው።',
+  approvedNotice:
+    'ይህ ሰነድ በባለአክሲዮኖችና በሕጋዊ ግምገማ የጸደቀ ይፋዊ የማኅበሩ ሰነድ ነው።',
   tocHeading: 'ይዘት',
   tocAriaLabel: 'የሰነዱ ይዘት',
   versionHistoryHeading: 'የለውጥ ታሪክ',
