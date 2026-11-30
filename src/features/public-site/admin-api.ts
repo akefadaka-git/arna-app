@@ -166,3 +166,20 @@ export async function publishPublicLayout(expectedVersion: number): Promise<Publ
 export async function previewPublicLayoutDraft(): Promise<{ config: import('./api').PublicLayoutConfig; version: number; status: string }> {
   return api.get(`${base}/layout/preview`);
 }
+
+
+export interface PublicLayoutRevision {
+  readonly id: number;
+  readonly version: number;
+  readonly published_by: number | null;
+  readonly published_at: string;
+}
+export async function getPublicLayoutHistory(): Promise<PublicLayoutRevision[]> {
+  return api.get<PublicLayoutRevision[]>(`${base}/layout/history`);
+}
+export async function restorePublicLayoutRevision(revisionId: number, expectedVersion: number): Promise<PublicLayoutAdminRecord> {
+  return api.post<PublicLayoutAdminRecord>(`${base}/layout/restore`, {
+    revision_id: revisionId,
+    expected_version: expectedVersion,
+  });
+}
