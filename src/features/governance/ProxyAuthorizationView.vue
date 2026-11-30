@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   attachProxyDocument,
   assignProxyAuthorizationToMeeting,
@@ -9,6 +9,7 @@ import {
   downloadProxyDocument,
   evaluateProxyElectionEligibility,
   reserveProxyElectionEntitlement,
+  searchProxyRepresentativeShareholders,
   listMyProxyAuthorizations,
   listProxyElectionEntitlementClaims,
   listProxyAuthorizations,
@@ -20,7 +21,9 @@ import {
   verifyProxyDocuments,
   verifyProxyIdentity,
 } from './proxy-api';
-import type { ProxyAuthorization, ProxyElectionEligibility, ProxyElectionEntitlementClaim } from './proxy-api';
+import type { ProxyAuthorization, ProxyElectionEligibility, ProxyElectionEntitlementClaim, ProxyRepresentativeShareholder } from './proxy-api';
+import { getShareholder } from '@/features/shareholders/api';
+import type { Shareholder } from '@/features/shareholders/api';
 import { listGovernanceMeetings } from './attendance-api';
 import type { GovernanceMeeting } from './attendance-api';
 
@@ -28,6 +31,14 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
   reviewMode: false,
 });
 const rows = ref<readonly ProxyAuthorization[]>([]);
+const principalShareholder = ref<Shareholder | null>(null);
+const representativeType = ref<'shareholder' | 'non_shareholder'>('shareholder');
+const representativeSearch = ref('');
+const representativeMatches = ref<readonly ProxyRepresentativeShareholder[]>([]);
+const selectedRepresentativeShareholder = ref<ProxyRepresentativeShareholder | null>(null);
+const searchingRepresentatives = ref(false);
+let representativeSearchTimer: ReturnType<typeof setTimeout> | undefined;
+let representativeLookupSequence = 0;
 const meetings = ref<readonly GovernanceMeeting[]>([]);
 const loading = ref(false);
 const saving = ref(false);
@@ -47,6 +58,7 @@ const form = ref({
   representative_identity_number: '',
   representative_contact: '',
   representative_user_id: '',
+  representative_shareholder_id: '',
   authority_scope: 'general' as 'general' | 'limited',
   appointment_scope_type: 'meeting' as 'meeting' | 'election',
   appointment_scope_id: '',
@@ -55,6 +67,70 @@ const form = ref({
   effective_from: new Date().toISOString().slice(0, 10),
   effective_until: '',
 });
+
+watch(representativeSearch, (value) => {
+  if (representativeSearchTimer) clearTimeout(representativeSearchTimer);
+  const query = value.trim();
+  const sequence = ++representativeLookupSequence;
+  if (query.length < 2 || representativeType.value !== 'shareholder') {
+    representativeMatches.value = [];
+    searchingRepresentatives.value = false;
+    return;
+  }
+  representativeSearchTimer = setTimeout(async () => {
+    searchingRepresentatives.value = true;
+    try {
+      const matches = await searchProxyRepresentativeShareholders(query);
+      if (sequence === representativeLookupSequence) representativeMatches.value = matches;
+    } catch (err) {
+      if (sequence === representativeLookupSequence) {
+        representativeMatches.value = [];
+        error.value = err instanceof Error ? err.message : 'የባለአክሲዮኖች ፍለጋ አልተሳካም።';
+      }
+    } finally {
+      if (sequence === representativeLookupSequence) searchingRepresentatives.value = false;
+    }
+  }, 250);
+});
+
+function selectRepresentativeShareholder(candidate: ProxyRepresentativeShareholder): void {
+  selectedRepresentativeShareholder.value = candidate;
+  representativeSearch.value = candidate.name_am || candidate.name_en;
+  representativeMatches.value = [];
+  form.value.representative_shareholder_id = String(candidate.id);
+  form.value.representative_user_id = candidate.user_id ? String(candidate.user_id) : '';
+  form.value.representative_name_am = candidate.name_am;
+  form.value.representative_name_en = candidate.name_en;
+  form.value.representative_identity_number = '';
+  form.value.representative_contact = '';
+}
+
+function changeRepresentativeType(value: 'shareholder' | 'non_shareholder'): void {
+  representativeType.value = value;
+  representativeLookupSequence += 1;
+  representativeSearch.value = '';
+  representativeMatches.value = [];
+  selectedRepresentativeShareholder.value = null;
+  form.value.representative_shareholder_id = '';
+  form.value.representative_user_id = '';
+  form.value.representative_name_am = '';
+  form.value.representative_name_en = '';
+  form.value.representative_identity_number = '';
+  form.value.representative_contact = '';
+}
+
+async function loadPrincipalShareholder(): Promise<void> {
+  if (!props.shareholderId) return;
+  try {
+    principalShareholder.value = await getShareholder(props.shareholderId);
+    if (principalShareholder.value.id !== props.shareholderId) {
+      principalShareholder.value = null;
+      throw new Error('የባለአክሲዮኑ መለያ ማረጋገጥ አልተቻለም።');
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'የባለአክሲዮኑን መረጃ ማምጣት አልተቻለም።';
+  }
+}
 
 function onAppointmentScopeChange(): void {
   form.value.appointment_scope_id = '';
@@ -88,6 +164,7 @@ async function saveDraft(): Promise<void> {
       representative_identity_number: form.value.representative_identity_number || undefined,
       representative_contact: form.value.representative_contact || undefined,
       representative_user_id: form.value.representative_user_id ? Number(form.value.representative_user_id) : undefined,
+      representative_shareholder_id: form.value.representative_shareholder_id ? Number(form.value.representative_shareholder_id) : undefined,
       authority_scope: form.value.authority_scope,
       appointment_scope_type: form.value.appointment_scope_type,
       appointment_scope_id: Number(form.value.appointment_scope_id),
@@ -256,7 +333,8 @@ async function selected(row: ProxyAuthorization): Promise<void> {
   }
 }
 
-onMounted(() => { void load(); void loadMeetings(); });
+onMounted(() => { void load(); void loadMeetings(); void loadPrincipalShareholder(); });
+onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSearchTimer); representativeLookupSequence += 1; });
 </script>
 
 <template>
@@ -274,19 +352,51 @@ onMounted(() => { void load(); void loadMeetings(); });
     <section v-if="!reviewMode && shareholderId" class="panel">
       <h2>አዲስ ውክልና / New authorization</h2>
       <form class="form-grid" @submit.prevent="saveDraft">
-        <label>የተወካይ ስም (አማርኛ) / Representative name (Amharic)
-          <input v-model="form.representative_name_am" maxlength="190" />
+        <section class="identity-block" aria-labelledby="principal-shareholder-title">
+          <h3 id="principal-shareholder-title">ውክልና የሚሰጠው ባለአክሲዮን</h3>
+          <p v-if="principalShareholder">{{ principalShareholder.full_name }} · የባለአክሲዮን መለያ #{{ principalShareholder.id }}</p>
+          <p v-else>የባለአክሲዮኑ መረጃ በመጫን ላይ...</p>
+          <small>ይህ መረጃ ከገባው የባለአክሲዮን መለያ በራስ-ሰር የተወሰደ ሲሆን መቀየር አይቻልም።</small>
+        </section>
+        <label>የተወካዩ ዓይነት
+          <select :value="representativeType" @change="changeRepresentativeType(($event.target as HTMLSelectElement).value as 'shareholder' | 'non_shareholder')">
+            <option value="shareholder">ባለአክሲዮን</option>
+            <option value="non_shareholder">ባለአክሲዮን ያልሆነ</option>
+          </select>
         </label>
-        <label>የተወካይ ስም (እንግሊዝኛ) / Representative name (English)
-          <input v-model="form.representative_name_en" maxlength="190" />
-        </label>
-        <label>የተወካይ ARNA መለያ ቁጥር (አማራጭ) / Representative ARNA user ID (optional)
-          <input v-model="form.representative_user_id" type="number" min="1" />
-        </label>
-        <label>የመታወቂያ ቁጥር (በማከማቻ ጊዜ የተመሰጠረ) / Identity number (encrypted at rest)
+        <template v-if="representativeType === 'shareholder'">
+          <label>የተወካዩን የባለአክሲዮን ስም ይፈልጉ
+            <input v-model="representativeSearch" maxlength="100" autocomplete="off" placeholder="ስም ወይም የባለአክሲዮን ቁጥር ያስገቡ" role="combobox" aria-autocomplete="list" :aria-expanded="representativeMatches.length > 0" />
+          </label>
+          <p v-if="searchingRepresentatives" class="muted">በመፈለግ ላይ...</p>
+          <ul v-if="representativeMatches.length" class="lookup-options" role="listbox" aria-label="ተመሳሳይ የባለአክሲዮን ስሞች">
+            <li v-for="candidate in representativeMatches" :key="candidate.id">
+              <button type="button" role="option" @click="selectRepresentativeShareholder(candidate)">
+                <strong>{{ candidate.name_am || candidate.name_en }}</strong>
+                <span>{{ candidate.name_en }} · {{ candidate.shareholder_number || ('#' + candidate.id) }}</span>
+              </button>
+            </li>
+          </ul>
+          <p v-if="selectedRepresentativeShareholder" class="selected-person" role="status">
+            የተመረጠው፦ {{ selectedRepresentativeShareholder.name_am || selectedRepresentativeShareholder.name_en }}
+            · ቁጥር {{ selectedRepresentativeShareholder.shareholder_number || selectedRepresentativeShareholder.id }}
+          </p>
+        </template>
+        <template v-else>
+          <label>የተወካዩ ሙሉ ስም (አማርኛ)
+            <input v-model="form.representative_name_am" maxlength="190" required />
+          </label>
+          <label>የተወካዩ ሙሉ ስም (እንግሊዝኛ)
+            <input v-model="form.representative_name_en" maxlength="190" />
+          </label>
+          <label>የARNA ተጠቃሚ መለያ (ካለ)
+            <input v-model="form.representative_user_id" type="number" min="1" />
+          </label>
+        </template>
+        <label>የተወካዩ መታወቂያ ቁጥር
           <input v-model="form.representative_identity_number" maxlength="100" autocomplete="off" />
         </label>
-        <label>የመገኛ መረጃ / Contact
+        <label>የተወካዩ ስልክ ወይም የመገኛ መረጃ
           <input v-model="form.representative_contact" maxlength="100" />
         </label>
         <label>የውክልና ወሰን / Authority scope
