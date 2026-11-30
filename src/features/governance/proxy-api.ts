@@ -162,8 +162,11 @@ export interface ProxyElectionEntitlementClaim {
   readonly proxy_authorization_id: number | null;
   readonly source_snapshot_id: number | null;
   readonly status: 'reserved' | 'consumed' | 'revoked';
+  readonly reserved_by: number;
   readonly reserved_at: string;
+  readonly consumed_by: number | null;
   readonly consumed_at: string | null;
+  readonly revoked_by: number | null;
   readonly revoked_at: string | null;
   readonly revocation_reason: string | null;
 }
