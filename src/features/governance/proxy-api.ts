@@ -138,13 +138,41 @@ export function downloadProxyDocument(authorizationId: number, documentId: numbe
 
 export interface ProxyElectionEligibility {
   readonly eligible: boolean;
-  readonly status: 'eligible' | 'blocked' | 'reserved';
+  readonly status: 'eligible' | 'blocked' | 'conflict' | 'reserved';
   readonly election_id: number;
   readonly shareholder_id: number;
   readonly proxy_authorization_id: number;
   readonly source_snapshot_id: number | null;
   readonly reasons: readonly string[];
+  readonly conflict?: boolean;
+  readonly existing_claim?: {
+    readonly claim_id: number;
+    readonly channel: 'proxy' | 'personal' | 'physical';
+    readonly status: 'reserved' | 'consumed';
+  } | null;
   readonly ballot_activation: string;
+}
+
+export interface ProxyElectionEntitlementClaim {
+  readonly id: number;
+  readonly election_id: number;
+  readonly shareholder_id: number;
+  readonly channel: 'proxy' | 'personal' | 'physical';
+  readonly proxy_authorization_id: number | null;
+  readonly source_snapshot_id: number | null;
+  readonly status: 'reserved' | 'consumed' | 'revoked';
+  readonly reserved_at: string;
+  readonly consumed_at: string | null;
+  readonly revoked_at: string | null;
+  readonly revocation_reason: string | null;
+}
+
+export async function listProxyElectionEntitlementClaims(
+  electionId: number,
+): Promise<readonly ProxyElectionEntitlementClaim[]> {
+  return api.get<readonly ProxyElectionEntitlementClaim[]>(
+    `/api/governance/elections/${electionId}/proxy-entitlements`,
+  );
 }
 
 export async function evaluateProxyElectionEligibility(
@@ -158,11 +186,13 @@ export async function evaluateProxyElectionEligibility(
 
 export interface ProxyElectionEntitlementReservation {
   readonly eligible: boolean;
-  readonly status: 'reserved' | 'blocked';
+  readonly status: 'reserved' | 'blocked' | 'conflict';
   readonly claim_id?: number;
   readonly election_id: number;
   readonly shareholder_id: number;
   readonly channel?: 'proxy' | 'personal' | 'physical';
+  readonly conflict?: boolean;
+  readonly existing_claim?: { readonly claim_id: number; readonly channel: 'proxy' | 'personal' | 'physical'; readonly status: 'reserved' | 'consumed' } | null;
   readonly reasons?: readonly string[];
   readonly ballot_activation: string;
 }
