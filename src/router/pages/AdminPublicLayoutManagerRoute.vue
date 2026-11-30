@@ -5,9 +5,12 @@ import Card from '@/components/patterns/Card';
 import {
   approvePublicLayout,
   getPublicLayoutDraft,
+  getPublicLayoutHistory,
   publishPublicLayout,
   savePublicLayoutDraft,
+  restorePublicLayoutRevision,
   type PublicLayoutAdminRecord,
+  type PublicLayoutRevision,
 } from '@/features/public-site/admin-api';
 import { fetchCorporateHome, type CorporateSitePage, type PublicLayoutConfig } from '@/features/public-site/api';
 
@@ -52,6 +55,7 @@ function baseline(): LayoutDraft {
 const activeRegion = ref<Region>('header');
 const draft = ref<LayoutDraft>(baseline());
 const record = ref<PublicLayoutAdminRecord | null>(null);
+const history = ref<PublicLayoutRevision[]>([]);
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
@@ -77,7 +81,9 @@ async function loadApprovedPreview(): Promise<void> {
 async function refresh(): Promise<void> {
   loading.value = true; error.value = ''; notice.value = '';
   try {
-    record.value = await getPublicLayoutDraft();
+    const [loadedRecord, revisions] = await Promise.all([getPublicLayoutDraft(), getPublicLayoutHistory()]);
+    record.value = loadedRecord;
+    history.value = revisions;
     draft.value = cloneConfig(record.value.draft_config);
     await loadApprovedPreview();
   } catch {
@@ -137,6 +143,7 @@ async function publish(): Promise<void> {
   saving.value = true; error.value = ''; notice.value = '';
   try {
     record.value = await publishPublicLayout(version.value);
+    history.value = await getPublicLayoutHistory();
     notice.value = `Layout version ${record.value.published_version} is now published.`;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Publication failed. Only the exact approved version can be published.';
@@ -144,6 +151,18 @@ async function publish(): Promise<void> {
 }
 const previewNavigation = computed(() => draft.value.header.navigation.filter((item) => item.visible));
 const statusLabel = computed(() => status.value === 'published' ? 'Published' : status.value === 'approved' ? 'Approved — awaiting publication' : 'Draft');
+async function restoreRevision(revision: PublicLayoutRevision): Promise<void> {
+  if (!record.value || !window.confirm(`Restore published version ${revision.version} as a new draft? The current public version will remain live until the restored draft is independently approved and published.`)) return;
+  saving.value = true; error.value = ''; notice.value = '';
+  try {
+    record.value = await restorePublicLayoutRevision(revision.id, version.value);
+    draft.value = cloneConfig(record.value.draft_config);
+    notice.value = `Version ${revision.version} restored as draft version ${record.value.version}. Review and publication are still required.`;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Restore failed. Reload the layout and try again.';
+  } finally { saving.value = false; }
+}
+
 onMounted(refresh);\nwatch(previewLocale, loadApprovedPreview);
 </script>
 
@@ -244,10 +263,20 @@ onMounted(refresh);\nwatch(previewLocale, loadApprovedPreview);
           <p class="layout-manager__preview-note">Preview uses the current draft in this editor. It is not publicly visible until independently approved and published.</p>
         </section>
       </div>
+      <section class="layout-manager__history" aria-label="Published layout history">
+        <h2>Published versions</h2>
+        <p v-if="history.length === 0">No published layout revisions are recorded yet.</p>
+        <ul v-else>
+          <li v-for="revision in history" :key="revision.id">
+            <span><strong>Version {{ revision.version }}</strong><small>{{ new Date(revision.published_at).toLocaleString() }}</small></span>
+            <button type="button" :disabled="saving || revision.version === record?.published_version" @click="restoreRevision(revision)">Restore as draft</button>
+          </li>
+        </ul>
+      </section>
     </Card>
   </div>
 </template>
 
 <style scoped>
-.layout-manager{display:grid;gap:1rem;min-width:0}.layout-manager__toolbar,.layout-manager__actions,.layout-manager__item-head,.layout-manager__preview-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.layout-manager__status{display:inline-block;margin-inline-start:.65rem;padding:.25rem .55rem;border-radius:999px;background:var(--arna-color-surface-subtle);font-size:.85rem}.layout-manager__actions button,.layout-manager button{min-height:2.35rem;padding:.4rem .7rem;border:1px solid var(--arna-color-border-default);border-radius:.45rem;background:var(--arna-color-surface-raised);color:var(--arna-color-text-primary)}.layout-manager button:disabled{opacity:.5;cursor:not-allowed}.layout-manager button:focus-visible,.layout-manager input:focus-visible,.layout-manager select:focus-visible{outline:3px solid var(--arna-color-state-focus-ring);outline-offset:2px}.layout-manager__workspace{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(280px,1.5fr) minmax(280px,1.4fr);gap:1rem;margin-top:1.2rem}.layout-manager__library,.layout-manager__editor,.layout-manager__preview{min-width:0;padding:1rem;border:1px solid var(--arna-color-border-subtle);border-radius:.7rem}.layout-manager__library{display:grid;align-content:start;gap:.55rem}.layout-manager__library button{text-align:start}.layout-manager__library button[aria-pressed=true]{border-color:var(--arna-color-border-strong);font-weight:700}.layout-manager__library-note,.layout-manager__preview-note{color:var(--arna-color-text-secondary);font-size:.85rem;line-height:1.5}.layout-manager__editor{display:grid;align-content:start;gap:.8rem}.layout-manager__editor h2,.layout-manager__library h2{font-size:1.05rem;margin:0}.layout-manager__editor label{display:grid;gap:.35rem;font-weight:600}.layout-manager__editor label:has(input[type=checkbox]){display:flex;align-items:center}.layout-manager input:not([type=checkbox]),.layout-manager select{width:100%;min-width:0;min-height:2.4rem;padding:.5rem;border:1px solid var(--arna-color-border-default);border-radius:.4rem;background:var(--arna-color-surface-page);color:var(--arna-color-text-primary)}.layout-manager input[type=checkbox]{width:1rem;height:1rem}.layout-manager__fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.layout-manager__wide{grid-column:1/-1}.layout-manager__item{display:grid;gap:.6rem;border:1px solid var(--arna-color-border-subtle);border-radius:.55rem;padding:.7rem}.layout-manager__item-head strong{text-transform:capitalize}.layout-manager__preview{display:grid;align-content:start;gap:.7rem}.layout-manager__canvas{border:1px solid var(--arna-color-border-default);border-radius:var(--preview-radius, .8rem);overflow:hidden;background:var(--arna-color-surface-page);color:var(--arna-color-text-primary);font-size:.85rem}.layout-manager__canvas.width-narrow{max-width:420px;margin-inline:auto}.layout-manager__canvas.width-wide{max-width:100%}.layout-manager__canvas.width-full{width:100%}.layout-manager__canvas.density-compact{--preview-space:.45rem}.layout-manager__canvas.density-comfortable{--preview-space:.8rem}.layout-manager__canvas.density-spacious{--preview-space:1.2rem}.layout-manager__canvas.radius-small{--preview-radius:.25rem}.layout-manager__canvas.radius-medium{--preview-radius:.7rem}.layout-manager__canvas.radius-large{--preview-radius:1.2rem}.layout-manager__canvas-header,.layout-manager__canvas-footer{padding:var(--preview-space);border-bottom:1px solid var(--arna-color-border-subtle);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-header nav{display:flex;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-body{display:flex;gap:var(--preview-space);padding:var(--preview-space)}.layout-manager__canvas-sidebar{width:30%;display:grid;align-content:start;gap:.7rem;padding:var(--preview-space);border:1px solid var(--arna-color-border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-sidebar div,.layout-manager__canvas-footer div{display:grid;gap:.35rem}.layout-manager__canvas-main{flex:1;min-width:0}.layout-manager__canvas-hero{padding:1.2rem;background:var(--arna-color-surface-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-hero h3{font-size:1.2rem;margin:.5rem 0}.layout-manager__canvas-cards{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.layout-manager__canvas-cards span{padding:.7rem;border:1px solid var(--arna-color-border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-footer{border-top:1px solid var(--arna-color-border-subtle);border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.layout-manager__error{color:var(--arna-color-text-danger)}.layout-manager__notice{color:var(--arna-color-text-success)}@media(max-width:1050px){.layout-manager__workspace{grid-template-columns:170px minmax(0,1fr)}.layout-manager__preview{grid-column:1/-1}}@media(max-width:650px){.layout-manager__workspace{grid-template-columns:1fr}.layout-manager__fields{grid-template-columns:1fr}.layout-manager__wide{grid-column:auto}.layout-manager__toolbar{align-items:flex-start}.layout-manager__actions{justify-content:flex-start}.layout-manager__canvas-body{flex-direction:column}.layout-manager__canvas-sidebar{width:100%}}
+.layout-manager{display:grid;gap:1rem;min-width:0}.layout-manager__toolbar,.layout-manager__actions,.layout-manager__item-head,.layout-manager__preview-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.layout-manager__status{display:inline-block;margin-inline-start:.65rem;padding:.25rem .55rem;border-radius:999px;background:var(--arna-color-surface-subtle);font-size:.85rem}.layout-manager__actions button,.layout-manager button{min-height:2.35rem;padding:.4rem .7rem;border:1px solid var(--arna-color-border-default);border-radius:.45rem;background:var(--arna-color-surface-raised);color:var(--arna-color-text-primary)}.layout-manager button:disabled{opacity:.5;cursor:not-allowed}.layout-manager button:focus-visible,.layout-manager input:focus-visible,.layout-manager select:focus-visible{outline:3px solid var(--arna-color-state-focus-ring);outline-offset:2px}.layout-manager__workspace{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(280px,1.5fr) minmax(280px,1.4fr);gap:1rem;margin-top:1.2rem}.layout-manager__library,.layout-manager__editor,.layout-manager__preview{min-width:0;padding:1rem;border:1px solid var(--arna-color-border-subtle);border-radius:.7rem}.layout-manager__library{display:grid;align-content:start;gap:.55rem}.layout-manager__library button{text-align:start}.layout-manager__library button[aria-pressed=true]{border-color:var(--arna-color-border-strong);font-weight:700}.layout-manager__library-note,.layout-manager__preview-note{color:var(--arna-color-text-secondary);font-size:.85rem;line-height:1.5}.layout-manager__editor{display:grid;align-content:start;gap:.8rem}.layout-manager__editor h2,.layout-manager__library h2{font-size:1.05rem;margin:0}.layout-manager__editor label{display:grid;gap:.35rem;font-weight:600}.layout-manager__editor label:has(input[type=checkbox]){display:flex;align-items:center}.layout-manager input:not([type=checkbox]),.layout-manager select{width:100%;min-width:0;min-height:2.4rem;padding:.5rem;border:1px solid var(--arna-color-border-default);border-radius:.4rem;background:var(--arna-color-surface-page);color:var(--arna-color-text-primary)}.layout-manager input[type=checkbox]{width:1rem;height:1rem}.layout-manager__fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.layout-manager__wide{grid-column:1/-1}.layout-manager__item{display:grid;gap:.6rem;border:1px solid var(--arna-color-border-subtle);border-radius:.55rem;padding:.7rem}.layout-manager__item-head strong{text-transform:capitalize}.layout-manager__preview{display:grid;align-content:start;gap:.7rem}.layout-manager__canvas{border:1px solid var(--arna-color-border-default);border-radius:var(--preview-radius, .8rem);overflow:hidden;background:var(--arna-color-surface-page);color:var(--arna-color-text-primary);font-size:.85rem}.layout-manager__canvas.width-narrow{max-width:420px;margin-inline:auto}.layout-manager__canvas.width-wide{max-width:100%}.layout-manager__canvas.width-full{width:100%}.layout-manager__canvas.density-compact{--preview-space:.45rem}.layout-manager__canvas.density-comfortable{--preview-space:.8rem}.layout-manager__canvas.density-spacious{--preview-space:1.2rem}.layout-manager__canvas.radius-small{--preview-radius:.25rem}.layout-manager__canvas.radius-medium{--preview-radius:.7rem}.layout-manager__canvas.radius-large{--preview-radius:1.2rem}.layout-manager__canvas-header,.layout-manager__canvas-footer{padding:var(--preview-space);border-bottom:1px solid var(--arna-color-border-subtle);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-header nav{display:flex;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-body{display:flex;gap:var(--preview-space);padding:var(--preview-space)}.layout-manager__canvas-sidebar{width:30%;display:grid;align-content:start;gap:.7rem;padding:var(--preview-space);border:1px solid var(--arna-color-border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-sidebar div,.layout-manager__canvas-footer div{display:grid;gap:.35rem}.layout-manager__canvas-main{flex:1;min-width:0}.layout-manager__canvas-hero{padding:1.2rem;background:var(--arna-color-surface-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-hero h3{font-size:1.2rem;margin:.5rem 0}.layout-manager__canvas-cards{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.layout-manager__canvas-cards span{padding:.7rem;border:1px solid var(--arna-color-border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-footer{border-top:1px solid var(--arna-color-border-subtle);border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.layout-manager__history{display:grid;gap:.65rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--arna-color-border-subtle)}.layout-manager__history h2{font-size:1rem;margin:0}.layout-manager__history ul{display:grid;gap:.5rem;list-style:none;padding:0}.layout-manager__history li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem;border:1px solid var(--arna-color-border-subtle);border-radius:.5rem}.layout-manager__history li span{display:grid;gap:.2rem}.layout-manager__history small{color:var(--arna-color-text-secondary)}.layout-manager__error{color:var(--arna-color-text-danger)}.layout-manager__notice{color:var(--arna-color-text-success)}@media(max-width:1050px){.layout-manager__workspace{grid-template-columns:170px minmax(0,1fr)}.layout-manager__preview{grid-column:1/-1}}@media(max-width:650px){.layout-manager__workspace{grid-template-columns:1fr}.layout-manager__fields{grid-template-columns:1fr}.layout-manager__wide{grid-column:auto}.layout-manager__toolbar{align-items:flex-start}.layout-manager__actions{justify-content:flex-start}.layout-manager__canvas-body{flex-direction:column}.layout-manager__canvas-sidebar{width:100%}}
 </style>
