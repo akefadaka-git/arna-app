@@ -39,6 +39,9 @@ export interface ProxyAuthorization {
 export interface ProxyAuthorizationDocument {
   readonly id: number;
   readonly file_id: number;
+  readonly original_name?: string | null;
+  readonly mime_type?: string | null;
+  readonly size?: number | null;
   readonly document_type: 'signed_instrument' | 'representative_identity' | 'shareholder_identity' | 'supporting';
   readonly verification_status: 'pending' | 'verified' | 'failed';
   readonly verification_note: string | null;
@@ -121,4 +124,9 @@ export async function changeProxyAuthorizationState(id: number, action: 'suspend
 
 export async function assignProxyAuthorizationToMeeting(meetingId: number, authorizationId: number): Promise<unknown> {
   return api.post<unknown>(`/api/governance/meetings/${meetingId}/proxy-authorizations/${authorizationId}`, {});
+}
+
+/** Download private evidence through its tenant-scoped authorization. */
+export function downloadProxyDocument(authorizationId: number, documentId: number): Promise<Blob> {
+  return api.download(`/api/governance/proxy-authorizations/${authorizationId}/documents/${documentId}/download`);
 }

@@ -6,6 +6,7 @@ import {
   changeProxyAuthorizationState,
   createProxyAuthorization,
   decideProxyAuthorization,
+  downloadProxyDocument,
   listMyProxyAuthorizations,
   listProxyAuthorizations,
   getProxyAuthorization,
@@ -123,6 +124,25 @@ async function attach(kind: 'signed_instrument' | 'representative_identity', fil
   }
 }
 
+async function downloadEvidence(authorizationId: number, documentId: number, fileName?: string | null): Promise<void> {
+  saving.value = true;
+  error.value = '';
+  try {
+    const blob = await downloadProxyDocument(authorizationId, documentId);
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = fileName?.trim() || ('proxy-evidence-' + documentId);
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not retrieve private evidence.';
+  } finally {
+    saving.value = false;
+  }
+}
 async function runAction(action: () => Promise<unknown>, success: string): Promise<void> {
   saving.value = true;
   error.value = '';
@@ -229,7 +249,10 @@ onMounted(() => { void load(); void loadMeetings(); });
           <section v-if="row.documents?.length" class="section-block" aria-label="Proxy evidence documents">
             <h3>የማስረጃ ሰነዶች / Evidence documents</h3>
             <article v-for="document in row.documents" :key="document.id" class="document-row">
-              <span>{{ document.document_type }} · file #{{ document.file_id }} · {{ document.verification_status }}</span>
+              <span>{{ document.document_type }} · {{ document.original_name || ('file #' + document.file_id) }} · {{ document.verification_status }}</span>
+              <div class="actions">
+                <button type="button" :disabled="saving" @click="downloadEvidence(row.id, document.id, document.original_name)">Download private evidence</button>
+              </div>
               <div class="actions" v-if="reviewMode && row.status === 'submitted'">
                 <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'verified', reason), 'Evidence document verified.')">Verify document</button>
                 <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'failed', reason), 'Evidence document marked failed.')">Mark failed</button>
