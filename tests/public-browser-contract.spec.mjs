@@ -268,6 +268,12 @@ test.describe('ARNA public site browser contract', () => {
     ];
     for (const routePath of ['/en/about', '/en/content/news/story', '/contribute']) {
       await page.goto(new URL(routePath, baseUrl).toString());
+      if (routePath !== '/contribute') {
+        await expect(page.getByTestId('public-site-layout')).toBeVisible();
+        await expect(page.locator('.public-site-layout__header')).toBeVisible();
+        await expect(page.locator('.public-site-layout__footer')).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'የተጠቃሚ መግቢያዎች' })).toBeVisible();
+      }
       const themeControl = page.getByTestId('theme-preference-control');
       await expect(themeControl).toBeVisible();
       await themeControl.selectOption('dark');
@@ -289,10 +295,10 @@ test.describe('ARNA public site browser contract', () => {
 
       await page.setViewportSize({ width: 390, height: 844 });
       await page.keyboard.press('Tab');
-      const skip = page.locator(routePath === '/contribute' ? '.contribute-skip-link' : '.skip-link');
+      const skip = page.locator(routePath === '/contribute' ? '.contribute-skip-link' : '.public-site-layout__skip-link');
       await expect(skip).toBeFocused();
       await page.keyboard.press('Enter');
-      const targetId = routePath === '/en/about' ? '#page-content' : routePath === '/en/content/news/story' ? '#entry-content' : '#contribute-main';
+      const targetId = routePath === '/en/about' || routePath === '/en/content/news/story' ? '#public-site-main' : '#contribute-main';
       await expect(page).toHaveURL(new RegExp(targetId.replace('#', '#')));
       await expect(page.locator(targetId)).toHaveAttribute('tabindex', '-1');
       await expect(page.locator(targetId)).toBeFocused();
