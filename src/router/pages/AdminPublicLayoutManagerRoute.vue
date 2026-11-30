@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
 import {
@@ -9,7 +9,7 @@ import {
   savePublicLayoutDraft,
   type PublicLayoutAdminRecord,
 } from '@/features/public-site/admin-api';
-import type { PublicLayoutConfig } from '@/features/public-site/api';
+import { fetchCorporateHome, type CorporateSitePage, type PublicLayoutConfig } from '@/features/public-site/api';
 
 type LocaleLabel = { am: string; en: string };
 type LinkDraft = { id: string; label: LocaleLabel; href: string; visible: boolean };
@@ -56,6 +56,7 @@ const saving = ref(false);
 const error = ref('');
 const notice = ref('');
 const previewLocale = ref<'am' | 'en'>('am');
+const previewPage = ref<CorporateSitePage | null>(null);
 const version = computed(() => record.value?.version ?? 0);
 const status = computed(() => record.value?.status ?? 'draft');
 const localeText = (label: LocaleLabel) => label[previewLocale.value] || label.en || label.am || '';
@@ -67,7 +68,7 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   value.components = (value.components ?? []).map((item) => ({ visible: true, content: {}, ...item }));
   return value;
 }
-async function refresh(): Promise<void> {
+async function loadApprovedPreview(): Promise<void> {\n  try { previewPage.value = await fetchCorporateHome(previewLocale.value); } catch { previewPage.value = null; }\n}\nasync function refresh(): Promise<void> {
   loading.value = true; error.value = ''; notice.value = '';
   try {
     record.value = await getPublicLayoutDraft();
@@ -130,7 +131,7 @@ async function publish(): Promise<void> {
 }
 const previewNavigation = computed(() => draft.value.header.navigation.filter((item) => item.visible));
 const statusLabel = computed(() => status.value === 'published' ? 'Published' : status.value === 'approved' ? 'Approved — awaiting publication' : 'Draft');
-onMounted(refresh);
+onMounted(refresh);\nwatch(previewLocale, loadApprovedPreview);
 </script>
 
 <template>
@@ -217,7 +218,7 @@ onMounted(refresh);
             <header v-if="draft.header.show_brand" class="layout-manager__canvas-header"><strong>ዓርና | ARNA</strong><nav><span v-for="item in previewNavigation" :key="item.id">{{ localeText(item.label) }}</span></nav></header>
             <div class="layout-manager__canvas-body">
               <aside v-if="draft.sidebar.enabled" class="layout-manager__canvas-sidebar"><div v-for="group in draft.sidebar.groups" :key="group.id"><strong>{{ localeText(group.title) }}</strong><span v-for="item in group.links" :key="item.id">{{ localeText(item.label) }}</span></div></aside>
-              <div class="layout-manager__canvas-main"><div class="layout-manager__canvas-hero"><small>PUBLIC WEBSITE</small><h3>ዓርና ኢንተርፕራይዝ</h3><p>Official corporate information and published content.</p></div><div class="layout-manager__canvas-cards"><span v-for="component in draft.components.filter((item) => item.visible)" :key="component.id">{{ component.type.replaceAll('_', ' ') }}</span></div></div>
+              <div class="layout-manager__canvas-main"><div class="layout-manager__canvas-hero"><small>PUBLIC WEBSITE</small><h3>{{ previewPage?.title || (previewLocale === 'am' ? 'የታተመ ዋና ገጽ የለም' : 'No published homepage is available') }}</h3><p>{{ previewPage?.summary || '' }}</p></div><div class="layout-manager__canvas-cards"><span v-for="component in draft.components.filter((item) => item.visible)" :key="component.id">{{ component.type.replaceAll('_', ' ') }}</span></div></div>
             </div>
             <footer class="layout-manager__canvas-footer"><div v-for="column in draft.footer.columns" :key="column.id"><strong>{{ localeText(column.title) }}</strong><span v-for="item in column.links" :key="item.id">{{ localeText(item.label) }}</span></div><small>{{ localeText(draft.footer.copyright) }} · ARNA</small></footer>
           </div>
