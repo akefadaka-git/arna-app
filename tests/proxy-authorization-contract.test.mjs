@@ -43,8 +43,10 @@ test('workspace exposes separate verifier, reviewer, approver and lifecycle cont
   ]) assert.ok(view.includes(action), `missing workflow control: ${action}`);
 });
 
-test('limited authority requires permitted activities and evidence upload precedes submission', () => {
-  assert.match(view, /authority_scope === 'limited'/);
+test('every proxy appointment requires explicit independent scopes and evidence upload before submission', () => {
+  assert.match(view, /value="attend_meeting"/);
+  assert.match(view, /value="vote"/);
+  assert.match(view, /permitted_activities: \[\.\.\.form\.value\.permitted_activities\]/);
   assert.match(view, /signed_instrument/);
   assert.match(view, /representative_identity/);
   assert.match(view, /submitProxyAuthorization/);
