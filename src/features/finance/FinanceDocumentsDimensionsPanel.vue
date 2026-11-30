@@ -14,6 +14,7 @@ import {
 } from './api';
 
 const props = defineProps<{ legalEntityId: number }>();
+const emit = defineEmits<{ (event: 'dimensions-refreshed'): void }>();
 const auth = useAuthStore();
 
 const dimensions = ref<readonly FinanceDimension[]>([]);
@@ -92,6 +93,7 @@ async function load(): Promise<void> {
   } else {
     documents.value = [];
   }
+  emit('dimensions-refreshed');
 }
 
 async function loadValues(): Promise<void> {
@@ -157,6 +159,7 @@ async function saveValue(): Promise<void> {
       code: '', name_en: '', name_am: '', parent_id: null, effective_from: '', effective_to: '',
     };
     await loadValues();
+    emit('dimensions-refreshed');
     notice.value = 'Dimension value created and audited.';
   } catch {
     valueError.value = 'Value was not created. Check unique code, effective dates and permission.';
