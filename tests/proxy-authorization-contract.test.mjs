@@ -113,3 +113,13 @@ test('review workspace exposes election proxy eligibility without exposing ballo
   assert.ok(view.includes('The ballot subsystem remains disabled'));
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
+
+
+test('written proxy appointments are bound to one exact meeting or election', () => {
+  assert.match(api, /appointment_scope_type: 'meeting' \\| 'election'/);
+  assert.match(api, /appointment_scope_id: number/);
+  assert.match(view, /Specific General Assembly meeting/);
+  assert.match(view, /Specific election/);
+  assert.match(view, /appointment_scope_id: Number\\(form\\.value\\.appointment_scope_id\\)/);
+  assert.match(view, /Attendance and voting require separate written appointments tied to their exact meeting or election/);
+});

@@ -24,6 +24,8 @@ export interface ProxyAuthorization {
   readonly representative_contact: string | null;
   readonly reference_code: string;
   readonly authority_scope: 'general' | 'limited';
+  readonly appointment_scope_type: 'meeting' | 'election' | null;
+  readonly appointment_scope_id: number | null;
   readonly permitted_activities: readonly ('attend_meeting' | 'vote')[] | string | null;
   readonly restrictions: string | null;
   readonly effective_from: string;
@@ -55,6 +57,8 @@ export interface CreateProxyAuthorizationInput {
   representative_identity_number?: string;
   representative_contact?: string;
   authority_scope: 'general' | 'limited';
+  appointment_scope_type: 'meeting' | 'election';
+  appointment_scope_id: number;
   permitted_activities: ('attend_meeting' | 'vote')[];
   restrictions?: string;
   effective_from: string;

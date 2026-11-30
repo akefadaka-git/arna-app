@@ -46,11 +46,20 @@ const form = ref({
   representative_contact: '',
   representative_user_id: '',
   authority_scope: 'general' as 'general' | 'limited',
+  appointment_scope_type: 'meeting' as 'meeting' | 'election',
+  appointment_scope_id: '',
   permitted_activities: ['attend_meeting'] as ('attend_meeting' | 'vote')[],
   restrictions: '',
   effective_from: new Date().toISOString().slice(0, 10),
   effective_until: '',
 });
+
+function onAppointmentScopeChange(): void {
+  form.value.appointment_scope_id = '';
+  form.value.permitted_activities = form.value.appointment_scope_type === 'meeting'
+    ? ['attend_meeting']
+    : ['vote'];
+}
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -78,6 +87,8 @@ async function saveDraft(): Promise<void> {
       representative_contact: form.value.representative_contact || undefined,
       representative_user_id: form.value.representative_user_id ? Number(form.value.representative_user_id) : undefined,
       authority_scope: form.value.authority_scope,
+      appointment_scope_type: form.value.appointment_scope_type,
+      appointment_scope_id: Number(form.value.appointment_scope_id),
       permitted_activities: [...form.value.permitted_activities],
       restrictions: form.value.restrictions || undefined,
       effective_from: form.value.effective_from,
@@ -162,6 +173,7 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
 
 
 function hasVotePermission(row: ProxyAuthorization): boolean {
+  if (row.appointment_scope_type !== 'election') return false;
   const raw = row.permitted_activities;
   if (Array.isArray(raw)) return raw.includes('vote');
   if (typeof raw !== 'string') return false;
@@ -223,6 +235,7 @@ async function reserveElectionEntitlement(authorizationId: number): Promise<void
 
 async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
+  electionId.value = row.appointment_scope_type === 'election' && row.appointment_scope_id ? String(row.appointment_scope_id) : '';
   electionEligibility.value = null;
   reason.value = row.decision_reason ?? '';
   try {
@@ -272,17 +285,34 @@ onMounted(() => { void load(); void loadMeetings(); });
             <option value="limited">Limited authority</option>
           </select>
         </label>
+        <label>የተጻፈ ውክልና ዒላማ / Written appointment target
+          <select v-model="form.appointment_scope_type" required @change="onAppointmentScopeChange">
+            <option value="meeting">Specific General Assembly meeting</option>
+            <option value="election">Specific election</option>
+          </select>
+        </label>
+        <label v-if="form.appointment_scope_type === 'meeting'">General Assembly meeting
+          <select v-model="form.appointment_scope_id" required>
+            <option value="">Select the exact meeting</option>
+            <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly')" :key="meeting.id" :value="String(meeting.id)">
+              {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
+            </option>
+          </select>
+        </label>
+        <label v-else>Election ID
+          <input v-model="form.appointment_scope_id" type="number" min="1" required />
+        </label>
         <fieldset class="scope-fieldset">
-          <legend>የውክልና ሥልጣን / Explicit proxy permissions</legend>
-          <label class="scope-option">
+          <legend>የውክልና ሥልጣን / Explicit proxy permission</legend>
+          <label v-if="form.appointment_scope_type === 'meeting'" class="scope-option">
             <input v-model="form.permitted_activities" type="checkbox" value="attend_meeting" />
-            <span>Attend / represent at a General Assembly meeting</span>
+            <span>Attend / represent at this General Assembly meeting</span>
           </label>
-          <label class="scope-option">
+          <label v-else class="scope-option">
             <input v-model="form.permitted_activities" type="checkbox" value="vote" />
-            <span>Vote in an election (separate legal and electorate eligibility checks apply)</span>
+            <span>Vote in this specific election</span>
           </label>
-          <small>Neither permission implies the other. Voting remains disabled until operative proxy rules and the electorate are independently verified.</small>
+          <small>Attendance and voting require separate written appointments tied to their exact meeting or election. Neither permission implies the other. Election voting remains blocked until operative proxy rules and the electorate are independently verified.</small>
         </fieldset>
         <label>ገደቦች / Restrictions
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
@@ -315,7 +345,7 @@ onMounted(() => { void load(); void loadMeetings(); });
           <h2>{{ row.reference_code }}</h2>
           <p>Status: <strong>{{ row.status }}</strong></p>
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
-          <p>Authority: {{ row.authority_scope }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p>Authority: {{ row.authority_scope }} · Target: {{ row.appointment_scope_type || 'legacy unscoped' }} #{{ row.appointment_scope_id || 'not recorded' }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
           <p class="muted">Election vote activation is separate and remains blocked until proxy rules and the electorate have verified legal evidence.</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
           <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
@@ -342,7 +372,7 @@ onMounted(() => { void load(); void loadMeetings(); });
             <label>Election ID
               <input v-model="electionId" type="number" min="1" inputmode="numeric" />
             </label>
-            <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId"
+            <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId || Number(electionId) !== row.appointment_scope_id"
               @click="checkElectionEligibility(row.id)">Check election voting eligibility</button>
             <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
             <div v-if="electionEligibility" role="status">
