@@ -325,7 +325,7 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'public-site-layout',
     label: 'የድረ-ገጽ አቀማመጥ አስተዳዳሪ',
     to: '/admin/public-site-layout',
-    icon: 'layout-template',
+    icon: 'globe',
     permission: 'public-content.review',
   },
 ];
