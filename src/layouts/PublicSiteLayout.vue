@@ -6,7 +6,7 @@ import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
 
 const route = useRoute();
-const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean }>(), { corporate: false });
+const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean; localeControl?: boolean }>(), { corporate: false, localeControl: false });
 const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const locale = computed(() => props.locale ?? (route.query.locale === 'en' ? 'en' : 'am'));
 const copy = computed(() => locale.value === 'en' ? {
@@ -38,7 +38,7 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
           <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
           <RouterLink v-if="!props.corporate" to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
-          <button v-if="props.corporate" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
+          <button v-if="props.corporate && props.localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
           <RouterLink v-else :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
           <ThemePreferenceControl />
         </div>
