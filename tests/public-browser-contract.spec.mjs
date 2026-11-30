@@ -124,7 +124,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('.public-site-layout__brand img')).toHaveAttribute('src', '/logo.png');
     await expect(page.getByTestId('theme-preference-control')).toBeVisible();
     await expect(page.locator('.public-site-layout__footer')).toBeVisible();
-    await expect(page.locator('.public-site-layout__footer')).toContainText('Maale Arna');
+    await expect(page.locator('.public-site-layout__footer')).toContainText('ARNA');
   });
 
   test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
@@ -272,7 +272,7 @@ test.describe('ARNA public site browser contract', () => {
         await expect(page.getByTestId('public-site-layout')).toBeVisible();
         await expect(page.locator('.public-site-layout__header')).toBeVisible();
         await expect(page.locator('.public-site-layout__footer')).toBeVisible();
-        await expect(page.getByRole('navigation', { name: 'የተጠቃሚ መግቢያዎች' })).toBeVisible();
+        await expect(page.getByRole('navigation', { name: 'Application access' })).toBeVisible();
       }
       const themeControl = page.getByTestId('theme-preference-control');
       await expect(themeControl).toBeVisible();
