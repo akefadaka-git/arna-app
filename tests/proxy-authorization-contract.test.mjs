@@ -135,6 +135,9 @@ test('election entitlement conflict and revocation states are visible to governa
   assert.ok(api.includes('listProxyElectionEntitlementClaims'));
   assert.ok(api.includes("'conflict'"));
   assert.ok(api.includes("'revoked'"));
+  assert.ok(api.includes('consumed_by: number | null'));
+  assert.ok(api.includes('revoked_by: number | null'));
+  assert.ok(api.includes('actor_id: number | null'));
   assert.ok(view.includes('Election entitlement ledger'));
   assert.ok(view.includes('channel conflicts and revocation'));
   assert.ok(view.includes('Revocation reason:'));
