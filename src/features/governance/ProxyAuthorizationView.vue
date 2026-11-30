@@ -525,6 +525,13 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
                   <strong>Claim #{{ claim.id }} · {{ claim.channel }} · {{ claim.status }}</strong>
                   <span>Reserved by #{{ claim.reserved_by }} at {{ claim.reserved_at }}<template v-if="claim.consumed_at"> · Consumed by #{{ claim.consumed_by ?? 'unknown' }} at {{ claim.consumed_at }}</template><template v-if="claim.revoked_at"> · Revoked by #{{ claim.revoked_by ?? 'unknown' }} at {{ claim.revoked_at }}</template></span>
                   <span v-if="claim.revocation_reason">Revocation reason: {{ claim.revocation_reason }}</span>
+                  <ol v-if="claim.events?.length" class="event-list" aria-label="Entitlement event history">
+                    <li v-for="event in claim.events" :key="event.id">
+                      <strong>{{ event.event_type }} · {{ event.from_status || '—' }} → {{ event.to_status || '—' }}</strong>
+                      <span>Actor #{{ event.actor_id ?? 'system' }} · {{ event.reason || 'No reason recorded' }}</span>
+                      <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
+                    </li>
+                  </ol>
                 </li>
               </ul>
             </section>
