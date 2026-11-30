@@ -8,6 +8,7 @@ export type ProxyAuthorizationStatus =
 export interface ProxyAuthorizationEvent {
   readonly id: number;
   readonly event_type: string;
+  readonly actor_id: number | null;
   readonly from_status: string | null;
   readonly to_status: string | null;
   readonly payload: string | Record<string, unknown> | null;
