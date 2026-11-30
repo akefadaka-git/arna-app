@@ -27,21 +27,21 @@
  * links.
  *
  * -----------------------------------------------------------------------------
- * Content state — every document is a controlled draft
+ * Content state — shareholder and legal approval confirmed
  * -----------------------------------------------------------------------------
- * Every document in this file ships with `status: 'draft'`.
+ * The Company Owner has confirmed that all eight legal documents
+ * in this publication set have received shareholder and legal
+ * approval. Their existing Amharic legal clauses are preserved
+ * verbatim by this implementation change.
  *
- * The Amharic text below is delivered from Maale Arna Share
- * Company's own legal-content draft. It has been authored but has
- * not yet received final corporate/legal approval. The document
- * viewer renders a document-control notice above the body whenever
- * the status is `'draft'`, so a reader always sees the current
- * state.
+ * Each document is therefore marked `status: 'approved'` and its
+ * approver field records the approving bodies at the level supplied
+ * by the Owner. Exact approval dates, effective dates, resolution
+ * identifiers, and first-publication dates remain null until their
+ * source records are transcribed; no dates or references are inferred.
  *
- * When legal review completes for a given document, its `status`
- * field changes to `'approved'` and the notice disappears. No
- * structural change to the module is required — one field per
- * document.
+ * The status change is document-control metadata only. It does not
+ * amend, paraphrase, translate, or otherwise alter any legal clause.
  *
  * -----------------------------------------------------------------------------
  * What this file does NOT contain
@@ -160,28 +160,21 @@
  * -----------------------------------------------------------------------------
  * Outstanding items
  * -----------------------------------------------------------------------------
- * 1. Corporate/legal approval of the Amharic text in each of the
- *    eight documents. When approval lands, the reviewer flips each
- *    document's `status` field from 'draft' to 'approved'. No
- *    other code change is required.
+ * 1. Approval dates, effective dates, first-publication dates, and
+ *    resolution identifiers must be populated only from the actual
+ *    corporate approval/source records. They are intentionally not
+ *    fabricated in this baseline.
  *
- * 2. When the reviewer completes approval, they also fill in
- *    `effectiveDate`, `approvalDate`, `approvedBy`, and
- *    `firstPublished` where applicable, and add a second entry to
- *    `versionHistory` documenting the approval.
+ * 2. The cookie document's body describes policy intent rather than
+ *    a verified runtime inventory. Reconcile cookies, localStorage,
+ *    sessionStorage, and third-party embeds against the deployed
+ *    application before claiming operational conformity. This check
+ *    does not reverse or repeat the shareholder/legal approval.
  *
- * 3. The cookie document's body reflects policy intent rather
- *    than a confirmed cookie inventory. Before approving it, the
- *    operator must reconcile the body against the running
- *    implementation (cookies, localStorage, sessionStorage,
- *    third-party embeds). This is a legal/operational review
- *    item, not a code change.
- *
- * 4. The privacy document does not cite specific retention
- *    periods, cross-border transfer arrangements, or named
- *    sub-processors. Those details require confirmation from
- *    operations and legal counsel and are additive — they do not
- *    require structural changes to this module.
+ * 3. The privacy document does not specify retention periods,
+ *    cross-border transfer arrangements, or named sub-processors.
+ *    Do not invent these operational facts or add them to approved
+ *    legal text without formal change control.
  * =============================================================================
  */
 
@@ -435,12 +428,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የአጠቃቀም ውሎች',
     summary: 'ARNAን ስለመጠቀም የሚመለከቱ ውሎች።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -522,7 +515,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -535,12 +528,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የግላዊነትና የውሂብ ጥበቃ ፖሊሲ',
     summary: 'የግል መረጃ አጠቃቀምን፣ ጥበቃንና የተጠቃሚ መብቶችን ይመለከታል።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -608,7 +601,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -621,12 +614,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የኩኪ እና የቴክኖሎጂ አጠቃቀም ማሳወቂያ',
     summary: 'የመለያ ሁኔታንና የአገልግሎት አሠራርን ለማስቻል ስለሚውሉ ኩኪዎች።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -650,7 +643,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -663,12 +656,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የመረጃ ደህንነት ማሳወቂያ',
     summary: 'የመረጃ ደህንነትን፣ የቁጥጥር እርምጃዎችንና የተጠቃሚ ሚናን ይመለከታል።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -706,7 +699,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -719,12 +712,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የኤሌክትሮኒክ መዝገብ ፖሊሲ',
     summary: 'በኤሌክትሮኒክ መልክ ስለሚፈጠሩና ስለሚቀመጡ መዝገቦች።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -761,7 +754,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -774,12 +767,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የኢንተሌክቹዋል ንብረት እና የቅጂ መብት ማሳወቂያ',
     summary: 'የንብረት መብቶችን፣ የቅጂ መብትንና የተጠቃሚ ይዘትን ይመለከታል።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -811,7 +804,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -824,12 +817,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'የARNA AI አጠቃቀም ማሳወቂያ',
     summary: 'የARNA የAI ረዳትን አገልግሎት፣ ወሰንና ኃላፊነት ይመለከታል።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -863,7 +856,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
@@ -876,12 +869,12 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
     title: 'ሕጋዊ ማሳሰቢያ እና የሕጋዊ ጥያቄ ሂደት',
     summary: 'የድርጅቱን ሕጋዊ መለያ፣ የሥልጣን ወሰንና የጥያቄ ሂደት ይመለከታል።',
     version: '1.0',
-    status: 'draft',
+    status: 'approved',
     effectiveDate: null,
     firstPublished: null,
     lastModified: null,
     approvalDate: null,
-    approvedBy: null,
+    approvedBy: 'Shareholders and legal review',
     owner: null,
     previousVersion: null,
     sections: [
@@ -966,7 +959,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
       {
         version: '1.0',
         date: null,
-        changeSummary: 'የመጀመሪያ ረቂቅ።',
+        changeSummary: 'የተፈቀደው የሕግ ይዘት ሳይቀየር የማጽደቅ ሁኔታ ተመዝግቧል።',
       },
     ],
   },
