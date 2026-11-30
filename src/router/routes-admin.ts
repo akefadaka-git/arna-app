@@ -304,6 +304,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: 'public-content.review' },
       },
       {
+        path: 'admin/public-site-layout',
+        name: 'admin-public-site-layout',
+        component: () => import('./pages/AdminPublicLayoutManagerRoute.vue'),
+        meta: { permission: 'public-content.review' },
+      },
+      {
         path: 'admin/audit-security',
         name: 'admin-audit-security',
         component: () => import('./pages/AdminAuditSecurityRoute.vue'),
