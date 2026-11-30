@@ -16,7 +16,7 @@ test('visual public layout manager is registered behind the existing public-cont
 });
 
 test('layout editor exposes visual regions, localized controls, responsive preview and governed lifecycle', () => {
-  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Assign components to page', 'toggleTemplateComponent', 'component.content.am.title', 'component.content.en.title', 'Save draft', 'Approve', 'Publish']) {
+  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Assign components to page', 'toggleTemplateComponent', 'moveItem', 'component.content.am.title', 'component.content.en.title', 'Save draft', 'Approve', 'Publish']) {
     assert.ok(editor.includes(contract), `missing layout manager capability: ${contract}`);
   }
   assert.match(editor, /label\.am/);
@@ -52,6 +52,8 @@ test('layout editor exposes immutable published revision history and draft resto
   assert.match(adminApi, /\/layout\/history/);
   assert.match(adminApi, /\/layout\/restore/);
   assert.match(editor, /restoreRevision/);
+  assert.match(editor, /moveItem\(draft\.sidebar\.groups/);
+  assert.match(editor, /moveItem\(draft\.footer\.columns/);
   assert.match(editor, /Published versions/);
   assert.match(editor, /Restore as draft/);
 });
