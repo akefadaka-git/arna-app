@@ -1,0 +1,233 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import PageHeader from '@/components/patterns/PageHeader';
+import Card from '@/components/patterns/Card';
+import {
+  approvePublicLayout,
+  getPublicLayoutDraft,
+  publishPublicLayout,
+  savePublicLayoutDraft,
+  type PublicLayoutAdminRecord,
+} from '@/features/public-site/admin-api';
+import type { PublicLayoutConfig } from '@/features/public-site/api';
+
+type LocaleLabel = { am: string; en: string };
+type LinkDraft = { id: string; label: LocaleLabel; href: string; visible: boolean };
+type LayoutDraft = {
+  schema_version: 1;
+  header: { sticky: boolean; show_brand: boolean; show_locale_switcher: boolean; show_search: boolean; navigation: LinkDraft[] };
+  sidebar: { enabled: boolean; position: 'start' | 'end'; width: 'narrow' | 'normal' | 'wide'; groups: { id: string; title: LocaleLabel; links: LinkDraft[] }[] };
+  footer: { columns: { id: string; title: LocaleLabel; links: LinkDraft[] }[]; show_contact: boolean; show_social: boolean; copyright: LocaleLabel };
+  theme: { content_width: 'narrow' | 'wide' | 'full'; density: 'compact' | 'comfortable' | 'spacious'; radius: 'small' | 'medium' | 'large' };
+  components: { id: string; type: string; visible: boolean; content: Record<string, unknown> }[];
+  page_templates: Record<string, string[]>;
+};
+type Region = 'header' | 'sidebar' | 'footer' | 'theme' | 'components';
+
+const regions: { id: Region; label: string }[] = [
+  { id: 'header', label: 'Header & navigation' },
+  { id: 'sidebar', label: 'Sidebar' },
+  { id: 'footer', label: 'Footer' },
+  { id: 'theme', label: 'Theme & spacing' },
+  { id: 'components', label: 'Reusable components' },
+];
+const componentTypes = ['hero', 'rich_text', 'image', 'card_grid', 'statistics', 'call_to_action', 'news_feed', 'publication_list', 'contact_panel', 'divider'];
+const defaultLink = (id: string, am: string, en: string, href: string): LinkDraft => ({ id, label: { am, en }, href, visible: true });
+function baseline(): LayoutDraft {
+  return {
+    schema_version: 1,
+    header: { sticky: true, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [
+      defaultLink('home', 'መነሻ', 'Home', '/'),
+      defaultLink('legal', 'ሕጋዊ መረጃ', 'Legal', '/legal'),
+      defaultLink('verify', 'ማረጋገጫ', 'Verification', '/verify'),
+    ] },
+    sidebar: { enabled: false, position: 'start', width: 'normal', groups: [] },
+    footer: { columns: [], show_contact: true, show_social: false, copyright: { am: 'መብቱ በሕግ የተጠበቀ ነው', en: 'All rights reserved' } },
+    theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
+    components: [],
+    page_templates: {},
+  };
+}
+const activeRegion = ref<Region>('header');
+const draft = ref<LayoutDraft>(baseline());
+const record = ref<PublicLayoutAdminRecord | null>(null);
+const loading = ref(true);
+const saving = ref(false);
+const error = ref('');
+const notice = ref('');
+const previewLocale = ref<'am' | 'en'>('am');
+const version = computed(() => record.value?.version ?? 0);
+const status = computed(() => record.value?.status ?? 'draft');
+const localeText = (label: LocaleLabel) => label[previewLocale.value] || label.en || label.am || '';
+function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
+  const value = JSON.parse(JSON.stringify(config)) as LayoutDraft;
+  value.header.navigation = (value.header.navigation ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
+  value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
+  value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
+  value.components = (value.components ?? []).map((item) => ({ visible: true, content: {}, ...item }));
+  return value;
+}
+async function refresh(): Promise<void> {
+  loading.value = true; error.value = ''; notice.value = '';
+  try {
+    record.value = await getPublicLayoutDraft();
+    draft.value = cloneConfig(record.value.draft_config);
+  } catch {
+    error.value = 'Could not load the layout configuration. Confirm the API and public-content.review permission.';
+  } finally { loading.value = false; }
+}
+function addNavigation(): void {
+  const id = `nav-${Date.now()}`;
+  draft.value.header.navigation.push(defaultLink(id, 'نوی አገናኝ', 'New link', '/'));
+}
+function addSidebarGroup(): void {
+  const id = `group-${Date.now()}`;
+  draft.value.sidebar.groups.push({ id, title: { am: 'የአሰሳ ቡድን', en: 'Navigation group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
+  draft.value.sidebar.enabled = true;
+}
+function addFooterColumn(): void {
+  const id = `footer-${Date.now()}`;
+  draft.value.footer.columns.push({ id, title: { am: 'የአገናኝ ቡድን', en: 'Link group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
+}
+function addComponent(type: string): void {
+  draft.value.components.push({ id: `component-${Date.now()}`, type, visible: true, content: {} });
+}
+function moveLink(list: LinkDraft[], index: number, direction: -1 | 1): void {
+  const target = index + direction;
+  if (target < 0 || target >= list.length) return;
+  [list[index], list[target]] = [list[target], list[index]];
+}
+async function save(): Promise<void> {
+  if (!record.value) return;
+  saving.value = true; error.value = ''; notice.value = '';
+  try {
+    record.value = await savePublicLayoutDraft(draft.value as PublicLayoutConfig, version.value);
+    draft.value = cloneConfig(record.value.draft_config);
+    notice.value = 'Draft saved. An independent reviewer must approve this exact version before publication.';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Save failed. Reload to resolve a possible version conflict.';
+  } finally { saving.value = false; }
+}
+async function approve(): Promise<void> {
+  if (!record.value) return;
+  saving.value = true; error.value = ''; notice.value = '';
+  try {
+    record.value = await approvePublicLayout(version.value);
+    notice.value = 'Layout version approved. It is not public until separately published.';
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Approval failed. The author cannot approve their own version.';
+  } finally { saving.value = false; }
+}
+async function publish(): Promise<void> {
+  if (!record.value) return;
+  saving.value = true; error.value = ''; notice.value = '';
+  try {
+    record.value = await publishPublicLayout(version.value);
+    notice.value = `Layout version ${record.value.published_version} is now published.`;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : 'Publication failed. Only the exact approved version can be published.';
+  } finally { saving.value = false; }
+}
+const previewNavigation = computed(() => draft.value.header.navigation.filter((item) => item.visible));
+const statusLabel = computed(() => status.value === 'published' ? 'Published' : status.value === 'approved' ? 'Approved — awaiting publication' : 'Draft');
+onMounted(refresh);
+</script>
+
+<template>
+  <div class="layout-manager" data-testid="admin-public-layout-manager">
+    <PageHeader title="Public Website Layout Manager" subtitle="Configure the public corporate website shell and reusable layout components." />
+    <Card>
+      <div class="layout-manager__toolbar">
+        <div><strong>Layout version {{ version }}</strong><span class="layout-manager__status">{{ statusLabel }}</span></div>
+        <div class="layout-manager__actions">
+          <button type="button" :disabled="loading || saving" @click="refresh">Reload</button>
+          <button type="button" :disabled="loading || saving" @click="save">Save draft</button>
+          <button type="button" :disabled="loading || saving || status !== 'draft' || version === 0" @click="approve">Approve</button>
+          <button type="button" :disabled="loading || saving || status !== 'approved' || record?.approved_version !== version" @click="publish">Publish</button>
+        </div>
+      </div>
+      <p v-if="error" class="layout-manager__error" role="alert">{{ error }}</p>
+      <p v-if="notice" class="layout-manager__notice" role="status">{{ notice }}</p>
+      <p v-if="loading" role="status">Loading layout configuration…</p>
+      <div v-else class="layout-manager__workspace">
+        <aside class="layout-manager__library" aria-label="Layout regions">
+          <h2>Layout regions</h2>
+          <button v-for="region in regions" :key="region.id" type="button" :aria-pressed="activeRegion === region.id" @click="activeRegion = region.id">{{ region.label }}</button>
+          <div class="layout-manager__library-note"><strong>Component library</strong><p>Choose a region, then add or reorder supported elements. All labels support Amharic and English.</p></div>
+        </aside>
+        <section class="layout-manager__editor" aria-label="Layout properties">
+          <template v-if="activeRegion === 'header'">
+            <h2>Header and navigation</h2>
+            <label><input v-model="draft.header.sticky" type="checkbox"> Sticky header</label>
+            <label><input v-model="draft.header.show_brand" type="checkbox"> Show corporate brand</label>
+            <label><input v-model="draft.header.show_locale_switcher" type="checkbox"> Show language switcher</label>
+            <label><input v-model="draft.header.show_search" type="checkbox"> Reserve search control</label>
+            <div v-for="(item, index) in draft.header.navigation" :key="item.id" class="layout-manager__item">
+              <div class="layout-manager__item-head"><strong>Navigation item {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" @click="moveLink(draft.header.navigation, index, -1)">↑</button><button type="button" :disabled="index === draft.header.navigation.length - 1" @click="moveLink(draft.header.navigation, index, 1)">↓</button><button type="button" @click="draft.header.navigation.splice(index, 1)">Remove</button></div></div>
+              <div class="layout-manager__fields"><label>Amharic label<input v-model="item.label.am"></label><label>English label<input v-model="item.label.en"></label><label class="layout-manager__wide">Destination<input v-model="item.href" placeholder="/about"></label><label><input v-model="item.visible" type="checkbox"> Visible</label></div>
+            </div>
+            <button type="button" @click="addNavigation">Add navigation item</button>
+          </template>
+          <template v-else-if="activeRegion === 'sidebar'">
+            <h2>Sidebar navigation</h2>
+            <label><input v-model="draft.sidebar.enabled" type="checkbox"> Enable public sidebar</label>
+            <div class="layout-manager__fields"><label>Position<select v-model="draft.sidebar.position"><option value="start">Start</option><option value="end">End</option></select></label><label>Width<select v-model="draft.sidebar.width"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option></select></label></div>
+            <div v-for="(group, index) in draft.sidebar.groups" :key="group.id" class="layout-manager__item">
+              <div class="layout-manager__item-head"><strong>Group {{ index + 1 }}</strong><button type="button" @click="draft.sidebar.groups.splice(index, 1)">Remove group</button></div>
+              <div class="layout-manager__fields"><label>Amharic title<input v-model="group.title.am"></label><label>English title<input v-model="group.title.en"></label></div>
+              <div v-for="(item, linkIndex) in group.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><button type="button" @click="group.links.splice(linkIndex, 1)">Remove link</button></div>
+              <button type="button" @click="group.links.push(defaultLink(`side-${Date.now()}`, 'አገናኝ', 'Link', '/'))">Add link</button>
+            </div>
+            <button type="button" @click="addSidebarGroup">Add sidebar group</button>
+          </template>
+          <template v-else-if="activeRegion === 'footer'">
+            <h2>Footer configuration</h2>
+            <label><input v-model="draft.footer.show_contact" type="checkbox"> Show contact area</label>
+            <label><input v-model="draft.footer.show_social" type="checkbox"> Show social links area</label>
+            <div class="layout-manager__fields"><label>Amharic copyright<input v-model="draft.footer.copyright.am"></label><label>English copyright<input v-model="draft.footer.copyright.en"></label></div>
+            <div v-for="(column, index) in draft.footer.columns" :key="column.id" class="layout-manager__item">
+              <div class="layout-manager__item-head"><strong>Footer column {{ index + 1 }}</strong><button type="button" @click="draft.footer.columns.splice(index, 1)">Remove column</button></div>
+              <div class="layout-manager__fields"><label>Amharic title<input v-model="column.title.am"></label><label>English title<input v-model="column.title.en"></label></div>
+              <div v-for="(item, linkIndex) in column.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><button type="button" @click="column.links.splice(linkIndex, 1)">Remove link</button></div>
+              <button type="button" @click="column.links.push(defaultLink(`foot-${Date.now()}`, 'አገናኝ', 'Link', '/'))">Add link</button>
+            </div>
+            <button type="button" @click="addFooterColumn">Add footer column</button>
+          </template>
+          <template v-else-if="activeRegion === 'theme'">
+            <h2>Theme and spacing</h2>
+            <div class="layout-manager__fields">
+              <label>Content width<select v-model="draft.theme.content_width"><option value="narrow">Narrow</option><option value="wide">Wide</option><option value="full">Full width</option></select></label>
+              <label>Density<select v-model="draft.theme.density"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label>
+              <label>Corner radius<select v-model="draft.theme.radius"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></label>
+            </div>
+          </template>
+          <template v-else>
+            <h2>Reusable components</h2>
+            <p>Only reviewed, allow-listed components can be published. Arbitrary HTML, CSS and scripts are not supported.</p>
+            <label>Add component<select @change="addComponent(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''"><option value="">Choose component type</option><option v-for="type in componentTypes" :key="type" :value="type">{{ type.replaceAll('_', ' ') }}</option></select></label>
+            <div v-for="(component, index) in draft.components" :key="component.id" class="layout-manager__item">
+              <div class="layout-manager__item-head"><strong>{{ component.type.replaceAll('_', ' ') }}</strong><div><button type="button" :disabled="index === 0" @click="[draft.components[index - 1], draft.components[index]] = [component, draft.components[index - 1]]">↑</button><button type="button" :disabled="index === draft.components.length - 1" @click="[draft.components[index + 1], draft.components[index]] = [component, draft.components[index + 1]]">↓</button><button type="button" @click="draft.components.splice(index, 1)">Remove</button></div></div>
+              <label><input v-model="component.visible" type="checkbox"> Visible in layout</label>
+            </div>
+          </template>
+        </section>
+        <section class="layout-manager__preview" aria-label="Live layout preview">
+          <div class="layout-manager__preview-head"><strong>Live preview</strong><select v-model="previewLocale" aria-label="Preview language"><option value="am">አማርኛ</option><option value="en">English</option></select></div>
+          <div class="layout-manager__canvas" :class="['width-' + draft.theme.content_width, 'density-' + draft.theme.density, 'radius-' + draft.theme.radius]">
+            <header v-if="draft.header.show_brand" class="layout-manager__canvas-header"><strong>ዓርና | ARNA</strong><nav><span v-for="item in previewNavigation" :key="item.id">{{ localeText(item.label) }}</span></nav></header>
+            <div class="layout-manager__canvas-body">
+              <aside v-if="draft.sidebar.enabled" class="layout-manager__canvas-sidebar"><div v-for="group in draft.sidebar.groups" :key="group.id"><strong>{{ localeText(group.title) }}</strong><span v-for="item in group.links" :key="item.id">{{ localeText(item.label) }}</span></div></aside>
+              <div class="layout-manager__canvas-main"><div class="layout-manager__canvas-hero"><small>PUBLIC WEBSITE</small><h3>ዓርና ኢንተርፕራይዝ</h3><p>Official corporate information and published content.</p></div><div class="layout-manager__canvas-cards"><span v-for="component in draft.components.filter((item) => item.visible)" :key="component.id">{{ component.type.replaceAll('_', ' ') }}</span></div></div>
+            </div>
+            <footer class="layout-manager__canvas-footer"><div v-for="column in draft.footer.columns" :key="column.id"><strong>{{ localeText(column.title) }}</strong><span v-for="item in column.links" :key="item.id">{{ localeText(item.label) }}</span></div><small>{{ localeText(draft.footer.copyright) }} · ARNA</small></footer>
+          </div>
+          <p class="layout-manager__preview-note">Preview uses the current draft in this editor. It is not publicly visible until independently approved and published.</p>
+        </section>
+      </div>
+    </Card>
+  </div>
+</template>
+
+<style scoped>
+.layout-manager{display:grid;gap:1rem;min-width:0}.layout-manager__toolbar,.layout-manager__actions,.layout-manager__item-head,.layout-manager__preview-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.layout-manager__status{display:inline-block;margin-inline-start:.65rem;padding:.25rem .55rem;border-radius:999px;background:var(--surface-sunken);font-size:.85rem}.layout-manager__actions button,.layout-manager button{min-height:2.35rem;padding:.4rem .7rem;border:1px solid var(--border-default);border-radius:.45rem;background:var(--surface-raised);color:var(--text-primary)}.layout-manager button:disabled{opacity:.5;cursor:not-allowed}.layout-manager button:focus-visible,.layout-manager input:focus-visible,.layout-manager select:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}.layout-manager__workspace{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(280px,1.5fr) minmax(280px,1.4fr);gap:1rem;margin-top:1.2rem}.layout-manager__library,.layout-manager__editor,.layout-manager__preview{min-width:0;padding:1rem;border:1px solid var(--border-subtle);border-radius:.7rem}.layout-manager__library{display:grid;align-content:start;gap:.55rem}.layout-manager__library button{text-align:start}.layout-manager__library button[aria-pressed=true]{border-color:var(--border-strong);font-weight:700}.layout-manager__library-note,.layout-manager__preview-note{color:var(--text-muted);font-size:.85rem;line-height:1.5}.layout-manager__editor{display:grid;align-content:start;gap:.8rem}.layout-manager__editor h2,.layout-manager__library h2{font-size:1.05rem;margin:0}.layout-manager__editor label{display:grid;gap:.35rem;font-weight:600}.layout-manager__editor label:has(input[type=checkbox]){display:flex;align-items:center}.layout-manager input:not([type=checkbox]),.layout-manager select{width:100%;min-width:0;min-height:2.4rem;padding:.5rem;border:1px solid var(--border-default);border-radius:.4rem;background:var(--surface-base);color:var(--text-primary)}.layout-manager input[type=checkbox]{width:1rem;height:1rem}.layout-manager__fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.layout-manager__wide{grid-column:1/-1}.layout-manager__item{display:grid;gap:.6rem;border:1px solid var(--border-subtle);border-radius:.55rem;padding:.7rem}.layout-manager__item-head strong{text-transform:capitalize}.layout-manager__preview{display:grid;align-content:start;gap:.7rem}.layout-manager__canvas{border:1px solid var(--border-default);border-radius:var(--preview-radius, .8rem);overflow:hidden;background:var(--surface-base);color:var(--text-primary);font-size:.85rem}.layout-manager__canvas.width-narrow{max-width:420px;margin-inline:auto}.layout-manager__canvas.width-wide{max-width:100%}.layout-manager__canvas.width-full{width:100%}.layout-manager__canvas.density-compact{--preview-space:.45rem}.layout-manager__canvas.density-comfortable{--preview-space:.8rem}.layout-manager__canvas.density-spacious{--preview-space:1.2rem}.layout-manager__canvas.radius-small{--preview-radius:.25rem}.layout-manager__canvas.radius-medium{--preview-radius:.7rem}.layout-manager__canvas.radius-large{--preview-radius:1.2rem}.layout-manager__canvas-header,.layout-manager__canvas-footer{padding:var(--preview-space);border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-header nav{display:flex;gap:.5rem;flex-wrap:wrap}.layout-manager__canvas-body{display:flex;gap:var(--preview-space);padding:var(--preview-space)}.layout-manager__canvas-sidebar{width:30%;display:grid;align-content:start;gap:.7rem;padding:var(--preview-space);border:1px solid var(--border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-sidebar div,.layout-manager__canvas-footer div{display:grid;gap:.35rem}.layout-manager__canvas-main{flex:1;min-width:0}.layout-manager__canvas-hero{padding:1.2rem;background:var(--surface-sunken);border-radius:var(--preview-radius)}.layout-manager__canvas-hero h3{font-size:1.2rem;margin:.5rem 0}.layout-manager__canvas-cards{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.layout-manager__canvas-cards span{padding:.7rem;border:1px solid var(--border-subtle);border-radius:var(--preview-radius)}.layout-manager__canvas-footer{border-top:1px solid var(--border-subtle);border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.layout-manager__error{color:var(--status-danger-text)}.layout-manager__notice{color:var(--status-success-text)}@media(max-width:1050px){.layout-manager__workspace{grid-template-columns:170px minmax(0,1fr)}.layout-manager__preview{grid-column:1/-1}}@media(max-width:650px){.layout-manager__workspace{grid-template-columns:1fr}.layout-manager__fields{grid-template-columns:1fr}.layout-manager__wide{grid-column:auto}.layout-manager__toolbar{align-items:flex-start}.layout-manager__actions{justify-content:flex-start}.layout-manager__canvas-body{flex-direction:column}.layout-manager__canvas-sidebar{width:100%}}
+</style>
