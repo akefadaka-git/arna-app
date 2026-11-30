@@ -9,11 +9,13 @@
 - Required build output: `dist-public/`
 - Public build environment: `.env.public` sets the non-secret `VITE_API_BASE_URL=https://api.maalearna.com.et` at build time
 - Apache/Plesk SPA rules: `public/.htaccess` is copied into the output; verify that the Plesk domain is served by Apache with the required rewrite/header modules enabled
-- Official public origin: https://www.maalearna.com.et/
+- Official public origin: https://www.maalearna.com.et/ (canonical)
+- Secondary corporate-site origin: https://api.maalearna.com.et/ (same public Vue build at the Laravel API root; `/api/*` remains API-only)
+- The same exact `dist-public/` artifact is installed at both origins. On the API host, preserve Laravel `public/index.php` and Laravel `.htaccess`; install the generated `index.html`, `assets/`, logo and favicon files alongside them. Never overwrite the Laravel entry point or rewrite rules with the static-host `.htaccess`.
 - Plesk destination mapping already documented by the repository: `www.maalearna.com.et/httpdocs/`
 - Required brand asset: `public/logo.png`, emitted as `dist-public/logo.png`
 
-Only the contents of `dist-public/` belong in the public website document root. Do not copy the workspace, portal, or admin build outputs into this document root.
+Only the contents of `dist-public/` belong in the corporate website roots. On the API host, exclude the static build's `.htaccess` and preserve Laravel's existing `index.php` and `.htaccess`. Do not copy the workspace, portal, or admin build outputs into either corporate website root.
 
 ## Package verification
 
