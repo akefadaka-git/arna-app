@@ -568,16 +568,17 @@ function headingForGroup(group: LegalHubGroup): string {
               </p>
 
               <!--
-                The draft chip. Rendered only when the document's
-                status is 'draft'. Text-only — the word itself
-                conveys the state; the border is decoration.
+                The status chip reflects the document's lifecycle.
+                Approved documents are labelled explicitly; drafts
+                retain their separate draft label.
               -->
               <span
-                v-if="doc.status === 'draft'"
+                v-if="doc.status === 'approved' || doc.status === 'draft'"
                 class="legal-center__card-chip"
+                :class="{ 'legal-center__card-chip--approved': doc.status === 'approved' }"
                 data-testid="legal-center-card-chip"
               >
-                {{ legalCenterPageLabels.draftChipLabel }}
+                {{ doc.status === 'approved' ? legalCenterPageLabels.approvedChipLabel : legalCenterPageLabels.draftChipLabel }}
               </span>
             </RouterLink>
           </li>
@@ -794,6 +795,11 @@ function headingForGroup(group: LegalHubGroup): string {
   line-height: var(--arna-line-height-body-sm, 22px);
 
   overflow-wrap: anywhere;
+}
+
+.legal-center__card-chip--approved {
+  color: var(--arna-color-text-primary, #141009);
+  font-weight: var(--arna-font-weight-semibold, 600);
 }
 
 /* ============================================================================
