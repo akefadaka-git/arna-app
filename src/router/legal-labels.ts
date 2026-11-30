@@ -59,13 +59,13 @@
  *
  *   legalCenterPageLabels: LegalCenterPageLabels
  *     The hub page's chrome — the page title, the intro sentence,
- *     the two hub group headings, the "draft" chip label used on
- *     document cards, and the back-to-public-homepage link at the bottom.
+ *     the two hub group headings, and the back-to-public-homepage
+ *     navigation label.
  *
  *   legalDocumentPageLabels: LegalDocumentPageLabels
  *     The document viewer's chrome — the metadata block labels,
- *     the status value labels, the draft notice, the table-of-
- *     contents heading and aria-label, the version history
+ *     the status value labels, the official approval notice, the
+ *     table-of-contents heading and aria-label, the version history
  *     heading, the related documents heading, the back-to-legal-
  *     center link, and the not-found state's title and message.
  *
@@ -74,15 +74,14 @@
  * -----------------------------------------------------------------------------
  * The Legal Center supports draft, approved, superseded, and
  * archived states. The current eight-document publication set is
- * marked approved following the Company Owner's confirmation of
- * shareholder and legal approval. The draft state and its notice
- * remain available for future controlled revisions; superseded and
- * archived states preserve historical lifecycle distinctions.
+ * marked approved following shareholder and legal approval.
+ * The draft status value remains available for future controlled
+ * revisions; superseded and archived states preserve historical
+ * lifecycle distinctions.
  *
- * The hub displays an explicit status chip. The document viewer
- * displays the status in metadata and an approved-state notice or
- * draft notice as appropriate. These are document-control signals;
- * they do not modify legal body text.
+ * The document viewer displays the current status in metadata and
+ * an official approval notice for confirmed approvals. These are
+ * document-control signals; they do not modify legal body text.
  *
  * -----------------------------------------------------------------------------
  * Terms handled deliberately
@@ -92,20 +91,16 @@
  * back-to-legal-center link so that the destination's name is
  * consistent across the two surfaces.
  *
- * "የሕጋዊ መረጃ ማዕከል" (Legal Information Center) names the hub in the
- * intro sentence. "ማዕከል" (center) is the standard Amharic term
- * for a curated collection of related content.
+ * The page introduction identifies the company and describes the
+ * collection as its official legal and service documents. The wording
+ * is descriptive and does not add a legal claim.
  *
- * "በቀጥታ የሚያስፈልጉ ሰነዶች" (documents needed directly / essential
- * documents) is the first hub group's heading. It contains the
- * three documents a user is most likely to look for: terms of use,
- * privacy & data protection, and the cookie/technology notice.
- * The wording is descriptive, not a legal claim — it tells the
- * reader where to start.
+ * "ዋና የሕግና የአገልግሎት ሰነዶች" names the first group, which contains
+ * the terms, privacy, and cookie documents.
  *
- * "ሌሎች ሕጋዊ መረጃዎች" (other legal information) is the second hub
- * group's heading. It contains the remaining five documents. The
- * grouping is navigation, not legal hierarchy.
+ * "ተጨማሪ የሕግና የድርጅት ሰነዶች" names the second group, which contains
+ * the remaining five documents. Both headings describe navigation
+ * groupings, not a legal hierarchy.
  *
  * "የሰነድ መረጃ" (document information) is the metadata block's
  * heading. It precedes the version/status/date rows.
@@ -184,13 +179,14 @@
  * This file contains no legal clause, no policy statement, no
  * jurisdictional claim, no data-processing description, no
  * retention period, no third-party provider name, and no
- * regulatory citation. All of those belong to legal-content.ts
- * and are subject to corporate/legal approval before publication.
+ * regulatory citation. The approved legal wording is maintained
+ * separately in legal-content.ts.
  *
  * The strings here are UI affordances: page chrome, section
- * headings, field labels, status value labels, and generic
- * navigation text. A future maintainer should not add legal body
- * text to this file — it belongs in legal-content.ts.
+ * headings, field labels, status value labels, and navigation text.
+ * A future maintainer should not add legal body text to this file —
+ * it belongs in legal-content.ts and must remain consistent with
+ * the approved source wording.
  *
  * -----------------------------------------------------------------------------
  * Revision history
@@ -200,92 +196,6 @@
  *          separately by legal-content.ts (L-3); this file
  *          contributes no legal text.
  *
- * -----------------------------------------------------------------------------
- * Native-speaker review needed
- * -----------------------------------------------------------------------------
- * The following strings are the most likely candidates for
- * adjustment by a native Amharic reviewer. They are idiomatic as
- * far as this author can determine, but native review is the
- * correct final gate:
- *
- *   · legalCenterPageLabels.pageIntro — "የማሌ ዓርና አክሲዮን ማኅበር
- *     የሕጋዊ መረጃ ማዕከል።" — a single-sentence introduction. A reviewer
- *     may prefer a construction that names the platform
- *     explicitly, or a slightly longer form that explains what the
- *     reader will find on the page. The current form is deliberately
- *     short.
- *
- *   · legalCenterPageLabels.hubGroups.essential — "በቀጥታ
- *     የሚያስፈልጉ ሰነዶች". A reviewer may prefer "ዋና ሰነዶች" ("main
- *     documents") or "በተደጋጋሚ የሚጠየቁ ሰነዶች" ("frequently requested
- *     documents"). The current form was chosen to convey "the
- *     documents a reader most often needs directly" without
- *     implying legal priority.
- *
- *   · legalCenterPageLabels.hubGroups.additional — "ሌሎች ሕጋዊ
- *     መረጃዎች". A reviewer may prefer "ተጨማሪ ሕጋዊ መረጃዎች" ("additional
- *     legal information"). Either is correct.
- *
- *   · legalDocumentPageLabels.statusValues.superseded —
- *     "ተተክቷል". The perfective form of "to be replaced". A
- *     reviewer may prefer a construction that names the replacing
- *     document explicitly, e.g. "በአዲስ ስሪት ተተክቷል" ("replaced by a
- *     new version"). The shorter form was chosen for the metadata
- *     row, which already displays the previous version's
- *     identifier separately.
- *
- *   · legalDocumentPageLabels.statusValues.archived — "ተቀምጧል".
- *     Literally "has been placed". Used in the ARNA register for
- *     a document retained for reference. A reviewer may prefer
- *     "ተመዝግቧል" ("has been recorded") or "ወደ ማህደር ገብቷል" ("has
- *     entered the archive"). The latter is clearer but longer.
- *
- *   · legalDocumentPageLabels.metadataFields.approvedBy —
- *     "ያጸደቀው" ("the one who approved it"). A reviewer may prefer
- *     "ያጸደቀው አካል" ("the approving body") or "ያጸደቀው ኃላፊ" ("the
- *     approving officer"). The bare relative form was chosen to
- *     work for both a person and a body.
- *
- *   · legalDocumentPageLabels.metadataFields.owner — "የሰነዱ ኃላፊ"
- *     ("the document's responsible party"). A reviewer may prefer
- *     "የሰነዱ ባለቤት" ("the document's owner"), which is more literal
- *     but implies a stronger ownership claim. The current form
- *     conveys stewardship rather than property.
- *
- *   · legalDocumentPageLabels.draftNotice — "ይህ ሰነድ ለሕጋዊ ግምገማና
- *     ለመጨረሻ ማጽደቅ የቀረበ ረቂቅ ሰነድ ነው።" A reviewer should confirm the
- *     register is right for a public-facing document-control
- *     notice. The wording was chosen to read as a formal state, not
- *     an error.
- *
- *   · legalDocumentPageLabels.notFoundTitle — "ሰነዱ አልተገኘም" and
- *     legalDocumentPageLabels.notFoundMessage — "ይህ ሕጋዊ ሰነድ
- *     አልተገኘም።". The two strings are very close. A reviewer may
- *     prefer a message that adds recovery guidance, e.g.
- *     "…እባክዎ ወደ ሕጋዊ መረጃ ተመልሰው ከተዘረዘሩት ሰነዶች አንዱን ይምረጡ።". The
- *     current short form relies on the always-present back-to-hub
- *     link to communicate the recovery path.
- *
- * None of these strings block delivery; the review is a
- * refinement. The legal body content — which lands in
- * legal-content.ts — will require its own separate review, both
- * for Amharic register and for legal accuracy.
- *
- * -----------------------------------------------------------------------------
- * Outstanding items
- * -----------------------------------------------------------------------------
- * 1. Native-speaker review of the eight strings listed above.
- *
- * 2. The Legal Center's legal body content requires corporate/legal
- *    approval. That approval is tracked at the content layer
- *    (legal-content.ts), not here. This file is complete and does
- *    not change when the content moves from 'draft' to 'approved'.
- *
- * 3. The footer's legal link — "ሕጋዊ መረጃ" — is not defined here.
- *    It belongs to the footer integration CR (L-8), which adds
- *    `masesFooterLabels` to shell-labels.ts. This file supplies
- *    the label for the destination page's <h1>, which the footer's
- *    link label will match by convention.
  * =============================================================================
  */
 
@@ -347,17 +257,6 @@ export interface LegalCenterPageLabels {
   readonly hubGroups: LegalHubGroupLabels;
 
   /**
-   * The small chip rendered on a hub card when the document's
-   * status is 'draft'. Same value as
-   * legalDocumentPageLabels.statusValues.draft, kept separately so
-   * the hub and the document viewer can diverge if the chip ever
-   * needs different wording from the metadata row.
-   */
-  readonly draftChipLabel: string;
-
-  /** Status chip for a document approved by the Company's shareholders and legal review. */
-  readonly approvedChipLabel: string;
-
   /** Footer link label for the existing application login destination. */
   readonly backToLoginLabel: string;
 
@@ -454,15 +353,14 @@ export interface LegalMetadataFieldLabels {
  */
 export interface LegalStatusValueLabels {
   /**
-   * The document is a controlled draft and has not yet received
-   * final corporate/legal approval. Rendered with the notice
-   * from `draftNotice`.
+   * The document is a controlled draft that has not yet received
+   * final corporate/legal approval. Kept as a lifecycle value for
+   * metadata if a controlled draft is ever published.
    */
   readonly draft: string;
 
   /**
-   * The document has been approved and is in force. The draft
-   * notice does not render for this state.
+   * The document has been approved and is in force.
    */
   readonly approved: string;
 
@@ -503,17 +401,6 @@ export interface LegalDocumentPageLabels {
    * display value by the document's status field.
    */
   readonly statusValues: LegalStatusValueLabels;
-
-  /**
-   * The notice rendered whenever the document's status is 'draft'.
-   * Placed near the top of the document, above the metadata block,
-   * so a reader sees the state before reading the body.
-   *
-   * The wording is a document-control statement, not an error. A
-   * reader sees a professionally-marked controlled draft, not an
-   * unfinished page.
-   */
-  readonly draftNotice: string;
 
   /** Official status notice for a document whose approval is confirmed. */
   readonly approvedNotice: string;
@@ -577,9 +464,7 @@ export interface LegalDocumentPageLabels {
 /**
  * The Legal Center hub page's chrome labels, in Amharic.
  *
- * See the file header §"Terms handled deliberately" for the
- * register choices, and §"Native-speaker review needed" for the
- * strings awaiting review.
+ * See the file header for the Amharic terminology notes.
  */
 export const legalCenterPageLabels: LegalCenterPageLabels = {
   pageTitle: 'ሕጋዊ መረጃ',
@@ -588,8 +473,6 @@ export const legalCenterPageLabels: LegalCenterPageLabels = {
     essential: 'ዋና የሕግና የአገልግሎት ሰነዶች',
     additional: 'ተጨማሪ የሕግና የድርጅት ሰነዶች',
   },
-  draftChipLabel: 'ረቂቅ',
-  approvedChipLabel: 'ጸድቋል',
   backToLoginLabel: 'ወደ መግቢያ ይመለሱ',
   backToPublicHomeLabel: 'ወደ መነሻ ገጽ ይመለሱ',
 };
@@ -597,9 +480,7 @@ export const legalCenterPageLabels: LegalCenterPageLabels = {
 /**
  * The Legal Document viewer page's chrome labels, in Amharic.
  *
- * See the file header §"Terms handled deliberately" for the
- * register choices, and §"Native-speaker review needed" for the
- * strings awaiting review.
+ * See the file header for the Amharic terminology notes.
  */
 export const legalDocumentPageLabels: LegalDocumentPageLabels = {
   metadataHeading: 'የሰነድ መረጃ',
@@ -620,8 +501,6 @@ export const legalDocumentPageLabels: LegalDocumentPageLabels = {
     superseded: 'ተተክቷል',
     archived: 'ተቀምጧል',
   },
-  draftNotice:
-    'ይህ ሰነድ ለሕጋዊ ግምገማና ለመጨረሻ ማጽደቅ የቀረበ ረቂቅ ሰነድ ነው።',
   approvedNotice:
     'ይህ ሰነድ በባለአክሲዮኖችና በሕጋዊ ግምገማ የጸደቀ ይፋዊ የማኅበሩ ሰነድ ነው።',
   tocHeading: 'ይዘት',
