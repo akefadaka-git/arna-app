@@ -104,11 +104,10 @@
    changes only for a misconfigured build, and only in the correct
    direction.
 
-   No other behaviour change. The currentDocument, isDraft,
-   metadataRows, and relatedDocuments computeds; the
-   ErrorShell composition; the article's header, metadata, TOC,
-   body sections, version history, and related documents; and
-   every scoped style rule are byte-for-byte identical to v1.0.0.
+   The original page-title migration left the document content and
+   metadata behavior unchanged. The obsolete draft-notice presentation
+   has since been removed; current approval presentation is documented
+   below.
 
  Files modified:  this file only
  Files added:     none
@@ -136,8 +135,8 @@
  1.0.0  — initial delivery. The public legal-document viewer. Resolves
           the URL's :slug parameter against the documents defined in
           @/router/legal-content, renders the document's metadata,
-          draft notice (when applicable), table of contents, body
-          sections, version history, and related-document cross-links.
+          official approval notice when approval is confirmed, table of
+          contents, body sections, version history, and related-document cross-links.
           Renders a not-found state for an unresolvable slug.
 
  1.1.0  — L-4.10. Delegates document.title management to <PageTitle>.
@@ -186,11 +185,10 @@
           guard — is documented in the companion change-verification
           block §"After (v1.1.0)".
 
-          No other change. The currentDocument, isDraft, metadataRows,
-          and relatedDocuments computeds; the ErrorShell composition;
-          the article's header, metadata, TOC, body sections, version
-          history, and related documents; and every scoped style rule
-          are byte-for-byte identical to v1.0.0.
+          The original page-title migration left the document content and
+          metadata behavior unchanged. The obsolete draft-notice
+          presentation has since been removed; current approval
+          presentation is documented below.
 
           See the file docblock §"Why <PageTitle> is used" for the
           composition contract and §"Slug changes within the route"
@@ -305,24 +303,15 @@
  this file is required.
 
  -----------------------------------------------------------------------------
- Draft notice
+ Official approval notice
  -----------------------------------------------------------------------------
- When the document's status is 'draft', a document-control notice
- renders above the metadata block. The notice uses role="status" so
- a screen reader announces the state, matching the pattern that
- ErrorRoute.vue's not-found panel uses for its own status message.
-
- The notice is not an error. It is a formal statement of the
- document's lifecycle state: "this document is a draft submitted for
- legal review and final approval". A reader sees a professionally-
- marked controlled draft, not an unfinished page.
-
- When the document's status moves to 'approved' in legal-content.ts,
- the notice disappears without any change to this file.
+ When the document's approval is confirmed, the official approval
+ notice renders above the metadata block. Its wording is maintained
+ in the label set and does not change the approved legal body text.
 
  -----------------------------------------------------------------------------
  Table of contents
- -----------------------------------------------------------------------------
+/ -----------------------------------------------------------------------------
  Each document section's `id` is rendered as the `id` attribute on
  the corresponding <section> element. The table of contents renders
  native `<a href="#id">` anchors — not RouterLink, not programmatic
@@ -433,11 +422,10 @@
    --arna-color-text-primary      (title, section headings,
                                     metadata labels)
    --arna-color-text-secondary    (body paragraphs, metadata
-                                    values, draft notice, TOC
-                                    links, related-document links,
-                                    back-link)
+                                    values, TOC links, related-document
+                                    links, back-link)
    --arna-color-border-subtle     (section separators, metadata
-                                    block, draft notice box)
+                                    block, approval notice box)
 
  Typography used:
    --arna-font-size-heading-2     (page title)
@@ -451,7 +439,7 @@
    --arna-font-size-body          (paragraphs)
    --arna-line-height-body
 
-   --arna-font-size-body-sm       (metadata rows, draft notice,
+   --arna-font-size-body-sm       (metadata rows, approval notice,
                                     version-history rows)
    --arna-line-height-body-sm
 
@@ -489,7 +477,6 @@
  -----------------------------------------------------------------------------
  data-testid="legal-document-root"             on the outer <article>
  data-testid="legal-document-title"            on the <h1>
- data-testid="legal-document-draft-notice"     on the draft notice
  data-testid="legal-document-approved-notice"  on the official approval notice
  data-testid="legal-document-metadata"         on the metadata <section>
  data-testid="legal-document-metadata-row"     on each metadata row
@@ -523,9 +510,6 @@
      fragment navigation.
    - Body sections carry stable `id` attributes so the TOC anchors
      resolve.
-   - The draft notice uses role="status" so a screen reader
-     announces the state on mount, matching the pattern established
-     by ErrorRoute.vue's not-found panel.
    - Metadata uses a <dl> with grouped <dt>/<dd> pairs. Screen
      readers announce each pair as a term/definition.
    - Version history uses a <dl> in the same shape.
@@ -547,7 +531,7 @@
  -----------------------------------------------------------------------------
  The @media print block removes the back-to-hub link and the table
  of contents — neither is functional on a printed page. The
- metadata, draft notice, body, version history, and related
+ metadata, official approval notice, body, version history, and related
  documents all print, so an archived or physically-filed copy
  carries the document's full status and change log.
 
@@ -1036,32 +1020,6 @@ const appName: string = import.meta.env.VITE_APP_NAME;
 .legal-document__back-link:hover,
 .legal-document__back-link:focus-visible {
   color: var(--arna-color-text-primary, #141009);
-}
-
-/* ============================================================================
-   Draft notice
-   ---------------------------------------------------------------------------
-   A bordered box above the metadata block. The border uses the
-   subtle border token so the notice reads as a document-control
-   chip, not as an alert. The text uses the secondary color so it
-   sits below the title in visual weight.
-   ============================================================================ */
-.legal-document__draft-notice {
-  margin: 0;
-
-  padding-block: var(--arna-space-3, 12px);
-  padding-inline: var(--arna-space-4, 16px);
-
-  border: 1px solid var(--arna-color-border-subtle, #E5E0D2);
-  border-radius: var(--arna-radius-md, 8px);
-
-  color: var(--arna-color-text-secondary, #3F382B);
-
-  font-size: var(--arna-font-size-body-sm, 14px);
-  line-height: var(--arna-line-height-body-sm, 22px);
-
-  text-align: start;
-  overflow-wrap: anywhere;
 }
 
 .legal-document__approved-notice {
