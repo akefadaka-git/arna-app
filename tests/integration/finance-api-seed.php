@@ -42,7 +42,8 @@ $fixture = DB::transaction(function (): array {
     $slugs = [
         'finance.entity.view', 'finance.entity.manage', 'finance.account.view',
         'finance.period.view', 'finance.journal.view', 'finance.journal.create',
-        'finance.journal.post', 'finance.report.view',
+        'finance.journal.post', 'finance.report.view', 'finance.dimension.view',
+        'finance.dimension.manage', 'finance.document.view',
     ];
     $permissions = [];
     foreach ($slugs as $slug) {
@@ -76,7 +77,10 @@ $fixture = DB::transaction(function (): array {
     $full = array_keys($permissions);
     [$owner, $ownerToken] = $makeUser('Finance Owner', $full);
     [, $approverToken] = $makeUser('Finance Approver', $full);
-    $limited = array_values(array_diff($full, ['finance.entity.manage', 'finance.journal.post']));
+    $limited = array_values(array_diff($full, [
+        'finance.entity.manage', 'finance.journal.post', 'finance.dimension.view',
+        'finance.dimension.manage', 'finance.document.view',
+    ]));
     [, $limitedToken] = $makeUser('Finance Limited', $limited);
 
     $main = LegalEntity::query()->create([
@@ -121,6 +125,98 @@ $fixture = DB::transaction(function (): array {
         'created_at' => now(), 'updated_at' => now(),
     ]);
 
+    $unitId = (int) DB::table('organization_units')->insertGetId([
+        'tenant_id' => $tenant->id,
+        'legal_entity_id' => $main->id,
+        'code' => 'FIN-RECORDS',
+        'unit_type' => 'department',
+        'name_en' => 'Finance Records',
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('document_entity_code_assignments')->insert([
+        'tenant_id' => $tenant->id,
+        'legal_entity_id' => $main->id,
+        'entity_code' => '01',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('document_department_code_assignments')->insert([
+        'tenant_id' => $tenant->id,
+        'legal_entity_id' => $main->id,
+        'organization_unit_id' => $unitId,
+        'entity_code' => '01',
+        'department_code' => '01',
+        'is_active' => true,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $fileBytes = 'Finance integration issued-document fixture';
+    $fileId = (int) DB::table('files')->insertGetId([
+        'tenant_id' => $tenant->id,
+        'user_id' => $owner->id,
+        'original_name' => 'trial-balance.pdf',
+        'name' => 'trial-balance.pdf',
+        'size' => strlen($fileBytes),
+        'path' => 'documents/finance-integration-trial-balance.pdf',
+        'disk' => 'local',
+        'version' => 1,
+        'status' => 'published',
+        'is_public' => false,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    $documentNumber = 'ማዓ/01/01/08/2019/0001';
+    $documentId = (int) DB::table('documents')->insertGetId([
+        'uuid' => (string) \\Illuminate\\Support\\Str::uuid(),
+        'tenant_id' => $tenant->id,
+        'legal_entity_id' => $main->id,
+        'organization_unit_id' => $unitId,
+        'entity_code' => '01',
+        'department_code' => '01',
+        'document_type_code' => 'RPT',
+        'document_type_number' => '08',
+        'ec_year' => 2019,
+        'sequence_number' => 1,
+        'canonical_number' => $documentNumber,
+        'replaces_document_id' => null,
+        'title' => 'Integration October Trial Balance',
+        'file_id' => $fileId,
+        'file_version' => 1,
+        'file_sha256' => hash('sha256', $fileBytes),
+        'status' => 'issued',
+        'request_hash' => hash('sha256', 'finance-integration-document'),
+        'idempotency_key' => 'finance-integration-document-'.bin2hex(random_bytes(4)),
+        'metadata' => null,
+        'issued_by' => $owner->id,
+        'issued_at' => now(),
+        'voided_by' => null,
+        'voided_at' => null,
+        'void_reason' => null,
+        'revoked_by' => null,
+        'revoked_at' => null,
+        'revoke_reason' => null,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('finance_document_links')->insert([
+        'tenant_id' => $tenant->id,
+        'legal_entity_id' => $main->id,
+        'document_id' => $documentId,
+        'source_domain' => 'finance',
+        'source_type' => 'trial_balance',
+        'source_id' => 'trial-balance:2026-10',
+        'purpose' => 'reconciliation_evidence',
+        'is_primary' => false,
+        'linked_by' => $owner->id,
+        'linked_at' => now(),
+        'metadata' => json_encode(['period' => '2026-10'], JSON_THROW_ON_ERROR),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
     $adapter = app(FinanceCalendarDateAdapter::class);
     return [
         'tenant_id' => (int) $tenant->id, 'owner_id' => (int) $owner->id,
@@ -130,6 +226,7 @@ $fixture = DB::transaction(function (): array {
         'main_cash_id' => (int) $mainCash->id, 'main_equity_id' => (int) $mainEquity->id,
         'branch_cash_id' => (int) $branchCash->id, 'branch_equity_id' => (int) $branchEquity->id,
         'foreign_cash_id' => (int) $foreignCash->id, 'shareholder_id' => (string) $shareholderId,
+        'document_id' => (int) $documentId, 'document_number' => $documentNumber,
         'effective_date_ec' => $adapter->toEthiopianDate('2026-10-15'),
         'report_date_gregorian' => '2026-11-29',
         'report_date_ec' => $adapter->toEthiopianDate('2026-11-29'),
