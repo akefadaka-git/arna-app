@@ -32,6 +32,22 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
+const pageComponents = computed(() => {
+  const config = layoutConfig.value;
+  if (!config) return [];
+  const ids = config.page_templates[route.path] ?? [];
+  return ids.map((id) => config.components.find((component) => component.id === id))
+    .filter((component): component is NonNullable<typeof component> => Boolean(component && component.visible !== false));
+});
+function componentContent(component: PublicLayoutConfig['components'][number]): Record<string, unknown> {
+  const value = component.content?.[locale.value];
+  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+function componentUrl(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const candidate = value.trim();
+  return (candidate.startsWith('/') && !candidate.startsWith('//')) || /^https:\\/\\//i.test(candidate) ? candidate : '';
+}
 const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
 const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
 const showLocaleSwitcher = computed(() => layoutConfig.value?.header.show_locale_switcher !== false);
@@ -98,6 +114,18 @@ onMounted(async () => {
       </aside>
       <main id="public-site-main" class="public-site-layout__content" tabindex="-1">
         <slot />
+        <div v-if="pageComponents.length" class="public-site-layout__page-components">
+          <section v-for="component in pageComponents" :key="component.id" class="public-site-layout__page-component" :data-component-type="component.type">
+            <hr v-if="component.type === 'divider'">
+            <template v-else>
+              <img v-if="component.type === 'image' && componentUrl(componentContent(component).image_url)" :src="componentUrl(componentContent(component).image_url)" :alt="String(componentContent(component).image_alt || '')" loading="lazy">
+              <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
+              <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
+              <RouterLink v-if="componentContent(component).cta_label && componentUrl(componentContent(component).cta_url) && isInternal(componentUrl(componentContent(component).cta_url))" :to="componentUrl(componentContent(component).cta_url)">{{ componentContent(component).cta_label }}</RouterLink>
+              <a v-else-if="componentContent(component).cta_label && componentUrl(componentContent(component).cta_url)" :href="componentUrl(componentContent(component).cta_url)" target="_blank" rel="noopener noreferrer">{{ componentContent(component).cta_label }}</a>
+            </template>
+          </section>
+        </div>
       </main>
     </div>
     <footer class="public-site-layout__footer">
@@ -138,6 +166,7 @@ onMounted(async () => {
 .public-site-layout__body{display:flex;align-items:stretch;gap:clamp(1rem,3vw,2.5rem);flex:1;min-width:0;padding-inline:clamp(1rem,4vw,3rem)}
 .public-site-layout__body--sidebar-end{flex-direction:row-reverse}
 .public-site-layout__content{flex:1;min-width:0}
+.public-site-layout__page-components{display:grid;gap:1.25rem;padding-block:1.5rem}.public-site-layout__page-component{display:grid;gap:.65rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--arna-public-border-subtle);border-radius:var(--arna-radius-md);background:var(--arna-public-surface)}.public-site-layout__page-component h2,.public-site-layout__page-component p{margin:0}.public-site-layout__page-component img{max-width:100%;height:auto;border-radius:var(--arna-radius-md)}
 .public-site-layout--width-narrow .public-site-layout__content{max-width:850px;margin-inline:auto}
 .public-site-layout--width-wide .public-site-layout__content{max-width:1280px;margin-inline:auto}
 .public-site-layout--width-full .public-site-layout__content{max-width:none}
