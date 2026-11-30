@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const content = read('../src/router/legal-content.ts');
+const labels = read('../src/router/legal-labels.ts');
+const hub = read('../src/router/pages/LegalCenterRoute.vue');
+const viewer = read('../src/router/pages/LegalDocumentRoute.vue');
+
+function fnv1a32(value) {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+test('all eight Legal Center documents carry approved status', () => {
+  const slugs = [...content.matchAll(/slug: '([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(slugs, [
+    'terms',
+    'privacy',
+    'cookies',
+    'security',
+    'electronic-records',
+    'intellectual-property',
+    'arna-ai',
+    'legal-notice',
+  ]);
+  assert.equal((content.match(/status: 'approved',/g) ?? []).length, 8);
+  assert.equal((content.match(/approvedBy: 'Shareholders and legal review',/g) ?? []).length, 8);
+  assert.equal((content.match(/status: 'draft',/g) ?? []).length, 0);
+});
+
+test('approved legal clauses remain byte-for-byte stable', () => {
+  const sections = [...content.matchAll(/sections:\s*\[([\s\S]*?)\n\s*relatedSlugs:/g)]
+    .map((match) => match[1]);
+  assert.equal(sections.length, 8);
+  assert.equal(fnv1a32(sections.join('\n--DOC--\n')), '9c57ef4f');
+});
+
+test('hub labels approved documents and preserves draft handling', () => {
+  assert.match(labels, /approvedChipLabel:\s*'ጸድቋል'/);
+  assert.match(hub, /doc\.status === 'approved'/);
+  assert.match(hub, /legalCenterPageLabels\.approvedChipLabel/);
+  assert.match(hub, /legalCenterPageLabels\.draftChipLabel/);
+});
+
+test('document viewer presents approved status without changing legal body content', () => {
+  assert.match(labels, /approvedNotice:/);
+  assert.match(viewer, /const isApproved = computed<boolean>/);
+  assert.match(viewer, /v-if="isApproved"/);
+  assert.match(viewer, /data-testid="legal-document-approved-notice"/);
+  assert.match(viewer, /legalDocumentPageLabels\.approvedNotice/);
+});
