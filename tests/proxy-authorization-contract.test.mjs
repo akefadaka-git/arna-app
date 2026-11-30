@@ -159,6 +159,8 @@ test('election entitlement conflict and revocation states are visible to governa
 test('shareholder portal principal identity is loaded from the authenticated shareholder record', () => {
   assert.ok(view.includes('getShareholder(props.shareholderId)'));
   assert.ok(view.includes('principalShareholder.full_name'));
+  assert.ok(view.includes('principalShareholder.shareholder_number'));
+  assert.ok(readFileSync(new URL('../src/features/shareholders/api.ts', import.meta.url), 'utf8').includes('readonly shareholder_number: string | null'));
 });
 
 test('representative can be a shareholder or a non-shareholder', () => {
