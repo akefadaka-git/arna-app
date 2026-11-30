@@ -343,7 +343,7 @@ onMounted(() => { void load(); void loadMeetings(); });
               <ul v-if="electionEligibility.reasons.length">
                 <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
               </ul>
-              <button v-if="electionEligibility.eligible" type="button" :disabled="saving"
+              <button v-if="electionEligibility.eligible && electionEligibility.status === 'eligible'" type="button" :disabled="saving"
                 @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
             </div>
             <small>Eligibility is not a ballot. The ballot subsystem remains disabled until legal evidence and the electorate are verified and ballot controls are separately implemented.</small>

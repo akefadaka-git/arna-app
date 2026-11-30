@@ -134,7 +134,7 @@ export function downloadProxyDocument(authorizationId: number, documentId: numbe
 
 export interface ProxyElectionEligibility {
   readonly eligible: boolean;
-  readonly status: 'eligible' | 'blocked';
+  readonly status: 'eligible' | 'blocked' | 'reserved';
   readonly election_id: number;
   readonly shareholder_id: number;
   readonly proxy_authorization_id: number;
