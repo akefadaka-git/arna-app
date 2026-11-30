@@ -156,6 +156,10 @@ export async function createFinanceJournalDraft(input: {
     debit_amount: string;
     credit_amount: string;
     description?: string;
+    dimensions?: readonly {
+      dimension_id: number;
+      dimension_value_id: number;
+    }[];
   }[];
 }): Promise<FinanceJournal> {
   return api.post<FinanceJournal>('/api/finance/journals', input);
@@ -257,9 +261,9 @@ export interface FinanceDimensionValueCreateInput {
   readonly effective_to?: string | null;
 }
 
-export async function listFinanceDimensions(legalEntityId: number): Promise<FinancePage<FinanceDimension>> {
+export async function listFinanceDimensions(legalEntityId: number, perPage = 100): Promise<FinancePage<FinanceDimension>> {
   return api.get<FinancePage<FinanceDimension>>('/api/finance/dimensions', {
-    params: { legal_entity_id: legalEntityId },
+    params: { legal_entity_id: legalEntityId, per_page: perPage },
   });
 }
 
@@ -270,10 +274,11 @@ export function createFinanceDimension(input: FinanceDimensionCreateInput): Prom
 export async function listFinanceDimensionValues(
   legalEntityId: number,
   dimensionId: number,
+  perPage = 100,
 ): Promise<FinancePage<FinanceDimensionValue>> {
   return api.get<FinancePage<FinanceDimensionValue>>(
     `/api/finance/dimensions/${dimensionId}/values`,
-    { params: { legal_entity_id: legalEntityId } },
+    { params: { legal_entity_id: legalEntityId, per_page: perPage } },
   );
 }
 
