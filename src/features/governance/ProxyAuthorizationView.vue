@@ -555,16 +555,16 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           </section>
 
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
-            <h3>Supporting documents</h3>
-            <label>የተፈረመ የውክልና ሰነድ / Signed proxy instrument
+            <h3>የሚያያዙ ሰነዶች</h3>
+            <label>የተፈረመ የውክልና ሰነድ
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setSignedFile" />
             </label>
-            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">የተፈረመ ሰነድ ጫን / Upload signed instrument</button>
-            <label>የተወካይ መታወቂያ ሰነድ / Representative identity document
+            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">የተፈረመ የውክልና ሰነድ ጫን</button>
+            <label>የተወካዩ መታወቂያ ሰነድ
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setIdentityFile" />
             </label>
-            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን / Upload identity document</button>
-            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ / Submit for verification</button>
+            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን</button>
+            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ</button>
           </div>
 
           <div v-if="reviewMode" class="section-block">
