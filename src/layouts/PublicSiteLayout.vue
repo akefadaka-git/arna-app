@@ -142,7 +142,7 @@ onMounted(async () => {
           </section>
         </div>
       </template>
-      <nav v-else :aria-label="copy.footer">
+      <nav :aria-label="copy.footer">
         <RouterLink to="/legal">{{ copy.legal }}</RouterLink>
         <span aria-hidden="true">·</span>
         <RouterLink to="/verify">{{ copy.verification }}</RouterLink>
@@ -168,7 +168,8 @@ onMounted(async () => {
 .public-site-layout__body{display:flex;align-items:stretch;gap:clamp(1rem,3vw,2.5rem);flex:1;min-width:0;padding-inline:clamp(1rem,4vw,3rem)}
 .public-site-layout__body--sidebar-end{flex-direction:row-reverse}
 .public-site-layout__content{flex:1;min-width:0}
-.public-site-layout__page-components{display:grid;gap:1.25rem;padding-block:1.5rem}.public-site-layout__page-component{display:grid;gap:.65rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--arna-public-border-subtle);border-radius:var(--arna-radius-md);background:var(--arna-public-surface)}.public-site-layout__page-component h2,.public-site-layout__page-component p{margin:0}.public-site-layout__page-component img{max-width:100%;height:auto;border-radius:var(--arna-radius-md)}
+.public-site-layout__page-components{display:grid;gap:1.25rem;padding-block:1.5rem}.public-site-layout__page-component{display:grid;gap:.65rem;padding:clamp(1rem,3vw,2rem);border:1px solid var(--arna-public-border-subtle);border-radius:var(--public-layout-radius,var(--arna-radius-md));background:var(--arna-public-surface)}.public-site-layout__page-component h2,.public-site-layout__page-component p{margin:0}.public-site-layout__page-component img{max-width:100%;height:auto;border-radius:var(--arna-radius-md)}
+.public-site-layout--radius-small{--public-layout-radius:.25rem}.public-site-layout--radius-medium{--public-layout-radius:var(--arna-radius-md)}.public-site-layout--radius-large{--public-layout-radius:1.25rem}
 .public-site-layout--width-narrow .public-site-layout__content{max-width:850px;margin-inline:auto}
 .public-site-layout--width-wide .public-site-layout__content{max-width:1280px;margin-inline:auto}
 .public-site-layout--width-full .public-site-layout__content{max-width:none}
