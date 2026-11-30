@@ -35,7 +35,7 @@ const regions: { id: Region; label: string }[] = [
   { id: 'theme', label: 'Theme & spacing' },
   { id: 'components', label: 'Reusable components' },
 ];
-const componentTypes = ['hero', 'rich_text', 'image', 'card_grid', 'statistics', 'call_to_action', 'news_feed', 'publication_list', 'contact_panel', 'divider'];
+const componentTypes = ['hero', 'rich_text', 'image', 'call_to_action', 'divider'];
 const defaultLink = (id: string, am: string, en: string, href: string): LinkDraft => ({ id, label: { am, en }, href, visible: true });
 function baseline(): LayoutDraft {
   return {
