@@ -583,10 +583,10 @@ export interface LegalDocumentPageLabels {
  */
 export const legalCenterPageLabels: LegalCenterPageLabels = {
   pageTitle: 'ሕጋዊ መረጃ',
-  pageIntro: 'የማሌ ዓርና አክሲዮን ማኅበር የሕጋዊ መረጃ ማዕከል።',
+  pageIntro: 'የማሌ ዓርና አክሲዮን ማኅበር ይፋዊ የሕግና የአገልግሎት ሰነዶች።',
   hubGroups: {
-    essential: 'በቀጥታ የሚያስፈልጉ ሰነዶች',
-    additional: 'ሌሎች ሕጋዊ መረጃዎች',
+    essential: 'ዋና የሕግና የአገልግሎት ሰነዶች',
+    additional: 'ተጨማሪ የሕግና የድርጅት ሰነዶች',
   },
   draftChipLabel: 'ረቂቅ',
   approvedChipLabel: 'ጸድቋል',
