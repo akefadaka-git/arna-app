@@ -5,6 +5,7 @@ import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } 
 import { aranaBrandLabels } from '@/router/shell-labels';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import CorporateApplicationLinks from './components/CorporateApplicationLinks.vue';
 
 const route = useRoute();
 const entry = ref<CorporatePublicEntry | null>(null);
@@ -56,6 +57,7 @@ onMounted(() => void load());
         <ThemePreferenceControl />
       </nav>
     </div></header>
+    <CorporateApplicationLinks :locale="locale" />
     <main id="entry-content" class="site-container" aria-live="polite" tabindex="-1">
       <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
       <section v-else-if="failed || !entry" role="status"><h1>{{ locale === 'am' ? 'ይዘቱ አልተገኘም' : 'Content not found' }}</h1><RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink></section>
