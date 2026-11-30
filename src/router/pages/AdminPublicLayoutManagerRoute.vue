@@ -13,13 +13,13 @@ import { fetchCorporateHome, type CorporateSitePage, type PublicLayoutConfig } f
 
 type LocaleLabel = { am: string; en: string };
 type LinkDraft = { id: string; label: LocaleLabel; href: string; visible: boolean };
-type LayoutDraft = {
+type ComponentLocaleDraft = { title: string; body: string; image_url: string; image_alt: string; cta_label: string; cta_url: string };\ntype LayoutDraft = {
   schema_version: 1;
   header: { sticky: boolean; show_brand: boolean; show_locale_switcher: boolean; show_search: boolean; navigation: LinkDraft[] };
   sidebar: { enabled: boolean; position: 'start' | 'end'; width: 'narrow' | 'normal' | 'wide'; groups: { id: string; title: LocaleLabel; links: LinkDraft[] }[] };
   footer: { columns: { id: string; title: LocaleLabel; links: LinkDraft[] }[]; show_contact: boolean; show_social: boolean; copyright: LocaleLabel };
   theme: { content_width: 'narrow' | 'wide' | 'full'; density: 'compact' | 'comfortable' | 'spacious'; radius: 'small' | 'medium' | 'large' };
-  components: { id: string; type: string; visible: boolean; content: Record<string, unknown> }[];
+  components: { id: string; type: string; visible: boolean; content: { am: ComponentLocaleDraft; en: ComponentLocaleDraft } }[];
   page_templates: Record<string, string[]>;
 };
 type Region = 'header' | 'sidebar' | 'footer' | 'theme' | 'components';
@@ -56,7 +56,7 @@ const saving = ref(false);
 const error = ref('');
 const notice = ref('');
 const previewLocale = ref<'am' | 'en'>('am');
-const previewPage = ref<CorporateSitePage | null>(null);
+const previewPage = ref<CorporateSitePage | null>(null);\nconst templateRoute = ref('/');\nconst templateRoutes = ['/', '/legal', '/verify', '/contribute'];
 const version = computed(() => record.value?.version ?? 0);
 const status = computed(() => record.value?.status ?? 'draft');
 const localeText = (label: LocaleLabel) => label[previewLocale.value] || label.en || label.am || '';
@@ -65,7 +65,7 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   value.header.navigation = (value.header.navigation ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
   value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
-  value.components = (value.components ?? []).map((item) => ({ visible: true, content: {}, ...item }));
+  value.components = (value.components ?? []).map((item) => ({ visible: true, ...item, content: { am: { title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' }, en: { title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' }, ...(item.content ?? {}) } }));
   return value;
 }
 async function loadApprovedPreview(): Promise<void> {
@@ -210,9 +210,15 @@ onMounted(refresh);\nwatch(previewLocale, loadApprovedPreview);
             <h2>Reusable components</h2>
             <p>Only reviewed, allow-listed components can be published. Arbitrary HTML, CSS and scripts are not supported.</p>
             <label>Add component<select @change="addComponent(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''"><option value="">Choose component type</option><option v-for="type in componentTypes" :key="type" :value="type">{{ type.replaceAll('_', ' ') }}</option></select></label>
+            <label>Assign components to page<select v-model="templateRoute"><option v-for="path in templateRoutes" :key="path" :value="path">{{ path }}</option></select></label>
             <div v-for="(component, index) in draft.components" :key="component.id" class="layout-manager__item">
-              <div class="layout-manager__item-head"><strong>{{ component.type.replaceAll('_', ' ') }}</strong><div><button type="button" :disabled="index === 0" @click="[draft.components[index - 1], draft.components[index]] = [component, draft.components[index - 1]]">↑</button><button type="button" :disabled="index === draft.components.length - 1" @click="[draft.components[index + 1], draft.components[index]] = [component, draft.components[index + 1]]">↓</button><button type="button" @click="draft.components.splice(index, 1)">Remove</button></div></div>
-              <label><input v-model="component.visible" type="checkbox"> Visible in layout</label>
+              <div class="layout-manager__item-head"><strong>{{ component.type.replaceAll('_', ' ') }}</strong><div><button type="button" :disabled="index === 0" @click="[draft.components[index - 1], draft.components[index]] = [component, draft.components[index - 1]]">↑</button><button type="button" :disabled="index === draft.components.length - 1" @click="[draft.components[index + 1], draft.components[index]] = [component, draft.components[index + 1]]">↓</button><button type="button" @click="draft.components.splice(index, 1); draft.page_templates = Object.fromEntries(Object.entries(draft.page_templates).map(([path, ids]) => [path, ids.filter((id) => id !== component.id)]))">Remove</button></div></div>
+              <label><input v-model="component.visible" type="checkbox"> Available for page templates</label>
+              <label><input type="checkbox" :checked="(draft.page_templates[templateRoute] ?? []).includes(component.id)" @change="toggleTemplateComponent(component.id, ($event.target as HTMLInputElement).checked)"> Include on {{ templateRoute }}</label>
+              <div class="layout-manager__fields">
+                <fieldset><legend>Amharic content</legend><label>Title<input v-model="component.content.am.title"></label><label>Body<textarea v-model="component.content.am.body" rows="3"></textarea></label><label>Image URL<input v-model="component.content.am.image_url"></label><label>Image description<input v-model="component.content.am.image_alt"></label><label>CTA label<input v-model="component.content.am.cta_label"></label><label>CTA URL<input v-model="component.content.am.cta_url"></label></fieldset>
+                <fieldset><legend>English content</legend><label>Title<input v-model="component.content.en.title"></label><label>Body<textarea v-model="component.content.en.body" rows="3"></textarea></label><label>Image URL<input v-model="component.content.en.image_url"></label><label>Image description<input v-model="component.content.en.image_alt"></label><label>CTA label<input v-model="component.content.en.cta_label"></label><label>CTA URL<input v-model="component.content.en.cta_url"></label></fieldset>
+              </div>
             </div>
           </template>
         </section>
