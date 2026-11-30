@@ -116,10 +116,10 @@ test('review workspace exposes election proxy eligibility without exposing ballo
 
 
 test('written proxy appointments are bound to one exact meeting or election', () => {
-  assert.match(api, /appointment_scope_type: 'meeting' \\| 'election'/);
-  assert.match(api, /appointment_scope_id: number/);
-  assert.match(view, /Specific General Assembly meeting/);
-  assert.match(view, /Specific election/);
-  assert.match(view, /appointment_scope_id: Number\\(form\\.value\\.appointment_scope_id\\)/);
-  assert.match(view, /Attendance and voting require separate written appointments tied to their exact meeting or election/);
+  assert.ok(api.includes("appointment_scope_type: 'meeting' | 'election'"));
+  assert.ok(api.includes('appointment_scope_id: number'));
+  assert.ok(view.includes('Specific General Assembly meeting'));
+  assert.ok(view.includes('Specific election'));
+  assert.ok(view.includes('appointment_scope_id: Number(form.value.appointment_scope_id)'));
+  assert.ok(view.includes('Attendance and voting require separate written appointments tied to their exact meeting or election'));
 });
