@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 86972bc493aa80223bc641f7f03c49ddc486a750
+      API_SHA: 5fe2c745d031c2809ea641ebbff170338cbb9f54
       APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 86972bc493aa80223bc641f7f03c49ddc486a750
+          ref: 5fe2c745d031c2809ea641ebbff170338cbb9f54
           path: api
           persist-credentials: false
 
@@ -123,19 +123,6 @@ jobs:
           ARNA_API_ROOT: ${{ github.workspace }}/api
           FINANCE_FIXTURE_FILE: ${{ runner.temp }}/arna-finance-fixture.env
         run: php tests/integration/finance-api-seed.php
-
-      - name: Export runner-local fixture values without logging credentials
-        shell: bash
-        run: |
-          set -euo pipefail
-          while IFS='=' read -r key encoded; do
-            [ -n "$key" ] || continue
-            name="$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')"
-            value="$(printf '%s' "$encoded" | base64 --decode)"
-            printf 'FINANCE_%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
-          done < "$RUNNER_TEMP/arna-finance-fixture.env"
-          printf 'FINANCE_API_BASE_URL=http://127.0.0.1:8000\n' >> "$GITHUB_ENV"
-          printf 'FINANCE_API_INTEGRATION_APP_URL=http://127.0.0.1:4180/\n' >> "$GITHUB_ENV"
 
       - name: Start pinned Laravel API
         working-directory: api
@@ -184,6 +171,10 @@ jobs:
 
       - name: Verify real entity/account, trial-balance, journal, mapping and tenant contracts
         working-directory: app
+        env:
+          FINANCE_FIXTURE_FILE: ${{ runner.temp }}/arna-finance-fixture.env
+          FINANCE_API_BASE_URL: http://127.0.0.1:8000
+          FINANCE_API_INTEGRATION_APP_URL: http://127.0.0.1:4180/
         run: npm run test:finance-api-integration
 
       - name: Stop isolated services
