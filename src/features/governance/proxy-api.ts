@@ -248,9 +248,10 @@ export interface ProxyRepresentativeShareholder {
 /** Search active individual shareholders in the authenticated tenant only. */
 export async function searchProxyRepresentativeShareholders(
   search: string,
+  principalShareholderId: number,
 ): Promise<readonly ProxyRepresentativeShareholder[]> {
   return api.get<readonly ProxyRepresentativeShareholder[]>(
     '/api/governance/proxy-authorizations/shareholder-search',
-    { params: { search } },
+    { params: { search, principal_shareholder_id: principalShareholderId } },
   );
 }
