@@ -4,7 +4,10 @@ import { expect, test } from '@playwright/test';
 const baseUrl = process.env.PUBLIC_SITE_URL ?? 'http://127.0.0.1:4173/';
 
 async function installCmsFixtures(page) {
-  await page.route('**/api/public/site/layout*', async (route) => {\n    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) });\n  });\n  await page.route('**/api/public/site/home*', async (route) => {
+  await page.route('**/api/public/site/layout*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) });
+  });
+  await page.route('**/api/public/site/home*', async (route) => {
     const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
     const data = {
       public_id: '00000000-0000-4000-8000-000000000001',
