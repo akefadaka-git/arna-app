@@ -4,6 +4,7 @@ import { initializeThemePreference } from '@/core/theme-preference';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
 import PublicHome from '@/public-site/PublicHome.vue';
+import ApplicationDirectory from '@/public-site/ApplicationDirectory.vue';
 import CorporatePageRoute from '@/public-site/CorporatePageRoute.vue';
 import CorporateEntryRoute from '@/public-site/CorporateEntryRoute.vue';
 import PublicContributionRoute from '@/public-site/PublicContributionRoute.vue';
@@ -25,6 +26,11 @@ const router = createRouter({
       path: '/',
       name: 'public-home',
       component: PublicHome,
+    },
+    {
+      path: '/applications',
+      name: 'application-directory',
+      component: ApplicationDirectory,
     },
     {
       path: '/contribute',
