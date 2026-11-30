@@ -44,3 +44,14 @@ test('admin layout mutations use optimistic version checks and independent appro
   assert.match(adminApi, /\/layout\/publish/);
   assert.match(adminApi, /\/layout\/preview/);
 });
+
+
+test('layout editor exposes immutable published revision history and draft restore', () => {
+  assert.match(adminApi, /getPublicLayoutHistory/);
+  assert.match(adminApi, /restorePublicLayoutRevision/);
+  assert.match(adminApi, /\/layout\/history/);
+  assert.match(adminApi, /\/layout\/restore/);
+  assert.match(editor, /restoreRevision/);
+  assert.match(editor, /Published versions/);
+  assert.match(editor, /Restore as draft/);
+});
