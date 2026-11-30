@@ -2,7 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { fetchCorporatePage, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection } from '@/features/public-site/api';
-import CorporateSiteLayout from './components/CorporateSiteLayout.vue';
+import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
 const page = ref<CorporateSitePage | null>(null);
@@ -95,7 +95,7 @@ onMounted(() => void loadPage());
 </script>
 
 <template>
-  <CorporateSiteLayout :locale="locale">
+  <PublicSiteLayout :locale="locale" corporate>
     <template #navigation>
       <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
@@ -144,7 +144,7 @@ onMounted(() => void loadPage());
       </article>
     </div>
     </div>
-  </CorporateSiteLayout>
+  </PublicSiteLayout>
 </template>
 
 <style scoped>
