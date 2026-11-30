@@ -13,7 +13,8 @@ import { fetchCorporateHome, type CorporateSitePage, type PublicLayoutConfig } f
 
 type LocaleLabel = { am: string; en: string };
 type LinkDraft = { id: string; label: LocaleLabel; href: string; visible: boolean };
-type ComponentLocaleDraft = { title: string; body: string; image_url: string; image_alt: string; cta_label: string; cta_url: string };\ntype LayoutDraft = {
+type ComponentLocaleDraft = { title: string; body: string; image_url: string; image_alt: string; cta_label: string; cta_url: string };
+type LayoutDraft = {
   schema_version: 1;
   header: { sticky: boolean; show_brand: boolean; show_locale_switcher: boolean; show_search: boolean; navigation: LinkDraft[] };
   sidebar: { enabled: boolean; position: 'start' | 'end'; width: 'narrow' | 'normal' | 'wide'; groups: { id: string; title: LocaleLabel; links: LinkDraft[] }[] };
@@ -56,7 +57,9 @@ const saving = ref(false);
 const error = ref('');
 const notice = ref('');
 const previewLocale = ref<'am' | 'en'>('am');
-const previewPage = ref<CorporateSitePage | null>(null);\nconst templateRoute = ref('/');\nconst templateRoutes = ['/', '/legal', '/verify', '/contribute'];
+const previewPage = ref<CorporateSitePage | null>(null);
+const templateRoute = ref('/');
+const templateRoutes = ['/', '/legal', '/verify', '/contribute'];
 const version = computed(() => record.value?.version ?? 0);
 const status = computed(() => record.value?.status ?? 'draft');
 const localeText = (label: LocaleLabel) => label[previewLocale.value] || label.en || label.am || '';
@@ -95,7 +98,13 @@ function addFooterColumn(): void {
   draft.value.footer.columns.push({ id, title: { am: 'የአገናኝ ቡድን', en: 'Link group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
 }
 function addComponent(type: string): void {
-  draft.value.components.push({ id: `component-${Date.now()}`, type, visible: true, content: {} });
+  const localeContent = () => ({ title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' });
+  draft.value.components.push({ id: `component-${Date.now()}`, type, visible: true, content: { am: localeContent(), en: localeContent() } });
+}
+function toggleTemplateComponent(id: string, enabled: boolean): void {
+  const ids = [...(draft.value.page_templates[templateRoute.value] ?? [])].filter((value) => value !== id);
+  if (enabled) ids.push(id);
+  draft.value.page_templates[templateRoute.value] = ids;
 }
 function moveLink(list: LinkDraft[], index: number, direction: -1 | 1): void {
   const target = index + direction;
