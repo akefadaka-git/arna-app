@@ -16,14 +16,26 @@ export interface FinanceEntity {
   readonly name_am: string | null;
   readonly base_currency: string;
   readonly status: string;
-  readonly accounting_profile?: {
-    readonly accounting_basis: string;
-    readonly functional_currency: string;
-    readonly reporting_currency: string | null;
+  /** Eloquent `profile` relation returned by FinanceController::entities(). */
+  readonly profile?: {
+    readonly id: number;
+    readonly legal_entity_id: number;
+    readonly accounting_basis: string | null;
+    readonly functional_currency_code: string | null;
+    readonly reporting_currency_code: string | null;
+    readonly transaction_currency_mode: string;
+    readonly profile_status: string;
     readonly fiscal_year_start_month: number | null;
     readonly fiscal_year_start_day: number | null;
-    readonly calendar_system: string;
-    readonly status: string;
+    readonly fiscal_calendar_policy_version: string | null;
+    readonly tax_profile_status: string;
+    readonly tax_policy_version: string | null;
+    readonly document_numbering_policy_version: string | null;
+    readonly approval_status: string;
+    readonly approved_by: number | null;
+    readonly approved_at: string | null;
+    readonly approval_authority_reference: string | null;
+    readonly approval_policy_version: string | null;
   } | null;
 }
 
