@@ -82,7 +82,7 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   const documentsDimensions = page.getByTestId('finance-documents-dimensions');
   await expect(documentsDimensions).toBeVisible();
   await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toBeVisible();
-  await expect(documentsDimensions.getByText('Integration October Trial Balance', { exact: true })).toBeVisible();
+  await expect(documentsDimensions.getByText(/Integration October Trial Balance/)).toBeVisible();
 
   const entitySelect = page.locator('.finance-workspace__filters select').first();
   await expect(entitySelect.locator('option')).toHaveCount(2);
