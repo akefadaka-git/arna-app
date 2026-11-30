@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
+import FinanceDocumentsDimensionsPanel from './FinanceDocumentsDimensionsPanel.vue';
 import {
   approveFinanceSourceMapping,
   createFinanceJournalDraft,
@@ -470,6 +471,7 @@ onMounted(loadEntities);
         <p v-if="visibleMappings.length === 0" class="finance-workspace__notice">{{ labels.noRows }}</p>
       </section>
     </template>
+    <FinanceDocumentsDimensionsPanel v-if="selectedEntityId !== null" :legal-entity-id="selectedEntityId" />
   </main>
 </template>
 
