@@ -231,7 +231,6 @@ export interface ProxyRepresentativeShareholder {
   readonly shareholder_type: 'individual';
   readonly name_am: string;
   readonly name_en: string;
-  readonly user_id: number | null;
 }
 
 /** Search active individual shareholders in the authenticated tenant only. */
