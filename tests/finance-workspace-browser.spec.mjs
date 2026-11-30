@@ -69,7 +69,7 @@ async function installFinanceApi(pageObject) {
     if (method === 'GET' && path === '/api/finance/documents') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(documents) }) });
     }
-    const dimensionValuesMatch = path.match(/^\\/api\\/finance\\/dimensions\\/(\\d+)\\/values$/);
+    const dimensionValuesMatch = path.match(/^\/api\/finance\/dimensions\/(\d+)\/values$/);
     if (method === 'GET' && dimensionValuesMatch) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(values) }) });
     }
