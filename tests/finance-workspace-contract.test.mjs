@@ -112,7 +112,7 @@ test('Finance Documents and Dimensions clients use canonical entity-scoped API c
     '/api/finance/documents',
     '/values',
   ]) assert.ok(api.includes(endpoint), 'missing Finance integration endpoint ' + endpoint);
-  assert.match(api, /finance\.dimension\.view/); // Permission checks are in the view, not the transport.
+  assert.match(api, /listFinanceDimensions/);
   assert.match(api, /interface FinanceDocumentLink/);
   assert.match(api, /interface FinanceDimensionValue/);
   assert.match(api, /legal_entity_id:\s*legalEntityId/);
