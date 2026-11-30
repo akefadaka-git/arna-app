@@ -53,29 +53,20 @@ function fixture() {
 const fixtureConfig = fixture();
 
 async function requestApi(page, token, path, method = 'GET', body) {
-  return page.evaluate(async ({ base, tenantId, tokenValue, pathValue, methodValue, bodyValue }) => {
-    const response = await fetch(new URL(pathValue, base), {
-      method: methodValue,
-      headers: {
-        Accept: 'application/json',
-        Authorization: 'Bearer ' + tokenValue,
-        'X-Tenant-ID': String(tenantId),
-        'Content-Type': 'application/json',
-      },
-      body: bodyValue === undefined ? undefined : JSON.stringify(bodyValue),
-    });
-    const text = await response.text();
-    let json;
-    try { json = text ? JSON.parse(text) : null; } catch { json = text; }
-    return { status: response.status, body: json };
-  }, {
-    base: apiBaseUrl,
-    tenantId: fixtureConfig.tenantId,
-    tokenValue: token,
-    pathValue: path,
-    methodValue: method,
-    bodyValue: body,
+  const response = await page.context().request.fetch(new URL(path, apiBaseUrl).toString(), {
+    method,
+    headers: {
+      Accept: 'application/json',
+      Authorization: 'Bearer ' + token,
+      'X-Tenant-ID': String(fixtureConfig.tenantId),
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    ...(body === undefined ? {} : { data: body }),
   });
+  const text = await response.text();
+  let json;
+  try { json = text ? JSON.parse(text) : null; } catch { json = text; }
+  return { status: response.status(), body: json };
 }
 
 test('App Finance workspace interoperates with the pinned API over real authenticated HTTP', async ({ page }) => {
