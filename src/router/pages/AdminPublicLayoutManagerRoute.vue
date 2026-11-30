@@ -163,7 +163,8 @@ async function restoreRevision(revision: PublicLayoutRevision): Promise<void> {
   } finally { saving.value = false; }
 }
 
-onMounted(refresh);\nwatch(previewLocale, loadApprovedPreview);
+onMounted(refresh);
+watch(previewLocale, loadApprovedPreview);
 </script>
 
 <template>
