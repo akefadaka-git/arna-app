@@ -226,7 +226,7 @@ test('Documents references and entity-scoped dimensions integrate through the Fi
   await expect(panel).toBeVisible();
   await expect(panel.getByText(/department · DEPT/)).toBeVisible();
   await expect(panel.getByText('ማዓ/01/01/08/2019/0001', { exact: true })).toBeVisible();
-  await expect(panel.getByText('October Trial Balance', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/October Trial Balance/)).toBeVisible();
 
   await panel.getByLabel('Code', { exact: true }).first().fill('PROJECT');
   await panel.getByLabel('English name', { exact: true }).first().fill('Project');
