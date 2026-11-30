@@ -230,6 +230,10 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await page.getByLabel('የተፈጻሚነት ቀን (ዓ.ም.)').fill(fixtureConfig.effectiveDateEc);
   await page.getByLabel('መግለጫ').fill('APP-12 live API integration journal');
   const lines = page.locator('.finance-workspace__line');
+  const requiredDimensionSelectors = page.locator('[data-testid="finance-line-dimension-APP-PROJECT"]');
+  await expect(requiredDimensionSelectors).toHaveCount(2);
+  await requiredDimensionSelectors.nth(0).selectOption(String(valueId));
+  await requiredDimensionSelectors.nth(1).selectOption(String(valueId));
   await lines.nth(0).getByLabel('አካውንት').selectOption(String(fixtureConfig.mainCashId));
   await lines.nth(0).getByLabel('ዴቢት').fill('123.4500');
   await lines.nth(0).getByLabel('ክሬዲት').fill('0');
