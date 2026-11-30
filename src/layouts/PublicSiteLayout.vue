@@ -31,28 +31,29 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
   <div class="public-site-layout" data-testid="public-site-layout" :lang="locale">
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header">
-      <nav class="public-site-layout__nav" :aria-label="copy.navigation">
+      <div class="public-site-layout__nav">
         <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}</span></RouterLink>
         <div class="public-site-layout__links">
           <slot name="navigation" />
           <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
-          <RouterLink v-if="!props.corporate" to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
-          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+          <nav v-if="!props.corporate" :aria-label="copy.navigation">
+            <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
+            <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+          </nav>
           <button v-if="props.corporate && props.localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
-          <RouterLink v-else :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
+          <RouterLink v-else-if="!props.corporate" :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
           <ThemePreferenceControl />
         </div>
-      </nav>
+      </div>
     </header>
     <main id="public-site-main" class="public-site-layout__content" tabindex="-1">
       <slot />
     </main>
     <footer class="public-site-layout__footer">
       <nav :aria-label="copy.footer">
-        <RouterLink v-if="!props.corporate" to="/legal">{{ copy.legal }}</RouterLink>
-        <span v-if="!props.corporate" aria-hidden="true">·</span>
-        <RouterLink v-if="!corporate" to="/verify">{{ copy.verification }}</RouterLink>
-        <strong v-else>{{ aranaBrandLabels.fullCorporateIdentity }}</strong>
+        <RouterLink to="/legal">{{ copy.legal }}</RouterLink>
+        <span aria-hidden="true">·</span>
+        <RouterLink to="/verify">{{ copy.verification }}</RouterLink>
       </nav>
       <small>© {{ new Date().getFullYear() }} {{ appName }}</small>
     </footer>
