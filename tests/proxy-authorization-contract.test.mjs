@@ -129,3 +129,14 @@ test('personal and physical election channels share the entitlement claim ledger
   assert.ok(api.includes('reserveElectionChannelEntitlement'));
   assert.ok(api.includes("channel: 'personal' | 'physical'"));
 });
+
+
+test('election entitlement conflict and revocation states are visible to governance reviewers', () => {
+  assert.ok(api.includes('listProxyElectionEntitlementClaims'));
+  assert.ok(api.includes("'conflict'"));
+  assert.ok(api.includes("'revoked'"));
+  assert.ok(view.includes('Election entitlement ledger'));
+  assert.ok(view.includes('channel conflicts and revocation'));
+  assert.ok(view.includes('Revocation reason:'));
+  assert.ok(view.includes('claim.status'));
+});
