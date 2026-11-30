@@ -148,7 +148,7 @@ export async function evaluateProxyElectionEligibility(
   authorizationId: number,
 ): Promise<ProxyElectionEligibility> {
   return api.get<ProxyElectionEligibility>(
-    \`/api/governance/elections/\${electionId}/proxy-eligibility?authorization_id=\${authorizationId}\`,
+    `/api/governance/elections/${electionId}/proxy-eligibility?authorization_id=${authorizationId}`,
   );
 }
 
@@ -168,7 +168,7 @@ export async function reserveProxyElectionEntitlement(
   authorizationId: number,
 ): Promise<ProxyElectionEntitlementReservation> {
   return api.post<ProxyElectionEntitlementReservation>(
-    \`/api/governance/elections/\${electionId}/proxy-entitlements\`,
+    `/api/governance/elections/${electionId}/proxy-entitlements`,
     { authorization_id: authorizationId },
   );
 }

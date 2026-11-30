@@ -194,7 +194,14 @@ async function reserveElectionEntitlement(authorizationId: number): Promise<void
   try {
     const result = await reserveProxyElectionEntitlement(Number(electionId.value), authorizationId);
     if (result.eligible) {
-      notice.value = \`Proxy entitlement reserved (#\${result.claim_id}). Ballot activation remains disabled.\`;
+      notice.value = `Proxy entitlement reserved (#${result.claim_id}). Ballot activation remains disabled.`;
+      if (electionEligibility.value) {
+        electionEligibility.value = {
+          ...electionEligibility.value,
+          status: 'reserved',
+          ballot_activation: result.ballot_activation,
+        };
+      }
     } else {
       electionEligibility.value = {
         eligible: false,
