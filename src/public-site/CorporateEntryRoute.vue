@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
 import { formatCalendarDate } from '@/core/dates/calendar';
+import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
 const entry = ref<CorporatePublicEntry | null>(null);
