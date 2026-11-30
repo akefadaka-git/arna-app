@@ -47,7 +47,7 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <CorporateSiteLayout :locale="locale">
+  <PublicSiteLayout :locale="locale" corporate>
     <template #navigation>
       <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
@@ -55,7 +55,7 @@ onMounted(() => void load());
       </nav>
     </template>
     <div class="corporate-entry-route">
-    <main id="entry-content" class="site-container" aria-live="polite" tabindex="-1">
+    <div id="entry-content" class="site-container" aria-live="polite" tabindex="-1">
       <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
       <section v-else-if="failed || !entry" role="status"><h1>{{ locale === 'am' ? 'ይዘቱ አልተገኘም' : 'Content not found' }}</h1><RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink></section>
       <article v-else class="corporate-entry">
@@ -64,9 +64,9 @@ onMounted(() => void load());
         <div class="corporate-entry__body">{{ entry.body }}</div>
         <time v-if="entry.published_at" :datetime="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</time>
       </article>
-    </main>
     </div>
-  </CorporateSiteLayout>
+    </div>
+  </PublicSiteLayout>
 </template>
 
 <style scoped>
