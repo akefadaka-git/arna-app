@@ -162,7 +162,7 @@ export interface ProxyElectionEntitlementReservation {
   readonly claim_id?: number;
   readonly election_id: number;
   readonly shareholder_id: number;
-  readonly channel?: 'proxy';
+  readonly channel?: 'proxy' | 'personal' | 'physical';
   readonly reasons?: readonly string[];
   readonly ballot_activation: string;
 }
