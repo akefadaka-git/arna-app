@@ -72,7 +72,8 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   value.header.navigation = (value.header.navigation ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
   value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ visible: true, ...link, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
-  value.components = (value.components ?? []).map((item) => ({ visible: true, ...item, content: { am: { title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' }, en: { title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' }, ...(item.content ?? {}) } }));
+  const emptyComponentLocale = (): ComponentLocaleDraft => ({ title: '', body: '', image_url: '', image_alt: '', cta_label: '', cta_url: '' });
+  value.components = (value.components ?? []).map((item) => ({ visible: true, ...item, content: { am: { ...emptyComponentLocale(), ...(item.content?.am ?? {}) }, en: { ...emptyComponentLocale(), ...(item.content?.en ?? {}) } } }));
   return value;
 }
 async function loadApprovedPreview(): Promise<void> {
