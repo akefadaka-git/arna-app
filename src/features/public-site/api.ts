@@ -91,3 +91,50 @@ export async function fetchCorporateEntry(type: string, locale: CorporateLocale,
 export async function fetchCorporatePages(locale: CorporateLocale = 'am'): Promise<CorporateSitePage[]> {
   return api.get<CorporateSitePage[]>('/api/public/site/pages', { params: { locale } });
 }
+
+
+export interface PublicLayoutLink {
+  readonly id: string;
+  readonly label: Partial<Record<CorporateLocale, string>>;
+  readonly href: string;
+  readonly visible?: boolean;
+}
+export interface PublicLayoutConfig {
+  readonly schema_version: 1;
+  readonly header: {
+    readonly sticky: boolean;
+    readonly show_brand: boolean;
+    readonly show_locale_switcher: boolean;
+    readonly show_search: boolean;
+    readonly navigation: readonly PublicLayoutLink[];
+  };
+  readonly sidebar: {
+    readonly enabled: boolean;
+    readonly position: 'start' | 'end';
+    readonly width: 'narrow' | 'normal' | 'wide';
+    readonly groups: readonly { readonly id: string; readonly title?: Partial<Record<CorporateLocale, string>>; readonly links: readonly PublicLayoutLink[] }[];
+  };
+  readonly footer: {
+    readonly columns: readonly { readonly id: string; readonly title?: Partial<Record<CorporateLocale, string>>; readonly links: readonly PublicLayoutLink[] }[];
+    readonly show_contact: boolean;
+    readonly show_social: boolean;
+    readonly copyright: Partial<Record<CorporateLocale, string>>;
+  };
+  readonly theme: {
+    readonly content_width: 'narrow' | 'wide' | 'full';
+    readonly density: 'compact' | 'comfortable' | 'spacious';
+    readonly radius: 'small' | 'medium' | 'large';
+  };
+  readonly components: readonly { readonly id: string; readonly type: string; readonly visible?: boolean; readonly content?: Record<string, unknown> }[];
+  readonly page_templates: Readonly<Record<string, readonly string[]>>;
+}
+export interface PublishedPublicLayout {
+  readonly schema_version: 1;
+  readonly locale: CorporateLocale;
+  readonly config: PublicLayoutConfig;
+  readonly version: number;
+  readonly published_at: string | null;
+}
+export async function fetchPublishedPublicLayout(locale: CorporateLocale = 'am'): Promise<PublishedPublicLayout | null> {
+  return api.get<PublishedPublicLayout | null>('/api/public/site/layout', { params: { locale } });
+}
