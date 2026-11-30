@@ -131,6 +131,17 @@ test('personal and physical election channels share the entitlement claim ledger
 });
 
 
+test('shareholder and governance screens expose entitlement state and append-only revocation evidence', () => {
+  assert.ok(api.includes('ProxyElectionEntitlementClaimEvent'));
+  assert.ok(api.includes('entitlement_claims?: readonly ProxyElectionEntitlementClaim[]'));
+  assert.ok(api.includes('events?: readonly ProxyElectionEntitlementClaimEvent[]'));
+  assert.ok(view.includes('claim.events?.length'));
+  assert.ok(view.includes('event.event_type'));
+  assert.ok(view.includes('event.reason || \'No reason recorded\''));
+  assert.ok(view.includes("v-if=\"row.appointment_scope_type === 'election'\""));
+  assert.ok(view.includes('claim.revocation_reason'));
+});
+
 test('election entitlement conflict and revocation states are visible to governance reviewers', () => {
   assert.ok(api.includes('listProxyElectionEntitlementClaims'));
   assert.ok(api.includes("'conflict'"));
