@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const appUrl = process.env.FINANCE_API_INTEGRATION_APP_URL ?? 'http://127.0.0.1:4180/';
@@ -12,8 +13,18 @@ function fixture() {
     'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
     'REPORT_DATE_GREGORIAN', 'REPORT_DATE_EC',
   ];
+  const fixturePath = process.env.FINANCE_FIXTURE_FILE;
+  const fixtureValues = fixturePath
+    ? Object.fromEntries(readFileSync(fixturePath, 'utf8').split(/\r?\n/).filter(Boolean).map((line) => {
+      const separator = line.indexOf('=');
+      assert.ok(separator > 0, 'Malformed isolated Finance fixture line.');
+      const key = line.slice(0, separator).toUpperCase();
+      const value = Buffer.from(line.slice(separator + 1), 'base64').toString('utf8');
+      return [key, value];
+    }))
+    : {};
   const values = Object.fromEntries(keys.map((key) => {
-    const value = process.env['FINANCE_' + key];
+    const value = process.env['FINANCE_' + key] ?? fixtureValues[key];
     assert.ok(value, 'Missing FINANCE_' + key + ' from the isolated fixture.');
     return [key, value];
   }));
@@ -84,17 +95,17 @@ test('App Finance workspace interoperates with the pinned API over real authenti
 
   await page.locator('.finance-workspace__filters input[type="date"]').fill(fixtureConfig.reportDateGregorian);
   await expect(page.getByText('E.C. ' + fixtureConfig.reportDateEc)).toBeVisible();
-  await expect(page.getByText('Integration Cash')).toBeVisible();
-  await expect(page.getByText('Integration Equity')).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Integration Equity', exact: true })).toBeVisible();
   await expect(page.getByText('FY-2026')).toBeVisible();
 
   await entitySelect.selectOption(String(fixtureConfig.branchEntityId));
-  await expect(page.getByText('Branch Cash Only')).toBeVisible();
-  await expect(page.getByText('Branch Equity Only')).toBeVisible();
-  await expect(page.getByText('Integration Cash')).toHaveCount(0);
+  await expect(page.getByRole('rowheader', { name: 'Branch Cash Only', exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Branch Equity Only', exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toHaveCount(0);
   await entitySelect.selectOption(String(fixtureConfig.mainEntityId));
-  await expect(page.getByText('Integration Cash')).toBeVisible();
-  await expect(page.getByText('Branch Cash Only')).toHaveCount(0);
+  await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Branch Cash Only', exact: true })).toHaveCount(0);
 
   const foreignAccounts = await requestApi(
     page, fixtureConfig.ownerToken,
