@@ -89,7 +89,8 @@ watch(representativeSearch, (value) => {
   representativeSearchTimer = setTimeout(async () => {
     searchingRepresentatives.value = true;
     try {
-      const matches = await searchProxyRepresentativeShareholders(query);
+      if (!props.shareholderId) return;
+      const matches = await searchProxyRepresentativeShareholders(query, props.shareholderId);
       if (sequence === representativeLookupSequence) representativeMatches.value = matches;
     } catch (err) {
       if (sequence === representativeLookupSequence) {
