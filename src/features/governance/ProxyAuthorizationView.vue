@@ -363,7 +363,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
     <p v-if="error" role="alert" class="error">{{ error }}</p>
 
     <section v-if="!reviewMode && shareholderId" class="panel">
-      <h2>አዲስ ውክልና / New authorization</h2>
+      <h2>አዲስ ውክልና</h2>
       <form class="form-grid" @submit.prevent="saveDraft">
         <section class="identity-block" aria-labelledby="principal-shareholder-title">
           <h3 id="principal-shareholder-title">ውክልና የሚሰጠው ባለአክሲዮን</h3>
@@ -412,51 +412,51 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         <label>የተወካዩ ስልክ ወይም የመገኛ መረጃ
           <input v-model="form.representative_contact" maxlength="100" />
         </label>
-        <label>የውክልና ወሰን / Authority scope
+        <label>የውክልና ወሰን
           <select v-model="form.authority_scope">
-            <option value="general">General authority</option>
-            <option value="limited">Limited authority</option>
+            <option value="general">አጠቃላይ ውክልና</option>
+            <option value="limited">የተገደበ ውክልና</option>
           </select>
         </label>
-        <label>የተጻፈ ውክልና ዒላማ / Written appointment target
+        <label>የውክልና ዒላማ
           <select v-model="form.appointment_scope_type" required @change="onAppointmentScopeChange">
-            <option value="meeting">Specific General Assembly meeting</option>
-            <option value="election">Specific election</option>
+            <option value="meeting">የተወሰነ ጠቅላላ ጉባኤ ስብሰባ</option>
+            <option value="election">የተወሰነ ምርጫ</option>
           </select>
         </label>
-        <label v-if="form.appointment_scope_type === 'meeting'">General Assembly meeting
+        <label v-if="form.appointment_scope_type === 'meeting'">ጠቅላላ ጉባኤ ስብሰባ
           <select v-model="form.appointment_scope_id" required>
-            <option value="">Select the exact meeting</option>
+            <option value="">ትክክለኛውን ስብሰባ ይምረጡ</option>
             <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly')" :key="meeting.id" :value="String(meeting.id)">
               {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
             </option>
           </select>
         </label>
-        <label v-else>Election ID
+        <label v-else>የምርጫ መለያ ቁጥር
           <input v-model="form.appointment_scope_id" type="number" min="1" required />
         </label>
         <fieldset class="scope-fieldset">
-          <legend>የውክልና ሥልጣን / Explicit proxy permission</legend>
+          <legend>የተፈቀደ የውክልና ሥልጣን</legend>
           <label v-if="form.appointment_scope_type === 'meeting'" class="scope-option">
             <input v-model="form.permitted_activities" type="checkbox" value="attend_meeting" />
-            <span>Attend / represent at this General Assembly meeting</span>
+            <span>በዚህ ጠቅላላ ጉባኤ መገኘትና መወከል</span>
           </label>
           <label v-else class="scope-option">
             <input v-model="form.permitted_activities" type="checkbox" value="vote" />
-            <span>Vote in this specific election</span>
+            <span>በዚህ ምርጫ ድምፅ መስጠት</span>
           </label>
-          <small>Attendance and voting require separate written appointments tied to their exact meeting or election. Neither permission implies the other. Election voting remains blocked until operative proxy rules and the electorate are independently verified.</small>
+          <small>በስብሰባ መገኘትና በምርጫ ድምፅ መስጠት በተለያዩ የጽሑፍ ውክልናዎች መፈቀድ አለባቸው። አንዱ ሥልጣን ሌላውን አያካትትም። የምርጫ ድምፅ አሰጣጥ የሚታገደው ተግባራዊ የውክልና ደንቦችና የመራጮች መዝገብ በገለልተኛ ማስረጃ እስኪረጋገጡ ድረስ ነው።</small>
         </fieldset>
-        <label>ገደቦች / Restrictions
+        <label>የውክልና ገደቦች
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
         </label>
-        <label>የሚጀምርበት ቀን / Effective from
+        <label>ውክልናው የሚጀምርበት ቀን
           <input v-model="form.effective_from" type="date" required />
         </label>
-        <label>የሚያበቃበት ቀን (አማራጭ) / Effective until (optional)
+        <label>ውክልናው የሚያበቃበት ቀን (አማራጭ)
           <input v-model="form.effective_until" type="date" />
         </label>
-        <button type="submit" :disabled="saving || !principalShareholder || (representativeType === 'shareholder' && !selectedRepresentativeShareholder) || (representativeType === 'non_shareholder' && !form.representative_name_am.trim())">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
+        <button type="submit" :disabled="saving || !principalShareholder || (representativeType === 'shareholder' && !selectedRepresentativeShareholder) || (representativeType === 'non_shareholder' && !form.representative_name_am.trim())">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'ረቂቅ አስቀምጥ' : 'ረቂቅ ፍጠር' }}</button>
       </form>
     </section>
 
