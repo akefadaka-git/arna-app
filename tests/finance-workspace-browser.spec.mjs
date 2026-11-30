@@ -18,9 +18,12 @@ function page(data) {
 }
 
 async function installFinanceApi(pageObject) {
-  const captured = { draft: null, posts: [], mappingRequests: [], mappingActions: [] };
+  const captured = { draft: null, posts: [], mappingRequests: [], mappingActions: [], dimensionRequests: [], valueRequests: [] };
   let journals = [];
   let mappings = [];
+  let dimensions = [{ id: 101, legal_entity_id: 71, code: 'DEPT', dimension_type: 'department', name_en: 'Department', name_am: 'ክፍል', status: 'active', is_required_for_post: true }];
+  let values = [{ id: 201, dimension_id: 101, parent_id: null, code: 'FIN', name_en: 'Finance', name_am: 'ፋይናንስ', status: 'active', effective_from: '2026-10-01', effective_to: null }];
+  const documents = [{ id: 301, legal_entity_id: 71, document_id: 401, source_domain: 'finance', source_type: 'trial_balance', source_id: 'tb:2026-10', purpose: 'reconciliation_evidence', is_primary: false, linked_at: '2026-11-30T08:00:00Z', document: { canonical_number: 'ማዓ/01/01/08/2019/0001', document_type_code: 'RPT', document_type_number: '08', title: 'October Trial Balance', status: 'issued', issued_at: '2026-11-30T08:00:00Z', file_id: 501, file_version: 1, file_sha256: 'abc123' } }];
   await pageObject.route('**/api/finance/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -59,6 +62,30 @@ async function installFinanceApi(pageObject) {
           },
         }),
       });
+    }
+    if (method === 'GET' && path === '/api/finance/dimensions') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(dimensions) }) });
+    }
+    if (method === 'GET' && path === '/api/finance/documents') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(documents) }) });
+    }
+    const dimensionValuesMatch = path.match(/^\\/api\\/finance\\/dimensions\\/(\\d+)\\/values$/);
+    if (method === 'GET' && dimensionValuesMatch) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(values) }) });
+    }
+    if (method === 'POST' && path === '/api/finance/dimensions') {
+      const body = request.postDataJSON();
+      captured.dimensionRequests.push(body);
+      const created = { id: 102, legal_entity_id: body.legal_entity_id, code: body.code, dimension_type: body.dimension_type, name_en: body.name_en, name_am: body.name_am, status: 'active', is_required_for_post: body.is_required_for_post };
+      dimensions = [...dimensions, created];
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true, data: created }) });
+    }
+    if (method === 'POST' && dimensionValuesMatch) {
+      const body = request.postDataJSON();
+      captured.valueRequests.push({ dimensionId: Number(dimensionValuesMatch[1]), body });
+      const created = { id: 202, dimension_id: Number(dimensionValuesMatch[1]), parent_id: body.parent_id ?? null, code: body.code, name_en: body.name_en, name_am: body.name_am, status: 'active', effective_from: body.effective_from, effective_to: body.effective_to };
+      values = [...values, created];
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true, data: created }) });
     }
     if (method === 'GET' && path === '/api/finance/source-mappings') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(mappings) }) });
@@ -187,5 +214,38 @@ test.describe('ARNA Finance workspace', () => {
         .map(({ element, rect }) => ({ tag: element.tagName, className: element.className, right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth, clientWidth: element.clientWidth })));
       throw new Error(`Finance workspace horizontal overflow: ${JSON.stringify({ dimensions, overflow })}`);
     }
+  });
+});
+
+
+test('Documents references and entity-scoped dimensions integrate through the Finance workspace', async ({ page }) => {
+  const captured = await installFinanceApi(page);
+  await mount(page);
+
+  const panel = page.getByTestId('finance-documents-dimensions');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText('DEPT', { exact: true })).toBeVisible();
+  await expect(panel.getByText('ማዓ/01/01/08/2019/0001', { exact: true })).toBeVisible();
+  await expect(panel.getByText('October Trial Balance', { exact: true })).toBeVisible();
+
+  await panel.getByLabel('Code', { exact: true }).first().fill('PROJECT');
+  await panel.getByLabel('English name', { exact: true }).first().fill('Project');
+  await panel.getByRole('button', { name: 'Create dimension' }).click();
+  await expect.poll(() => captured.dimensionRequests.length).toBe(1);
+  expect(captured.dimensionRequests[0]).toMatchObject({
+    legal_entity_id: 71,
+    code: 'PROJECT',
+    dimension_type: 'department',
+    name_en: 'Project',
+    is_required_for_post: false,
+  });
+
+  await panel.getByLabel('Code', { exact: true }).nth(1).fill('OPS');
+  await panel.getByLabel('English name', { exact: true }).nth(1).fill('Operations');
+  await panel.getByRole('button', { name: 'Create value' }).click();
+  await expect.poll(() => captured.valueRequests.length).toBe(1);
+  expect(captured.valueRequests[0]).toMatchObject({
+    dimensionId: 102,
+    body: { legal_entity_id: 71, code: 'OPS', name_en: 'Operations' },
   });
 });
