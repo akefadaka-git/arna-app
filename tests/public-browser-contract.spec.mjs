@@ -106,8 +106,8 @@ test.describe('ARNA public site browser contract', () => {
 
   test('gives the public brand a visible accessible name and labels its navigation', async ({ page }) => {
     await page.goto(baseUrl);
-    const header = page.locator('.site-header');
-    const brand = header.locator('.site-header__inner > a.brand');
+    const header = page.locator('.public-site-layout__header');
+    const brand = header.locator('.public-site-layout__brand');
     const navigation = header.getByRole('navigation', { name: 'ዋና አሰሳ' });
     await expect(brand).toBeVisible();
     await expect(brand).toContainText('ARNA');
@@ -115,6 +115,16 @@ test.describe('ARNA public site browser contract', () => {
     await expect(brand).toHaveAttribute('href', '/');
     await expect(navigation).toBeVisible();
     await expect(navigation.getByRole('link', { name: 'ግባ' })).toHaveCount(0);
+  });
+
+  test('uses the shared ARNA public shell, brand assets, theme control and footer', async ({ page }) => {
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-layout')).toBeVisible();
+    await expect(page.locator('.public-site-layout__header')).toBeVisible();
+    await expect(page.locator('.public-site-layout__brand img')).toHaveAttribute('src', '/logo.png');
+    await expect(page.getByTestId('theme-preference-control')).toBeVisible();
+    await expect(page.locator('.public-site-layout__footer')).toBeVisible();
+    await expect(page.locator('.public-site-layout__footer')).toContainText('Maale Arna');
   });
 
   test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
@@ -128,12 +138,12 @@ test.describe('ARNA public site browser contract', () => {
   test('supports keyboard skip navigation and visible focus', async ({ page }) => {
     await page.goto(baseUrl);
     await page.keyboard.press('Tab');
-    const skipLink = page.locator('.skip-link');
+    const skipLink = page.locator('.public-site-layout__skip-link');
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeVisible();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#main-content$/);
-    await expect(page.locator('#main-content')).toBeVisible();
+    await expect(page).toHaveURL(/#public-site-main$/);
+    await expect(page.locator('#public-site-main')).toBeVisible();
   });
 
   test('provides labeled primary navigation and working public routes', async ({ page }) => {
