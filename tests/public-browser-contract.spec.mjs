@@ -81,6 +81,21 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('ARNA public site browser contract', () => {
+  test('does not invent corporate sections when the CMS has no published homepage', async ({ page }) => {
+    await page.route('**/api/public/site/home*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: null }),
+      });
+    });
+
+    await page.goto(baseUrl);
+    await expect(page.getByRole('status')).toContainText('No corporate homepage has been published yet.');
+    await expect(page.getByRole('heading', { name: 'Community Responsibility' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Shared progress.' })).toHaveCount(0);
+  });
+
   test('renders the Amharic CMS homepage at desktop and mobile widths without horizontal page overflow', async ({ page }) => {
     for (const viewport of [
       { width: 320, height: 740 },
