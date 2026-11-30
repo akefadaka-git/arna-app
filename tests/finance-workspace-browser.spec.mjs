@@ -71,7 +71,7 @@ async function installFinanceApi(pageObject) {
     }
     const dimensionValuesMatch = path.match(/^\/api\/finance\/dimensions\/(\d+)\/values$/);
     if (method === 'GET' && dimensionValuesMatch) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(values) }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: page(values.filter((item) => item.dimension_id === Number(dimensionValuesMatch[1]))) }) });
     }
     if (method === 'POST' && path === '/api/finance/dimensions') {
       const body = request.postDataJSON();
