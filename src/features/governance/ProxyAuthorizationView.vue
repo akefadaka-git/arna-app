@@ -405,6 +405,7 @@ onMounted(() => { void load(); void loadMeetings(); });
                 </li>
               </ul>
             </section>
+          </section>
 
           <section v-if="row.events?.length" class="section-block" aria-label="Proxy audit history">
             <h3>የለውጥ ታሪክ / Audit history</h3>
