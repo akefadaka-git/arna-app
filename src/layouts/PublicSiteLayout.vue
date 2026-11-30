@@ -48,7 +48,7 @@ function componentContent(component: PublicLayoutConfig['components'][number]): 
 function componentUrl(value: unknown): string {
   if (typeof value !== 'string') return '';
   const candidate = value.trim();
-  return (candidate.startsWith('/') && !candidate.startsWith('//')) || /^https:\\/\\//i.test(candidate) ? candidate : '';
+  return (candidate.startsWith('/') && !candidate.startsWith('//')) || /^https:\/\//i.test(candidate) ? candidate : '';
 }
 const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
 const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
