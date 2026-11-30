@@ -7,6 +7,8 @@ import {
   createProxyAuthorization,
   decideProxyAuthorization,
   downloadProxyDocument,
+  evaluateProxyElectionEligibility,
+  reserveProxyElectionEntitlement,
   listMyProxyAuthorizations,
   listProxyAuthorizations,
   getProxyAuthorization,
@@ -17,7 +19,7 @@ import {
   verifyProxyDocuments,
   verifyProxyIdentity,
 } from './proxy-api';
-import type { ProxyAuthorization } from './proxy-api';
+import type { ProxyAuthorization, ProxyElectionEligibility } from './proxy-api';
 import { listGovernanceMeetings } from './attendance-api';
 import type { GovernanceMeeting } from './attendance-api';
 
@@ -33,6 +35,8 @@ const notice = ref('');
 const reason = ref('');
 const selectedId = ref<number | null>(null);
 const meetingId = ref('');
+const electionId = ref('');
+const electionEligibility = ref<ProxyElectionEligibility | null>(null);
 const signedFile = ref<File | null>(null);
 const identityFile = ref<File | null>(null);
 const form = ref({
@@ -156,8 +160,63 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
   }
 }
 
+
+function hasVotePermission(row: ProxyAuthorization): boolean {
+  const raw = row.permitted_activities;
+  if (Array.isArray(raw)) return raw.includes('vote');
+  if (typeof raw !== 'string') return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.includes('vote');
+  } catch {
+    return false;
+  }
+}
+
+async function checkElectionEligibility(authorizationId: number): Promise<void> {
+  if (!electionId.value || Number(electionId.value) < 1) return;
+  saving.value = true;
+  error.value = '';
+  electionEligibility.value = null;
+  try {
+    electionEligibility.value = await evaluateProxyElectionEligibility(Number(electionId.value), authorizationId);
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not evaluate election proxy eligibility.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function reserveElectionEntitlement(authorizationId: number): Promise<void> {
+  if (!electionId.value) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    const result = await reserveProxyElectionEntitlement(Number(electionId.value), authorizationId);
+    if (result.eligible) {
+      notice.value = \`Proxy entitlement reserved (#\${result.claim_id}). Ballot activation remains disabled.\`;
+    } else {
+      electionEligibility.value = {
+        eligible: false,
+        status: 'blocked',
+        election_id: result.election_id,
+        shareholder_id: result.shareholder_id,
+        proxy_authorization_id: authorizationId,
+        source_snapshot_id: null,
+        reasons: result.reasons ?? [],
+        ballot_activation: result.ballot_activation,
+      };
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not reserve the election proxy entitlement.';
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
+  electionEligibility.value = null;
   reason.value = row.decision_reason ?? '';
   try {
     const detail = await getProxyAuthorization(row.id);
@@ -269,6 +328,25 @@ onMounted(() => { void load(); void loadMeetings(); });
                 ሰነዱን አስወግድ / Remove document
               </button>
             </article>
+          </section>
+
+          <section v-if="reviewMode" class="section-block" aria-label="Election proxy voting eligibility">
+            <h3>Election voting eligibility · separate from attendance</h3>
+            <label>Election ID
+              <input v-model="electionId" type="number" min="1" inputmode="numeric" />
+            </label>
+            <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId"
+              @click="checkElectionEligibility(row.id)">Check election voting eligibility</button>
+            <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
+            <div v-if="electionEligibility" role="status">
+              <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <ul v-if="electionEligibility.reasons.length">
+                <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
+              </ul>
+              <button v-if="electionEligibility.eligible" type="button" :disabled="saving"
+                @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
+            </div>
+            <small>Eligibility is not a ballot. The ballot subsystem remains disabled until legal evidence and the electorate are verified and ballot controls are separately implemented.</small>
           </section>
 
           <section v-if="row.events?.length" class="section-block" aria-label="Proxy audit history">

@@ -152,11 +152,22 @@ export async function evaluateProxyElectionEligibility(
   );
 }
 
+export interface ProxyElectionEntitlementReservation {
+  readonly eligible: boolean;
+  readonly status: 'reserved' | 'blocked';
+  readonly claim_id?: number;
+  readonly election_id: number;
+  readonly shareholder_id: number;
+  readonly channel?: 'proxy';
+  readonly reasons?: readonly string[];
+  readonly ballot_activation: string;
+}
+
 export async function reserveProxyElectionEntitlement(
   electionId: number,
   authorizationId: number,
-): Promise<ProxyElectionEligibility & { readonly claim_id?: number; readonly channel?: 'proxy' }> {
-  return api.post<ProxyElectionEligibility & { readonly claim_id?: number; readonly channel?: 'proxy' }>(
+): Promise<ProxyElectionEntitlementReservation> {
+  return api.post<ProxyElectionEntitlementReservation>(
     \`/api/governance/elections/\${electionId}/proxy-entitlements\`,
     { authorization_id: authorizationId },
   );

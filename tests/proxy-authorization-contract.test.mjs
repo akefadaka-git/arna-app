@@ -101,3 +101,13 @@ test('election proxy entitlement API is separate from ballot casting', () => {
   assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
+
+
+test('review workspace exposes election proxy eligibility without exposing ballot casting', () => {
+  assert.ok(view.includes('evaluateProxyElectionEligibility'));
+  assert.ok(view.includes('reserveProxyElectionEntitlement'));
+  assert.ok(view.includes('Check election voting eligibility'));
+  assert.ok(view.includes('Reserve single-channel proxy entitlement'));
+  assert.ok(view.includes('The ballot subsystem remains disabled'));
+  assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
+});
