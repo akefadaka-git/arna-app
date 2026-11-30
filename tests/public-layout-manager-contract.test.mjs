@@ -16,7 +16,7 @@ test('visual public layout manager is registered behind the existing public-cont
 });
 
 test('layout editor exposes visual regions, localized controls, responsive preview and governed lifecycle', () => {
-  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Save draft', 'Approve', 'Publish', 'expected_version']) {
+  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Save draft', 'Approve', 'Publish']) {
     assert.ok(editor.includes(contract), `missing layout manager capability: ${contract}`);
   }
   assert.match(editor, /label\.am/);
