@@ -79,6 +79,17 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await page.goto(new URL('/tests/fixtures/finance-api-integration.html', appUrl).toString());
   await expect(page.getByTestId('finance-workspace')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ፋይናንስ' })).toBeVisible();
+  const documentLinks = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/documents?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  console.log('FINANCE_DOCUMENT_LINKS_PROBE', JSON.stringify(documentLinks));
+  expect(documentLinks.status).toBe(200);
+  const linkedDocument = documentLinks.body?.data?.data?.find((item) => item.document_id === fixtureConfig.documentId);
+  assert.ok(linkedDocument, 'The Finance API must return the canonical issued Documents reference.');
+  expect(linkedDocument.document?.canonical_number).toBe(fixtureConfig.documentNumber);
+  expect(linkedDocument.document?.status).toBe('issued');
+
   const documentsDimensions = page.getByTestId('finance-documents-dimensions');
   await expect(documentsDimensions).toBeVisible();
   await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toBeVisible();
@@ -105,16 +116,6 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toBeVisible();
   await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Branch Cash Only', exact: true })).toHaveCount(0);
-
-  const documentLinks = await requestApi(
-    page, fixtureConfig.ownerToken,
-    '/api/finance/documents?legal_entity_id=' + fixtureConfig.mainEntityId,
-  );
-  expect(documentLinks.status).toBe(200);
-  const linkedDocument = documentLinks.body?.data?.data?.find((item) => item.document_id === fixtureConfig.documentId);
-  assert.ok(linkedDocument, 'The Finance API must return the canonical issued Documents reference.');
-  expect(linkedDocument.document?.canonical_number).toBe(fixtureConfig.documentNumber);
-  expect(linkedDocument.document?.status).toBe('issued');
 
   const deniedDocuments = await requestApi(
     page, fixtureConfig.limitedToken,
