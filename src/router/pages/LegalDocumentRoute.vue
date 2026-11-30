@@ -603,20 +603,6 @@ const currentDocument = computed<LegalDocument | null>(() => {
   return match ?? null;
 });
 
-// -----------------------------------------------------------------------------
-// Draft state
-// -----------------------------------------------------------------------------
-/*
- * Whether the resolved document is a controlled draft. Used to
- * decide whether to render the draft notice above the metadata
- * block. A document whose status is 'approved' does not render the
- * notice; the absence of the notice is the signal that the document
- * is in force.
- */
-const isDraft = computed<boolean>(
-  () => currentDocument.value?.status === 'draft',
-);
-
 const isApproved = computed<boolean>(
   () => currentDocument.value?.status === 'approved',
 );
@@ -818,16 +804,6 @@ const appName: string = import.meta.env.VITE_APP_NAME;
         >
           {{ currentDocument.title }}
         </h1>
-
-        <!-- Draft notice — retained for any future controlled draft. -->
-        <p
-          v-if="isDraft"
-          class="legal-document__draft-notice"
-          role="status"
-          data-testid="legal-document-draft-notice"
-        >
-          {{ legalDocumentPageLabels.draftNotice }}
-        </p>
 
         <!-- Official approval notice — metadata only; legal body remains unchanged. -->
         <p
