@@ -147,7 +147,6 @@ onMounted(async () => {
         <span aria-hidden="true">·</span>
         <RouterLink to="/verify">{{ copy.verification }}</RouterLink>
       </nav>
-      <div v-if="layoutConfig?.footer.show_contact" class="public-site-layout__footer-contact"><RouterLink to="/#contact">{{ locale === 'am' ? 'ያግኙን' : 'Contact us' }}</RouterLink></div>
       <small>© {{ new Date().getFullYear() }} {{ appName }} · {{ label(layoutConfig?.footer.copyright) || (locale === 'am' ? 'መብቱ በሕግ የተጠበቀ ነው' : 'All rights reserved') }}</small>
     </footer>
   </div>
