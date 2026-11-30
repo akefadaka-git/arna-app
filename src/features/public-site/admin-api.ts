@@ -161,3 +161,8 @@ export async function approvePublicLayout(expectedVersion: number): Promise<Publ
 export async function publishPublicLayout(expectedVersion: number): Promise<PublicLayoutAdminRecord> {
   return api.post<PublicLayoutAdminRecord>(`${base}/layout/publish`, { expected_version: expectedVersion });
 }
+
+
+export async function previewPublicLayoutDraft(): Promise<{ config: import('./api').PublicLayoutConfig; version: number; status: string }> {
+  return api.get(`${base}/layout/preview`);
+}
