@@ -47,17 +47,14 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <div class="arna-site corporate-entry-route">
-    <a class="skip-link" href="#entry-content">{{ locale === 'am' ? 'ወደ ዋናው ይዘት ይሂዱ' : 'Skip to main content' }}</a>
-    <header class="site-header"><div class="site-container site-header__inner">
-      <RouterLink class="brand" :to="{ path: '/', query: { locale } }"><img class="public-home__emblem" src="/logo.png" alt="" width="43" height="43" /><span class="brand__wordmark"><strong>{{ aranaBrandLabels.corporateName }}</strong><small>{{ aranaBrandLabels.productName }}</small></span></RouterLink>
-      <nav class="main-nav" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
+  <CorporateSiteLayout :locale="locale">
+    <template #navigation>
+      <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
         <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/content/${String(route.params.type)}/${entry?.alternate_slug ?? String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
-        <ThemePreferenceControl />
       </nav>
-    </div></header>
-    <CorporateApplicationLinks :locale="locale" />
+    </template>
+    <div class="corporate-entry-route">
     <main id="entry-content" class="site-container" aria-live="polite" tabindex="-1">
       <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
       <section v-else-if="failed || !entry" role="status"><h1>{{ locale === 'am' ? 'ይዘቱ አልተገኘም' : 'Content not found' }}</h1><RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink></section>
@@ -68,7 +65,8 @@ onMounted(() => void load());
         <time v-if="entry.published_at" :datetime="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</time>
       </article>
     </main>
-  </div>
+    </div>
+  </CorporateSiteLayout>
 </template>
 
 <style scoped>
@@ -86,5 +84,5 @@ onMounted(() => void load());
 .corporate-entry__body { white-space: pre-wrap; }
 .skip-link { position: absolute; transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
-@media (max-width: 36rem) { .site-header__inner { padding-block: .75rem; flex-wrap: wrap; } .main-nav { width: 100%; } }
+
 </style>
