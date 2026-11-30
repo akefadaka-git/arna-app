@@ -400,7 +400,7 @@ onMounted(() => { void load(); void loadMeetings(); });
               <ul class="event-list">
                 <li v-for="claim in electionClaims" :key="claim.id">
                   <strong>Claim #{{ claim.id }} · {{ claim.channel }} · {{ claim.status }}</strong>
-                  <span>Reserved {{ claim.reserved_at }}<template v-if="claim.consumed_at"> · Consumed {{ claim.consumed_at }}</template><template v-if="claim.revoked_at"> · Revoked {{ claim.revoked_at }}</template></span>
+                  <span>Reserved by #{{ claim.reserved_by }} at {{ claim.reserved_at }}<template v-if="claim.consumed_at"> · Consumed by #{{ claim.consumed_by ?? 'unknown' }} at {{ claim.consumed_at }}</template><template v-if="claim.revoked_at"> · Revoked by #{{ claim.revoked_by ?? 'unknown' }} at {{ claim.revoked_at }}</template></span>
                   <span v-if="claim.revocation_reason">Revocation reason: {{ claim.revocation_reason }}</span>
                 </li>
               </ul>
