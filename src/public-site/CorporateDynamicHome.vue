@@ -56,7 +56,6 @@ const communitySection = (section: CorporateSiteSection) =>
 const visibleSections = computed(() => (page.value?.sections ?? []).filter((section) =>
   communitySection(section) || section.content.visible !== false
 ));
-const hasCommunitySection = computed(() => visibleSections.value.some(communitySection));
 const approvedProjects = (section: CorporateSiteSection) => {
   const projects = sectionData(section).projects ?? [];
   return projects.filter((project) => (project as typeof project & { public_approved?: boolean }).public_approved === true);
@@ -194,14 +193,11 @@ watch(() => route.query.locale, (value) => {
       <div v-if="loading" class="state-panel" role="status">{{ locale === 'am' ? 'ይዘት በመጫን ላይ…' : 'Loading published content…' }}</div>
       <template v-else-if="error">
         <div class="state-panel" role="alert">{{ locale === 'am' ? 'ይዘቱን ማምጣት አልተቻለም። እባክዎ ቆይተው ይሞክሩ።' : 'Published content could not be loaded. Please try again later.' }}</div>
-        <section class="content-section content-section--responsibility" aria-labelledby="responsibility-error-title">
-          <div class="content-section__inner"><h1 id="responsibility-error-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h1>
-            <p class="section-copy">{{ locale === 'am' ? 'የድርጅቱ ቅድሚያ አቅጣጫዎች ትምህርት፣ ጤና፣ አካባቢ ጥበቃ እና አካባቢያዊ ኢኮኖሚያዊ እድሎች ናቸው። የተወሰኑ ፕሮጀክቶች ሲጸድቁና ሲመዘገቡ ብቻ ይታያሉ።' : 'Corporate priorities are education, health, environmental care and local economic opportunity. Specific projects appear only after approval and documentation.' }}</p>
-          </div>
-        </section>
       </template>
+      <div v-else-if="!page" class="state-panel" role="status">
+        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በARNA አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ARNA Admin Console.' }}
+      </div>
       <template v-else>
-        <template v-if="page">
         <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
           class="content-section" :class="{ 'content-section--hero': ['hero', 'banner'].includes(section.type.toLowerCase()), 'content-section--responsibility': communitySection(section) }">
           <div class="content-section__inner">
@@ -231,12 +227,6 @@ watch(() => route.query.locale, (value) => {
             <div v-if="safePublicHref(sectionData(section).image_url || '')" class="section-image">
               <img :src="safePublicHref(sectionData(section).image_url || '')" :alt="sectionData(section).image_alt || sectionData(section).title || ''" loading="lazy">
             </div>
-            <div v-if="communitySection(section) && !sectionData(section).items?.length" class="content-grid">
-              <article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article>
-            </div>
             <div v-if="sectionData(section).items?.length" class="content-grid">
               <article v-for="(item, itemIndex) in sectionData(section).items" :key="itemIndex" class="content-card">
                 <img v-if="item.image_url" :src="item.image_url" :alt="item.image_alt || item.title || ''" loading="lazy">
@@ -257,26 +247,6 @@ watch(() => route.query.locale, (value) => {
           </div>
         </section>
         <p v-if="!visibleSections.length" class="state-panel">{{ locale === 'am' ? 'የታተሙ የይዘት ክፍሎች የሉም።' : 'No published page sections are available.' }}</p>
-        <section v-if="page && !hasCommunitySection" class="content-section content-section--responsibility" aria-labelledby="responsibility-fallback-title">
-          <div class="content-section__inner"><h2 id="responsibility-fallback-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h2>
-            <p class="section-copy">{{ locale === 'am' ? 'የድርጅቱ ቅድሚያ አቅጣጫዎች ትምህርት፣ ጤና፣ አካባቢ ጥበቃ እና አካባቢያዊ ኢኮኖሚያዊ እድሎች ናቸው። ፕሮጀክቶች የሚታዩት ሲጸድቁና በሰነድ ሲደገፉ ብቻ ነው።' : 'Corporate priorities are education, health, environmental care and local economic opportunity. Projects are published only after approval and documentation.' }}</p>
-            <div class="content-grid"><article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article><article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article></div>
-          </div>
-        </section>
-        </template>
-        <section v-else class="content-section content-section--responsibility" aria-labelledby="responsibility-fallback-title">
-          <div class="content-section__inner">
-            <p class="eyebrow">{{ locale === 'am' ? 'የድርጅቱ ቋሚ ቁርጠኝነት' : 'PERMANENT CORPORATE COMMITMENT' }}</p>
-            <h1 id="responsibility-fallback-title" class="section-title">{{ locale === 'am' ? 'ማኅበረሰባዊ ኃላፊነት' : 'Community Responsibility' }}</h1>
-            <p class="section-copy">{{ locale === 'am' ? 'በትምህርት፣ በጤና፣ በአካባቢ ጥበቃ እና በአካባቢያዊ ኢኮኖሚያዊ እድሎች ላይ የሚያተኩሩ የድርጅቱ ቅድሚያ አቅጣጫዎች። የተወሰኑ ፕሮጀክቶች በይፋ የሚታዩት ሲጸድቁና ሲመዘገቡ ብቻ ነው።' : 'Corporate priorities include education, community health, environmental care and local economic opportunity. Specific projects are published only after approval and documentation.' }}</p>
-            <div class="content-grid">
-              <article class="content-card"><h3>{{ locale === 'am' ? 'ትምህርትና ክህሎት ልማት' : 'Education & skills development' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የማኅበረሰብ ጤናና ደህንነት' : 'Community health & well-being' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'የአካባቢ ጥበቃ' : 'Environmental care' }}</h3></article>
-              <article class="content-card"><h3>{{ locale === 'am' ? 'አካባቢያዊ ኢኮኖሚያዊ እድልና ዘላቂ ኑሮ' : 'Local economic opportunity & sustainable livelihoods' }}</h3></article>
-            </div>
-          </div>
-        </section>
         <section v-for="group in feedGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
           <div class="content-section__inner">
             <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
