@@ -170,7 +170,7 @@ $fixture = DB::transaction(function (): array {
     ]);
     $documentNumber = 'ማዓ/01/01/08/2019/0001';
     $documentId = (int) DB::table('documents')->insertGetId([
-        'uuid' => (string) \\Illuminate\\Support\\Str::uuid(),
+        'uuid' => (string) \Illuminate\Support\Str::uuid(),
         'tenant_id' => $tenant->id,
         'legal_entity_id' => $main->id,
         'organization_unit_id' => $unitId,
