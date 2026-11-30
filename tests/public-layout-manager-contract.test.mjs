@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const editor = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
+const publicShell = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
+const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
+const adminApi = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
+const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
+const labels = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
+
+test('visual public layout manager is registered behind the existing public-content permission', () => {
+  assert.match(routes, /path: 'admin\/public-site-layout'[\s\S]*?meta: \{ permission: 'public-content\.review' \}/);
+  assert.match(labels, /to: '\/admin\/public-site-layout'[\s\S]*?permission: 'public-content\.review'/);
+  assert.match(editor, /data-testid="admin-public-layout-manager"/);
+});
+
+test('layout editor exposes visual regions, localized controls, responsive preview and governed lifecycle', () => {
+  for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Save draft', 'Approve', 'Publish', 'expected_version']) {
+    assert.ok(editor.includes(contract), `missing layout manager capability: ${contract}`);
+  }
+  assert.match(editor, /label\.am/);
+  assert.match(editor, /label\.en/);
+  assert.match(editor, /@click="moveLink/);
+  assert.doesNotMatch(editor, /v-html=/, 'layout preview must not render untrusted HTML');
+});
+
+test('public shell consumes only the published layout endpoint and keeps an accessible fallback', () => {
+  assert.match(publicApi, /fetchPublishedPublicLayout/);
+  assert.match(publicApi, /\/api\/public\/site\/layout/);
+  assert.match(publicShell, /fetchPublishedPublicLayout\(locale\.value\)/);
+  assert.match(publicShell, /accessible built-in shell/);
+  assert.match(publicShell, /public-site-layout__skip-link/);
+  assert.match(publicShell, /public-site-layout__sidebar/);
+  assert.match(publicShell, /public-site-layout__footer-columns/);
+  assert.doesNotMatch(publicShell, /\/api\/admin\/corporate-site\/layout/);
+});
+
+test('admin layout mutations use optimistic version checks and independent approval endpoints', () => {
+  assert.match(adminApi, /expected_version: expectedVersion/);
+  assert.match(adminApi, /\/layout\/approve/);
+  assert.match(adminApi, /\/layout\/publish/);
+  assert.match(adminApi, /\/layout\/preview/);
+});
