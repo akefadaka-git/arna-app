@@ -371,7 +371,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
       <form class="form-grid" @submit.prevent="saveDraft">
         <section class="identity-block" aria-labelledby="principal-shareholder-title">
           <h3 id="principal-shareholder-title">ውክልና የሚሰጠው ባለአክሲዮን</h3>
-          <p v-if="principalShareholder">{{ principalShareholder.full_name }} · የባለአክሲዮን መለያ #{{ principalShareholder.id }}</p>
+          <p v-if="principalShareholder">{{ principalShareholder.full_name }} · የባለአክሲዮን መለያ #{{ principalShareholder.shareholder_number || principalShareholder.id }}</p>
           <p v-else>የባለአክሲዮኑ መረጃ በመጫን ላይ...</p>
           <small>ይህ መረጃ ከገባው የባለአክሲዮን መለያ በራስ-ሰር የተወሰደ ሲሆን መቀየር አይቻልም።</small>
         </section>
