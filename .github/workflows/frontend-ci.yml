@@ -1,6 +1,12 @@
 name: Frontend verification
 
 on:
+  workflow_call:
+    inputs:
+      target_sha:
+        description: "Exact commit SHA to verify"
+        required: true
+        type: string
   pull_request:
     branches: [main]
   push:
