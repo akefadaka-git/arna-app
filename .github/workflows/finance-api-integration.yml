@@ -1,0 +1,197 @@
+name: Finance API-to-App integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/features/finance/**"
+      - "tests/finance-api-integration.spec.mjs"
+      - "tests/integration/finance-api-seed.php"
+      - "tests/fixtures/finance-api-integration.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/finance-api-integration.yml"
+  push:
+    branches: ["a3/**"]
+    paths:
+      - "src/features/finance/**"
+      - "tests/finance-api-integration.spec.mjs"
+      - "tests/integration/finance-api-seed.php"
+      - "tests/fixtures/finance-api-integration.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/finance-api-integration.yml"
+  workflow_dispatch:
+    inputs:
+      target_app_sha:
+        description: "Exact App commit SHA to integrate with the pinned API commit"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  finance-api-app-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      API_SHA: 5fe2c745d031c2809ea641ebbff170338cbb9f54
+      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8000
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_DATABASE: arna_integration
+      DB_USERNAME: arna
+      DB_PASSWORD: arna_integration_password
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4180
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: arna_integration
+          MYSQL_USER: arna
+          MYSQL_PASSWORD: arna_integration_password
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - name: Check out exact App target
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
+          path: app
+          persist-credentials: false
+
+      - name: Check out pinned API source
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: 5fe2c745d031c2809ea641ebbff170338cbb9f54
+          path: api
+          persist-credentials: false
+
+      - name: Assert both repository SHAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_app="$(git -C app rev-parse HEAD)"
+          actual_api="$(git -C api rev-parse HEAD)"
+          echo "Expected App SHA: $APP_SHA"
+          echo "Actual App SHA:   $actual_app"
+          echo "Expected API SHA: $API_SHA"
+          echo "Actual API SHA:   $actual_api"
+          test "$actual_app" = "$APP_SHA"
+          test "$actual_api" = "$API_SHA"
+
+      - name: Set up PHP 8.3 and MySQL extensions
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install locked API dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Configure isolated API environment
+        working-directory: api
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          php artisan key:generate --force
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
+          php artisan migrate:fresh --seed --force
+
+      - name: Create disposable tenant, RBAC and Finance records
+        working-directory: app
+        env:
+          ARNA_API_ROOT: ${{ github.workspace }}/api
+          FINANCE_FIXTURE_FILE: ${{ runner.temp }}/arna-finance-fixture.env
+        run: php tests/integration/finance-api-seed.php
+
+      - name: Start pinned Laravel API
+        working-directory: api
+        shell: bash
+        run: |
+          set -euo pipefail
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/finance-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/finance-api.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8000/api/health >/dev/null
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install locked App dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Start App Vite server against the pinned API
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- --host 127.0.0.1 --port 4180 --strictPort > "$RUNNER_TEMP/finance-app-vite.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/finance-app-vite.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4180/tests/fixtures/finance-api-integration.html >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4180/tests/fixtures/finance-api-integration.html >/dev/null
+
+      - name: Verify real entity/account, trial-balance, journal, mapping and tenant contracts
+        working-directory: app
+        env:
+          FINANCE_FIXTURE_FILE: ${{ runner.temp }}/arna-finance-fixture.env
+          FINANCE_API_BASE_URL: http://127.0.0.1:8000
+          FINANCE_API_INTEGRATION_APP_URL: http://127.0.0.1:4180/
+        run: npm run test:finance-api-integration
+
+      - name: Stop isolated services
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/finance-app-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/finance-app-vite.pid")" 2>/dev/null || true; fi
+          if [ -f "$RUNNER_TEMP/finance-api.pid" ]; then kill "$(cat "$RUNNER_TEMP/finance-api.pid")" 2>/dev/null || true; fi
+
+      - name: Upload isolated integration diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-finance-api-app-integration-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/finance-api.log
+            ${{ runner.temp }}/finance-app-vite.log
+            app/test-results/
+          if-no-files-found: warn
+          retention-days: 7

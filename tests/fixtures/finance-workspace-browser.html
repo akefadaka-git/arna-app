@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARNA Finance workspace browser verification</title>
+</head>
+<body>
+  <div id="finance-test-root"></div>
+  <script type="module">
+    import { createApp } from 'vue';
+    import { createPinia } from 'pinia';
+    import FinanceWorkspaceView from '/src/features/finance/FinanceWorkspaceView.vue';
+    import { financeWorkspaceLabels } from '/src/features/finance/labels.ts';
+    import { useAuthStore } from '/src/stores/auth.ts';
+
+    const pinia = createPinia();
+    const app = createApp(FinanceWorkspaceView, { labels: financeWorkspaceLabels });
+    app.use(pinia);
+    const auth = useAuthStore(pinia);
+    auth.setUser({
+      id: 9001,
+      name: 'Finance Workspace Browser QA',
+      email: 'finance-workspace-qa@example.invalid',
+      locale: 'am',
+      default_tenant_id: 9001,
+      roles: [],
+      permissions: [
+        'finance.entity.view',
+        'finance.entity.manage',
+        'finance.account.view',
+        'finance.period.view',
+        'finance.journal.view',
+        'finance.journal.create',
+        'finance.journal.post',
+        'finance.report.view'
+      ],
+      tenants: [],
+    });
+    app.mount('#finance-test-root');
+    window.__financeWorkspaceBrowserHarness = app;
+  </script>
+</body>
+</html>
