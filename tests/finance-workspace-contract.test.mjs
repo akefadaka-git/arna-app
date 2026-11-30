@@ -36,6 +36,29 @@ test('Finance API client matches the verified backend route and request contract
   assert.match(api, /\/revoke/);
 });
 
+test('Finance entity profile type matches the API Eloquent relation payload', () => {
+  assert.match(api, /readonly profile\?:\s*\{/);
+  for (const field of [
+    'accounting_basis',
+    'functional_currency_code',
+    'reporting_currency_code',
+    'transaction_currency_mode',
+    'profile_status',
+    'fiscal_year_start_month',
+    'fiscal_year_start_day',
+    'fiscal_calendar_policy_version',
+    'tax_profile_status',
+    'tax_policy_version',
+    'document_numbering_policy_version',
+    'approval_status',
+    'approved_by',
+    'approved_at',
+    'approval_authority_reference',
+    'approval_policy_version',
+  ]) assert.ok(api.includes('readonly ' + field + ':'), 'missing profile field ' + field);
+  assert.doesNotMatch(api, /readonly accounting_profile\?/);
+});
+
 test('journal draft arithmetic is exact decimal-string arithmetic', () => {
   assert.match(money, /BigInt\(/);
   assert.match(money, /10_000n/);
