@@ -161,7 +161,7 @@ onMounted(refresh);
             <label><input v-model="draft.header.sticky" type="checkbox"> Sticky header</label>
             <label><input v-model="draft.header.show_brand" type="checkbox"> Show corporate brand</label>
             <label><input v-model="draft.header.show_locale_switcher" type="checkbox"> Show language switcher</label>
-            <label><input v-model="draft.header.show_search" type="checkbox"> Reserve search control</label>
+            <p class="layout-manager__hint">Search controls remain disabled until a published public search service is available.</p>
             <div v-for="(item, index) in draft.header.navigation" :key="item.id" class="layout-manager__item">
               <div class="layout-manager__item-head"><strong>Navigation item {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" @click="moveLink(draft.header.navigation, index, -1)">↑</button><button type="button" :disabled="index === draft.header.navigation.length - 1" @click="moveLink(draft.header.navigation, index, 1)">↓</button><button type="button" @click="draft.header.navigation.splice(index, 1)">Remove</button></div></div>
               <div class="layout-manager__fields"><label>Amharic label<input v-model="item.label.am"></label><label>English label<input v-model="item.label.en"></label><label class="layout-manager__wide">Destination<input v-model="item.href" placeholder="/about"></label><label><input v-model="item.visible" type="checkbox"> Visible</label></div>
@@ -183,7 +183,7 @@ onMounted(refresh);
           <template v-else-if="activeRegion === 'footer'">
             <h2>Footer configuration</h2>
             <label><input v-model="draft.footer.show_contact" type="checkbox"> Show contact area</label>
-            <label><input v-model="draft.footer.show_social" type="checkbox"> Show social links area</label>
+            <p class="layout-manager__hint">Add verified social destinations as HTTPS links in footer columns.</p>
             <div class="layout-manager__fields"><label>Amharic copyright<input v-model="draft.footer.copyright.am"></label><label>English copyright<input v-model="draft.footer.copyright.en"></label></div>
             <div v-for="(column, index) in draft.footer.columns" :key="column.id" class="layout-manager__item">
               <div class="layout-manager__item-head"><strong>Footer column {{ index + 1 }}</strong><button type="button" @click="draft.footer.columns.splice(index, 1)">Remove column</button></div>
