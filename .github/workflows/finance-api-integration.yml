@@ -192,6 +192,7 @@ jobs:
           path: |
             ${{ runner.temp }}/finance-api.log
             ${{ runner.temp }}/finance-app-vite.log
+            api/storage/logs/laravel.log
             app/test-results/
           if-no-files-found: warn
           retention-days: 7
