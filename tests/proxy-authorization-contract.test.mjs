@@ -143,3 +143,36 @@ test('election entitlement conflict and revocation states are visible to governa
   assert.ok(view.includes('Revocation reason:'));
   assert.ok(view.includes('claim.status'));
 });
+
+
+test('shareholder portal principal identity is loaded from the authenticated shareholder record', () => {
+  assert.ok(view.includes('getShareholder(props.shareholderId)'));
+  assert.ok(view.includes('principalShareholder.full_name'));
+  assert.ok(view.includes('This information is'));
+});
+
+test('representative can be a shareholder or a non-shareholder', () => {
+  assert.ok(view.includes("representativeType: 'shareholder' | 'non_shareholder'") || view.includes("ref<'shareholder' | 'non_shareholder'>('shareholder')"));
+  assert.ok(view.includes('ባለአክሲዮን ያልሆነ'));
+  assert.ok(view.includes('searchProxyRepresentativeShareholders'));
+  assert.ok(view.includes('selectRepresentativeShareholder'));
+  assert.ok(api.includes('representative_shareholder_id?: number'));
+  assert.ok(api.includes('/proxy-authorizations/shareholder-search'));
+});
+
+test('shareholder representative selection autofills canonical names and persists the shareholder reference', () => {
+  assert.ok(view.includes('form.value.representative_shareholder_id = String(candidate.id)'));
+  assert.ok(view.includes('form.value.representative_name_am = candidate.name_am'));
+  assert.ok(view.includes('form.value.representative_name_en = candidate.name_en'));
+  assert.ok(view.includes('representative_shareholder_id: form.value.representative_shareholder_id ? Number(form.value.representative_shareholder_id) : undefined'));
+  assert.ok(api.includes('readonly shareholder_number: string | null'));
+  assert.ok(api.includes('readonly name_am: string'));
+  assert.ok(api.includes('readonly name_en: string'));
+});
+
+test('shareholder lookup does not expose KYC or private contact data for autofill', () => {
+  assert.ok(api.includes('Search active individual shareholders in the authenticated tenant only.'));
+  assert.doesNotMatch(api, /national_id|passport_number|date_of_birth|phone_number/);
+  assert.ok(view.includes('የተወካዩ መታወቂያ ቁጥር'));
+  assert.ok(view.includes('የተወካዩ ስልክ ወይም የመገኛ መረጃ'));
+});
