@@ -173,6 +173,18 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   expect(values.status).toBe(200);
   expect(values.body?.data?.data?.some((item) => item.id === valueId && item.code === 'APP-OPS')).toBe(true);
 
+  await documentsDimensions.getByRole('button', { name: 'Refresh' }).click();
+  await expect(documentsDimensions.getByText('APP-PROJECT', { exact: true })).toBeVisible();
+  await documentsDimensions.getByLabel('Code', { exact: true }).first().fill('APP-UI-DEPT');
+  await documentsDimensions.getByLabel('English name', { exact: true }).first().fill('UI Department');
+  await documentsDimensions.getByRole('button', { name: 'Create dimension' }).click();
+  await expect(documentsDimensions.getByText('APP-UI-DEPT', { exact: true })).toBeVisible();
+
+  await documentsDimensions.getByLabel('Code', { exact: true }).nth(1).fill('APP-UI-FIN');
+  await documentsDimensions.getByLabel('English name', { exact: true }).nth(1).fill('UI Finance');
+  await documentsDimensions.getByRole('button', { name: 'Create value' }).click();
+  await expect(documentsDimensions.getByText('APP-UI-FIN', { exact: true })).toBeVisible();
+
   const deniedDimensionRead = await requestApi(
     page, fixtureConfig.limitedToken,
     '/api/finance/dimensions?legal_entity_id=' + fixtureConfig.mainEntityId,
