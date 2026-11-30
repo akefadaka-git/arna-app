@@ -2,10 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
-import { aranaBrandLabels } from '@/router/shell-labels';
 import { formatCalendarDate } from '@/core/dates/calendar';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
-import CorporateApplicationLinks from './components/CorporateApplicationLinks.vue';
 
 const route = useRoute();
 const entry = ref<CorporatePublicEntry | null>(null);
