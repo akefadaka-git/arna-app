@@ -224,7 +224,7 @@ test('Documents references and entity-scoped dimensions integrate through the Fi
 
   const panel = page.getByTestId('finance-documents-dimensions');
   await expect(panel).toBeVisible();
-  await expect(panel.getByText('DEPT', { exact: true })).toBeVisible();
+  await expect(panel.getByText(/department · DEPT/)).toBeVisible();
   await expect(panel.getByText('ማዓ/01/01/08/2019/0001', { exact: true })).toBeVisible();
   await expect(panel.getByText('October Trial Balance', { exact: true })).toBeVisible();
 
