@@ -4,6 +4,7 @@ import { useRoute, RouterLink } from 'vue-router';
 import { fetchCorporatePage, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection } from '@/features/public-site/api';
 import { aranaBrandLabels } from '@/router/shell-labels';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import CorporateApplicationLinks from './components/CorporateApplicationLinks.vue';
 
 const route = useRoute();
 const page = ref<CorporateSitePage | null>(null);
@@ -111,6 +112,7 @@ onMounted(() => void loadPage());
         </nav>
       </div>
     </header>
+    <CorporateApplicationLinks :locale="locale" />
     <main id="page-content" class="site-container" aria-live="polite" tabindex="-1">
       <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
       <section v-else-if="failed || !page" role="status">
