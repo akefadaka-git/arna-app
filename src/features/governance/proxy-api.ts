@@ -38,6 +38,7 @@ export interface ProxyAuthorization {
   readonly decision_reason: string | null;
   readonly documents?: readonly ProxyAuthorizationDocument[];
   readonly events?: readonly ProxyAuthorizationEvent[];
+  readonly entitlement_claims?: readonly ProxyElectionEntitlementClaim[];
 }
 
 export interface ProxyAuthorizationDocument {
@@ -156,6 +157,16 @@ export interface ProxyElectionEligibility {
   readonly ballot_activation: string;
 }
 
+export interface ProxyElectionEntitlementClaimEvent {
+  readonly id: number;
+  readonly event_type: 'reserved' | 'reactivated' | 'consumed' | 'revoked';
+  readonly actor_id: number | null;
+  readonly from_status: 'reserved' | 'consumed' | 'revoked' | null;
+  readonly to_status: 'reserved' | 'consumed' | 'revoked' | null;
+  readonly reason: string | null;
+  readonly occurred_at: string;
+}
+
 export interface ProxyElectionEntitlementClaim {
   readonly id: number;
   readonly election_id: number;
@@ -171,6 +182,7 @@ export interface ProxyElectionEntitlementClaim {
   readonly revoked_by: number | null;
   readonly revoked_at: string | null;
   readonly revocation_reason: string | null;
+  readonly events?: readonly ProxyElectionEntitlementClaimEvent[];
 }
 
 export async function listProxyElectionEntitlementClaims(
