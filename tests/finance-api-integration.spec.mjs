@@ -11,7 +11,7 @@ function fixture() {
     'MAIN_ENTITY_ID', 'BRANCH_ENTITY_ID', 'FOREIGN_ENTITY_ID',
     'MAIN_CASH_ID', 'MAIN_EQUITY_ID', 'BRANCH_CASH_ID', 'BRANCH_EQUITY_ID',
     'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
-    'REPORT_DATE_GREGORIAN', 'REPORT_DATE_EC',
+    'REPORT_DATE_GREGORIAN', 'REPORT_DATE_EC', 'DOCUMENT_ID', 'DOCUMENT_NUMBER',
   ];
   const fixturePath = process.env.FINANCE_FIXTURE_FILE;
   const fixtureValues = fixturePath
@@ -47,6 +47,8 @@ function fixture() {
     effectiveDateEc: values.EFFECTIVE_DATE_EC,
     reportDateGregorian: values.REPORT_DATE_GREGORIAN,
     reportDateEc: values.REPORT_DATE_EC,
+    documentId: Number(values.DOCUMENT_ID),
+    documentNumber: values.DOCUMENT_NUMBER,
   };
 }
 
@@ -77,6 +79,10 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await page.goto(new URL('/tests/fixtures/finance-api-integration.html', appUrl).toString());
   await expect(page.getByTestId('finance-workspace')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'ፋይናንስ' })).toBeVisible();
+  const documentsDimensions = page.getByTestId('finance-documents-dimensions');
+  await expect(documentsDimensions).toBeVisible();
+  await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toBeVisible();
+  await expect(documentsDimensions.getByText('Integration October Trial Balance', { exact: true })).toBeVisible();
 
   const entitySelect = page.locator('.finance-workspace__filters select').first();
   await expect(entitySelect.locator('option')).toHaveCount(2);
@@ -94,9 +100,95 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   await expect(page.getByRole('rowheader', { name: 'Branch Cash Only', exact: true })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Branch Equity Only', exact: true })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toHaveCount(0);
+  await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toHaveCount(0);
   await entitySelect.selectOption(String(fixtureConfig.mainEntityId));
   await expect(page.getByRole('rowheader', { name: 'Integration Cash', exact: true })).toBeVisible();
+  await expect(documentsDimensions.getByText(fixtureConfig.documentNumber, { exact: true })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Branch Cash Only', exact: true })).toHaveCount(0);
+
+  const documentLinks = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/documents?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(documentLinks.status).toBe(200);
+  const linkedDocument = documentLinks.body?.data?.data?.find((item) => item.document_id === fixtureConfig.documentId);
+  assert.ok(linkedDocument, 'The Finance API must return the canonical issued Documents reference.');
+  expect(linkedDocument.document?.canonical_number).toBe(fixtureConfig.documentNumber);
+  expect(linkedDocument.document?.status).toBe('issued');
+
+  const deniedDocuments = await requestApi(
+    page, fixtureConfig.limitedToken,
+    '/api/finance/documents?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(deniedDocuments.status).toBe(403);
+
+  const foreignDocuments = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/documents?legal_entity_id=' + fixtureConfig.foreignEntityId,
+  );
+  expect(foreignDocuments.status).toBe(404);
+
+  const createdDimension = await requestApi(
+    page, fixtureConfig.ownerToken, '/api/finance/dimensions', 'POST',
+    {
+      legal_entity_id: fixtureConfig.mainEntityId,
+      code: 'APP-PROJECT',
+      dimension_type: 'project',
+      name_en: 'App Integration Project',
+      name_am: 'የመተግበሪያ ፕሮጀክት',
+      is_required_for_post: true,
+    },
+  );
+  expect(createdDimension.status).toBe(201);
+  const dimensionId = createdDimension.body?.data?.id;
+  assert.ok(dimensionId, 'The API must persist the App-created accounting dimension.');
+
+  const createdValue = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/dimensions/' + dimensionId + '/values', 'POST',
+    {
+      legal_entity_id: fixtureConfig.mainEntityId,
+      code: 'APP-OPS',
+      name_en: 'Operations',
+      name_am: 'ኦፕሬሽን',
+      effective_from: '2026-10-01',
+      effective_to: null,
+    },
+  );
+  expect(createdValue.status).toBe(201);
+  const valueId = createdValue.body?.data?.id;
+  assert.ok(valueId, 'The API must persist the App-created dimension value.');
+
+  const dimensions = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/dimensions?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(dimensions.status).toBe(200);
+  expect(dimensions.body?.data?.data?.some((item) => item.id === dimensionId && item.code === 'APP-PROJECT')).toBe(true);
+
+  const values = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/finance/dimensions/' + dimensionId + '/values?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(values.status).toBe(200);
+  expect(values.body?.data?.data?.some((item) => item.id === valueId && item.code === 'APP-OPS')).toBe(true);
+
+  const deniedDimensionRead = await requestApi(
+    page, fixtureConfig.limitedToken,
+    '/api/finance/dimensions?legal_entity_id=' + fixtureConfig.mainEntityId,
+  );
+  expect(deniedDimensionRead.status).toBe(403);
+
+  const deniedDimensionCreate = await requestApi(
+    page, fixtureConfig.limitedToken, '/api/finance/dimensions', 'POST',
+    {
+      legal_entity_id: fixtureConfig.mainEntityId,
+      code: 'DENIED',
+      dimension_type: 'department',
+      name_en: 'Must not be created',
+    },
+  );
+  expect(deniedDimensionCreate.status).toBe(403);
 
   const foreignAccounts = await requestApi(
     page, fixtureConfig.ownerToken,
