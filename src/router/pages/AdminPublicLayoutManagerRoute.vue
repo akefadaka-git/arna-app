@@ -46,7 +46,7 @@ function baseline(): LayoutDraft {
       defaultLink('verify', 'ማረጋገጫ', 'Verification', '/verify'),
     ] },
     sidebar: { enabled: false, position: 'start', width: 'normal', groups: [] },
-    footer: { columns: [], show_contact: true, show_social: false, copyright: { am: 'መብቱ በሕግ የተጠበቀ ነው', en: 'All rights reserved' } },
+    footer: { columns: [], show_contact: false, show_social: false, copyright: { am: 'መብቱ በሕግ የተጠበቀ ነው', en: 'All rights reserved' } },
     theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
     components: [],
     page_templates: {},
@@ -222,7 +222,7 @@ watch(previewLocale, loadApprovedPreview);
           </template>
           <template v-else-if="activeRegion === 'footer'">
             <h2>Footer configuration</h2>
-            <label><input v-model="draft.footer.show_contact" type="checkbox"> Show contact area</label>
+            <p>Contact and social destinations remain hidden until approved public contact details are supplied. Add verified HTTPS links as footer columns.</p>
             <p class="layout-manager__hint">Add verified social destinations as HTTPS links in footer columns.</p>
             <div class="layout-manager__fields"><label>Amharic copyright<input v-model="draft.footer.copyright.am"></label><label>English copyright<input v-model="draft.footer.copyright.en"></label></div>
             <div v-for="(column, index) in draft.footer.columns" :key="column.id" class="layout-manager__item">
