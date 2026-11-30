@@ -383,7 +383,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         </label>
         <template v-if="representativeType === 'shareholder'">
           <label>የተወካዩን የባለአክሲዮን ስም ይፈልጉ
-            <input v-model="representativeSearch" maxlength="100" autocomplete="off" placeholder="ስም ወይም የባለአክሲዮን ቁጥር ያስገቡ" role="combobox" aria-autocomplete="list" :aria-expanded="representativeMatches.length > 0" />
+            <input v-model="representativeSearch" maxlength="100" autocomplete="off" placeholder="ስም ወይም የባለአክሲዮን ቁጥር ያስገቡ" aria-label="የተወካዩን የባለአክሲዮን ስም ይፈልጉ" role="combobox" aria-autocomplete="list" :aria-expanded="representativeMatches.length > 0" />
           </label>
           <p v-if="searchingRepresentatives" class="muted">በመፈለግ ላይ...</p>
           <ul v-if="representativeMatches.length" class="lookup-options" role="listbox" aria-label="ተመሳሳይ የባለአክሲዮን ስሞች">
