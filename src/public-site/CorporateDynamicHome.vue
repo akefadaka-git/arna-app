@@ -182,7 +182,7 @@ watch(() => route.query.locale, (value) => {
 </script>
 
 <template>
-  <PublicSiteLayout :locale="locale" corporate :brand-title="page?.title || 'Maale Arna'" @switch-locale="switchLocale">
+  <PublicSiteLayout :locale="locale" corporate @switch-locale="switchLocale">
     <template #navigation>
       <nav v-if="navSections.length || pages.length" class="corporate-home-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <a v-for="(section, index) in navSections" :key="section.id || index" :href="`#${sectionId(section, index)}`">
