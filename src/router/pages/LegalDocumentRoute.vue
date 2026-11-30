@@ -616,6 +616,10 @@ const isDraft = computed<boolean>(
   () => currentDocument.value?.status === 'draft',
 );
 
+const isApproved = computed<boolean>(
+  () => currentDocument.value?.status === 'approved',
+);
+
 // -----------------------------------------------------------------------------
 // Metadata rows
 // -----------------------------------------------------------------------------
@@ -814,7 +818,7 @@ const appName: string = import.meta.env.VITE_APP_NAME;
           {{ currentDocument.title }}
         </h1>
 
-        <!-- Draft notice — rendered only when status is 'draft' -->
+        <!-- Draft notice — retained for any future controlled draft. -->
         <p
           v-if="isDraft"
           class="legal-document__draft-notice"
@@ -822,6 +826,16 @@ const appName: string = import.meta.env.VITE_APP_NAME;
           data-testid="legal-document-draft-notice"
         >
           {{ legalDocumentPageLabels.draftNotice }}
+        </p>
+
+        <!-- Official approval notice — metadata only; legal body remains unchanged. -->
+        <p
+          v-if="isApproved"
+          class="legal-document__approved-notice"
+          role="status"
+          data-testid="legal-document-approved-notice"
+        >
+          {{ legalDocumentPageLabels.approvedNotice }}
         </p>
 
         <!-- ============================================================
@@ -1069,6 +1083,20 @@ const appName: string = import.meta.env.VITE_APP_NAME;
   font-size: var(--arna-font-size-body-sm, 14px);
   line-height: var(--arna-line-height-body-sm, 22px);
 
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.legal-document__approved-notice {
+  margin: 0;
+  padding-block: var(--arna-space-3, 12px);
+  padding-inline: var(--arna-space-4, 16px);
+  border: 1px solid var(--arna-color-border-subtle, #E5E0D2);
+  border-radius: var(--arna-radius-md, 8px);
+  color: var(--arna-color-text-primary, #141009);
+  font-size: var(--arna-font-size-body-sm, 14px);
+  line-height: var(--arna-line-height-body-sm, 22px);
+  font-weight: var(--arna-font-weight-medium, 500);
   text-align: start;
   overflow-wrap: anywhere;
 }
