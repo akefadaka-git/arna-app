@@ -184,8 +184,17 @@ test('App Finance workspace interoperates with the pinned API over real authenti
 
   await page.getByLabel('የምንጭ መለያ').fill(fixtureConfig.shareholderId);
   await page.getByLabel('የማዛመድ ምክንያት').fill('APP-12 verified tenant-owned shareholder source');
+  const mappingResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/finance/source-mappings')
+    && response.request().method() === 'POST',
+  );
   await page.getByRole('button', { name: 'ማዛመድ ጠይቅ' }).click();
-  const mappingRow = page.getByRole('row').filter({ hasText: fixtureConfig.shareholderId });
+  const mappingResponse = await mappingResponsePromise;
+  expect(mappingResponse.status()).toBe(201);
+  const mappingTable = page.getByRole('group', { name: 'የምንጭ ሕጋዊ አካል ማዛመድ' });
+  const mappingRow = mappingTable.getByRole('row').filter({
+    has: mappingTable.getByRole('rowheader', { name: fixtureConfig.shareholderId, exact: true }),
+  });
   await expect(mappingRow).toBeVisible();
   await page.getByLabel('የእርምጃ ምክንያት').fill('Creator self-approval must be rejected');
   await mappingRow.getByRole('button', { name: 'አጽድቅ' }).click();
@@ -208,8 +217,10 @@ test('App Finance workspace interoperates with the pinned API over real authenti
 
   await page.reload();
   await expect(page.getByTestId('finance-workspace')).toBeVisible();
-  const approvedRow = page.getByRole('row').filter({ hasText: fixtureConfig.shareholderId });
-  await expect(approvedRow).toBeVisible();
+  const approvedMappingTable = page.getByRole('group', { name: 'የምንጭ ሕጋዊ አካል ማዛመድ' });
+  const approvedRow = approvedMappingTable.getByRole('row').filter({
+    has: approvedMappingTable.getByRole('rowheader', { name: fixtureConfig.shareholderId, exact: true }),
+  });
   await expect(approvedRow).toBeVisible();
 
   const deniedMappingRequest = await requestApi(
