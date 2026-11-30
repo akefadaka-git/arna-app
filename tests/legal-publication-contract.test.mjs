@@ -46,12 +46,15 @@ test('Legal Center presents a clean professional document index without draft la
   assert.match(labels, /additional: 'ተጨማሪ የሕግና የድርጅት ሰነዶች'/);
   const hubTemplate = hub.slice(hub.lastIndexOf('<template>'), hub.indexOf('<style scoped>'));
   assert.doesNotMatch(hubTemplate, /legal-center-card-chip|draftChipLabel|ረቂቅ/);
+  assert.doesNotMatch(hub, /legal-center__card-chip|legal-center-card-chip/);
+  assert.doesNotMatch(labels, /draftChipLabel|approvedChipLabel|draftNotice/);
 });
 
 test('document viewer presents approved status without changing legal body content', () => {
   assert.match(labels, /approvedNotice:/);
   const viewerTemplate = viewer.slice(viewer.lastIndexOf('<template>'), viewer.indexOf('<style scoped>'));
   assert.doesNotMatch(viewerTemplate, /isDraft|legal-document-draft-notice|draftNotice|ረቂቅ/);
+  assert.doesNotMatch(viewer, /legal-document__draft-notice|legal-document-draft-notice|draft notice/i);
   assert.match(viewer, /const isApproved = computed<boolean>/);
   assert.match(viewer, /v-if="isApproved"/);
   assert.match(viewer, /data-testid="legal-document-approved-notice"/);
