@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [routes, shell, api, view, money] = await Promise.all([
+const [routes, shell, api, view, money, documentsPanel] = await Promise.all([
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/shell-labels.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/finance/api.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/finance/FinanceWorkspaceView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/finance/money.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/finance/FinanceDocumentsDimensionsPanel.vue', import.meta.url), 'utf8'),
 ]);
 
 test('Finance workspace route and navigation are unique and permission-gated', () => {
@@ -102,4 +103,24 @@ test('Finance workspace includes responsive, accessible state and table contract
   assert.match(view, /aria-labelledby=/);
   assert.match(view, /overflow-x:\s*auto/);
   assert.match(view, /@media \(max-width:/);
+});
+
+
+test('Finance Documents and Dimensions clients use canonical entity-scoped API contracts', () => {
+  for (const endpoint of [
+    '/api/finance/dimensions',
+    '/api/finance/documents',
+    '/values',
+  ]) assert.ok(api.includes(endpoint), 'missing Finance integration endpoint ' + endpoint);
+  assert.match(api, /finance\.dimension\.view/); // Permission checks are in the view, not the transport.
+  assert.match(api, /interface FinanceDocumentLink/);
+  assert.match(api, /interface FinanceDimensionValue/);
+  assert.match(api, /legal_entity_id:\s*legalEntityId/);
+  assert.match(documentsPanel, /finance\.dimension\.view/);
+  assert.match(documentsPanel, /finance\.dimension\.manage/);
+  assert.match(documentsPanel, /finance\.document\.view/);
+  assert.match(documentsPanel, /createFinanceDimensionValue/);
+  assert.match(documentsPanel, /listFinanceDocumentLinks/);
+  assert.doesNotMatch(documentsPanel, /Storage\.disk|upload\(|document_number|file_sha256\s*=/);
+  assert.match(view, /FinanceDocumentsDimensionsPanel/);
 });
