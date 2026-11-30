@@ -91,7 +91,7 @@ test.describe('ARNA public site browser contract', () => {
     });
 
     await page.goto(baseUrl);
-    await expect(page.getByRole('status')).toContainText('No corporate homepage has been published yet.');
+    await expect(page.getByRole('status')).toContainText('ገና የታተመ ዋና ገጽ የለም');
     await expect(page.getByRole('heading', { name: 'Community Responsibility' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Shared progress.' })).toHaveCount(0);
   });
