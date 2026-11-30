@@ -93,8 +93,8 @@ test('attendance and voting are independent explicit proxy permissions', () => {
   assert.match(api, /permitted_activities: \('attend_meeting' \| 'vote'\)\[\]/);
   assert.match(view, /value="attend_meeting"/);
   assert.match(view, /value="vote"/);
-  assert.match(view, /Neither permission implies the other/);
-  assert.match(view, /remains blocked until proxy rules and the electorate have verified legal evidence/);
+  assert.match(view, /አንዱ ሥልጣን ሌላውን አያካትትም/);
+  assert.match(view, /ተግባራዊ የውክልና ደንቦችና የመራጮች መዝገብ/);
 });
 
 test('election proxy entitlement API is separate from ballot casting', () => {
@@ -118,10 +118,10 @@ test('review workspace exposes election proxy eligibility without exposing ballo
 test('written proxy appointments are bound to one exact meeting or election', () => {
   assert.ok(api.includes("appointment_scope_type: 'meeting' | 'election'"));
   assert.ok(api.includes('appointment_scope_id: number'));
-  assert.ok(view.includes('Specific General Assembly meeting'));
-  assert.ok(view.includes('Specific election'));
+  assert.ok(view.includes('የተወሰነ ጠቅላላ ጉባኤ ስብሰባ'));
+  assert.ok(view.includes('የተወሰነ ምርጫ'));
   assert.ok(view.includes('appointment_scope_id: Number(form.value.appointment_scope_id)'));
-  assert.ok(view.includes('Attendance and voting require separate written appointments tied to their exact meeting or election'));
+  assert.ok(view.includes('በስብሰባ መገኘትና በምርጫ ድምፅ መስጠት'));
 });
 
 test('personal and physical election channels share the entitlement claim ledger', () => {
