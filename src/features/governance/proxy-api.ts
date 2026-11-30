@@ -20,6 +20,7 @@ export interface ProxyAuthorization {
   readonly tenant_id: number;
   readonly shareholder_id: number;
   readonly representative_user_id: number | null;
+  readonly representative_shareholder_id: number | null;
   readonly representative_name_am: string | null;
   readonly representative_name_en: string | null;
   readonly representative_contact: string | null;
@@ -53,6 +54,7 @@ export interface ProxyAuthorizationDocument {
 export interface CreateProxyAuthorizationInput {
   shareholder_id: number;
   representative_user_id?: number;
+  representative_shareholder_id?: number;
   representative_name_am?: string;
   representative_name_en?: string;
   representative_identity_number?: string;
@@ -219,5 +221,25 @@ export async function reserveElectionChannelEntitlement(
   return api.post<ProxyElectionEntitlementReservation>(
     `/api/governance/elections/${electionId}/entitlement-claims`,
     { shareholder_id: shareholderId, channel },
+  );
+}
+
+
+export interface ProxyRepresentativeShareholder {
+  readonly id: number;
+  readonly shareholder_number: string | null;
+  readonly shareholder_type: 'individual';
+  readonly name_am: string;
+  readonly name_en: string;
+  readonly user_id: number | null;
+}
+
+/** Search active individual shareholders in the authenticated tenant only. */
+export async function searchProxyRepresentativeShareholders(
+  search: string,
+): Promise<readonly ProxyRepresentativeShareholder[]> {
+  return api.get<readonly ProxyRepresentativeShareholder[]>(
+    '/api/governance/proxy-authorizations/shareholder-search',
+    { params: { search } },
   );
 }
