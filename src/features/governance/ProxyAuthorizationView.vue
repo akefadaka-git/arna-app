@@ -107,7 +107,7 @@ function selectRepresentativeShareholder(candidate: ProxyRepresentativeSharehold
   representativeSearch.value = candidate.name_am || candidate.name_en;
   representativeMatches.value = [];
   form.value.representative_shareholder_id = String(candidate.id);
-  form.value.representative_user_id = candidate.user_id ? String(candidate.user_id) : '';
+  form.value.representative_user_id = '';
   form.value.representative_name_am = candidate.name_am;
   form.value.representative_name_en = candidate.name_en;
   form.value.representative_identity_number = '';
