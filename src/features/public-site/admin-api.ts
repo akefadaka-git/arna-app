@@ -136,3 +136,28 @@ export async function uploadCorporateMedia(title: string, description: string, f
   form.append('file', file);
   return api.post(`${base}/media`, form);
 }
+
+
+export interface PublicLayoutAdminRecord {
+  readonly site_key: 'public';
+  readonly draft_config: import('./api').PublicLayoutConfig;
+  readonly published_config: import('./api').PublicLayoutConfig | null;
+  readonly version: number;
+  readonly approved_version: number | null;
+  readonly published_version: number | null;
+  readonly status: 'draft' | 'approved' | 'published';
+  readonly published_at: string | null;
+  readonly updated_by: number | null;
+}
+export async function getPublicLayoutDraft(): Promise<PublicLayoutAdminRecord> {
+  return api.get<PublicLayoutAdminRecord>(`${base}/layout`);
+}
+export async function savePublicLayoutDraft(config: import('./api').PublicLayoutConfig, expectedVersion: number): Promise<PublicLayoutAdminRecord> {
+  return api.put<PublicLayoutAdminRecord>(`${base}/layout`, { config, expected_version: expectedVersion });
+}
+export async function approvePublicLayout(expectedVersion: number): Promise<PublicLayoutAdminRecord> {
+  return api.post<PublicLayoutAdminRecord>(`${base}/layout/approve`, { expected_version: expectedVersion });
+}
+export async function publishPublicLayout(expectedVersion: number): Promise<PublicLayoutAdminRecord> {
+  return api.post<PublicLayoutAdminRecord>(`${base}/layout/publish`, { expected_version: expectedVersion });
+}
