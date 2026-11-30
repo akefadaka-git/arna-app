@@ -24,7 +24,7 @@ export interface ProxyAuthorization {
   readonly representative_contact: string | null;
   readonly reference_code: string;
   readonly authority_scope: 'general' | 'limited';
-  readonly permitted_activities: readonly string[] | string | null;
+  readonly permitted_activities: readonly ('attend_meeting' | 'vote')[] | string | null;
   readonly restrictions: string | null;
   readonly effective_from: string;
   readonly effective_until: string | null;
@@ -55,7 +55,7 @@ export interface CreateProxyAuthorizationInput {
   representative_identity_number?: string;
   representative_contact?: string;
   authority_scope: 'general' | 'limited';
-  permitted_activities?: string[];
+  permitted_activities: ('attend_meeting' | 'vote')[];
   restrictions?: string;
   effective_from: string;
   effective_until?: string;
@@ -129,4 +129,35 @@ export async function assignProxyAuthorizationToMeeting(meetingId: number, autho
 /** Download private evidence through its tenant-scoped authorization. */
 export function downloadProxyDocument(authorizationId: number, documentId: number): Promise<Blob> {
   return api.download(`/api/governance/proxy-authorizations/${authorizationId}/documents/${documentId}/download`);
+}
+
+
+export interface ProxyElectionEligibility {
+  readonly eligible: boolean;
+  readonly status: 'eligible' | 'blocked';
+  readonly election_id: number;
+  readonly shareholder_id: number;
+  readonly proxy_authorization_id: number;
+  readonly source_snapshot_id: number | null;
+  readonly reasons: readonly string[];
+  readonly ballot_activation: string;
+}
+
+export async function evaluateProxyElectionEligibility(
+  electionId: number,
+  authorizationId: number,
+): Promise<ProxyElectionEligibility> {
+  return api.get<ProxyElectionEligibility>(
+    \`/api/governance/elections/\${electionId}/proxy-eligibility?authorization_id=\${authorizationId}\`,
+  );
+}
+
+export async function reserveProxyElectionEntitlement(
+  electionId: number,
+  authorizationId: number,
+): Promise<ProxyElectionEligibility & { readonly claim_id?: number; readonly channel?: 'proxy' }> {
+  return api.post<ProxyElectionEligibility & { readonly claim_id?: number; readonly channel?: 'proxy' }>(
+    \`/api/governance/elections/\${electionId}/proxy-entitlements\`,
+    { authorization_id: authorizationId },
+  );
 }

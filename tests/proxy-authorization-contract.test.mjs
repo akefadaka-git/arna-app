@@ -85,3 +85,19 @@ test('proxy UI gates lifecycle actions by the required state and evidence inputs
   assert.match(view, /saving \|\| !signedFile/);
   assert.match(view, /saving \|\| !identityFile/);
 });
+
+
+test('attendance and voting are independent explicit proxy permissions', () => {
+  assert.match(api, /permitted_activities: \('attend_meeting' \| 'vote'\)\[\]/);
+  assert.match(view, /value="attend_meeting"/);
+  assert.match(view, /value="vote"/);
+  assert.match(view, /Neither permission implies the other/);
+  assert.match(view, /remains blocked until proxy rules and the electorate have verified legal evidence/);
+});
+
+test('election proxy entitlement API is separate from ballot casting', () => {
+  assert.ok(api.includes('/proxy-eligibility?authorization_id='));
+  assert.ok(api.includes('/proxy-entitlements'));
+  assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
+  assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
+});

@@ -42,7 +42,7 @@ const form = ref({
   representative_contact: '',
   representative_user_id: '',
   authority_scope: 'general' as 'general' | 'limited',
-  permitted_activities: '',
+  permitted_activities: ['attend_meeting'] as ('attend_meeting' | 'vote')[],
   restrictions: '',
   effective_from: new Date().toISOString().slice(0, 10),
   effective_until: '',
@@ -74,9 +74,7 @@ async function saveDraft(): Promise<void> {
       representative_contact: form.value.representative_contact || undefined,
       representative_user_id: form.value.representative_user_id ? Number(form.value.representative_user_id) : undefined,
       authority_scope: form.value.authority_scope,
-      permitted_activities: form.value.authority_scope === 'limited'
-        ? form.value.permitted_activities.split(',').map((item) => item.trim()).filter(Boolean)
-        : undefined,
+      permitted_activities: [...form.value.permitted_activities],
       restrictions: form.value.restrictions || undefined,
       effective_from: form.value.effective_from,
       effective_until: form.value.effective_until || undefined,
@@ -208,10 +206,18 @@ onMounted(() => { void load(); void loadMeetings(); });
             <option value="limited">Limited authority</option>
           </select>
         </label>
-        <label v-if="form.authority_scope === 'limited'">የተፈቀዱ ተግባራት (በኮማ ይለዩ) / Permitted activities (comma-separated)
-          <input v-model="form.permitted_activities" placeholder="attend_meeting, vote, speak" required />
-          <small>Limited authority must explicitly include attend_meeting to represent attendance. Voting remains subject to the meeting's authorized ballot workflow.</small>
-        </label>
+        <fieldset class="scope-fieldset">
+          <legend>የውክልና ሥልጣን / Explicit proxy permissions</legend>
+          <label class="scope-option">
+            <input v-model="form.permitted_activities" type="checkbox" value="attend_meeting" />
+            <span>Attend / represent at a General Assembly meeting</span>
+          </label>
+          <label class="scope-option">
+            <input v-model="form.permitted_activities" type="checkbox" value="vote" />
+            <span>Vote in an election (separate legal and electorate eligibility checks apply)</span>
+          </label>
+          <small>Neither permission implies the other. Voting remains disabled until operative proxy rules and the electorate are independently verified.</small>
+        </fieldset>
         <label>ገደቦች / Restrictions
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
         </label>
@@ -243,7 +249,8 @@ onMounted(() => { void load(); void loadMeetings(); });
           <h2>{{ row.reference_code }}</h2>
           <p>Status: <strong>{{ row.status }}</strong></p>
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
-          <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p>Authority: {{ row.authority_scope }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p class="muted">Election vote activation is separate and remains blocked until proxy rules and the electorate have verified legal evidence.</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
           <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
           <section v-if="row.documents?.length" class="section-block" aria-label="Proxy evidence documents">
@@ -325,6 +332,9 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 header h1 { flex-basis: 100%; margin: 0; }
 .eyebrow, .muted { color: var(--color-text-muted, #667085); }
 .panel { border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.scope-fieldset { display: grid; gap: .6rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .5rem; padding: .75rem; }
+.scope-option { display: flex; align-items: center; gap: .5rem; }
+.scope-option input { width: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; font: inherit; }
