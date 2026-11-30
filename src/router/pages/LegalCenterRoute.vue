@@ -369,9 +369,8 @@
    - Focus rings come from the browser default and from any
      global link focus styling the design system applies. This
      file does not suppress focus outlines.
-   - The draft chip is text, not a color-only signal — a reader
-     who cannot distinguish the chip's border still reads the
-     word "ረቂቅ".
+   - Document lifecycle details are presented on the document
+     detail page rather than repeated on every index card.
    - Long Amharic text wraps via `overflow-wrap: anywhere` on
      every element that can carry a long title or summary.
    - PageTitle renders nothing; it does not affect the
