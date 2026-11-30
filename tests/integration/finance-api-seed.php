@@ -241,4 +241,5 @@ file_put_contents($fixturePath, implode("\n", $lines)."\n", LOCK_EX);
 chmod($fixturePath, 0600);
 fwrite(STDOUT, "Created isolated Finance API fixture for tenant {$fixture['tenant_id']}.\n");
 fwrite(STDOUT, "Entities: main={$fixture['main_entity_id']}, branch={$fixture['branch_entity_id']}; foreign tenant entity={$fixture['foreign_entity_id']}.\n");
+fwrite(STDOUT, "Issued Documents fixture: document_id={$fixture['document_id']}; Finance link rows=".DB::table('finance_document_links')->where('document_id', $fixture['document_id'])->count().".\n");
 fwrite(STDOUT, "Bearer tokens and fixture identifiers written only to the runner-local protected file.\n");
