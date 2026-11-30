@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
+import CorporateApplicationLinks from './components/CorporateApplicationLinks.vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
@@ -196,6 +197,7 @@ watch(() => route.query.locale, (value) => {
           </a>
           <a v-for="item in pages" :key="item.public_id" :href="`/${locale}/${item.slug}`">{{ item.title }}</a>
         </nav>
+        <CorporateApplicationLinks :locale="locale" />
         <ThemePreferenceControl />
         <button type="button" class="locale-switch" @click="switchLocale">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</button>
       </div>
@@ -366,7 +368,7 @@ watch(() => route.query.locale, (value) => {
 .skip-link{position:absolute;left:-9999px;top:1rem;z-index:10;background:var(--arna-public-surface);padding:.75rem}
 .skip-link:focus{left:1rem}
 .site-header{position:sticky;top:0;z-index:5;background:var(--arna-public-surface-overlay);border-bottom:1px solid var(--arna-public-border-subtle);backdrop-filter:blur(12px)}
-.site-header__inner{max-width:1200px;margin:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:1.5rem}
+.site-header__inner{max-width:1400px;margin:auto;padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.75rem;color:inherit;text-decoration:none;min-width:180px}
 .brand span{display:grid;gap:.1rem}.brand small{letter-spacing:.18em;font-size:.7rem}
 .site-header nav{display:flex;flex:1;flex-wrap:wrap;gap:.8rem;justify-content:center}
