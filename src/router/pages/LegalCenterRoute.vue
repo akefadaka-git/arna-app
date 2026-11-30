@@ -562,19 +562,6 @@ function headingForGroup(group: LegalHubGroup): string {
                 {{ doc.summary }}
               </p>
 
-              <!--
-                The status chip reflects the document's lifecycle.
-                Approved documents are labelled explicitly; drafts
-                retain their separate draft label.
-              -->
-              <span
-                v-if="doc.status === 'approved' || doc.status === 'draft'"
-                class="legal-center__card-chip"
-                :class="{ 'legal-center__card-chip--approved': doc.status === 'approved' }"
-                data-testid="legal-center-card-chip"
-              >
-                {{ doc.status === 'approved' ? legalCenterPageLabels.approvedChipLabel : legalCenterPageLabels.draftChipLabel }}
-              </span>
             </RouterLink>
           </li>
         </ul>
