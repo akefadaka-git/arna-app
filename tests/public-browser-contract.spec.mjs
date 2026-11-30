@@ -117,6 +117,14 @@ test.describe('ARNA public site browser contract', () => {
     await expect(navigation.getByRole('link', { name: 'ግባ' })).toHaveCount(0);
   });
 
+  test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
+    await page.goto(baseUrl);
+    const access = page.getByRole('navigation', { name: 'የተጠቃሚ መግቢያዎች' });
+    await expect(access.getByRole('link', { name: 'የድርጅት መግቢያ' })).toHaveAttribute('href', 'https://app.maalearna.com.et/');
+    await expect(access.getByRole('link', { name: 'የባለአክሲዮን መግቢያ' })).toHaveAttribute('href', 'https://portal.maalearna.com.et/');
+    await expect(access.getByRole('link', { name: 'የአስተዳደር መግቢያ' })).toHaveAttribute('href', 'https://admin.maalearna.com.et/');
+  });
+
   test('supports keyboard skip navigation and visible focus', async ({ page }) => {
     await page.goto(baseUrl);
     await page.keyboard.press('Tab');
