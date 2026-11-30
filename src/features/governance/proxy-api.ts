@@ -176,3 +176,14 @@ export async function reserveProxyElectionEntitlement(
     { authorization_id: authorizationId },
   );
 }
+
+export async function reserveElectionChannelEntitlement(
+  electionId: number,
+  shareholderId: number,
+  channel: 'personal' | 'physical',
+): Promise<ProxyElectionEntitlementReservation> {
+  return api.post<ProxyElectionEntitlementReservation>(
+    `/api/governance/elections/${electionId}/entitlement-claims`,
+    { shareholder_id: shareholderId, channel },
+  );
+}

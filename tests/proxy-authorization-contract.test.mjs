@@ -123,3 +123,9 @@ test('written proxy appointments are bound to one exact meeting or election', ()
   assert.ok(view.includes('appointment_scope_id: Number(form.value.appointment_scope_id)'));
   assert.ok(view.includes('Attendance and voting require separate written appointments tied to their exact meeting or election'));
 });
+
+test('personal and physical election channels share the entitlement claim ledger', () => {
+  assert.ok(api.includes('/entitlement-claims'));
+  assert.ok(api.includes('reserveElectionChannelEntitlement'));
+  assert.ok(api.includes("channel: 'personal' | 'physical'"));
+});
