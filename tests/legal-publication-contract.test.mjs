@@ -41,15 +41,15 @@ test('approved legal clauses remain byte-for-byte stable', () => {
   assert.equal(fnv1a32(sections.join('\n--DOC--\n')), '9c57ef4f');
 });
 
-test('hub labels approved documents and preserves draft handling', () => {
-  assert.match(labels, /approvedChipLabel:\s*'ጸድቋል'/);
-  assert.match(hub, /doc\.status === 'approved'/);
-  assert.match(hub, /legalCenterPageLabels\.approvedChipLabel/);
-  assert.match(hub, /legalCenterPageLabels\.draftChipLabel/);
+test('Legal Center presents a clean professional document index without draft labels', () => {
+  assert.match(labels, /essential: 'ዋና የሕግና የአገልግሎት ሰነዶች'/);
+  assert.match(labels, /additional: 'ተጨማሪ የሕግና የድርጅት ሰነዶች'/);
+  assert.doesNotMatch(hub, /legal-center-card-chip|draftChipLabel|ረቂቅ/);
 });
 
 test('document viewer presents approved status without changing legal body content', () => {
   assert.match(labels, /approvedNotice:/);
+  assert.doesNotMatch(viewer, /isDraft|legal-document-draft-notice|draftNotice/);
   assert.match(viewer, /const isApproved = computed<boolean>/);
   assert.match(viewer, /v-if="isApproved"/);
   assert.match(viewer, /data-testid="legal-document-approved-notice"/);
