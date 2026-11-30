@@ -178,7 +178,8 @@ test.describe('ARNA public site browser contract', () => {
     await page.goto(new URL('/legal/terms', baseUrl).toString());
     await expect(page.locator('[data-testid="legal-document-root"]')).toBeVisible();
     await expect(page.locator('[data-testid="legal-document-title"]')).toBeVisible();
-    await expect(page.locator('[data-testid="legal-document-draft-notice"]')).toBeVisible();
+    await expect(page.locator('[data-testid="legal-document-approved-notice"]')).toBeVisible();
+    await expect(page.locator('[data-testid="legal-document-draft-notice"]')).toHaveCount(0);
 
     const recoveryLink = page.locator('[data-testid="legal-document-back"]').first();
     await expect(recoveryLink).toHaveAttribute('href', '/legal');
