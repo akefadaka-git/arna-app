@@ -10,6 +10,7 @@ import {
   evaluateProxyElectionEligibility,
   reserveProxyElectionEntitlement,
   listMyProxyAuthorizations,
+  listProxyElectionEntitlementClaims,
   listProxyAuthorizations,
   getProxyAuthorization,
   reviewProxyAuthorization,
@@ -19,7 +20,7 @@ import {
   verifyProxyDocuments,
   verifyProxyIdentity,
 } from './proxy-api';
-import type { ProxyAuthorization, ProxyElectionEligibility } from './proxy-api';
+import type { ProxyAuthorization, ProxyElectionEligibility, ProxyElectionEntitlementClaim } from './proxy-api';
 import { listGovernanceMeetings } from './attendance-api';
 import type { GovernanceMeeting } from './attendance-api';
 
@@ -37,6 +38,7 @@ const selectedId = ref<number | null>(null);
 const meetingId = ref('');
 const electionId = ref('');
 const electionEligibility = ref<ProxyElectionEligibility | null>(null);
+const electionClaims = ref<readonly ProxyElectionEntitlementClaim[]>([]);
 const signedFile = ref<File | null>(null);
 const identityFile = ref<File | null>(null);
 const form = ref({
@@ -192,6 +194,7 @@ async function checkElectionEligibility(authorizationId: number): Promise<void> 
   electionEligibility.value = null;
   try {
     electionEligibility.value = await evaluateProxyElectionEligibility(Number(electionId.value), authorizationId);
+    electionClaims.value = props.reviewMode ? await listProxyElectionEntitlementClaims(Number(electionId.value)) : [];
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not evaluate election proxy eligibility.';
   } finally {
@@ -217,7 +220,9 @@ async function reserveElectionEntitlement(authorizationId: number): Promise<void
     } else {
       electionEligibility.value = {
         eligible: false,
-        status: 'blocked',
+        status: result.status === 'conflict' ? 'conflict' : 'blocked',
+        conflict: result.conflict ?? result.status === 'conflict',
+        existing_claim: result.existing_claim ?? null,
         election_id: result.election_id,
         shareholder_id: result.shareholder_id,
         proxy_authorization_id: authorizationId,
@@ -226,6 +231,7 @@ async function reserveElectionEntitlement(authorizationId: number): Promise<void
         ballot_activation: result.ballot_activation,
       };
     }
+    electionClaims.value = props.reviewMode ? await listProxyElectionEntitlementClaims(Number(electionId.value)) : [];
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not reserve the election proxy entitlement.';
   } finally {
@@ -237,7 +243,11 @@ async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
   electionId.value = row.appointment_scope_type === 'election' && row.appointment_scope_id ? String(row.appointment_scope_id) : '';
   electionEligibility.value = null;
+  electionClaims.value = [];
   reason.value = row.decision_reason ?? '';
+  if (props.reviewMode && row.appointment_scope_type === 'election' && row.appointment_scope_id) {
+    try { electionClaims.value = await listProxyElectionEntitlementClaims(row.appointment_scope_id); } catch { electionClaims.value = []; }
+  }
   try {
     const detail = await getProxyAuthorization(row.id);
     rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
@@ -384,7 +394,16 @@ onMounted(() => { void load(); void loadMeetings(); });
                 @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
             </div>
             <small>Eligibility is not a ballot. The ballot subsystem remains disabled until legal evidence and the electorate are verified and ballot controls are separately implemented.</small>
-          </section>
+            <section v-if="electionClaims.length" class="section-block" aria-label="Election entitlement channel claims">
+              <h4>Election entitlement ledger · channel conflicts and revocation</h4>
+              <ul class="event-list">
+                <li v-for="claim in electionClaims" :key="claim.id">
+                  <strong>Claim #{{ claim.id }} · {{ claim.channel }} · {{ claim.status }}</strong>
+                  <span>Reserved {{ claim.reserved_at }}<template v-if="claim.consumed_at"> · Consumed {{ claim.consumed_at }}</template><template v-if="claim.revoked_at"> · Revoked {{ claim.revoked_at }}</template></span>
+                  <span v-if="claim.revocation_reason">Revocation reason: {{ claim.revocation_reason }}</span>
+                </li>
+              </ul>
+            </section>
 
           <section v-if="row.events?.length" class="section-block" aria-label="Proxy audit history">
             <h3>የለውጥ ታሪክ / Audit history</h3>
