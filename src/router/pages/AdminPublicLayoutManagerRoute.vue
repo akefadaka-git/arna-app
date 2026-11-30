@@ -113,6 +113,11 @@ function toggleTemplateComponent(id: string, enabled: boolean): void {
   if (enabled) ids.push(id);
   draft.value.page_templates[templateRoute.value] = ids;
 }
+function moveItem<T>(list: T[], index: number, direction: -1 | 1): void {
+  const target = index + direction;
+  if (target < 0 || target >= list.length) return;
+  [list[index], list[target]] = [list[target], list[index]];
+}
 function moveLink(list: LinkDraft[], index: number, direction: -1 | 1): void {
   const target = index + direction;
   if (target < 0 || target >= list.length) return;
@@ -208,9 +213,9 @@ watch(previewLocale, loadApprovedPreview);
             <label><input v-model="draft.sidebar.enabled" type="checkbox"> Enable public sidebar</label>
             <div class="layout-manager__fields"><label>Position<select v-model="draft.sidebar.position"><option value="start">Start</option><option value="end">End</option></select></label><label>Width<select v-model="draft.sidebar.width"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option></select></label></div>
             <div v-for="(group, index) in draft.sidebar.groups" :key="group.id" class="layout-manager__item">
-              <div class="layout-manager__item-head"><strong>Group {{ index + 1 }}</strong><button type="button" @click="draft.sidebar.groups.splice(index, 1)">Remove group</button></div>
+              <div class="layout-manager__item-head"><strong>Group {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" :aria-label="`Move sidebar group ${index + 1} up`" @click="moveItem(draft.sidebar.groups, index, -1)">↑</button><button type="button" :disabled="index === draft.sidebar.groups.length - 1" :aria-label="`Move sidebar group ${index + 1} down`" @click="moveItem(draft.sidebar.groups, index, 1)">↓</button><button type="button" @click="draft.sidebar.groups.splice(index, 1)">Remove group</button></div></div>
               <div class="layout-manager__fields"><label>Amharic title<input v-model="group.title.am"></label><label>English title<input v-model="group.title.en"></label></div>
-              <div v-for="(item, linkIndex) in group.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><button type="button" @click="group.links.splice(linkIndex, 1)">Remove link</button></div>
+              <div v-for="(item, linkIndex) in group.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><div><button type="button" :disabled="linkIndex === 0" :aria-label="`Move sidebar link ${linkIndex + 1} up`" @click="moveItem(group.links, linkIndex, -1)">↑</button><button type="button" :disabled="linkIndex === group.links.length - 1" :aria-label="`Move sidebar link ${linkIndex + 1} down`" @click="moveItem(group.links, linkIndex, 1)">↓</button><button type="button" @click="group.links.splice(linkIndex, 1)">Remove link</button></div></div>
               <button type="button" @click="group.links.push(defaultLink(`side-${Date.now()}`, 'አገናኝ', 'Link', '/'))">Add link</button>
             </div>
             <button type="button" @click="addSidebarGroup">Add sidebar group</button>
@@ -221,9 +226,9 @@ watch(previewLocale, loadApprovedPreview);
             <p class="layout-manager__hint">Add verified social destinations as HTTPS links in footer columns.</p>
             <div class="layout-manager__fields"><label>Amharic copyright<input v-model="draft.footer.copyright.am"></label><label>English copyright<input v-model="draft.footer.copyright.en"></label></div>
             <div v-for="(column, index) in draft.footer.columns" :key="column.id" class="layout-manager__item">
-              <div class="layout-manager__item-head"><strong>Footer column {{ index + 1 }}</strong><button type="button" @click="draft.footer.columns.splice(index, 1)">Remove column</button></div>
+              <div class="layout-manager__item-head"><strong>Footer column {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" :aria-label="`Move footer column ${index + 1} up`" @click="moveItem(draft.footer.columns, index, -1)">↑</button><button type="button" :disabled="index === draft.footer.columns.length - 1" :aria-label="`Move footer column ${index + 1} down`" @click="moveItem(draft.footer.columns, index, 1)">↓</button><button type="button" @click="draft.footer.columns.splice(index, 1)">Remove column</button></div></div>
               <div class="layout-manager__fields"><label>Amharic title<input v-model="column.title.am"></label><label>English title<input v-model="column.title.en"></label></div>
-              <div v-for="(item, linkIndex) in column.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><button type="button" @click="column.links.splice(linkIndex, 1)">Remove link</button></div>
+              <div v-for="(item, linkIndex) in column.links" :key="item.id" class="layout-manager__fields"><label>Amharic<input v-model="item.label.am"></label><label>English<input v-model="item.label.en"></label><label class="layout-manager__wide">URL<input v-model="item.href"></label><div><button type="button" :disabled="linkIndex === 0" :aria-label="`Move footer link ${linkIndex + 1} up`" @click="moveItem(column.links, linkIndex, -1)">↑</button><button type="button" :disabled="linkIndex === column.links.length - 1" :aria-label="`Move footer link ${linkIndex + 1} down`" @click="moveItem(column.links, linkIndex, 1)">↓</button><button type="button" @click="column.links.splice(linkIndex, 1)">Remove link</button></div></div>
               <button type="button" @click="column.links.push(defaultLink(`foot-${Date.now()}`, 'አገናኝ', 'Link', '/'))">Add link</button>
             </div>
             <button type="button" @click="addFooterColumn">Add footer column</button>
