@@ -165,6 +165,8 @@ test('representative can be a shareholder or a non-shareholder', () => {
   assert.ok(view.includes("representativeType: 'shareholder' | 'non_shareholder'") || view.includes("ref<'shareholder' | 'non_shareholder'>('shareholder')"));
   assert.ok(view.includes('ባለአክሲዮን ያልሆነ'));
   assert.ok(view.includes('searchProxyRepresentativeShareholders'));
+  assert.ok(view.includes('searchProxyRepresentativeShareholders(query, props.shareholderId)'));
+  assert.ok(api.includes('principal_shareholder_id: principalShareholderId'));
   assert.ok(view.includes('selectRepresentativeShareholder'));
   assert.ok(api.includes('representative_shareholder_id?: number'));
   assert.ok(api.includes('/proxy-authorizations/shareholder-search'));
