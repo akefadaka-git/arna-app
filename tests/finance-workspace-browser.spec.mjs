@@ -141,7 +141,13 @@ test.describe('ARNA Finance workspace', () => {
     await lines.nth(1).getByLabel('አካውንት').selectOption('702');
     await lines.nth(1).getByLabel('ዴቢት').fill('0');
     await lines.nth(1).getByLabel('ክሬዲት').fill('100.2500');
+    const requiredDimensionSelectors = page.locator('[data-testid="finance-line-dimension-DEPT"]');
+    await expect(requiredDimensionSelectors).toHaveCount(2);
     const createButton = page.getByRole('button', { name: 'ረቂቅ ጆርናል ፍጠር' });
+    await expect(createButton).toBeDisabled();
+    await requiredDimensionSelectors.nth(0).selectOption('201');
+    await requiredDimensionSelectors.nth(1).selectOption('201');
+    await expect(createButton).toBeEnabled();
     const draftDiagnostics = await createButton.evaluate((button) => ({
       disabled: button.disabled,
       inputs: [...button.closest('form').querySelectorAll('input, select, textarea')].map((field) => ({
@@ -164,8 +170,8 @@ test.describe('ARNA Finance workspace', () => {
       effective_date_ec: '2019-03-16',
       currency: 'ETB',
       lines: [
-        { account_id: 701, debit_amount: '100.2500', credit_amount: '0' },
-        { account_id: 702, debit_amount: '0', credit_amount: '100.2500' },
+        { account_id: 701, debit_amount: '100.2500', credit_amount: '0', dimensions: [{ dimension_id: 101, dimension_value_id: 201 }] },
+        { account_id: 702, debit_amount: '0', credit_amount: '100.2500', dimensions: [{ dimension_id: 101, dimension_value_id: 201 }] },
       ],
     });
     expect(captured.posts).toEqual([]);
