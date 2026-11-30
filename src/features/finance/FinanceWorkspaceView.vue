@@ -12,12 +12,16 @@ import {
   listFinanceJournals,
   listFinancePeriods,
   listFinanceSourceMappings,
+  listFinanceDimensions,
+  listFinanceDimensionValues,
   postFinanceJournal,
   requestFinanceSourceMapping,
   revokeFinanceSourceMapping,
   type FinanceAccount,
   type FinanceEntity,
   type FinanceJournal,
+  type FinanceDimension,
+  type FinanceDimensionValue,
   type FinanceMappingStatus,
   type FinancePeriod,
   type FinanceSourceMapping,
@@ -37,6 +41,7 @@ interface DraftLine {
   accountId: number | null;
   debit: string;
   credit: string;
+  dimensionValues: Record<number, number | null>;
 }
 
 const props = defineProps<Props>();
@@ -50,6 +55,10 @@ const accounts = ref<readonly FinanceAccount[]>([]);
 const periods = ref<readonly FinancePeriod[]>([]);
 const journals = ref<readonly FinanceJournal[]>([]);
 const mappings = ref<readonly FinanceSourceMapping[]>([]);
+const journalDimensions = ref<readonly FinanceDimension[]>([]);
+const journalDimensionValues = ref<Record<number, readonly FinanceDimensionValue[]>>({});
+const loadingJournalDimensions = ref(false);
+const journalDimensionError = ref('');
 const trialBalance = ref<FinanceTrialBalance | null>(null);
 const reportDate = ref(localGregorianDate());
 const loading = ref(false);
@@ -64,11 +73,12 @@ const journalNumber = ref('');
 const effectiveDateEc = ref('');
 const journalDescription = ref('');
 const draftLines = ref<DraftLine[]>([
-  { key: 1, accountId: null, debit: '', credit: '' },
-  { key: 2, accountId: null, debit: '', credit: '' },
+  { key: 1, accountId: null, debit: '', credit: '', dimensionValues: {} },
+  { key: 2, accountId: null, debit: '', credit: '', dimensionValues: {} },
 ]);
 let nextLineKey = 3;
 let workspaceLoadSequence = 0;
+let journalDimensionLoadSequence = 0;
 
 const sourceType = ref<FinanceSourceType>('shareholder');
 const sourceId = ref('');
@@ -79,6 +89,7 @@ const mappingBusyId = ref<number | null>(null);
 const canViewAccounts = computed(() => auth.permissions.includes('finance.account.view'));
 const canViewPeriods = computed(() => auth.permissions.includes('finance.period.view'));
 const canViewJournals = computed(() => auth.permissions.includes('finance.journal.view'));
+const canViewDimensions = computed(() => auth.permissions.includes('finance.dimension.view'));
 const canViewReports = computed(() => auth.permissions.includes('finance.report.view'));
 const canCreateJournals = computed(() => auth.permissions.includes('finance.journal.create'));
 const canPostJournals = computed(() => auth.permissions.includes('finance.journal.post'));
@@ -95,7 +106,14 @@ const validDraftLines = computed(() => draftLines.value.length >= 2 && draftLine
     && account.is_posting_allowed
     && isSingleSidedPositive(line.debit.trim() || '0', line.credit.trim() || '0');
 }));
+const requiredDimensionsHaveValues = computed(() => journalDimensions.value
+  .filter((dimension) => dimension.is_required_for_post)
+  .every((dimension) => (journalDimensionValues.value[dimension.id] ?? []).length > 0));
+const requiredDimensionsAssigned = computed(() => journalDimensions.value
+  .filter((dimension) => dimension.is_required_for_post)
+  .every((dimension) => draftLines.value.every((line) => line.dimensionValues[dimension.id] !== null && line.dimensionValues[dimension.id] !== undefined)));
 const canCreateDraft = computed(() => canCreateJournals.value
+  && (!canViewDimensions.value || (!loadingJournalDimensions.value && !journalDimensionError.value && requiredDimensionsHaveValues.value && requiredDimensionsAssigned.value))
   && selectedEntity.value?.base_currency === 'ETB'
   && journalNumber.value.trim().length > 0
   && /^\d{4}-\d{2}-\d{2}$/.test(effectiveDateEc.value)
@@ -145,6 +163,51 @@ function failureMessage(cause: unknown): string {
   return cause instanceof Error && cause.message ? cause.message : labels.value.requestFailed;
 }
 
+async function loadJournalDimensions(entityId: number): Promise<void> {
+  const sequence = ++journalDimensionLoadSequence;
+  if (!canViewDimensions.value) {
+    journalDimensions.value = [];
+    journalDimensionValues.value = {};
+    journalDimensionError.value = '';
+    loadingJournalDimensions.value = false;
+    return;
+  }
+
+  loadingJournalDimensions.value = true;
+  journalDimensionError.value = '';
+  try {
+    const result = await listFinanceDimensions(entityId, 100);
+    const activeDimensions = result.data.filter((dimension) => dimension.status === 'active');
+    const valueEntries = await Promise.all(activeDimensions.map(async (dimension) => {
+      const page = await listFinanceDimensionValues(entityId, dimension.id, 100);
+      return [dimension.id, page.data.filter((value) => value.status === 'active')] as const;
+    }));
+    if (sequence !== journalDimensionLoadSequence || selectedEntityId.value !== entityId) return;
+
+    const valuesByDimension: Record<number, readonly FinanceDimensionValue[]> = Object.fromEntries(valueEntries);
+    journalDimensions.value = activeDimensions;
+    journalDimensionValues.value = valuesByDimension;
+    draftLines.value = draftLines.value.map((line) => {
+      const dimensionValues: Record<number, number | null> = {};
+      for (const dimension of activeDimensions) {
+        const currentValueId = line.dimensionValues[dimension.id] ?? null;
+        const availableIds = (valuesByDimension[dimension.id] ?? []).map((value) => value.id);
+        dimensionValues[dimension.id] = currentValueId !== null && availableIds.includes(currentValueId)
+          ? currentValueId
+          : null;
+      }
+      return { ...line, dimensionValues };
+    });
+  } catch (cause) {
+    if (sequence !== journalDimensionLoadSequence || selectedEntityId.value !== entityId) return;
+    journalDimensions.value = [];
+    journalDimensionValues.value = {};
+    journalDimensionError.value = failureMessage(cause);
+  } finally {
+    if (sequence === journalDimensionLoadSequence) loadingJournalDimensions.value = false;
+  }
+}
+
 async function loadEntities(): Promise<void> {
   loadingEntities.value = true;
   error.value = '';
@@ -152,7 +215,9 @@ async function loadEntities(): Promise<void> {
     const result = await listFinanceEntities();
     entities.value = result.data;
     selectedEntityId.value = result.data[0]?.id ?? null;
-    if (selectedEntityId.value !== null) await loadWorkspace();
+    if (selectedEntityId.value !== null) {
+      await Promise.all([loadWorkspace(), loadJournalDimensions(selectedEntityId.value)]);
+    }
   } catch (cause) {
     error.value = failureMessage(cause);
   } finally {
@@ -201,7 +266,10 @@ watch(reportDate, () => {
 });
 
 watch(selectedEntityId, (next, previous) => {
-  if (next !== null && previous !== null && next !== previous) void loadWorkspace();
+  if (next !== null && previous !== null && next !== previous) {
+    void loadWorkspace();
+    void loadJournalDimensions(next);
+  }
 });
 
 async function loadTrialBalance(): Promise<void> {
@@ -222,7 +290,7 @@ async function loadTrialBalance(): Promise<void> {
 
 function addDraftLine(): void {
   if (draftLines.value.length < 200) {
-    draftLines.value.push({ key: nextLineKey++, accountId: null, debit: '', credit: '' });
+    draftLines.value.push({ key: nextLineKey++, accountId: null, debit: '', credit: '', dimensionValues: {} });
   }
 }
 
@@ -235,8 +303,8 @@ function resetDraft(): void {
   effectiveDateEc.value = '';
   journalDescription.value = '';
   draftLines.value = [
-    { key: nextLineKey++, accountId: null, debit: '', credit: '' },
-    { key: nextLineKey++, accountId: null, debit: '', credit: '' },
+    { key: nextLineKey++, accountId: null, debit: '', credit: '', dimensionValues: {} },
+    { key: nextLineKey++, accountId: null, debit: '', credit: '', dimensionValues: {} },
   ];
 }
 
@@ -257,6 +325,10 @@ async function createDraft(): Promise<void> {
         account_id: line.accountId as number,
         debit_amount: line.debit.trim() || '0',
         credit_amount: line.credit.trim() || '0',
+        dimensions: journalDimensions.value.flatMap((dimension) => {
+          const dimensionValueId = line.dimensionValues[dimension.id];
+          return dimensionValueId ? [{ dimension_id: dimension.id, dimension_value_id: dimensionValueId }] : [];
+        }),
       })),
     });
     notice.value = labels.value.saved;
@@ -325,6 +397,10 @@ async function changeMapping(mapping: FinanceSourceMapping, action: 'approve' | 
   }
 }
 
+function handleDimensionsRefreshed(): void {
+  if (selectedEntityId.value !== null) void loadJournalDimensions(selectedEntityId.value);
+}
+
 onMounted(loadEntities);
 </script>
 
@@ -358,6 +434,8 @@ onMounted(loadEntities);
     <p v-if="error" role="alert" class="finance-workspace__error">{{ error }}</p>
     <p v-if="notice" role="status" class="finance-workspace__notice">{{ notice }}</p>
     <p v-if="sectionErrors.length" class="finance-workspace__notice" role="status">{{ labels.permissionNotice }} {{ sectionErrors.join(', ') }}</p>
+    <p v-if="journalDimensionError" class="finance-workspace__error" role="alert">{{ journalDimensionError }}</p>
+    <p v-else-if="canViewDimensions && journalDimensions.some((dimension) => dimension.is_required_for_post) && !requiredDimensionsAssigned" class="finance-workspace__notice" role="status">Assign every required dimension value to each journal line before creating the draft.</p>
 
     <template v-if="selectedEntity">
       <p v-if="selectedEntity.base_currency !== 'ETB'" class="finance-workspace__notice">{{ labels.currencyNotice }} ({{ selectedEntity.base_currency }})</p>
@@ -421,6 +499,15 @@ onMounted(loadEntities);
             <label><span>{{ labels.debit }}</span><input v-model="line.debit" inputmode="decimal" placeholder="0.0000" pattern="[0-9]{1,16}(\.[0-9]{1,4})?"></label>
             <label><span>{{ labels.credit }}</span><input v-model="line.credit" inputmode="decimal" placeholder="0.0000" pattern="[0-9]{1,16}(\.[0-9]{1,4})?"></label>
             <button type="button" class="finance-workspace__secondary" :disabled="draftLines.length <= 2" @click="removeDraftLine(line.key)">{{ labels.removeLine }}</button>
+            <div v-if="journalDimensions.length" class="finance-workspace__line-dimensions">
+              <label v-for="dimension in journalDimensions" :key="dimension.id">
+                <span>{{ dimension.name_am || dimension.name_en }} · {{ dimension.code }}{{ dimension.is_required_for_post ? ' · Required' : ' · Optional' }}</span>
+                <select v-model.number="line.dimensionValues[dimension.id]" :data-testid="`finance-line-dimension-${dimension.code}`" :required="dimension.is_required_for_post" :disabled="(journalDimensionValues[dimension.id] ?? []).length === 0">
+                  <option :value="null">—</option>
+                  <option v-for="value in journalDimensionValues[dimension.id] ?? []" :key="value.id" :value="value.id">{{ value.code }} — {{ value.name_en }}</option>
+                </select>
+              </label>
+            </div>
           </div>
           <div class="finance-workspace__draft-footer">
             <button type="button" class="finance-workspace__secondary" :disabled="draftLines.length >= 200" @click="addDraftLine">{{ labels.addLine }}</button>
@@ -471,7 +558,7 @@ onMounted(loadEntities);
         <p v-if="visibleMappings.length === 0" class="finance-workspace__notice">{{ labels.noRows }}</p>
       </section>
     </template>
-    <FinanceDocumentsDimensionsPanel v-if="selectedEntityId !== null" :legal-entity-id="selectedEntityId" />
+    <FinanceDocumentsDimensionsPanel v-if="selectedEntityId !== null" :legal-entity-id="selectedEntityId" @dimensions-refreshed="handleDimensionsRefreshed" />
   </main>
 </template>
 
@@ -498,6 +585,9 @@ onMounted(loadEntities);
 .finance-workspace__notice { padding: var(--arna-space-3, 12px); border-radius: var(--arna-radius-md, 8px); background: var(--arna-color-surface-subtle, #f8f6f0); }
 .finance-workspace__wide { grid-column: 1 / -1; }
 .finance-workspace__line { display: grid; grid-template-columns: minmax(180px, 2fr) repeat(2, minmax(110px, 1fr)) auto; gap: var(--arna-space-2, 8px); align-items: end; }
+.finance-workspace__line-dimensions { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--arna-space-2, 8px); min-width: 0; }
+.finance-workspace__line-dimensions label { display: grid; gap: var(--arna-space-1, 4px); min-width: 0; }
+.finance-workspace__line-dimensions span { color: var(--arna-color-text-secondary, #514a3e); font-size: .9rem; }
 .finance-workspace button { min-height: 44px; padding: var(--arna-space-2, 8px) var(--arna-space-3, 12px); border: 1px solid var(--arna-color-border-brand, #2446a8); border-radius: var(--arna-radius-md, 8px); background: var(--arna-color-action-primary, #2446a8); color: var(--arna-color-text-on-brand, #fff); font: inherit; cursor: pointer; }
 .finance-workspace button:disabled { opacity: .55; cursor: not-allowed; }
 .finance-workspace button.finance-workspace__secondary { background: var(--arna-color-surface-subtle, #f8f6f0); color: var(--arna-color-text-primary, #141009); border-color: var(--arna-color-border-strong, #b9b1a2); }
