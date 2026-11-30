@@ -24,6 +24,7 @@ test('proxy API exposes the full lifecycle and meeting assignment endpoints', ()
   assert.ok(api.includes("decision === 'approved' ? 'approve' : 'reject'"));
   assert.ok(api.includes('document_id: documentId'));
   assert.ok(api.includes('/documents/${documentId}'));
+  assert.ok(api.includes('/documents/${documentId}/download'));
   assert.ok(api.includes('/${action}'));
 });
 
@@ -68,6 +69,8 @@ test('proxy decision, suspension and revocation are distinct lifecycle actions',
 test('meeting attendance assignment is not presented as election vote casting', () => {
   assert.ok(api.includes('assignProxyAuthorizationToMeeting'));
   assert.ok(view.includes('Assign to meeting'));
+  assert.ok(view.includes('Download private evidence'));
+  assert.ok(view.includes('downloadEvidence'));
   assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
