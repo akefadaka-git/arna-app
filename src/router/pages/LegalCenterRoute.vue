@@ -54,10 +54,9 @@
    the visible title immediately after navigation, so the restore
    is transparent.
 
-   No other behaviour change. The grouped-documents computed, the
-   headingForGroup helper, the ErrorShell composition, the
-   legal-center card list, and the scoped styles are byte-for-byte
-   identical to v1.0.0.
+   The L-4.9 migration changed page-title management only. The
+   current card presentation is documented below; obsolete status-chip
+   styling has since been removed.
 
  Structural note — this wrapper composes ErrorShell, not AuthLayout:
    The six wrappers migrated in L-4.1 through L-4.6 compose
@@ -175,17 +174,15 @@
  eight navigation targets.
 
  -----------------------------------------------------------------------------
- Document status chips
+ Card content
  -----------------------------------------------------------------------------
- Each card displays a status chip. Approved documents use the
- approved label; controlled drafts retain the draft label. The
- chip is text-based so status is not conveyed by color alone.
- The individual document viewer repeats the status in metadata
- and displays the corresponding approved/draft notice.
+ Each card presents the document title and summary as one navigable
+ link. Publication status is shown on the document detail page, not
+ repeated as a chip in the index.
 
  -----------------------------------------------------------------------------
  Why <PageTitle> is used
- -----------------------------------------------------------------------------
+/ -----------------------------------------------------------------------------
  The wrapper is the correct owner of the page title: the wrapper
  knows the route's purpose, the composed ErrorShell and card list
  do not.
@@ -292,9 +289,8 @@
  Colors used:
    --arna-color-text-primary      (page title, group headings,
                                     card titles)
-   --arna-color-text-secondary    (intro, card summaries, draft
-                                    chip text)
-   --arna-color-border-subtle     (card border, chip border)
+   --arna-color-text-secondary    (intro and card summaries)
+   --arna-color-border-subtle     (card borders)
 
  Typography used:
    --arna-font-size-heading-4     (page title)
@@ -305,7 +301,7 @@
                                     titles)
    --arna-line-height-body
 
-   --arna-font-size-body-sm       (card summaries, draft chip,
+   --arna-font-size-body-sm       (card summaries,
                                     back-to-login link)
    --arna-line-height-body-sm
 
@@ -341,7 +337,6 @@
  data-testid="legal-center-group"          on each group <section>
  data-testid="legal-center-group-heading"  on each group's <h2>
  data-testid="legal-center-card"           on each card <RouterLink>
- data-testid="legal-center-card-chip"      on a card's draft chip
  data-testid="legal-center-back"           on the back-to-login link
 
  The wrapper contributes no test hooks of its own. The ErrorShell
@@ -360,7 +355,7 @@
    - Each group is a <section> with an <h2> heading. Heading
      levels nest correctly: h1 → h2 → h3.
    - Each card is a <RouterLink> (an <a>) containing the card's
-     <h3>, summary paragraph, and optional chip. The link's
+     <h3> and summary paragraph. The link's
      accessible name comes from its contents — a screen reader
      announces the document title followed by the summary.
    - Keyboard navigation uses the browser's natural Tab order:
@@ -705,7 +700,7 @@ function headingForGroup(group: LegalHubGroup): string {
    Card
    ---------------------------------------------------------------------------
    The whole card is an anchor. A bordered, padded block with the
-   title, summary, and optional chip stacked vertically.
+   title and summary stacked vertically.
    ============================================================================ */
 .legal-center__card {
   display: block;
@@ -758,29 +753,6 @@ function headingForGroup(group: LegalHubGroup): string {
 
   text-align: start;
   overflow-wrap: anywhere;
-}
-
-.legal-center__card-chip {
-  display: inline-block;
-
-  margin-block-start: var(--arna-space-3, 12px);
-  padding-block: var(--arna-space-2, 8px);
-  padding-inline: var(--arna-space-3, 12px);
-
-  border: 1px solid var(--arna-color-border-subtle, #E5E0D2);
-  border-radius: var(--arna-radius-md, 8px);
-
-  color: var(--arna-color-text-secondary, #3F382B);
-
-  font-size: var(--arna-font-size-body-sm, 14px);
-  line-height: var(--arna-line-height-body-sm, 22px);
-
-  overflow-wrap: anywhere;
-}
-
-.legal-center__card-chip--approved {
-  color: var(--arna-color-text-primary, #141009);
-  font-weight: var(--arna-font-weight-semibold, 600);
 }
 
 /* ============================================================================
