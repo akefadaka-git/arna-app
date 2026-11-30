@@ -35,8 +35,8 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
         <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}</span></RouterLink>
         <div class="public-site-layout__links">
           <slot name="navigation" />
-          <CorporateApplicationLinks v-if="corporate" :locale="locale" />
-          <RouterLink v-if="!corporate" to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
+          <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
+          <RouterLink v-if="!props.corporate" to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
           <button v-if="corporate" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
           <RouterLink v-else :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
