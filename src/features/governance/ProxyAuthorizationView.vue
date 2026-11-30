@@ -387,6 +387,7 @@ onMounted(() => { void load(); void loadMeetings(); });
             <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
             <div v-if="electionEligibility" role="status">
               <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p v-if="electionEligibility.status === 'conflict'" role="alert">Channel conflict: this shareholder already has a reserved or consumed entitlement. A second proxy, personal, or physical channel cannot be assigned.</p>
               <ul v-if="electionEligibility.reasons.length">
                 <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
               </ul>
@@ -410,7 +411,7 @@ onMounted(() => { void load(); void loadMeetings(); });
             <ol class="event-list">
               <li v-for="event in row.events" :key="event.id">
                 <strong>{{ event.event_type }}</strong>
-                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }}</span>
+                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }} · Actor #{{ event.actor_id ?? 'system' }}</span>
                 <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
               </li>
             </ol>
