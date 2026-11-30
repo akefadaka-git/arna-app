@@ -38,7 +38,7 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
           <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
           <RouterLink v-if="!props.corporate" to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
-          <button v-if="corporate" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
+          <button v-if="props.corporate" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">{{ copy.switchLocale }}</button>
           <RouterLink v-else :to="{ path: route.path, query: { ...route.query, locale: locale === 'am' ? 'en' : undefined } }" :aria-label="copy.switchLocale">{{ copy.switchLocale }}</RouterLink>
           <ThemePreferenceControl />
         </div>
@@ -49,7 +49,7 @@ const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
     </main>
     <footer class="public-site-layout__footer">
       <nav :aria-label="copy.footer">
-        <RouterLink v-if="!corporate" to="/legal">{{ copy.legal }}</RouterLink>
+        <RouterLink v-if="!props.corporate" to="/legal">{{ copy.legal }}</RouterLink>
         <span v-if="!corporate" aria-hidden="true">·</span>
         <RouterLink v-if="!corporate" to="/verify">{{ copy.verification }}</RouterLink>
         <strong v-else>{{ aranaBrandLabels.fullCorporateIdentity }}</strong>
