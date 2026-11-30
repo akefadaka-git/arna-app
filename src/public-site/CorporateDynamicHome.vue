@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
-import CorporateSiteLayout from './components/CorporateSiteLayout.vue';
+import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
@@ -182,7 +182,7 @@ watch(() => route.query.locale, (value) => {
 </script>
 
 <template>
-  <CorporateSiteLayout :locale="locale" :brand-title="page?.title || 'Maale Arna'" @switch-locale="switchLocale">
+  <PublicSiteLayout :locale="locale" corporate :brand-title="page?.title || 'Maale Arna'" @switch-locale="switchLocale">
     <template #navigation>
       <nav v-if="navSections.length || pages.length" class="corporate-home-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <a v-for="(section, index) in navSections" :key="section.id || index" :href="`#${sectionId(section, index)}`">
@@ -341,7 +341,7 @@ watch(() => route.query.locale, (value) => {
           <div class="content-section__inner"><h2 class="section-title">{{ locale === 'am' ? 'የአክሲዮን ሰነድ ማረጋገጫ' : 'Share certificate verification' }}</h2><p class="section-copy">{{ locale === 'am' ? 'የአክሲዮን ሰነድዎን በይፋዊ የማረጋገጫ ገጽ ያረጋግጡ።' : 'Verify a share certificate through the official verification page.' }}</p><RouterLink to="/verify">{{ locale === 'am' ? 'ሰነድ ያረጋግጡ' : 'Verify document' }}</RouterLink></div>
         </section>
       </template>
-  </CorporateSiteLayout>
+  </PublicSiteLayout>
 </template>
 
 <style scoped>
