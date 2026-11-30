@@ -25,29 +25,30 @@ Approval dates, effective dates, first-publication dates, last-modified dates, a
 
 ## 2. Constitutional source inventory
 
-### 2.1 Signed/stamped scan
+### 2.1 Signed/stamped bylaws scan
 
 - Library file: `maale_arna_bylaws_original_scan.pdf`
 - Length: 17 pages
 - Visual inspection: pages 1–3 and 15–17
-- Visible source characteristics: handwritten signatures and company/official stamps on inspected pages; the final pages contain signature tables and an official-looking registration/stamp page.
-- Treatment: preserve as a signed/stamped source candidate; do not replace it with an editable transcription.
+- Visible source characteristics: handwritten signatures and company/official stamps on inspected pages; the final pages contain signature material and an authentication/endorsement page.
+- **Document identity:** the title identifies this instrument as the Company's Bylaws (`የመተዳደሪያ ደንብ`). It is not independently established as the Memorandum or Articles of Association.
+- **Treatment:** preserve as the signed/stamped bylaws source. Do not relabel it as the Memorandum/Articles or replace it with an editable transcription.
 
 A second PDF, `የማሌ_ዓርና_አክሲዮን_ማኅበር_መተዳደሪያ_ደንብ(1).pdf`, is also 17 pages. Its first two rendered pages visually match the original-scan file. Full-file binary identity has not been established.
 
-### 2.2 Later editable transcription
+### 2.2 Later editable combined document
 
 - Library file: `የማሌ ዓርና አክስዩን ማኅበር መተዳደሪያ ደንብና መመሥረቻ ጽሑፍ.docx`
 - Length: 22 pages
-- Content: a bylaws section followed by a Memorandum of Association section.
-- The transcription includes a 54-entry founder list and states an execution date of 16/12/2016 E.C.
-- The inspected 17-page signed/stamped scan has a different visible signature-table extent on pages 15–16 (29 numbered rows) and a separate final stamp page.
+- Content: a bylaws section followed by a separate Memorandum of Association section.
+- The Memorandum section includes a 54-entry founder list and states an execution date of 16/12/2016 E.C.
+- The 17-page bylaws scan contains 29-entry shareholder/signature material and a separate final authentication/endorsement page.
 
-These are materially different source representations. This reconciliation does not determine whether the 22-page DOCX is a later valid amendment, a different execution copy, an expanded transcription, or a non-operative working copy. It must not be merged with the 17-page scan or presented as a certified verbatim reproduction until the document custodian/legal authority resolves its provenance and operative status.
+The 29-entry bylaws material and the 54-entry Memorandum founder list are differently labelled records. Their counts are not directly comparable and do not, by themselves, establish a contradiction. The 22-page DOCX may be a combined transcription of two instruments, but its certification, execution status, and relationship to the scanned bylaws source have not been established. Do not merge the two records or publish the DOCX as a certified verbatim source until the document custodian/legal authority confirms the identity and operative status of each instrument.
 
 ### 2.3 Repository transcription
 
-The API contains `docs/governance/elections/source-records/MAALE-ARNA-BYLAWS-APPROVED-TEXT-TRANSCRIPTION.md`. It is a text derivative, not the signed original. Its exact correspondence to the 17-page scan, the 22-page DOCX, and any registered operative amendments has not been established in this A2 pass. It must not override either source.
+The API contains `docs/governance/elections/source-records/MAALE-ARNA-BYLAWS-APPROVED-TEXT-TRANSCRIPTION.md`. It is a text derivative, not the signed original. Its exact clause-level correspondence to the 17-page bylaws scan, the bylaws portion of the 22-page DOCX, and any registered amendments has not been established in this A2 pass. It must not override either source.
 
 ## 3. Source-of-truth and publication rules
 
