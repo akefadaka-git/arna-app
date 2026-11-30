@@ -71,6 +71,15 @@ const form = ref({
 watch(representativeSearch, (value) => {
   if (representativeSearchTimer) clearTimeout(representativeSearchTimer);
   const query = value.trim();
+  if (selectedRepresentativeShareholder.value
+    && query !== selectedRepresentativeShareholder.value.name_am
+    && query !== selectedRepresentativeShareholder.value.name_en) {
+    selectedRepresentativeShareholder.value = null;
+    form.value.representative_shareholder_id = '';
+    form.value.representative_user_id = '';
+    form.value.representative_name_am = '';
+    form.value.representative_name_en = '';
+  }
   const sequence = ++representativeLookupSequence;
   if (query.length < 2 || representativeType.value !== 'shareholder') {
     representativeMatches.value = [];
@@ -103,6 +112,10 @@ function selectRepresentativeShareholder(candidate: ProxyRepresentativeSharehold
   form.value.representative_name_en = candidate.name_en;
   form.value.representative_identity_number = '';
   form.value.representative_contact = '';
+}
+
+function onRepresentativeTypeChange(event: Event): void {
+  changeRepresentativeType((event.target as HTMLSelectElement).value as 'shareholder' | 'non_shareholder');
 }
 
 function changeRepresentativeType(value: 'shareholder' | 'non_shareholder'): void {
@@ -359,7 +372,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           <small>ይህ መረጃ ከገባው የባለአክሲዮን መለያ በራስ-ሰር የተወሰደ ሲሆን መቀየር አይቻልም።</small>
         </section>
         <label>የተወካዩ ዓይነት
-          <select :value="representativeType" @change="changeRepresentativeType(($event.target as HTMLSelectElement).value as 'shareholder' | 'non_shareholder')">
+          <select :value="representativeType" @change="onRepresentativeTypeChange">
             <option value="shareholder">ባለአክሲዮን</option>
             <option value="non_shareholder">ባለአክሲዮን ያልሆነ</option>
           </select>
@@ -443,7 +456,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         <label>የሚያበቃበት ቀን (አማራጭ) / Effective until (optional)
           <input v-model="form.effective_until" type="date" />
         </label>
-        <button type="submit" :disabled="saving">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
+        <button type="submit" :disabled="saving || !principalShareholder || (representativeType === 'shareholder' && !selectedRepresentativeShareholder) || (representativeType === 'non_shareholder' && !form.representative_name_am.trim())">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
       </form>
     </section>
 
