@@ -68,11 +68,15 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   value.components = (value.components ?? []).map((item) => ({ visible: true, content: {}, ...item }));
   return value;
 }
-async function loadApprovedPreview(): Promise<void> {\n  try { previewPage.value = await fetchCorporateHome(previewLocale.value); } catch { previewPage.value = null; }\n}\nasync function refresh(): Promise<void> {
+async function loadApprovedPreview(): Promise<void> {
+  try { previewPage.value = await fetchCorporateHome(previewLocale.value); } catch { previewPage.value = null; }
+}
+async function refresh(): Promise<void> {
   loading.value = true; error.value = ''; notice.value = '';
   try {
     record.value = await getPublicLayoutDraft();
     draft.value = cloneConfig(record.value.draft_config);
+    await loadApprovedPreview();
   } catch {
     error.value = 'Could not load the layout configuration. Confirm the API and public-content.review permission.';
   } finally { loading.value = false; }
