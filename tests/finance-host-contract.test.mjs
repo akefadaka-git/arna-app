@@ -38,7 +38,9 @@ test('Finance uses the shared shell and permission-filtered navigation', () => {
   assert.match(layout, /financeNavItems/);
   assert.match(layout, /financeUserMenuItems/);
   assert.match(labels, /permission: 'finance\.entity\.view'/);
-  assert.match(labels, /permission: 'app\.app\.access'/);
+  const financeMenu = labels.split('export const financeUserMenuItems:')[1] ?? '';
+  assert.ok(financeMenu.includes("id: 'go-to-workspace'"));
+  assert.doesNotMatch(financeMenu.split('...arnaUserMenuItems')[0], /permission:/);
 });
 
 test('Finance restores the existing first-party SSO identity before router installation', () => {
