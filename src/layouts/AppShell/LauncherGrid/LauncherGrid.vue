@@ -96,7 +96,7 @@ import type { IconName } from '@/components/primitives/BaseIcon';
 /**
  * The data state of the launcher surface.
  */
-export type LauncherGridState = 'loading' | 'error' | 'empty' | 'ready';
+export type LauncherGridState = 'loading' | 'error' | 'empty' | 'no-results' | 'ready';
 
 /**
  * Consumer-supplied, translated labels.
@@ -119,13 +119,26 @@ export interface LauncherGridLabels {
 
   /** Error-state retry button label. */
   readonly errorRetryLabel: string;
+
+  /** Accessible search label and placeholder. */
+  readonly searchLabel: string;
+  readonly searchPlaceholder: string;
+
+  /** Category filter labels. */
+  readonly categoryFilterLabel: string;
+  readonly categoryAllLabel: string;
+  readonly categoryLabels: Readonly<Record<string, string>>;
+
+  /** Empty state when search/category filters return no matches. */
+  readonly noResultsTitle: string;
+  readonly noResultsDescription: string;
 }
 
 export type { IconName };
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useLauncherStore } from '@/stores/launcher';
 import LauncherTile from '@/layouts/AppShell/LauncherTile';
 import LoadingState from '@/components/composites/LoadingState';
@@ -181,14 +194,51 @@ const emit = defineEmits<{
 const launcher = useLauncherStore();
 
 const applications = computed(() => launcher.applications);
+const searchQuery = ref('');
+const selectedCategory = ref('all');
+
+const categories = computed(() => [...new Set(
+  applications.value
+    .map((application) => application.category)
+    .filter((category): category is string => typeof category === 'string' && category.trim() !== ''),
+)].sort((left, right) => left.localeCompare(right)));
+
+watch(categories, (available) => {
+  if (selectedCategory.value !== 'all' && !available.includes(selectedCategory.value)) {
+    selectedCategory.value = 'all';
+  }
+});
+
+const filteredApplications = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase();
+
+  return applications.value.filter((application) => {
+    const categoryMatches = selectedCategory.value === 'all'
+      || application.category === selectedCategory.value;
+    if (!categoryMatches) return false;
+    if (query === '') return true;
+
+    const searchableFields = [
+      application.slug,
+      application.name_am,
+      application.name_en,
+      application.description_am,
+      application.description_en,
+      application.domain,
+    ];
+
+    return searchableFields.some((value) => value?.toLocaleLowerCase().includes(query) ?? false);
+  });
+});
 
 // -----------------------------------------------------------------------------
-// State derivation (loading > error > empty > ready)
+// State derivation (loading > error > empty > no-results > ready)
 // -----------------------------------------------------------------------------
 const state = computed<LauncherGridState>(() => {
   if (props.loading) return 'loading';
   if (props.error !== undefined && props.error !== null) return 'error';
   if (applications.value.length === 0) return 'empty';
+  if (filteredApplications.value.length === 0) return 'no-results';
   return 'ready';
 });
 
