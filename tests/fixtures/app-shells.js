@@ -4,6 +4,8 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import AuthenticatedLayout from '../../src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue';
 import PortalLayout from '../../src/features/portal/PortalLayout.vue';
 import AdminLayout from '../../src/layouts/AdminLayout/AdminLayout.vue';
+import FinanceLayout from '../../src/layouts/FinanceLayout.vue';
+import '../../src/styles/themes.css';
 
 const child = (surface) => ({
   render: () => h('section', { 'data-testid': 'shell-child-page' }, [
@@ -18,6 +20,7 @@ const router = createRouter({
     { path: '/workspace', component: AuthenticatedLayout, children: [{ path: '', component: child('Workspace') }] },
     { path: '/portal', component: PortalLayout, children: [{ path: '', component: child('Shareholder Portal') }] },
     { path: '/admin', component: AdminLayout, children: [{ path: '', component: child('Administration') }] },
+    { path: '/finance', component: FinanceLayout, children: [{ path: '', component: child('Finance') }] },
     { path: '/legal', name: 'legal', component: child('Legal Center') },
   ],
 });
@@ -30,7 +33,7 @@ app.use(createPinia());
 app.use(router);
 
 const requested = new URLSearchParams(window.location.search).get('surface') || 'workspace';
-const surface = ['workspace', 'portal', 'admin'].includes(requested) ? requested : 'workspace';
+const surface = ['workspace', 'portal', 'admin', 'finance'].includes(requested) ? requested : 'workspace';
 await router.replace(`/${surface}`);
 await router.isReady();
 app.mount('#app');

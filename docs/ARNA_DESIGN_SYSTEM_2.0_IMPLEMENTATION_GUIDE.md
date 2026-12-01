@@ -1,7 +1,7 @@
 # ARNA Design System 2.0 — Implementation Guide
 
 **Status:** Phase 1 implementation guide  
-**Scope:** Shared frontend design foundation for Workspace, Shareholder Portal, Admin Console and Public Site  
+**Scope:** Shared frontend design foundation for Workspace, Shareholder Portal, Admin Console, Finance and Public Site  
 **Source baseline:** `main` at `2eff0a0e08062728bba071b1728ffe1886e200ad`
 
 ## 1. Authority and design principles
@@ -23,10 +23,11 @@ The design system is Amharic-first and mobile-first. Components must consume sem
 | Shared modal/dialog | `src/components/composites/Modal/Modal.vue` |
 | Automated theme/component contracts | `tests/design-system-theme-contract.test.mjs` |
 
-The four application entry points import the shared theme layer:
+The five application entry points import the shared theme layer:
 - `workspace-entry/main.ts`
 - `portal-entry/main.ts`
 - `admin-entry/main.ts`
+- `finance-entry/main.ts`
 - `public-entry/main.ts`
 
 The CSS import is bundled by Vite into the application’s generated stylesheet. A deployed page is not expected to request a standalone file literally named `themes.css`.
@@ -99,7 +100,7 @@ The design-system contract also checks that all four entry points import the sha
 
 - `src/core/theme-preference.ts` owns the shared System/Light/Dark preference and per-origin persistence.
 - `src/layouts/ThemePreferenceControl.vue` provides a labelled, keyboard-operable native select with Amharic and English option names.
-- The control is composed in AppShell, AuthLayout and PublicSiteLayout, covering authenticated pages, login/recovery pages and the public site.
+- The control is composed in AppShell, AuthLayout and PublicSiteLayout, covering authenticated pages, login/recovery pages and the public site. Finance uses the same authenticated AppShell through its independent FinanceLayout.vue and imports the same theme layer at its own entry point.
 - Authenticated applications initialize the preference before the first route render through App.vue; the independent public entry initializes it before mounting.
 - The four HTML entry documents default to `lang="am"`; App.vue synchronizes the language attribute with the active locale store.
 - The theme preference is intentionally per-origin. No cross-subdomain cookie or shared preference service is introduced.
@@ -116,3 +117,8 @@ Automated source contracts and successful builds do not establish:
 - Production deployment parity with the current repository head.
 
 Those checks remain separate A4/A5 acceptance work. The current programme does not authorize deployment, merge or hosting changes as part of this guide.
+
+
+## 10. Finance platform parity
+
+Finance is the fifth independent static build (finance-entry/ → dist-finance/). It shares the same semantic theme layer, authenticated AppShell, Amharic-first document language, System/Light/Dark preference model and canonical PNG favicon as Workspace, Administration and the Shareholder Portal. Its pre-Vue loading state must use the same approved ARNA preloader treatment and reduced-motion behavior; platform-specific labels may differ, but the visual system must not fork.

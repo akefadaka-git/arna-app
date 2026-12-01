@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -7,6 +8,7 @@ const allSurfaces = [
   { key: 'workspace', label: 'Workspace' },
   { key: 'portal', label: 'Shareholder Portal' },
   { key: 'admin', label: 'Administration' },
+  { key: 'finance', label: 'Finance' },
 ];
 const surfaces = requestedSurface
   ? allSurfaces.filter((surface) => surface.key === requestedSurface)
@@ -60,10 +62,31 @@ for (const surface of surfaces) {
       expect(dimensions.document, `${surface.label} horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
     }
 
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
-    expect(serious.map((item) => item.id + ': ' + item.help), JSON.stringify(serious, null, 2)).toEqual([]);
+    const screenshotDirectory = 'artifacts/visual-review/platform-shells';
+    mkdirSync(screenshotDirectory, { recursive: true });
+
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((selectedTheme) => {
+        document.documentElement.setAttribute('data-theme', selectedTheme);
+      }, theme);
+
+      for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 768, height: 1024 },
+        { width: 1440, height: 960 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await page.screenshot({
+          path: `${screenshotDirectory}/${surface.key}-${theme}-${viewport.width}.png`,
+          fullPage: true,
+        });
+      }
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+      expect(serious.map((item) => item.id + ': ' + item.help), JSON.stringify(serious, null, 2)).toEqual([]);
+    }
   });
 }

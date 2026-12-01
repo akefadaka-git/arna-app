@@ -135,13 +135,16 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
 
-          echo "Host gate 1/4: Workspace"
+          echo "Host gate 1/5: Workspace shell"
           APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
 
-          echo "Host gate 2/4: Administration"
+          echo "Host gate 2/5: Administration shell"
           APP_SHELL_SURFACE=admin APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
 
-          echo "Host gate 3/4: Finance"
+          echo "Host gate 3/5: Finance shared shell"
+          APP_SHELL_SURFACE=finance APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 4/5: Finance host"
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite build --mode finance --outDir dist-finance-browser
           cp dist-finance-browser/finance-entry/index.html dist-finance-browser/index.html
           npx vite preview --mode finance --outDir dist-finance-browser --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/finance-host-preview.log" 2>&1 &
@@ -156,7 +159,7 @@ jobs:
           fi
           FINANCE_HOST_URL=http://127.0.0.1:4182 npm run test:finance-host-browser
 
-          echo "Host gate 4/4: Shareholder Portal"
+          echo "Host gate 5/5: Shareholder Portal"
           APP_SHELL_SURFACE=portal APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash

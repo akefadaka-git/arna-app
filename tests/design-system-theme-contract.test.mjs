@@ -11,11 +11,12 @@ const card = read('src/components/patterns/Card/Card.vue');
 const table = read('src/components/patterns/DataTable/DataTable.vue');
 const modal = read('src/components/composites/Modal/Modal.vue');
 
-test('all four application entry points import the shared theme layer', () => {
+test('all five application entry points import the shared theme layer', () => {
   for (const entry of [
     'workspace-entry/main.ts',
     'portal-entry/main.ts',
     'admin-entry/main.ts',
+    'finance-entry/main.ts',
     'public-entry/main.ts',
   ]) {
     assert.match(read(entry), /import\s+['"]@\/styles\/themes\.css['"]/,
@@ -142,11 +143,12 @@ test('theme preference control is available on authenticated, authentication, an
   assert.ok(publicEntry.includes('initializeThemePreference()'));
 });
 
-test('all application entry documents default to Amharic and runtime locale updates document language', () => {
+test('all five application entry documents default to Amharic and runtime locale updates document language', () => {
   for (const entry of [
     'workspace-entry/index.html',
     'portal-entry/index.html',
     'admin-entry/index.html',
+    'finance-entry/index.html',
     'public-entry/index.html',
   ]) {
     assert.match(read(entry), /<html\s+lang="am"/, `${entry} must default to Amharic`);
@@ -154,4 +156,21 @@ test('all application entry documents default to Amharic and runtime locale upda
   assert.ok(appRoot.includes('document.documentElement.lang = value'));
   assert.ok(theme.includes('html[lang="am"] body'));
   assert.ok(theme.includes('html[lang="en"] body'));
+});
+
+
+test('Finance entry uses the shared ARNA first-paint and platform metadata contract', () => {
+  const financeEntry = read('finance-entry/index.html');
+  assert.ok(financeEntry.includes('<title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>'));
+  assert.ok(financeEntry.includes('name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"'));
+  assert.ok(financeEntry.includes('media="(prefers-color-scheme: light)"'));
+  assert.ok(financeEntry.includes('media="(prefers-color-scheme: dark)"'));
+  assert.ok(financeEntry.includes('rel="icon" type="image/png" href="/favicon.png"'));
+  assert.ok(financeEntry.includes('rel="apple-touch-icon" href="/favicon.png"'));
+  assert.equal(financeEntry.split('rel="preload"').length - 1, 1);
+  assert.ok(financeEntry.includes('role="status" aria-live="polite"'));
+  assert.ok(financeEntry.includes('prefers-reduced-motion: reduce'));
+  assert.ok(!financeEntry.includes('favicon.svg'));
+  assert.ok(!financeEntry.includes('#142C3B'));
+  assert.ok(!financeEntry.includes('#1d6b72'));
 });
