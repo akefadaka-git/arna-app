@@ -165,6 +165,28 @@ async function load(): Promise<void> {
   }
 }
 
+async function refreshSelectedDetail(): Promise<void> {
+  const authorizationId = selectedId.value;
+  if (authorizationId === null) return;
+
+  const detail = await getProxyAuthorization(authorizationId);
+  if (selectedId.value !== authorizationId) return;
+
+  rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
+  reason.value = detail.decision_reason ?? '';
+  if (detail.appointment_scope_type === 'election' && detail.appointment_scope_id) {
+    electionId.value = String(detail.appointment_scope_id);
+    if (props.reviewMode) {
+      electionClaims.value = await listProxyElectionEntitlementClaims(detail.appointment_scope_id);
+    } else {
+      electionClaims.value = detail.entitlement_claims ?? [];
+    }
+  } else {
+    electionId.value = '';
+    electionClaims.value = detail.entitlement_claims ?? [];
+  }
+}
+
 async function saveDraft(): Promise<void> {
   if (!props.shareholderId) return;
   saving.value = true;
@@ -197,6 +219,7 @@ async function saveDraft(): Promise<void> {
       notice.value = `Draft ${record.reference_code} created. Attach the signed instrument and representative identity document.`;
     }
     await load();
+    await refreshSelectedDetail();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not create proxy authorization.';
   } finally {
@@ -223,6 +246,7 @@ async function attach(kind: 'signed_instrument' | 'representative_identity', fil
     await attachProxyDocument(selectedId.value, file, kind);
     notice.value = 'Document uploaded and attached.';
     await load();
+    await refreshSelectedDetail();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not attach document.';
   } finally {
@@ -257,6 +281,7 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
     await action();
     notice.value = success;
     await load();
+    await refreshSelectedDetail();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'The action could not be completed.';
   } finally {
@@ -342,9 +367,7 @@ async function selected(row: ProxyAuthorization): Promise<void> {
     electionClaims.value = row.entitlement_claims ?? [];
   }
   try {
-    const detail = await getProxyAuthorization(row.id);
-    if (!props.reviewMode) electionClaims.value = detail.entitlement_claims ?? [];
-    rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
+    await refreshSelectedDetail();
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not load proxy details.';
   }
