@@ -5,7 +5,7 @@
 
  File:      src/layouts/AppShell/AppFooter/AppFooter.vue
  Layer:     4 (Shell — AppShell family)
- Version:   1.2.0
+ Version:   1.3.0
  Status:    ENHANCEMENT — forced-colors accessibility
  Authority: ARNA shared UI component contract §6.x (Layout)
             ARNA unified-platform design-system contract v1.0.0
@@ -392,6 +392,12 @@ const regionCount = computed<number>(() => {
      * the wrapper across the whole row. */
     flex: 0 1 auto;
     justify-content: center;
+  }
+
+  .app-footer[data-region-count='1'][data-has-slot='true'][data-stretch-slot='true'] .app-footer__slot {
+    /* Composed ARNA shell slots opt into the full legal-content track. */
+    flex: 1 1 auto;
+    justify-content: stretch;
   }
 }
 

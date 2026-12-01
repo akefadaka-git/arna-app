@@ -759,6 +759,7 @@ function onMaintenanceDismiss(): void {
     <AppFooter
       :copyright="footerCopyright"
       :version="footerVersion"
+      :stretch-slot="true"
     >
       <slot name="footer">
         <AranaFooterContent />

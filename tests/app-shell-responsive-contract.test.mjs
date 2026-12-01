@@ -128,3 +128,13 @@ test('footer slot stacks on mobile and uses a two-track desktop grid', () => {
   assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-footer__slot\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s);
   assert.match(shellLayout, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto[^}]*justify-self:\s*end/s);
 });
+
+
+test('composed AppShell footer opts into stretch without changing default single-slot alignment', () => {
+  const footer = readFileSync('src/layouts/AppShell/AppFooter/AppFooter.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(footer, /stretchSlot\?: boolean/);
+  assert.match(footer, /:data-stretch-slot="stretchSlot \? 'true' : undefined"/);
+  assert.match(footer, /\.app-footer\[data-region-count='1'\]\[data-has-slot='true'\]\[data-stretch-slot='true'\] \.app-footer__slot\s*\{[^}]*flex:\s*1 1 auto/s);
+  assert.match(shellLayout, /<AppFooter[\s\S]*:stretch-slot="true"/);
+});
