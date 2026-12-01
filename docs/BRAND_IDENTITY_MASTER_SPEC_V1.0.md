@@ -1,24 +1,24 @@
-# MASES / ARNA Brand Identity Master Specification v1.0
+# ARNA Brand Identity Master Specification v1.0
 
 - **Document ID:** ARNA-BRAND-MASTER-001
 - **Version:** 1.0
 - **Status:** Owner-approved brand direction v1.0 — runtime adoption pending separate implementation verification
-- **Scope:** Maale Arna Smart System (MASES), ARNA corporate identity, public website, workspace, shareholder portal, administration interface, documents, and future product surfaces
+- **Scope:** Maale Arna Smart System and ARNA corporate identity, public website, workspace, shareholder portal, administration interface, documents, and future product surfaces
 - **Brand principle:** One identity; one semantic design system; many business domains
 - **Companion document:** Repository [README.md](../README.md)
 
 ## 1. Purpose
 
-This specification defines a coherent brand direction for Maale Arna Smart System (MASES) and ARNA. It reconciles the enterprise-blue direction with aubergine, crimson, gold, warm ivory, green, and controlled bright accents into one recognizable identity.
+This specification defines a coherent brand direction for Maale Arna Smart System and ARNA. It reconciles the enterprise-blue direction with aubergine, crimson, gold, warm ivory, green, and controlled bright accents into one recognizable identity.
 
 This document is a design specification, not evidence that the proposed values have been approved, implemented, contrast-tested, or deployed. Existing frozen design tokens and component contracts remain unchanged until a separately reviewed and authorized implementation change adopts this specification.
 
 ## 2. Brand architecture and naming
 
 - **Maale Arna** is the corporate identity.
-- **MASES** is the established name/acronym for Maale Arna Smart System and remains a valid legacy/product identity during the transition.
+- **ARNA** is the sole active platform identity for the Maale Arna Smart System.
 - **ARNA** is the official master name for the overall system, including its platform and intelligence capabilities.
-- Use the full corporate identity, “Maale Arna Smart System (MASES),” on formal surfaces where clarity matters.
+- Use the full corporate identity, “Maale Arna Smart System,” on formal surfaces where clarity matters.
 - Use the approved corporate emblem as the cultural and visual source of truth.
 - Do not invent a replacement emblem or synthetic monogram that is disconnected from the actual corporate identity.
 - A compact mark may be designed as a derivative of the approved emblem, with design review and Owner approval.
