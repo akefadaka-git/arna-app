@@ -244,6 +244,7 @@ interface TileDefinition {
     | 'shareholders'
     | 'shareClasses'
     | 'wallets'
+    | 'finance'
     | 'files';
   readonly to: string;
   readonly icon: IconName;
@@ -280,6 +281,12 @@ const TILES: readonly TileDefinition[] = [
     to: '/wallets',
     icon: 'wallet',
     permissions: ['wallet.view'],
+  },
+  {
+    key: 'finance',
+    to: '/finance',
+    icon: 'bar-chart',
+    permissions: ['finance.entity.view'],
   },
   {
     key: 'files',

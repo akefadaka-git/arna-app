@@ -139,6 +139,7 @@ export interface DashboardViewLabels {
   readonly shareholders: DashboardTileLabels;
   readonly shareClasses: DashboardTileLabels;
   readonly wallets: DashboardTileLabels;
+  readonly finance: DashboardTileLabels;
   readonly files: DashboardTileLabels;
 }
 
@@ -199,5 +200,9 @@ export const dashboardViewLabels: DashboardViewLabels = {
   files: {
     title: 'ሰነዶች',
     description: 'ሰነዶችን ያስተዳድሩ።',
+  },
+  finance: {
+    title: 'ፋይናንስ',
+    description: 'የሂሳብ መዝገቦችንና ሪፖርቶችን ይመልከቱ።',
   },
 };
