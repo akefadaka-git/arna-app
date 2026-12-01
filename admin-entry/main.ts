@@ -8,7 +8,7 @@
  * Version:   1.1.0
  * Status:    ACTIVE — cookie-first SSO security enhancement
  * Authority: G1 — Admin Application Architecture (approved)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
+ *            ARNA unified-platform SSO and Admin architecture contracts
  *
  * -----------------------------------------------------------------------------
  * Revision history
