@@ -5,8 +5,8 @@
  * File:      src/styles/tokens.css
  * Version:   1.0.0
  * Status:    FROZEN BASE + OWNER-APPROVED BRAND PALETTE v1.0.0 (reconciliation candidate)
- * Authority: MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
- *            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §7.1, §18, §29,
+ * Authority: ARNA unified-platform design-system contract v1.0.0
+ *            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §7.1, §18, §29,
  *              §31, §33, §34, §60–§62
  *
  * -----------------------------------------------------------------------------
@@ -104,7 +104,7 @@
  * This revision deliberately does NOT change the current header height
  * (64px) or sidebar widths (256px / 64px). Those changes affect every
  * authenticated page and require product sign-off, not a token-layer
- * edit. See the L-0 audit (MASES_SHELL_L0_AUDIT_v1.0.0.md §4.6, F1/F2).
+ * edit. See the L-0 audit (ARNA_SHELL_L0_AUDIT_v1.0.0.md §4.6, F1/F2).
  *
  * -----------------------------------------------------------------------------
  * Purpose
@@ -767,7 +767,7 @@ html[lang="am"] {
  * END OF DESIGN TOKEN SUBSTRATE
  * =============================================================================
  * Every token declared above is frozen. Changes require a Change
- * Request under MASES_PHASE_2_UI_DESIGN_SYSTEM.md §14.
+ * Request under ARNA unified-platform design-system contract §14.
  *
  * Token count summary — v1.3.0
  * -----------------------------------------------------------------------------
