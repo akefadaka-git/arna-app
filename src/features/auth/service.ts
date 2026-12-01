@@ -216,15 +216,15 @@
  * -----------------------------------------------------------------------------
  * Token storage policy — INTERIM FREEZE (§6.6)
  * -----------------------------------------------------------------------------
- * Freeze §6.6 defers the persistence decision to Stage 12 and lists
- * three candidates (in-memory, sessionStorage, localStorage — the
- * last prohibited by default). §6.6 also requires integration
+ * The browser SPA keeps the transient bearer token in memory only;
+ * the shared HttpOnly SSO cookie restores identity after reload. The
+ * server remains authoritative for session validity and access.
  * testing of refresh-from-cold-load before the decision is final.
  *
  * That verification cannot be performed from within a chat; it needs
  * a running backend. The interim freeze is therefore:
  *
- *   ★ sessionStorage for the token
+ *   ★ in-memory only for the transient bearer token; HttpOnly cookie for SSO
  *
  * Rationale: candidate A (in-memory) depends on refresh-from-cold-
  * load working as hoped, which is UNVERIFIED. Candidate C is
