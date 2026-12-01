@@ -73,22 +73,12 @@
  * rationale. (Preserved from workspace-entry/main.ts v1.0.3.)
  *
  * -----------------------------------------------------------------------------
- * Token storage policy — interim freeze (§6.6)
+ * Token storage policy — cookie-restored memory-only browser auth
  * -----------------------------------------------------------------------------
- * The explicit { tokenStorage: 'session' } below matches the
- * workspace entry and the interim freeze decision documented in
- * Unit 12.4. When the §6.6 refresh-from-cold-load verification
- * completes and candidate A (in-memory) is confirmed, this value
- * becomes 'memory' — a one-word change in the workspace entry and
- * here. No other file changes.
- *
- * The shared storage value matters for SSO across subdomains. The
- * Sanctum session cookie is scoped to .maalearna.com.et, so a user
- * who authenticates on any sibling origin is restored on the others
- * by the same bootstrapSession() call this file invokes (via
- * bootstrapApp). The storage policy governs where the bearer token
- * is held after that restoration; it does not affect whether the
- * session cookie is honoured.
+ * This entry explicitly selects in-memory bearer-token storage. The
+ * HttpOnly parent-domain SSO cookie restores the authenticated user
+ * after reload and across approved first-party subdomains. No bearer
+ * token is persisted in localStorage or sessionStorage.
  *
  * -----------------------------------------------------------------------------
  * The intermediate state — the admin router is not yet runnable
@@ -154,9 +144,9 @@ export async function startAdmin(): Promise<void> {
    * app.use(router) below starts Vue Router's initial navigation
    * synchronously; the router guards evaluate during that navigation
    * and read the auth store. If the store were constructed before
-   * bootstrapApp installed the in-memory token adapter, it would hold
-   * a null token and the guard would redirect every authenticated
-   * route to /login. See workspace-entry/main.ts v1.0.2 for the
+   * bootstrapApp restored the cookie-authenticated user before the
+   * router's initial navigation, the guard could incorrectly redirect
+   * a valid SSO session to /login. See workspace-entry/main.ts v1.0.2 for the
    * revision that established this ordering; the reasoning is
    * identical here.
    * ──────────────────────────────────────────────────────────────────
