@@ -207,8 +207,8 @@
  * Layer:     Features (Governance domain)
  * Version:   1.1.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
+ * Authority: ARNA shared UI component contract §9 (Localization)
+ *            ARNA unified-platform architecture contract §9.1 (Amharic-first)
  *            Governance domain GovernanceBodyResource.php (G2a file 11
  *              of 17)
  *            Governance domain GovernanceTermResource.php (G2b file
