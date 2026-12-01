@@ -86,13 +86,12 @@
  * preloader and the view. See the 1.0.3 revision entry.
  *
  * -----------------------------------------------------------------------------
- * Token storage policy — interim freeze (§6.6)
+ * Token storage policy — cookie-restored memory-only browser auth
  * -----------------------------------------------------------------------------
- * The explicit { tokenStorage: 'session' } below is the Stage 12
- * interim freeze decision documented in Unit 12.4. When the §6.6
- * refresh-from-cold-load verification completes and candidate A
- * (in-memory) is confirmed, this value becomes 'memory' — a one-word
- * change. No other file changes.
+ * The entry explicitly selects in-memory bearer-token storage. The
+ * browser's HttpOnly parent-domain SSO cookie restores identity after
+ * reload and across approved subdomains; no bearer token is persisted
+ * in localStorage or sessionStorage.
  *
  * -----------------------------------------------------------------------------
  * No Vite-specific code
@@ -130,9 +129,9 @@ export async function startWorkspace(): Promise<void> {
    * app.use(router) below starts Vue Router's initial navigation
    * synchronously; the router guards evaluate during that navigation
    * and read the auth store. If the store were constructed before
-   * bootstrapApp installed the in-memory token adapter, it would hold
-   * a null token and the guard would redirect every authenticated
-   * route to /login. See the 1.0.2 revision entry.
+   * bootstrapApp restored the cookie-authenticated user before the
+   * router's initial navigation, the guard could incorrectly redirect
+   * a valid SSO session to /login. See the 1.0.2 revision entry.
    * ──────────────────────────────────────────────────────────────────
    */
   await bootstrapApp(pinia, { tokenStorage: 'memory' });
