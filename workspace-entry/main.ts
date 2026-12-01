@@ -130,12 +130,12 @@ export async function startWorkspace(): Promise<void> {
    * app.use(router) below starts Vue Router's initial navigation
    * synchronously; the router guards evaluate during that navigation
    * and read the auth store. If the store were constructed before
-   * bootstrapApp installed the sessionStorage adapter, it would hold
+   * bootstrapApp installed the in-memory token adapter, it would hold
    * a null token and the guard would redirect every authenticated
    * route to /login. See the 1.0.2 revision entry.
    * ──────────────────────────────────────────────────────────────────
    */
-  await bootstrapApp(pinia, { tokenStorage: 'session' });
+  await bootstrapApp(pinia, { tokenStorage: 'memory' });
 
   app.use(router);
 
