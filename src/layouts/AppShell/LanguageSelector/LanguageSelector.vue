@@ -247,6 +247,7 @@ function onSelect(key: string): void {
         type="button"
         variant="ghost"
         size="md"
+        icon-only
         :aria-haspopup="ariaHaspopup"
         :aria-expanded="ariaExpanded"
         :aria-controls="ariaControls"
