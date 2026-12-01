@@ -196,3 +196,22 @@ test('shareholder lookup does not expose KYC or private contact data for autofil
     assert.ok(!view.includes(englishLabel), `Unexpected English proxy form label: ${englishLabel}`);
   }
 });
+
+
+test('governance proxy route opens the reviewer queue while the shareholder portal stays self-scoped', () => {
+  const governanceProxyRoute = workspaceRoutes.match(
+    /\\{\\s*path: 'governance\\/proxies'[\\s\\S]*?\\n      \\},/,
+  );
+  assert.ok(governanceProxyRoute, 'governance proxy route must exist');
+  assert.match(governanceProxyRoute[0], /component: \\(\\) => import\\('@\\/features\\/governance\\/ProxyAuthorizationView\\.vue'\\)/);
+  assert.match(governanceProxyRoute[0], /props: \\{\\s*reviewMode: true\\s*\\}/);
+
+  const shareholderProxyRoute = portalRoutes.match(
+    /\\{\\s*path: 'my\\/proxies'[\\s\\S]*?\\n      \\},/,
+  );
+  assert.ok(shareholderProxyRoute, 'shareholder self-service proxy route must exist');
+  assert.match(shareholderProxyRoute[0], /MyProxyAuthorizationsPage\\.vue/);
+  assert.doesNotMatch(shareholderProxyRoute[0], /reviewMode/);
+  assert.match(portal, /<ProxyAuthorizationView[^>]*:shareholder-id="identity\\.shareholder\\.value\\.id"/);
+  assert.doesNotMatch(portal, /review-mode/);
+});
