@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "ማሌ ዓርና ስማርት ሲስተም (ማሴስ)",
-  "short_name": "ማሴስ",
+  "name": "ዓርና ኢንተርፕራይዝ ስማርት ሲስተም",
+  "short_name": "ዓርና",
   "description": "የማሌ ዓርና አክሲዮን ማኅበር የድርጅት አስተዳደርና የባለአክሲዮን አገልግሎት ስርዓት።",
   "lang": "am",
   "dir": "ltr",
@@ -17,12 +17,6 @@
     "productivity"
   ],
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
     {
       "src": "/favicon.png",
       "sizes": "32x32",
