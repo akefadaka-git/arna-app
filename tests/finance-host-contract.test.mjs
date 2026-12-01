@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes] = await Promise.all([
+const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes, financeDashboard] = await Promise.all([
   readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../package.json', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/index.ts', import.meta.url), 'utf8'),
@@ -13,6 +13,7 @@ const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoute
   readFile(new URL('../src/router/guards.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/finance/FinanceDashboardView.vue', import.meta.url), 'utf8'),
 ]);
 
 test('Finance is an independent fifth static build with its own domain artifact', () => {
@@ -59,4 +60,13 @@ test('Admin and Shareholder Portal enforce application-level permissions at thei
 test('Finance branding and launcher labels use the canonical ARNA identity', () => {
   assert.match(labels, /label: 'መተግበሪያዎች'/);
   assert.doesNotMatch(labels, /ማሴስ|MASES/i);
+});
+
+test('Finance landing dashboard supports app-authorized roles without entity-view grants', () => {
+  assert.match(routes, /name: 'finance-dashboard'/);
+  assert.match(routes, /FinanceDashboardView\.vue/);
+  assert.match(routes, /permission: 'finance\.entity\.view'/);
+  assert.match(financeDashboard, /auth\.hasPermission\('finance\.entity\.view'\)/);
+  assert.match(financeDashboard, /v-if="canOpenFinanceWorkspace"/);
+  assert.match(financeDashboard, /finance-dashboard-no-workspace-permission/);
 });
