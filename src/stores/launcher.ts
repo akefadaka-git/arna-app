@@ -7,7 +7,7 @@
  * Layer:     Stores (Architecture Freeze §13.2)
  * Version:   1.1.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §13   State architecture
  *              §20.1 GET /api/launcher contract
  *              §9.5  Bilingual name resolution (render-time, not here)
