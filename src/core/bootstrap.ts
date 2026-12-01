@@ -33,8 +33,8 @@
  * -----------------------------------------------------------------------------
  * Purpose
  * -----------------------------------------------------------------------------
- * The single shared startup routine for both builds (workspace-entry
- * and portal-entry). Performs four things, in order:
+ * The single shared startup routine for the authenticated browser builds
+ * (Workspace, Admin, Finance and Shareholder Portal). Performs four things, in order:
  *
  *   1. Keep the auth token in the in-memory storage adapter. The shared
  *      HttpOnly SSO cookie restores identity after reload and across hosts. Must run BEFORE any store is created, because
@@ -48,9 +48,9 @@
  *   3. Wire the tenant → cache $onAction subscription (§8.5, §13.5).
  *
  *   4. Restore the session by calling the auth service's
- *      bootstrapSession() (Unit 12.3), which reads the stored token,
- *      fetches GET /api/user if a token is present, and hydrates the
- *      auth, tenant, and locale stores.
+ *      bootstrapSession() (Unit 12.3), which attempts GET /api/user
+ *      unconditionally so the HttpOnly SSO cookie can restore identity
+ *      even when no in-memory bearer token exists.
  *
  * The routine returns the session status so the entry point can react
  * (e.g. show an offline banner when the status is 'network-error').
@@ -213,12 +213,11 @@ export interface BootstrapOptions {
    *   undefined  →  do not install any adapter; the store keeps
    *                 whatever it currently has (its in-memory default,
    *                 or a caller-installed adapter)
-   *   'session'  →  install the sessionStorage adapter (interim §6.6
-   *                 freeze); this is what both production entry points
-   *                 pass
+   *   'session'  →  install the legacy sessionStorage adapter for
+   *                 explicit compatibility tests only; not production
    *   'memory'   →  install nothing; the store's default in-memory
-   *                 storage remains in effect; this is the recommended
-   *                 option for tests
+   *                 storage remains in effect; required for production
+   *                 browser SPAs and recommended for tests
    */
   readonly tokenStorage?: 'session' | 'memory';
 }
@@ -293,9 +292,9 @@ export async function bootstrapApp(
 /**
  * Install the auth token storage adapter, if the caller requested one.
  *
- * See the file header comment §"Token storage policy". When `kind` is
- * undefined or 'memory', no adapter is installed and the store keeps
- * its default (in-memory) storage.
+ * Production browser SPAs select `memory`, so no persistent adapter is
+ * installed. The legacy `session` adapter is retained only for explicit
+ * compatibility tests and must not be selected by production entries.
  */
 function installAuthTokenStorage(
   kind: 'session' | 'memory' | undefined,
