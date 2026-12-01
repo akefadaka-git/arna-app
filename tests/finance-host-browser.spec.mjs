@@ -13,7 +13,7 @@ async function authenticateFinanceRole(page, permissions) {
     default_tenant_id: 7,
     roles: [],
     permissions,
-    tenants: [],
+    tenants: [{ id: 7, slug: 'test-tenant', name: 'Test Tenant', is_active: true }],
   };
 
   await page.route('**/api/**', async (route) => {
