@@ -95,7 +95,7 @@ textarea {
   --arna-color-text-muted: var(--arna-color-neutral-400);
   --arna-color-text-inverse: var(--arna-color-neutral-50);
   --arna-color-text-inverse-secondary: var(--arna-color-neutral-200);
-  --arna-color-text-brand: var(--arna-color-crimson-300);
+  --arna-color-text-brand: var(--arna-color-crimson-200);
   --arna-color-text-accent: var(--arna-color-gold-300);
   --arna-color-text-success: var(--arna-color-success-100);
   --arna-color-text-warning: var(--arna-color-warning-100);
@@ -123,8 +123,8 @@ textarea {
   --arna-color-action-ghost-hover: var(--arna-color-neutral-700);
   --arna-color-action-danger: var(--arna-color-crimson-500);
   --arna-color-action-danger-hover: var(--arna-color-crimson-600);
-  --arna-color-action-link: var(--arna-color-crimson-300);
-  --arna-color-action-link-hover: var(--arna-color-crimson-200);
+  --arna-color-action-link: var(--arna-color-crimson-200);
+  --arna-color-action-link-hover: var(--arna-color-crimson-100);
   --arna-color-icon-primary: var(--arna-color-neutral-200);
   --arna-color-icon-secondary: var(--arna-color-neutral-400);
   --arna-color-icon-inverse: var(--arna-color-neutral-50);
@@ -186,7 +186,7 @@ textarea {
     --arna-color-text-muted: var(--arna-color-neutral-400);
     --arna-color-text-inverse: var(--arna-color-neutral-50);
     --arna-color-text-inverse-secondary: var(--arna-color-neutral-200);
-    --arna-color-text-brand: var(--arna-color-crimson-300);
+    --arna-color-text-brand: var(--arna-color-crimson-200);
     --arna-color-text-accent: var(--arna-color-gold-300);
     --arna-color-text-success: var(--arna-color-success-100);
     --arna-color-text-warning: var(--arna-color-warning-100);
@@ -214,8 +214,8 @@ textarea {
     --arna-color-action-ghost-hover: var(--arna-color-neutral-700);
     --arna-color-action-danger: var(--arna-color-crimson-500);
     --arna-color-action-danger-hover: var(--arna-color-crimson-600);
-    --arna-color-action-link: var(--arna-color-crimson-300);
-    --arna-color-action-link-hover: var(--arna-color-crimson-200);
+    --arna-color-action-link: var(--arna-color-crimson-200);
+    --arna-color-action-link-hover: var(--arna-color-crimson-100);
     --arna-color-icon-primary: var(--arna-color-neutral-200);
     --arna-color-icon-secondary: var(--arna-color-neutral-400);
     --arna-color-icon-inverse: var(--arna-color-neutral-50);
