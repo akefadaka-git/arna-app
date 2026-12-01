@@ -283,7 +283,7 @@ function onRetry(): void {
     />
 
     <!-- ============================================================
-         Empty
+         Empty — no applications are authorized and ready
          ============================================================ -->
     <EmptyState
       v-else-if="state === 'empty'"
@@ -292,15 +292,75 @@ function onRetry(): void {
     />
 
     <!-- ============================================================
-         Ready — the tile grid
+         Search and category filters — only authorized applications
+         ============================================================ -->
+    <div
+      v-if="applications.length > 0 && state !== 'loading' && state !== 'error'"
+      class="launcher-grid__controls"
+    >
+      <div class="launcher-grid__search">
+        <label for="launcher-grid-search">{{ labels.searchLabel }}</label>
+        <input
+          id="launcher-grid-search"
+          v-model="searchQuery"
+          type="search"
+          autocomplete="off"
+          :placeholder="labels.searchPlaceholder"
+          data-testid="launcher-grid-search"
+        />
+      </div>
+
+      <div
+        v-if="categories.length > 0"
+        class="launcher-grid__categories"
+        role="group"
+        :aria-label="labels.categoryFilterLabel"
+        data-testid="launcher-grid-categories"
+      >
+        <button
+          type="button"
+          class="launcher-grid__category"
+          :data-active="selectedCategory === 'all'"
+          :aria-pressed="selectedCategory === 'all'"
+          data-testid="launcher-grid-category"
+          @click="selectedCategory = 'all'"
+        >
+          {{ labels.categoryAllLabel }}
+        </button>
+        <button
+          v-for="category in categories"
+          :key="category"
+          type="button"
+          class="launcher-grid__category"
+          :data-active="selectedCategory === category"
+          :aria-pressed="selectedCategory === category"
+          data-testid="launcher-grid-category"
+          @click="selectedCategory = category"
+        >
+          {{ labels.categoryLabels[category] ?? category }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         No matches — filters never change the authorized source list
+         ============================================================ -->
+    <EmptyState
+      v-else-if="state === 'no-results'"
+      :title="labels.noResultsTitle"
+      :description="labels.noResultsDescription"
+    />
+
+    <!-- ============================================================
+         Ready — the filtered authorized tile grid
          ============================================================ -->
     <ul
-      v-else
+      v-else-if="state === 'ready'"
       class="launcher-grid__list"
       data-testid="launcher-grid-grid"
     >
       <li
-        v-for="app in applications"
+        v-for="app in filteredApplications"
         :key="app.slug"
         class="launcher-grid__item"
         data-testid="launcher-grid-item"
