@@ -314,7 +314,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
   min-width: 0;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .arana-footer-content {
     flex-direction: row;
     align-items: center;
@@ -437,7 +437,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
 
 </style>
 
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .arana-footer-content__copyright {
     width: auto;
     flex: 1 1 auto;

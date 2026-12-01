@@ -981,7 +981,7 @@ function onMaintenanceDismiss(): void {
   }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .app-shell__footer-preferences {
     width: auto;
     flex: 0 0 auto;

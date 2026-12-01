@@ -116,8 +116,8 @@ test('mobile footer attribution and legal links fill the available row', () => {
   const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
   assert.match(footer, /\.arana-footer-content__copyright\s*\{[^}]*width:\s*100%/s);
   assert.match(footer, /\.arana-footer-content__links\s*\{[^}]*width:\s*100%/s);
-  assert.match(footer, /@media\s*\(min-width:\s*640px\)[\s\S]*\.arana-footer-content__copyright\s*\{[^}]*width:\s*auto/s);
-  assert.match(footer, /@media\s*\(min-width:\s*640px\)[\s\S]*\.arana-footer-content__links\s*\{[^}]*width:\s*auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.arana-footer-content__copyright\s*\{[^}]*width:\s*auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.arana-footer-content__links\s*\{[^}]*width:\s*auto/s);
 });
 
 
@@ -125,6 +125,6 @@ test('footer slot stacks legal content and theme preferences on mobile, then res
   const footer = readFileSync('src/layouts/AppShell/AppFooter/AppFooter.vue', 'utf8');
   const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
   assert.match(footer, /\.app-footer__slot\s*\{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/s);
-  assert.match(footer, /@media\s*\(min-width:\s*640px\)[\s\S]*\.app-footer__slot\s*\{[^}]*flex-direction:\s*row/s);
-  assert.match(shellLayout, /@media\s*\(min-width:\s*640px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-footer__slot\s*\{[^}]*flex-direction:\s*row/s);
+  assert.match(shellLayout, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto/s);
 });

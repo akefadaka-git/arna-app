@@ -352,7 +352,7 @@ const regionCount = computed<number>(() => {
    mobile the column layout makes `justify-content` a no-op on the block
    axis — the mobile base is already `flex-start` for every region.
    ============================================================================ */
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .app-footer {
     flex-direction: row;
     align-items: center;
