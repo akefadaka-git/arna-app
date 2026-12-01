@@ -2,11 +2,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.APP_SHELLS_URL ?? 'http://127.0.0.1:4175/tests/fixtures/app-shells.html';
-const surfaces = [
+const requestedSurface = process.env.APP_SHELL_SURFACE;
+const allSurfaces = [
   { key: 'workspace', label: 'Workspace' },
   { key: 'portal', label: 'Shareholder Portal' },
   { key: 'admin', label: 'Administration' },
 ];
+const surfaces = requestedSurface
+  ? allSurfaces.filter((surface) => surface.key === requestedSurface)
+  : allSurfaces;
+if (requestedSurface && surfaces.length === 0) {
+  throw new Error(`Unsupported APP_SHELL_SURFACE: ${requestedSurface}`);
+}
 const viewports = [
   { width: 320, height: 740 },
   { width: 360, height: 800 },
