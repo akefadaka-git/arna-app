@@ -70,23 +70,18 @@
                the noscript fallback, and the Vite entry <script> are
                byte-for-byte identical to 1.1.0.
 
-      1.3.0  — SVG favicon and Web App Manifest (L-2.5):
-               · Added a <link rel="icon" type="image/svg+xml" />
-                 reference to /favicon.svg, placed BEFORE the existing
-                 PNG favicon reference. Browsers that support SVG
-                 favicons (Chrome 80+, Firefox 90+, Safari 14+,
-                 Edge, every modern mobile browser) use the SVG;
-                 those that do not fall through to the next icon
-                 reference, which is the existing PNG.
+      1.3.0  — Web App Manifest and canonical PNG favicon (L-2.5):
+               · The approved /favicon.png remains the sole active
+                 favicon. The draft /favicon.svg is not approved and
+                 must not be linked by any host until formally
+                 approved as the replacement.
                · Added a <link rel="manifest" /> reference to
                  /manifest.webmanifest. The manifest is shared with
                  the workspace build — Vite copies public/ into both
                  output directories, so dist/manifest.webmanifest and
                  dist-portal/manifest.webmanifest are byte-identical.
-               · No existing meta tag, link, script, noscript
-                 fallback, or inline preloader style changed. The
-                 file is byte-for-byte identical to 1.2.0 except for
-                 the two new <link> elements and this revision entry.
+               · The canonical PNG favicon link remains unchanged.
+                 No favicon asset was replaced.
 
                The change is the portal counterpart of L-2.4
                (workspace-entry/index.html 1.3.0). The two entry
