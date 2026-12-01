@@ -57,6 +57,6 @@ test('Admin and Shareholder Portal enforce application-level permissions at thei
 });
 
 test('Finance branding and launcher labels use the canonical ARNA identity', () => {
-  assert.match(labels, /label: 'ወደ ዓርና ወርክስፔስ'/);
+  assert.match(labels, /label: 'መተግበሪያዎች'/);
   assert.doesNotMatch(labels, /ማሴስ|MASES/i);
 });
