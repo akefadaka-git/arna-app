@@ -17,7 +17,9 @@ test('Finance workspace route and navigation are unique and permission-gated', (
   assert.match(routes, /component:\s*\(\)\s*=>\s*import\('@\/features\/finance\/FinanceWorkspaceView\.vue'\)/);
   assert.match(routes, /meta:\s*\{\s*permission:\s*'finance\.entity\.view'\s*\}/);
   assert.equal((shell.match(/id:\s*'finance'/g) ?? []).length, 2);
-  assert.match(shell, /export const financeNavItems:[\\s\\S]*?id: 'finance'[\\s\\S]*?permission: 'finance\\.entity\\.view'/);
+  const financeNav = shell.split('export const financeNavItems:')[1]?.split('export const financeUserMenuItems:')[0] ?? '';
+  assert.match(financeNav, /id:\\s*'finance'/);
+  assert.match(financeNav, /permission:\\s*'finance\\.entity\\.view'/);
   assert.match(shell, /id:\s*'finance'[\s\S]*?to:\s*'\/finance'[\s\S]*?permission:\s*'finance\.entity\.view'/);
 });
 
