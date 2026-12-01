@@ -375,11 +375,12 @@ const regionCount = computed<number>(() => {
 
   .app-footer__slot {
     /*
-     * Reset the mobile width: 100% so flex-basis:auto is based on
-     * the slot's content at tablet/desktop widths. Otherwise the
-     * slot can claim the full row before copyright/version are laid
-     * out and cause avoidable wrapping.
+     * Restore the horizontal region layout when the viewport can
+     * accommodate legal content and theme preferences side by side.
      */
+    flex-direction: row;
+    align-items: center;
+    gap: var(--arna-space-4);
     width: auto;
     flex: 1 1 auto;
   }
@@ -435,7 +436,9 @@ const regionCount = computed<number>(() => {
    ============================================================================ */
 .app-footer__slot {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--arna-space-2);
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;

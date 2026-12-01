@@ -998,3 +998,10 @@ html[data-theme="dark"] .app-shell {
 }
 
 </style>
+
+@media (min-width: 640px) {
+  .app-shell__footer-preferences {
+    width: auto;
+    flex: 0 0 auto;
+  }
+}
