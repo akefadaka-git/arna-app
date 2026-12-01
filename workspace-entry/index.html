@@ -371,30 +371,7 @@
     />
     <meta name="twitter:image" content="/logo.png" />
 
-    <!--
-      SVG favicon (L-2.4, 1.3.0). Declared FIRST so browsers that
-      support SVG favicons (Chrome 80+, Firefox 90+, Safari 14+,
-      Edge, every modern mobile browser) select it. The mark is
-      a compact derivation of the corporate emblem — see
-      public/favicon.svg's own header comment for the design
-      rationale and its review status.
-
-      A browser that does not support SVG favicons ignores this
-      <link> and falls through to the PNG reference below. Both
-      are declared for exactly that reason.
-    -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-
-    <!--
-      PNG favicon. The compatibility floor — served to browsers
-      that do not support SVG favicons, and used by any surface
-      that reads the manifest's icon list without SVG support.
-      Absolute path; see the file header comment §"Why favicon
-      and manifest links use absolute paths".
-
-      This file was the sole favicon reference from version 1.0.1
-      through 1.2.0. It is retained unchanged.
-    -->
+    <!-- Canonical ARNA favicon shared by every platform surface. -->
     <link rel="icon" type="image/png" href="/favicon.png" />
 
     <!--
