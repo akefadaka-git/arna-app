@@ -9,7 +9,7 @@ const canOpenFinanceWorkspace = computed(() => auth.hasPermission('finance.entit
 </script>
 
 <template>
-  <main class="finance-dashboard" data-testid="finance-dashboard">
+  <section class="finance-dashboard" data-testid="finance-dashboard">
     <header class="finance-dashboard__header">
       <p class="finance-dashboard__eyebrow">MAALE ARNA SHARE COMPANY</p>
       <h1>የፋይናንስ ዳሽቦርድ</h1>
@@ -41,7 +41,7 @@ const canOpenFinanceWorkspace = computed(() => auth.hasPermission('finance.entit
         የፋይናንስ ሥራ ቦታ ፈቃድ አልተመደበም። የሥራ ቦታ መዳረሻ በተገቢው ሚና እና ፈቃድ ሲፈቀድ ይታያል።
       </p>
     </section>
-  </main>
+  </section>
 </template>
 
 <style scoped>
