@@ -67,8 +67,8 @@
  * Layer:     Features (Stage 12 — Authentication UI)
  * Version:   1.3.0
  * Status:    ACTIVE — Owner-authorized enhancement
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6, §6.5, §6.6, §13
- *            MASES_PHASE_2_UI_COMPONENT_CATALOG.md §26.2
+ * Authority: ARNA unified-platform architecture contract §6, §6.5, §6.6, §13
+ *            ARNA shared UI component contract §26.2
  *
  * -----------------------------------------------------------------------------
  * Revision history
