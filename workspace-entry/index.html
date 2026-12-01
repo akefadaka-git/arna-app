@@ -140,10 +140,10 @@
       Why favicon and manifest links use absolute paths
       ---------------------------------------------------------------------
       Vite copies the project's `public/` directory to the output
-      root without a prefix. `public/favicon.svg` becomes
-      `dist/favicon.svg`. An absolute path resolves correctly in both
-      the dev server and the production build. The same reasoning
-      applies to /favicon.png, /manifest.webmanifest, /logo.png,
+      root without a prefix. The canonical `public/favicon.png`
+      becomes `dist/favicon.png`. An absolute path resolves correctly
+      in both the dev server and the production build. The same
+      reasoning applies to /manifest.webmanifest, /logo.png,
       /apple-touch-icon.png, and any future assets placed in
       `public/`.
 
