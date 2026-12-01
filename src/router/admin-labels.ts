@@ -354,7 +354,6 @@ export const adminUserMenuItems: ReadonlyArray<UserMenuItem> = [
     id: 'go-to-workspace',
     label: 'ወደ ARNA ወርክስፔስ',
     icon: 'layout-grid',
-    permission: 'app.app.access',
   },
   ...arnaUserMenuItems,
 ];
