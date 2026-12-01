@@ -7,8 +7,8 @@
  * Layer:     Core (router configuration)
  * Version:   1.0.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
+ * Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
+ *            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
  *
  * -----------------------------------------------------------------------------
  * Purpose
@@ -229,4 +229,19 @@ export const launcherGridLabels: LauncherGridLabels = {
    * delivered label sets.
    */
   errorRetryLabel: 'እንደገና ይሞክሩ',
+
+  searchLabel: 'አፕሊኬሽን ፈልግ',
+  searchPlaceholder: 'በስም፣ በመግለጫ ወይም በድረ-ገጽ ፈልግ…',
+  categoryFilterLabel: 'በምድብ ይምረጡ',
+  categoryAllLabel: 'ሁሉም',
+  categoryLabels: {
+    financial: 'ፋይናንስ',
+    operational: 'ኦፕሬሽን',
+    governance: 'አስተዳደር',
+    administrative: 'አስተዳደር',
+    shareholder: 'ባለአክሲዮን',
+    platform: 'መድረክ',
+  },
+  noResultsTitle: 'የሚዛመዱ አፕሊኬሽኖች የሉም',
+  noResultsDescription: 'የፍለጋ ቃልዎን ወይም የምድብ ምርጫዎን ይቀይሩ።',
 };
