@@ -1642,7 +1642,6 @@ export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
     id: 'go-to-workspace',
     label: 'ወደ ዓርና ወርክስፔስ',
     icon: 'layout-grid',
-    permission: 'app.app.access',
   },
   ...arnaUserMenuItems,
 ];
@@ -1864,7 +1863,6 @@ export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
     id: 'go-to-workspace',
     label: 'ወደ መተግበሪያዎች',
     icon: 'layout-grid',
-    permission: 'app.app.access',
   },
   ...arnaUserMenuItems,
 ];
