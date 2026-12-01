@@ -512,7 +512,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/AuthenticatedLayout'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, applicationAccess: 'app.app.access' },
     children: [
       // -----------------------------------------------------------------------
       // Root redirect: / → /launcher
