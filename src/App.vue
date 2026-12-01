@@ -7,8 +7,8 @@
  Layer:     Root (application entry)
  Version:   1.0.2
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9, §13.2, §17.3
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+ Authority: ARNA unified-platform architecture contract §9, §13.2, §17.3
+            ARNA unified-platform design-system contract v1.0.0
 
  -----------------------------------------------------------------------------
  Revision history
