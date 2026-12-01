@@ -42,6 +42,7 @@ test('all entry documents identify the ARNA product', async () => {
     ['../workspace-entry/index.html', 'ARNA Workspace'],
     ['../portal-entry/index.html', 'ARNA Shareholder Portal'],
     ['../admin-entry/index.html', 'ARNA Administration'],
+    ['../finance-entry/index.html', 'ARNA Finance'],
     ['../public-entry/index.html', 'ARNA'],
   ];
   for (const [path, brand] of expected) {
@@ -59,6 +60,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
     '../workspace-entry/index.html',
     '../portal-entry/index.html',
     '../admin-entry/index.html',
+    '../finance-entry/index.html',
     '../public-entry/index.html',
   ]) {
     const source = await read(path);
@@ -83,6 +85,7 @@ test('build environments use ARNA surface names', async () => {
     ['../.env.workspace', 'VITE_APP_NAME="ARNA Workspace"'],
     ['../.env.portal', 'VITE_APP_NAME="ARNA Shareholder Portal"'],
     ['../.env.admin', 'VITE_APP_NAME=ARNA Administration'],
+    ['../.env.finance', 'VITE_APP_NAME="ARNA Finance"'],
   ]) {
     assert.ok((await read(path)).includes(value), 'build environment must use its ARNA surface name');
   }
@@ -117,6 +120,11 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
   const bootstrap = await read('../src/core/bootstrap.ts');
   assert.ok(bootstrap.includes("const KEY = 'arna.auth_token'"));
   assert.ok(bootstrap.includes('sessionStorage.getItem(KEY)'));
+  for (const path of ['../workspace-entry/main.ts', '../portal-entry/main.ts', '../admin-entry/main.ts', '../finance-entry/main.ts']) {
+    const entry = await read(path);
+    assert.ok(entry.includes("tokenStorage: 'memory'"), `${path} must keep browser bearer tokens in memory`);
+    assert.ok(!entry.includes("tokenStorage: 'session'"), `${path} must not persist bearer tokens in sessionStorage`);
+  }
   assert.doesNotMatch(bootstrap, /mases\.auth_token|LEGACY_KEY|sessionStorage\.getItem\(KEY\)\s*\?\?/);
 
   const login = await read('../src/features/auth/LoginForm/LoginForm.vue');
