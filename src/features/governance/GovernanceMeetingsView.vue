@@ -143,10 +143,11 @@ async function transition(action: GovernanceMeetingLifecycleAction): Promise<voi
     notice.value = 'የስብሰባ ሁኔታ ተዘምኗል / Meeting lifecycle updated.';
     await load();
   } catch (error) {
-    errorMessage.value = error instanceof Error
+    const message = error instanceof Error
       ? error.message
       : 'ሁኔታውን ማዘመን አልተቻለም። መረጃውን እንደገና ያውርዱ።';
     await load();
+    errorMessage.value = message;
   } finally {
     saving.value = false;
   }

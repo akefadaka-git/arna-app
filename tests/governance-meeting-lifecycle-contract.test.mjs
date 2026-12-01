@@ -23,13 +23,13 @@ test('meeting API exposes versioned lifecycle transitions against canonical endp
 });
 
 test('meeting lifecycle workspace uses dedicated permission and is discoverable', () => {
-  assert.match(routes, /path: 'governance\\/meetings'/);
-  assert.match(routes, /permission: 'governance\\.meeting\\.view'/);
-  assert.match(overview, /to="\\/governance\\/meetings"/);
+  assert.ok(routes.includes("path: 'governance/meetings'"));
+  assert.ok(routes.includes("permission: 'governance.meeting.view'"));
+  assert.ok(overview.includes('to="/governance/meetings"'));
 });
 
 test('cancellation requires a reason and every transition supplies the current version', () => {
-  assert.match(view, /action === 'cancel' && !cancelReason\\.value\\.trim\\(\\)/);
-  assert.match(view, /meeting\\.version/);
-  assert.match(view, /data-testid="governance-meeting-lifecycle"/);
+  assert.ok(view.includes("action === 'cancel' && !cancelReason.value.trim()"));
+  assert.ok(view.includes('meeting.version'));
+  assert.ok(view.includes('data-testid="governance-meeting-lifecycle"'));
 });
