@@ -17,6 +17,6 @@ test('workspace dashboard navigation points to a registered route', () => {
 test('workspace route tree enforces application access separately from feature permissions', () => {
   assert.match(
     routes,
-    /meta:\\s*\\{\\s*requiresAuth:\\s*true,\\s*applicationAccess:\\s*'app\\.app\\.access'\\s*\\}/,
+    /meta:\s*\{\s*requiresAuth:\s*true,\s*applicationAccess:\s*'app\.app\.access'\s*\}/,
   );
 });
