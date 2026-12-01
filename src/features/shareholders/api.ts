@@ -159,6 +159,7 @@ export interface ShareholderUserSummary {
 export interface Shareholder {
   readonly id: number;
   readonly tenant_id: number;
+  readonly shareholder_number: string | null;
   readonly shareholder_type: string;
 
   readonly full_name: string;
