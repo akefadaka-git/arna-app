@@ -145,15 +145,15 @@
  Layer:     Features (Loan domain)
  Version:   1.0.2
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9.x
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §11.4, §11.5,
+ Authority: ARNA shared UI component contract §9.x
+            ARNA unified-platform design-system contract v1.0.0
+            ARNA unified-platform architecture contract §11.4, §11.5,
               §13.3, §22 STAGE WF
             Loan domain LoanProductController.php (A.74, verified
               against source)
             Loan domain LoanProductResource.php (A.70, CR-L2, verified
               against source)
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             CR-WORKSPACE-TITLE Phase 1 (this revision)
 
  -----------------------------------------------------------------------------
