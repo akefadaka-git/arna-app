@@ -348,11 +348,10 @@ function installApiClientProviders(pinia: Pinia): void {
 }
 
 /**
- * The sessionStorage-backed token storage. Used for the interim §6.6
- * freeze. This is the ONLY storage adapter installed by the bootstrap;
- * the tenant and locale stores keep their default localStorage
- * adapters, matching the frozen §13.4 persistence rules (only the token
- * is affected by the §6.6 deferral).
+ * Legacy sessionStorage-backed token storage. Retained behind the
+ * AuthTokenStorage interface for explicit compatibility tests only.
+ * Production browser entries must select the in-memory default; the
+ * HttpOnly SSO cookie restores identity after reload and across hosts.
  *
  * The storage key is namespaced (`arna.auth_token`). Only the canonical ARNA key is read, written and cleared; no legacy
  * storage key is consulted.
