@@ -56,6 +56,23 @@ $fixture = DB::transaction(function (): array {
         );
     }
 
+    $permissions['app.finance.access'] = Permission::query()->firstOrCreate(
+        ['slug' => 'app.finance.access'],
+        [
+            'name_am' => 'የፋይናንስ መዳረሻ',
+            'name_en' => 'Finance application access',
+            'description_am' => 'የፋይናንስ አፕሊኬሽን መግቢያ',
+            'description_en' => 'Access to the Finance application.',
+            'category' => 'platform',
+            'scope' => 'global',
+            'tenant_id' => null,
+            'application_id' => null,
+            'is_active' => true,
+            'is_system' => true,
+        ],
+    );
+
+
     $makeUser = static function (string $label, array $granted) use ($tenant, $permissions): array {
         $user = User::factory()->create([
             'first_name_en' => $label, 'is_active' => true,
