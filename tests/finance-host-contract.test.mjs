@@ -44,7 +44,7 @@ test('Finance uses the shared shell and permission-filtered navigation', () => {
 });
 
 test('Finance restores the existing first-party SSO identity before router installation', () => {
-  assert.match(entry, /bootstrapApp\(pinia, \{ tokenStorage: 'session' \}\)/);
+  assert.ok(entry.includes("bootstrapApp(pinia, { tokenStorage: 'memory' })"));
   assert.match(entry, /createAppRouter\('finance'\)/);
   assert.ok(entry.indexOf('await bootstrapApp') < entry.indexOf('app.use(router)'));
 });
