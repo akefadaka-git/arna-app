@@ -70,7 +70,7 @@ const canOpenFinanceWorkspace = computed(() => auth.hasPermission('finance.entit
 .finance-dashboard__header h1 {
   margin: 0;
   color: var(--arna-color-text-primary);
-  font-size: var(--arna-font-size-heading-xl);
+  font-size: var(--arna-font-size-heading-2);
   font-weight: var(--arna-font-weight-bold);
 }
 
@@ -101,7 +101,7 @@ const canOpenFinanceWorkspace = computed(() => auth.hasPermission('finance.entit
 .finance-dashboard__access h2 {
   margin: 0;
   color: var(--arna-color-text-primary);
-  font-size: var(--arna-font-size-heading-md);
+  font-size: var(--arna-font-size-heading-5);
 }
 
 .finance-dashboard__access p {
