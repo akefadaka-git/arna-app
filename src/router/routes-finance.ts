@@ -11,8 +11,8 @@ export const routesFinance: RouteRecordRaw[] = [
     children: [
       {
         path: '',
-        name: 'finance-home',
-        redirect: { name: 'finance-workspace' },
+        name: 'finance-dashboard',
+        component: () => import('@/features/finance/FinanceDashboardView.vue'),
       },
       {
         path: 'finance',
