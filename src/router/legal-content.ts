@@ -7,9 +7,9 @@
  * Layer:     Core (router configuration)
  * Version:   1.0.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2 (route tiers)
+ * Authority: ARNA shared UI component contract §9 (Localization)
+ *            ARNA unified-platform architecture contract §9.1 (Amharic-first)
+ *            ARNA unified-platform architecture contract §14.2 (route tiers)
  *
  * -----------------------------------------------------------------------------
  * Purpose
