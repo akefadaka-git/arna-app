@@ -153,8 +153,8 @@
    · It does not persist the password. Only the identifier is
      stored.
 
-   · It does not affect the bearer token storage policy (§6.6
-     interim freeze — sessionStorage). The two are independent.
+   · It does not affect the bearer token storage policy (in-memory
+     only); the separate HttpOnly SSO cookie is never exposed to JS.
 
  The localStorage write is wrapped in try/catch. On any storage
  error, remember-me is silently disabled and login proceeds. A
