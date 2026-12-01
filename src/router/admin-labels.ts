@@ -124,7 +124,7 @@
  *
  *     {
  *       id: 'go-to-workspace',
- *       label: 'ወደ ARNA ወርክስፔስ',
+ *       label: 'መተግበሪያዎች',
  *       icon: 'layout-grid',
  *       permission: 'app.app.access',
  *     }
