@@ -40,8 +40,8 @@ jobs:
       DB_DATABASE: arna_auth_sso_e2e
       DB_USERNAME: arna
       DB_PASSWORD: arna_auth_sso_e2e_password
-      CACHE_STORE: array
-      SESSION_DRIVER: array
+      CACHE_STORE: file
+      SESSION_DRIVER: file
       SESSION_DOMAIN: .maalearna.com.et
       SESSION_SECURE_COOKIE: "true"
       SESSION_HTTP_ONLY: "true"
