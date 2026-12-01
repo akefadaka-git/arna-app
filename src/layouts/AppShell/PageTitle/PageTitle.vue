@@ -7,8 +7,8 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.x (Layout)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1, §22 STAGE 11
+ Authority: ARNA shared UI component contract §6.x (Layout)
+            ARNA unified-platform architecture contract §15.1, §22 STAGE 11
 
  -----------------------------------------------------------------------------
  Purpose
