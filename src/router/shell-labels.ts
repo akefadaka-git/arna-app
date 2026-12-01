@@ -1640,7 +1640,7 @@ export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
 export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
   {
     id: 'go-to-workspace',
-    label: 'ወደ ማሴስ ወርክስፔስ',
+    label: 'ወደ ዓርና ወርክስፔስ',
     icon: 'layout-grid',
     permission: 'app.app.access',
   },
