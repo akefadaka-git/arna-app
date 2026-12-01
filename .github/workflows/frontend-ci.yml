@@ -69,6 +69,8 @@ jobs:
         run: npm run test:owner-governed-lifecycle-workflow-contract
       - name: Verify shareholder proxy authorization API and UI contract
         run: npm run test:proxy-authorization-contract
+      - name: Verify Governance meeting lifecycle API and UI contract
+        run: npm run test:governance-meeting-lifecycle-contract
       - name: Type-check and build all applications
         run: npm run build
       - name: Verify root entry points, local assets, and deployment policy

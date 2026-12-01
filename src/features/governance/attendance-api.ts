@@ -1,6 +1,8 @@
 import { api } from '@/core/api/client';
 
 export type MeetingKind = 'general_assembly' | 'board';
+export type GovernanceMeetingStatus = 'scheduled' | 'in_progress' | 'adjourned' | 'completed' | 'cancelled';
+export type GovernanceMeetingLifecycleAction = 'start' | 'adjourn' | 'resume' | 'complete' | 'cancel';
 export type AttendanceStatus = 'present' | 'late' | 'absent' | 'excused' | 'represented';
 
 export interface GovernanceMeeting {
@@ -13,7 +15,14 @@ export interface GovernanceMeeting {
   readonly meeting_kind: MeetingKind;
   readonly starts_at: string;
   readonly ends_at: string | null;
-  readonly status: string;
+  readonly status: GovernanceMeetingStatus;
+  readonly version: number;
+  readonly actual_started_at: string | null;
+  readonly actual_ended_at: string | null;
+  readonly adjourned_at: string | null;
+  readonly cancelled_at: string | null;
+  readonly cancelled_by: number | null;
+  readonly cancellation_reason: string | null;
   readonly attendance?: readonly AttendanceRecord[];
   readonly proxies?: readonly ProxyRecord[];
   readonly penalties?: readonly PenaltyRecord[];
@@ -76,6 +85,18 @@ export async function listGovernanceMeetings(): Promise<readonly GovernanceMeeti
 
 export async function getGovernanceMeeting(id: number): Promise<GovernanceMeeting> {
   return api.get<GovernanceMeeting>(`/api/governance/meetings/${id}`);
+}
+
+export async function transitionGovernanceMeeting(
+  meetingId: number,
+  action: GovernanceMeetingLifecycleAction,
+  expectedVersion: number,
+  reason?: string,
+): Promise<GovernanceMeeting> {
+  return api.post<GovernanceMeeting>(`/api/governance/meetings/${meetingId}/${action}`, {
+    expected_version: expectedVersion,
+    ...(reason?.trim() ? { reason: reason.trim() } : {}),
+  });
 }
 
 export async function createGovernanceMeeting(input: CreateMeetingInput): Promise<GovernanceMeeting> {
