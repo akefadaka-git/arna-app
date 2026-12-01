@@ -71,7 +71,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
 
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
   assert.equal(manifest.short_name, 'ዓርና');
-  assert.equal(manifest.name, 'ዓርና ስማርት ሲስተም');
+  assert.equal(manifest.name, 'ዓርና');
   assert.doesNotMatch(manifest.name, /MASES|ማሴስ/i);
   assert.ok(manifest.icons.some((icon) => icon.src === '/favicon.png'));
   assert.ok(manifest.icons.every((icon) => icon.src === '/favicon.png'));
@@ -80,21 +80,27 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
   assert.deepEqual(publicFavicon, rootFavicon, 'all app builds must ship the same canonical favicon bytes');
 });
 
-test('all five build environments use the canonical Amharic application name', async () => {
-  for (const path of [
-    '../.env.workspace',
-    '../.env.portal',
-    '../.env.admin',
-    '../.env.finance',
-    '../.env.public',
-  ]) {
+test('all five build environments use the canonical app name and platform label', async () => {
+  const expected = new Map([
+    ['../.env.workspace', 'ወርክስፔስ'],
+    ['../.env.portal', 'ባለአክሲዮን ፖርታል'],
+    ['../.env.admin', 'አድሚንስትሬሽን'],
+    ['../.env.finance', 'ፋይናንስ'],
+    ['../.env.public', 'የድርጅት ድረ-ገጽ'],
+  ]);
+  for (const [path, platformName] of expected) {
     const source = await read(path);
-    assert.equal(source.match(/^VITE_APP_NAME=.*$/m)?.[0], 'VITE_APP_NAME="ዓርና ስማርት ሲስተም"', path);
+    assert.equal(source.match(/^VITE_APP_NAME=.*$/m)?.[0], 'VITE_APP_NAME="ዓርና"', path);
+    assert.equal(source.match(/^VITE_PLATFORM_NAME=.*$/m)?.[0], `VITE_PLATFORM_NAME="${platformName}"`, path);
   }
 
   const layout = await read('../src/layouts/PublicSiteLayout.vue');
   assert.match(layout, /import\.meta\.env\.VITE_APP_NAME/);
   assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
+  const title = await read('../src/core/document-title.ts');
+  assert.match(title, /VITE_APP_NAME/);
+  assert.match(title, /VITE_PLATFORM_NAME/);
+  assert.match(title, /\[appName, platformName, page\]/);
 });
 
 test('locale storage uses only the canonical ARNA key', async () => {
