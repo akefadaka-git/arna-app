@@ -90,7 +90,7 @@
  * Authority: Wallet domain Routes/api.php (verified against source)
  *            Wallet domain Step 7 v1.1.0 §A.1.1 (Permission slugs)
  *            Wallet domain Step 7 v1.1.0 §C.1 (Route surface)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §12 (API client)
+ *            ARNA unified-platform architecture contract §12 (API client)
  *
  * -----------------------------------------------------------------------------
  * Revision history
