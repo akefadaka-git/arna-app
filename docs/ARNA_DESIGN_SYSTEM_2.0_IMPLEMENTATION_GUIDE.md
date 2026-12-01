@@ -87,14 +87,14 @@ These are implementation contracts, not a substitute for manual keyboard, screen
 The frontend CI workflow runs the following Phase 1-relevant checks:
 - Locked dependency installation.
 - TypeScript type-check.
-- All four static application builds.
+- All five static application builds.
 - Static output and deployment-policy verification.
 - Public build smoke test.
 - Approved ARNA palette/contrast contract.
 - Design-system theme and shared-component contract.
 - Responsive App Shell contract.
 
-The design-system contract also checks that all four entry points import the shared theme stylesheet.
+The design-system contract also checks that all five entry points import the shared theme stylesheet.
 
 ## 8. Phase 1 A3 remediation
 
@@ -102,7 +102,7 @@ The design-system contract also checks that all four entry points import the sha
 - `src/layouts/ThemePreferenceControl.vue` provides a labelled, keyboard-operable native select with Amharic and English option names.
 - The control is composed in AppShell, AuthLayout and PublicSiteLayout, covering authenticated pages, login/recovery pages and the public site. Finance uses the same authenticated AppShell through its independent FinanceLayout.vue and imports the same theme layer at its own entry point.
 - Authenticated applications initialize the preference before the first route render through App.vue; the independent public entry initializes it before mounting.
-- The four HTML entry documents default to `lang="am"`; App.vue synchronizes the language attribute with the active locale store.
+- The five HTML entry documents default to `lang="am"`; App.vue synchronizes the language attribute with the active locale store.
 - The theme preference is intentionally per-origin. No cross-subdomain cookie or shared preference service is introduced.
 - The font stacks remain token declarations. This change does not bundle font binaries; actual font availability and computed glyph rendering still require production-browser confirmation.
 
@@ -113,7 +113,7 @@ Automated source contracts and successful builds do not establish:
 - Screen-reader behavior across supported assistive technologies.
 - Visual correctness at every mobile, tablet and desktop breakpoint.
 - Runtime application of stored theme preference on the deployed hosts.
-- Authenticated domain workflows in all four applications.
+- Authenticated domain workflows in all five applications.
 - Production deployment parity with the current repository head.
 
 Those checks remain separate A4/A5 acceptance work. The current programme does not authorize deployment, merge or hosting changes as part of this guide.

@@ -52,6 +52,9 @@ for (const surface of surfaces) {
     await expect(skip).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('app-shell-main')).toBeFocused();
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
