@@ -29,6 +29,7 @@ test('all authenticated surfaces import canonical shared exports', async () => {
     '../src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue',
     '../src/features/portal/PortalLayout.vue',
     '../src/layouts/AdminLayout/AdminLayout.vue',
+    '../src/layouts/FinanceLayout.vue',
     '../src/router/admin-labels.ts',
   ]) {
     const source = await read(path);
@@ -134,7 +135,7 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
 
 test('application source has no active legacy MASES component or DOM namespaces', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const roots = ['src', 'workspace-entry', 'portal-entry', 'admin-entry', 'public-entry'];
+  const roots = ['src', 'workspace-entry', 'portal-entry', 'admin-entry', 'finance-entry', 'public-entry'];
   const files = (await Promise.all(roots.map((name) => collectFiles(join(root, name))))).flat();
   const findings = [];
   for (const path of files) {
