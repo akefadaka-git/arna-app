@@ -28,7 +28,7 @@ const copy = computed(() => locale.value === 'en' ? {
   switchLocale: 'English',
   sidebar: 'የገጽ አሰሳ',
 });
-const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
+const appName: string = import.meta.env.VITE_APP_NAME;
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
