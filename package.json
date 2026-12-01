@@ -72,7 +72,8 @@
     "test:finance-api-integration": "playwright test tests/finance-api-integration.spec.mjs",
     "dev:finance": "vite --mode finance",
     "build:finance": "npm run type-check && vite build --mode finance && node scripts/prepare-static-build.mjs finance",
-    "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs"
+    "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs",
+    "test:launcher-grid-enhancement": "node --test tests/launcher-grid-enhancement.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
