@@ -225,3 +225,19 @@ test('proxy actions reload the register and restore the selected full detail', (
   assert.match(view, /await refreshSelectedDetail\(\)/);
   assert.match(view, /await load\(\);\s*await refreshSelectedDetail\(\)/);
 });
+
+
+test('proxy register search and status filters are explicitly scoped to loaded records', () => {
+  assert.match(view, /const filteredRows = computed\(\(\) =>/);
+  assert.match(view, /row\.reference_code/);
+  assert.match(view, /String\(row\.shareholder_id\)/);
+  assert.match(view, /row\.representative_name_am/);
+  assert.match(view, /row\.representative_name_en/);
+  assert.match(view, /registerStatus\.value !== 'all'/);
+  assert.match(view, /v-for="row in filteredRows"/);
+  assert.match(view, /only to records currently loaded from the API|apply only to records currently loaded from the API/);
+  assert.doesNotMatch(view, /representative_identity_number|identity_number.*searchable/);
+  for (const status of ['draft', 'submitted', 'correction_requested', 'reviewed', 'approved', 'rejected', 'suspended', 'revoked', 'expired']) {
+    assert.ok(view.includes(`<option value="${status}">`), `missing status filter: ${status}`);
+  }
+});
