@@ -2,7 +2,7 @@
 
 **ARNA is the canonical product/platform name for the Maale Arna Smart System. MASES is retained only as the historical/original system name; it is not an active product identity or compatibility namespace.**
 
-ARNA is an Amharic-first, mobile-first enterprise platform. This repository contains its Vue 3 / TypeScript frontend: the enterprise workspace, shareholder portal, administration console, and public corporate website. The API/backend is maintained separately in [akefadaka-git/arna-api](https://github.com/akefadaka-git/arna-api).
+ARNA is an Amharic-first, mobile-first enterprise platform. This repository contains its Vue 3 / TypeScript frontend: the enterprise workspace, shareholder portal, administration console, Finance application, and public corporate website. The API/backend is maintained separately in [akefadaka-git/arna-api](https://github.com/akefadaka-git/arna-api).
 
 > **Repository scope:** browser-side applications and shared frontend foundations. This repository does not own backend business rules, database operations, tenant isolation, or authoritative authorization.
 
@@ -12,13 +12,14 @@ Official public website: https://www.maalearna.com.et/
 
 ## Applications
 
-The project uses one package manifest, one lockfile, one dependency tree, and four independent static application builds.
+The project uses one package manifest, one lockfile, one dependency tree, and five independent static application builds.
 
 | Application | Entry point | Build output | Intended host |
 |---|---|---|---|
 | Enterprise workspace | `workspace-entry/` | `dist/` | `app.maalearna.com.et` |
 | Shareholder portal | `portal-entry/` | `dist-portal/` | `portal.maalearna.com.et` |
 | Administration console | `admin-entry/` | `dist-admin/` | `admin.maalearna.com.et` |
+| Finance application | `finance-entry/` | `dist-finance/` | `finance.maalearna.com.et` |
 | Public corporate website | `public-entry/` | `dist-public/` | `www.maalearna.com.et` |
 
 These are the intended build/deployment mappings, not a claim that each artifact is currently deployed or that a production host is healthy. Production hosting serves static assets; it does not run a Node.js application server.
@@ -70,6 +71,7 @@ Start another application independently:
 ```bash
 npm run dev:portal
 npm run dev:admin
+npm run dev:finance
 npm run dev:public
 ```
 
@@ -81,7 +83,7 @@ Run the Vue/TypeScript check:
 npm run type-check
 ```
 
-Build all four applications. This runs the type check, builds the four Vite modes sequentially, and prepares the static outputs:
+Build all five applications. This runs the type check, builds the five Vite modes sequentially, and prepares the static outputs:
 
 ```bash
 npm run build
