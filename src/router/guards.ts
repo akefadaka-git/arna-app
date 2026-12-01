@@ -7,12 +7,12 @@
  * Layer:     Core (shared infrastructure)
  * Version:   1.0.1
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §14.2 Route tiers (public / authenticated / authorized)
  *              §14.6 Redirect preservation and loop prevention
  *              §22   401 vs 403 distinction
  *              §6.5  Client behavior on 401
- *            MASES_PHASE_2_UI_COMPONENT_CATALOG.md §26.1
+ *            ARNA shared UI component contract §26.1
  *
  * -----------------------------------------------------------------------------
  * Revision history
