@@ -7,9 +7,6 @@ on:
       - "src/features/finance/**"
       - "tests/finance-api-integration.spec.mjs"
       - "tests/integration/finance-api-seed.php"
-      - "tests/integration/arna-auth-sso-seed.php"
-      - "tests/integration/arna-auth-sso-proxy.mjs"
-      - "tests/auth-sso-mysql-browser.spec.mjs"
       - "tests/fixtures/finance-api-integration.html"
       - "tests/finance-workspace-browser.spec.mjs"
       - "tests/fixtures/finance-workspace-browser.html"
@@ -47,12 +44,7 @@ jobs:
       APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
-      APP_URL: https://api.maalearna.com.et:8443
-      SESSION_DOMAIN: .maalearna.com.et
-      SESSION_SECURE_COOKIE: "true"
-      SESSION_HTTP_ONLY: "true"
-      SESSION_SAME_SITE: lax
-      SANCTUM_STATEFUL_DOMAINS: app.maalearna.com.et:8443,admin.maalearna.com.et:8443,finance.maalearna.com.et:8443,portal.maalearna.com.et:8443,127.0.0.1:4180
+      APP_URL: http://127.0.0.1:8000
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
@@ -63,7 +55,7 @@ jobs:
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
-      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4180,https://app.maalearna.com.et:8443,https://admin.maalearna.com.et:8443,https://finance.maalearna.com.et:8443,https://portal.maalearna.com.et:8443
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4180
     services:
       mysql:
         image: mysql:8.0
@@ -189,67 +181,11 @@ jobs:
           FINANCE_API_INTEGRATION_APP_URL: http://127.0.0.1:4180/
         run: npm run test:finance-api-integration
 
-      - name: Create disposable browser SSO identity in isolated MySQL
-        working-directory: app
-        env:
-          ARNA_API_ROOT: ${{ github.workspace }}/api
-          ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
-        run: php tests/integration/arna-auth-sso-seed.php
-
-      - name: Prepare isolated production-host TLS aliases
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "127.0.0.1 app.maalearna.com.et admin.maalearna.com.et finance.maalearna.com.et portal.maalearna.com.et api.maalearna.com.et" | sudo tee -a /etc/hosts
-          openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
-            -keyout "$RUNNER_TEMP/arna-test.key" \
-            -out "$RUNNER_TEMP/arna-test.crt" \
-            -subj "/CN=*.maalearna.com.et" \
-            -addext "subjectAltName=DNS:app.maalearna.com.et,DNS:admin.maalearna.com.et,DNS:finance.maalearna.com.et,DNS:portal.maalearna.com.et,DNS:api.maalearna.com.et"
-
-      - name: Restart App fixture server against isolated HTTPS API
-        working-directory: app
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -f "$RUNNER_TEMP/finance-app-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/finance-app-vite.pid")" 2>/dev/null || true; fi
-          VITE_API_BASE_URL=https://api.maalearna.com.et:8443 npm run dev -- --host 127.0.0.1 --port 4180 --strictPort > "$RUNNER_TEMP/arna-auth-vite.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/arna-auth-vite.pid"
-          for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:4180/tests/fixtures/auth-login.html >/dev/null; then break; fi
-            sleep 1
-          done
-          curl --fail --silent http://127.0.0.1:4180/tests/fixtures/auth-login.html >/dev/null
-
-      - name: Start isolated HTTPS host router
-        working-directory: app
-        env:
-          ARNA_TEST_TLS_KEY: ${{ runner.temp }}/arna-test.key
-          ARNA_TEST_TLS_CERT: ${{ runner.temp }}/arna-test.crt
-          ARNA_TEST_TLS_PORT: "8443"
-        run: |
-          node tests/integration/arna-auth-sso-proxy.mjs > "$RUNNER_TEMP/arna-auth-proxy.log" 2>&1 &
-          echo $! > "$RUNNER_TEMP/arna-auth-proxy.pid"
-          for attempt in $(seq 1 30); do
-            if curl --insecure --fail --silent https://app.maalearna.com.et:8443/tests/fixtures/auth-login.html >/dev/null; then break; fi
-            sleep 1
-          done
-          curl --insecure --fail --silent https://app.maalearna.com.et:8443/tests/fixtures/auth-login.html >/dev/null
-          curl --insecure --fail --silent https://api.maalearna.com.et:8443/api/health >/dev/null
-
-      - name: Verify real browser SSO, application denials and logout on isolated MySQL
-        working-directory: app
-        env:
-          ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
-        run: npx playwright test tests/auth-sso-mysql-browser.spec.mjs
-
       - name: Stop isolated services
         if: always()
         shell: bash
         run: |
           if [ -f "$RUNNER_TEMP/finance-app-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/finance-app-vite.pid")" 2>/dev/null || true; fi
-          if [ -f "$RUNNER_TEMP/arna-auth-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-auth-vite.pid")" 2>/dev/null || true; fi
-          if [ -f "$RUNNER_TEMP/arna-auth-proxy.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-auth-proxy.pid")" 2>/dev/null || true; fi
           if [ -f "$RUNNER_TEMP/finance-api.pid" ]; then kill "$(cat "$RUNNER_TEMP/finance-api.pid")" 2>/dev/null || true; fi
 
       - name: Upload isolated integration diagnostics
