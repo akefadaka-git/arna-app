@@ -174,3 +174,42 @@ test('Finance entry uses the shared ARNA first-paint and platform metadata contr
   assert.ok(!financeEntry.includes('#142C3B'));
   assert.ok(!financeEntry.includes('#1d6b72'));
 });
+
+
+function paletteHex(token) {
+  const match = tokens.match(new RegExp(token + ':\\s*(#[0-9a-f]{6})', 'i'));
+  assert.ok(match, `Missing palette value for ${token}`);
+  return match[1];
+}
+
+function relativeLuminance(hex) {
+  const channels = hex.slice(1).match(/../g).map((part) => parseInt(part, 16) / 255);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const a = relativeLuminance(foreground);
+  const b = relativeLuminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test('light and dark tertiary/muted text roles meet WCAG AA on shell surfaces', () => {
+  assert.match(theme, /:root\\s*\\{[^}]*--arna-color-text-tertiary:\\s*var\\(--arna-color-neutral-600\\)[^}]*--arna-color-text-muted:\\s*var\\(--arna-color-neutral-600\\)/s);
+  assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-300)'));
+  assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-400)'));
+
+  const lightForeground = paletteHex('--arna-color-neutral-600');
+  const lightSurface = paletteHex('--arna-color-neutral-100');
+  const darkTertiary = paletteHex('--arna-color-neutral-300');
+  const darkMuted = paletteHex('--arna-color-neutral-400');
+  const darkSurface = paletteHex('--arna-color-neutral-800');
+
+  assert.ok(contrastRatio(lightForeground, lightSurface) >= 4.5,
+    `Light tertiary/muted text must meet 4.5:1 (got ${contrastRatio(lightForeground, lightSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkTertiary, darkSurface) >= 4.5,
+    `Dark tertiary text must meet 4.5:1 (got ${contrastRatio(darkTertiary, darkSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkMuted, darkSurface) >= 4.5,
+    `Dark muted text must meet 4.5:1 (got ${contrastRatio(darkMuted, darkSurface).toFixed(2)}:1)`);
+});

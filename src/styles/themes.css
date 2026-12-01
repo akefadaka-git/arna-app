@@ -8,6 +8,9 @@
 
 :root {
   color-scheme: light;
+  /* WCAG AA: tertiary and muted text must remain readable on raised light surfaces. */
+  --arna-color-text-tertiary: var(--arna-color-neutral-600);
+  --arna-color-text-muted: var(--arna-color-neutral-600);
 }
 
 html[data-theme="dark"] {
