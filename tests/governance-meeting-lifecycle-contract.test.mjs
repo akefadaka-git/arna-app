@@ -83,7 +83,7 @@ test('meeting creation and lifecycle controls are gated by their dedicated permi
   assert.ok(view.includes("import PermissionGate from '@/components/patterns/PermissionGate'"));
   assert.ok(view.includes('<PermissionGate permission="governance.meeting.create">'));
   assert.ok(view.includes('<PermissionGate permission="governance.meeting.manage">'));
-  assert.ok(view.includes("permission: 'governance.meeting.view'"));
+  assert.ok(routes.includes("permission: 'governance.meeting.view'"));
   assert.ok(view.includes("@click=\"transition('start')\""));
   assert.ok(view.includes("@click=\"transition('cancel')\""));
 });
