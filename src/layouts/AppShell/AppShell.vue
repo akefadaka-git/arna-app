@@ -205,7 +205,7 @@
  `aranaBrandLabels`. The component is
  layouts/AppShell/AranaBrand/AranaBrand.vue. See that file and the
  CR-BRAND1 block in shell-labels.ts for the derivation of the
- header's short form (ማሌ ዓርና + ማሴስ) and for why the corporate
+ header's short form (ማሌ ዓርና + ARNA) and for why the corporate
  emblem is not rendered in the header.
 
  -----------------------------------------------------------------------------

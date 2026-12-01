@@ -57,11 +57,13 @@ test('brand lockup uses the approved emblem, product name, and descriptive tagli
   assert.match(brand, /Maale Arna Smart System/);
 });
 
-test('header reserves a responsive second row for breadcrumbs on narrow screens', () => {
+test('mobile header actions scroll within their own row and desktop actions return inline', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
   assert.match(header, /flex-wrap:\s*wrap/);
   assert.match(header, /\.app-header__nav\s*\{[^}]*flex:\s*1 1 100%/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*1 1 100%[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
   assert.match(header, /\.app-header__nav,\s*\.app-header__actions\s*\{\s*order:\s*0/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*visible/s);
   assert.match(header, /flex-wrap:\s*nowrap/);
 });
 

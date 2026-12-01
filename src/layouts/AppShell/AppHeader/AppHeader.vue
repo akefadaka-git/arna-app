@@ -704,13 +704,11 @@ function onToggleClick(): void {
 /* ---------------------------------------------------------------------------
    Actions region
    ---------------------------------------------------------------------------
-   Right-anchored, does not shrink. The three current controls
-   (notifications bell, tenant switcher, user menu) each reserve
-   their own intrinsic width, so the cluster's width is the sum of
-   those plus two gaps. `flex-shrink: 0` keeps the cluster at its
-   natural size and forces the nav region to yield instead — the
-   correct priority order for chrome: identity and actions are fixed,
-   navigation is elastic.
+   MOBILE: a full-width horizontal scroller beneath the brand row.
+   Its min-width: 0 and max-width: 100% constrain the scrollport to
+   the viewport; controls retain their intrinsic hit areas and remain
+   reachable by touch, trackpad, mouse wheel and keyboard focus.
+   TABLET AND UP: returns to its intrinsic width at the trailing edge.
    --------------------------------------------------------------------------- */
 .app-header__actions {
   display: flex;

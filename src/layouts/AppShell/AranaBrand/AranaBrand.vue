@@ -12,7 +12,7 @@
 
  Before (v1.0.0):
    The brand mark was two stacked lines of Amharic text — the corporate
-   name (ማሌ ዓርና) over the product code (ማሴስ). No visual symbol.
+   name (ማሌ ዓርና) over the product name (ARNA). No visual symbol.
 
    The v1.0.0 docblock deferred the symbol in explicit terms:
 
@@ -31,7 +31,7 @@
    The brand mark is a horizontal row:
 
        [EMBLEM]  ማሌ ዓርና
-                 ማሴስ
+                 ARNA
 
    The emblem is rendered as an <img> against public/logo.png — the
    actual Maale Arna corporate emblem already used on the auth
@@ -126,10 +126,10 @@
  emblem beside two lines of Amharic text:
 
      [EMBLEM]  ማሌ ዓርና      ← corporate name (organization)
-               ማሴስ         ← product code (parenthetical abbreviation)
+               ARNA         ← product name (parenthetical abbreviation)
 
  The full approved corporate identity is
- `ማሌ ዓርና ስማርት ሲስተም (ማሴስ)` ("Maale Arna Smart System (ARNA)"). It
+ `ማሌ ዓርና ስማርት ሲስተም (ARNA)` ("Maale Arna Smart System (ARNA)"). It
  is exported from @/router/shell-labels as
  `aranaBrandLabels.fullCorporateIdentity` for surfaces with more room
  (page titles, document.title, About panels). The header's brand
@@ -375,7 +375,7 @@
                                        presence and the `src` it
                                        carries at any breakpoint)
  data-testid="arna-brand-corporate"  on the corporate name <span>
- data-testid="arna-brand-product"    on the product code <span>
+ data-testid="arna-brand-product"    on the product name <span>
 
  The hooks are named by semantic role, not by CSS structure. The
  `arna-brand-symbol` hook name is preserved from the withdrawn
@@ -394,8 +394,8 @@
      the empty-alt convention, which is correct for a decorative
      image whose adjacent text carries the meaning.
 
-   · The corporate name and product code are read in document order
-     by screen readers: "ማሌ ዓርና ማሴስ". No new announcement is
+   · The corporate name and product name are read in document order
+     by screen readers: "ማሌ ዓርና ARNA". No new announcement is
      introduced.
 
    · No aria-label is set on the container. Setting one would require
@@ -504,7 +504,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
     </span>
 
     <!-- ================================================================
-         Text column — corporate name over product code
+         Text column — corporate name over product name
          ================================================================ -->
     <span class="arna-brand__text">
       <span
@@ -596,7 +596,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 }
 
 /* ============================================================================
-   Text column — corporate name over product code
+   Text column — corporate name over product name
    ---------------------------------------------------------------------------
    A tight vertical stack. line-height: 1.2 is deliberate — the two
    lines are a single visual mark, not body text. A larger line-height
@@ -624,7 +624,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 }
 
 /* ============================================================================
-   Product code — ማሴስ
+   Product code — ARNA
    ---------------------------------------------------------------------------
    The secondary line. Secondary text color, caption size, medium
    weight — clearly subordinate to the corporate name.
