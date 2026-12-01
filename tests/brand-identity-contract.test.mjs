@@ -53,6 +53,27 @@ test('all entry documents identify the ARNA product', async () => {
   }
 });
 
+
+test('all platform entry points use the canonical ARNA PNG favicon and manifest identity', async () => {
+  for (const path of [
+    '../workspace-entry/index.html',
+    '../portal-entry/index.html',
+    '../admin-entry/index.html',
+    '../public-entry/index.html',
+  ]) {
+    const source = await read(path);
+    assert.match(source, /rel="icon" type="image\/png" href="[^"]*favicon\.png"/, path);
+    assert.doesNotMatch(source, /href="[^"]*favicon\.svg"/, path);
+  }
+
+  const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
+  assert.equal(manifest.short_name, 'ዓርና');
+  assert.match(manifest.name, /ዓርና/);
+  assert.doesNotMatch(manifest.name, /MASES|ማሴስ/i);
+  assert.ok(manifest.icons.some((icon) => icon.src === '/favicon.png'));
+  assert.ok(manifest.icons.every((icon) => icon.src !== '/favicon.svg'));
+});
+
 test('build environments use ARNA surface names', async () => {
   for (const [path, value] of [
     ['../.env.workspace', 'VITE_APP_NAME="ARNA Workspace"'],
