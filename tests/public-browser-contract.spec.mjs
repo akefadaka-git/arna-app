@@ -142,7 +142,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('.public-site-layout__brand img')).toHaveAttribute('src', '/logo.png');
     await expect(page.getByTestId('theme-preference-control')).toBeVisible();
     await expect(page.locator('.public-site-layout__footer')).toBeVisible();
-    await expect(page.locator('.public-site-layout__footer')).toContainText('ARNA');
+    await expect(page.locator('.public-site-layout__footer')).toContainText('ዓርና');
   });
 
   test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
@@ -216,7 +216,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.locator('#about-title')).toContainText('About Maale Arna');
     await expect(page.locator('#community-responsibility-title')).toContainText('Community Responsibility');
-    await expect(page).toHaveTitle('Maale Arna | Official Website | ARNA');
+    await expect(page).toHaveTitle('ዓርና — የድርጅት ድረ-ገጽ — Maale Arna | Official Website');
     await expectNoSeriousAccessibilityViolations(page, 'English CMS homepage');
 
     await page.getByRole('button', { name: 'አማርኛ' }).click();
@@ -321,7 +321,7 @@ test.describe('ARNA public site browser contract', () => {
       await expect(page).toHaveURL(new RegExp(targetId.replace('#', '#')));
       await expect(page.locator(targetId)).toHaveAttribute('tabindex', '-1');
       await expect(page.locator(targetId)).toBeFocused();
-      await expect(page).toHaveTitle(/ARNA/);
+      await expect(page).toHaveTitle(/ዓርና/);
 
       if (routePath === '/en/about') {
         await expect(page.locator('h1')).toContainText('About the Company');
