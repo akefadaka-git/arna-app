@@ -56,6 +56,10 @@ const canResume = computed(() => selectedMeeting.value?.status === 'adjourned');
 const canComplete = computed(() => selectedMeeting.value?.status === 'in_progress');
 const canCancel = computed(() => ['scheduled', 'in_progress', 'adjourned'].includes(selectedMeeting.value?.status ?? ''));
 
+const selectedMeetingOutsideFilters = computed(() => Boolean(
+  selectedMeeting.value && !filteredMeetings.value.some((meeting) => meeting.id === selectedMeeting.value?.id),
+));
+
 const filteredMeetings = computed(() => {
   const query = searchQuery.value.trim().toLocaleLowerCase();
   return meetings.value.filter((meeting) => {
@@ -300,6 +304,9 @@ onMounted(() => { void load(); });
 
     <Card v-if="selectedMeeting" class="governance-meetings__card" data-testid="governance-meeting-lifecycle">
       <h2>{{ titleOf(selectedMeeting) }}</h2>
+      <p v-if="selectedMeetingOutsideFilters" class="governance-meetings__scope-note" data-testid="selected-meeting-outside-filters">
+        Selected meeting is outside the current filters. / የተመረጠው ስብሰባ ከአሁኑ ማጣሪያ ውጭ ነው።
+      </p>
       <dl class="governance-meetings__details">
         <div><dt>ሁኔታ / Status</dt><dd>{{ statusLabel(selectedMeeting.status) }}</dd></div>
         <div><dt>የስሪት ቁጥር / Version</dt><dd>{{ selectedMeeting.version }}</dd></div>
