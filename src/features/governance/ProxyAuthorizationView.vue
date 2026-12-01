@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   attachProxyDocument,
   assignProxyAuthorizationToMeeting,
@@ -31,6 +31,22 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
   reviewMode: false,
 });
 const rows = ref<readonly ProxyAuthorization[]>([]);
+const registerSearch = ref('');
+const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
+const filteredRows = computed(() => {
+  const query = registerSearch.value.trim().toLocaleLowerCase();
+  return rows.value.filter((row) => {
+    if (registerStatus.value !== 'all' && row.status !== registerStatus.value) return false;
+    if (!query) return true;
+    const searchable = [
+      row.reference_code,
+      String(row.shareholder_id),
+      row.representative_name_am ?? '',
+      row.representative_name_en ?? '',
+    ].join(' ').toLocaleLowerCase();
+    return searchable.includes(query);
+  });
+});
 const principalShareholder = ref<Shareholder | null>(null);
 const representativeType = ref<'shareholder' | 'non_shareholder'>('shareholder');
 const representativeSearch = ref('');
@@ -490,9 +506,30 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
     <section class="workspace-grid">
       <aside class="panel">
         <h2>{{ reviewMode ? 'Review queue' : 'My authorizations' }}</h2>
+        <label class="register-control">Search loaded records
+          <input v-model="registerSearch" type="search" maxlength="120"
+            placeholder="Reference, shareholder ID, representative name"
+            aria-label="Search currently loaded proxy authorizations" />
+        </label>
+        <label class="register-control">Status
+          <select v-model="registerStatus" aria-label="Filter loaded proxy authorizations by status">
+            <option value="all">All statuses</option>
+            <option value="draft">Draft</option>
+            <option value="submitted">Submitted</option>
+            <option value="correction_requested">Correction requested</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="suspended">Suspended</option>
+            <option value="revoked">Revoked</option>
+            <option value="expired">Expired</option>
+          </select>
+        </label>
+        <p class="muted register-scope">Search and status filtering apply only to records currently loaded from the API. This is not full-dataset search or server-side pagination.</p>
         <p v-if="loading">Loading…</p>
         <p v-else-if="rows.length === 0">No proxy authorizations found.</p>
-        <button v-for="row in rows" :key="row.id" type="button" class="proxy-choice"
+        <p v-else-if="filteredRows.length === 0" role="status">No loaded records match these search and status filters.</p>
+        <button v-for="row in filteredRows" :key="row.id" type="button" class="proxy-choice"
           :aria-pressed="selectedId === row.id" @click="selected(row)">
           <strong>{{ row.reference_code }}</strong>
           <span>Shareholder #{{ row.shareholder_id }} · {{ row.status }}</span>
@@ -636,6 +673,8 @@ input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1p
 button { padding: .65rem .9rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; cursor: pointer; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 .workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
+.register-control { margin-top: .65rem; }
+.register-scope { font-size: .85rem; }
 .proxy-choice { display: grid; width: 100%; text-align: left; margin: .4rem 0; gap: .25rem; }
 .proxy-choice span { font-size: .875rem; color: var(--color-text-muted, #667085); }
 .section-block { display: grid; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border, #d0d5dd); }
