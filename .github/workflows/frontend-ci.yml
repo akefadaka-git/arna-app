@@ -115,14 +115,35 @@ jobs:
         run: npm run test:executive-overview-route-contract
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
-      - name: Verify Finance host role-aware landing in Chromium
+      - name: Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal
         shell: bash
         run: |
+          set -euo pipefail
+          PIDS=()
+          cleanup() {
+            for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+          }
+          trap cleanup EXIT
+
+          npx vite --mode workspace --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/app-shell-preview.log" 2>&1 &
+          PIDS+=("$!")
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
+
+          echo "Host gate 1/4: Workspace"
+          APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 2/4: Administration"
+          APP_SHELL_SURFACE=admin APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 3/4: Finance"
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite build --mode finance --outDir dist-finance-browser
           cp dist-finance-browser/finance-entry/index.html dist-finance-browser/index.html
           npx vite preview --mode finance --outDir dist-finance-browser --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/finance-host-preview.log" 2>&1 &
-          VITE_PID=$!
-          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          PIDS+=("$!")
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4182/ >/dev/null; then break; fi
             sleep 1
@@ -132,6 +153,9 @@ jobs:
             exit 1
           fi
           FINANCE_HOST_URL=http://127.0.0.1:4182 npm run test:finance-host-browser
+
+          echo "Host gate 4/4: Shareholder Portal"
+          APP_SHELL_SURFACE=portal APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash
         run: |
