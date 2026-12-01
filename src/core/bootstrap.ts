@@ -7,7 +7,7 @@
  * Layer:     Core (shared infrastructure)
  * Version:   1.0.1
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §6.6  Token storage policy (interim freeze)
  *              §8.5  Tenant-scoped cache invalidation
  *              §13   State architecture
