@@ -64,6 +64,7 @@
     "test:appointment-workspace-contract": "node --test tests/appointment-workspace-contract.test.mjs",
     "test:appointment-workspace-browser": "playwright test tests/appointment-workspace-browser.spec.mjs",
     "test:proxy-authorization-contract": "node --test tests/proxy-authorization-contract.test.mjs",
+    "test:governance-meeting-lifecycle-contract": "node --test tests/governance-meeting-lifecycle-contract.test.mjs",
     "test:legal-publication-contract": "node --test tests/legal-publication-contract.test.mjs",
     "test:public-layout-manager-contract": "node --test tests/public-layout-manager-contract.test.mjs",
     "test:finance-workspace-contract": "node --test tests/finance-workspace-contract.test.mjs",
