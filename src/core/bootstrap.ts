@@ -36,8 +36,8 @@
  * The single shared startup routine for both builds (workspace-entry
  * and portal-entry). Performs four things, in order:
  *
- *   1. Install the auth token storage adapter (interim §6.6 freeze:
- *      sessionStorage). Must run BEFORE any store is created, because
+ *   1. Keep the auth token in the in-memory storage adapter. The shared
+ *      HttpOnly SSO cookie restores identity after reload and across hosts. Must run BEFORE any store is created, because
  *      the auth store reads its storage on setup.
  *
  *   2. Install the API client's three providers (bearer token, tenant
@@ -77,7 +77,7 @@
  *   3. app.use(pinia).
  *   4. app.use(router) — the router is delivered as Unit 12.12, and
  *      both entry points (Unit 12.14) already install it.
- *   5. await bootstrapApp(pinia, { tokenStorage: 'session' }).
+ *   5. await bootstrapApp(pinia, { tokenStorage: 'memory' }).
  *   6. app.mount('#app').
  *
  * Step 3 (app.use(pinia)) installs the plugin's active-pinia side
@@ -144,18 +144,18 @@
  * -----------------------------------------------------------------------------
  * Token storage policy (§6.6 interim freeze)
  * -----------------------------------------------------------------------------
- * §6.6 lists three candidates (in-memory, sessionStorage, localStorage
- * — the last prohibited by default) and defers the final decision until
- * refresh-from-cold-load is verified against a running backend. Since
- * that verification cannot happen from within a chat, the interim
- * freeze is sessionStorage.
+ * Browser SPAs use in-memory storage for the transient bearer token.
+ * The server-issued HttpOnly parent-domain SSO cookie is the durable
+ * browser credential and restores identity through GET /api/user after
+ * a reload or navigation to another approved first-party host. The
+ * sessionStorage adapter remains available only for explicit tests or
+ * isolated compatibility scenarios; production entry points must not
+ * select it.
  *
  * The choice is expressed at the CALL SITE, not baked into this file:
- * the entry points pass { tokenStorage: 'session' }. Tests that wish to
- * use a custom adapter install it before calling this function and pass
- * no options. A future switch to in-memory (candidate A) is a one-word
- * change at each entry point, with no change to this file or to the
- * auth store.
+ * the entry points explicitly pass { tokenStorage: 'memory' }. The
+ * shared SSO cookie is HttpOnly and never copied into browser storage.
+ * A future change to this policy requires a separate security review.
  *
  * -----------------------------------------------------------------------------
  * No hardcoded user-facing string
