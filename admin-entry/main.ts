@@ -5,14 +5,19 @@
  *
  * File:      admin-entry/main.ts
  * Layer:     Root (application entry)
- * Version:   1.0.0
- * Status:    FROZEN
+ * Version:   1.1.0
+ * Status:    ACTIVE — cookie-first SSO security enhancement
  * Authority: G1 — Admin Application Architecture (approved)
  *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
  *
  * -----------------------------------------------------------------------------
  * Revision history
  * -----------------------------------------------------------------------------
+ * 1.1.0  — memory-only bearer token policy. The SPA keeps the transient
+ *          bearer token in memory; the HttpOnly parent-domain SSO cookie
+ *          restores the user after reload and across approved subdomains.
+ *          No bearer token is persisted in browser storage.
+ *
  * 1.0.0  — G2.5 (admin application scaffold, step 5 of 10). The admin
  *          build's entry point. Structurally identical to
  *          workspace-entry/main.ts v1.0.3 with three mechanical
