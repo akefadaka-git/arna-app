@@ -7,7 +7,7 @@
  * Layer:     4 (Shell — AppShell family)
  * Version:   1.0.0
  * Status:    FROZEN
- * Authority: MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §6
+ * Authority: ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §6
  *            L-5 (this delivery)
  *
  * -----------------------------------------------------------------------------
