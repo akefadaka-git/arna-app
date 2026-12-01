@@ -177,9 +177,11 @@ test('Finance entry uses the shared ARNA first-paint and platform metadata contr
 
 
 function paletteHex(token) {
-  const match = tokens.match(new RegExp(token + ':\\s*(#[0-9a-f]{6})', 'i'));
-  assert.ok(match, `Missing palette value for ${token}`);
-  return match[1];
+  const line = tokens.split('\n').find((candidate) => candidate.trim().startsWith(token + ':'));
+  assert.ok(line, `Missing palette value for ${token}`);
+  const value = line.slice(line.indexOf(':') + 1).trim().replace(/;$/, '');
+  assert.match(value, /^#[0-9a-f]{6}$/i);
+  return value;
 }
 
 function relativeLuminance(hex) {
@@ -196,7 +198,8 @@ function contrastRatio(foreground, background) {
 }
 
 test('light and dark tertiary/muted text roles meet WCAG AA on shell surfaces', () => {
-  assert.match(theme, /:root\\s*\\{[^}]*--arna-color-text-tertiary:\\s*var\\(--arna-color-neutral-600\\)[^}]*--arna-color-text-muted:\\s*var\\(--arna-color-neutral-600\\)/s);
+  assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-600)'));
+  assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-600)'));
   assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-300)'));
   assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-400)'));
 
