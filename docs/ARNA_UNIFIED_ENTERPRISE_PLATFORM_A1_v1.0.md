@@ -22,7 +22,7 @@ The motto is a platform-level proposal, not a replacement for any legally approv
 | app | Main employee/workspace experience, operational modules and personal work | Central SSO |
 | admin | Authorized platform administration, identity/access administration and platform configuration | Central SSO + privileged authorization |
 | finance | Finance-specific workflows, accounting, budget and financial reporting | Central SSO + finance permissions |
-| portal | Centralized enterprise landing/dashboard, cross-platform launcher, shareholder and other role-specific portal experiences | Central SSO |
+| portal | Shareholder portal for holdings, certificates, wallet, loans, proxies and other authorized shareholder self-service. The centralized employee/enterprise dashboard and launcher remain anchored in the Workspace; the shared shell provides cross-domain navigation. | Central SSO |
 
 The A2 reconciliation must map the current deployed/source routes and business ownership to these target responsibilities. Existing business capabilities must not be removed or silently reassigned.
 
@@ -87,7 +87,7 @@ Finance and Admin retain domain-specific workflows and specialist UI, while cons
 
 ## 8. Dashboard and navigation
 
-The portal provides a centralized role-aware landing experience. Each authenticated application also offers consistent access to the launcher and dashboard. Dashboard cards, tasks, KPIs, notifications and shortcuts are selected by effective permissions and relevant role/domain context. A user without a permission must not receive its underlying data merely because a widget is hidden.
+The Workspace provides the central role-aware enterprise dashboard and application launcher. The Shareholder Portal retains its shareholder-specific landing experience. Each authenticated application offers consistent access to the launcher and relevant dashboard surface through the shared shell. Dashboard cards, tasks, KPIs, notifications and shortcuts are selected by effective permissions and relevant role/domain context. A user without a permission must not receive its underlying data merely because a widget is hidden.
 
 ## 9. Localization and accessibility
 
