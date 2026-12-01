@@ -38,20 +38,19 @@ test('all authenticated surfaces import canonical shared exports', async () => {
   }
 });
 
-test('all entry documents identify the ARNA product', async () => {
-  const expected = [
-    ['../workspace-entry/index.html', 'ARNA Workspace'],
-    ['../portal-entry/index.html', 'ARNA Shareholder Portal'],
-    ['../admin-entry/index.html', 'ARNA Administration'],
-    ['../finance-entry/index.html', 'ARNA Finance'],
-    ['../public-entry/index.html', 'ARNA'],
-  ];
-  for (const [path, brand] of expected) {
+test('all five entry documents bind application identity to VITE_APP_NAME', async () => {
+  for (const path of [
+    '../workspace-entry/index.html',
+    '../portal-entry/index.html',
+    '../admin-entry/index.html',
+    '../finance-entry/index.html',
+    '../public-entry/index.html',
+  ]) {
     const source = await read(path);
     const title = source.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '';
-    assert.ok(source.includes(brand), 'entry must expose its ARNA surface name');
-    assert.ok(title.length > 0, 'entry must have a document title');
-    assert.doesNotMatch(title, /MASES/i, 'active document title must not use legacy product identity');
+    assert.ok(title.includes('%VITE_APP_NAME%'), `${path} must use the build-time app name`);
+    assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME%"\s*\/>/i, path);
+    assert.doesNotMatch(title, /MASES|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
   }
 });
 
@@ -81,15 +80,21 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
   assert.deepEqual(publicFavicon, rootFavicon, 'all app builds must ship the same canonical favicon bytes');
 });
 
-test('build environments use ARNA surface names', async () => {
-  for (const [path, value] of [
-    ['../.env.workspace', 'VITE_APP_NAME="ARNA Workspace"'],
-    ['../.env.portal', 'VITE_APP_NAME="ARNA Shareholder Portal"'],
-    ['../.env.admin', 'VITE_APP_NAME=ARNA Administration'],
-    ['../.env.finance', 'VITE_APP_NAME="ARNA Finance"'],
+test('all five build environments use the canonical Amharic application name', async () => {
+  for (const path of [
+    '../.env.workspace',
+    '../.env.portal',
+    '../.env.admin',
+    '../.env.finance',
+    '../.env.public',
   ]) {
-    assert.ok((await read(path)).includes(value), 'build environment must use its ARNA surface name');
+    const source = await read(path);
+    assert.equal(source.match(/^VITE_APP_NAME=.*$/m)?.[0], 'VITE_APP_NAME="ዓርና ስማርት ሲስተም"', path);
   }
+
+  const layout = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.match(layout, /import\.meta\.env\.VITE_APP_NAME/);
+  assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
 });
 
 test('locale storage uses only the canonical ARNA key', async () => {
