@@ -13,3 +13,10 @@ test('workspace dashboard navigation points to a registered route', () => {
   assert.match(routes, /component:\s*\(\)\s*=>\s*import\('@\/features\/dashboard\/DashboardView\.vue'\)/);
   assert.match(routes, /props:\s*\{\s*labels:\s*dashboardViewLabels\s*\}/);
 });
+
+test('workspace route tree enforces application access separately from feature permissions', () => {
+  assert.match(
+    routes,
+    /meta:\\s*\\{\\s*requiresAuth:\\s*true,\\s*applicationAccess:\\s*'app\\.app\\.access'\\s*\\}/,
+  );
+});
