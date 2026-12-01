@@ -100,7 +100,7 @@ test.describe('ARNA Governance Meetings browser interactions', () => {
     await cancelledRow.getByRole('button', { name: /Manage/ }).click();
     const details = page.getByTestId('governance-meeting-lifecycle');
     await expect(details).toBeVisible();
-    await expect(details.getByText('Cancelled Assembly')).toBeVisible();
+    await expect(details.getByText('የተሰረዘ ጉባኤ')).toBeVisible();
     await expect(details.getByText('Severe weather')).toBeVisible();
     await expect(details.getByText('Scheduled start')).toBeVisible();
     await expect(details.getByText('Cancelled at')).toBeVisible();
