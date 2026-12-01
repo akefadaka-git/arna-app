@@ -801,6 +801,16 @@ function onMaintenanceDismiss(): void {
 }
 
 .app-shell {
+  /*
+   * Shell chrome sits on the raised neutral-100 surface. The legacy
+   * neutral-500/400 tertiary and muted roles do not reach WCAG AA
+   * normal-text contrast on that surface. Strengthen those two roles
+   * only inside the authenticated shell; preserve the approved palette
+   * and leave feature/public surfaces unchanged.
+   */
+  --arna-color-text-tertiary: var(--arna-color-neutral-600);
+  --arna-color-text-muted: var(--arna-color-neutral-600);
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -808,6 +818,12 @@ function onMaintenanceDismiss(): void {
   background-color: var(--arna-color-surface-page);
   color: var(--arna-color-text-primary);
   font-family: inherit;
+}
+
+/* Retain the approved light-on-dark semantic values in dark mode. */
+html[data-theme="dark"] .app-shell {
+  --arna-color-text-tertiary: var(--arna-color-neutral-300);
+  --arna-color-text-muted: var(--arna-color-neutral-400);
 }
 
 /* ============================================================================
