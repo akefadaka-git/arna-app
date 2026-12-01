@@ -7,10 +7,10 @@
  * Layer:     Features (Stage 15 — Shareholder Portal)
  * Version:   1.0.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §12.5  Service-layer orchestration
  *              §13.3  Feature state lives in the feature module
- *            MASES_PHASE_2_UI_COMPONENT_CATALOG.md §26.9
+ *            ARNA shared UI component contract §26.9
  *              (ShareholderService — API access methods)
  *
  * -----------------------------------------------------------------------------
