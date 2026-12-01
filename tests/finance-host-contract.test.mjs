@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [vite, manifest, router, routes, layout, labels, entry] = await Promise.all([
+const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes] = await Promise.all([
   readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../package.json', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/index.ts', import.meta.url), 'utf8'),
@@ -10,6 +10,9 @@ const [vite, manifest, router, routes, layout, labels, entry] = await Promise.al
   readFile(new URL('../src/layouts/FinanceLayout.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/shell-labels.ts', import.meta.url), 'utf8'),
   readFile(new URL('../finance-entry/main.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/guards.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8'),
 ]);
 
 test('Finance is an independent fifth static build with its own domain artifact', () => {
@@ -42,4 +45,16 @@ test('Finance restores the existing first-party SSO identity before router insta
   assert.match(entry, /bootstrapApp\(pinia, \{ tokenStorage: 'session' \}\)/);
   assert.match(entry, /createAppRouter\('finance'\)/);
   assert.ok(entry.indexOf('await bootstrapApp') < entry.indexOf('app.use(router)'));
+});
+
+test('Admin and Shareholder Portal enforce application-level permissions at their route roots', () => {
+  assert.match(guards, /applicationAccess\?: string/);
+  assert.match(guards, /record\.meta\.applicationAccess/);
+  assert.match(adminRoutes, /applicationAccess: 'app\.admin\.access'/);
+  assert.match(portalRoutes, /applicationAccess: 'app\.portal\.access'/);
+});
+
+test('Finance branding and launcher labels use the canonical ARNA identity', () => {
+  assert.match(labels, /label: 'ወደ ዓርና ወርክስፔስ'/);
+  assert.doesNotMatch(labels, /ማሴስ|MASES/i);
 });
