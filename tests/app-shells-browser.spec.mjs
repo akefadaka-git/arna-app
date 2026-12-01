@@ -73,10 +73,19 @@ for (const surface of surfaces) {
     const screenshotDirectory = 'artifacts/visual-review/platform-shells';
     mkdirSync(screenshotDirectory, { recursive: true });
 
-    for (const theme of ['light', 'dark']) {
-      await page.evaluate((selectedTheme) => {
-        document.documentElement.setAttribute('data-theme', selectedTheme);
-      }, theme);
+    const themeCases = [
+      { key: 'light', colorScheme: 'dark', attribute: 'light' },
+      { key: 'dark', colorScheme: 'light', attribute: 'dark' },
+      { key: 'system-light', colorScheme: 'light', attribute: null },
+      { key: 'system-dark', colorScheme: 'dark', attribute: null },
+    ];
+
+    for (const themeCase of themeCases) {
+      await page.emulateMedia({ colorScheme: themeCase.colorScheme });
+      await page.evaluate((attribute) => {
+        if (attribute) document.documentElement.setAttribute('data-theme', attribute);
+        else document.documentElement.removeAttribute('data-theme');
+      }, themeCase.attribute);
 
       for (const viewport of [
         { width: 390, height: 844 },
@@ -85,7 +94,7 @@ for (const surface of surfaces) {
       ]) {
         await page.setViewportSize(viewport);
         await page.screenshot({
-          path: `${screenshotDirectory}/${surface.key}-${theme}-${viewport.width}.png`,
+          path: `${screenshotDirectory}/${surface.key}-${themeCase.key}-${viewport.width}.png`,
           fullPage: true,
         });
       }

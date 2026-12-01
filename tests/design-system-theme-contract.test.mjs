@@ -198,6 +198,7 @@ function contrastRatio(foreground, background) {
 }
 
 test('light and dark tertiary/muted text roles meet WCAG AA on shell surfaces', () => {
+  assert.doesNotMatch(appShell, /--arna-color-text-(?:tertiary|muted):/);
   assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-600)'));
   assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-600)'));
   assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-300)'));
