@@ -7,7 +7,7 @@
  Layer:     Core (router page)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §14.3
+ Authority: ARNA unified-platform architecture contract §14.2, §14.3
 
  -----------------------------------------------------------------------------
  Purpose
