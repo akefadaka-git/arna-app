@@ -263,7 +263,7 @@
  *              (G2c file 22 of 31, redelivery 1)
  *            Governance domain GovernanceBodyController.php (G2a file
  *              14 of 18)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §12 (API client)
+ *            ARNA unified-platform architecture contract §12 (API client)
  *
  * -----------------------------------------------------------------------------
  * Revision history
