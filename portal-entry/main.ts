@@ -7,7 +7,7 @@
  * Layer:     Root (application entry)
  * Version:   1.0.4
  * Status:    ACTIVE — cookie-first SSO security enhancement
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
+ * Authority: ARNA unified-platform architecture contract §6.6, §22
  *            Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
  *
  * -----------------------------------------------------------------------------
