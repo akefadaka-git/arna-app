@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   attachProxyDocument,
   assignProxyAuthorizationToMeeting,
@@ -7,7 +7,11 @@ import {
   createProxyAuthorization,
   decideProxyAuthorization,
   downloadProxyDocument,
+  evaluateProxyElectionEligibility,
+  reserveProxyElectionEntitlement,
+  searchProxyRepresentativeShareholders,
   listMyProxyAuthorizations,
+  listProxyElectionEntitlementClaims,
   listProxyAuthorizations,
   getProxyAuthorization,
   reviewProxyAuthorization,
@@ -17,7 +21,9 @@ import {
   verifyProxyDocuments,
   verifyProxyIdentity,
 } from './proxy-api';
-import type { ProxyAuthorization } from './proxy-api';
+import type { ProxyAuthorization, ProxyElectionEligibility, ProxyElectionEntitlementClaim, ProxyRepresentativeShareholder } from './proxy-api';
+import { getShareholder } from '@/features/shareholders/api';
+import type { Shareholder } from '@/features/shareholders/api';
 import { listGovernanceMeetings } from './attendance-api';
 import type { GovernanceMeeting } from './attendance-api';
 
@@ -25,6 +31,14 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
   reviewMode: false,
 });
 const rows = ref<readonly ProxyAuthorization[]>([]);
+const principalShareholder = ref<Shareholder | null>(null);
+const representativeType = ref<'shareholder' | 'non_shareholder'>('shareholder');
+const representativeSearch = ref('');
+const representativeMatches = ref<readonly ProxyRepresentativeShareholder[]>([]);
+const selectedRepresentativeShareholder = ref<ProxyRepresentativeShareholder | null>(null);
+const searchingRepresentatives = ref(false);
+let representativeSearchTimer: ReturnType<typeof setTimeout> | undefined;
+let representativeLookupSequence = 0;
 const meetings = ref<readonly GovernanceMeeting[]>([]);
 const loading = ref(false);
 const saving = ref(false);
@@ -33,6 +47,9 @@ const notice = ref('');
 const reason = ref('');
 const selectedId = ref<number | null>(null);
 const meetingId = ref('');
+const electionId = ref('');
+const electionEligibility = ref<ProxyElectionEligibility | null>(null);
+const electionClaims = ref<readonly ProxyElectionEntitlementClaim[]>([]);
 const signedFile = ref<File | null>(null);
 const identityFile = ref<File | null>(null);
 const form = ref({
@@ -41,12 +58,100 @@ const form = ref({
   representative_identity_number: '',
   representative_contact: '',
   representative_user_id: '',
+  representative_shareholder_id: '',
   authority_scope: 'general' as 'general' | 'limited',
-  permitted_activities: '',
+  appointment_scope_type: 'meeting' as 'meeting' | 'election',
+  appointment_scope_id: '',
+  permitted_activities: ['attend_meeting'] as ('attend_meeting' | 'vote')[],
   restrictions: '',
   effective_from: new Date().toISOString().slice(0, 10),
   effective_until: '',
 });
+
+watch(representativeSearch, (value) => {
+  if (representativeSearchTimer) clearTimeout(representativeSearchTimer);
+  const query = value.trim();
+  if (selectedRepresentativeShareholder.value
+    && query !== selectedRepresentativeShareholder.value.name_am
+    && query !== selectedRepresentativeShareholder.value.name_en) {
+    selectedRepresentativeShareholder.value = null;
+    form.value.representative_shareholder_id = '';
+    form.value.representative_user_id = '';
+    form.value.representative_name_am = '';
+    form.value.representative_name_en = '';
+  }
+  const sequence = ++representativeLookupSequence;
+  if (query.length < 2 || representativeType.value !== 'shareholder') {
+    representativeMatches.value = [];
+    searchingRepresentatives.value = false;
+    return;
+  }
+  representativeSearchTimer = setTimeout(async () => {
+    searchingRepresentatives.value = true;
+    try {
+      if (!props.shareholderId) return;
+      const matches = await searchProxyRepresentativeShareholders(query, props.shareholderId);
+      if (sequence === representativeLookupSequence) representativeMatches.value = matches;
+    } catch (err) {
+      if (sequence === representativeLookupSequence) {
+        representativeMatches.value = [];
+        error.value = err instanceof Error ? err.message : 'የባለአክሲዮኖች ፍለጋ አልተሳካም።';
+      }
+    } finally {
+      if (sequence === representativeLookupSequence) searchingRepresentatives.value = false;
+    }
+  }, 250);
+});
+
+function selectRepresentativeShareholder(candidate: ProxyRepresentativeShareholder): void {
+  selectedRepresentativeShareholder.value = candidate;
+  representativeSearch.value = candidate.name_am || candidate.name_en;
+  representativeMatches.value = [];
+  form.value.representative_shareholder_id = String(candidate.id);
+  form.value.representative_user_id = '';
+  form.value.representative_name_am = candidate.name_am;
+  form.value.representative_name_en = candidate.name_en;
+  form.value.representative_identity_number = '';
+  form.value.representative_contact = '';
+}
+
+function onRepresentativeTypeChange(event: Event): void {
+  changeRepresentativeType((event.target as HTMLSelectElement).value as 'shareholder' | 'non_shareholder');
+}
+
+function changeRepresentativeType(value: 'shareholder' | 'non_shareholder'): void {
+  representativeType.value = value;
+  representativeLookupSequence += 1;
+  representativeSearch.value = '';
+  representativeMatches.value = [];
+  selectedRepresentativeShareholder.value = null;
+  form.value.representative_shareholder_id = '';
+  form.value.representative_user_id = '';
+  form.value.representative_name_am = '';
+  form.value.representative_name_en = '';
+  form.value.representative_identity_number = '';
+  form.value.representative_contact = '';
+}
+
+async function loadPrincipalShareholder(): Promise<void> {
+  if (!props.shareholderId) return;
+  try {
+    principalShareholder.value = await getShareholder(props.shareholderId);
+    if (principalShareholder.value.id !== props.shareholderId) {
+      principalShareholder.value = null;
+      throw new Error('የባለአክሲዮኑ መለያ ማረጋገጥ አልተቻለም።');
+    }
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'የባለአክሲዮኑን መረጃ ማምጣት አልተቻለም።';
+  }
+}
+
+function onAppointmentScopeChange(): void {
+  form.value.appointment_scope_id = '';
+  form.value.permitted_activities = form.value.appointment_scope_type === 'meeting'
+    ? ['attend_meeting']
+    : ['vote'];
+}
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -73,10 +178,11 @@ async function saveDraft(): Promise<void> {
       representative_identity_number: form.value.representative_identity_number || undefined,
       representative_contact: form.value.representative_contact || undefined,
       representative_user_id: form.value.representative_user_id ? Number(form.value.representative_user_id) : undefined,
+      representative_shareholder_id: form.value.representative_shareholder_id ? Number(form.value.representative_shareholder_id) : undefined,
       authority_scope: form.value.authority_scope,
-      permitted_activities: form.value.authority_scope === 'limited'
-        ? form.value.permitted_activities.split(',').map((item) => item.trim()).filter(Boolean)
-        : undefined,
+      appointment_scope_type: form.value.appointment_scope_type,
+      appointment_scope_id: Number(form.value.appointment_scope_id),
+      permitted_activities: [...form.value.permitted_activities],
       restrictions: form.value.restrictions || undefined,
       effective_from: form.value.effective_from,
       effective_until: form.value.effective_until || undefined,
@@ -158,18 +264,94 @@ async function runAction(action: () => Promise<unknown>, success: string): Promi
   }
 }
 
+
+function hasVotePermission(row: ProxyAuthorization): boolean {
+  if (row.appointment_scope_type !== 'election') return false;
+  const raw = row.permitted_activities;
+  if (Array.isArray(raw)) return raw.includes('vote');
+  if (typeof raw !== 'string') return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.includes('vote');
+  } catch {
+    return false;
+  }
+}
+
+async function checkElectionEligibility(authorizationId: number): Promise<void> {
+  if (!electionId.value || Number(electionId.value) < 1) return;
+  saving.value = true;
+  error.value = '';
+  electionEligibility.value = null;
+  try {
+    electionEligibility.value = await evaluateProxyElectionEligibility(Number(electionId.value), authorizationId);
+    electionClaims.value = props.reviewMode ? await listProxyElectionEntitlementClaims(Number(electionId.value)) : [];
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not evaluate election proxy eligibility.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function reserveElectionEntitlement(authorizationId: number): Promise<void> {
+  if (!electionId.value) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    const result = await reserveProxyElectionEntitlement(Number(electionId.value), authorizationId);
+    if (result.eligible) {
+      notice.value = `Proxy entitlement reserved (#${result.claim_id}). Ballot activation remains disabled.`;
+      if (electionEligibility.value) {
+        electionEligibility.value = {
+          ...electionEligibility.value,
+          status: 'reserved',
+          ballot_activation: result.ballot_activation,
+        };
+      }
+    } else {
+      electionEligibility.value = {
+        eligible: false,
+        status: result.status === 'conflict' ? 'conflict' : 'blocked',
+        conflict: result.conflict ?? result.status === 'conflict',
+        existing_claim: result.existing_claim ?? null,
+        election_id: result.election_id,
+        shareholder_id: result.shareholder_id,
+        proxy_authorization_id: authorizationId,
+        source_snapshot_id: null,
+        reasons: result.reasons ?? [],
+        ballot_activation: result.ballot_activation,
+      };
+    }
+    electionClaims.value = props.reviewMode ? await listProxyElectionEntitlementClaims(Number(electionId.value)) : [];
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not reserve the election proxy entitlement.';
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function selected(row: ProxyAuthorization): Promise<void> {
   selectedId.value = row.id;
+  electionId.value = row.appointment_scope_type === 'election' && row.appointment_scope_id ? String(row.appointment_scope_id) : '';
+  electionEligibility.value = null;
+  electionClaims.value = [];
   reason.value = row.decision_reason ?? '';
+  if (props.reviewMode && row.appointment_scope_type === 'election' && row.appointment_scope_id) {
+    try { electionClaims.value = await listProxyElectionEntitlementClaims(row.appointment_scope_id); } catch { electionClaims.value = []; }
+  } else {
+    electionClaims.value = row.entitlement_claims ?? [];
+  }
   try {
     const detail = await getProxyAuthorization(row.id);
+    if (!props.reviewMode) electionClaims.value = detail.entitlement_claims ?? [];
     rows.value = rows.value.map((item) => item.id === detail.id ? detail : item);
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not load proxy details.';
   }
 }
 
-onMounted(() => { void load(); void loadMeetings(); });
+onMounted(() => { void load(); void loadMeetings(); void loadPrincipalShareholder(); });
+onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSearchTimer); representativeLookupSequence += 1; });
 </script>
 
 <template>
@@ -185,43 +367,100 @@ onMounted(() => { void load(); void loadMeetings(); });
     <p v-if="error" role="alert" class="error">{{ error }}</p>
 
     <section v-if="!reviewMode && shareholderId" class="panel">
-      <h2>አዲስ ውክልና / New authorization</h2>
+      <h2>አዲስ ውክልና</h2>
       <form class="form-grid" @submit.prevent="saveDraft">
-        <label>የተወካይ ስም (አማርኛ) / Representative name (Amharic)
-          <input v-model="form.representative_name_am" maxlength="190" />
-        </label>
-        <label>የተወካይ ስም (እንግሊዝኛ) / Representative name (English)
-          <input v-model="form.representative_name_en" maxlength="190" />
-        </label>
-        <label>የተወካይ ARNA መለያ ቁጥር (አማራጭ) / Representative ARNA user ID (optional)
-          <input v-model="form.representative_user_id" type="number" min="1" />
-        </label>
-        <label>የመታወቂያ ቁጥር (በማከማቻ ጊዜ የተመሰጠረ) / Identity number (encrypted at rest)
-          <input v-model="form.representative_identity_number" maxlength="100" autocomplete="off" />
-        </label>
-        <label>የመገኛ መረጃ / Contact
-          <input v-model="form.representative_contact" maxlength="100" />
-        </label>
-        <label>የውክልና ወሰን / Authority scope
-          <select v-model="form.authority_scope">
-            <option value="general">General authority</option>
-            <option value="limited">Limited authority</option>
+        <section class="identity-block" aria-labelledby="principal-shareholder-title">
+          <h3 id="principal-shareholder-title">ውክልና የሚሰጠው ባለአክሲዮን</h3>
+          <p v-if="principalShareholder">{{ principalShareholder.full_name }} · የባለአክሲዮን መለያ #{{ principalShareholder.shareholder_number || principalShareholder.id }}</p>
+          <p v-else>የባለአክሲዮኑ መረጃ በመጫን ላይ...</p>
+          <small>ይህ መረጃ ከገባው የባለአክሲዮን መለያ በራስ-ሰር የተወሰደ ሲሆን መቀየር አይቻልም።</small>
+        </section>
+        <label>የተወካዩ ዓይነት
+          <select :value="representativeType" @change="onRepresentativeTypeChange">
+            <option value="shareholder">ባለአክሲዮን</option>
+            <option value="non_shareholder">ባለአክሲዮን ያልሆነ</option>
           </select>
         </label>
-        <label v-if="form.authority_scope === 'limited'">የተፈቀዱ ተግባራት (በኮማ ይለዩ) / Permitted activities (comma-separated)
-          <input v-model="form.permitted_activities" placeholder="attend_meeting, vote, speak" required />
-          <small>Limited authority must explicitly include attend_meeting to represent attendance. Voting remains subject to the meeting's authorized ballot workflow.</small>
+        <template v-if="representativeType === 'shareholder'">
+          <label>የተወካዩን የባለአክሲዮን ስም ይፈልጉ
+            <input v-model="representativeSearch" maxlength="100" autocomplete="off" placeholder="ስም ወይም የባለአክሲዮን ቁጥር ያስገቡ" aria-label="የተወካዩን የባለአክሲዮን ስም ይፈልጉ" role="combobox" aria-autocomplete="list" :aria-expanded="representativeMatches.length > 0" />
+          </label>
+          <p v-if="searchingRepresentatives" class="muted">በመፈለግ ላይ...</p>
+          <ul v-if="representativeMatches.length" class="lookup-options" role="listbox" aria-label="ተመሳሳይ የባለአክሲዮን ስሞች">
+            <li v-for="candidate in representativeMatches" :key="candidate.id">
+              <button type="button" role="option" @click="selectRepresentativeShareholder(candidate)">
+                <strong>{{ candidate.name_am || candidate.name_en }}</strong>
+                <span>{{ candidate.name_en }} · {{ candidate.shareholder_number || ('#' + candidate.id) }}</span>
+              </button>
+            </li>
+          </ul>
+          <p v-if="selectedRepresentativeShareholder" class="selected-person" role="status">
+            የተመረጠው፦ {{ selectedRepresentativeShareholder.name_am || selectedRepresentativeShareholder.name_en }}
+            · ቁጥር {{ selectedRepresentativeShareholder.shareholder_number || selectedRepresentativeShareholder.id }}
+          </p>
+        </template>
+        <template v-else>
+          <label>የተወካዩ ሙሉ ስም (አማርኛ)
+            <input v-model="form.representative_name_am" maxlength="190" required />
+          </label>
+          <label>የተወካዩ ሙሉ ስም (እንግሊዝኛ)
+            <input v-model="form.representative_name_en" maxlength="190" />
+          </label>
+          <label>የARNA ተጠቃሚ መለያ (ካለ)
+            <input v-model="form.representative_user_id" type="number" min="1" />
+          </label>
+        </template>
+        <label>የተወካዩ መታወቂያ ቁጥር
+          <input v-model="form.representative_identity_number" maxlength="100" autocomplete="off" />
         </label>
-        <label>ገደቦች / Restrictions
+        <label>የተወካዩ ስልክ ወይም የመገኛ መረጃ
+          <input v-model="form.representative_contact" maxlength="100" />
+        </label>
+        <label>የውክልና ወሰን
+          <select v-model="form.authority_scope">
+            <option value="general">አጠቃላይ ውክልና</option>
+            <option value="limited">የተገደበ ውክልና</option>
+          </select>
+        </label>
+        <label>የውክልና ዒላማ
+          <select v-model="form.appointment_scope_type" required @change="onAppointmentScopeChange">
+            <option value="meeting">የተወሰነ ጠቅላላ ጉባኤ ስብሰባ</option>
+            <option value="election">የተወሰነ ምርጫ</option>
+          </select>
+        </label>
+        <label v-if="form.appointment_scope_type === 'meeting'">ጠቅላላ ጉባኤ ስብሰባ
+          <select v-model="form.appointment_scope_id" required>
+            <option value="">ትክክለኛውን ስብሰባ ይምረጡ</option>
+            <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly')" :key="meeting.id" :value="String(meeting.id)">
+              {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
+            </option>
+          </select>
+        </label>
+        <label v-else>የምርጫ መለያ ቁጥር
+          <input v-model="form.appointment_scope_id" type="number" min="1" required />
+        </label>
+        <fieldset class="scope-fieldset">
+          <legend>የተፈቀደ የውክልና ሥልጣን</legend>
+          <label v-if="form.appointment_scope_type === 'meeting'" class="scope-option">
+            <input v-model="form.permitted_activities" type="checkbox" value="attend_meeting" />
+            <span>በዚህ ጠቅላላ ጉባኤ መገኘትና መወከል</span>
+          </label>
+          <label v-else class="scope-option">
+            <input v-model="form.permitted_activities" type="checkbox" value="vote" />
+            <span>በዚህ ምርጫ ድምፅ መስጠት</span>
+          </label>
+          <small>በስብሰባ መገኘትና በምርጫ ድምፅ መስጠት በተለያዩ የጽሑፍ ውክልናዎች መፈቀድ አለባቸው። አንዱ ሥልጣን ሌላውን አያካትትም። የምርጫ ድምፅ አሰጣጥ የሚታገደው ተግባራዊ የውክልና ደንቦችና የመራጮች መዝገብ በገለልተኛ ማስረጃ እስኪረጋገጡ ድረስ ነው።</small>
+        </fieldset>
+        <label>የውክልና ገደቦች
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
         </label>
-        <label>የሚጀምርበት ቀን / Effective from
+        <label>ውክልናው የሚጀምርበት ቀን
           <input v-model="form.effective_from" type="date" required />
         </label>
-        <label>የሚያበቃበት ቀን (አማራጭ) / Effective until (optional)
+        <label>ውክልናው የሚያበቃበት ቀን (አማራጭ)
           <input v-model="form.effective_until" type="date" />
         </label>
-        <button type="submit" :disabled="saving">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'Save draft' : 'Create draft' }}</button>
+        <button type="submit" :disabled="saving || !principalShareholder || (representativeType === 'shareholder' && !selectedRepresentativeShareholder) || (representativeType === 'non_shareholder' && !form.representative_name_am.trim())">{{ selectedId && rows.some((row) => row.id === selectedId && ['draft','correction_requested'].includes(row.status)) ? 'ረቂቅ አስቀምጥ' : 'ረቂቅ ፍጠር' }}</button>
       </form>
     </section>
 
@@ -243,7 +482,8 @@ onMounted(() => { void load(); void loadMeetings(); });
           <h2>{{ row.reference_code }}</h2>
           <p>Status: <strong>{{ row.status }}</strong></p>
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
-          <p>Authority: {{ row.authority_scope }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p>Authority: {{ row.authority_scope }} · Target: {{ row.appointment_scope_type || 'legacy unscoped' }} #{{ row.appointment_scope_id || 'not recorded' }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
+          <p class="muted">Election vote activation is separate and remains blocked until proxy rules and the electorate have verified legal evidence.</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
           <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
           <section v-if="row.documents?.length" class="section-block" aria-label="Proxy evidence documents">
@@ -264,28 +504,67 @@ onMounted(() => { void load(); void loadMeetings(); });
             </article>
           </section>
 
+          <section v-if="row.appointment_scope_type === 'election'" class="section-block" aria-label="Election proxy voting eligibility">
+            <h3>Election voting eligibility · separate from attendance</h3>
+            <div v-if="reviewMode">
+              <label>Election ID
+                <input v-model="electionId" type="number" min="1" inputmode="numeric" />
+              </label>
+              <button type="button" :disabled="saving || row.status !== 'approved' || !hasVotePermission(row) || !electionId || Number(electionId) !== row.appointment_scope_id"
+                @click="checkElectionEligibility(row.id)">Check election voting eligibility</button>
+            </div>
+            <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
+            <div v-if="electionEligibility" role="status">
+              <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p v-if="electionEligibility.status === 'conflict'" role="alert">Channel conflict: this shareholder already has a reserved or consumed entitlement. A second proxy, personal, or physical channel cannot be assigned.</p>
+              <ul v-if="electionEligibility.reasons.length">
+                <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
+              </ul>
+              <button v-if="electionEligibility.eligible && electionEligibility.status === 'eligible'" type="button" :disabled="saving"
+                @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
+            </div>
+            <small>Eligibility is not a ballot. The ballot subsystem remains disabled until legal evidence and the electorate are verified and ballot controls are separately implemented.</small>
+            <section v-if="electionClaims.length" class="section-block" aria-label="Election entitlement channel claims">
+              <h4>Election entitlement ledger · channel conflicts and revocation</h4>
+              <ul class="event-list">
+                <li v-for="claim in electionClaims" :key="claim.id">
+                  <strong>Claim #{{ claim.id }} · {{ claim.channel }} · {{ claim.status }}</strong>
+                  <span>Reserved by #{{ claim.reserved_by }} at {{ claim.reserved_at }}<template v-if="claim.consumed_at"> · Consumed by #{{ claim.consumed_by ?? 'unknown' }} at {{ claim.consumed_at }}</template><template v-if="claim.revoked_at"> · Revoked by #{{ claim.revoked_by ?? 'unknown' }} at {{ claim.revoked_at }}</template></span>
+                  <span v-if="claim.revocation_reason">Revocation reason: {{ claim.revocation_reason }}</span>
+                  <ol v-if="claim.events?.length" class="event-list" aria-label="Entitlement event history">
+                    <li v-for="event in claim.events" :key="event.id">
+                      <strong>{{ event.event_type }} · {{ event.from_status || '—' }} → {{ event.to_status || '—' }}</strong>
+                      <span>Actor #{{ event.actor_id ?? 'system' }} · {{ event.reason || 'No reason recorded' }}</span>
+                      <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
+                    </li>
+                  </ol>
+                </li>
+              </ul>
+            </section>
+          </section>
+
           <section v-if="row.events?.length" class="section-block" aria-label="Proxy audit history">
             <h3>የለውጥ ታሪክ / Audit history</h3>
             <ol class="event-list">
               <li v-for="event in row.events" :key="event.id">
                 <strong>{{ event.event_type }}</strong>
-                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }}</span>
+                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }} · Actor #{{ event.actor_id ?? 'system' }}</span>
                 <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
               </li>
             </ol>
           </section>
 
           <div v-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" class="section-block">
-            <h3>Supporting documents</h3>
-            <label>የተፈረመ የውክልና ሰነድ / Signed proxy instrument
+            <h3>የሚያያዙ ሰነዶች</h3>
+            <label>የተፈረመ የውክልና ሰነድ
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setSignedFile" />
             </label>
-            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">የተፈረመ ሰነድ ጫን / Upload signed instrument</button>
-            <label>የተወካይ መታወቂያ ሰነድ / Representative identity document
+            <button type="button" :disabled="saving || !signedFile" @click="attach('signed_instrument', signedFile)">የተፈረመ የውክልና ሰነድ ጫን</button>
+            <label>የተወካዩ መታወቂያ ሰነድ
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setIdentityFile" />
             </label>
-            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን / Upload identity document</button>
-            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ / Submit for verification</button>
+            <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን</button>
+            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ</button>
           </div>
 
           <div v-if="reviewMode" class="section-block">
@@ -325,6 +604,9 @@ header { display: flex; flex-wrap: wrap; align-items: center; justify-content: s
 header h1 { flex-basis: 100%; margin: 0; }
 .eyebrow, .muted { color: var(--color-text-muted, #667085); }
 .panel { border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.scope-fieldset { display: grid; gap: .6rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .5rem; padding: .75rem; }
+.scope-option { display: flex; align-items: center; gap: .5rem; }
+.scope-option input { width: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; font: inherit; }

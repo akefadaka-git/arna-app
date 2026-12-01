@@ -43,8 +43,10 @@ test('workspace exposes separate verifier, reviewer, approver and lifecycle cont
   ]) assert.ok(view.includes(action), `missing workflow control: ${action}`);
 });
 
-test('limited authority requires permitted activities and evidence upload precedes submission', () => {
-  assert.match(view, /authority_scope === 'limited'/);
+test('every proxy appointment requires explicit independent scopes and evidence upload before submission', () => {
+  assert.match(view, /value="attend_meeting"/);
+  assert.match(view, /value="vote"/);
+  assert.match(view, /permitted_activities: \[\.\.\.form\.value\.permitted_activities\]/);
   assert.match(view, /signed_instrument/);
   assert.match(view, /representative_identity/);
   assert.match(view, /submitProxyAuthorization/);
@@ -84,4 +86,113 @@ test('proxy UI gates lifecycle actions by the required state and evidence inputs
   assert.match(view, /row\.status !== 'approved' \|\| !meetingId/);
   assert.match(view, /saving \|\| !signedFile/);
   assert.match(view, /saving \|\| !identityFile/);
+});
+
+
+test('attendance and voting are independent explicit proxy permissions', () => {
+  assert.match(api, /permitted_activities: \('attend_meeting' \| 'vote'\)\[\]/);
+  assert.match(view, /value="attend_meeting"/);
+  assert.match(view, /value="vote"/);
+  assert.match(view, /አንዱ ሥልጣን ሌላውን አያካትትም/);
+  assert.match(view, /ተግባራዊ የውክልና ደንቦችና የመራጮች መዝገብ/);
+});
+
+test('election proxy entitlement API is separate from ballot casting', () => {
+  assert.ok(api.includes('/proxy-eligibility?authorization_id='));
+  assert.ok(api.includes('/proxy-entitlements'));
+  assert.doesNotMatch(api, /castVote|submitBallot|issueBallot/);
+  assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
+});
+
+
+test('review workspace exposes election proxy eligibility without exposing ballot casting', () => {
+  assert.ok(view.includes('evaluateProxyElectionEligibility'));
+  assert.ok(view.includes('reserveProxyElectionEntitlement'));
+  assert.ok(view.includes('Check election voting eligibility'));
+  assert.ok(view.includes('Reserve single-channel proxy entitlement'));
+  assert.ok(view.includes('The ballot subsystem remains disabled'));
+  assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
+});
+
+
+test('written proxy appointments are bound to one exact meeting or election', () => {
+  assert.ok(api.includes("appointment_scope_type: 'meeting' | 'election'"));
+  assert.ok(api.includes('appointment_scope_id: number'));
+  assert.ok(view.includes('የተወሰነ ጠቅላላ ጉባኤ ስብሰባ'));
+  assert.ok(view.includes('የተወሰነ ምርጫ'));
+  assert.ok(view.includes('appointment_scope_id: Number(form.value.appointment_scope_id)'));
+  assert.ok(view.includes('በስብሰባ መገኘትና በምርጫ ድምፅ መስጠት'));
+});
+
+test('personal and physical election channels share the entitlement claim ledger', () => {
+  assert.ok(api.includes('/entitlement-claims'));
+  assert.ok(api.includes('reserveElectionChannelEntitlement'));
+  assert.ok(api.includes("channel: 'personal' | 'physical'"));
+});
+
+
+test('shareholder and governance screens expose entitlement state and append-only revocation evidence', () => {
+  assert.ok(api.includes('ProxyElectionEntitlementClaimEvent'));
+  assert.ok(api.includes('entitlement_claims?: readonly ProxyElectionEntitlementClaim[]'));
+  assert.ok(api.includes('events?: readonly ProxyElectionEntitlementClaimEvent[]'));
+  assert.ok(view.includes('claim.events?.length'));
+  assert.ok(view.includes('event.event_type'));
+  assert.ok(view.includes('event.reason || \'No reason recorded\''));
+  assert.ok(view.includes("v-if=\"row.appointment_scope_type === 'election'\""));
+  assert.ok(view.includes('claim.revocation_reason'));
+});
+
+test('election entitlement conflict and revocation states are visible to governance reviewers', () => {
+  assert.ok(api.includes('listProxyElectionEntitlementClaims'));
+  assert.ok(api.includes("'conflict'"));
+  assert.ok(api.includes("'revoked'"));
+  assert.ok(api.includes('consumed_by: number | null'));
+  assert.ok(api.includes('revoked_by: number | null'));
+  assert.ok(api.includes('actor_id: number | null'));
+  assert.ok(view.includes('Election entitlement ledger'));
+  assert.ok(view.includes('channel conflicts and revocation'));
+  assert.ok(view.includes('Revocation reason:'));
+  assert.ok(view.includes('claim.status'));
+});
+
+
+test('shareholder portal principal identity is loaded from the authenticated shareholder record', () => {
+  assert.ok(view.includes('getShareholder(props.shareholderId)'));
+  assert.ok(view.includes('principalShareholder.full_name'));
+  assert.ok(view.includes('principalShareholder.shareholder_number'));
+  assert.ok(readFileSync(new URL('../src/features/shareholders/api.ts', import.meta.url), 'utf8').includes('readonly shareholder_number: string | null'));
+});
+
+test('representative can be a shareholder or a non-shareholder', () => {
+  assert.ok(view.includes("representativeType: 'shareholder' | 'non_shareholder'") || view.includes("ref<'shareholder' | 'non_shareholder'>('shareholder')"));
+  assert.ok(view.includes('ባለአክሲዮን ያልሆነ'));
+  assert.ok(view.includes('searchProxyRepresentativeShareholders'));
+  assert.ok(view.includes('searchProxyRepresentativeShareholders(query, props.shareholderId)'));
+  assert.ok(api.includes('principal_shareholder_id: principalShareholderId'));
+  assert.ok(view.includes('selectRepresentativeShareholder'));
+  assert.ok(api.includes('representative_shareholder_id?: number'));
+  assert.ok(api.includes('/proxy-authorizations/shareholder-search'));
+});
+
+test('shareholder representative selection autofills canonical names and persists the shareholder reference', () => {
+  assert.ok(view.includes('form.value.representative_shareholder_id = String(candidate.id)'));
+  assert.ok(view.includes('form.value.representative_name_am = candidate.name_am'));
+  assert.ok(view.includes('form.value.representative_name_en = candidate.name_en'));
+  assert.ok(view.includes('representative_shareholder_id: form.value.representative_shareholder_id ? Number(form.value.representative_shareholder_id) : undefined'));
+  assert.ok(api.includes('readonly shareholder_number: string | null'));
+  assert.ok(api.includes('readonly name_am: string'));
+  assert.ok(api.includes('readonly name_en: string'));
+});
+
+test('shareholder lookup does not expose KYC or private contact data for autofill', () => {
+  assert.ok(api.includes('Search active individual shareholders in the authenticated tenant only.'));
+  assert.doesNotMatch(api, /national_id|passport_number|date_of_birth|phone_number/);
+  assert.ok(view.includes('የተወካዩ መታወቂያ ቁጥር'));
+  assert.ok(view.includes('የተወካዩ ስልክ ወይም የመገኛ መረጃ'));
+  assert.ok(view.includes('<h3>የሚያያዙ ሰነዶች</h3>'));
+  assert.ok(view.includes('ለማረጋገጫ ላክ'));
+  assert.ok(!view.includes('<h3>Supporting documents</h3>'));
+  for (const englishLabel of ['Signed proxy instrument', 'Representative identity document', 'Upload signed instrument', 'Upload identity document', 'Submit for verification']) {
+    assert.ok(!view.includes(englishLabel), `Unexpected English proxy form label: ${englishLabel}`);
+  }
 });
