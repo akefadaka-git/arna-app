@@ -5,6 +5,7 @@ import Card from '@/components/patterns/Card';
 import LoadingState from '@/components/composites/LoadingState';
 import ErrorState from '@/components/composites/ErrorState';
 import PageTitle from '@/layouts/AppShell/PageTitle';
+import PermissionGate from '@/components/patterns/PermissionGate';
 import DatePicker from '@/components/composites/DatePicker';
 import type { DatePickerLabels } from '@/components/composites/DatePicker';
 import { formatCalendarDate, localDateTimeToIso } from '@/core/dates/calendar';
@@ -214,7 +215,8 @@ onMounted(() => { void load(); });
     <p v-if="notice" class="governance-meetings__notice" role="status" aria-live="polite">{{ notice }}</p>
     <ErrorState v-if="errorMessage" :title="errorMessage" action-label="እንደገና ይሞክሩ" @action="load" />
 
-    <Card class="governance-meetings__card">
+    <PermissionGate permission="governance.meeting.create">
+      <Card class="governance-meetings__card">
       <h2>አዲስ ስብሰባ መመዝገብ</h2>
       <form class="governance-meetings__form" @submit.prevent="createMeeting">
         <label>የአስተዳደር አካል መለያ<input v-model="form.governance_body_id" inputmode="numeric" required /></label>
@@ -237,7 +239,8 @@ onMounted(() => { void load(); });
         <label>የመጨረሻ ሰዓት<input v-model="form.ends_time" type="time" /></label>
         <button type="submit" :disabled="saving">{{ saving ? 'በመመዝገብ ላይ…' : 'ስብሰባ መዝግብ' }}</button>
       </form>
-    </Card>
+      </Card>
+    </PermissionGate>
 
     <section class="governance-meetings__section" aria-labelledby="governance-meetings-list-title">
       <div class="governance-meetings__section-heading">
@@ -308,14 +311,16 @@ onMounted(() => { void load(); });
         <div><dt>የተሰረዘበት / Cancelled at</dt><dd>{{ formatInstant(selectedMeeting.cancelled_at) }}</dd></div>
         <div><dt>የመሰረዣ ምክንያት / Cancellation reason</dt><dd>{{ selectedMeeting.cancellation_reason || '—' }}</dd></div>
       </dl>
-      <div class="governance-meetings__actions">
+      <PermissionGate permission="governance.meeting.manage">
+        <div class="governance-meetings__actions">
         <button v-if="canStart" type="button" :disabled="saving" @click="transition('start')">ጀምር</button>
         <button v-if="canAdjourn" type="button" :disabled="saving" @click="transition('adjourn')">አቋርጥ</button>
         <button v-if="canResume" type="button" :disabled="saving" @click="transition('resume')">ቀጥል</button>
         <button v-if="canComplete" type="button" :disabled="saving" @click="transition('complete')">ጨርስ</button>
         <label v-if="canCancel" class="governance-meetings__cancel-reason">የመሰረዣ ምክንያት<input v-model="cancelReason" maxlength="2000" /></label>
         <button v-if="canCancel" type="button" class="governance-meetings__danger" :disabled="saving" @click="transition('cancel')">ሰርዝ</button>
-      </div>
+        </div>
+      </PermissionGate>
     </Card>
   </main>
 </template>

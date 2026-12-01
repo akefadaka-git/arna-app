@@ -77,3 +77,13 @@ test('meeting details expose scheduled and actual lifecycle timestamps without a
   assert.ok(!view.includes('ballot'));
   assert.ok(!view.includes('agenda'));
 });
+
+
+test('meeting creation and lifecycle controls are gated by their dedicated permissions', () => {
+  assert.ok(view.includes("import PermissionGate from '@/components/patterns/PermissionGate'"));
+  assert.ok(view.includes('<PermissionGate permission="governance.meeting.create">'));
+  assert.ok(view.includes('<PermissionGate permission="governance.meeting.manage">'));
+  assert.ok(view.includes("permission: 'governance.meeting.view'"));
+  assert.ok(view.includes("@click=\"transition('start')\""));
+  assert.ok(view.includes("@click=\"transition('cancel')\""));
+});
