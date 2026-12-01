@@ -7,9 +7,9 @@
  Layer:     1 (Primitives)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §2.24
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_AMENDMENT_A1_REVISION_2.md §A1R4.3
+ Authority: ARNA shared UI component contract §2.24
+            ARNA unified-platform design-system contract v1.0.0
+            ARNA_PHASE_2_UI_AMENDMENT_A1_REVISION_2.md §A1R4.3
 
  -----------------------------------------------------------------------------
  Purpose
