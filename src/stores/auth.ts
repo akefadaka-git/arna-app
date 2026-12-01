@@ -60,7 +60,7 @@
  * Layer:     Stores (Architecture Freeze §13.2)
  * Version:   1.1.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §6    Authentication contract
  *              §7    Authorization contract
  *              §8.5  Tenant context (user.tenants[])
