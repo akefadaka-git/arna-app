@@ -5,8 +5,8 @@
  *
  * File:      portal-entry/main.ts
  * Layer:     Root (application entry)
- * Version:   1.0.3
- * Status:    FROZEN
+ * Version:   1.0.4
+ * Status:    ACTIVE — cookie-first SSO security enhancement
  * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
  *            Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
  *
@@ -28,6 +28,11 @@
  * 1.0.2  — boot-order fix: refresh no longer drops the session.
  *          Same root cause and same fix as workspace-entry/main.ts
  *          1.0.2.
+ *
+ * 1.0.4  — memory-only bearer token policy. The SPA keeps the transient
+ *          bearer token in memory; the HttpOnly parent-domain SSO cookie
+ *          restores the user after reload and across approved subdomains.
+ *          No bearer token is persisted in browser storage.
  *
  * 1.0.3  — pre-mount router readiness wait. Same root cause and same
  *          fix as workspace-entry/main.ts 1.0.3. See that file's
