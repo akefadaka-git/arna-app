@@ -64,6 +64,8 @@ test('mobile header actions scroll within their own row and desktop actions retu
   assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*1 1 100%[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
   assert.match(header, /\.app-header__nav,\s*\.app-header__actions\s*\{\s*order:\s*0/s);
   assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*visible/s);
+  assert.match(header, /@media\s*\(min-width:\s*900px\)/);
+  assert.match(header, /@media\s*\(min-width:\s*640px\)/);
   assert.match(header, /flex-wrap:\s*nowrap/);
 });
 
@@ -107,4 +109,13 @@ test('date-bearing views use the shared calendar formatter instead of dual calen
   const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
   assert.match(center, /formatCalendarDate\(value/);
   assert.match(footer, /formatCalendarDate\(new Date\(\)/);
+});
+
+
+test('mobile footer attribution and legal links fill the available row', () => {
+  const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
+  assert.match(footer, /\.arana-footer-content__copyright\s*\{[^}]*width:\s*100%/s);
+  assert.match(footer, /\.arana-footer-content__links\s*\{[^}]*width:\s*100%/s);
+  assert.match(footer, /@media\s*\(min-width:\s*640px\)[\s\S]*\.arana-footer-content__copyright\s*\{[^}]*width:\s*auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*640px\)[\s\S]*\.arana-footer-content__links\s*\{[^}]*width:\s*auto/s);
 });

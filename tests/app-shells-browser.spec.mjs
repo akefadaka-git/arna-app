@@ -65,6 +65,11 @@ for (const surface of surfaces) {
       expect(dimensions.document, `${surface.label} horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
     }
 
+    await page.evaluate(async () => {
+      await Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => undefined)));
+      await document.fonts.ready;
+    });
+
     const screenshotDirectory = 'artifacts/visual-review/platform-shells';
     mkdirSync(screenshotDirectory, { recursive: true });
 

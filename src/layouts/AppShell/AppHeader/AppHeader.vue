@@ -585,8 +585,8 @@ function onToggleClick(): void {
   font-family: inherit;
 }
 
-/* Tablet and up: the wider desktop chrome rhythm. */
-@media (min-width: 640px) {
+/* Desktop and up (900px+): the wider single-row chrome rhythm. */
+@media (min-width: 900px) {
   .app-header__nav,
   .app-header__actions {
     order: 0;
@@ -681,7 +681,7 @@ function onToggleClick(): void {
    Nav region
    ---------------------------------------------------------------------------
    Center-anchored, this is the elastic region between the brand and
-   actions. On mobile it occupies a dedicated second row; at tablet
+   actions. On mobile it occupies a dedicated second row; at desktop
    widths it grows into the space between the fixed brand and actions.
    `min-width: 0` prevents a long unbreakable child from forcing the
    entire header wider than the viewport. Inline overflow is scrollable
@@ -711,7 +711,7 @@ function onToggleClick(): void {
    Its min-width: 0 and max-width: 100% constrain the scrollport to
    the viewport; controls retain their intrinsic hit areas and remain
    reachable by touch, trackpad, mouse wheel and keyboard focus.
-   TABLET AND UP: returns to its intrinsic width at the trailing edge.
+   DESKTOP AND UP (900px+): returns to its intrinsic width at the trailing edge.
    --------------------------------------------------------------------------- */
 .app-header__actions {
   display: flex;

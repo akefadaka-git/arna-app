@@ -336,6 +336,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
    otherwise overflow a narrow container.
    ============================================================================ */
 .arana-footer-content__copyright {
+  width: 100%;
   min-width: 0;
   color: var(--arna-color-text-tertiary);
   font-size: var(--arna-font-size-caption);
@@ -359,6 +360,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
   display: flex;
   flex-wrap: wrap;
   flex-shrink: 0;
+  width: 100%;
   gap: var(--arna-space-2) var(--arna-space-4);
   margin: 0;
   padding: 0;
@@ -434,3 +436,14 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
 }
 
 </style>
+
+@media (min-width: 640px) {
+  .arana-footer-content__copyright {
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .arana-footer-content__links {
+    width: auto;
+  }
+}
