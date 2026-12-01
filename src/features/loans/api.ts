@@ -98,7 +98,7 @@
  *            Loan domain LoanReconciliationResource.php (verified against source)
  *            Loan domain MyLoanController.php (CR-L1, verified against source)
  *            Loan domain the nine FormRequests (A.60–A.68, verified against source)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §12 (API client)
+ *            ARNA unified-platform architecture contract §12 (API client)
  *
  * -----------------------------------------------------------------------------
  * Revision history
