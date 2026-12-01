@@ -77,21 +77,23 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   expect(ssoCookie.secure).toBe(true);
   expect(ssoCookie.sameSite).toBe('Lax');
 
+  const tenantHeaders = { 'X-Tenant-ID': fixture.tenant_id };
+
   for (const host of hosts) {
     await page.goto('https://'+host+':8443/tests/fixtures/auth-login.html');
     await expect.poll(() => page.evaluate(() => window.location.hostname)).toBe(host);
 
-    const identity = await apiRequest(page, '/api/user');
+    const identity = await apiRequest(page, '/api/user', 'GET', tenantHeaders);
     expect(identity.status, host+' must restore the authenticated identity').toBe(200);
     expect(identity.body?.data?.email).toBe(fixture.email);
 
     // This identity deliberately has no application roles or grants.
     // Authentication must succeed while application authorization remains denied.
-    const appDenial = await apiRequest(page, '/api/launcher');
+    const appDenial = await apiRequest(page, '/api/launcher', 'GET', tenantHeaders);
     expect(appDenial.status, host+' must not gain Workspace application access').toBe(403);
 
     if (host === 'admin.maalearna.com.et') {
-      const adminDenial = await apiRequest(page, '/api/admin/corporate-site/pages');
+      const adminDenial = await apiRequest(page, '/api/admin/corporate-site/pages', 'GET', tenantHeaders);
       expect(adminDenial.status).toBe(403);
     }
   }
