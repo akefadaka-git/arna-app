@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
 import { formatCalendarDate } from '@/core/dates/calendar';
+import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
@@ -22,7 +23,7 @@ async function load(): Promise<void> {
   loading.value = true; failed.value = false;
   try {
     entry.value = await fetchCorporateEntry(type, locale.value, slug);
-    document.title = `${entry.value.seo?.title ?? entry.value.title} | ARNA`;
+    document.title = composeDocumentTitle(entry.value.seo?.title ?? entry.value.title);
     document.documentElement.lang = locale.value;
     const description = entry.value.summary || entry.value.body.slice(0, 160);
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');

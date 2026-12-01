@@ -38,7 +38,7 @@ test('all authenticated surfaces import canonical shared exports', async () => {
   }
 });
 
-test('all five entry documents bind application identity to VITE_APP_NAME', async () => {
+test('all five entry documents bind app and platform identity from Vite environment', async () => {
   for (const path of [
     '../workspace-entry/index.html',
     '../portal-entry/index.html',
@@ -49,7 +49,7 @@ test('all five entry documents bind application identity to VITE_APP_NAME', asyn
     const source = await read(path);
     const title = source.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '';
     assert.ok(title.includes('%VITE_APP_NAME%'), `${path} must use the build-time app name`);
-    assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME%"\s*\/>/i, path);
+    assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"\s*\/>/i, path);
     assert.doesNotMatch(title, /MASES|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
   }
 });

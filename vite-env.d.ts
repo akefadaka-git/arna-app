@@ -154,6 +154,7 @@ interface ImportMetaEnv {
    * The value is not a secret.
    */
   readonly VITE_APP_NAME: string;
+  readonly VITE_PLATFORM_NAME: string;
 }
 
 /**

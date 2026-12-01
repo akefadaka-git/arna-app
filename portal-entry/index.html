@@ -106,7 +106,7 @@
       and are not repeated here.
 
       ---------------------------------------------------------------------
-      Why <title>%VITE_APP_NAME%</title>
+      Why <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
       ---------------------------------------------------------------------
       The portal is presented to shareholders as the public-facing
       brand surface. The workspace uses the shorter project name
@@ -256,14 +256,14 @@
       Application name. Used by Android when the site is added to the
       home screen.
     -->
-    <meta name="application-name" content="%VITE_APP_NAME%" />
+    <meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS home-screen title. Deliberately shorter than the
       application-name above — see the file header comment §"iOS
       home-screen title".
     -->
-    <meta name="apple-mobile-web-app-title" content="ARNA" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS status bar style. "default" respects the user's light/dark
@@ -285,8 +285,8 @@
       shareholder audience rather than for internal operators.
     -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ARNA" />
-    <meta property="og:title" content="ARNA Shareholder Portal" />
+    <meta property="og:site_name" content="ዓርና" />
+    <meta property="og:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       property="og:description"
       content="View your share holdings, dividend history, and account information."
@@ -302,7 +302,7 @@
       entry) to "summary_large_image".
     -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ARNA Shareholder Portal" />
+    <meta name="twitter:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       name="twitter:description"
       content="View your share holdings, dividend history, and account information."

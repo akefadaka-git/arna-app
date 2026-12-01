@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { aranaBrandLabels } from '@/router/shell-labels';
 import { api } from '@/core/api/client';
+import { composeDocumentTitle } from '@/core/document-title';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 
 type SubmissionKind = 'news' | 'article' | 'announcement' | 'press-release';
@@ -29,7 +30,7 @@ const route = useRoute();
 const locale = computed(() => route.query.locale === 'en' ? 'en' : 'am');
 onMounted(() => { document.documentElement.lang = locale.value; });
 watch(locale, (value) => { document.documentElement.lang = value; });
-watch(locale, (value) => { document.title = value === 'am' ? 'ይዘት ያቅርቡ | ARNA' : 'Submit content | ARNA'; }, { immediate: true });
+watch(locale, (value) => { document.title = composeDocumentTitle(value === 'am' ? 'ይዘት ያቅርቡ' : 'Submit content'); }, { immediate: true });
 const copy = computed(() => locale.value === 'am' ? {
   invalidEmail: 'እባክዎ ትክክለኛ ኢሜይል ያስገቡ።',
   verificationSent: 'የማረጋገጫ ኮድ ወደ ኢሜይልዎ ተልኳል።',

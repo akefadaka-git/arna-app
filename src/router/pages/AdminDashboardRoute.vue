@@ -260,6 +260,7 @@
 
 <script setup lang="ts">
 import { onMounted } from 'vue';
+import { composeDocumentTitle } from '@/core/document-title';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -314,11 +315,7 @@ onMounted(() => {
   const pageLabel = labels.pageTitle;
   const appName = import.meta.env.VITE_APP_NAME;
 
-  if (typeof appName === 'string' && appName.length > 0) {
-    document.title = `${pageLabel} — ${appName}`;
-  } else {
-    document.title = pageLabel;
-  }
+  document.title = composeDocumentTitle(pageLabel, appName);
 });
 </script>
 

@@ -82,6 +82,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, watchEffect } from 'vue';
+import { composeDocumentTitle } from '@/core/document-title';
 
 interface Props {
   /**
@@ -137,8 +138,9 @@ const previousTitle: string =
 /*
  * The composed string is:
  *
- *   suffix present   →  title + separator + suffix
- *   suffix absent    →  title
+ *   app name + platform name + page title
+ *
+ * The optional suffix remains a compatibility override for the app name.
  *
  * watchEffect re-runs on every prop change and applies the value to
  * document.title. The default flush timing (pre) batches with the
@@ -150,10 +152,7 @@ watchEffect(() => {
 
   const suffix = props.suffix;
 
-  document.title =
-    suffix !== undefined && suffix.trim() !== ''
-      ? `${props.title}${props.separator}${suffix}`
-      : props.title;
+  document.title = composeDocumentTitle(props.title, suffix, props.separator);
 });
 
 // -----------------------------------------------------------------------------

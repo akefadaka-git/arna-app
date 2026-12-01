@@ -127,7 +127,7 @@
       languages.
 
       ---------------------------------------------------------------------
-      Why <title>%VITE_APP_NAME%</title>
+      Why <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
       ---------------------------------------------------------------------
       Pre-JS default only. App.vue mounts and PageTitle (Unit 11.9)
       overwrites document.title on every route change. The initial
@@ -310,13 +310,13 @@
       home screen. On iOS, the equivalent is
       apple-mobile-web-app-title below.
     -->
-    <meta name="application-name" content="%VITE_APP_NAME%" />
+    <meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS home-screen title. Kept short because iOS truncates long
       titles to approximately 12 characters on the home screen.
     -->
-    <meta name="apple-mobile-web-app-title" content="ARNA" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS status bar style. "default" renders the status bar in the
@@ -342,8 +342,8 @@
       Telegram, and most other platforms when a ARNA URL is shared.
     -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ARNA" />
-    <meta property="og:title" content="ARNA Workspace" />
+    <meta property="og:site_name" content="ዓርና" />
+    <meta property="og:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       property="og:description"
       content="The Maale Arna shared-equity management platform."
@@ -359,7 +359,7 @@
       twitter:image at that asset.
     -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ARNA Workspace" />
+    <meta name="twitter:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       name="twitter:description"
       content="The Maale Arna shared-equity management platform."

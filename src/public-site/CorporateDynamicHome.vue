@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
+import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
@@ -110,8 +111,8 @@ async function load(): Promise<void> {
       contributorContent.value = [];
       contributorContentFailed.value = true;
     }
-    if (home?.seo?.title) document.title = `${home.seo.title} | ARNA`;
-    else document.title = home?.title ? `${home.title} | ARNA` : 'ARNA | Official Website';
+    if (home?.seo?.title) document.title = composeDocumentTitle(home.seo.title);
+    else document.title = composeDocumentTitle(home?.title ?? (locale.value === 'am' ? 'የድርጅት ድረ-ገጽ' : 'Official Website'));
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!description) {
       description = document.createElement('meta');

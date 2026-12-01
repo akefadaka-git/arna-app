@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { fetchCorporatePage, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection } from '@/features/public-site/api';
+import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
@@ -52,8 +53,8 @@ async function loadPage(): Promise<void> {
   try {
     page.value = await fetchCorporatePage(locale.value, slug);
     const seo = page.value.seo;
-    if (seo?.title) document.title = `${seo.title} | ARNA`;
-    else document.title = `${page.value.title} | ARNA`;
+    if (seo?.title) document.title = composeDocumentTitle(seo.title);
+    else document.title = composeDocumentTitle(page.value.title);
     document.documentElement.lang = locale.value;
     if (seo?.robots) {
       let robots = document.querySelector<HTMLMetaElement>('meta[name=\"robots\"]');
