@@ -8,7 +8,7 @@
  * Version:   1.2.0
  * Status:    FROZEN
  * Authority: Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §14.5, §14.6
+ *            ARNA unified-platform architecture contract §14.2, §14.5, §14.6
  *
  * -----------------------------------------------------------------------------
  * Revision history
