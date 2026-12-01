@@ -1849,6 +1849,12 @@ export const portalNavItems: ReadonlyArray<NavItem> = [
 /** Finance-only navigation for the independently deployed Finance host. */
 export const financeNavItems: ReadonlyArray<NavItem> = [
   {
+    id: 'dashboard',
+    label: 'ዳሽቦርድ',
+    to: '/',
+    icon: 'layout-dashboard',
+  },
+  {
     id: 'finance',
     label: 'ፋይናንስ',
     to: '/finance',
