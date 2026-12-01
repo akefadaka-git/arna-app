@@ -5,6 +5,7 @@ import AuthenticatedLayout from '../../src/layouts/AuthenticatedLayout/Authentic
 import PortalLayout from '../../src/features/portal/PortalLayout.vue';
 import AdminLayout from '../../src/layouts/AdminLayout/AdminLayout.vue';
 import FinanceLayout from '../../src/layouts/FinanceLayout.vue';
+import '../../src/styles/reset.css';
 import '../../src/styles/themes.css';
 
 const child = (surface) => ({
