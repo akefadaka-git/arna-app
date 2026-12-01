@@ -8,8 +8,8 @@
  * Version:   1.0.0
  * Status:    FROZEN
  * Authority: G1 — Admin Application Architecture (approved, §5.3, §5.4, §7.4)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1 (shell chrome)
+ *            ARNA unified-platform architecture contract §9.1 (Amharic-first)
+ *            ARNA unified-platform architecture contract §15.1 (shell chrome)
  *
  * -----------------------------------------------------------------------------
  * Revision history
