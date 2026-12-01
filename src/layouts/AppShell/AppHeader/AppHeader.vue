@@ -598,7 +598,10 @@ function onToggleClick(): void {
 
   .app-header__actions {
     flex: 0 0 auto;
+    min-width: auto;
     max-width: none;
+    overflow: visible;
+    justify-content: flex-end;
   }
 
   .app-header {
@@ -715,9 +718,16 @@ function onToggleClick(): void {
   order: 3;
   align-items: center;
   gap: var(--arna-space-2);
-  flex: 1 1 auto;
-  justify-content: flex-end;
+  flex: 1 1 100%;
+  justify-content: flex-start;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--arna-space-2);
+  scrollbar-color: var(--arna-color-border-strong) transparent;
+  scrollbar-width: thin;
 }
 
 /* ============================================================================
