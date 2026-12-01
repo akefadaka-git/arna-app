@@ -13,7 +13,7 @@ export async function startFinance(): Promise<void> {
   const router = createAppRouter('finance');
 
   app.use(pinia);
-  await bootstrapApp(pinia, { tokenStorage: 'session' });
+  await bootstrapApp(pinia, { tokenStorage: 'memory' });
   app.use(router);
   await router.isReady();
   app.mount('#app');
