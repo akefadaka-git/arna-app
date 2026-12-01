@@ -371,6 +371,9 @@ export interface AuthGuardRouteMeta {
    */
   readonly requiresAuth?: boolean;
 
+  /** Required application-level permission inherited from the scope root. */
+  readonly applicationAccess?: string;
+
   /**
    * Whether the route is for anonymous users only. When `true` and
    * the user IS authenticated, the guard redirects them to their
@@ -642,6 +645,7 @@ function authGuard(
    */
   const requiresAuth =
     to.meta.requiresAuth === true
+    || to.meta.applicationAccess !== undefined
     || to.meta.permission !== undefined
     || to.meta.requiredRoles !== undefined;
 
@@ -686,6 +690,14 @@ function authGuard(
   for (const record of to.matched) {
     const requiredRoles = record.meta.requiredRoles;
     if (requiredRoles !== undefined && !requiredRoles.some((role) => auth.hasRole(role))) {
+      return {
+        path: ACCESS_DENIED_PATH,
+        query: { from: to.fullPath },
+      };
+    }
+
+    const applicationAccess = record.meta.applicationAccess;
+    if (applicationAccess !== undefined && !auth.hasPermission(applicationAccess)) {
       return {
         path: ACCESS_DENIED_PATH,
         query: { from: to.fullPath },
