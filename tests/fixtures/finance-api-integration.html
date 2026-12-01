@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="am">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ARNA Finance API integration verification</title></head>
+<body>
+  <div id="finance-integration-root"></div>
+  <script type="module">
+    import { createApp } from 'vue';
+    import { createPinia } from 'pinia';
+    import FinanceWorkspaceView from '/src/features/finance/FinanceWorkspaceView.vue';
+    import { financeWorkspaceLabels } from '/src/features/finance/labels.ts';
+    import { useAuthStore } from '/src/stores/auth.ts';
+    import { useTenantStore } from '/src/stores/tenant.ts';
+    import { setAuthHeaderProvider, setTenantHeaderProvider, setUnauthorizedHandler } from '/src/core/api/client.ts';
+
+    const config = window.__ARNA_FINANCE_INTEGRATION__;
+    if (!config?.ownerToken || !config?.tenantId) throw new Error('Missing isolated Finance integration credentials.');
+
+    const pinia = createPinia();
+    const app = createApp(FinanceWorkspaceView, { labels: financeWorkspaceLabels });
+    app.use(pinia);
+    const auth = useAuthStore(pinia);
+    const tenant = useTenantStore(pinia);
+    auth.setSession({
+      token: config.ownerToken,
+      user: {
+        id: config.ownerId,
+        name: 'Finance API Integration Owner',
+        email: 'finance-api-integration@example.invalid',
+        locale: 'am',
+        default_tenant_id: config.tenantId,
+        roles: ['finance-integration-owner'],
+        permissions: [
+          'finance.entity.view', 'finance.entity.manage', 'finance.account.view',
+          'finance.period.view', 'finance.journal.view', 'finance.journal.create',
+          'finance.journal.post', 'finance.report.view', 'finance.dimension.view',
+          'finance.dimension.manage', 'finance.document.view'
+        ],
+        tenants: [{
+          id: config.tenantId,
+          slug: 'finance-api-integration',
+          name: 'Finance API Integration Tenant',
+          is_active: true
+        }]
+      }
+    });
+    tenant.reconcileWithUser();
+    setAuthHeaderProvider(() => auth.token);
+    setTenantHeaderProvider(() => tenant.effectiveTenantId);
+    setUnauthorizedHandler(() => auth.clearSession());
+    app.mount('#finance-integration-root');
+    window.__financeApiIntegrationHarness = app;
+  </script>
+</body>
+</html>
