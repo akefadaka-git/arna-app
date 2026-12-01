@@ -18,8 +18,8 @@ test('Finance workspace route and navigation are unique and permission-gated', (
   assert.match(routes, /meta:\s*\{\s*permission:\s*'finance\.entity\.view'\s*\}/);
   assert.equal((shell.match(/id:\s*'finance'/g) ?? []).length, 2);
   const financeNav = shell.split('export const financeNavItems:')[1]?.split('export const financeUserMenuItems:')[0] ?? '';
-  assert.match(financeNav, /id:\\s*'finance'/);
-  assert.match(financeNav, /permission:\\s*'finance\\.entity\\.view'/);
+  assert.ok(financeNav.includes("id: 'finance'"));
+  assert.ok(financeNav.includes("permission: 'finance.entity.view'"));
   assert.match(shell, /id:\s*'finance'[\s\S]*?to:\s*'\/finance'[\s\S]*?permission:\s*'finance\.entity\.view'/);
 });
 
