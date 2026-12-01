@@ -220,7 +220,7 @@ export const routesPortal: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/features/portal/PortalLayout.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, applicationAccess: 'app.portal.access' },
     children: [
       // -----------------------------------------------------------------------
       // Landing page
