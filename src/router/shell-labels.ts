@@ -1640,7 +1640,7 @@ export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
 export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
   {
     id: 'go-to-workspace',
-    label: 'ወደ ዓርና ወርክስፔስ',
+    label: 'መተግበሪያዎች',
     icon: 'layout-grid',
   },
   ...arnaUserMenuItems,
@@ -1857,11 +1857,11 @@ export const financeNavItems: ReadonlyArray<NavItem> = [
   },
 ];
 
-/** Finance user menu; Workspace navigation is shown only to Workspace-authorized users. */
+/** Finance user menu; the authenticated launcher returns only applications the caller may access. */
 export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
   {
     id: 'go-to-workspace',
-    label: 'ወደ መተግበሪያዎች',
+    label: 'መተግበሪያዎች',
     icon: 'layout-grid',
   },
   ...arnaUserMenuItems,
