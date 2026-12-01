@@ -18,7 +18,7 @@
  * ---------
  * PermissionGate is UX gating, not security. The backend remains the
  * sole authority for every authorization decision. See
- * MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.2 and §15.4.
+ * ARNA unified-platform architecture contract §7.2 and §15.4.
  *
  * The component imports useAuthStore from '@/stores/auth'. That store
  * is delivered in Stage 12 (Authentication UI). Until then, the module
