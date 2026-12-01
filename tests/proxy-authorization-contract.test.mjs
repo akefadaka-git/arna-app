@@ -215,3 +215,13 @@ test('governance proxy route opens the reviewer queue while the shareholder port
   assert.match(portal, /<ProxyAuthorizationView[^>]*:shareholder-id="identity\.shareholder\.value\.id"/);
   assert.doesNotMatch(portal, /review-mode/);
 });
+
+
+test('proxy actions reload the register and restore the selected full detail', () => {
+  assert.match(view, /async function refreshSelectedDetail\(\): Promise<void>/);
+  assert.match(view, /const authorizationId = selectedId\.value/);
+  assert.match(view, /const detail = await getProxyAuthorization\(authorizationId\)/);
+  assert.match(view, /if \(selectedId\.value !== authorizationId\) return/);
+  assert.match(view, /await refreshSelectedDetail\(\)/);
+  assert.match(view, /await load\(\);\s*await refreshSelectedDetail\(\)/);
+});
