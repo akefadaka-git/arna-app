@@ -5,8 +5,8 @@
  *
  * File:      workspace-entry/main.ts
  * Layer:     Root (application entry)
- * Version:   1.0.3
- * Status:    FROZEN
+ * Version:   1.0.4
+ * Status:    ACTIVE — cookie-first SSO security enhancement
  * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
  *            Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
  *
@@ -24,6 +24,11 @@
  *          synchronously, so bootstrapApp must run BEFORE it in order
  *          for the auth guard to see the restored session on the very
  *          first navigation after a refresh.
+ *
+ * 1.0.4  — memory-only bearer token policy. The SPA keeps the
+ *          transient bearer token in memory; the HttpOnly parent-domain
+ *          SSO cookie restores the user after reload and across approved
+ *          subdomains. No bearer token is persisted in browser storage.
  *
  * 1.0.3  — pre-mount router readiness wait.
  *          The static preloader added to workspace-entry/index.html
