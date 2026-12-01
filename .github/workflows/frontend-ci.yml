@@ -119,6 +119,7 @@ jobs:
         shell: bash
         run: |
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite build --mode finance --outDir dist-finance-browser
+          cp dist-finance-browser/finance-entry/index.html dist-finance-browser/index.html
           npx vite preview --mode finance --outDir dist-finance-browser --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/finance-host-preview.log" 2>&1 &
           VITE_PID=$!
           trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
@@ -126,7 +127,10 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4182/ >/dev/null; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:4182/ >/dev/null
+          if ! curl --fail --silent http://127.0.0.1:4182/ >/dev/null; then
+            cat "$RUNNER_TEMP/finance-host-preview.log"
+            exit 1
+          fi
           FINANCE_HOST_URL=http://127.0.0.1:4182 npm run test:finance-host-browser
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash
