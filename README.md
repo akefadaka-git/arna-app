@@ -48,7 +48,7 @@ Feature availability and completeness vary by domain and release. A folder, rout
 - `vue-tsc` for TypeScript/Vue type checking
 - Node.js and npm for development and static builds
 
-Versions are pinned in `package.json` and `package-lock.json`. The repository's `.node-version` currently specifies Node.js 22; `package.json` declares Node.js 20 or later and npm 10 or later. The current frontend CI workflow uses Node.js 20.
+Versions are pinned in `package.json` and `package-lock.json`. The repository's `.node-version` pins Node.js 22; `package.json` declares Node.js 20 or later and npm 10 or later. The frontend CI workflow also uses Node.js 22.
 
 ## Getting started
 
@@ -74,6 +74,8 @@ npm run dev:admin
 npm run dev:finance
 npm run dev:public
 ```
+
+The Finance development command uses the independent `finance-entry/` Vite entry point.
 
 ## Verification and builds
 
@@ -113,6 +115,7 @@ A command listed here is an available verification command, not evidence that it
 | `workspace-entry/` | Workspace Vite entry point |
 | `portal-entry/` | Shareholder portal entry point |
 | `admin-entry/` | Administration entry point |
+| `finance-entry/` | Finance entry point |
 | `public-entry/` | Public website entry point |
 | `src/core/` | Shared application/core foundations |
 | `src/features/` | Domain-oriented frontend features |
@@ -129,7 +132,7 @@ A command listed here is an available verification command, not evidence that it
 
 ## Architecture and security boundaries
 
-1. Keep the four application entry points and their output directories independent while reusing shared foundations.
+1. Keep all five application entry points and their output directories independent while reusing shared foundations.
 2. Keep domain-specific frontend code within its owning feature area. Shared shell/router integration should remain narrow and explicit.
 3. Do not duplicate backend business rules in the browser. UI visibility is not an authorization boundary.
 4. Treat API responses and server-side authorization as authoritative. Tenant isolation and access control must be enforced by the API.
