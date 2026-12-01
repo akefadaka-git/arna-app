@@ -1,4 +1,4 @@
-> **SUPERSEDED (2026-11-27):** The Owner-approved A1 ARNA identity decision supersedes this document's MASES token-substrate freeze and compatibility direction. This file is retained as historical design evidence; its MASES token and fallback requirements are not current implementation guidance.
+> **SUPERSEDED (2026-11-27):** The Owner-approved A1 ARNA identity decision supersedes this document's legacy token-substrate freeze and compatibility direction. This file is retained as historical design evidence; its legacy token and fallback requirements are not current implementation guidance.
 
 # ARNA GUI Design Specification v1.1
 
@@ -73,7 +73,7 @@ These files are the source of truth unless a later approved architecture change 
 
 ### 4.1 Brand identity
 
-The corporate identity is Maale Arna; ARNA is the master name for the wider platform/system; MASES remains valid in historical and technical contexts. IROKA and MYFIN retain separate product identities.
+The corporate identity is Maale Arna; ARNA is the sole master name for the platform and its user-facing experiences. Internal infrastructure components do not establish separate user-facing product identities.
 
 Brand idea: **The Living Leader — Rooted in the People. Built on Integrity. Leading Through Example.**
 
@@ -112,7 +112,7 @@ Retain the existing three-tier model:
 2. Tier 2 semantic roles: surfaces, text, borders, actions, icons, state, focus and status.
 3. Tier 3 component references: component-local aliases to semantic roles.
 
-The existing token substrate is frozen. Do not rename, delete, reassign or silently reinterpret existing `--mases-*` roles. The approved ARNA palette is represented by additive `--arna-color-*` primitives and public semantic aliases. Any further adoption or remapping requires a separate change request, consumer-impact review, contrast evidence and tests.
+The existing token substrate is frozen. Do not rename, delete, reassign or silently reinterpret existing legacy token roles. The approved ARNA palette is represented by additive `--arna-color-*` primitives and public semantic aliases. Any further adoption or remapping requires a separate change request, consumer-impact review, contrast evidence and tests.
 
 Components must consume semantic tokens rather than raw palette hex values. Do not introduce local component palettes or arbitrary hard-coded visual values where an approved token exists.
 
