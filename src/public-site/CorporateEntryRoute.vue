@@ -34,7 +34,7 @@ async function load(): Promise<void> {
     ogTitle.content = document.title;
     let siteName = document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]');
     if (!siteName) { siteName = document.createElement('meta'); siteName.setAttribute('property', 'og:site_name'); document.head.append(siteName); }
-    siteName.content = 'ARNA';
+    siteName.content = 'ዓርና';
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
     canonical.href = entry.value.seo?.canonical_url ?? window.location.href;

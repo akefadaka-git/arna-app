@@ -47,8 +47,8 @@ test('all five entry documents bind app and platform identity from Vite environm
     '../public-entry/index.html',
   ]) {
     const source = await read(path);
-    const title = source.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '';
-    assert.ok(title.includes('%VITE_APP_NAME%'), `${path} must use the build-time app name`);
+    const title = source.match(/^\s*<title>([^<]*)<\/title>\s*$/im)?.[1] ?? '';
+    assert.ok(title.includes('%VITE_APP_NAME%') && title.includes('%VITE_PLATFORM_NAME%'), `${path} must use the build-time app and platform names`);
     assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"\s*\/>/i, path);
     assert.doesNotMatch(title, /MASES|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
   }

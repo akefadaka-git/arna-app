@@ -122,9 +122,9 @@ async function load(): Promise<void> {
     description.content = home?.seo?.description || home?.summary || '';
     if (home?.seo?.robots) upsertMeta('robots', home.seo.robots);
     if (home?.seo?.title) {
-      upsertMeta('og:title', `${home.seo.title} | ARNA`, 'property');
-      upsertMeta('og:site_name', 'ARNA', 'property');
-      upsertMeta('twitter:title', home.seo.title);
+      upsertMeta('og:title', document.title, 'property');
+      upsertMeta('og:site_name', 'ዓርና', 'property');
+      upsertMeta('twitter:title', document.title);
     }
     if (home?.seo?.description || home?.summary) {
       const summary = home?.seo?.description || home?.summary || '';
