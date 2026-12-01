@@ -346,7 +346,7 @@ function onRetry(): void {
          No matches — filters never change the authorized source list
          ============================================================ -->
     <EmptyState
-      v-else-if="state === 'no-results'"
+      v-if="state === 'no-results'"
       :title="labels.noResultsTitle"
       :description="labels.noResultsDescription"
     />
@@ -355,7 +355,7 @@ function onRetry(): void {
          Ready — the filtered authorized tile grid
          ============================================================ -->
     <ul
-      v-else-if="state === 'ready'"
+      v-if="state === 'ready'"
       class="launcher-grid__list"
       data-testid="launcher-grid-grid"
     >
@@ -398,6 +398,77 @@ function onRetry(): void {
    to fill the row. See the response preamble §"Design note — auto-fill
    grid".
    ============================================================================ */
+.launcher-grid__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-3);
+  margin-block-end: var(--arna-space-5);
+}
+
+.launcher-grid__search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-2);
+  max-width: 36rem;
+}
+
+.launcher-grid__search label {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-medium);
+}
+
+.launcher-grid__search input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-md);
+  background: var(--arna-color-surface-page);
+  color: var(--arna-color-text-primary);
+  font: inherit;
+}
+
+.launcher-grid__search input:focus-visible {
+  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
+  outline-offset: var(--arna-focus-ring-offset);
+}
+
+.launcher-grid__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--arna-space-2);
+}
+
+.launcher-grid__category {
+  min-height: 36px;
+  padding-inline: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-full);
+  background: var(--arna-color-surface-page);
+  color: var(--arna-color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--arna-font-size-body-sm);
+}
+
+.launcher-grid__category:hover {
+  border-color: var(--arna-color-border-strong);
+  color: var(--arna-color-text-primary);
+}
+
+.launcher-grid__category[data-active='true'] {
+  border-color: var(--arna-color-border-strong);
+  background: var(--arna-color-surface-accent);
+  color: var(--arna-color-text-primary);
+  font-weight: var(--arna-font-weight-semibold);
+}
+
+.launcher-grid__category:focus-visible {
+  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
+  outline-offset: var(--arna-focus-ring-offset);
+}
+
 .launcher-grid__list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
