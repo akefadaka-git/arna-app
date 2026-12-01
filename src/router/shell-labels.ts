@@ -1846,3 +1846,25 @@ export const portalNavItems: ReadonlyArray<NavItem> = [
     icon: 'users',
   },
 ];
+
+/** Finance-only navigation for the independently deployed Finance host. */
+export const financeNavItems: ReadonlyArray<NavItem> = [
+  {
+    id: 'finance',
+    label: 'ፋይናንስ',
+    to: '/finance',
+    icon: 'calculator',
+    permission: 'finance.entity.view',
+  },
+];
+
+/** Finance user menu; Workspace navigation is shown only to Workspace-authorized users. */
+export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
+  {
+    id: 'go-to-workspace',
+    label: 'ወደ መተግበሪያዎች',
+    icon: 'layout-grid',
+    permission: 'app.app.access',
+  },
+  ...arnaUserMenuItems,
+];
