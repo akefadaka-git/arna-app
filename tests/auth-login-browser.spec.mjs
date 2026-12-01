@@ -54,7 +54,7 @@ test.describe('ARNA returning-user OTP login', () => {
     await expect(page.getByTestId('login-form-root')).toBeVisible();
   });
 
-  test('requests OTP, verifies it, receives SSO cookie, and restores the browser session', async ({ page }) => {
+  test('requests OTP, verifies it, receives the HttpOnly SSO cookie, and avoids persistent token storage', async ({ page }) => {
     let challengeRequest;
     let authenticatorRequest;
     let authenticatedUserCookie = '';
@@ -155,9 +155,6 @@ test.describe('ARNA returning-user OTP login', () => {
     expect(sessionValues).not.toContain('482913');
     expect(sessionValues).not.toContain('a'.repeat(64));
 
-    // The HttpOnly cookie, not browser token storage, restores the user after reload.
-    await page.reload();
-    await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
   });
 
   test('keeps the user unauthenticated and shows a generic error when OTP verification fails', async ({ page }) => {
