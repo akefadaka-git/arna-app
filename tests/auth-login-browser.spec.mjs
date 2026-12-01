@@ -148,8 +148,16 @@ test.describe('ARNA returning-user OTP login', () => {
     });
     await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
     const storedValues = await page.evaluate(() => Object.values(localStorage));
+    const sessionValues = await page.evaluate(() => Object.values(sessionStorage));
     expect(storedValues).not.toContain('482913');
     expect(storedValues).not.toContain('a'.repeat(64));
+    expect(sessionValues).not.toContain('browser-test-bearer-token');
+    expect(sessionValues).not.toContain('482913');
+    expect(sessionValues).not.toContain('a'.repeat(64));
+
+    // The HttpOnly cookie, not browser token storage, restores the user after reload.
+    await page.reload();
+    await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
   });
 
   test('keeps the user unauthenticated and shows a generic error when OTP verification fails', async ({ page }) => {
