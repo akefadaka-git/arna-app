@@ -236,7 +236,7 @@ test('proxy register search and status filters are explicitly scoped to loaded r
   assert.match(view, /registerStatus\.value !== 'all'/);
   assert.match(view, /v-for="row in filteredRows"/);
   assert.match(view, /only to records currently loaded from the API|apply only to records currently loaded from the API/);
-  const searchableBlock = view.match(/const searchable = \\[[\\s\\S]*?\\]\\.join/);
+  const searchableBlock = view.match(/const searchable = \[[\s\S]*?\]\.join/);
   assert.ok(searchableBlock, 'searchable fields must be explicit');
   assert.doesNotMatch(searchableBlock[0], /identity/i);
   for (const status of ['draft', 'submitted', 'correction_requested', 'reviewed', 'approved', 'rejected', 'suspended', 'revoked', 'expired']) {
