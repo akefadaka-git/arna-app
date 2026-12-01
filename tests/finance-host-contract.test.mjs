@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const [vite, manifest, router, routes, layout, labels, entry] = await Promise.all([
+  readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../package.json', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/index.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/routes-finance.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/layouts/FinanceLayout.vue', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/shell-labels.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../finance-entry/main.ts', import.meta.url), 'utf8'),
+]);
+
+test('Finance is an independent fifth static build with its own domain artifact', () => {
+  const pkg = JSON.parse(manifest);
+  assert.match(vite, /finance-entry\/index\.html/);
+  assert.match(vite, /outDir: 'dist-finance'/);
+  assert.match(vite, /mode === 'finance'/);
+  assert.equal(pkg.scripts['dev:finance'], 'vite --mode finance');
+  assert.match(pkg.scripts['build:finance'], /vite build --mode finance/);
+  assert.match(pkg.scripts['build:all'], /--mode finance/);
+});
+
+test('Finance router scope requires application access and Finance entity permission', () => {
+  assert.match(router, /'workspace' \| 'portal' \| 'admin' \| 'finance'/);
+  assert.match(router, /routesFinance/);
+  assert.match(routes, /applicationAccess: 'app\.finance\.access'/);
+  assert.match(routes, /permission: 'finance\.entity\.view'/);
+  assert.match(routes, /FinanceWorkspaceView\.vue/);
+});
+
+test('Finance uses the shared shell and permission-filtered navigation', () => {
+  assert.match(layout, /<AppShell/);
+  assert.match(layout, /financeNavItems/);
+  assert.match(layout, /financeUserMenuItems/);
+  assert.match(labels, /permission: 'finance\.entity\.view'/);
+  assert.match(labels, /permission: 'app\.app\.access'/);
+});
+
+test('Finance restores the existing first-party SSO identity before router installation', () => {
+  assert.match(entry, /bootstrapApp\(pinia, \{ tokenStorage: 'session' \}\)/);
+  assert.match(entry, /createAppRouter\('finance'\)/);
+  assert.ok(entry.indexOf('await bootstrapApp') < entry.indexOf('app.use(router)'));
+});
