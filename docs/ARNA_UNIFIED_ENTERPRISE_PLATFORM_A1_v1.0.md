@@ -68,11 +68,11 @@ Finance and Admin retain domain-specific workflows and specialist UI, while cons
 
 - One central identity authority and one successful login for all four authenticated application hosts: app, admin, finance and portal.
 - Preserve and extend the existing ARNA authentication/SSO implementation after A2 confirms its exact contract.
-- Use a shared parent-domain session only where supported by the existing architecture and browser security model; never expose session/token material to browser JavaScript.
+- Preserve ARNA's existing custom SSO transport: a revocable Sanctum personal-access token carried in the HttpOnly `arna_sso_token` parent-domain cookie. This is not a shared Laravel web-guard session. Never expose the SSO token to browser JavaScript.
 - Explicitly allow-list trusted first-party SPA origins; do not trust arbitrary subdomains.
 - Require HTTPS, Secure and HttpOnly session cookies, appropriate SameSite policy, CSRF protection, credentialed CORS restricted to exact origins, session rotation, expiry, revocation and logout propagation.
 - The public www host is not automatically a trusted stateful SPA and must not receive internal session privileges.
-- Cross-domain application navigation must preserve the authenticated session without placing bearer tokens in URLs, local storage or session storage.
+- Cross-domain application navigation must preserve the authenticated identity through the browser-managed HttpOnly SSO cookie without placing bearer tokens in URLs, local storage or session storage.
 - Authentication and authorization are separate: successful login never implies access to every application.
 
 ## 7. Authorization and launcher
