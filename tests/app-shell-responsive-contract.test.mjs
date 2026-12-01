@@ -121,10 +121,10 @@ test('mobile footer attribution and legal links fill the available row', () => {
 });
 
 
-test('footer slot stacks legal content and theme preferences on mobile, then restores a row', () => {
+test('footer slot stacks on mobile and uses a two-track desktop grid', () => {
   const footer = readFileSync('src/layouts/AppShell/AppFooter/AppFooter.vue', 'utf8');
   const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
   assert.match(footer, /\.app-footer__slot\s*\{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/s);
-  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-footer__slot\s*\{[^}]*flex-direction:\s*row/s);
-  assert.match(shellLayout, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-footer__slot\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s);
+  assert.match(shellLayout, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto[^}]*justify-self:\s*end/s);
 });

@@ -985,6 +985,7 @@ function onMaintenanceDismiss(): void {
   .app-shell__footer-preferences {
     width: auto;
     flex: 0 0 auto;
+    justify-self: end;
   }
 }
 

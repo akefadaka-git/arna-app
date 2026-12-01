@@ -375,10 +375,12 @@ const regionCount = computed<number>(() => {
 
   .app-footer__slot {
     /*
-     * Restore the horizontal region layout when the viewport can
-     * accommodate legal content and theme preferences side by side.
+     * Give legal content the remaining width and keep preferences
+     * at intrinsic width. A minmax(0, 1fr) track avoids min-content
+     * collapse when the slot also contains the theme control.
      */
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--arna-space-4);
     width: auto;

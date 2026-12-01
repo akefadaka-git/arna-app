@@ -308,6 +308,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
 .arana-footer-content {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   align-items: flex-start;
   gap: var(--arna-space-2);
   width: 100%;
