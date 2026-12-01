@@ -115,7 +115,7 @@ jobs:
         run: npm run test:executive-overview-route-contract
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
-      - name: Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal
+      - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
         shell: bash
         run: |
           set -euo pipefail
