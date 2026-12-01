@@ -71,7 +71,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
 
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
   assert.equal(manifest.short_name, 'ዓርና');
-  assert.match(manifest.name, /ዓርና/);
+  assert.equal(manifest.name, 'ዓርና ስማርት ሲስተም');
   assert.doesNotMatch(manifest.name, /MASES|ማሴስ/i);
   assert.ok(manifest.icons.some((icon) => icon.src === '/favicon.png'));
   assert.ok(manifest.icons.every((icon) => icon.src === '/favicon.png'));
