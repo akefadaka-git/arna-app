@@ -49,6 +49,22 @@ export interface CorporateEntryRecord {
   readonly seo?: Record<string, Record<string, string>>;
 }
 
+export interface CorporateContentHistoryRecord {
+  readonly id: number;
+  readonly action: string;
+  readonly actor_id: number | null;
+  readonly actor_email: string | null;
+  readonly created_at: string;
+  readonly old_values: { readonly version?: number; readonly status?: string };
+  readonly new_values: {
+    readonly version?: number;
+    readonly status?: string;
+    readonly changed_fields?: readonly string[];
+    readonly moderation_note?: string | null;
+    readonly scan_status?: string;
+  };
+}
+
 export interface CorporateInquiryRecord {
   readonly id: number;
   readonly public_id: string;
@@ -79,6 +95,9 @@ export async function listAllCorporatePages(includeDeleted = false): Promise<Cor
   }
   return pages;
 }
+export function getCorporatePageHistory(page: CorporatePageRecord): Promise<{ data: CorporateContentHistoryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`/api/admin/corporate-site/pages/${page.id}/history`);
+}
 export function createCorporatePage(draft: CorporatePageDraft): Promise<CorporatePageRecord> {
   return api.post('/api/admin/corporate-site/pages', draft);
 }
@@ -106,6 +125,9 @@ export interface CorporateEntryDraft {
   readonly seo?: Record<string, Record<string, string>>;
 }
 
+export function getCorporateEntryHistory(entry: CorporateEntryRecord): Promise<{ data: CorporateContentHistoryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`${base}/entries/${entry.id}/history`);
+}
 export async function createCorporateEntry(draft: CorporateEntryDraft & { entry_type: string }): Promise<CorporateEntryRecord> {
   return api.post(`${base}/entries`, draft);
 }
