@@ -45,6 +45,8 @@ export interface CorporateEntryRecord {
   readonly translations: Partial<Record<CorporateLocale, { title?: string; summary?: string; body?: string }>>;
   readonly created_at: string;
   readonly moderation_note: string | null;
+  readonly asset_mime?: string | null;
+  readonly asset_size?: number | null;
   readonly payload?: Record<string, unknown> & { readonly scan_status?: string };
   readonly seo?: Record<string, Record<string, string>>;
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { CorporateLocale, CorporateSiteSection } from '@/features/public-site/api';
+import { resolveCorporateMediaUrl, type CorporateLocale, type CorporateSiteSection } from '@/features/public-site/api';
+import CorporateMediaAsset from './CorporateMediaAsset.vue';
 
 const props = defineProps<{ sections: readonly CorporateSiteSection[]; locale: CorporateLocale; pageTitle?: string }>();
 function isVisibleSection(section: CorporateSiteSection): boolean {
@@ -7,19 +8,16 @@ function isVisibleSection(section: CorporateSiteSection): boolean {
   const requiredCommunitySection = ['community_responsibility', 'community-responsibility', 'responsibility'].includes(type);
   return requiredCommunitySection || section.content.visible !== false;
 }
-type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; projects?: Array<Record<string, unknown>>; [key: string]: unknown };
+type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; media_url?: string; media_mime?: string; media_caption?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; projects?: Array<Record<string, unknown>>; [key: string]: unknown };
 function content(section: CorporateSiteSection): LocalizedBlock {
   const value = section.content[props.locale];
   return value && typeof value === 'object' && !Array.isArray(value) ? value as LocalizedBlock : {};
 }
 function text(value: unknown): string { return typeof value === 'string' ? value : ''; }
 function safeHref(value: unknown): string {
-  const candidate = text(value).trim();
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
-  if (/^https:\/\//i.test(candidate)) return candidate;
-  return '';
+  return resolveCorporateMediaUrl(value);
 }
-function external(value: unknown): boolean { return /^https:\/\//i.test(text(value).trim()); }
+function external(value: unknown): boolean { return safeHref(value).toLowerCase().startsWith('https://'); }
 function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
   const value = content(section).items;
   const cards = Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item)) : [];
@@ -48,9 +46,18 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
         <figure v-if="safeHref(content(section).image_url)" class="corporate-content-block__figure">
           <img :src="safeHref(content(section).image_url)" :alt="text(content(section).image_alt) || text(content(section).title)" loading="lazy">
         </figure>
+        <CorporateMediaAsset
+          v-if="safeHref(content(section).media_url)"
+          :url="safeHref(content(section).media_url)"
+          :mime="text(content(section).media_mime)"
+          :alt="text(content(section).media_caption) || text(content(section).title)"
+          :caption="text(content(section).media_caption)"
+          :locale="props.locale"
+        />
         <div v-if="items(section).length" class="corporate-content-block__grid">
           <article v-for="(item, itemIndex) in items(section)" :key="text(item.id) || itemIndex" class="corporate-content-block__card">
             <img v-if="safeHref(item.image_url)" :src="safeHref(item.image_url)" :alt="text(item.image_alt) || text(item.title)" loading="lazy">
+            <CorporateMediaAsset v-if="safeHref(item.media_url)" :url="safeHref(item.media_url)" :mime="text(item.media_mime)" :alt="text(item.media_caption) || text(item.title)" :caption="text(item.media_caption)" :locale="props.locale" />
             <p v-if="text(item.label)" class="corporate-content-block__eyebrow">{{ item.label }}</p>
             <strong v-if="text(item.value)" class="corporate-content-block__value">{{ item.value }}</strong>
             <h3 v-if="text(item.title)">{{ item.title }}</h3>

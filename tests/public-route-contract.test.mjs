@@ -54,6 +54,28 @@ test('public and authenticated footers reuse the shared ARNA copyright component
   assert.match(appFooter, /<AranaCopyright/);
 });
 
+test('public media renderer safely supports approved PDF and MP4 assets', async () => {
+  const media = await read('../src/public-site/components/CorporateMediaAsset.vue');
+  const renderer = await read('../src/public-site/components/CorporateContentRenderer.vue');
+  const admin = await read('../src/router/pages/AdminCorporateSiteRoute.vue');
+  const publicApi = await read('../src/features/public-site/api.ts');
+  assert.match(media, /application\/pdf/);
+  assert.match(media, /video\/mp4/);
+  assert.match(media, /controls/);
+  assert.doesNotMatch(media, /autoplay/);
+  assert.match(media, /target="_blank"/);
+  assert.match(media, /noopener noreferrer/);
+  assert.match(media, /assetUrl\.origin !== apiUrl\.origin/);
+  assert.match(media, /pathname\.startsWith\('\/api\/public\/site\/media\/'\)/);
+  assert.match(renderer, /CorporateMediaAsset/);
+  assert.match(admin, /asset\.asset_mime/);
+  assert.match(admin, /media_url/);
+  assert.match(publicApi, /corporateMediaAssetUrl/);
+  assert.match(publicApi, /resolveCorporateMediaUrl/);
+  assert.match(publicApi, /VITE_API_BASE_URL/);
+  assert.match(admin, /<option value="media">Media<\/option>/);
+});
+
 test('public homepage exposes verification and legal navigation', async () => {
   const source = await read('../src/public-site/PublicHome.vue');
 

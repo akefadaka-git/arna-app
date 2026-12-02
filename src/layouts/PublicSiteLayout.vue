@@ -3,9 +3,10 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
+import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
-import { fetchPublishedPublicLayout, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
+import { fetchPublishedPublicLayout, resolveCorporateMediaUrl, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
 
 const route = useRoute();
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean; localeControl?: boolean }>(), { corporate: false, localeControl: false });
@@ -49,12 +50,9 @@ function componentContent(component: PublicLayoutConfig['components'][number]): 
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 function componentUrl(value: unknown): string {
-  if (typeof value !== 'string') return '';
-  const candidate = value.trim();
-  return (candidate.startsWith('/') && !candidate.startsWith('//')) || /^https:\/\//i.test(candidate) ? candidate : '';
+  return resolveCorporateMediaUrl(value);
 }
 const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
-const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
 const showLocaleSwitcher = computed(() => layoutConfig.value?.header.show_locale_switcher !== false);
 const sidebarEnabled = computed(() => layoutConfig.value?.sidebar.enabled === true && visibleSidebarGroups.value.length > 0);
 const widthClass = computed(() => `public-site-layout--width-${layoutConfig.value?.theme.content_width ?? 'wide'}`);
@@ -85,7 +83,7 @@ onMounted(async () => {
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': headerSticky }">
       <div class="public-site-layout__nav">
-        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }"><AranaBrand /></RouterLink>
+        <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }"><AranaBrand /></RouterLink>
         <div class="public-site-layout__links">
           <nav v-if="visibleHeaderLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
             <template v-for="item in visibleHeaderLinks" :key="item.id">
@@ -133,6 +131,7 @@ onMounted(async () => {
             </aside>
             <template v-else>
               <img v-if="component.type === 'image' && componentUrl(componentContent(component).image_url)" :src="componentUrl(componentContent(component).image_url)" :alt="String(componentContent(component).image_alt || '')" loading="lazy">
+               <CorporateMediaAsset v-if="component.type === 'image' && componentUrl(componentContent(component).media_url)" :url="componentUrl(componentContent(component).media_url)" :mime="String(componentContent(component).media_mime || '')" :alt="String(componentContent(component).media_caption || componentContent(component).title || '')" :caption="String(componentContent(component).media_caption || '')" :locale="locale" />
               <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
               <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
               <RouterLink v-if="componentContent(component).cta_label && componentUrl(componentContent(component).cta_url) && isInternal(componentUrl(componentContent(component).cta_url))" :to="componentUrl(componentContent(component).cta_url)">{{ componentContent(component).cta_label }}</RouterLink>

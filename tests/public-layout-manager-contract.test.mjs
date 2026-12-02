@@ -73,3 +73,17 @@ test('layout editor exposes immutable published revision history and draft resto
   assert.match(editor, /Published versions/);
   assert.match(editor, /Restore as draft/);
 });
+
+test('public layout enforces the shared ARNA brand and approved media blocks', async () => {
+  const editor = await read('../src/router/pages/AdminPublicLayoutManagerRoute.vue');
+  const shell = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.match(editor, /value\.header\.show_brand = true/);
+  assert.match(editor, /Corporate brand is mandatory/);
+  assert.doesNotMatch(editor, /v-model="draft\.header\.show_brand"/);
+  assert.match(editor, /listAllCorporateMedia\(\)/);
+  assert.match(editor, /applyApprovedComponentMedia/);
+  assert.match(editor, /CorporateMediaAsset/);
+  assert.match(editor, /media_mime/);
+  assert.match(editor, /corporateMediaAssetUrl/);
+  assert.match(shell, /CorporateMediaAsset/);
+});

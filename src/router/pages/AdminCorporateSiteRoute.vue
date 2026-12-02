@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
+import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
+import { corporateMediaAssetUrl, resolveCorporateMediaUrl } from '@/features/public-site/api';
 import Card from '@/components/patterns/Card';
 import {
   createCorporatePage,
@@ -51,7 +53,7 @@ const summaryEn = ref('');
 const bodyAm = ref('');
 const bodyEn = ref('');
 type EditableItem = { title: string; body: string; [key: string]: unknown };
-type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; [key: string]: unknown };
+type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; media_url: string; media_mime: string; media_caption: string; [key: string]: unknown };
 type EditableSection = {
   id: string;
   type: string;
@@ -95,9 +97,7 @@ function parseJsonObject(value: string, label: string): Record<string, unknown> 
 }
 
 function safePreviewUrl(value: string): string {
-  const candidate = value.trim();
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
-  return /^https:\/\//i.test(candidate) ? candidate : '';
+  return resolveCorporateMediaUrl(value);
 }
 
 function isCommunitySection(section: Pick<EditableSection, 'type'>): boolean {
@@ -122,6 +122,9 @@ function normalizeSections(input: readonly Record<string, unknown>[] = []): Edit
         cta_url: String(value.cta_url ?? ''),
         image_url: String(value.image_url ?? ''),
         image_alt: String(value.image_alt ?? ''),
+        media_url: String(value.media_url ?? ''),
+        media_mime: String(value.media_mime ?? ''),
+        media_caption: String(value.media_caption ?? ''),
         items: items.map((item) => ({ ...item, title: String(item.title ?? ''), body: String(item.body ?? item.description ?? '') })),
       };
     };
@@ -145,8 +148,8 @@ function addSection(): void {
     type: 'text',
     content: {
       visible: true,
-      am: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '' },
-      en: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '' },
+      am: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '', media_url: '', media_mime: '', media_caption: '' },
+      en: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '', media_url: '', media_mime: '', media_caption: '' },
     },
   });
 }
@@ -157,9 +160,19 @@ function applyApprovedMedia(section: EditableSection, locale: 'am' | 'en', event
   if (!publicId) return;
   const asset = approvedMedia.value.find((entry) => entry.public_id === publicId);
   if (!asset) return;
-  section.content[locale].image_url = `/api/public/site/media/${asset.public_id}/asset`;
-  if (!section.content[locale].image_alt.trim()) {
-    section.content[locale].image_alt = asset.translations[locale]?.title ?? asset.translations.am?.title ?? asset.translations.en?.title ?? '';
+  const assetUrl = corporateMediaAssetUrl(asset.public_id);
+  const title = asset.translations[locale]?.title ?? asset.translations.am?.title ?? asset.translations.en?.title ?? '';
+  const mime = String(asset.asset_mime ?? '').toLowerCase();
+  if (mime.startsWith('image/')) {
+    section.content[locale].image_url = assetUrl;
+    section.content[locale].media_url = '';
+    section.content[locale].media_mime = '';
+    if (!section.content[locale].image_alt.trim()) section.content[locale].image_alt = title;
+  } else if (mime === 'application/pdf' || mime === 'video/mp4') {
+    section.content[locale].media_url = assetUrl;
+    section.content[locale].media_mime = mime;
+    section.content[locale].image_url = '';
+    section.content[locale].media_caption = title;
   }
 }
 
@@ -521,7 +534,7 @@ onMounted(() => void refresh());
               <div class="corporate-admin__section-toolbar">
                 <label>Section type
                   <select v-model="section.type" :disabled="isCommunitySection(section)">
-                    <option value="hero">Hero</option><option value="text">Text</option><option value="feature_grid">Feature grid</option><option value="business_areas">Business areas</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
+                    <option value="hero">Hero</option><option value="text">Text</option><option value="feature_grid">Feature grid</option><option value="business_areas">Business areas</option><option value="media">Media</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
                   </select>
                 </label>
                 <label class="corporate-admin__visibility"><input v-model="section.content.visible" type="checkbox" :disabled="isCommunitySection(section)" /> Visible on public site</label>
@@ -538,8 +551,9 @@ onMounted(() => void refresh());
                   <label>የአዝራር ጽሑፍ <input v-model="section.content.am.cta_label" maxlength="100" /></label>
                   <label>የአዝራር አገናኝ <input v-model="section.content.am.cta_url" maxlength="1000" /></label>
                   <label>የምስል አገናኝ <input v-model="section.content.am.image_url" maxlength="1000" /></label>
-                  <label>የሚዲያ ቤተ-መጽሐፍት <select @change="applyApprovedMedia(section, 'am', $event)"><option value="">የተፈቀደ ምስል ይምረጡ</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.am?.title || asset.translations.en?.title || asset.public_id }}</option></select></label>
+                  <label>የሚዲያ ቤተ-መጽሐፍት <select @change="applyApprovedMedia(section, 'am', $event)"><option value="">የተፈቀደ ሚዲያ ይምረጡ</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.am?.title || asset.translations.en?.title || asset.public_id }} · {{ asset.asset_mime || 'media' }}</option></select></label>
                   <label>የምስል መግለጫ <input v-model="section.content.am.image_alt" maxlength="300" /></label>
+                  <label>የሚዲያ መግለጫ <input v-model="section.content.am.media_caption" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>የይዘት ንጥሎች</h4>
                     <div v-for="(item, itemIndex) in section.content.am.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>ርዕስ <input v-model="item.title" maxlength="180" /></label>
@@ -555,8 +569,9 @@ onMounted(() => void refresh());
                   <label>Call-to-action label <input v-model="section.content.en.cta_label" maxlength="100" /></label>
                   <label>Call-to-action URL <input v-model="section.content.en.cta_url" maxlength="1000" /></label>
                   <label>Image URL <input v-model="section.content.en.image_url" maxlength="1000" /></label>
-                  <label>Approved media library <select @change="applyApprovedMedia(section, 'en', $event)"><option value="">Select approved image</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.en?.title || asset.translations.am?.title || asset.public_id }}</option></select></label>
+                  <label>Approved media library <select @change="applyApprovedMedia(section, 'en', $event)"><option value="">Select approved media</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.en?.title || asset.translations.am?.title || asset.public_id }} · {{ asset.asset_mime || 'media' }}</option></select></label>
                   <label>Image alternative text <input v-model="section.content.en.image_alt" maxlength="300" /></label>
+                  <label>Media caption <input v-model="section.content.en.media_caption" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>Content items</h4>
                     <div v-for="(item, itemIndex) in section.content.en.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>Title <input v-model="item.title" maxlength="180" /></label>
@@ -587,6 +602,7 @@ onMounted(() => void refresh());
                 <h3 v-if="section.content[pagePreviewLocale].title">{{ section.content[pagePreviewLocale].title }}</h3>
                 <p v-if="section.content[pagePreviewLocale].body">{{ section.content[pagePreviewLocale].body }}</p>
                 <img v-if="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :src="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :alt="section.content[pagePreviewLocale].image_alt || section.content[pagePreviewLocale].title" loading="lazy">
+                <CorporateMediaAsset v-if="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :url="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :mime="section.content[pagePreviewLocale].media_mime" :caption="section.content[pagePreviewLocale].media_caption" :locale="pagePreviewLocale" />
                 <ul v-if="section.content[pagePreviewLocale].items.length">
                   <li v-for="(item, itemIndex) in section.content[pagePreviewLocale].items" :key="itemIndex">
                     <strong>{{ item.title }}</strong><p>{{ item.body }}</p>

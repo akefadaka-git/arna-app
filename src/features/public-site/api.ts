@@ -2,6 +2,21 @@ import { api } from '@/core/api/client';
 
 export type CorporateLocale = 'am' | 'en';
 
+const corporateApiBaseUrl = import.meta.env.VITE_API_BASE_URL.endsWith('/') ? import.meta.env.VITE_API_BASE_URL.slice(0, -1) : import.meta.env.VITE_API_BASE_URL;
+
+export function resolveCorporateMediaUrl(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const candidate = value.trim();
+  if (candidate.startsWith('/api/public/site/media/')) return `${corporateApiBaseUrl}${candidate}`;
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
+  if (candidate.toLowerCase().startsWith('https://')) return candidate;
+  return '';
+}
+
+export function corporateMediaAssetUrl(publicId: string): string {
+  return resolveCorporateMediaUrl(`/api/public/site/media/${encodeURIComponent(publicId)}/asset`);
+}
+
 export interface CorporateSiteSection {
   readonly id?: string;
   readonly type: string;
