@@ -48,7 +48,8 @@ test('layout manager assigns reusable components to every active bilingual CMS p
   assert.match(editor, /watch\(\[previewLocale, templateRoute\], loadApprovedPreview\)/);
   assert.match(adminApi, /export function listCorporatePages\(includeDeleted = false, page = 1\)/);
   assert.match(adminApi, /export async function listAllCorporatePages\(/);
-  assert.match(adminApi, /listCorporatePages\(false, page\)/);
+  assert.match(adminApi, /listCorporatePages\(includeDeleted, page\)/);
+  assert.match(adminApi, /listCorporatePages\(includeDeleted\)/);
   assert.match(publicApi, /export async function fetchCorporatePage\(/);
 });
 
