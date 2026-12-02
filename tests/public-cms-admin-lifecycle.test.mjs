@@ -49,6 +49,15 @@ test('corporate page authoring provides a safe bilingual preview of unsaved draf
   assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
 });
 
+test('Admin Console exposes page and editorial version history with actor and review metadata', () => {
+  for (const helper of ['getCorporatePageHistory', 'getCorporateEntryHistory']) {
+    assert.ok(api.includes(`export function ${helper}(`), `missing history API client: ${helper}`);
+  }
+  for (const contract of ['openPageHistory', 'openEntryHistory', 'Version history', 'actor_email', 'changed_fields', 'moderation_note']) {
+    assert.ok(admin.includes(contract), `missing CMS history display contract: ${contract}`);
+  }
+});
+
 test('corporate CMS exposes versioned enable, disable, archive, restore and safe delete controls', () => {
   for (const action of ['enable', 'disable', 'archive', 'restore', 'delete']) {
     assert.ok(api.includes(`' ${action}'`.trim()) || api.includes(`'${action}'`),
