@@ -264,6 +264,7 @@ async function restoreRevision(revision: PublicLayoutRevision): Promise<void> {
   try {
     record.value = await restorePublicLayoutRevision(revision.id, version.value);
     draft.value = cloneConfig(record.value.draft_config);
+    selectedTemplate.value = draft.value.page_template_assignments[templateRoute.value] ?? '';
     notice.value = `Version ${revision.version} restored as draft version ${record.value.version}. Review and publication are still required.`;
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Restore failed. Reload the layout and try again.';
