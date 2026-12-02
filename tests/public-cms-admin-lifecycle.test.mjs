@@ -4,6 +4,7 @@ import test from 'node:test';
 
 const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.vue', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
+const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
 const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
@@ -53,7 +54,10 @@ test('page composer selects only clean, published media from the protected media
   assert.match(admin, /entry\.status === 'published' && entry\.is_enabled && entry\.payload\?\.scan_status === 'clean'/);
   assert.match(admin, /applyApprovedMedia\(section, 'am', \$event\)/);
   assert.match(admin, /applyApprovedMedia\(section, 'en', \$event\)/);
-  assert.match(admin, /\/api\/public\/site\/media\/\$\{asset\.public_id\}\/asset/);
+  assert.match(admin, /corporateMediaAssetUrl\(asset\.public_id\)/);
+  assert.match(admin, /asset\.asset_mime/);
+  assert.match(admin, /media_url/);
+  assert.ok(publicApi.includes('/api/public/site/media/${encodeURIComponent(publicId)}/asset'));
 });
 
 test('corporate page authoring provides a safe bilingual preview of unsaved drafts', () => {

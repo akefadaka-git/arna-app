@@ -67,6 +67,8 @@ test('public media renderer safely supports approved PDF and MP4 assets', async 
   assert.match(media, /noopener noreferrer/);
   assert.match(media, /assetUrl\.origin !== apiUrl\.origin/);
   assert.match(media, /pathname\.startsWith\('\/api\/public\/site\/media\/'\)/);
+  assert.match(media, /assetUrl\.origin !== apiUrl\.origin/);
+  assert.match(media, /pathname\.startsWith\('\/api\/public\/site\/media\/'\)/);
   assert.match(renderer, /CorporateMediaAsset/);
   assert.match(admin, /asset\.asset_mime/);
   assert.match(admin, /media_url/);
