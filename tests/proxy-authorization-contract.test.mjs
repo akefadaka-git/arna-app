@@ -292,3 +292,14 @@ test('proxy register filters effective start dates inclusively and clear resets 
   assert.match(view, /type="date" aria-label="Filter proxy authorizations by effective start date to"/);
   assert.match(view, /registerEffectiveFrom = ''; registerEffectiveTo = ''/);
 });
+
+
+test('proxy register filters expiry dates inclusively and excludes records without an expiry when filtering', () => {
+  assert.match(view, /registerExpiryFrom = ref\(''\)/);
+  assert.match(view, /registerExpiryTo = ref\(''\)/);
+  assert.match(view, /!row\.effective_until \|\| row\.effective_until < registerExpiryFrom\.value/);
+  assert.match(view, /!row\.effective_until \|\| row\.effective_until > registerExpiryTo\.value/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by expiry date from"/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by expiry date to"/);
+  assert.match(view, /registerExpiryFrom = ''; registerExpiryTo = ''/);
+});
