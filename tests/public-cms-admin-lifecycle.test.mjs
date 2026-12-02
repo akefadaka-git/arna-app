@@ -27,6 +27,14 @@ test('corporate CMS provides a structured bilingual section composer', () => {
     'page composition must not require editing a JSON textarea');
 });
 
+test('corporate page authoring provides a safe bilingual preview of unsaved drafts', () => {
+  for (const contract of ['showPagePreview', 'pagePreviewLocale', 'Preview draft', 'safePreviewUrl', 'corporate-admin__draft-preview', 'aria-expanded']) {
+    assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
+  }
+  assert.doesNotMatch(admin, /v-html=/, 'draft preview must render untrusted content as text');
+  assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
+});
+
 test('corporate CMS exposes versioned enable, disable, archive, restore and safe delete controls', () => {
   for (const action of ['enable', 'disable', 'archive', 'restore', 'delete']) {
     assert.ok(api.includes(`' ${action}'`.trim()) || api.includes(`'${action}'`),
