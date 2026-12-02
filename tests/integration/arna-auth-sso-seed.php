@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use MaaleArna\Arna\Core\Auth\Models\User;
+use MaaleArna\Arna\Core\Authorization\Models\Role;
 use MaaleArna\Arna\Core\Tenancy\Models\Tenant;
 
 $apiRoot = getenv('ARNA_API_ROOT') ?: dirname(__DIR__, 2).'/api';
@@ -45,9 +46,34 @@ $fixture = DB::transaction(function (): array {
 
     $user->tenants()->attach($tenant->id);
 
+    // A second identity receives only the application-entry roles needed
+    // to exercise real protected pages on all four authenticated hosts.
+    // Grants remain role-based; no direct user permission rows are created.
+    $authorizedEmail = 'browser-sso-authorized-'.$suffix.'@example.test';
+    $authorizedPassword = bin2hex(random_bytes(24));
+    $authorizedUser = User::factory()->create([
+        'email' => $authorizedEmail,
+        'password' => Hash::make($authorizedPassword),
+        'is_active' => true,
+        'email_verified_at' => now(),
+        'default_tenant_id' => $tenant->id,
+        'locale' => 'en',
+    ]);
+    $authorizedUser->tenants()->attach($tenant->id);
+
+    foreach (['platform_admin', 'finance_manager', 'shareholder'] as $roleSlug) {
+        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
+        $role->users()->attach($authorizedUser->id, [
+            'assigned_at' => now(),
+            'assigned_by' => null,
+        ]);
+    }
+
     return [
         'email' => $email,
         'password' => $password,
+        'authorized_email' => $authorizedEmail,
+        'authorized_password' => $authorizedPassword,
         'tenant_id' => (string) $tenant->id,
     ];
 });
@@ -63,5 +89,6 @@ if (file_put_contents($fixturePath, implode("\n", $lines)."\n", LOCK_EX) === fal
 
 chmod($fixturePath, 0600);
 fwrite(STDOUT, "Created one disposable browser identity in the isolated MySQL database.\n");
-fwrite(STDOUT, "No application roles or application-access grants were assigned.\n");
+fwrite(STDOUT, "The first identity has no application roles or access grants.\n");
+fwrite(STDOUT, "The second identity has role-based access to Workspace, Administration, Finance and Portal.\n");
 fwrite(STDOUT, "Credentials were written only to a runner-local file with mode 0600.\n");
