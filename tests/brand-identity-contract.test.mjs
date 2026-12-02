@@ -107,7 +107,7 @@ test('all five build environments use the canonical app name and platform label'
   assert.match(layout, /<AranaBrand\s*\/>/);
   assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
-  assert.match(brand, /import\.meta\.env\.VITE_APP_NAME/);
+  assert.match(brand, /VITE_PLATFORM_NAME/);
   const title = await read('../src/core/document-title.ts');
   assert.match(title, /VITE_APP_NAME/);
   assert.match(title, /VITE_PLATFORM_NAME/);
