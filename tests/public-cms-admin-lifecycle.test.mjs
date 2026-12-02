@@ -27,6 +27,16 @@ test('corporate CMS provides a structured bilingual section composer', () => {
     'page composition must not require editing a JSON textarea');
 });
 
+test('Admin Console loads every page, editorial entry and inquiry across paginated API queues', () => {
+  for (const helper of ['listAllCorporatePages', 'listAllCorporateEntries', 'listAllCorporateInquiries']) {
+    assert.ok(api.includes(`export async function ${helper}`), `missing complete queue helper: ${helper}`);
+    assert.ok(admin.includes(`${helper}(`), `Admin Console does not consume ${helper}`);
+  }
+  assert.match(api, /for \(let page = 2; page <= firstPage\.last_page; page \+= 1\)/);
+  assert.match(api, /listCorporateEntries\(includeDeleted, page\)/);
+  assert.match(api, /listCorporateInquiries\(page\)/);
+});
+
 test('corporate page authoring provides a safe bilingual preview of unsaved drafts', () => {
   for (const contract of ['showPagePreview', 'pagePreviewLocale', 'Preview draft', 'safePreviewUrl', 'corporate-admin__draft-preview', 'aria-expanded']) {
     assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
