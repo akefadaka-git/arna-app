@@ -16,31 +16,31 @@ const executiveView = await readFile(
 );
 
 test('dashboard composition contract is explicitly versioned and family-bound', () => {
-  assert.match(contract, /contract_version: '1\\.0\\.0'/);
-  assert.match(contract, /family_id: string/);
-  assert.match(contract, /audience_key: string/);
-  assert.match(contract, /DashboardCompositionResponse/);
-  assert.match(contract, /DashboardWidgetResult/);
+  assert.ok(contract.includes("contract_version: '1.0.0'"));
+  assert.ok(contract.includes('family_id: string'));
+  assert.ok(contract.includes('audience_key: string'));
+  assert.ok(contract.includes('DashboardCompositionResponse'));
+  assert.ok(contract.includes('DashboardWidgetResult'));
 });
 
 test('Executive Overview calls the server-authoritative DB02 composition endpoint', () => {
-  assert.match(executiveApi, /dashboard\\/v1\\/DB02\\/composition/);
-  assert.match(executiveApi, /isDashboardCompositionResponse/);
-  assert.match(executiveApi, /response\\.family_id !== 'DB02'/);
-  assert.match(executiveApi, /response\\.audience_key !== 'executive'/);
+  assert.ok(executiveApi.includes('/api/dashboard/v1/DB02/composition'));
+  assert.ok(executiveApi.includes('isDashboardCompositionResponse'));
+  assert.ok(executiveApi.includes("response.family_id !== 'DB02'"));
+  assert.ok(executiveApi.includes("response.audience_key !== 'executive'"));
 });
 
-test('the UI renders only available widget data and handles unavailable providers', () => {
-  assert.match(executiveView, /widget\\.status === 'unavailable'/);
-  assert.match(executiveView, /widget\\.id === 'finance\\.trial_balance'/);
-  assert.match(executiveView, /widget\\.id === 'people\\.workforce\\.active'/);
-  assert.match(executiveView, /financeEntities\\(widget\\)/);
-  assert.match(executiveView, /workforceCount\\(widget\\)/);
+test('the UI renders versioned widget results and handles unavailable providers', () => {
+  assert.ok(executiveView.includes("widget.status === 'unavailable'"));
+  assert.ok(executiveView.includes("widget.id === 'finance.trial_balance'"));
+  assert.ok(executiveView.includes("widget.id === 'people.workforce.active'"));
+  assert.ok(executiveView.includes('financeEntities(widget)'));
+  assert.ok(executiveView.includes('workforceCount(widget)'));
 });
 
 test('unavailable widgets cannot carry data payloads', () => {
-  assert.match(contract, /widget\\.data !== null/);
-  assert.match(contract, /widget\\.status === 'unavailable'/);
-  assert.match(contract, /PROVIDER_UNAVAILABLE/);
-  assert.match(contract, /CONTRACT_VERSION_MISMATCH/);
+  assert.ok(contract.includes('widget.data !== null'));
+  assert.ok(contract.includes("widget.status === 'unavailable'"));
+  assert.ok(contract.includes('PROVIDER_UNAVAILABLE'));
+  assert.ok(contract.includes('CONTRACT_VERSION_MISMATCH'));
 });
