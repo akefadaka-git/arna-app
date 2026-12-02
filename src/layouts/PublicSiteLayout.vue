@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { aranaBrandLabels } from '@/router/shell-labels';
+import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
 import { fetchPublishedPublicLayout, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
@@ -29,7 +29,6 @@ const copy = computed(() => locale.value === 'en' ? {
   sidebar: 'የገጽ አሰሳ',
 });
 const appName: string = import.meta.env.VITE_APP_NAME;
-const platformName: string = import.meta.env.VITE_PLATFORM_NAME;
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
@@ -86,7 +85,7 @@ onMounted(async () => {
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': headerSticky }">
       <div class="public-site-layout__nav">
-        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="`${aranaBrandLabels.fullCorporateIdentity} ${platformName}`"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }} <small>{{ platformName }}</small></span></RouterLink>
+        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }"><AranaBrand /></RouterLink>
         <div class="public-site-layout__links">
           <nav v-if="visibleHeaderLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
             <template v-for="item in visibleHeaderLinks" :key="item.id">
@@ -172,7 +171,6 @@ onMounted(async () => {
 .public-site-layout__footer{margin-top:auto;border-width:1px 0 0;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .public-site-layout__nav,.public-site-layout__links,.public-site-layout__footer nav,.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .public-site-layout__brand{display:inline-flex;align-items:center;gap:var(--arna-space-3);color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
-.public-site-layout__emblem{display:block;width:2.5rem;height:2.5rem;flex:0 0 auto;object-fit:contain}
 .public-site-layout__skip-link{position:absolute;z-index:1000;inset-block-start:.5rem;inset-inline-start:.5rem;padding:.65rem .9rem;color:var(--arna-public-text-primary);background:var(--arna-public-page-surface);border:2px solid currentColor;border-radius:var(--arna-radius-sm);transform:translateY(calc(-100% - 1rem))}
 .public-site-layout__skip-link:focus{transform:translateY(0)}
 .public-site-layout a{color:var(--arna-public-text-primary);text-underline-offset:.2em}

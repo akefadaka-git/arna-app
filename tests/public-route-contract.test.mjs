@@ -38,6 +38,13 @@ test('public entry does not import authenticated application bootstrapping', asy
   assert.ok(source.includes(".mount('#app')"), 'Public entry must mount into the public root');
 });
 
+test('public corporate header reuses the canonical ARNA brand component', async () => {
+  const source = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.ok(source.includes("import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue'"), 'Public website must import the shared brand lockup');
+  assert.match(source, /<AranaBrand\s*\/>/);
+  assert.ok(!source.includes('public-site-layout__emblem'), 'Public website must not duplicate the emblem markup');
+});
+
 test('public homepage exposes verification and legal navigation', async () => {
   const source = await read('../src/public-site/PublicHome.vue');
 
