@@ -6,6 +6,9 @@ const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
 const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
+const layout = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
+const layoutAdmin = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -72,4 +75,16 @@ test('public corporate pages use the shared safe renderer and honor CMS visibili
     assert.ok(renderer.includes(contract), `shared public renderer is missing ${contract}`);
   }
   assert.doesNotMatch(renderer, /v-html=/, 'public content must never render untrusted HTML');
+});
+
+test('homepage and CMS pages share the reusable renderer and approved-only project cards', () => {
+  assert.match(home, /<CorporateContentRenderer/);
+  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(renderer, /public_approved === true/);
+  assert.match(renderer, /visibleSections/);
+  assert.match(layout, /<slot name="navigation" \/>/);
+  for (const type of ['quote', 'notice', 'spacer']) {
+    assert.ok(layout.includes(`component.type === '${type}'`), `missing public layout renderer for ${type}`);
+    assert.ok(layoutAdmin.includes(`'${type}'`), `Admin layout manager does not expose ${type}`);
+  }
 });
