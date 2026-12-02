@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import type { CorporateLocale, CorporateSiteSection } from '@/features/public-site/api';
 
 const props = defineProps<{ sections: readonly CorporateSiteSection[]; locale: CorporateLocale; pageTitle?: string }>();
-const visibleSections = computed(() => props.sections.filter((section) => {
+function isVisibleSection(section: CorporateSiteSection): boolean {
   const type = section.type.toLowerCase();
   const requiredCommunitySection = ['community_responsibility', 'community-responsibility', 'responsibility'].includes(type);
   return requiredCommunitySection || section.content.visible !== false;
-}));
+}
 type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; projects?: Array<Record<string, unknown>>; [key: string]: unknown };
 function content(section: CorporateSiteSection): LocalizedBlock {
   const value = section.content[props.locale];
@@ -37,7 +36,7 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
 
 <template>
   <div class="corporate-content-renderer" data-testid="corporate-content-renderer">
-    <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
+    <section v-for="(section, index) in sections.filter(isVisibleSection)" :id="sectionId(section, index)" :key="section.id || index"
       class="corporate-content-block" :class="{ 'corporate-content-block--hero': isHero(section.type), 'corporate-content-block--divider': isDivider(section.type) }">
       <hr v-if="isDivider(section.type)" class="corporate-content-block__divider">
       <template v-else>
