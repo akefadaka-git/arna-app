@@ -6,7 +6,7 @@ import {
   approvePublicLayout,
   getPublicLayoutDraft,
   getPublicLayoutHistory,
-  listCorporatePages,
+  listAllCorporatePages,
   publishPublicLayout,
   savePublicLayoutDraft,
   restorePublicLayoutRevision,
@@ -103,13 +103,13 @@ async function refresh(): Promise<void> {
     const [loadedRecord, revisions, pageResult] = await Promise.all([
       getPublicLayoutDraft(),
       getPublicLayoutHistory(),
-      listCorporatePages(),
+      listAllCorporatePages(),
     ]);
     record.value = loadedRecord;
     history.value = revisions;
     draft.value = cloneConfig(record.value.draft_config);
-    cmsPages.value = pageResult.data.filter((page) => !page.deleted_at && !page.archived_at);
-    const corporatePageRoutes = cmsPages.value.flatMap((page) => [
+    cmsPages.value = pageResult.filter((page) => !page.deleted_at && !page.archived_at);
+    const corporatePageRoutes = cmsPages.value.filter((page) => page.page_key !== 'home').flatMap((page) => [
       ...(page.slug_am ? [{ path: `/am/${page.slug_am}`, label: `/am/${page.slug_am} — ${page.translations.am?.title || page.page_key}` }] : []),
       ...(page.slug_en ? [{ path: `/en/${page.slug_en}`, label: `/en/${page.slug_en} — ${page.translations.en?.title || page.page_key}` }] : []),
     ]);
