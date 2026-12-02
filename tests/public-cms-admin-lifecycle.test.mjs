@@ -50,6 +50,13 @@ test('corporate page authoring provides a safe bilingual preview of unsaved draf
   assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
 });
 
+test('corporate page review offers reasoned rejection and request-changes decisions', () => {
+  assert.ok(admin.includes('pageReviewNote'));
+  assert.ok(admin.includes("'request_changes'"));
+  assert.ok(admin.includes("'reject'"));
+  assert.match(api, /moderation_note: moderationNote/);
+});
+
 test('Admin Console exposes page and editorial version history with actor and review metadata', () => {
   for (const helper of ['getCorporatePageHistory', 'getCorporateEntryHistory']) {
     assert.ok(api.includes(`export function ${helper}(`), `missing history API client: ${helper}`);
