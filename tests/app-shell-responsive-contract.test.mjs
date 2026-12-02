@@ -30,14 +30,16 @@ test('shell layout retains reduced-motion and forced-colors accommodations', () 
   assert.match(shell, /outline-color:\s*Highlight/);
 });
 
-test('brand lockup uses the circular corporate emblem, bilingual identity and tagline', () => {
+test('brand lockup uses the corporate emblem, Amharic app name and active platform label', () => {
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /width="56"[\s\S]*height="56"/);
   assert.match(brand, /border-radius:\s*50%/);
-  assert.match(brand, /aranaBrandLabels\.tagline/);
-  assert.match(labels, /tagline:\s*'Lead by example • Build lasting trust'/);
+  assert.match(brand, /aranaBrandLabels\.productName/);
+  assert.match(brand, /VITE_PLATFORM_NAME/);
+  assert.match(brand, /data-testid="arna-brand-platform"/);
+  assert.match(labels, /tagline:\s*\{ am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' \}/);
 });
 
 test('notification control is connected to the authenticated notification center', () => {
@@ -48,13 +50,13 @@ test('notification control is connected to the authenticated notification center
   assert.ok(api.includes('/api/notifications/read-all'));
 });
 
-test('brand lockup uses the approved emblem, product name, and descriptive tagline', () => {
+test('brand lockup exposes the approved emblem, Amharic product name and platform identity', () => {
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /border-radius:\s*50%/);
   assert.match(brand, /width:\s*56px/);
   assert.match(brand, /aranaBrandLabels\.productName/);
-  assert.match(brand, /Maale Arna Smart System/);
+  assert.match(brand, /data-testid="arna-brand-platform"/);
 });
 
 test('mobile header actions scroll within their own row and desktop actions return inline', () => {
