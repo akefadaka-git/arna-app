@@ -65,8 +65,19 @@ export interface CorporateInquiryRecord {
 
 const base = '/api/admin/corporate-site';
 
-export function listCorporatePages(includeDeleted = false): Promise<{ data: CorporatePageRecord[]; current_page: number; last_page: number; total: number }> {
-  return api.get('/api/admin/corporate-site/pages', { params: includeDeleted ? { include_deleted: 1 } : {} });
+export function listCorporatePages(includeDeleted = false, page = 1): Promise<{ data: CorporatePageRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get('/api/admin/corporate-site/pages', {
+    params: { ...(includeDeleted ? { include_deleted: 1 } : {}), page },
+  });
+}
+export async function listAllCorporatePages(): Promise<CorporatePageRecord[]> {
+  const firstPage = await listCorporatePages();
+  const pages = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporatePages(false, page);
+    pages.push(...nextPage.data);
+  }
+  return pages;
 }
 export function createCorporatePage(draft: CorporatePageDraft): Promise<CorporatePageRecord> {
   return api.post('/api/admin/corporate-site/pages', draft);
