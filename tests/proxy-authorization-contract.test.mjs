@@ -281,3 +281,14 @@ test('proxy register filters appointment scope and independent identity and docu
   assert.match(view, /registerIdentityVerification = 'all'; registerDocumentVerification = 'all'/);
   assert.match(view, /not full-dataset search or server-side pagination/);
 });
+
+
+test('proxy register filters effective start dates inclusively and clear resets the date range', () => {
+  assert.match(view, /registerEffectiveFrom = ref\(''\)/);
+  assert.match(view, /registerEffectiveTo = ref\(''\)/);
+  assert.match(view, /row\.effective_from < registerEffectiveFrom\.value/);
+  assert.match(view, /row\.effective_from > registerEffectiveTo\.value/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by effective start date from"/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by effective start date to"/);
+  assert.match(view, /registerEffectiveFrom = ''; registerEffectiveTo = ''/);
+});
