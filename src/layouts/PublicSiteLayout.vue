@@ -36,7 +36,10 @@ const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?
 const pageComponents = computed(() => {
   const config = layoutConfig.value;
   if (!config) return [];
-  const ids = config.page_templates[route.path] ?? [];
+  const assignedTemplate = config.page_template_assignments?.[route.path];
+  const ids = assignedTemplate
+    ? config.template_library?.[assignedTemplate] ?? []
+    : config.page_templates[route.path] ?? [];
   return ids.flatMap((id) => {
     const component = config.components.find((item) => item.id === id);
     return component && component.visible !== false ? [component] : [];
