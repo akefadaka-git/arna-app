@@ -506,7 +506,7 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
     </span>
 
     <!-- ================================================================
-         Text column — corporate name over product name
+         Text column — corporate name, application name and platform
          ================================================================ -->
     <span class="arna-brand__text">
       <span
@@ -517,6 +517,11 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
         class="arna-brand__product"
         data-testid="arna-brand-product"
       >{{ aranaBrandLabels.productName }}</span>
+      <span
+        v-if="platformName"
+        class="arna-brand__platform"
+        data-testid="arna-brand-platform"
+      >{{ platformName }}</span>
       <span
         v-if="platformName"
         class="arna-brand__platform"
