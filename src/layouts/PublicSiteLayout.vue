@@ -91,7 +91,7 @@ onMounted(async () => {
               <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
             </template>
           </nav>
-          <slot v-else name="navigation" />
+          <slot name="navigation" />
           <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
           <nav v-if="!props.corporate && !visibleHeaderLinks.length" :aria-label="copy.navigation">
             <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
@@ -120,6 +120,15 @@ onMounted(async () => {
         <div v-if="pageComponents.length" class="public-site-layout__page-components">
           <section v-for="component in pageComponents" :key="component.id" class="public-site-layout__page-component" :data-component-type="component.type">
             <hr v-if="component.type === 'divider'">
+            <div v-else-if="component.type === 'spacer'" aria-hidden="true" class="public-site-layout__component-spacer"></div>
+            <blockquote v-else-if="component.type === 'quote'">
+              <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
+              <cite v-if="componentContent(component).title">{{ componentContent(component).title }}</cite>
+            </blockquote>
+            <aside v-else-if="component.type === 'notice'" class="public-site-layout__component-notice" role="note">
+              <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
+              <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
+            </aside>
             <template v-else>
               <img v-if="component.type === 'image' && componentUrl(componentContent(component).image_url)" :src="componentUrl(componentContent(component).image_url)" :alt="String(componentContent(component).image_alt || '')" loading="lazy">
               <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
