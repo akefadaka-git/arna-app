@@ -46,6 +46,16 @@ test('Admin Console loads every page, editorial entry and inquiry across paginat
   assert.match(api, /listCorporateInquiries\(page\)/);
 });
 
+test('page composer selects only clean, published media from the protected media library', () => {
+  assert.match(api, /export async function listAllCorporateMedia\(\)/);
+  assert.match(api, /listCorporateEntries\(false, page, 'media'\)/);
+  assert.match(admin, /listAllCorporateMedia\(\)/);
+  assert.match(admin, /entry\.status === 'published' && entry\.is_enabled && entry\.payload\?\.scan_status === 'clean'/);
+  assert.match(admin, /applyApprovedMedia\(section, 'am', \$event\)/);
+  assert.match(admin, /applyApprovedMedia\(section, 'en', \$event\)/);
+  assert.match(admin, /\/api\/public\/site\/media\/\$\{asset\.public_id\}\/asset/);
+});
+
 test('corporate page authoring provides a safe bilingual preview of unsaved drafts', () => {
   for (const contract of ['showPagePreview', 'pagePreviewLocale', 'Preview draft', 'safePreviewUrl', 'corporate-admin__draft-preview', 'aria-expanded']) {
     assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
