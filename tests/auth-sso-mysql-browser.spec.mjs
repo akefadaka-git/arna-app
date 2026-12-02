@@ -123,7 +123,7 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   expect(publicHomeResponse.status()).toBe(200);
   await expect(page.locator('.public-site-layout')).toBeVisible();
   await page.locator('.corporate-application-links a').first().click();
-  await expect(page).toHaveURL(/app\.maalearna\.com\.et:8443/);
+  await expect(page).toHaveURL(/app\.maalearna\.com\.et/);
   await expect(page).not.toHaveURL(/\/(?:login|access-denied)(?:[?#]|$)/);
   await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 

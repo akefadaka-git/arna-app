@@ -57,10 +57,10 @@ jobs:
       SESSION_SECURE_COOKIE: "true"
       SESSION_HTTP_ONLY: "true"
       SESSION_SAME_SITE: lax
-      SANCTUM_STATEFUL_DOMAINS: app.maalearna.com.et:8443,admin.maalearna.com.et:8443,finance.maalearna.com.et:8443,portal.maalearna.com.et:8443
+      SANCTUM_STATEFUL_DOMAINS: app.maalearna.com.et,admin.maalearna.com.et,finance.maalearna.com.et,portal.maalearna.com.et,app.maalearna.com.et:8443,admin.maalearna.com.et:8443,finance.maalearna.com.et:8443,portal.maalearna.com.et:8443
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
-      CORS_ALLOWED_ORIGINS: https://app.maalearna.com.et:8443,https://admin.maalearna.com.et:8443,https://finance.maalearna.com.et:8443,https://portal.maalearna.com.et:8443,https://www.maalearna.com.et:8443
+      CORS_ALLOWED_ORIGINS: https://app.maalearna.com.et,https://admin.maalearna.com.et,https://finance.maalearna.com.et,https://portal.maalearna.com.et,https://www.maalearna.com.et,https://app.maalearna.com.et:8443,https://admin.maalearna.com.et:8443,https://finance.maalearna.com.et:8443,https://portal.maalearna.com.et:8443,https://www.maalearna.com.et:8443
     services:
       mysql:
         image: mysql:8.0
@@ -126,7 +126,7 @@ jobs:
           php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
           php artisan migrate:fresh --seed --force
 
-      - name: Provision one disposable identity without application grants
+      - name: Provision disposable identities with least-privilege application roles
         working-directory: app
         env:
           ARNA_API_ROOT: ${{ github.workspace }}/api
