@@ -255,3 +255,16 @@ test('proxy register controls and result feedback are bilingual and accessible',
   assert.match(view, /filteredRows\.length }} \/ {{ rows\.length }} የተጫኑ መዝገቦች/);
   assert.match(view, /not full-dataset search or server-side pagination/);
 });
+
+
+test('meeting assignment is restricted to the exact designated meeting and requires confirmation', () => {
+  assert.match(view, /function confirmMeetingAssignment\(row: ProxyAuthorization\): void/);
+  assert.match(view, /row\.appointment_scope_type !== 'meeting'/);
+  assert.match(view, /String\(row\.appointment_scope_id\) !== meetingId\.value/);
+  assert.match(view, /item\.meeting_kind === 'general_assembly' && item\.status === 'scheduled'/);
+  assert.match(view, /window\.confirm\(/);
+  assert.match(view, /Assign only to the designated General Assembly meeting/);
+  assert.match(view, /election-scoped and cannot be assigned to a meeting/);
+  assert.match(view, /@click="confirmMeetingAssignment\(row\)"/);
+  assert.match(view, /String\(row\.appointment_scope_id\) !== meetingId/);
+});
