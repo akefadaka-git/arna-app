@@ -1448,7 +1448,7 @@ import type {
  */
 export const aranaBrandLabels = {
   corporateName: 'ማሌ ዓርና',
-  productName: 'ARNA',
+  productName: 'ዓርና',
   tagline: 'Lead by example • Build lasting trust',
   fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም (ARNA)',
 } as const;
