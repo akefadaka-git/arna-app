@@ -399,10 +399,10 @@ jobs:
           const { promisify } = await import('node:util');
           try {
             const r = await promisify(execFile)('curl', ['--verbose','--silent','--show-error','--max-time','30','--output','/dev/null','--write-out','CURL_METRICS %{json}\\n',diagnosticUrl], {timeout:35000,maxBuffer:1048576});
-            const line = r.stdout.split('\\n').find(x=>x.startsWith('CURL_METRICS '));
+            const line = r.stdout.split(/\r?\n/).find(x=>x.startsWith('CURL_METRICS '));
             report.transport_diagnostic.curl = {exit_code:0,metrics:line?JSON.parse(line.slice(13)):null,verbose:r.stderr.slice(-10000)};
           } catch(e) {
-            const line = (e.stdout??'').split('\\n').find(x=>x.startsWith('CURL_METRICS '));
+            const line = (e.stdout??'').split(/\r?\n/).find(x=>x.startsWith('CURL_METRICS '));
             report.transport_diagnostic.curl = {exit_code:e.code??e.status??null,error:e.message,metrics:line?JSON.parse(line.slice(13)):null,verbose:(e.stderr??'').slice(-10000)};
           }
 
