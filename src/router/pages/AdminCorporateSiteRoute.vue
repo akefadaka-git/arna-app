@@ -49,6 +49,8 @@ type EditableSection = {
   content: { am: EditableLocaleContent; en: EditableLocaleContent; visible?: boolean; [key: string]: unknown };
 };
 const sectionsDraft = ref<EditableSection[]>([]);
+const showPagePreview = ref(false);
+const pagePreviewLocale = ref<'am' | 'en'>('am');
 const pageSeoAmJson = ref('{}');
 const pageSeoEnJson = ref('{}');
 const selectedPage = ref<CorporatePageRecord | null>(null);
@@ -80,6 +82,12 @@ function parseJsonObject(value: string, label: string): Record<string, unknown> 
   try { parsed = JSON.parse(value); } catch { throw new Error(`${label} must contain valid JSON.`); }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`${label} must be a JSON object.`);
   return parsed as Record<string, unknown>;
+}
+
+function safePreviewUrl(value: string): string {
+  const candidate = value.trim();
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
+  return /^https:\/\//i.test(candidate) ? candidate : '';
 }
 
 function isCommunitySection(section: Pick<EditableSection, 'type'>): boolean {
@@ -489,6 +497,33 @@ onMounted(() => void refresh());
               </div>
             </fieldset>
           </div>
+          <section class="corporate-admin__draft-preview" aria-label="Unsaved public page preview">
+            <div class="corporate-admin__builder-heading">
+              <div><h3>Draft preview</h3><p class="corporate-admin__help">Preview the current unsaved page content. It remains private until independently approved and published.</p></div>
+              <button type="button" :aria-expanded="showPagePreview" @click="showPagePreview = !showPagePreview">{{ showPagePreview ? 'Hide preview' : 'Preview draft' }}</button>
+            </div>
+            <div v-if="showPagePreview" class="corporate-admin__preview-surface" :lang="pagePreviewLocale">
+              <div class="corporate-admin__actions" role="group" aria-label="Preview language">
+                <button type="button" :aria-pressed="pagePreviewLocale === 'am'" @click="pagePreviewLocale = 'am'">አማርኛ</button>
+                <button type="button" :aria-pressed="pagePreviewLocale === 'en'" @click="pagePreviewLocale = 'en'">English</button>
+              </div>
+              <p class="eyebrow">{{ pageKey || 'corporate-page' }}</p>
+              <h2>{{ pagePreviewLocale === 'am' ? titleAm : titleEn }}</h2>
+              <p v-if="pagePreviewLocale === 'am' ? summaryAm : summaryEn">{{ pagePreviewLocale === 'am' ? summaryAm : summaryEn }}</p>
+              <p v-if="pagePreviewLocale === 'am' ? bodyAm : bodyEn">{{ pagePreviewLocale === 'am' ? bodyAm : bodyEn }}</p>
+              <section v-for="(section, index) in sectionsDraft.filter((item) => item.content.visible !== false)" :key="section.id || index" class="corporate-admin__preview-section">
+                <h3 v-if="section.content[pagePreviewLocale].title">{{ section.content[pagePreviewLocale].title }}</h3>
+                <p v-if="section.content[pagePreviewLocale].body">{{ section.content[pagePreviewLocale].body }}</p>
+                <img v-if="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :src="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :alt="section.content[pagePreviewLocale].image_alt || section.content[pagePreviewLocale].title" loading="lazy">
+                <ul v-if="section.content[pagePreviewLocale].items.length">
+                  <li v-for="(item, itemIndex) in section.content[pagePreviewLocale].items" :key="itemIndex">
+                    <strong>{{ item.title }}</strong><p>{{ item.body }}</p>
+                  </li>
+                </ul>
+                <a v-if="section.content[pagePreviewLocale].cta_label && safePreviewUrl(section.content[pagePreviewLocale].cta_url)" :href="safePreviewUrl(section.content[pagePreviewLocale].cta_url)">{{ section.content[pagePreviewLocale].cta_label }}</a>
+              </section>
+            </div>
+          </section>
           <label>Amharic SEO metadata — JSON <textarea v-model="pageSeoAmJson" rows="5" spellcheck="false" /></label>
           <label>English SEO metadata — JSON <textarea v-model="pageSeoEnJson" rows="5" spellcheck="false" /></label>
           <button type="submit" :disabled="saving">{{ selectedPage ? "Update draft" : "Save draft" }}</button>
@@ -614,4 +649,8 @@ onMounted(() => void refresh());
 .corporate-admin__error { color: var(--status-danger-text); }
 .corporate-admin__notice { color: var(--status-success-text); }
 @media (max-width: 680px) { .corporate-admin__form, .corporate-admin__section-languages { grid-template-columns: 1fr; } .corporate-admin__list li { align-items: stretch; } }
+.corporate-admin__preview-surface { margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--arna-border-subtle, #cbd5e1); border-radius: 1rem; background: var(--arna-surface, #fff); }
+.corporate-admin__preview-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--arna-border-subtle, #cbd5e1); }
+.corporate-admin__preview-surface img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: .75rem; }
+.corporate-admin__preview-surface li { margin-block: .5rem; }
 </style>
