@@ -25,10 +25,11 @@ async function loadPage(): Promise<void> {
   locale.value = routeLocale;
   loading.value = true;
   failed.value = false;
+  pages.value = [];
   try {
     const [loadedPage, publishedPages] = await Promise.all([
       fetchCorporatePage(locale.value, slug),
-      fetchCorporatePages(locale.value),
+      fetchCorporatePages(locale.value).catch(() => []),
     ]);
     page.value = loadedPage;
     pages.value = publishedPages.filter((item) => item.page_key !== 'home' && item.slug);
