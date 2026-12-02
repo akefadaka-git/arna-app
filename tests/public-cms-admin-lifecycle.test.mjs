@@ -106,3 +106,9 @@ test('homepage content feeds are reusable and render only API-supplied published
     assert.ok(feed.includes(contract), `published content feed is missing ${contract}`);
   }
 });
+
+test('shared renderer preserves the mandatory community responsibility section', () => {
+  assert.match(renderer, /requiredCommunitySection/);
+  assert.match(renderer, /community_responsibility/);
+  assert.match(renderer, /return requiredCommunitySection \|\| section\.content\.visible !== false/);
+});
