@@ -9,6 +9,8 @@ const renderer = readFileSync(new URL('../src/public-site/components/CorporateCo
 const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
 const layout = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
 const layoutAdmin = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
+const layoutApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
+const publicEntry = readFileSync(new URL('../public-entry/index.html', import.meta.url), 'utf8');
 const feed = readFileSync(new URL('../src/public-site/components/CorporateEntryFeed.vue', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
@@ -125,4 +127,19 @@ test('every corporate page loads published CMS navigation instead of a home-only
   assert.match(pageRoute, /fetchCorporatePages\(locale\.value\)/);
   assert.match(pageRoute, /v-for="item in pages"/);
   assert.match(pageRoute, /item\.slug/);
+});
+
+test('named reusable templates are editable in Admin and resolved by the public shell', () => {
+  for (const contract of ['template_library', 'page_template_assignments', 'createReusableTemplate', 'assignReusableTemplate', 'deleteReusableTemplate']) {
+    assert.ok(layoutAdmin.includes(contract), `Admin template manager is missing ${contract}`);
+  }
+  assert.match(layout, /config\.page_template_assignments\?\.\[route\.path\]/);
+  assert.match(layout, /config\.template_library\?\.\[assignedTemplate\]/);
+  assert.match(layoutApi, /template_library\?: Readonly<Record<string, readonly string\[\]>>/);
+  assert.match(layoutApi, /page_template_assignments\?: Readonly<Record<string, string>>/);
+});
+
+test('public website fallback uses the approved Maale Arna Share Company terminology', () => {
+  assert.match(publicEntry, /የማኅበሩ መተዳደሪያ ደንብ/);
+  assert.doesNotMatch(publicEntry, /ኩባንያ/);
 });
