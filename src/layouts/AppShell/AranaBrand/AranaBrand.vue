@@ -568,12 +568,6 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
   }
 }
 
-@media (max-width: 639px) {
-  .arna-brand__platform {
-    display: none;
-  }
-}
-
 /* ---------------------------------------------------------------------------
    Emblem image
    ---------------------------------------------------------------------------
@@ -638,7 +632,7 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
   font-weight: var(--arna-font-weight-medium);
 }
 
-.arna-brand__tagline {
+.arna-brand__platform {
   color: var(--arna-color-text-tertiary);
   font-size: var(--arna-font-size-caption);
   line-height: 1.15;
