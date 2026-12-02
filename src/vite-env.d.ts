@@ -63,6 +63,10 @@ interface ImportMetaEnv {
    * request. The client appends the path to this value.
    */
   readonly VITE_API_BASE_URL: string;
+  /** Canonical user-facing application name shared by all five builds. */
+  readonly VITE_APP_NAME: string;
+  /** Localized platform identity supplied by the active Vite build mode. */
+  readonly VITE_PLATFORM_NAME: string;
 }
 
 /**
