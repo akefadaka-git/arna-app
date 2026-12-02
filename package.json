@@ -44,6 +44,7 @@
     "test:wallet-open-form-contract": "node --test tests/wallet-open-form-contract.test.mjs",
     "test:workspace-dashboard-route-contract": "node --test tests/workspace-dashboard-route-contract.test.mjs",
     "test:dashboard-catalogue-route-contract": "node --test tests/dashboard-catalogue-route-contract.test.mjs",
+    "test:dashboard-composition-contract": "node --test tests/dashboard-composition-contract.test.mjs",
     "test:executive-overview-route-contract": "node --test tests/executive-overview-route-contract.test.mjs",
     "test:public-browser": "playwright test tests/public-browser-contract.spec.mjs",
     "test:auth-login-browser": "playwright test tests/auth-login-browser.spec.mjs",
