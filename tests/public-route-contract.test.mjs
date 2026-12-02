@@ -45,6 +45,15 @@ test('public corporate header reuses the canonical ARNA brand component', async 
   assert.ok(!source.includes('public-site-layout__emblem'), 'Public website must not duplicate the emblem markup');
 });
 
+test('public and authenticated footers reuse the shared ARNA copyright component', async () => {
+  const publicLayout = await read('../src/layouts/PublicSiteLayout.vue');
+  const appFooter = await read('../src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue');
+  assert.ok(publicLayout.includes("import AranaCopyright from '@/layouts/shared/AranaCopyright.vue'"));
+  assert.match(publicLayout, /<AranaCopyright[^>]*:locale="locale"/);
+  assert.ok(appFooter.includes("import AranaCopyright from '@/layouts/shared/AranaCopyright.vue'"));
+  assert.match(appFooter, /<AranaCopyright/);
+});
+
 test('public homepage exposes verification and legal navigation', async () => {
   const source = await read('../src/public-site/PublicHome.vue');
 

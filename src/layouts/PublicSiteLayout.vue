@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
+import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
 import { fetchPublishedPublicLayout, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
@@ -28,7 +29,6 @@ const copy = computed(() => locale.value === 'en' ? {
   switchLocale: 'English',
   sidebar: 'የገጽ አሰሳ',
 });
-const appName: string = import.meta.env.VITE_APP_NAME;
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
@@ -159,7 +159,7 @@ onMounted(async () => {
         <span aria-hidden="true">·</span>
         <RouterLink to="/verify">{{ copy.verification }}</RouterLink>
       </nav>
-      <small>© {{ new Date().getFullYear() }} {{ appName }} · {{ label(layoutConfig?.footer.copyright) || (locale === 'am' ? 'መብቱ በሕግ የተጠበቀ ነው' : 'All rights reserved') }}</small>
+      <AranaCopyright class="public-site-layout__copyright" :locale="locale" :override="label(layoutConfig?.footer.copyright)" />
     </footer>
   </div>
 </template>
