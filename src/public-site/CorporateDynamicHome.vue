@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
@@ -57,23 +58,12 @@ const communitySection = (section: CorporateSiteSection) =>
 const visibleSections = computed(() => (page.value?.sections ?? []).filter((section) =>
   communitySection(section) || section.content.visible !== false
 ));
-const approvedProjects = (section: CorporateSiteSection) => {
-  const projects = sectionData(section).projects ?? [];
-  return projects.filter((project) => (project as typeof project & { public_approved?: boolean }).public_approved === true);
-};
 const navSections = computed(() => visibleSections.value.filter((section) => {
   const data = section.content[locale.value] as SectionContent | undefined;
   return Boolean(data?.title && section.id);
 }));
 const sectionData = (section: CorporateSiteSection): SectionContent =>
   (section.content[locale.value] as SectionContent | undefined) ?? {};
-const safePublicHref = (url: string) => {
-  const candidate = url.trim();
-  if (/^https:\/\//i.test(candidate)) return candidate;
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
-  return '';
-};
-const isExternal = (url: string) => /^https:\/\//i.test(url);
 const sectionId = (section: CorporateSiteSection, index: number) =>
   section.id || `section-${index + 1}`;
 
@@ -199,54 +189,8 @@ watch(() => route.query.locale, (value) => {
         {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በዓርና አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ዓርና Administration.' }}
       </div>
       <template v-else>
-        <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
-          class="content-section" :class="{ 'content-section--hero': ['hero', 'banner'].includes(section.type.toLowerCase()), 'content-section--responsibility': communitySection(section) }">
-          <div class="content-section__inner">
-            <p v-if="sectionData(section).eyebrow" class="eyebrow">{{ sectionData(section).eyebrow }}</p>
-            <h1 v-if="index === 0 || ['hero', 'banner'].includes(section.type.toLowerCase())" :id="sectionId(section, index) + '-title'" :lang="locale" class="section-title">
-              {{ sectionData(section).title || page.title }}
-              <span v-if="sectionData(section).accent">{{ sectionData(section).accent }}</span>
-            </h1>
-            <h2 v-else :id="sectionId(section, index) + '-title'" :lang="locale" class="section-title">
-              {{ sectionData(section).title }}
-              <span v-if="sectionData(section).accent">{{ sectionData(section).accent }}</span>
-            </h2>
-            <p v-if="sectionData(section).intro || sectionData(section).body" class="section-copy">
-              {{ sectionData(section).intro || sectionData(section).body }}
-            </p>
-            <p v-if="index === 0 && page.body" class="section-copy">{{ page.body }}</p>
-            <p v-if="communitySection(section) && approvedProjects(section).length === 0" class="section-note">{{ locale === 'am' ? 'የተጸደቁና በሰነድ የተደገፉ ፕሮጀክቶች ሲኖሩ እዚህ ይታያሉ።' : 'Approved and documented projects will appear here when available.' }}</p>
-            <div v-if="communitySection(section) && approvedProjects(section).length" class="content-grid">
-              <article v-for="(project, projectIndex) in approvedProjects(section)" :key="project.public_id || project.title || projectIndex" class="content-card">
-                <h3>{{ project.title }}</h3><p>{{ project.summary || project.body }}</p>
-                <p v-if="project.partner"><strong>{{ locale === 'am' ? 'አጋር' : 'Partner' }}:</strong> {{ project.partner }}</p>
-                <p v-if="project.budget"><strong>{{ locale === 'am' ? 'በጀት' : 'Budget' }}:</strong> {{ project.budget }}</p>
-                <p v-if="project.outcome"><strong>{{ locale === 'am' ? 'ውጤት' : 'Outcome' }}:</strong> {{ project.outcome }}</p>
-                
-              </article>
-            </div>
-            <div v-if="safePublicHref(sectionData(section).image_url || '')" class="section-image">
-              <img :src="safePublicHref(sectionData(section).image_url || '')" :alt="sectionData(section).image_alt || sectionData(section).title || ''" loading="lazy">
-            </div>
-            <div v-if="sectionData(section).items?.length" class="content-grid">
-              <article v-for="(item, itemIndex) in sectionData(section).items" :key="itemIndex" class="content-card">
-                <img v-if="item.image_url" :src="item.image_url" :alt="item.image_alt || item.title || ''" loading="lazy">
-                <p v-if="item.label" class="card-label">{{ item.label }}</p>
-                <strong v-if="item.value" class="card-value">{{ item.value }}</strong>
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.body || item.description }}</p>
-                <span v-if="item.status" class="card-status">{{ item.status }}</span>
-                <a v-if="item.url && safePublicHref(item.url)" :href="safePublicHref(item.url)" :target="isExternal(item.url) ? '_blank' : undefined"
-                  :rel="isExternal(item.url) ? 'noopener noreferrer' : undefined">
-                  {{ locale === 'am' ? 'ተጨማሪ ይወቁ' : 'Learn more' }}
-                </a>
-              </article>
-            </div>
-            <p v-if="sectionData(section).note" class="section-note">{{ sectionData(section).note }}</p>
-            <a v-if="safePublicHref(sectionData(section).cta_url || '') && sectionData(section).cta_label" class="section-cta"
-              :href="safePublicHref(sectionData(section).cta_url || '')">{{ sectionData(section).cta_label }}</a>
-          </div>
-        </section>
+        <p v-if="page.body" class="section-copy">{{ page.body }}</p>
+        <CorporateContentRenderer :sections="visibleSections" :locale="locale" :page-title="page.title" />
         <p v-if="!visibleSections.length" class="state-panel">{{ locale === 'am' ? 'የታተሙ የይዘት ክፍሎች የሉም።' : 'No published page sections are available.' }}</p>
         <section v-for="group in feedGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
           <div class="content-section__inner">
