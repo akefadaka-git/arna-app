@@ -77,23 +77,40 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   expect(ssoCookie.secure).toBe(true);
   expect(ssoCookie.sameSite).toBe('Lax');
 
+  // Exercise the real production build for every authenticated platform.
+  // Opening /login with a valid parent-domain cookie must restore the user
+  // before the router guard runs and redirect away from the login form.
   for (const host of hosts) {
-    await page.goto('https://'+host+':8443/tests/fixtures/auth-login.html');
+    await page.goto('https://'+host+':8443/login');
     await expect.poll(() => page.evaluate(() => window.location.hostname)).toBe(host);
+    await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/);
+    await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 
     const identity = await apiRequest(page, '/api/user');
     expect(identity.status, host+' must restore the authenticated identity').toBe(200);
     expect(identity.body?.data?.email).toBe(fixture.email);
 
-    // This identity deliberately has no application roles or grants.
-    // The platform-wide Administration routes have no tenant-context dependency,
-    // so these probes reach the application-access middleware itself.
+    // Authentication must not confer application permissions.
     const pageDenial = await apiRequest(page, '/api/admin/corporate-site/pages');
     expect(pageDenial.status, host+' must not gain Administration application access').toBe(403);
-
     const layoutDenial = await apiRequest(page, '/api/admin/corporate-site/layout');
     expect(layoutDenial.status, host+' must not gain Administration layout access').toBe(403);
   }
+
+  // The public website is a fifth independently built application. It
+  // remains public, but its first-party application links must preserve
+  // the existing parent-domain SSO cookie when opening Workspace.
+  const publicHomeResponsePromise = page.waitForResponse((response) =>
+    response.url().includes('/api/public/site/home'),
+  );
+  await page.goto('https://www.maalearna.com.et:8443/');
+  const publicHomeResponse = await publicHomeResponsePromise;
+  expect(publicHomeResponse.status()).toBe(200);
+  await expect(page.locator('.public-site-layout')).toBeVisible();
+  await page.locator('.corporate-application-links a').first().click();
+  await expect(page).toHaveURL(/app\.maalearna\.com\.et:8443/);
+  await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/);
+  await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 
   // Logout only the disposable identity in the isolated MySQL database.
   const logout = await page.evaluate(async (apiBaseUrl) => {
@@ -132,7 +149,9 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   expect(cookieAfterLogout).toBeUndefined();
 
   for (const host of hosts) {
-    await page.goto('https://'+host+':8443/tests/fixtures/auth-login.html');
+    await page.goto('https://'+host+':8443/login');
+    await expect(page).toHaveURL(/\/login(?:[?#]|$)/);
+    await expect(page.getByTestId('login-form-submit')).toBeVisible();
     const identity = await apiRequest(page, '/api/user');
     expect(identity.status, host+' must reject the revoked SSO session').toBe(401);
   }

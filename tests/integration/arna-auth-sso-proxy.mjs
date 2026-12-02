@@ -11,21 +11,27 @@ if (!keyPath || !certPath || !fs.existsSync(keyPath) || !fs.existsSync(certPath)
 const apiHost = 'api.maalearna.com.et';
 const port = Number(process.env.ARNA_TEST_TLS_PORT ?? 8443);
 
-function targetFor(host) {
+function targetFor(host, requestPath = '') {
   const hostname = host.split(':')[0].toLowerCase();
   if (hostname === apiHost) return { port: 8000, api: true };
-  if ([
-    'app.maalearna.com.et',
-    'admin.maalearna.com.et',
-    'finance.maalearna.com.et',
-    'portal.maalearna.com.et',
-  ].includes(hostname)) return { port: 4180, api: false };
-  return null;
+  const fixturePaths = ['/tests/fixtures/', '/@vite/', '/src/', '/node_modules/', '/@id/', '/@fs/'];
+  if (hostname === 'app.maalearna.com.et' && fixturePaths.some((prefix) => requestPath.startsWith(prefix))) {
+    return { port: 4190, api: false };
+  }
+  const staticHosts = new Map([
+    ['app.maalearna.com.et', 4180],
+    ['admin.maalearna.com.et', 4181],
+    ['finance.maalearna.com.et', 4182],
+    ['portal.maalearna.com.et', 4183],
+    ['www.maalearna.com.et', 4184],
+  ]);
+  const staticPort = staticHosts.get(hostname);
+  return staticPort === undefined ? null : { port: staticPort, api: false };
 }
 
 function forward(req, res) {
   const host = String(req.headers.host ?? '');
-  const target = targetFor(host);
+  const target = targetFor(host, req.url);
   if (!target) {
     res.writeHead(421, { 'content-type': 'text/plain' });
     res.end('Unknown isolated ARNA test host');
@@ -33,10 +39,10 @@ function forward(req, res) {
   }
 
   const headers = { ...req.headers };
-  headers.host = target.api ? host : '127.0.0.1:4180';
+  headers.host = target.api ? host : '127.0.0.1:'+target.port;
   headers['x-forwarded-proto'] = 'https';
   headers['x-forwarded-host'] = host;
-  if (!target.api && headers.origin) headers.origin = 'http://127.0.0.1:4180';
+  if (!target.api && headers.origin) headers.origin = 'http://127.0.0.1:'+target.port;
 
   const upstream = http.request({
     hostname: '127.0.0.1',
@@ -69,8 +75,8 @@ server.on('upgrade', (req, socket, head) => {
     return;
   }
 
-  const headers = { ...req.headers, host: '127.0.0.1:4180' };
-  if (headers.origin) headers.origin = 'http://127.0.0.1:4180';
+  const headers = { ...req.headers, host: '127.0.0.1:'+target.port };
+  if (headers.origin) headers.origin = 'http://127.0.0.1:'+target.port;
   const upstream = http.request({
     hostname: '127.0.0.1',
     port: target.port,
