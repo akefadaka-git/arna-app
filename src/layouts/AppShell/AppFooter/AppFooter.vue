@@ -190,11 +190,21 @@ interface Props {
    * this prop is omitted.
    */
   version?: string;
+
+  /**
+   * Let a composed slot fill the available footer width even when
+   * it is the only counted region. Use when the slot contains
+   * multiple independent regions, such as legal content and
+   * preference controls. Defaults to false to preserve centered
+   * single-slot behavior for other consumers.
+   */
+  stretchSlot?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   copyright: undefined,
   version: undefined,
+  stretchSlot: false,
 });
 
 /**
@@ -258,6 +268,7 @@ const regionCount = computed<number>(() => {
     :data-has-copyright="hasCopyright ? 'true' : undefined"
     :data-has-slot="hasSlot ? 'true' : undefined"
     :data-has-version="hasVersion ? 'true' : undefined"
+    :data-stretch-slot="stretchSlot ? 'true' : undefined"
     data-testid="app-footer-root"
   >
     <!-- ============================================================
