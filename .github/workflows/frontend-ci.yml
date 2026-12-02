@@ -316,6 +316,7 @@ jobs:
           node --input-type=module <<'NODE'
           import dns from 'node:dns/promises';
           import tls from 'node:tls';
+          import https from 'node:https';
           import { chromium } from 'playwright';
           import { writeFile } from 'node:fs/promises';
 
@@ -370,12 +371,62 @@ jobs:
             }
           }
 
+
+          // One-host transport comparison; diagnostic failures are recorded, not gating.
+          const diagnosticUrl = 'https://app.maalearna.com.et/';
+          report.transport_diagnostic = { host: 'app.maalearna.com.et' };
+          report.transport_diagnostic.node_https = await new Promise((resolve) => {
+            const start = performance.now(), t = {};
+            let done = false;
+            const finish = (value) => {
+              if (done) return; done = true;
+              resolve({ ...value, timings_ms: { total: +(performance.now()-start).toFixed(2), lookup:t.lookup??null, tcp:t.connect??null, tls:t.secure??null } });
+            };
+            const req = https.get(diagnosticUrl, { timeout: 30000 }, (res) => {
+              const value = { status:res.statusCode, http_version:res.httpVersion, remote_ip:res.socket.remoteAddress, tls_protocol:res.socket.getProtocol?.(), alpn:res.socket.alpnProtocol };
+              res.resume(); res.once('end',()=>finish(value));
+              res.once('error',(e)=>finish({ ...value, error:{name:e.name,code:e.code??null,message:e.message} }));
+            });
+            req.on('socket',(s)=>{
+              s.once('lookup',()=>t.lookup=+(performance.now()-start).toFixed(2));
+              s.once('connect',()=>t.connect=+(performance.now()-start).toFixed(2));
+              s.once('secureConnect',()=>t.secure=+(performance.now()-start).toFixed(2));
+            });
+            req.once('timeout',()=>req.destroy(Object.assign(new Error('HTTPS timeout after 30000ms'),{code:'ETIMEDOUT'})));
+            req.once('error',(e)=>finish({error:{stage:t.secure===undefined?'connect-or-tls':'request',name:e.name,code:e.code??null,message:e.message}}));
+          });
+          const { execFile } = await import('node:child_process');
+          const { promisify } = await import('node:util');
+          try {
+            const r = await promisify(execFile)('curl', ['--verbose','--silent','--show-error','--max-time','30','--output','/dev/null','--write-out','CURL_METRICS %{json}\\n',diagnosticUrl], {timeout:35000,maxBuffer:1048576});
+            const line = r.stdout.split('\\n').find(x=>x.startsWith('CURL_METRICS '));
+            report.transport_diagnostic.curl = {exit_code:0,metrics:line?JSON.parse(line.slice(13)):null,verbose:r.stderr.slice(-10000)};
+          } catch(e) {
+            const line = (e.stdout??'').split('\\n').find(x=>x.startsWith('CURL_METRICS '));
+            report.transport_diagnostic.curl = {exit_code:e.code??e.status??null,error:e.message,metrics:line?JSON.parse(line.slice(13)):null,verbose:(e.stderr??'').slice(-10000)};
+          }
+
           const browser = await chromium.launch({ headless: true });
           try {
             const context = await browser.newContext({
               ignoreHTTPSErrors: false,
               serviceWorkers: 'block',
             });
+
+            const diagnosticPage = await context.newPage();
+            const cdp = await context.newCDPSession(diagnosticPage);
+            const responses = [], failures = [];
+            cdp.on('Network.responseReceived', e=>{ if(e.type==='Document') responses.push({status:e.response.status,protocol:e.response.protocol,remote_ip:e.response.remoteIPAddress,remote_port:e.response.remotePort,tls_protocol:e.response.securityDetails?.protocol??null}); });
+            await cdp.send('Network.enable');
+            diagnosticPage.on('requestfailed',r=>failures.push({url:r.url(),failure:r.failure()}));
+            const started = performance.now();
+            try {
+              const response = await diagnosticPage.goto(diagnosticUrl,{waitUntil:'commit',timeout:30000});
+              report.transport_diagnostic.chromium = {status:response?.status()??null,http_version:response?await response.httpVersion().catch(()=>null):null,final_url:diagnosticPage.url(),elapsed_ms:+(performance.now()-started).toFixed(2),cdp_responses:responses,request_failures:failures};
+            } catch(e) {
+              report.transport_diagnostic.chromium = {elapsed_ms:+(performance.now()-started).toFixed(2),error:{name:e.name,message:e.message,stack:e.stack},cdp_responses:responses,request_failures:failures};
+            } finally { await diagnosticPage.close(); }
+
             for (const entry of report.checks) {
               if (!entry.dns || !entry.tls?.authorized) continue;
               const page = await context.newPage();
