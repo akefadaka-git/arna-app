@@ -268,3 +268,16 @@ test('meeting assignment is restricted to the exact designated meeting and requi
   assert.match(view, /@click="confirmMeetingAssignment\(row\)"/);
   assert.match(view, /String\(row\.appointment_scope_id\) !== meetingId/);
 });
+
+test('proxy register filters appointment scope and independent identity and document verification stages', () => {
+  assert.match(view, /registerScope = ref<'all' \| 'meeting' \| 'election'>\('all'\)/);
+  assert.match(view, /row\.appointment_scope_type !== registerScope\.value/);
+  assert.match(view, /row\.identity_verification_status !== registerIdentityVerification\.value/);
+  assert.match(view, /row\.document_verification_status !== registerDocumentVerification\.value/);
+  assert.match(view, /Appointment scope/);
+  assert.match(view, /Identity verification/);
+  assert.match(view, /Document verification/);
+  assert.match(view, /Filter loaded proxy authorizations by identity verification/);
+  assert.match(view, /registerIdentityVerification = 'all'; registerDocumentVerification = 'all'/);
+  assert.match(view, /not full-dataset search or server-side pagination/);
+});
