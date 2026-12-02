@@ -196,7 +196,7 @@ watch(() => route.query.locale, (value) => {
         <div class="state-panel" role="alert">{{ locale === 'am' ? 'ይዘቱን ማምጣት አልተቻለም። እባክዎ ቆይተው ይሞክሩ።' : 'Published content could not be loaded. Please try again later.' }}</div>
       </template>
       <div v-else-if="!page" class="state-panel" role="status">
-        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በARNA አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ARNA Admin Console.' }}
+        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በዓርና አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ዓርና Administration.' }}
       </div>
       <template v-else>
         <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
