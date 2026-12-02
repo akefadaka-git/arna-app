@@ -128,8 +128,8 @@ test.describe('ARNA public site browser contract', () => {
     const brand = header.locator('.public-site-layout__brand');
     const navigation = header.getByRole('navigation', { name: 'ዋና አሰሳ' });
     await expect(brand).toBeVisible();
-    await expect(brand).toContainText('ARNA');
-    await expect(brand).toHaveAccessibleName(/ARNA/);
+    await expect(brand).toContainText('ዓርና');
+    await expect(brand).toHaveAccessibleName(/ዓርና/);
     await expect(brand).toHaveAttribute('href', '/');
     await expect(navigation).toBeVisible();
     await expect(navigation.getByRole('link', { name: 'ግባ' })).toHaveCount(0);
