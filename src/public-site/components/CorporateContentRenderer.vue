@@ -37,7 +37,7 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
 
 <template>
   <div class="corporate-content-renderer" data-testid="corporate-content-renderer">
-    <section v-for="(section, index) in props.sections.filter((item) => item.content.visible !== false)" :id="sectionId(section, index)" :key="section.id || index"
+    <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
       class="corporate-content-block" :class="{ 'corporate-content-block--hero': isHero(section.type), 'corporate-content-block--divider': isDivider(section.type) }">
       <hr v-if="isDivider(section.type)" class="corporate-content-block__divider">
       <template v-else>
