@@ -3,7 +3,11 @@ import { computed } from 'vue';
 import type { CorporateLocale, CorporateSiteSection } from '@/features/public-site/api';
 
 const props = defineProps<{ sections: readonly CorporateSiteSection[]; locale: CorporateLocale; pageTitle?: string }>();
-const visibleSections = computed(() => props.sections.filter((section) => section.content.visible !== false));
+const visibleSections = computed(() => props.sections.filter((section) => {
+  const type = section.type.toLowerCase();
+  const requiredCommunitySection = ['community_responsibility', 'community-responsibility', 'responsibility'].includes(type);
+  return requiredCommunitySection || section.content.visible !== false;
+}));
 type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; projects?: Array<Record<string, unknown>>; [key: string]: unknown };
 function content(section: CorporateSiteSection): LocalizedBlock {
   const value = section.content[props.locale];
