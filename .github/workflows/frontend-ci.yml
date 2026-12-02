@@ -347,6 +347,7 @@ jobs:
             expected_build_mapping: expectedBuilds,
             checks: [],
             errors: [],
+            release_blockers: [],
           };
 
           function inspectTls(host) {
@@ -491,9 +492,13 @@ jobs:
                     matches: expectedAssets.length > 0 && missingAssets.length === 0,
                   };
                   if (!entry.content_mapping.matches) {
-                    report.errors.push({
+                    report.release_blockers.push({
                       host: entry.host,
                       stage: 'production build-content mapping',
+                      expected_output: entry.expected_build.output,
+                      expected_assets: expectedAssets,
+                      served_assets: liveAssets,
+                      missing_assets: missingAssets,
                       error: 'The host is not serving the exact static build entry point expected for ' + entry.expected_build.output + '. Missing assets: ' + missingAssets.join(', '),
                     });
                   }
