@@ -480,3 +480,162 @@ jobs:
           path: arna-production-browser-readonly-report.json
           if-no-files-found: warn
           retention-days: 14
+
+  independent-runner-network-diagnostic:
+    name: Independent runner network comparison (Ubuntu 24.04)
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/feat/unified-platform-a1-a5') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Repeat DNS, TCP, TLS and HTTPS GET measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import dns from 'node:dns/promises';
+          import net from 'node:net';
+          import tls from 'node:tls';
+          import https from 'node:https';
+          import { performance } from 'node:perf_hooks';
+          import { writeFile } from 'node:fs/promises';
+
+          const host = 'app.maalearna.com.et';
+          const url = `https://${host}/`;
+          const report = {
+            app_sha: process.env.GITHUB_SHA,
+            runner: {
+              image: 'ubuntu-24.04',
+              os: process.env.RUNNER_OS,
+              architecture: process.env.RUNNER_ARCH,
+              name: process.env.RUNNER_NAME,
+            },
+            target: url,
+            mode: 'read-only DNS, TCP, TLS and HTTP GET; no authentication or writes',
+            measurements: {},
+          };
+
+          const dnsStart = performance.now();
+          try {
+            report.measurements.dns = {
+              addresses: await dns.lookup(host, { all: true }),
+              elapsed_ms: +(performance.now() - dnsStart).toFixed(2),
+            };
+          } catch (error) {
+            report.measurements.dns = { error: { code: error.code ?? null, message: error.message } };
+          }
+
+          const addresses = report.measurements.dns.addresses ?? [];
+          const address = addresses.find(item => item.family === 4) ?? addresses[0];
+          if (address) {
+            const tcpStart = performance.now();
+            report.measurements.tcp = await new Promise(resolve => {
+              const socket = net.connect({ host: address.address, port: 443, family: address.family });
+              const timer = setTimeout(() => socket.destroy(new Error('TCP timeout after 15s')), 15000);
+              socket.once('connect', () => {
+                clearTimeout(timer);
+                resolve({
+                  success: true,
+                  address: socket.remoteAddress,
+                  port: socket.remotePort,
+                  elapsed_ms: +(performance.now() - tcpStart).toFixed(2),
+                });
+                socket.destroy();
+              });
+              socket.once('error', error => {
+                clearTimeout(timer);
+                resolve({ success: false, code: error.code ?? null, message: error.message, elapsed_ms: +(performance.now() - tcpStart).toFixed(2) });
+              });
+            });
+
+            const tlsStart = performance.now();
+            report.measurements.tls = await new Promise(resolve => {
+              const socket = tls.connect({
+                host: address.address,
+                port: 443,
+                family: address.family,
+                servername: host,
+                rejectUnauthorized: true,
+              });
+              const timer = setTimeout(() => socket.destroy(new Error('TLS timeout after 20s')), 20000);
+              socket.once('secureConnect', () => {
+                clearTimeout(timer);
+                const cert = socket.getPeerCertificate();
+                resolve({
+                  success: socket.authorized,
+                  authorized: socket.authorized,
+                  protocol: socket.getProtocol(),
+                  alpn: socket.alpnProtocol,
+                  remote_address: socket.remoteAddress,
+                  certificate_subject: cert.subject?.CN ?? null,
+                  certificate_issuer: cert.issuer?.CN ?? null,
+                  certificate_valid_to: cert.valid_to ?? null,
+                  elapsed_ms: +(performance.now() - tlsStart).toFixed(2),
+                });
+                socket.end();
+              });
+              socket.once('error', error => {
+                clearTimeout(timer);
+                resolve({ success: false, code: error.code ?? null, message: error.message, elapsed_ms: +(performance.now() - tlsStart).toFixed(2) });
+              });
+            });
+          } else {
+            report.measurements.tcp = { skipped: 'DNS produced no address' };
+            report.measurements.tls = { skipped: 'DNS produced no address' };
+          }
+
+          const httpStart = performance.now();
+          report.measurements.https_get = await new Promise(resolve => {
+            let settled = false;
+            const finish = result => {
+              if (settled) return;
+              settled = true;
+              resolve({ ...result, elapsed_ms: +(performance.now() - httpStart).toFixed(2) });
+            };
+            const request = https.get(url, { timeout: 30000 }, response => {
+              const result = {
+                status: response.statusCode ?? null,
+                http_version: response.httpVersion,
+                remote_address: response.socket.remoteAddress,
+                tls_protocol: response.socket.getProtocol?.() ?? null,
+                alpn: response.socket.alpnProtocol ?? null,
+                headers: response.headers,
+              };
+              response.resume();
+              response.once('end', () => finish(result));
+              response.once('error', error => finish({ ...result, error: { code: error.code ?? null, message: error.message } }));
+            });
+            request.once('timeout', () => request.destroy(Object.assign(new Error('HTTPS GET timeout after 30s'), { code: 'ETIMEDOUT' })));
+            request.once('error', error => finish({ error: { code: error.code ?? null, message: error.message } }));
+          });
+
+          await writeFile('arna-second-runner-network-report.json', JSON.stringify(report, null, 2));
+          console.log(JSON.stringify(report, null, 2));
+          NODE
+      - name: Repeat curl HTTPS GET with verbose transport diagnostics
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          curl --verbose --silent --show-error --max-time 30 --output /dev/null --write-out 'CURL_METRICS %{json}\n' https://app.maalearna.com.et/ > "$RUNNER_TEMP/arna-curl-metrics.txt" 2> "$RUNNER_TEMP/arna-curl-verbose.txt"
+          CURL_EXIT=$?
+          echo "curl exit code: $CURL_EXIT"
+          cat "$RUNNER_TEMP/arna-curl-metrics.txt"
+          cat "$RUNNER_TEMP/arna-curl-verbose.txt"
+          {
+            echo "{"
+            echo "  \"exit_code\": $CURL_EXIT,"
+            echo "  \"metrics_output\": $(node -e 'process.stdout.write(JSON.stringify(require("fs").readFileSync(process.argv[1],"utf8")))' "$RUNNER_TEMP/arna-curl-metrics.txt"),"
+            echo "  \"verbose_output\": $(node -e 'process.stdout.write(JSON.stringify(require("fs").readFileSync(process.argv[1],"utf8")))' "$RUNNER_TEMP/arna-curl-verbose.txt")"
+            echo "}"
+          } > arna-second-runner-curl-report.json
+          exit 0
+      - name: Upload second-runner network evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-second-runner-network-${{ github.sha }}
+          path: |
+            arna-second-runner-network-report.json
+            arna-second-runner-curl-report.json
+          if-no-files-found: warn
+          retention-days: 14
