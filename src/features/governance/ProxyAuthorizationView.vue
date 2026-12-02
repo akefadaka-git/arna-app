@@ -36,6 +36,8 @@ const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
 const registerScope = ref<'all' | 'meeting' | 'election'>('all');
 const registerIdentityVerification = ref<'all' | ProxyAuthorization['identity_verification_status']>('all');
 const registerDocumentVerification = ref<'all' | ProxyAuthorization['document_verification_status']>('all');
+const registerEffectiveFrom = ref('');
+const registerEffectiveTo = ref('');
 const filteredRows = computed(() => {
   const query = registerSearch.value.trim().toLocaleLowerCase();
   return rows.value.filter((row) => {
@@ -43,6 +45,8 @@ const filteredRows = computed(() => {
     if (registerScope.value !== 'all' && row.appointment_scope_type !== registerScope.value) return false;
     if (registerIdentityVerification.value !== 'all' && row.identity_verification_status !== registerIdentityVerification.value) return false;
     if (registerDocumentVerification.value !== 'all' && row.document_verification_status !== registerDocumentVerification.value) return false;
+    if (registerEffectiveFrom.value && row.effective_from < registerEffectiveFrom.value) return false;
+    if (registerEffectiveTo.value && row.effective_from > registerEffectiveTo.value) return false;
     if (!query) return true;
     const searchable = [
       row.reference_code,
@@ -574,10 +578,16 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <option value="failed">አልተሳካም / Failed</option>
           </select>
         </label>
+        <label class="register-control">የሥልጣን መጀመሪያ ከ / Effective start date from
+          <input v-model="registerEffectiveFrom" type="date" aria-label="Filter proxy authorizations by effective start date from">
+        </label>
+        <label class="register-control">የሥልጣን መጀመሪያ እስከ / Effective start date to
+          <input v-model="registerEffectiveTo" type="date" aria-label="Filter proxy authorizations by effective start date to">
+        </label>
         <div class="register-summary" aria-live="polite">
           <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
-          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all'" type="button"
-            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'">
+          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''">
             አጣራዎችን አጽዳ / Clear filters
           </button>
         </div>
