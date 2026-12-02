@@ -71,7 +71,7 @@ test('public home consumes shared semantic roles instead of its previous local p
 
 test('public branding uses approved emblem and shared semantic roles', () => {
   assert.match(publicLayout, /src="\/logo\.png"/);
-  assert.match(publicLayout, /<small>ARNA<\/small>/);
+  assert.match(publicLayout, /<small>\\{\\{ platformName \\}\\}<\\/small>/);
   assert.doesNotMatch(publicHome, /masesBrandLabels\.productName/);
   assert.match(publicLayout, /aranaBrandLabels\.fullCorporateIdentity/);
   assert.match(publicLayout, /class="public-site-layout__brand"/);
