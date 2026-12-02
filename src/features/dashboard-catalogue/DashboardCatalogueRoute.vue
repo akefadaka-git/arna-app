@@ -131,7 +131,7 @@ onBeforeUnmount(() => {
     <section
       v-else-if="registry !== null && registry.dashboards.length > 0"
       class="dashboard-catalogue__grid"
-      aria-label="Authorized dashboards"
+       :aria-label="labels.pageTitle"
       data-testid="dashboard-catalogue-grid"
     >
       <Card
