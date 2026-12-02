@@ -522,11 +522,6 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
         class="arna-brand__platform"
         data-testid="arna-brand-platform"
       >{{ platformName }}</span>
-      <span
-        v-if="platformName"
-        class="arna-brand__platform"
-        data-testid="arna-brand-platform"
-      >{{ platformName }}</span>
     </span>
   </span>
 </template>
