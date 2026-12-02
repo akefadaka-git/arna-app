@@ -318,7 +318,7 @@ jobs:
           import tls from 'node:tls';
           import https from 'node:https';
           import { chromium } from 'playwright';
-          import { writeFile } from 'node:fs/promises';
+          import { readFile, writeFile } from 'node:fs/promises';
 
           const hosts = [
             'app.maalearna.com.et',
@@ -328,9 +328,23 @@ jobs:
             'www.maalearna.com.et',
             'api.maalearna.com.et',
           ];
+          const expectedBuilds = {
+            'app.maalearna.com.et': 'dist',
+            'admin.maalearna.com.et': 'dist-admin',
+            'finance.maalearna.com.et': 'dist-finance',
+            'portal.maalearna.com.et': 'dist-portal',
+            'www.maalearna.com.et': 'dist-public',
+          };
+          const assetNames = (html) => [
+            ...[...html.matchAll(/<script[^>]*src=["']([^"']+)["']/g)].map((match) => match[1]),
+            ...[...html.matchAll(/<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/g)].map((match) => match[1]),
+          ].map((asset) => new URL(asset, 'https://asset-check.invalid').pathname.split('/').pop())
+            .filter(Boolean)
+            .sort();
           const report = {
             app_sha: process.env.GITHUB_SHA,
             mode: 'read-only GET; no login; no form submissions; no business-data writes',
+            expected_build_mapping: expectedBuilds,
             checks: [],
             errors: [],
           };
@@ -359,7 +373,12 @@ jobs:
           }
 
           for (const host of hosts) {
-            const entry = { host, dns: null, tls: null, browser: null };
+            const entry = { host, dns: null, tls: null, browser: null, content_mapping: null };
+            if (expectedBuilds[host]) {
+              const output = expectedBuilds[host];
+              const html = await readFile(output + '/index.html', 'utf8');
+              entry.expected_build = { output, asset_names: assetNames(html) };
+            }
             report.checks.push(entry);
             try {
               entry.dns = await dns.lookup(host, { all: true });
@@ -453,7 +472,32 @@ jobs:
                 await page.locator('body').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
                 const bodyVisible = await page.locator('body').isVisible().catch(() => false);
                 if (!bodyVisible) throw new Error('No visible document body');
-                entry.browser = { requested_url: url, status, final_url: finalUrl, title };
+                const liveAssets = await page.locator('script[src], link[rel="stylesheet"][href]').evaluateAll((elements) =>
+                  elements.map((element) => element.getAttribute('src') || element.getAttribute('href'))
+                    .filter(Boolean)
+                    .map((value) => new URL(value, window.location.href).pathname.split('/').pop())
+                    .filter(Boolean)
+                    .sort(),
+                );
+                entry.browser = { requested_url: url, status, final_url: finalUrl, title, assets: liveAssets };
+                if (entry.expected_build) {
+                  const expectedAssets = entry.expected_build.asset_names;
+                  const missingAssets = expectedAssets.filter((asset) => !liveAssets.includes(asset));
+                  entry.content_mapping = {
+                    expected_output: entry.expected_build.output,
+                    expected_assets: expectedAssets,
+                    served_assets: liveAssets,
+                    missing_assets: missingAssets,
+                    matches: expectedAssets.length > 0 && missingAssets.length === 0,
+                  };
+                  if (!entry.content_mapping.matches) {
+                    report.errors.push({
+                      host: entry.host,
+                      stage: 'production build-content mapping',
+                      error: 'The host is not serving the exact static build entry point expected for ' + entry.expected_build.output + '. Missing assets: ' + missingAssets.join(', '),
+                    });
+                  }
+                }
               } catch (error) {
                 report.errors.push({ host: entry.host, stage: 'Chromium GET', error: String(error) });
               } finally {
