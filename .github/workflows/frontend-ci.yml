@@ -639,3 +639,63 @@ jobs:
             arna-second-runner-curl-report.json
           if-no-files-found: warn
           retention-days: 14
+
+
+  http-version-isolation-diagnostic:
+    name: HTTP/1.1 versus HTTP/2 isolation (read-only)
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/feat/unified-platform-a1-a5') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Compare identical GET requests over HTTP/1.1 and HTTP/2
+        shell: bash
+        run: |
+          set -uo pipefail
+          URL='https://app.maalearna.com.et/'
+          mkdir -p network-http-version-evidence
+          curl --version | head -n 2 | tee network-http-version-evidence/curl-version.txt
+          if ! curl --version | grep -q 'HTTP2'; then
+            echo 'This runner curl build does not advertise HTTP/2 support.' | tee network-http-version-evidence/capability.txt
+            exit 1
+          fi
+          for VERSION in http1.1 http2; do
+            set +e
+            curl "--$VERSION" --verbose --silent --show-error \
+              --connect-timeout 10 --max-time 25 \
+              --header 'Accept: */*' \
+              --user-agent 'ARNA-read-only-network-diagnostic/1.0' \
+              --output "network-http-version-evidence/$VERSION.body" \
+              --write-out 'METRICS %{json}\n' "$URL" \
+              > "network-http-version-evidence/$VERSION.metrics" \
+              2> "network-http-version-evidence/$VERSION.verbose"
+            RESULT=$?
+            set -e
+            printf '%s\n' "$RESULT" > "network-http-version-evidence/$VERSION.exit-code"
+            echo "=== $VERSION exit=$RESULT ==="
+            cat "network-http-version-evidence/$VERSION.metrics"
+            tail -n 80 "network-http-version-evidence/$VERSION.verbose"
+          done
+          node --input-type=commonjs <<'NODE'
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const dir='network-http-version-evidence';
+          const report={target:'https://app.maalearna.com.et/',mode:'identical unauthenticated read-only GET; HTTP version forced by curl',runner:{image:'ubuntu-24.04',os:process.env.RUNNER_OS,architecture:process.env.RUNNER_ARCH,name:process.env.RUNNER_NAME},results:{}};
+          for(const version of ['http1.1','http2']){
+            const read=name=>fs.readFileSync(path.join(dir,name),'utf8');
+            const metricsText=read(version+'.metrics');
+            const line=metricsText.split(/\r?\n/).find(x=>x.startsWith('METRICS '));
+            let metrics=null,parseError=null;
+            if(line){try{metrics=JSON.parse(line.slice(8));}catch(e){parseError=e.message;}}
+            report.results[version]={exit_code:Number(read(version+'.exit-code').trim()),metrics,metrics_parse_error:parseError,verbose:read(version+'.verbose'),body_bytes:fs.statSync(path.join(dir,version+'.body')).size};
+          }
+          fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify(report,null,2));
+          console.log(JSON.stringify({runner:report.runner,results:Object.fromEntries(Object.entries(report.results).map(([k,v])=>[k,{exit_code:v.exit_code,http_version:v.metrics?.http_version??null,response_code:v.metrics?.response_code??null,time_connect:v.metrics?.time_connect??null,time_appconnect:v.metrics?.time_appconnect??null,time_starttransfer:v.metrics?.time_starttransfer??null,size_download:v.metrics?.size_download??null,remote_ip:v.metrics?.remote_ip??null}]))},null,2));
+          NODE
+      - name: Upload HTTP-version isolation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-http-version-isolation-${{ github.sha }}
+          path: network-http-version-evidence/
+          if-no-files-found: error
+          retention-days: 14
