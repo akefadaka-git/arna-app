@@ -38,6 +38,17 @@ test('public shell consumes only the published layout endpoint and keeps an acce
   assert.doesNotMatch(publicShell, /\/api\/admin\/corporate-site\/layout/);
 });
 
+test('layout manager assigns reusable components to every active bilingual CMS page', () => {
+  assert.match(editor, /listCorporatePages\(\)/);
+  assert.match(editor, /page\.slug_am/);
+  assert.match(editor, /page\.slug_en/);
+  assert.match(editor, /templateRoutes\.value = \[\.\.\.builtInTemplateRoutes, \.\.\.corporatePageRoutes\]/);
+  assert.match(editor, /fetchCorporatePage\(previewLocale\.value, slug\)/);
+  assert.match(editor, /watch\(\[previewLocale, templateRoute\], loadApprovedPreview\)/);
+  assert.match(adminApi, /export function listCorporatePages\(/);
+  assert.match(publicApi, /export async function fetchCorporatePage\(/);
+});
+
 test('admin layout mutations use optimistic version checks and independent approval endpoints', () => {
   assert.match(adminApi, /expected_version: expectedVersion/);
   assert.match(adminApi, /\/layout\/approve/);
