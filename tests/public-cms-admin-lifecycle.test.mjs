@@ -112,3 +112,9 @@ test('shared renderer preserves the mandatory community responsibility section',
   assert.match(renderer, /community_responsibility/);
   assert.match(renderer, /return requiredCommunitySection \|\| section\.content\.visible !== false/);
 });
+
+test('every corporate page loads published CMS navigation instead of a home-only menu', () => {
+  assert.match(pageRoute, /fetchCorporatePages\(locale\.value\)/);
+  assert.match(pageRoute, /v-for="item in pages"/);
+  assert.match(pageRoute, /item\.slug/);
+});
