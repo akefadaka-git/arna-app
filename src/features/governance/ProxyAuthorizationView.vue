@@ -243,6 +243,26 @@ async function saveDraft(): Promise<void> {
   }
 }
 
+function confirmMeetingAssignment(row: ProxyAuthorization): void {
+  if (row.status !== 'approved' || row.appointment_scope_type !== 'meeting'
+    || !row.appointment_scope_id || String(row.appointment_scope_id) !== meetingId.value) return;
+
+  const meeting = meetings.value.find((item) => String(item.id) === meetingId.value
+    && item.meeting_kind === 'general_assembly' && item.status === 'scheduled');
+  if (!meeting) return;
+
+  const meetingName = meeting.title_am || meeting.title_en || meeting.meeting_code;
+  const confirmed = window.confirm(
+    `ይህን ውክልና ${meetingName} ላይ መመደብ ይፈልጋሉ? / Assign this proxy authorization to ${meetingName}?`,
+  );
+  if (!confirmed) return;
+
+  void runAction(
+    () => assignProxyAuthorizationToMeeting(meeting.id, row.id),
+    'Proxy assigned to its designated meeting.',
+  );
+}
+
 async function loadMeetings(): Promise<void> {
   try {
     meetings.value = await listGovernanceMeetings();
@@ -649,15 +669,21 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
               <button type="button" :disabled="saving || row.status !== 'approved' || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'suspend', reason), 'Authorization suspended.')">Suspend</button>
               <button type="button" :disabled="saving || !['approved','suspended'].includes(row.status) || !reason.trim()" @click="runAction(() => changeProxyAuthorizationState(row.id, 'revoke', reason), 'Authorization revoked.')">Revoke</button>
             </div>
-            <label>ለጠቅላላ ጉባኤ መድብ / Assign to General Assembly meeting
-              <select v-model="meetingId">
-                <option value="">Select a scheduled meeting</option>
-                <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly' && item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
-                  {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
-                </option>
-              </select>
-            </label>
-            <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId" @click="runAction(() => assignProxyAuthorizationToMeeting(Number(meetingId), row.id), 'Proxy assigned to meeting.')">ለጉባኤ መድብ / Assign to meeting</button>
+            <template v-if="row.appointment_scope_type === 'meeting'">
+              <label>ለተመደበበት ጠቅላላ ጉባኤ ብቻ መድብ / Assign only to the designated General Assembly meeting
+                <select v-model="meetingId" :disabled="saving || row.status !== 'approved'">
+                  <option value="">Select the designated scheduled meeting</option>
+                  <option v-for="meeting in meetings.filter((item) => item.meeting_kind === 'general_assembly' && item.status === 'scheduled' && String(item.id) === String(row.appointment_scope_id))" :key="meeting.id" :value="String(meeting.id)">
+                    {{ meeting.title_am || meeting.title_en || meeting.meeting_code }} · {{ meeting.starts_at }}
+                  </option>
+                </select>
+              </label>
+              <p v-if="!meetings.some((item) => item.meeting_kind === 'general_assembly' && item.status === 'scheduled' && String(item.id) === String(row.appointment_scope_id))" class="muted" role="status">
+                ለዚህ ውክልና የተመደበው የታቀደ ጠቅላላ ጉባኤ አልተገኘም። / The designated scheduled General Assembly meeting is unavailable.
+              </p>
+              <button type="button" :disabled="saving || row.status !== 'approved' || !meetingId || String(row.appointment_scope_id) !== meetingId" @click="confirmMeetingAssignment(row)">ለጉባኤ መድብ / Assign to meeting</button>
+            </template>
+            <p v-else class="muted" role="status">ይህ ውክልና ለምርጫ የተመደበ ነው፤ ወደ ጉባኤ መመደብ አይቻልም። / This authorization is election-scoped and cannot be assigned to a meeting.</p>
           </div>
         </template>
       </section>
