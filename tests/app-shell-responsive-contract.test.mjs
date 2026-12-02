@@ -109,9 +109,9 @@ test('E.C. is the default calendar and G.C. is a mutually exclusive preference',
 
 test('date-bearing views use the shared calendar formatter instead of dual calendar labels', () => {
   const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
-  const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
+  const copyright = readFileSync('src/layouts/shared/AranaCopyright.vue', 'utf8');
   assert.match(center, /formatCalendarDate\(value/);
-  assert.match(footer, /formatCalendarDate\(new Date\(\)/);
+  assert.match(copyright, /formatCalendarDate\(new Date\(\)/);
 });
 
 
