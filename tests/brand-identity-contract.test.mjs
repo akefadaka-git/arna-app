@@ -23,6 +23,8 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(source, /ወደ ዓርና ወርክስፔስ/);
   const publicLayout = await read('../src/layouts/PublicSiteLayout.vue');
   assert.match(publicLayout, /aranaBrandLabels\.fullCorporateIdentity/);
+  assert.match(publicLayout, /VITE_PLATFORM_NAME/);
+  assert.match(publicLayout, /<small>\{\{ platformName \}\}<\/small>/);
   assert.doesNotMatch(publicLayout, /<small>ARNA<\/small>/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
   assert.match(brand, /VITE_PLATFORM_NAME/);
