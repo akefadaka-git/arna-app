@@ -6,13 +6,15 @@ import {
   approvePublicLayout,
   getPublicLayoutDraft,
   getPublicLayoutHistory,
+  listCorporatePages,
   publishPublicLayout,
   savePublicLayoutDraft,
   restorePublicLayoutRevision,
   type PublicLayoutAdminRecord,
   type PublicLayoutRevision,
+  type CorporatePageRecord,
 } from '@/features/public-site/admin-api';
-import { fetchCorporateHome, type CorporateSitePage, type PublicLayoutConfig } from '@/features/public-site/api';
+import { fetchCorporateHome, fetchCorporatePage, type CorporateSitePage, type PublicLayoutConfig } from '@/features/public-site/api';
 
 type LocaleLabel = { am: string; en: string };
 type LinkDraft = { id: string; label: LocaleLabel; href: string; visible: boolean };
@@ -63,7 +65,14 @@ const notice = ref('');
 const previewLocale = ref<'am' | 'en'>('am');
 const previewPage = ref<CorporateSitePage | null>(null);
 const templateRoute = ref('/');
-const templateRoutes = ['/', '/legal', '/verify', '/contribute'];
+const builtInTemplateRoutes = [
+  { path: '/', label: 'Homepage' },
+  { path: '/legal', label: '/legal' },
+  { path: '/verify', label: '/verify' },
+  { path: '/contribute', label: '/contribute' },
+];
+const templateRoutes = ref([...builtInTemplateRoutes]);
+const cmsPages = ref<CorporatePageRecord[]>([]);
 const version = computed(() => record.value?.version ?? 0);
 const status = computed(() => record.value?.status ?? 'draft');
 const localeText = (label: LocaleLabel) => label[previewLocale.value] || label.en || label.am || '';
@@ -77,15 +86,35 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   return value;
 }
 async function loadApprovedPreview(): Promise<void> {
+  const selectedPage = cmsPages.value.find((page) =>
+    templateRoute.value === `/am/${page.slug_am}` || templateRoute.value === `/en/${page.slug_en}`,
+  );
+  if (selectedPage) {
+    const slug = previewLocale.value === 'am' ? selectedPage.slug_am : selectedPage.slug_en;
+    if (!slug) { previewPage.value = null; return; }
+    try { previewPage.value = await fetchCorporatePage(previewLocale.value, slug); } catch { previewPage.value = null; }
+    return;
+  }
   try { previewPage.value = await fetchCorporateHome(previewLocale.value); } catch { previewPage.value = null; }
 }
 async function refresh(): Promise<void> {
   loading.value = true; error.value = ''; notice.value = '';
   try {
-    const [loadedRecord, revisions] = await Promise.all([getPublicLayoutDraft(), getPublicLayoutHistory()]);
+    const [loadedRecord, revisions, pageResult] = await Promise.all([
+      getPublicLayoutDraft(),
+      getPublicLayoutHistory(),
+      listCorporatePages(),
+    ]);
     record.value = loadedRecord;
     history.value = revisions;
     draft.value = cloneConfig(record.value.draft_config);
+    cmsPages.value = pageResult.data.filter((page) => !page.deleted_at && !page.archived_at);
+    const corporatePageRoutes = cmsPages.value.flatMap((page) => [
+      ...(page.slug_am ? [{ path: `/am/${page.slug_am}`, label: `/am/${page.slug_am} — ${page.translations.am?.title || page.page_key}` }] : []),
+      ...(page.slug_en ? [{ path: `/en/${page.slug_en}`, label: `/en/${page.slug_en} — ${page.translations.en?.title || page.page_key}` }] : []),
+    ]);
+    templateRoutes.value = [...builtInTemplateRoutes, ...corporatePageRoutes];
+    if (!templateRoutes.value.some((route) => route.path === templateRoute.value)) templateRoute.value = '/';
     await loadApprovedPreview();
   } catch {
     error.value = 'Could not load the layout configuration. Confirm the API and public-content.review permission.';
@@ -170,7 +199,7 @@ async function restoreRevision(revision: PublicLayoutRevision): Promise<void> {
 }
 
 onMounted(refresh);
-watch(previewLocale, loadApprovedPreview);
+watch([previewLocale, templateRoute], loadApprovedPreview);
 </script>
 
 <template>
@@ -245,7 +274,7 @@ watch(previewLocale, loadApprovedPreview);
             <h2>Reusable components</h2>
             <p>Only reviewed, allow-listed components can be published. Arbitrary HTML, CSS and scripts are not supported.</p>
             <label>Add component<select @change="addComponent(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''"><option value="">Choose component type</option><option v-for="type in componentTypes" :key="type" :value="type">{{ type.replaceAll('_', ' ') }}</option></select></label>
-            <label>Assign components to page<select v-model="templateRoute"><option v-for="path in templateRoutes" :key="path" :value="path">{{ path }}</option></select></label>
+            <label>Assign components to page<select v-model="templateRoute"><option v-for="route in templateRoutes" :key="route.path" :value="route.path">{{ route.label }}</option></select></label>
             <div v-for="(component, index) in draft.components" :key="component.id" class="layout-manager__item">
               <div class="layout-manager__item-head"><strong>{{ component.type.replaceAll('_', ' ') }}</strong><div><button type="button" :disabled="index === 0" @click="[draft.components[index - 1], draft.components[index]] = [component, draft.components[index - 1]]">↑</button><button type="button" :disabled="index === draft.components.length - 1" @click="[draft.components[index + 1], draft.components[index]] = [component, draft.components[index + 1]]">↓</button><button type="button" @click="draft.components.splice(index, 1); draft.page_templates = Object.fromEntries(Object.entries(draft.page_templates).map(([path, ids]) => [path, ids.filter((id) => id !== component.id)]))">Remove</button></div></div>
               <label><input v-model="component.visible" type="checkbox"> Available for page templates</label>
