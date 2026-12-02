@@ -135,10 +135,19 @@ export async function createCorporateEntry(draft: CorporateEntryDraft & { entry_
 export function updateCorporateEntry(entry: CorporateEntryRecord, draft: CorporateEntryDraft): Promise<CorporateEntryRecord> {
   return api.put(`${base}/entries/${entry.id}`, { ...draft, expected_version: entry.version });
 }
-export async function listCorporateEntries(includeDeleted = false, page = 1): Promise<{ data: CorporateEntryRecord[]; current_page: number; last_page: number; total: number }> {
+export async function listCorporateEntries(includeDeleted = false, page = 1, type?: string): Promise<{ data: CorporateEntryRecord[]; current_page: number; last_page: number; total: number }> {
   return api.get(`${base}/entries`, {
-    params: { ...(includeDeleted ? { include_deleted: 1 } : {}), page },
+    params: { ...(includeDeleted ? { include_deleted: 1 } : {}), ...(type ? { type } : {}), page },
   });
+}
+export async function listAllCorporateMedia(): Promise<CorporateEntryRecord[]> {
+  const firstPage = await listCorporateEntries(false, 1, 'media');
+  const media = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporateEntries(false, page, 'media');
+    media.push(...nextPage.data);
+  }
+  return media;
 }
 export async function listAllCorporateEntries(includeDeleted = false): Promise<CorporateEntryRecord[]> {
   const firstPage = await listCorporateEntries(includeDeleted);
