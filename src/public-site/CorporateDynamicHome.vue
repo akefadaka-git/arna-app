@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
-import { formatCalendarDate } from '@/core/dates/calendar';
+import CorporateEntryFeed from '@/public-site/components/CorporateEntryFeed.vue';
 import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
 type SectionContent = {
@@ -192,21 +192,7 @@ watch(() => route.query.locale, (value) => {
         <p v-if="page.body" class="section-copy">{{ page.body }}</p>
         <CorporateContentRenderer :sections="visibleSections" :locale="locale" :page-title="page.title" />
         <p v-if="!visibleSections.length" class="state-panel">{{ locale === 'am' ? 'የታተሙ የይዘት ክፍሎች የሉም።' : 'No published page sections are available.' }}</p>
-        <section v-for="group in feedGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
-          <div class="content-section__inner">
-            <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
-            <div v-if="group.entries.length" class="content-grid">
-              <article v-for="entry in group.entries" :key="entry.public_id" class="content-card">
-                <img v-if="entry.asset_url && group.type === 'media'" :src="entry.asset_url" :alt="entry.title" loading="lazy">
-                <h3>{{ entry.title }}</h3><p>{{ entry.summary || entry.body }}</p>
-                <RouterLink v-if="entry.slug" :to="`/${locale}/content/${group.type}/${entry.slug}`">{{ locale === 'am' ? 'ሙሉ ይዘት ይመልከቱ' : 'Read full item' }}</RouterLink>
-                <small v-if="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</small>
-              </article>
-            </div>
-            <p v-else-if="group.failed" class="section-note" role="status">{{ locale === 'am' ? 'ይዘቱን ለጊዜው ማምጣት አልተቻለም።' : 'This content feed is temporarily unavailable.' }}</p>
-            <p v-else class="section-note">{{ locale === 'am' ? 'በአሁኑ ጊዜ የተጸደቀ ይዘት የለም።' : 'No approved content is currently published.' }}</p>
-          </div>
-        </section>
+        <CorporateEntryFeed :groups="feedGroups" :locale="locale" />
         <section v-if="contributorContent.length || contributorContentFailed" class="content-section" aria-labelledby="contributor-content-title">
           <div class="content-section__inner">
             <h2 id="contributor-content-title" class="section-title">{{ locale === 'am' ? 'የማኅበረሰብ ይዘት' : 'Community contributions' }}</h2>
