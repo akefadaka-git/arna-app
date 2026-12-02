@@ -7,9 +7,9 @@ import {
   updateCorporatePage,
   createCorporateEntry,
   updateCorporateEntry,
-  listCorporatePages,
-  listCorporateEntries,
-  listCorporateInquiries,
+  listAllCorporatePages,
+  listAllCorporateEntries,
+  listAllCorporateInquiries,
   reviewCorporatePage,
   reviewCorporateEntry,
   scanCorporateMedia,
@@ -174,12 +174,11 @@ async function refresh(): Promise<void> {
   error.value = '';
   try {
     if (tab.value === 'pages') {
-      const result = await listCorporatePages(showDeleted.value);
-      pages.value = result.data;
+      pages.value = await listAllCorporatePages(showDeleted.value);
     } else if (tab.value === 'editorial') {
-      entries.value = await listCorporateEntries(showDeleted.value);
+      entries.value = await listAllCorporateEntries(showDeleted.value);
     } else {
-      inquiries.value = await listCorporateInquiries();
+      inquiries.value = await listAllCorporateInquiries();
     }
   } catch {
     error.value = 'Unable to load this queue. Confirm your permission and API availability.';
