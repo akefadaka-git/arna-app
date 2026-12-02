@@ -71,14 +71,14 @@ test('public home consumes shared semantic roles instead of its previous local p
 });
 
 test('public branding reuses the canonical ARNA brand component and accessible semantic roles', () => {
-  assert.match(publicLayout, /import AranaBrand from '@\\/layouts\\/AppShell\\/AranaBrand\\/AranaBrand\\.vue'/);
-  assert.match(publicLayout, /<AranaBrand\\s*\\/>/);
-  assert.doesNotMatch(publicLayout, /src="\\/logo\\.png"/);
-  assert.doesNotMatch(publicLayout, /platformName/);
-  assert.doesNotMatch(publicLayout, /aranaBrandLabels\\.fullCorporateIdentity/);
-  assert.match(publicLayout, /class="public-site-layout__brand"/);
-  assert.match(publicLayout, /--arna-public-page-surface/);
-  assert.match(publicLayout, /--arna-public-text-primary/);
-  assert.match(publicLayout, /--arna-public-border-subtle/);
-  assert.match(publicBrand, /color: var\\(--arna-color-text-secondary\\)/);
+  assert.ok(publicLayout.includes("import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue'"));
+  assert.ok(publicLayout.includes('<AranaBrand />'));
+  assert.ok(!publicLayout.includes('src="/logo.png"'));
+  assert.ok(!publicLayout.includes('platformName'));
+  assert.ok(!publicLayout.includes('aranaBrandLabels.fullCorporateIdentity'));
+  assert.ok(publicLayout.includes('class="public-site-layout__brand"'));
+  assert.ok(publicLayout.includes('--arna-public-page-surface'));
+  assert.ok(publicLayout.includes('--arna-public-text-primary'));
+  assert.ok(publicLayout.includes('--arna-public-border-subtle'));
+  assert.ok(publicBrand.includes('color: var(--arna-color-text-secondary);'));
 });
