@@ -39,6 +39,7 @@ test('brand lockup uses the corporate emblem, Amharic app name and active platfo
   assert.match(brand, /aranaBrandLabels\.productName/);
   assert.match(brand, /VITE_PLATFORM_NAME/);
   assert.match(brand, /data-testid="arna-brand-platform"/);
+  assert.doesNotMatch(brand, /@media\s*\(max-width:\s*639px\)[\s\S]*?arna-brand__platform[\s\S]*?display:\s*none/);
   assert.match(labels, /tagline:\s*\{ am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' \}/);
 });
 
