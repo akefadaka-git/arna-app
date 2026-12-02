@@ -6,7 +6,9 @@ import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
 import CorporateEntryFeed from '@/public-site/components/CorporateEntryFeed.vue';
-import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
+import CorporateInquiryForm from '@/public-site/components/CorporateInquiryForm.vue';
+import CorporateOpportunityForm from '@/public-site/components/CorporateOpportunityForm.vue';
+import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
 type SectionContent = {
   eyebrow?: string;
@@ -36,11 +38,6 @@ const contributorContent = ref<PublishedContributorContent[]>([]);
 const contributorContentFailed = ref(false);
 const entryCollections = ref<Record<string, CorporatePublicEntry[]>>({});
 const feedFailures = ref<Record<string, boolean>>({});
-const inquiryDraft = ref({ inquiry_type: 'general' as const, name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' });
-const inquiryStatus = ref('');
-const opportunityDraft = ref({ type: 'career' as 'career' | 'opportunity' | 'advertisement' | 'marketplace', name: '', email: '', title: '', description: '', organization: '' });
-const opportunityStatus = ref('');
-const submitting = ref(false);
 const feedGroups = computed(() => [
   { type: 'news', title: locale.value === 'am' ? 'ዜና' : 'News', entries: entryCollections.value.news ?? [], failed: feedFailures.value.news ?? false },
   { type: 'announcement', title: locale.value === 'am' ? 'ማስታወቂያዎች' : 'Announcements', entries: entryCollections.value.announcement ?? [], failed: feedFailures.value.announcement ?? false },
@@ -137,29 +134,6 @@ async function load(): Promise<void> {
     loading.value = false;
   }
 }
-async function submitInquiry(): Promise<void> {
-  submitting.value = true;
-  inquiryStatus.value = '';
-  try {
-    const result = await submitCorporateInquiry(inquiryDraft.value);
-    inquiryStatus.value = locale.value === 'am' ? `ጥያቄዎ ተቀብሏል። ማጣቀሻ: ${result.reference}` : `Your inquiry was received. Reference: ${result.reference}`;
-    inquiryDraft.value = { inquiry_type: 'general', name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' };
-  } catch {
-    inquiryStatus.value = locale.value === 'am' ? 'ጥያቄው አልተላከም። እባክዎ ያረጋግጡና ይድገሙ።' : 'The inquiry could not be sent. Please check the form and try again.';
-  } finally { submitting.value = false; }
-}
-async function submitOpportunity(): Promise<void> {
-  submitting.value = true;
-  opportunityStatus.value = '';
-  try {
-    const { type, ...draft } = opportunityDraft.value;
-    const result = await submitCorporateOpportunity(type, { ...draft, locale: locale.value });
-    opportunityStatus.value = locale.value === 'am' ? `ማቅረቢያዎ ተቀብሏል። ማጣቀሻ: ${result.reference}` : `Your submission was received. Reference: ${result.reference}`;
-    opportunityDraft.value = { type: 'career', name: '', email: '', title: '', description: '', organization: '' };
-  } catch {
-    opportunityStatus.value = locale.value === 'am' ? 'ማቅረቢያው አልተላከም። እባክዎ ያረጋግጡና ይድገሙ።' : 'The submission could not be sent. Please check the form and try again.';
-  } finally { submitting.value = false; }
-}
 async function switchLocale(): Promise<void> {
   const next = locale.value === 'am' ? 'en' : 'am';
   await router.replace({ query: { ...route.query, locale: next } });
@@ -205,37 +179,13 @@ watch(() => route.query.locale, (value) => {
         <section class="content-section" aria-labelledby="opportunity-form-title">
           <div class="content-section__inner">
             <h2 id="opportunity-form-title" class="section-title">{{ locale === 'am' ? 'የሥራና የትብብር እድሎች' : 'Careers & opportunity submissions' }}</h2>
-            <form class="public-form" @submit.prevent="submitOpportunity">
-              <label>{{ locale === 'am' ? 'የማቅረቢያ አይነት' : 'Submission type' }}
-                <select v-model="opportunityDraft.type"><option value="career">{{ locale === 'am' ? 'ሥራ' : 'Career' }}</option><option value="opportunity">{{ locale === 'am' ? 'እድል' : 'Opportunity' }}</option><option value="advertisement">{{ locale === 'am' ? 'ማስታወቂያ' : 'Advertisement' }}</option><option value="marketplace">{{ locale === 'am' ? 'ገበያ' : 'Marketplace' }}</option></select>
-              </label>
-              <label>{{ locale === 'am' ? 'ሙሉ ስም' : 'Full name' }}<input v-model="opportunityDraft.name" required maxlength="160"></label>
-              <label>Email<input v-model="opportunityDraft.email" type="email" required maxlength="190"></label>
-              <label>{{ locale === 'am' ? 'ድርጅት' : 'Organization' }}<input v-model="opportunityDraft.organization" maxlength="180"></label>
-              <label>{{ locale === 'am' ? 'ርዕስ' : 'Title' }}<input v-model="opportunityDraft.title" required maxlength="180"></label>
-              <label>{{ locale === 'am' ? 'መግለጫ' : 'Description' }}<textarea v-model="opportunityDraft.description" required maxlength="12000" rows="4"></textarea></label>
-              <button type="submit" :disabled="submitting">{{ locale === 'am' ? 'ላክ' : 'Submit' }}</button>
-              <p v-if="opportunityStatus" role="status">{{ opportunityStatus }}</p>
-            </form>
+            <CorporateOpportunityForm :locale="locale" />
           </div>
         </section>
         <section class="content-section" aria-labelledby="contact-form-title">
           <div class="content-section__inner">
             <h2 id="contact-form-title" class="section-title">{{ locale === 'am' ? 'ያግኙን' : 'Contact us' }}</h2>
-            <form class="public-form" @submit.prevent="submitInquiry">
-              <label>{{ locale === 'am' ? 'የጥያቄ አይነት' : 'Inquiry type' }}
-                <select v-model="inquiryDraft.inquiry_type"><option value="general">{{ locale === 'am' ? 'አጠቃላይ' : 'General' }}</option><option value="investor">{{ locale === 'am' ? 'ባለአክሲዮን / ኢንቨስተር' : 'Shareholder / investor' }}</option><option value="partnership">{{ locale === 'am' ? 'አጋርነት' : 'Partnership' }}</option><option value="media">{{ locale === 'am' ? 'ሚዲያ' : 'Media' }}</option></select>
-              </label>
-              <label>{{ locale === 'am' ? 'ሙሉ ስም' : 'Full name' }}<input v-model="inquiryDraft.name" required maxlength="160"></label>
-              <label>Email<input v-model="inquiryDraft.email" type="email" required maxlength="190"></label>
-              <label>{{ locale === 'am' ? 'ስልክ' : 'Phone' }}<input v-model="inquiryDraft.phone" maxlength="50"></label>
-              <label>{{ locale === 'am' ? 'ርዕስ' : 'Subject' }}<input v-model="inquiryDraft.subject" required maxlength="200"></label>
-              <label>{{ locale === 'am' ? 'መልዕክት' : 'Message' }}<textarea v-model="inquiryDraft.message" required maxlength="10000" rows="5"></textarea></label>
-              <label class="consent"><input v-model="inquiryDraft.consent" type="checkbox" required> {{ locale === 'am' ? 'መረጃዬ ለዚህ ጥያቄ እንዲጠቀም እስማማለሁ።' : 'I consent to the use of my information to respond to this inquiry.' }}</label>
-              <label class="honeypot" aria-hidden="true">Website<input v-model="inquiryDraft.website" tabindex="-1" autocomplete="off"></label>
-              <button type="submit" :disabled="submitting">{{ locale === 'am' ? 'መልዕክት ላክ' : 'Send inquiry' }}</button>
-              <p v-if="inquiryStatus" role="status">{{ inquiryStatus }}</p>
-            </form>
+            <CorporateInquiryForm :locale="locale" />
           </div>
         </section>
         <section class="content-section">
@@ -265,7 +215,7 @@ watch(() => route.query.locale, (value) => {
 .card-value{font-size:2rem}.card-status,.section-note{font-size:.9rem;line-height:1.6}
 .section-image{max-width:900px;margin-top:2rem}.section-cta{display:inline-block;margin-top:1.5rem}
 .state-panel{max-width:900px;margin:5rem auto;padding:2rem;text-align:center}
-.public-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:850px}.public-form label{display:grid;gap:.4rem;font-weight:600}.public-form input,.public-form select,.public-form textarea{width:100%;min-width:0;padding:.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.5rem;background:var(--arna-public-surface);color:inherit;font:inherit}.public-form button{justify-self:start;border:0;border-radius:999px;padding:.8rem 1.4rem;background:var(--arna-public-action);color:white;font:inherit;cursor:pointer}.public-form button:disabled{opacity:.55;cursor:wait}.public-form .consent,.public-form p{grid-column:1/-1}.public-form .consent{display:flex;align-items:center}.public-form .consent input{width:auto}.honeypot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
 .content-section{scroll-margin-top:6rem}
-@media(max-width:760px){.public-form{grid-template-columns:1fr}.corporate-home-navigation{flex-basis:100%;justify-content:flex-start}.content-section{padding-inline:1rem}}
+@media(max-width:760px){.corporate-home-navigation{flex-basis:100%;justify-content:flex-start}.content-section{padding-inline:1rem}}
 </style>
