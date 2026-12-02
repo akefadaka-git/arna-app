@@ -61,13 +61,37 @@ $fixture = DB::transaction(function (): array {
     ]);
     $authorizedUser->tenants()->attach($tenant->id);
 
-    foreach (['platform_admin', 'finance_manager', 'shareholder'] as $roleSlug) {
-        $role = Role::query()->where('slug', $roleSlug)->firstOrFail();
-        $role->users()->attach($authorizedUser->id, [
-            'assigned_at' => now(),
-            'assigned_by' => null,
-        ]);
+    // Use a least-privilege tenant role containing only the five
+    // application-entry permissions. In particular, do not use
+    // platform_admin: its scope:tenant grant would also authorize CMS
+    // business operations and invalidate the least-privilege regression.
+    $applicationAccessRole = Role::query()->create([
+        'name_am' => 'የአምስት መተግበሪያ መዳረሻ ሙከራ',
+        'name_en' => 'Browser SSO Application Access Test',
+        'slug' => 'browser-sso-app-access-'.$suffix,
+        'description_am' => 'ለተለዩ የአሳሽ SSO ሙከራዎች ብቻ።',
+        'description_en' => 'Isolated browser SSO test role with application entry only.',
+        'scope' => 'tenant',
+        'tenant_id' => $tenant->id,
+        'application_id' => null,
+        'is_active' => true,
+    ]);
+    foreach ([
+        'app.app.access',
+        'app.launcher.access',
+        'app.admin.access',
+        'app.finance.access',
+        'app.portal.access',
+    ] as $permissionSlug) {
+        $applicationAccessRole->givePermissionTo($permissionSlug);
+        if (!$applicationAccessRole->hasPermission($permissionSlug)) {
+            throw new RuntimeException('Required SSO test permission was not seeded: '.$permissionSlug);
+        }
     }
+    $applicationAccessRole->users()->attach($authorizedUser->id, [
+        'assigned_at' => now(),
+        'assigned_by' => null,
+    ]);
 
     return [
         'email' => $email,
