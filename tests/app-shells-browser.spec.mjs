@@ -93,6 +93,43 @@ for (const surface of surfaces) {
         { width: 1440, height: 960 },
       ]) {
         await page.setViewportSize(viewport);
+
+        if (surface.key === 'workspace' && themeCase.key === 'light' && viewport.width === 1440) {
+          const footerLayout = await page.evaluate(() => {
+            const footer = document.querySelector('[data-testid="app-footer-root"]');
+            const slot = footer?.querySelector('[data-testid="app-footer-slot"]');
+            const legal = slot?.querySelector('.arana-footer-content');
+            const preferences = slot?.querySelector('.app-shell__footer-preferences');
+            const measure = (element) => {
+              if (!element) return null;
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return {
+                width: Math.round(rect.width),
+                display: style.display,
+                flex: style.flex,
+                gridTemplateColumns: style.gridTemplateColumns,
+                minWidth: style.minWidth,
+              };
+            };
+            return {
+              attributes: {
+                regionCount: footer?.getAttribute('data-region-count'),
+                stretchSlot: footer?.getAttribute('data-stretch-slot'),
+              },
+              footer: measure(footer),
+              slot: measure(slot),
+              legal: measure(legal),
+              preferences: measure(preferences),
+              slotChildCount: slot?.children.length ?? 0,
+            };
+          });
+          console.log('ARNA footer runtime layout', JSON.stringify(footerLayout));
+          expect(footerLayout.attributes.stretchSlot).toBe('true');
+          expect(footerLayout.slot.width).toBeGreaterThan(600);
+          expect(footerLayout.legal.width).toBeGreaterThan(400);
+        }
+
         await page.screenshot({
           path: `${screenshotDirectory}/${surface.key}-${themeCase.key}-${viewport.width}.png`,
           fullPage: true,
