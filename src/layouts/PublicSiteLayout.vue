@@ -82,7 +82,7 @@ onMounted(async () => {
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': headerSticky }">
       <div class="public-site-layout__nav">
-        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="`${aranaBrandLabels.fullCorporateIdentity} ARNA`"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }} <small>ARNA</small></span></RouterLink>
+        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}</span></RouterLink>
         <div class="public-site-layout__links">
           <nav v-if="visibleHeaderLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
             <template v-for="item in visibleHeaderLinks" :key="item.id">
