@@ -29,6 +29,7 @@ const copy = computed(() => locale.value === 'en' ? {
   sidebar: 'የገጽ አሰሳ',
 });
 const appName: string = import.meta.env.VITE_APP_NAME;
+const platformName: string = import.meta.env.VITE_PLATFORM_NAME;
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
@@ -82,7 +83,7 @@ onMounted(async () => {
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': headerSticky }">
       <div class="public-site-layout__nav">
-        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}</span></RouterLink>
+        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="aranaBrandLabels.fullCorporateIdentity"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }}<small>{{ platformName }}</small></span></RouterLink>
         <div class="public-site-layout__links">
           <nav v-if="visibleHeaderLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
             <template v-for="item in visibleHeaderLinks" :key="item.id">
