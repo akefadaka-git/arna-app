@@ -633,7 +633,7 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
 }
 
 .arna-brand__platform {
-  color: var(--arna-color-text-tertiary);
+  color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
   line-height: 1.15;
   font-weight: var(--arna-font-weight-regular);
