@@ -127,6 +127,8 @@ export interface PublicLayoutConfig {
   };
   readonly components: readonly { readonly id: string; readonly type: string; readonly visible?: boolean; readonly content?: Record<string, unknown> }[];
   readonly page_templates: Readonly<Record<string, readonly string[]>>;
+  readonly template_library?: Readonly<Record<string, readonly string[]>>;
+  readonly page_template_assignments?: Readonly<Record<string, string>>;
 }
 export interface PublishedPublicLayout {
   readonly schema_version: 1;
