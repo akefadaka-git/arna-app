@@ -62,6 +62,7 @@ const pageSeoAmJson = ref('{}');
 const pageSeoEnJson = ref('{}');
 const selectedPage = ref<CorporatePageRecord | null>(null);
 const scheduleAt = ref('');
+const pageReviewNote = ref('');
 const entryType = ref('news');
 const entrySlugAm = ref('');
 const entrySlugEn = ref('');
@@ -262,11 +263,12 @@ function clearPageEditor(): void {
   sectionsDraft.value = []; pageSeoAmJson.value = '{}'; pageSeoEnJson.value = '{}';
 }
 
-async function pageAction(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish'): Promise<void> {
+async function pageAction(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish' | 'reject' | 'request_changes'): Promise<void> {
   saving.value = true;
   error.value = '';
   try {
-    await reviewCorporatePage(page, decision, decision === 'schedule' ? scheduleAt.value : undefined);
+    await reviewCorporatePage(page, decision, decision === 'schedule' ? scheduleAt.value : undefined, ['reject', 'request_changes'].includes(decision) ? pageReviewNote.value.trim() : undefined);
+    if (['reject', 'request_changes'].includes(decision)) pageReviewNote.value = '';
     notice.value = `Page ${decision} action completed.`;
     await refresh();
   } catch {
@@ -579,6 +581,7 @@ onMounted(() => void refresh());
           <button v-if="selectedPage" type="button" :disabled="saving" @click="clearPageEditor">Cancel edit</button>
         </form>
         <h2>Page register</h2>
+        <label>Reviewer note (required for rejection or requested changes) <input v-model="pageReviewNote" maxlength="1000" /></label>
         <label class="corporate-admin__visibility"><input v-model="showDeleted" type="checkbox" @change="refresh" /> Show archived and deleted records</label>
         <ul class="corporate-admin__list">
           <li v-for="page in pages" :key="page.id">
@@ -588,6 +591,8 @@ onMounted(() => void refresh());
               <button type="button" :disabled="saving" @click="openPageHistory(page)">History</button>
               <button v-if="page.status === 'draft' && page.translations.am?.title && page.translations.en?.title && page.slug_am && page.slug_en" type="button" :disabled="saving" @click="pageAction(page, 'approve')">Approve</button>
               <button v-if="page.status === 'approved'" type="button" :disabled="saving" @click="pageAction(page, 'publish')">Publish</button>
+              <button v-if="['draft', 'approved'].includes(page.status)" type="button" :disabled="saving || !pageReviewNote.trim()" @click="pageAction(page, 'request_changes')">Request changes</button>
+              <button v-if="['draft', 'approved'].includes(page.status)" type="button" :disabled="saving || !pageReviewNote.trim()" @click="pageAction(page, 'reject')">Reject</button>
               <input v-if="page.status === 'approved'" v-model="scheduleAt" aria-label="Schedule date and time" type="datetime-local" />
               <button v-if="page.status === 'approved'" type="button" :disabled="saving || !scheduleAt" @click="pageAction(page, 'schedule')">Schedule</button>
               <button v-if="page.status === 'published' || page.status === 'scheduled'" type="button" :disabled="saving" @click="pageAction(page, 'unpublish')">Unpublish</button>
