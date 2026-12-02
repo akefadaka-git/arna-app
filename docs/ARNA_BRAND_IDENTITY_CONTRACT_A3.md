@@ -1,7 +1,7 @@
 # ARNA Brand Identity Contract — A3
 
 **Status:** Owner-approved implementation baseline  
-**Scope:** Frontend product identity across Workspace, Shareholder Portal, Administration and Public Site  
+**Scope:** Frontend product identity across Workspace, Shareholder Portal, Administration, Finance and Public Website  
 **Canonical user-facing application name:** ዓርና
 **Canonical technical/product namespace:** ARNA
 
@@ -29,6 +29,6 @@
 
 ## Acceptance gate
 
-A3 is not complete until all four applications type-check and build, all mounted shells and public route families pass the approved viewport/locale/theme/accessibility matrix, and a repository-wide active-identity scan confirms that only canonical ARNA identifiers remain. Legacy compatibility behavior is not permitted.
+A3 is not complete until all five applications type-check and build, all mounted shells and public route families pass the approved viewport/locale/theme/accessibility matrix, and a repository-wide active-identity scan confirms that only canonical ARNA identifiers remain. Legacy compatibility behavior is not permitted.
 
 No merge, release or deployment is included in this contract.
