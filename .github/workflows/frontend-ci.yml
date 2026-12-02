@@ -306,3 +306,122 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
+
+      - name: Read-only live production DNS, TLS and browser preflight
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feat/unified-platform-a1-a5'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import dns from 'node:dns/promises';
+          import tls from 'node:tls';
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+
+          const hosts = [
+            'app.maalearna.com.et',
+            'admin.maalearna.com.et',
+            'finance.maalearna.com.et',
+            'portal.maalearna.com.et',
+            'www.maalearna.com.et',
+            'api.maalearna.com.et',
+          ];
+          const report = {
+            app_sha: process.env.GITHUB_SHA,
+            mode: 'read-only GET; no login; no form submissions; no business-data writes',
+            checks: [],
+            errors: [],
+          };
+
+          function inspectTls(host) {
+            return new Promise((resolve, reject) => {
+              const socket = tls.connect({
+                host, port: 443, servername: host,
+                rejectUnauthorized: true, timeout: 15000,
+              });
+              socket.once('secureConnect', () => {
+                const cert = socket.getPeerCertificate();
+                const result = {
+                  authorized: socket.authorized,
+                  protocol: socket.getProtocol(),
+                  subject: cert.subject?.CN ?? null,
+                  issuer: cert.issuer?.CN ?? null,
+                  valid_to: cert.valid_to ?? null,
+                };
+                socket.end();
+                resolve(result);
+              });
+              socket.once('timeout', () => socket.destroy(new Error('TLS connection timed out')));
+              socket.once('error', reject);
+            });
+          }
+
+          for (const host of hosts) {
+            const entry = { host, dns: null, tls: null, browser: null };
+            report.checks.push(entry);
+            try {
+              entry.dns = await dns.lookup(host, { all: true });
+              if (!entry.dns.length) throw new Error('DNS returned no addresses');
+              entry.tls = await inspectTls(host);
+              if (!entry.tls.authorized) throw new Error('TLS certificate is not trusted');
+            } catch (error) {
+              report.errors.push({ host, stage: 'DNS/TLS', error: String(error) });
+            }
+          }
+
+          const browser = await chromium.launch({ headless: true });
+          try {
+            const context = await browser.newContext({
+              ignoreHTTPSErrors: false,
+              serviceWorkers: 'block',
+            });
+            for (const entry of report.checks) {
+              if (!entry.dns || !entry.tls?.authorized) continue;
+              const page = await context.newPage();
+              const url = entry.host === 'api.maalearna.com.et'
+                ? `https://${entry.host}/api/health`
+                : `https://${entry.host}/`;
+              try {
+                const response = await page.goto(url, {
+                  waitUntil: 'domcontentloaded',
+                  timeout: 45000,
+                });
+                if (!response) throw new Error('No HTTP response');
+                const status = response.status();
+                if (status < 200 || status >= 400) throw new Error(`Unexpected HTTP ${status}`);
+                const finalUrl = page.url();
+                const finalHost = new URL(finalUrl).hostname;
+                if (!finalHost.endsWith('.maalearna.com.et') && finalHost !== 'maalearna.com.et') {
+                  throw new Error(`Unexpected external redirect: ${finalUrl}`);
+                }
+                const title = await page.title().catch(() => '');
+                const bodyVisible = await page.locator('body').isVisible().catch(() => false);
+                if (!bodyVisible) throw new Error('No visible document body');
+                entry.browser = { requested_url: url, status, final_url: finalUrl, title };
+              } catch (error) {
+                report.errors.push({ host: entry.host, stage: 'Chromium GET', error: String(error) });
+              } finally {
+                await page.close();
+              }
+            }
+            await context.close();
+          } finally {
+            await browser.close();
+          }
+
+          await writeFile('arna-production-browser-readonly-report.json', JSON.stringify(report, null, 2));
+          for (const check of report.checks) console.log(JSON.stringify(check));
+          if (report.errors.length) {
+            console.error(JSON.stringify(report.errors, null, 2));
+            process.exitCode = 1;
+          }
+          NODE
+      - name: Upload read-only production browser preflight report
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/feat/unified-platform-a1-a5'
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-production-browser-readonly-${{ github.sha }}
+          path: arna-production-browser-readonly-report.json
+          if-no-files-found: warn
+          retention-days: 14
