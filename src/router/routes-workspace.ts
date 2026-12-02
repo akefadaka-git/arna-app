@@ -496,6 +496,7 @@ import {
 
 import { dashboardViewLabels } from '@/features/dashboard/labels';
 import { executiveOverviewLabels } from '@/features/executive-overview/labels';
+import { dashboardCatalogueLabels } from '@/features/dashboard-catalogue/labels';
 import { taskWorkspaceLabels } from '@/features/tasks/labels';
 import { appointmentWorkspaceLabels } from '@/features/appointments/labels';
 import { financeWorkspaceLabels } from '@/features/finance/labels';
@@ -531,6 +532,18 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'dashboard',
         component: () => import('@/features/dashboard/DashboardView.vue'),
         props: { labels: dashboardViewLabels },
+      },
+
+      // Dashboard catalogue — role-personalized directory; distinct from the feature launcher.
+      {
+        path: 'dashboards',
+        name: 'dashboard-catalogue',
+        component: () => import('@/features/dashboard-catalogue/DashboardCatalogueRoute.vue'),
+        props: { labels: dashboardCatalogueLabels },
+        meta: {
+          permission: 'dashboard.executive.view',
+          requiredRoles: ['ceo', 'president', 'finance_manager'],
+        },
       },
 
       // Executive Overview — separate, role- and permission-gated read-only surface.
