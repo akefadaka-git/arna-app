@@ -18,9 +18,12 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const source = await read('../src/router/shell-labels.ts');
   assert.match(source, /export const arnaShellLabels/);
   assert.match(source, /export const arnaUserMenuItems/);
-  assert.match(source, /productName: 'ARNA'/);
+  assert.match(source, /productName: 'ዓርና'/);
   assert.match(source, /fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም \(ARNA\)'/);
-  assert.match(source, /ወደ ARNA ወርክስፔስ/);
+  assert.match(source, /ወደ ዓርና ወርክስፔስ/);
+  const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
+  assert.match(brand, /VITE_PLATFORM_NAME/);
+  assert.match(brand, /data-testid="arna-brand-platform"/);
   assert.doesNotMatch(source, /export const mases(?:ShellLabels|UserMenuItems)/);
 });
 
@@ -100,6 +103,9 @@ test('all five build environments use the canonical app name and platform label'
   const title = await read('../src/core/document-title.ts');
   assert.match(title, /VITE_APP_NAME/);
   assert.match(title, /VITE_PLATFORM_NAME/);
+  const envTypes = await read('../src/vite-env.d.ts');
+  assert.match(envTypes, /readonly VITE_APP_NAME: string/);
+  assert.match(envTypes, /readonly VITE_PLATFORM_NAME: string/);
   assert.match(title, /\[appName, platformName, page\]/);
 });
 
