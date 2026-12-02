@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
-import { fetchCorporatePage, type CorporateLocale, type CorporateSitePage } from '@/features/public-site/api';
+import { fetchCorporatePage, fetchCorporatePages, type CorporateLocale, type CorporateSitePage } from '@/features/public-site/api';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
 
 const route = useRoute();
 const page = ref<CorporateSitePage | null>(null);
+const pages = ref<CorporateSitePage[]>([]);
 const loading = ref(true);
 const failed = ref(false);
 const locale = ref<CorporateLocale>('am');
@@ -25,7 +26,12 @@ async function loadPage(): Promise<void> {
   loading.value = true;
   failed.value = false;
   try {
-    page.value = await fetchCorporatePage(locale.value, slug);
+    const [loadedPage, publishedPages] = await Promise.all([
+      fetchCorporatePage(locale.value, slug),
+      fetchCorporatePages(locale.value),
+    ]);
+    page.value = loadedPage;
+    pages.value = publishedPages.filter((item) => item.page_key !== 'home' && item.slug);
     const seo = page.value.seo;
     document.title = composeDocumentTitle(seo?.title || page.value.title);
     document.documentElement.lang = locale.value;
@@ -66,6 +72,7 @@ onMounted(() => void loadPage());
     <template #navigation>
       <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
+        <RouterLink v-for="item in pages" :key="item.public_id" :to="`/${locale}/${item.slug}`">{{ item.title }}</RouterLink>
         <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/${page?.alternate_slug || String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
       </nav>
     </template>
