@@ -500,4 +500,19 @@ const regionCount = computed<number>(() => {
     justify-content: stretch;
   }
 }
+/*
+ * A single composite slot (ARNA's copyright + legal/support content)
+ * must receive the available desktop row width. Leaving its flex basis
+ * at auto lets the nested grid's min-content contribution collapse the
+ * slot to the width of a single Ethiopic glyph, forcing the copyright
+ * into a vertical character stack.
+ */
+@media (min-width: 900px) {
+  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 </style>
