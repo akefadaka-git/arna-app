@@ -160,8 +160,8 @@
  *
  *       aranaBrandLabels = {
  *         corporateName:         'ማሌ ዓርና',
- *         productName:           'ARNA',
- *         fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም (ARNA)',
+ *         productName:           'ዓርና',
+ *         fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
  *       } as const;
  *
  *   The header renders the two-line short form:
@@ -1423,10 +1423,9 @@ import type {
  * project's "no hardcoded user-facing string" policy they live here
  * rather than inside AranaBrand.vue.
  *
- * The full approved corporate identity, confirmed by the brand owner
- * for CR-BRAND1, is:
+ * The current application display identity is:
  *
- *     ማሌ ዓርና ስማርት ሲስተም (ARNA)
+ *     ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
  *     ("Maale Arna Smart System (ARNA)")
  *
  * `corporateName` and `productName` are the header's short form — the
@@ -1449,8 +1448,8 @@ import type {
 export const aranaBrandLabels = {
   corporateName: 'ማሌ ዓርና',
   productName: 'ዓርና',
-  tagline: 'Lead by example • Build lasting trust',
-  fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም (ARNA)',
+  tagline: { am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' },
+  fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
 } as const;
 
 /**
