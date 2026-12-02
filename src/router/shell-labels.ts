@@ -1687,6 +1687,14 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     icon: 'layout-grid',
   },
   {
+    id: 'dashboard-catalogue',
+    label: 'የዳሽቦርዶች ማውጫ',
+    to: '/dashboards',
+    icon: 'line-chart',
+    permission: 'dashboard.executive.view',
+    requiredRoles: ['ceo', 'president', 'finance_manager'],
+  },
+  {
     id: 'executive-overview',
     label: 'የአስፈጻሚ አጠቃላይ እይታ',
     to: '/executive-overview',
