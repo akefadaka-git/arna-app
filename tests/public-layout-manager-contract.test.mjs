@@ -45,7 +45,8 @@ test('layout manager assigns reusable components to every active bilingual CMS p
   assert.match(editor, /filter\(\(page\) => page\.page_key !== 'home'\)/);
   assert.match(editor, /templateRoutes\.value = \[\.\.\.builtInTemplateRoutes, \.\.\.corporatePageRoutes\]/);
   assert.match(editor, /fetchCorporatePage\(previewLocale\.value, slug\)/);
-  assert.match(editor, /watch\(\[previewLocale, templateRoute\], loadApprovedPreview\)/);
+  assert.match(editor, /watch\(\[previewLocale, templateRoute\], \(\) => \{/);
+  assert.match(editor, /selectedTemplate\.value = draft\.value\.page_template_assignments\[templateRoute\.value\] \?\? ''/);
   assert.match(adminApi, /export function listCorporatePages\(includeDeleted = false, page = 1\)/);
   assert.match(adminApi, /export async function listAllCorporatePages\(/);
   assert.match(adminApi, /listCorporatePages\(includeDeleted, page\)/);
