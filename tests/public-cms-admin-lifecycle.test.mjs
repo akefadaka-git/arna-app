@@ -12,6 +12,8 @@ const layoutAdmin = readFileSync(new URL('../src/router/pages/AdminPublicLayoutM
 const layoutApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const publicEntry = readFileSync(new URL('../public-entry/index.html', import.meta.url), 'utf8');
 const feed = readFileSync(new URL('../src/public-site/components/CorporateEntryFeed.vue', import.meta.url), 'utf8');
+const inquiryForm = readFileSync(new URL('../src/public-site/components/CorporateInquiryForm.vue', import.meta.url), 'utf8');
+const opportunityForm = readFileSync(new URL('../src/public-site/components/CorporateOpportunityForm.vue', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -142,4 +144,16 @@ test('named reusable templates are editable in Admin and resolved by the public 
 test('public website fallback uses the approved Maale Arna Share Company terminology', () => {
   assert.match(publicEntry, /የማኅበሩ መተዳደሪያ ደንብ/);
   assert.doesNotMatch(publicEntry, /ኩባንያ/);
+});
+
+test('homepage composes reusable bilingual public submission forms', () => {
+  assert.match(home, /<CorporateInquiryForm :locale="locale"/);
+  assert.match(home, /<CorporateOpportunityForm :locale="locale"/);
+  assert.doesNotMatch(home, /<form class="public-form"/);
+  assert.match(inquiryForm, /submitCorporateInquiry\(draft\.value\)/);
+  assert.match(inquiryForm, /props\.locale === 'am'/);
+  assert.match(inquiryForm, /draft\.consent/);
+  assert.match(inquiryForm, /draft\.website/);
+  assert.match(opportunityForm, /submitCorporateOpportunity\(type, \{ \.\.\.payload, locale: props\.locale \}\)/);
+  assert.match(opportunityForm, /aria-live="polite"/);
 });
