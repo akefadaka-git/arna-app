@@ -506,29 +506,36 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
     <section class="workspace-grid">
       <aside class="panel">
         <h2>{{ reviewMode ? 'Review queue' : 'My authorizations' }}</h2>
-        <label class="register-control">Search loaded records
+        <label class="register-control">ፍለጋ / Search loaded records
           <input v-model="registerSearch" type="search" maxlength="120"
-            placeholder="Reference, shareholder ID, representative name"
-            aria-label="Search currently loaded proxy authorizations" />
+            placeholder="ማጣቀሻ፣ የባለአክሲዮን ቁጥር፣ የወኪል ስም / Reference, shareholder ID, representative"
+            aria-label="በተጫኑ የውክልና መዝገቦች ውስጥ ፈልግ / Search currently loaded proxy authorizations" />
         </label>
-        <label class="register-control">Status
-          <select v-model="registerStatus" aria-label="Filter loaded proxy authorizations by status">
-            <option value="all">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="submitted">Submitted</option>
-            <option value="correction_requested">Correction requested</option>
-            <option value="reviewed">Reviewed</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="suspended">Suspended</option>
-            <option value="revoked">Revoked</option>
-            <option value="expired">Expired</option>
+        <label class="register-control">ሁኔታ / Status
+          <select v-model="registerStatus" aria-label="በተጫኑ የውክልና መዝገቦች ሁኔታ አጣራ / Filter loaded proxy authorizations by status">
+            <option value="all">ሁሉም / All statuses</option>
+            <option value="draft">ረቂቅ / Draft</option>
+            <option value="submitted">ቀርቧል / Submitted</option>
+            <option value="correction_requested">ማስተካከያ ተጠይቋል / Correction requested</option>
+            <option value="reviewed">ተገምግሟል / Reviewed</option>
+            <option value="approved">ጸድቋል / Approved</option>
+            <option value="rejected">ውድቅ ተደርጓል / Rejected</option>
+            <option value="suspended">ታግዷል / Suspended</option>
+            <option value="revoked">ተሽሯል / Revoked</option>
+            <option value="expired">ጊዜው አብቅቷል / Expired</option>
           </select>
         </label>
-        <p class="muted register-scope">Search and status filtering apply only to records currently loaded from the API. This is not full-dataset search or server-side pagination.</p>
-        <p v-if="loading">Loading…</p>
-        <p v-else-if="rows.length === 0">No proxy authorizations found.</p>
-        <p v-else-if="filteredRows.length === 0" role="status">No loaded records match these search and status filters.</p>
+        <div class="register-summary" aria-live="polite">
+          <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
+          <button v-if="registerSearch || registerStatus !== 'all'" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'">
+            አጣራዎችን አጽዳ / Clear filters
+          </button>
+        </div>
+        <p class="muted register-scope">ፍለጋና ማጣሪያው በአሁኑ ጊዜ በAPI በተጫኑ መዝገቦች ላይ ብቻ ይሠራል። ይህ ሙሉ ዳታቤዝ ፍለጋ ወይም በሰርቨር በኩል የሚደረግ ገጽ መከፋፈል አይደለም። / Filters apply only to records currently loaded from the API; this is not full-dataset search or server-side pagination.</p>
+        <p v-if="loading" role="status">በመጫን ላይ… / Loading…</p>
+        <p v-else-if="rows.length === 0">ምንም የውክልና መዝገብ አልተገኘም። / No proxy authorizations found.</p>
+        <p v-else-if="filteredRows.length === 0" role="status">በተጫኑት መዝገቦች ውስጥ ከዚህ ፍለጋና ማጣሪያ ጋር የሚዛመድ የለም። / No loaded records match these filters.</p>
         <button v-for="row in filteredRows" :key="row.id" type="button" class="proxy-choice"
           :aria-pressed="selectedId === row.id" @click="selected(row)">
           <strong>{{ row.reference_code }}</strong>
@@ -674,6 +681,8 @@ button { padding: .65rem .9rem; border: 1px solid var(--color-border, #98a2b3); 
 button:disabled { opacity: .55; cursor: not-allowed; }
 .workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.5fr); gap: 1rem; align-items: start; }
 .register-control { margin-top: .65rem; }
+.register-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .65rem; font-size: .9rem; }
+.clear-register-filters { padding: .4rem .65rem; font-size: .875rem; }
 .register-scope { font-size: .85rem; }
 .proxy-choice { display: grid; width: 100%; text-align: left; margin: .4rem 0; gap: .25rem; }
 .proxy-choice span { font-size: .875rem; color: var(--color-text-muted, #667085); }
