@@ -99,6 +99,7 @@ test('homepage and CMS pages share the reusable renderer and approved-only proje
   assert.match(pageRoute, /<CorporateContentRenderer/);
   assert.match(renderer, /public_approved === true/);
   assert.match(renderer, /visibleSections/);
+  assert.match(renderer, /v-for="\(section, index\) in visibleSections"/);
   assert.match(layout, /<slot name="navigation" \/>/);
   for (const type of ['quote', 'notice', 'spacer']) {
     assert.ok(layout.includes(`component.type === '${type}'`), `missing public layout renderer for ${type}`);
