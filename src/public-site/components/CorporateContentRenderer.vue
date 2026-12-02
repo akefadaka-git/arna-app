@@ -2,7 +2,7 @@
 import type { CorporateLocale, CorporateSiteSection } from '@/features/public-site/api';
 
 const props = defineProps<{ sections: readonly CorporateSiteSection[]; locale: CorporateLocale; pageTitle?: string }>();
-type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; [key: string]: unknown };
+type LocalizedBlock = { eyebrow?: string; title?: string; accent?: string; body?: string; intro?: string; note?: string; image_url?: string; image_alt?: string; cta_label?: string; cta_url?: string; items?: Array<Record<string, unknown>>; projects?: Array<Record<string, unknown>>; [key: string]: unknown };
 function content(section: CorporateSiteSection): LocalizedBlock {
   const value = section.content[props.locale];
   return value && typeof value === 'object' && !Array.isArray(value) ? value as LocalizedBlock : {};
@@ -17,7 +17,11 @@ function safeHref(value: unknown): string {
 function external(value: unknown): boolean { return /^https:\/\//i.test(text(value).trim()); }
 function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
   const value = content(section).items;
-  return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item)) : [];
+  const cards = Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item)) : [];
+  const projects = Array.isArray(content(section).projects)
+    ? content(section).projects!.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item) && item.public_approved === true)
+    : [];
+  return [...cards, ...projects];
 }
 function sectionId(section: CorporateSiteSection, index: number): string { return text(section.id).trim() || `content-section-${index + 1}`; }
 function isHero(type: string): boolean { return ['hero', 'banner'].includes(type.toLowerCase()); }
@@ -45,7 +49,10 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
             <p v-if="text(item.label)" class="corporate-content-block__eyebrow">{{ item.label }}</p>
             <strong v-if="text(item.value)" class="corporate-content-block__value">{{ item.value }}</strong>
             <h3 v-if="text(item.title)">{{ item.title }}</h3>
-            <p v-if="text(item.body) || text(item.description)">{{ text(item.body) || text(item.description) }}</p>
+            <p v-if="text(item.body) || text(item.description) || text(item.summary)">{{ text(item.body) || text(item.description) || text(item.summary) }}</p>
+            <p v-if="text(item.partner)"><strong>{{ props.locale === 'am' ? 'አጋር' : 'Partner' }}:</strong> {{ item.partner }}</p>
+            <p v-if="text(item.budget)"><strong>{{ props.locale === 'am' ? 'በጀት' : 'Budget' }}:</strong> {{ item.budget }}</p>
+            <p v-if="text(item.outcome)"><strong>{{ props.locale === 'am' ? 'ውጤት' : 'Outcome' }}:</strong> {{ item.outcome }}</p>
             <span v-if="text(item.status)" class="corporate-content-block__status">{{ item.status }}</span>
             <a v-if="safeHref(item.url)" :href="safeHref(item.url)" :target="external(item.url) ? '_blank' : undefined" :rel="external(item.url) ? 'noopener noreferrer' : undefined">{{ props.locale === 'am' ? 'ተጨማሪ ይወቁ' : 'Learn more' }}</a>
           </article>
