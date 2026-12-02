@@ -10,6 +10,7 @@ import {
   listAllCorporatePages,
   listAllCorporateEntries,
   listAllCorporateInquiries,
+  listAllCorporateMedia,
   reviewCorporatePage,
   reviewCorporateEntry,
   scanCorporateMedia,
@@ -28,6 +29,7 @@ import {
 
 const tab = ref<'pages' | 'editorial' | 'inquiries'>('pages');
 const pages = ref<CorporatePageRecord[]>([]);
+const approvedMedia = ref<CorporateEntryRecord[]>([]);
 const entries = ref<CorporateEntryRecord[]>([]);
 const inquiries = ref<CorporateInquiryRecord[]>([]);
 const history = ref<CorporateContentHistoryRecord[]>([]);
@@ -149,6 +151,18 @@ function addSection(): void {
   });
 }
 
+function applyApprovedMedia(section: EditableSection, locale: 'am' | 'en', event: Event): void {
+  const target = event.target;
+  const publicId = target instanceof HTMLSelectElement ? target.value : '';
+  if (!publicId) return;
+  const asset = approvedMedia.value.find((entry) => entry.public_id === publicId);
+  if (!asset) return;
+  section.content[locale].image_url = `/api/public/site/media/${asset.public_id}/asset`;
+  if (!section.content[locale].image_alt.trim()) {
+    section.content[locale].image_alt = asset.translations[locale]?.title ?? asset.translations.am?.title ?? asset.translations.en?.title ?? '';
+  }
+}
+
 function addSectionItem(section: EditableSection, locale: 'am' | 'en'): void {
   section.content[locale].items.push({ title: '', body: '' });
 }
@@ -182,7 +196,12 @@ async function refresh(): Promise<void> {
   error.value = '';
   try {
     if (tab.value === 'pages') {
-      pages.value = await listAllCorporatePages(showDeleted.value);
+      const [loadedPages, media] = await Promise.all([
+        listAllCorporatePages(showDeleted.value),
+        listAllCorporateMedia(),
+      ]);
+      pages.value = loadedPages;
+      approvedMedia.value = media.filter((entry) => entry.status === 'published' && entry.is_enabled && entry.payload?.scan_status === 'clean' && !entry.deleted_at && !entry.archived_at);
     } else if (tab.value === 'editorial') {
       entries.value = await listAllCorporateEntries(showDeleted.value);
     } else {
@@ -519,6 +538,7 @@ onMounted(() => void refresh());
                   <label>የአዝራር ጽሑፍ <input v-model="section.content.am.cta_label" maxlength="100" /></label>
                   <label>የአዝራር አገናኝ <input v-model="section.content.am.cta_url" maxlength="1000" /></label>
                   <label>የምስል አገናኝ <input v-model="section.content.am.image_url" maxlength="1000" /></label>
+                  <label>የሚዲያ ቤተ-መጽሐፍት <select @change="applyApprovedMedia(section, 'am', $event)"><option value="">የተፈቀደ ምስል ይምረጡ</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.am?.title || asset.translations.en?.title || asset.public_id }}</option></select></label>
                   <label>የምስል መግለጫ <input v-model="section.content.am.image_alt" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>የይዘት ንጥሎች</h4>
                     <div v-for="(item, itemIndex) in section.content.am.items" :key="itemIndex" class="corporate-admin__item-editor">
@@ -535,6 +555,7 @@ onMounted(() => void refresh());
                   <label>Call-to-action label <input v-model="section.content.en.cta_label" maxlength="100" /></label>
                   <label>Call-to-action URL <input v-model="section.content.en.cta_url" maxlength="1000" /></label>
                   <label>Image URL <input v-model="section.content.en.image_url" maxlength="1000" /></label>
+                  <label>Approved media library <select @change="applyApprovedMedia(section, 'en', $event)"><option value="">Select approved image</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.en?.title || asset.translations.am?.title || asset.public_id }}</option></select></label>
                   <label>Image alternative text <input v-model="section.content.en.image_alt" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>Content items</h4>
                     <div v-for="(item, itemIndex) in section.content.en.items" :key="itemIndex" class="corporate-admin__item-editor">
