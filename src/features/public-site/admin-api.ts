@@ -1,7 +1,7 @@
 import { api } from '@/core/api/client';
 import type { CorporateLocale } from './api';
 
-export type CorporatePageStatus = 'draft' | 'approved' | 'scheduled' | 'published' | 'unpublished' | 'archived';
+export type CorporatePageStatus = 'draft' | 'approved' | 'scheduled' | 'published' | 'unpublished' | 'rejected' | 'changes_requested' | 'archived';
 export type CorporateLifecycleAction = 'enable' | 'disable' | 'archive' | 'restore' | 'delete';
 
 export interface CorporatePageTranslation {
@@ -110,10 +110,11 @@ export function updateCorporatePageLifecycle(page: CorporatePageRecord, action: 
     action,
   });
 }
-export function reviewCorporatePage(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish', scheduledAt?: string): Promise<CorporatePageRecord> {
+export function reviewCorporatePage(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish' | 'reject' | 'request_changes', scheduledAt?: string, moderationNote?: string): Promise<CorporatePageRecord> {
   return api.post(`/api/admin/corporate-site/pages/${page.id}/${decision}`, {
     expected_version: page.version,
     ...(scheduledAt ? { scheduled_at: scheduledAt } : {}),
+    ...(moderationNote ? { moderation_note: moderationNote } : {}),
   });
 }
 export interface CorporateEntryDraft {
