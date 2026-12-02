@@ -33,10 +33,16 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
 const rows = ref<readonly ProxyAuthorization[]>([]);
 const registerSearch = ref('');
 const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
+const registerScope = ref<'all' | 'meeting' | 'election'>('all');
+const registerIdentityVerification = ref<'all' | ProxyAuthorization['identity_verification_status']>('all');
+const registerDocumentVerification = ref<'all' | ProxyAuthorization['document_verification_status']>('all');
 const filteredRows = computed(() => {
   const query = registerSearch.value.trim().toLocaleLowerCase();
   return rows.value.filter((row) => {
     if (registerStatus.value !== 'all' && row.status !== registerStatus.value) return false;
+    if (registerScope.value !== 'all' && row.appointment_scope_type !== registerScope.value) return false;
+    if (registerIdentityVerification.value !== 'all' && row.identity_verification_status !== registerIdentityVerification.value) return false;
+    if (registerDocumentVerification.value !== 'all' && row.document_verification_status !== registerDocumentVerification.value) return false;
     if (!query) return true;
     const searchable = [
       row.reference_code,
@@ -545,10 +551,33 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <option value="expired">ጊዜው አብቅቷል / Expired</option>
           </select>
         </label>
+        <label class="register-control">የተሾመበት ወሰን / Appointment scope
+          <select v-model="registerScope" aria-label="Filter loaded proxy authorizations by appointment scope">
+            <option value="all">ሁሉም / All scopes</option>
+            <option value="meeting">ጉባኤ / Meeting</option>
+            <option value="election">ምርጫ / Election</option>
+          </select>
+        </label>
+        <label class="register-control">የማንነት ማረጋገጫ / Identity verification
+          <select v-model="registerIdentityVerification" aria-label="Filter loaded proxy authorizations by identity verification">
+            <option value="all">ሁሉም / All states</option>
+            <option value="pending">በመጠባበቅ ላይ / Pending</option>
+            <option value="verified">ተረጋግጧል / Verified</option>
+            <option value="failed">አልተሳካም / Failed</option>
+          </select>
+        </label>
+        <label class="register-control">የሰነድ ማረጋገጫ / Document verification
+          <select v-model="registerDocumentVerification" aria-label="Filter loaded proxy authorizations by document verification">
+            <option value="all">ሁሉም / All states</option>
+            <option value="pending">በመጠባበቅ ላይ / Pending</option>
+            <option value="verified">ተረጋግጧል / Verified</option>
+            <option value="failed">አልተሳካም / Failed</option>
+          </select>
+        </label>
         <div class="register-summary" aria-live="polite">
           <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
-          <button v-if="registerSearch || registerStatus !== 'all'" type="button"
-            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'">
+          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all'" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'">
             አጣራዎችን አጽዳ / Clear filters
           </button>
         </div>
