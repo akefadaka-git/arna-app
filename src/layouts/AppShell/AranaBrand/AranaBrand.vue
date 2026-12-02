@@ -454,6 +454,8 @@
 
 <script setup lang="ts">
 import { aranaBrandLabels } from '@/router/shell-labels';
+
+const platformName = import.meta.env.VITE_PLATFORM_NAME;
 </script>
 
 <template>
@@ -516,9 +518,10 @@ import { aranaBrandLabels } from '@/router/shell-labels';
         data-testid="arna-brand-product"
       >{{ aranaBrandLabels.productName }}</span>
       <span
-        class="arna-brand__tagline"
-        data-testid="arna-brand-tagline"
-      >{{ aranaBrandLabels.tagline }}</span>
+        v-if="platformName"
+        class="arna-brand__platform"
+        data-testid="arna-brand-platform"
+      >{{ platformName }}</span>
     </span>
   </span>
 </template>
@@ -566,7 +569,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 }
 
 @media (max-width: 639px) {
-  .arna-brand__tagline {
+  .arna-brand__platform {
     display: none;
   }
 }
@@ -624,9 +627,9 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 }
 
 /* ============================================================================
-   Product code — ARNA
+   Application name — ዓርና
    ---------------------------------------------------------------------------
-   The secondary line. Secondary text color, caption size, medium
+   The application name. Secondary text color, caption size, medium
    weight — clearly subordinate to the corporate name.
    ============================================================================ */
 .arna-brand__product {
