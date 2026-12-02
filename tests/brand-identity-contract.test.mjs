@@ -23,7 +23,8 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(source, /ወደ ዓርና ወርክስፔስ/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
   assert.match(brand, /VITE_PLATFORM_NAME/);
-  assert.match(brand, /data-testid="arna-brand-platform"/);
+  assert.equal((brand.match(/data-testid="arna-brand-platform"/g) ?? []).length, 1);
+  assert.match(brand, /class="arna-brand__platform"/);
   assert.doesNotMatch(source, /export const mases(?:ShellLabels|UserMenuItems)/);
 });
 
