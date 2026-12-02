@@ -243,3 +243,15 @@ test('proxy register search and status filters are explicitly scoped to loaded r
     assert.ok(view.includes(`<option value="${status}">`), `missing status filter: ${status}`);
   }
 });
+
+
+test('proxy register controls and result feedback are bilingual and accessible', () => {
+  assert.match(view, /ፍለጋ \/ Search loaded records/);
+  assert.match(view, /ሁኔታ \/ Status/);
+  assert.match(view, /aria-live="polite"/);
+  assert.match(view, /role="status"/);
+  assert.match(view, /Clear filters/);
+  assert.match(view, /registerSearch = ''; registerStatus = 'all'/);
+  assert.match(view, /filteredRows\.length }} \/ {{ rows\.length }} የተጫኑ መዝገቦች/);
+  assert.match(view, /not full-dataset search or server-side pagination/);
+});
