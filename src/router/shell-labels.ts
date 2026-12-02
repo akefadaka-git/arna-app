@@ -148,7 +148,7 @@
  *   The approved corporate identity, confirmed by the brand owner
  *   for this CR, is:
  *
- *       ማሌ ዓርና ስማርት ሲስተም (ARNA)
+ *       ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
  *       ("Maale Arna Smart System (ARNA)")
  *
  *   The header's brand region cannot render this in full at any
@@ -523,7 +523,7 @@
  *
  *     portalUserMenuItems = [
  *       { id: 'go-to-workspace',
- *         label: 'ወደ ARNA ወርክስፔስ',
+ *         label: 'ወደ ዓርና ወርክስፔስ',
  *         icon: 'layout-grid',
  *         permission: 'app.app.access' },
  *       ...arnaUserMenuItems,       // the shared `logout`
@@ -851,8 +851,8 @@
  *
  * 1.9.0  — corporate brand identity (CR-BRAND1). One new exported
  *          const `aranaBrandLabels`, carrying the corporate name
- *          'ማሌ ዓርና', the product code 'ARNA', and the full approved
- *          corporate identity 'ማሌ ዓርና ስማርት ሲስተም (ARNA)'. Consumed by
+ *          'ማሌ ዓርና', the application name 'ዓርና', and the full approved
+ *          corporate identity 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'. Consumed by
  *          AranaBrand.vue (a companion change in the same CR) via the
  *          AppShell `#brand` slot. See the CR-BRAND1 block at the top
  *          of this file for the rationale and for why
@@ -1198,9 +1198,9 @@
  * administration); the permission's Amharic name in the SQL dump
  * ('የአስተዳደር አካላትን ማየት') uses the same root.
  *
- * "ወደ ARNA ወርክስፔስ" (To ARNA Workspace) is used for the portal's
+ * "ወደ ዓርና ወርክስፔስ" (To ARNA Workspace) is used for the portal's
  * back-to-workspace user-menu item (1.7.0). The string names the
- * destination by its own application name — 'ARNA ወርክስፔስ' is the same
+ * destination by its own application name — 'ዓርና ወርክስፔስ' is the same
  * label the platform stores on the workspace's `platform_applications`
  * row and the string the workspace's own launcher tile renders. The
  * prefix 'ወደ' ("to") makes the direction explicit, distinguishing the
@@ -1209,8 +1209,8 @@
  * The corporate brand identity (1.9.0, CR-BRAND1):
  *
  *     'ማሌ ዓርና'                        — the organization name
- *     'ARNA'                          — the product code
- *     'ማሌ ዓርና ስማርት ሲስተም (ARNA)'   — the full approved identity
+ *     'ዓርና'                          — the application name
+ *     'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም' — the full application name
  *
  * These are PROPER NOUNS, not translatable strings. There is no
  * English locale for them — the "English" form of 'ማሌ ዓርና' is not a
@@ -1219,7 +1219,7 @@
  * email). The Amharic form is the canonical form and is what this
  * file exports.
  *
- * The three strings are corporate-approved and are not part of the
+ * The application and corporate identity strings are owner-directed and are not part of the
  * native-speaker review queue. A reviewer who believes one of them is
  * misspelled should route the correction through the brand owner, not
  * through the translation review process — the strings are
@@ -1379,7 +1379,7 @@
  * ('የብድር ዓይነቶች'), delivered in 1.6.0, joins the list; the string
  * is shared with the destination page's pageTitle, so a reviewer's
  * decision applies to both surfaces in the same change. The portal
- * back-to-workspace user-menu label ('ወደ ARNA ወርክስፔስ'), delivered in
+ * back-to-workspace user-menu label ('ወደ ዓርና ወርክስፔስ'), delivered in
  * 1.7.0, joins the list; the reviewer's decision applies to this
  * label alone, because it is not shared with any other surface. The
  * workspace dashboard nav label ('ዳሽቦርድ'), delivered in 1.8.0, joins
