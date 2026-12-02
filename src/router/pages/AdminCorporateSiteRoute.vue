@@ -17,6 +17,9 @@ import {
   updateCorporateInquiry,
   updateCorporatePageLifecycle,
   updateCorporateEntryLifecycle,
+  getCorporatePageHistory,
+  getCorporateEntryHistory,
+  type CorporateContentHistoryRecord,
   type CorporateLifecycleAction,
   type CorporatePageRecord,
   type CorporateEntryRecord,
@@ -27,6 +30,10 @@ const tab = ref<'pages' | 'editorial' | 'inquiries'>('pages');
 const pages = ref<CorporatePageRecord[]>([]);
 const entries = ref<CorporateEntryRecord[]>([]);
 const inquiries = ref<CorporateInquiryRecord[]>([]);
+const history = ref<CorporateContentHistoryRecord[]>([]);
+const historyTitle = ref('');
+const showHistory = ref(false);
+const historyLoading = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const showDeleted = ref(false);
@@ -407,6 +414,32 @@ async function inquiryStatus(inquiry: CorporateInquiryRecord, status: string): P
   }
 }
 
+async function openPageHistory(page: CorporatePageRecord): Promise<void> {
+  showHistory.value = true;
+  historyTitle.value = page.translations.am?.title ?? page.page_key;
+  historyLoading.value = true;
+  history.value = [];
+  try { history.value = (await getCorporatePageHistory(page)).data; }
+  catch { error.value = 'Unable to load this page history. Confirm your permission and API availability.'; }
+  finally { historyLoading.value = false; }
+}
+
+async function openEntryHistory(entry: CorporateEntryRecord): Promise<void> {
+  showHistory.value = true;
+  historyTitle.value = entry.translations.am?.title ?? entry.entry_type;
+  historyLoading.value = true;
+  history.value = [];
+  try { history.value = (await getCorporateEntryHistory(entry)).data; }
+  catch { error.value = 'Unable to load this editorial history. Confirm your permission and API availability.'; }
+  finally { historyLoading.value = false; }
+}
+
+function closeHistory(): void {
+  showHistory.value = false;
+  history.value = [];
+  historyTitle.value = '';
+}
+
 function setTab(next: 'pages' | 'editorial' | 'inquiries'): void {
   tab.value = next;
   void refresh();
@@ -427,6 +460,23 @@ onMounted(() => void refresh());
       <p v-if="error" class="corporate-admin__error" role="alert">{{ error }}</p>
       <p v-if="notice" class="corporate-admin__notice" role="status">{{ notice }}</p>
       <p v-if="loading" role="status">Loading…</p>
+      <section v-if="showHistory" class="corporate-admin__history" aria-labelledby="history-heading">
+        <div class="corporate-admin__builder-heading">
+          <div><h2 id="history-heading">Version history · {{ historyTitle }}</h2><p class="corporate-admin__help">Recorded editor, action, version and approval events for this content item.</p></div>
+          <button type="button" @click="closeHistory">Close history</button>
+        </div>
+        <p v-if="historyLoading" role="status">Loading history…</p>
+        <ol v-else-if="history.length">
+          <li v-for="event in history" :key="event.id">
+            <strong>{{ event.action }}</strong>
+            <span>v{{ event.new_values.version ?? event.old_values.version ?? '—' }} · {{ event.new_values.status ?? event.old_values.status ?? '—' }}</span>
+            <small>{{ event.actor_email || (event.actor_id ? `User #${event.actor_id}` : 'Unknown actor') }} · {{ new Date(event.created_at).toLocaleString() }}</small>
+            <p v-if="event.new_values.changed_fields?.length">Changed: {{ event.new_values.changed_fields.join(', ') }}</p>
+            <p v-if="event.new_values.moderation_note">Reviewer note: {{ event.new_values.moderation_note }}</p>
+          </li>
+        </ol>
+        <p v-else-if="!historyLoading">No history events recorded.</p>
+      </section>
 
       <section v-if="tab === 'pages'" aria-labelledby="pages-heading">
         <h2 id="pages-heading">Create a bilingual page draft</h2>
@@ -535,6 +585,7 @@ onMounted(() => void refresh());
             <div><strong>{{ page.translations?.am?.title ?? page.page_key }}</strong><small>{{ page.slug_en }} · v{{ page.version }} · {{ page.status }}</small></div>
             <div class="corporate-admin__actions">
               <button type="button" :disabled="saving" @click="editPage(page)">Edit</button>
+              <button type="button" :disabled="saving" @click="openPageHistory(page)">History</button>
               <button v-if="page.status === 'draft' && page.translations.am?.title && page.translations.en?.title && page.slug_am && page.slug_en" type="button" :disabled="saving" @click="pageAction(page, 'approve')">Approve</button>
               <button v-if="page.status === 'approved'" type="button" :disabled="saving" @click="pageAction(page, 'publish')">Publish</button>
               <input v-if="page.status === 'approved'" v-model="scheduleAt" aria-label="Schedule date and time" type="datetime-local" />
@@ -585,6 +636,7 @@ onMounted(() => void refresh());
             <div><strong>{{ entry.translations?.am?.title ?? entry.entry_type }}</strong><small>{{ entry.entry_type }} · {{ entry.status }} · v{{ entry.version }}</small></div>
             <div class="corporate-admin__actions">
               <button type="button" :disabled="saving" @click="editEntry(entry)">Edit</button>
+              <button type="button" :disabled="saving" @click="openEntryHistory(entry)">History</button>
               <button v-if="entry.entry_type === 'media' && entry.status === 'draft'" type="button" :disabled="saving" @click="scanEntry(entry)">Run media scan</button>
               <button v-if="entry.status === 'draft' && entry.translations.am?.title && entry.translations.en?.title && entry.slug_am && entry.slug_en" type="button" :disabled="saving" @click="entryAction(entry, 'approve')">Approve</button>
               <button v-if="entry.status === 'approved'" type="button" :disabled="saving" @click="entryAction(entry, 'publish')">Publish</button>
@@ -648,6 +700,10 @@ onMounted(() => void refresh());
 .corporate-admin__error { color: var(--status-danger-text); }
 .corporate-admin__notice { color: var(--status-success-text); }
 @media (max-width: 680px) { .corporate-admin__form, .corporate-admin__section-languages { grid-template-columns: 1fr; } .corporate-admin__list li { align-items: stretch; } }
+ .corporate-admin__history { margin-block: 1.5rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: .75rem; }
+.corporate-admin__history ol { display: grid; gap: .75rem; padding-left: 1.5rem; }
+.corporate-admin__history li { padding: .75rem; border: 1px solid var(--border-subtle); border-radius: .5rem; }
+.corporate-admin__history small { display: block; color: var(--text-muted); margin-top: .25rem; }
 .corporate-admin__preview-surface { margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--arna-border-subtle, #cbd5e1); border-radius: 1rem; background: var(--arna-surface, #fff); }
 .corporate-admin__preview-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--arna-border-subtle, #cbd5e1); }
 .corporate-admin__preview-surface img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: .75rem; }
