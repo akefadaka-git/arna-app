@@ -1,20 +1,11 @@
 import { api } from '@/core/api/client';
+import { isDashboardCompositionResponse } from '@/features/dashboard-catalogue/contracts';
+import type {
+  DashboardCompositionResponse,
+  DashboardWidgetResult,
+} from '@/features/dashboard-catalogue/contracts';
 
-export interface ExecutiveOverviewFinanceValue {
-  readonly total_debits: string;
-  readonly total_credits: string;
-  readonly difference: string;
-  readonly is_balanced: boolean;
-}
-
-export interface ExecutiveOverviewFinanceWidget {
-  readonly key: 'finance.trial_balance';
-  readonly status: 'available';
-  readonly source: {
-    readonly domain: 'finance';
-    readonly report_key: 'trial_balance';
-    readonly calculation_version: string;
-  };
+export interface ExecutiveFinanceEntity {
   readonly entity: {
     readonly code: string;
     readonly name_am: string;
@@ -22,34 +13,36 @@ export interface ExecutiveOverviewFinanceWidget {
   };
   readonly as_of: string;
   readonly currency: string;
-  readonly value: ExecutiveOverviewFinanceValue;
-}
-
-export interface ExecutiveOverviewWorkforceWidget {
-  readonly key: 'people.workforce.active';
-  readonly status: 'available';
-  readonly source: {
-    readonly domain: 'people';
-    readonly metric_key: 'active_workforce';
-    readonly calculation_version: string;
-  };
-  readonly observed_at: string;
   readonly value: {
-    readonly active: number;
+    readonly total_debits: string;
+    readonly total_credits: string;
+    readonly difference: string;
+    readonly is_balanced: boolean;
   };
 }
 
-export type ExecutiveOverviewWidget =
-  | ExecutiveOverviewFinanceWidget
-  | ExecutiveOverviewWorkforceWidget;
-
-export interface ExecutiveOverviewResponse {
-  readonly status: 'complete' | 'partial';
-  readonly contract_version: string;
-  readonly generated_at: string;
-  readonly widgets: readonly ExecutiveOverviewWidget[];
+export interface ExecutiveFinanceWidgetData {
+  readonly entities: readonly ExecutiveFinanceEntity[];
 }
 
-export function getExecutiveOverview(options?: { signal?: AbortSignal }): Promise<ExecutiveOverviewResponse> {
-  return api.get<ExecutiveOverviewResponse>('/api/dashboard/v1/overview', options);
+export interface ExecutiveWorkforceWidgetData {
+  readonly active: number;
+}
+
+export type ExecutiveWidgetData =
+  | ExecutiveFinanceWidgetData
+  | ExecutiveWorkforceWidgetData;
+
+export type ExecutiveDashboardWidget = DashboardWidgetResult<ExecutiveWidgetData>;
+
+export type ExecutiveOverviewResponse = DashboardCompositionResponse<ExecutiveWidgetData>;
+
+export async function getExecutiveOverview(options?: { signal?: AbortSignal }): Promise<ExecutiveOverviewResponse> {
+  const response: unknown = await api.get<unknown>('/api/dashboard/v1/DB02/composition', options);
+
+  if (!isDashboardCompositionResponse(response) || response.family_id !== 'DB02' || response.audience_key !== 'executive') {
+    throw new Error('The dashboard composition response is invalid or incompatible.');
+  }
+
+  return response as ExecutiveOverviewResponse;
 }
