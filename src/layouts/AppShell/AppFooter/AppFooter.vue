@@ -384,32 +384,6 @@ const regionCount = computed<number>(() => {
     justify-content: center;
   }
 
-  .app-footer__slot {
-    /*
-     * Give legal content the remaining width and keep preferences
-     * at intrinsic width. A minmax(0, 1fr) track avoids min-content
-     * collapse when the slot also contains the theme control.
-     */
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--arna-space-4);
-    width: auto;
-    flex: 1 1 auto;
-  }
-
-  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
-    /* A slot-only footer centers its content rather than stretching
-     * the wrapper across the whole row. */
-    flex: 0 1 auto;
-    justify-content: center;
-  }
-
-  .app-footer[data-region-count='1'][data-has-slot='true'][data-stretch-slot='true'] .app-footer__slot {
-    /* Composed ARNA shell slots opt into the full legal-content track. */
-    flex: 1 1 auto;
-    justify-content: stretch;
-  }
 }
 
 /* ============================================================================
@@ -500,4 +474,30 @@ const regionCount = computed<number>(() => {
   }
 }
 
+
+@media (min-width: 900px) {
+  /*
+   * This block intentionally follows the mobile base slot declaration
+   * below. Earlier desktop declarations are overridden by the base
+   * rule when placed before it in a Vue SFC stylesheet.
+   */
+  .app-footer__slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--arna-space-4);
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  .app-footer[data-region-count='1'][data-has-slot='true'][data-stretch-slot='true'] .app-footer__slot {
+    flex: 1 1 auto;
+    justify-content: stretch;
+  }
+}
 </style>

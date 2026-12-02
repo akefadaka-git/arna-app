@@ -126,8 +126,11 @@ for (const surface of surfaces) {
           });
           console.log('ARNA footer runtime layout', JSON.stringify(footerLayout));
           expect(footerLayout.attributes.stretchSlot).toBe('true');
+          expect(footerLayout.slot.display).toBe('grid');
+          expect(footerLayout.slot.flex).toBe('1 1 auto');
           expect(footerLayout.slot.width).toBeGreaterThan(600);
-          expect(footerLayout.legal.width).toBeGreaterThan(400);
+          expect(footerLayout.legal.width).toBeGreaterThan(800);
+          expect(footerLayout.preferences.width).toBeLessThan(400);
         }
 
         await page.screenshot({
