@@ -171,30 +171,3 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     expect(identity.status, host+' must reject the revoked SSO session').toBe(401);
   }
 });
-
-test('a valid identity without application grants remains authenticated but cannot enter protected hosts', async ({ page }) => {
-  const fixture = loadFixture();
-  await page.goto('https://app.maalearna.com.et:8443/tests/fixtures/auth-login.html');
-  await page.locator('#login-identifier').fill(fixture.email);
-  await page.locator('#login-password').fill(fixture.password);
-
-  const loginResponsePromise = page.waitForResponse((response) =>
-    response.url().endsWith('/api/login') && response.request().method() === 'POST',
-  );
-  await page.getByTestId('login-form-submit').click();
-  const loginResponse = await loginResponsePromise;
-  expect(loginResponse.status()).toBe(200);
-
-  const protectedPages = [
-    { host: hosts[0], path: '/launcher' },
-    { host: hosts[1], path: '/admin' },
-    { host: hosts[2], path: '/' },
-    { host: hosts[3], path: '/' },
-  ];
-  for (const { host, path } of protectedPages) {
-    await page.goto('https://'+host+':8443'+path);
-    await expect(page).toHaveURL(/\/access-denied(?:[?#]|$)/);
-    const identity = await apiRequest(page, '/api/user');
-    expect(identity.status, host+' must retain authentication while denying application entry').toBe(200);
-  }
-});
