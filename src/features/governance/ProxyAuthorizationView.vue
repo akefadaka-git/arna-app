@@ -1021,10 +1021,19 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <p class="eyebrow">የውክልና ውሳኔ / Proxy authorization decision</p>
             <h3>{{ row.status === 'approved' ? 'ጸድቋል / Approved' : 'ውድቅ ተደርጓል / Rejected' }}</h3>
             <p>የማጣቀሻ ቁጥር / Reference: <strong>{{ row.reference_code }}</strong></p>
+            <dl class="decision-summary-fields">
+              <div><dt>ባለአክሲዮን / Shareholder record</dt><dd>#{{ row.shareholder_id }}</dd></div>
+              <div><dt>ወኪል / Representative</dt><dd>{{ row.representative_name_am || row.representative_name_en || 'በAPI አልተመለሰም / Not returned by API' }}</dd></div>
+              <div><dt>የቀጠሮ ወሰን / Appointment scope</dt><dd>{{ row.appointment_scope_type || 'Not recorded' }} #{{ row.appointment_scope_id ?? '—' }}</dd></div>
+              <div><dt>የሥልጣን ወሰን / Authority scope</dt><dd>{{ row.authority_scope }}</dd></div>
+              <div><dt>የተፈቀዱ ተግባራት / Permitted activities</dt><dd>{{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'Not returned by API' }}</dd></div>
+              <div><dt>የሚፈጸምበት ጊዜ / Validity</dt><dd>{{ row.effective_from }} – {{ row.effective_until || 'No expiry recorded' }}</dd></div>
+              <div v-if="row.restrictions"><dt>ገደቦች / Restrictions</dt><dd>{{ row.restrictions }}</dd></div>
+            </dl>
             <p>የውሳኔ ምክንያት / Decision reason: {{ proxyOutcomeReason(row) || 'በAPI አልተመለሰም / Not returned by API' }}</p>
             <p>የውሳኔ ቀን / Decision date: {{ proxyOutcomeDate(row) ? formatProxyEventDate(proxyOutcomeDate(row)!) : 'በAPI አልተመለሰም / Not returned by API' }}</p>
             <p>ሁኔታ / Current status: <strong>{{ formatProxyEventStatus(row.status) }}</strong></p>
-            <p class="muted">ይህ ማጠቃለያ በAPI የተመለሰውን ሁኔታና የኦዲት ታሪክ ያቀርባል፤ የተፈረመ ወይም በሕግ የተረጋገጠ ሰነድ አይደለም። / This summary reflects API-returned status and audit history; it is not a signed or legally certified instrument.</p>
+            <p class="muted">ይህ ማጠቃለያ በAPI የተመለሰውን ውሳኔና የኦዲት ታሪክ ያቀርባል። የማህበሩን ሕጋዊ ማረጋገጫ፣ ፊርማ ወይም ማኅተም አይተካም። / This notice reflects the API-returned decision and audit history. It does not replace corporate legal certification, a signature or a seal.</p>
             <button type="button" @click="printDecisionNotice">አትም / Print decision summary</button>
           </section>
           <section v-else-if="['correction_requested', 'suspended', 'revoked'].includes(row.status)" class="decision-notice section-block" aria-label="Proxy lifecycle notice">
@@ -1222,6 +1231,10 @@ header h1 { flex-basis: 100%; margin: 0; }
   .decision-notice { border: 0; padding: 0; }
   .decision-notice button { display: none !important; }
 }
+.decision-summary-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: .5rem 0; }
+.decision-summary-fields div { min-width: 0; }
+.decision-summary-fields dt { color: var(--color-text-muted, #667085); font-size: .875rem; }
+.decision-summary-fields dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
 .preview-warning { font-weight: 700; }
 .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin: 0; }
 .preview-grid div { min-width: 0; }
