@@ -368,6 +368,13 @@ test('proxy audit history formats valid event timestamps locally and preserves r
 });
 
 
+test('proxy audit history labels system and numbered user actors without exposing extra identity data', () => {
+  assert.match(view, /function formatProxyEventActor\(actorId: number \| null\): string/);
+  assert.match(view, /actorId === null \? 'ስርዓት \/ System' : `ተጠቃሚ #\$\{actorId\} \/ User #\$\{actorId\}`/);
+  assert.match(view, /formatProxyEventActor\(event\.actor_id\)/);
+  assert.doesNotMatch(view, /event\.actor_(?:name|email|phone)/);
+});
+
 test('proxy audit history localizes known lifecycle statuses and preserves unknown values', () => {
   assert.match(view, /function formatProxyEventStatus\(value: string \| null\): string/);
   for (const [status, label] of [
