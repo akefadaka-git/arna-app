@@ -516,3 +516,26 @@ test('review actions remain state-gated and require completed identity and docum
   assert.match(api, /reviewProxyAuthorization\(id: number, decision: 'reviewed' \| 'correction_requested', reason: string\)/);
   assert.match(api, /decideProxyAuthorization\(id: number, decision: 'approved' \| 'rejected', reason: string\)/);
 });
+
+
+test('decision summaries and shareholder notices use only API status, reasons and audit timestamps', () => {
+  assert.match(view, /function proxyOutcomeEvent\(row: ProxyAuthorization\)/);
+  assert.match(view, /event\.to_status === row\.status/);
+  assert.match(view, /function proxyOutcomeReason\(row: ProxyAuthorization\): string \| null/);
+  assert.match(view, /row\.decision_reason\?\.trim\(\)/);
+  assert.match(view, /function proxyOutcomeDate\(row: ProxyAuthorization\): string \| null/);
+  assert.match(view, /proxyOutcomeEvent\(row\)\?\.occurred_at/);
+  assert.match(view, /v-if="\['approved', 'rejected'\]\.includes\(row\.status\)" class="decision-notice section-block"/);
+  assert.match(view, /row\.status === 'approved' \? 'ጸድቋል \/ Approved' : 'ውድቅ ተደርጓል \/ Rejected'/);
+  assert.match(view, /Decision reason:/);
+  assert.match(view, /Decision date:/);
+  assert.match(view, /Not returned by API/);
+  assert.match(view, /not a signed or legally certified instrument/);
+  assert.match(view, /function printDecisionNotice\(\): void/);
+  assert.match(view, /@click="printDecisionNotice"/);
+  assert.match(view, /\.proxy-workspace:has\(\.decision-notice\)/);
+  assert.match(view, /v-else-if="\['correction_requested', 'suspended', 'revoked'\]\.includes\(row\.status\)"/);
+  assert.match(view, /proxyOutcomeReason\(row\)/);
+  assert.match(api, /readonly decision_reason: string \| null/);
+  assert.match(api, /readonly occurred_at: string/);
+});
