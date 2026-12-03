@@ -364,6 +364,10 @@ async function refreshSelectedDetail(): Promise<void> {
   }
 }
 
+function printSubmissionReceipt(): void {
+  window.print();
+}
+
 function openSubmissionPreview(): void {
   formErrors.value = validateDraftForm();
   if (formErrors.value.length > 0) return;
@@ -629,7 +633,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
       </dl>
       <p class="muted">የስሪት ቁጥር በAPI ምላሹ አልተሰጠም። / No version identifier was returned by the API; this receipt does not invent one.</p>
       <p class="muted">ይህ የማስረከቢያ ማረጋገጫ ነው፤ የሕጋዊ ማጽደቂያ ሰነድ አይደለም። / Submission confirmation only; not an official approval instrument.</p>
-      <button type="button" @click="window.print()">ደረሰኙን አትም / Print receipt</button>
+      <button type="button" @click="printSubmissionReceipt">ደረሰኙን አትም / Print receipt</button>
     </section>
 
     <section v-if="!reviewMode && shareholderId" class="panel">
