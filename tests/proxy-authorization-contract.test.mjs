@@ -494,7 +494,7 @@ test('reviewer workspace exposes API-derived verification, correction, review an
   assert.match(view, /row\.identity_verification_status === 'verified' && row\.document_verification_status === 'verified'/);
   assert.match(view, /decision: rows\.value\.filter\(\(row\) => row\.status === 'reviewed'\)/);
   assert.match(view, /v-if="reviewMode" class="reviewer-queues"/);
-  for (const queue of ['Verification pending', 'Correction resubmission', 'Review ready', 'Decision pending']) {
+  assert.match(view, /ለግምገማ ዝግጁ \/ Review ready/);\n  assert.match(view, /<h3>Reviewer controls<\/h3>/);\n  assert.doesNotMatch(view, /Independent controls|Independent review completed|ገለልተኛ ግምገማ/);\n  for (const queue of ['Verification pending', 'Correction resubmission', 'Review ready', 'Decision pending']) {
     assert.ok(view.includes(queue), `missing reviewer queue: ${queue}`);
   }
   assert.match(view, /up to 100 records/);
