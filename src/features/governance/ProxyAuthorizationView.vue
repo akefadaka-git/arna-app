@@ -143,6 +143,8 @@ const electionClaims = ref<readonly ProxyElectionEntitlementClaim[]>([]);
 const signedFile = ref<File | null>(null);
 const identityFile = ref<File | null>(null);
 const formErrors = ref<string[]>([]);
+const previewOpen = ref(false);
+const declarationConfirmed = ref(false);
 const form = ref({
   representative_name_am: '',
   representative_name_en: '',
@@ -359,6 +361,23 @@ async function refreshSelectedDetail(): Promise<void> {
     electionId.value = '';
     electionClaims.value = detail.entitlement_claims ?? [];
   }
+}
+
+function openSubmissionPreview(): void {
+  formErrors.value = validateDraftForm();
+  if (formErrors.value.length > 0) return;
+  previewOpen.value = true;
+  declarationConfirmed.value = false;
+}
+
+async function submitAfterDeclaration(authorizationId: number): Promise<void> {
+  if (!declarationConfirmed.value) return;
+  await runAction(
+    () => submitProxyAuthorization(authorizationId),
+    'Submitted for independent verification.',
+  );
+  previewOpen.value = false;
+  declarationConfirmed.value = false;
 }
 
 async function saveDraft(): Promise<void> {
@@ -882,7 +901,29 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
               <input type="file" accept=".pdf,.jpg,.jpeg,.png" @change="setIdentityFile" />
             </label>
             <button type="button" :disabled="saving || !identityFile" @click="attach('representative_identity', identityFile)">የመታወቂያ ሰነድ ጫን</button>
-            <button type="button" :disabled="saving" @click="runAction(() => submitProxyAuthorization(row.id), 'Submitted for independent verification.')">ለማረጋገጫ ላክ</button>
+            <button type="button" :disabled="saving" @click="openSubmissionPreview">ቅድመ እይታ / Preview before submission</button>
+            <section v-if="previewOpen" class="submission-preview" aria-label="Read-only proxy submission preview">
+              <h3>የውክልና ቅድመ እይታ / Proxy authorization preview</h3>
+              <p class="preview-warning" role="status">ቅድመ እይታ ብቻ ነው፤ ገና አልቀረበም ወይም አልጸደቀም። / Preview only — not submitted and not approved.</p>
+              <dl class="preview-grid">
+                <div><dt>ባለአክሲዮን / Principal shareholder</dt><dd>{{ principalShareholder?.full_name || '—' }}</dd></div>
+                <div><dt>ተወካይ / Representative</dt><dd>{{ row.representative_name_am || row.representative_name_en || '—' }}</dd></div>
+                <div><dt>የቀጠሮ ወሰን / Appointment</dt><dd>{{ row.appointment_scope_type }} #{{ row.appointment_scope_id }}</dd></div>
+                <div><dt>የሥልጣን ወሰን / Authority</dt><dd>{{ row.authority_scope }}</dd></div>
+                <div><dt>የተፈቀደ ተግባር / Permitted activity</dt><dd>{{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || '—' }}</dd></div>
+                <div><dt>የሚፀናበት ጊዜ / Validity</dt><dd>{{ row.effective_from }} – {{ row.effective_until || 'No expiry specified' }}</dd></div>
+                <div class="preview-wide"><dt>ገደቦች / Restrictions</dt><dd>{{ row.restrictions || 'None recorded' }}</dd></div>
+                <div class="preview-wide"><dt>ማስረጃ / Evidence</dt><dd>{{ (row.documents || []).map((document) => document.original_name || document.document_type).join(', ') || 'No evidence attached' }}</dd></div>
+              </dl>
+              <label class="declaration-check">
+                <input v-model="declarationConfirmed" type="checkbox">
+                <span>የቀረበውን መረጃ አረጋግጫለሁ፤ ለግምገማ እንዲቀርብ እፈቅዳለሁ። / I confirm these details are accurate and authorize submission for review.</span>
+              </label>
+              <div class="actions">
+                <button type="button" :disabled="saving" @click="previewOpen = false; declarationConfirmed = false">አርትዕ ተመለስ / Return to edit</button>
+                <button type="button" :disabled="saving || !declarationConfirmed" @click="submitAfterDeclaration(row.id)">አረጋግጥና አስገባ / Confirm and submit</button>
+              </div>
+            </section>
           </div>
 
           <div v-if="reviewMode" class="section-block">
@@ -934,6 +975,15 @@ header h1 { flex-basis: 100%; margin: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
 .form-section-title { grid-column: 1 / -1; margin: .5rem 0 0; padding-top: .65rem; border-top: 1px solid var(--color-border, #d0d5dd); }
 .form-errors { grid-column: 1 / -1; margin: 0; padding: .75rem .75rem .75rem 2rem; }
+.submission-preview { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .6rem; }
+.preview-warning { font-weight: 700; }
+.preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin: 0; }
+.preview-grid div { min-width: 0; }
+.preview-grid dt { color: var(--color-text-muted, #667085); font-size: .875rem; }
+.preview-grid dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.preview-wide { grid-column: 1 / -1; }
+.declaration-check { display: flex; align-items: flex-start; gap: .6rem; }
+.declaration-check input { width: auto; margin-top: .25rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; font: inherit; }
 button { padding: .65rem .9rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; cursor: pointer; }
