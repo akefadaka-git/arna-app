@@ -108,6 +108,9 @@ export interface ArnaNotification {
    */
   readonly id: string;
 
+  /** Backend-owned lifecycle event key; interpreted only against a known UI allow-list. */
+  readonly event_key?: string;
+
   /**
    * Short heading.
    * SOURCE: master prompt §28 ("Category" implies a title/body pair
