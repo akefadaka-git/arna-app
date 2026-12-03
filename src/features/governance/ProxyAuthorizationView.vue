@@ -142,6 +142,7 @@ const electionEligibility = ref<ProxyElectionEligibility | null>(null);
 const electionClaims = ref<readonly ProxyElectionEntitlementClaim[]>([]);
 const signedFile = ref<File | null>(null);
 const identityFile = ref<File | null>(null);
+const formErrors = ref<string[]>([]);
 const form = ref({
   representative_name_am: '',
   representative_name_en: '',
@@ -194,6 +195,7 @@ watch(representativeSearch, (value) => {
 });
 
 function selectRepresentativeShareholder(candidate: ProxyRepresentativeShareholder): void {
+  formErrors.value = [];
   selectedRepresentativeShareholder.value = candidate;
   representativeSearch.value = candidate.name_am || candidate.name_en;
   representativeMatches.value = [];
@@ -223,6 +225,87 @@ function changeRepresentativeType(value: 'shareholder' | 'non_shareholder'): voi
   form.value.representative_contact = '';
 }
 
+function hydrateDraftForm(row: ProxyAuthorization): void {
+  const isShareholderRepresentative = row.representative_shareholder_id !== null
+    && row.representative_shareholder_id !== undefined;
+  representativeType.value = isShareholderRepresentative ? 'shareholder' : 'non_shareholder';
+  representativeSearch.value = row.representative_name_am || row.representative_name_en || '';
+  selectedRepresentativeShareholder.value = isShareholderRepresentative
+    ? {
+        id: row.representative_shareholder_id as number,
+        shareholder_number: null,
+        shareholder_type: 'individual',
+        name_am: row.representative_name_am ?? '',
+        name_en: row.representative_name_en ?? '',
+      }
+    : null;
+
+  let activities: unknown = row.permitted_activities;
+  if (typeof activities === 'string') {
+    try { activities = JSON.parse(activities); } catch { activities = []; }
+  }
+  const allowed = Array.isArray(activities)
+    ? activities.filter((item): item is 'attend_meeting' | 'vote' => item === 'attend_meeting' || item === 'vote')
+    : [];
+
+  form.value = {
+    representative_name_am: row.representative_name_am ?? '',
+    representative_name_en: row.representative_name_en ?? '',
+    representative_identity_number: '',
+    representative_contact: row.representative_contact ?? '',
+    representative_user_id: row.representative_user_id ? String(row.representative_user_id) : '',
+    representative_shareholder_id: isShareholderRepresentative ? String(row.representative_shareholder_id) : '',
+    authority_scope: row.authority_scope,
+    appointment_scope_type: row.appointment_scope_type ?? 'meeting',
+    appointment_scope_id: row.appointment_scope_id ? String(row.appointment_scope_id) : '',
+    permitted_activities: allowed,
+    restrictions: row.restrictions ?? '',
+    effective_from: String(row.effective_from ?? '').slice(0, 10),
+    effective_until: row.effective_until ? String(row.effective_until).slice(0, 10) : '',
+  };
+  formErrors.value = [];
+}
+
+function validateDraftForm(): string[] {
+  const issues: string[] = [];
+  const validDate = (value: string): boolean =>
+    /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value + 'T00:00:00Z'));
+
+  if (!principalShareholder.value || principalShareholder.value.id !== props.shareholderId) {
+    issues.push('የባለአክሲዮኑ መለያ አልተረጋገጠም / Principal shareholder identity is not verified.');
+  }
+  if (representativeType.value === 'shareholder') {
+    if (!selectedRepresentativeShareholder.value
+      || String(selectedRepresentativeShareholder.value.id) !== form.value.representative_shareholder_id) {
+      issues.push('ከዝርዝሩ ተወካይ ይምረጡ / Select a representative from the shareholder register.');
+    } else if (selectedRepresentativeShareholder.value.id === props.shareholderId) {
+      issues.push('ራስዎን እንደ ተወካይ መምረጥ አይቻልም / A shareholder cannot appoint themselves.');
+    }
+  } else if (!form.value.representative_name_am.trim()) {
+    issues.push('የተወካዩን ሙሉ ስም ያስገቡ / Enter the representative’s full name.');
+  }
+
+  const appointmentId = Number(form.value.appointment_scope_id);
+  if (!Number.isInteger(appointmentId) || appointmentId < 1) {
+    issues.push('ትክክለኛ የስብሰባ ወይም የምርጫ መለያ ይምረጡ / Select a valid meeting or election.');
+  }
+  const expectedActivity = form.value.appointment_scope_type === 'meeting' ? 'attend_meeting' : 'vote';
+  if (form.value.permitted_activities.length !== 1 || form.value.permitted_activities[0] !== expectedActivity) {
+    issues.push('የተፈቀደው ተግባር ከተመረጠው ዒላማ ጋር መዛመድ አለበት / Permitted activity must match the selected appointment scope.');
+  }
+  if (!validDate(form.value.effective_from)) {
+    issues.push('የሚጀምርበትን ትክክለኛ ቀን ያስገቡ / Enter a valid effective-from date.');
+  }
+  if (form.value.effective_until) {
+    if (!validDate(form.value.effective_until)) {
+      issues.push('የሚያበቃበትን ትክክለኛ ቀን ያስገቡ / Enter a valid expiry date.');
+    } else if (validDate(form.value.effective_from) && form.value.effective_until < form.value.effective_from) {
+      issues.push('የማብቂያ ቀን ከመጀመሪያ ቀን በፊት መሆን አይችልም / Expiry cannot be earlier than the effective-from date.');
+    }
+  }
+  return issues;
+}
+
 async function loadPrincipalShareholder(): Promise<void> {
   if (!props.shareholderId) return;
   try {
@@ -237,6 +320,7 @@ async function loadPrincipalShareholder(): Promise<void> {
 }
 
 function onAppointmentScopeChange(): void {
+  formErrors.value = [];
   form.value.appointment_scope_id = '';
   form.value.permitted_activities = form.value.appointment_scope_type === 'meeting'
     ? ['attend_meeting']
@@ -279,6 +363,8 @@ async function refreshSelectedDetail(): Promise<void> {
 
 async function saveDraft(): Promise<void> {
   if (!props.shareholderId) return;
+  formErrors.value = validateDraftForm();
+  if (formErrors.value.length > 0) return;
   saving.value = true;
   error.value = '';
   notice.value = '';
@@ -310,6 +396,7 @@ async function saveDraft(): Promise<void> {
     }
     await load();
     await refreshSelectedDetail();
+    formErrors.value = [];
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not create proxy authorization.';
   } finally {
@@ -478,6 +565,11 @@ async function selected(row: ProxyAuthorization): Promise<void> {
   }
   try {
     await refreshSelectedDetail();
+    const current = rows.value.find((item) => item.id === row.id);
+    if (!props.reviewMode && current && ['draft', 'correction_requested'].includes(current.status)) {
+      hydrateDraftForm(current);
+      notice.value = `Draft ${current.reference_code} loaded for editing.`;
+    }
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not load proxy details.';
   }
@@ -502,12 +594,16 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
     <section v-if="!reviewMode && shareholderId" class="panel">
       <h2>አዲስ ውክልና</h2>
       <form class="form-grid" @submit.prevent="saveDraft">
+        <ul v-if="formErrors.length" class="error form-errors" role="alert" aria-label="Form validation errors">
+          <li v-for="issue in formErrors" :key="issue">{{ issue }}</li>
+        </ul>
         <section class="identity-block" aria-labelledby="principal-shareholder-title">
           <h3 id="principal-shareholder-title">ውክልና የሚሰጠው ባለአክሲዮን</h3>
           <p v-if="principalShareholder">{{ principalShareholder.full_name }} · የባለአክሲዮን መለያ #{{ principalShareholder.shareholder_number || principalShareholder.id }}</p>
           <p v-else>የባለአክሲዮኑ መረጃ በመጫን ላይ...</p>
           <small>ይህ መረጃ ከገባው የባለአክሲዮን መለያ በራስ-ሰር የተወሰደ ሲሆን መቀየር አይቻልም።</small>
         </section>
+        <h3 class="form-section-title">የተወካይ መረጃ / Representative details</h3>
         <label>የተወካዩ ዓይነት
           <select :value="representativeType" @change="onRepresentativeTypeChange">
             <option value="shareholder">ባለአክሲዮን</option>
@@ -549,6 +645,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         <label>የተወካዩ ስልክ ወይም የመገኛ መረጃ
           <input v-model="form.representative_contact" maxlength="100" />
         </label>
+        <h3 class="form-section-title">የቀጠሮ እና ሥልጣን ወሰን / Appointment and authority</h3>
         <label>የውክልና ወሰን
           <select v-model="form.authority_scope">
             <option value="general">አጠቃላይ ውክልና</option>
@@ -584,6 +681,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           </label>
           <small>በስብሰባ መገኘትና በምርጫ ድምፅ መስጠት በተለያዩ የጽሑፍ ውክልናዎች መፈቀድ አለባቸው። አንዱ ሥልጣን ሌላውን አያካትትም። የምርጫ ድምፅ አሰጣጥ የሚታገደው ተግባራዊ የውክልና ደንቦችና የመራጮች መዝገብ በገለልተኛ ማስረጃ እስኪረጋገጡ ድረስ ነው።</small>
         </fieldset>
+        <h3 class="form-section-title">የውክልና ቆይታ / Validity and restrictions</h3>
         <label>የውክልና ገደቦች
           <textarea v-model="form.restrictions" rows="2" maxlength="4000" />
         </label>
@@ -834,6 +932,8 @@ header h1 { flex-basis: 100%; margin: 0; }
 .scope-option { display: flex; align-items: center; gap: .5rem; }
 .scope-option input { width: auto; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
+.form-section-title { grid-column: 1 / -1; margin: .5rem 0 0; padding-top: .65rem; border-top: 1px solid var(--color-border, #d0d5dd); }
+.form-errors { grid-column: 1 / -1; margin: 0; padding: .75rem .75rem .75rem 2rem; }
 label { display: grid; gap: .35rem; font-weight: 600; }
 input, select, textarea { width: 100%; min-width: 0; padding: .65rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; font: inherit; }
 button { padding: .65rem .9rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .4rem; cursor: pointer; }
