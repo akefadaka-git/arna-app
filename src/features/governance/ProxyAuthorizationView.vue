@@ -48,6 +48,10 @@ function formatProxyEventStatus(value: string | null): string {
   return labels[value] ?? value;
 }
 
+function formatProxyEventActor(actorId: number | null): string {
+  return actorId === null ? 'ስርዓት / System' : `ተጠቃሚ #${actorId} / User #${actorId}`;
+}
+
 function formatProxyEventDate(value: string): string {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return value;
@@ -763,7 +767,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <ol class="event-list">
               <li v-for="event in row.events" :key="event.id">
                 <strong>{{ event.event_type }}</strong>
-                <span>{{ formatProxyEventStatus(event.from_status) }} → {{ formatProxyEventStatus(event.to_status) }} · Actor #{{ event.actor_id ?? 'system' }}</span>
+                <span>{{ formatProxyEventStatus(event.from_status) }} → {{ formatProxyEventStatus(event.to_status) }} · {{ formatProxyEventActor(event.actor_id) }}</span>
                 <span v-if="proxyEventReason(event)">Reason: {{ proxyEventReason(event) }}</span>
                 <time :datetime="event.occurred_at">{{ formatProxyEventDate(event.occurred_at) }}</time>
               </li>
