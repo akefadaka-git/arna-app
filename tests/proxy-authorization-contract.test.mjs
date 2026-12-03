@@ -385,5 +385,5 @@ test('proxy audit history localizes known lifecycle statuses and preserves unkno
     assert.ok(view.includes(label));
   }
   assert.match(view, /return labels\[value\] \?\? value/);
-  assert.match(view, /formatProxyEventStatus\(event\.from_status\) \} → \{\{ formatProxyEventStatus\(event\.to_status\)/);
+  assert.match(view, /formatProxyEventStatus\(event\.from_status\) \}\} → \{\{ formatProxyEventStatus\(event\.to_status\) \}\}/);
 });
