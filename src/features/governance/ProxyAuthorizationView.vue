@@ -31,6 +31,23 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
   reviewMode: false,
 });
 
+
+function formatProxyEventStatus(value: string | null): string {
+  if (!value) return '—';
+  const labels: Record<string, string> = {
+    draft: 'ረቂቅ / Draft',
+    submitted: 'ቀርቧል / Submitted',
+    correction_requested: 'ማስተካከያ ተጠይቋል / Correction requested',
+    reviewed: 'ተገምግሟል / Reviewed',
+    approved: 'ጸድቋል / Approved',
+    rejected: 'ውድቅ ተደርጓል / Rejected',
+    suspended: 'ታግዷል / Suspended',
+    revoked: 'ተሰርዟል / Revoked',
+    expired: 'ጊዜው አብቅቷል / Expired',
+  };
+  return labels[value] ?? value;
+}
+
 function formatProxyEventDate(value: string): string {
   const timestamp = Date.parse(value);
   if (!Number.isFinite(timestamp)) return value;
@@ -746,7 +763,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <ol class="event-list">
               <li v-for="event in row.events" :key="event.id">
                 <strong>{{ event.event_type }}</strong>
-                <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }} · Actor #{{ event.actor_id ?? 'system' }}</span>
+                <span>{{ formatProxyEventStatus(event.from_status) }} → {{ formatProxyEventStatus(event.to_status) }} · Actor #{{ event.actor_id ?? 'system' }}</span>
                 <span v-if="proxyEventReason(event)">Reason: {{ proxyEventReason(event) }}</span>
                 <time :datetime="event.occurred_at">{{ formatProxyEventDate(event.occurred_at) }}</time>
               </li>
