@@ -78,6 +78,23 @@ function proxyEventReason(event: NonNullable<ProxyAuthorization['events']>[numbe
   const reason = (payload as Record<string, unknown>).reason;
   return typeof reason === 'string' && reason.trim() ? reason.trim() : null;
 }
+
+function proxyOutcomeEvent(row: ProxyAuthorization): NonNullable<ProxyAuthorization['events']>[number] | null {
+  const events = (row.events ?? []).filter((event) => event.to_status === row.status);
+  return [...events].sort((left, right) => Date.parse(right.occurred_at) - Date.parse(left.occurred_at))[0] ?? null;
+}
+
+function proxyOutcomeReason(row: ProxyAuthorization): string | null {
+  return row.decision_reason?.trim() || (proxyOutcomeEvent(row) ? proxyEventReason(proxyOutcomeEvent(row)!) : null);
+}
+
+function proxyOutcomeDate(row: ProxyAuthorization): string | null {
+  return proxyOutcomeEvent(row)?.occurred_at ?? null;
+}
+
+function printDecisionNotice(): void {
+  window.print();
+}
 const rows = ref<readonly ProxyAuthorization[]>([]);
 const registerSearch = ref('');
 const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
@@ -984,6 +1001,21 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           <h2>{{ row.reference_code }}</h2>
           <p>Status: <strong>{{ row.status }}</strong></p>
           <p>Identity verification: {{ row.identity_verification_status }} · Document verification: {{ row.document_verification_status }}</p>
+          <section v-if="['approved', 'rejected'].includes(row.status)" class="decision-notice section-block" aria-label="Proxy decision summary">
+            <p class="eyebrow">የውክልና ውሳኔ / Proxy authorization decision</p>
+            <h3>{{ row.status === 'approved' ? 'ጸድቋል / Approved' : 'ውድቅ ተደርጓል / Rejected' }}</h3>
+            <p>የማጣቀሻ ቁጥር / Reference: <strong>{{ row.reference_code }}</strong></p>
+            <p>የውሳኔ ምክንያት / Decision reason: {{ proxyOutcomeReason(row) || 'በAPI አልተመለሰም / Not returned by API' }}</p>
+            <p>የውሳኔ ቀን / Decision date: {{ proxyOutcomeDate(row) ? formatProxyEventDate(proxyOutcomeDate(row)!) : 'በAPI አልተመለሰም / Not returned by API' }}</p>
+            <p>ሁኔታ / Current status: <strong>{{ formatProxyEventStatus(row.status) }}</strong></p>
+            <p class="muted">ይህ ማጠቃለያ በAPI የተመለሰውን ሁኔታና የኦዲት ታሪክ ያቀርባል፤ የተፈረመ ወይም በሕግ የተረጋገጠ ሰነድ አይደለም። / This summary reflects API-returned status and audit history; it is not a signed or legally certified instrument.</p>
+            <button type="button" @click="printDecisionNotice">አትም / Print decision summary</button>
+          </section>
+          <section v-else-if="['correction_requested', 'suspended', 'revoked'].includes(row.status)" class="decision-notice section-block" aria-label="Proxy lifecycle notice">
+            <h3>{{ formatProxyEventStatus(row.status) }}</h3>
+            <p>ምክንያት / Reason: {{ proxyOutcomeReason(row) || 'በAPI አልተመለሰም / Not returned by API' }}</p>
+            <p v-if="proxyOutcomeDate(row)">ቀን / Date: {{ formatProxyEventDate(proxyOutcomeDate(row)!) }}</p>
+          </section>
           <p>Authority: {{ row.authority_scope }} · Target: {{ row.appointment_scope_type || 'legacy unscoped' }} #{{ row.appointment_scope_id || 'not recorded' }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
           <p class="muted">Election vote activation is separate and remains blocked until proxy rules and the electorate have verified legal evidence.</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
@@ -1166,6 +1198,13 @@ header h1 { flex-basis: 100%; margin: 0; }
   .proxy-workspace > *:not(.submission-receipt) { display: none !important; }
   .submission-receipt { border: 0; padding: 0; }
   .submission-receipt button { display: none !important; }
+}
+@media print {
+  .proxy-workspace:has(.decision-notice) > *:not(.workspace-grid) { display: none !important; }
+  .proxy-workspace:has(.decision-notice) .workspace-grid > *:not(.detail) { display: none !important; }
+  .proxy-workspace:has(.decision-notice) .detail > *:not(.decision-notice) { display: none !important; }
+  .decision-notice { border: 0; padding: 0; }
+  .decision-notice button { display: none !important; }
 }
 .preview-warning { font-weight: 700; }
 .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin: 0; }
