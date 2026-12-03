@@ -34,6 +34,7 @@ const rows = ref<readonly ProxyAuthorization[]>([]);
 const registerSearch = ref('');
 const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
 const registerScope = ref<'all' | 'meeting' | 'election'>('all');
+const registerAuthorityScope = ref<'all' | ProxyAuthorization['authority_scope']>('all');
 const registerAppointmentId = ref('');
 const registerIdentityVerification = ref<'all' | ProxyAuthorization['identity_verification_status']>('all');
 const registerDocumentVerification = ref<'all' | ProxyAuthorization['document_verification_status']>('all');
@@ -46,6 +47,7 @@ const filteredRows = computed(() => {
   return rows.value.filter((row) => {
     if (registerStatus.value !== 'all' && row.status !== registerStatus.value) return false;
     if (registerScope.value !== 'all' && row.appointment_scope_type !== registerScope.value) return false;
+    if (registerAuthorityScope.value !== 'all' && row.authority_scope !== registerAuthorityScope.value) return false;
     if (registerAppointmentId.value && String(row.appointment_scope_id ?? '') !== registerAppointmentId.value) return false;
     if (registerIdentityVerification.value !== 'all' && row.identity_verification_status !== registerIdentityVerification.value) return false;
     if (registerDocumentVerification.value !== 'all' && row.document_verification_status !== registerDocumentVerification.value) return false;
@@ -568,6 +570,13 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <option value="election">ምርጫ / Election</option>
           </select>
         </label>
+        <label class="register-control">የውክልና ወሰን / Authority scope
+          <select v-model="registerAuthorityScope" aria-label="Filter loaded proxy authorizations by authority scope">
+            <option value="all">ሁሉም / All scopes</option>
+            <option value="general">አጠቃላይ / General</option>
+            <option value="limited">የተገደበ / Limited</option>
+          </select>
+        </label>
         <label class="register-control">የስብሰባ / ምርጫ መለያ / Meeting or election ID
           <input v-model="registerAppointmentId" type="number" min="1" step="1" inputmode="numeric" aria-label="Filter loaded proxy authorizations by exact meeting or election ID" placeholder="Exact meeting or election ID">
         </label>
@@ -601,8 +610,8 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         </label>
         <div class="register-summary" aria-live="polite">
           <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
-          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo" type="button"
-            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''">
+          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAuthorityScope !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAuthorityScope = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''">
             አጣራዎችን አጽዳ / Clear filters
           </button>
         </div>
