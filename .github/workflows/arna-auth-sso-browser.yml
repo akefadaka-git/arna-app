@@ -124,7 +124,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
-          php artisan migrate:fresh --seed --force
+          php artisan migrate:fresh --force
+          # Seed only the non-destructive reference-data baseline in this disposable CI database.
+          # Do not invoke DatabaseSeeder: its authoritative active-legal-entity guard remains intact.
+          php artisan db:seed --class='Database\\Seeders\\ArnaBaselineSeeder' --force
 
       - name: Provision disposable identities with least-privilege application roles
         working-directory: app
