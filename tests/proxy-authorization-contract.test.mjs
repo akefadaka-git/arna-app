@@ -321,3 +321,13 @@ test('proxy register filters general and limited authority scopes independently 
   assert.match(view, /<option value="limited">/);
   assert.match(view, /registerAuthorityScope = 'all'/);
 });
+
+
+test('proxy register filters explicit permitted activities and clear resets the selection', () => {
+  assert.match(view, /registerActivity = ref<'all' \| 'attend_meeting' \| 'vote'>\('all'\)/);
+  assert.match(view, /activities\.includes\(registerActivity\.value\)/);
+  assert.match(view, /Filter loaded proxy authorizations by permitted activity/);
+  assert.match(view, /<option value="attend_meeting">/);
+  assert.match(view, /<option value="vote">/);
+  assert.match(view, /registerActivity = 'all'/);
+});
