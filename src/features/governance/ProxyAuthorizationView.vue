@@ -149,10 +149,14 @@ const filteredRows = computed(() => {
 
 const reviewerQueues = computed(() => {
   const submitted = rows.value.filter((row) => row.status === 'submitted');
+  const correctionResubmitted = (row: ProxyAuthorization): boolean =>
+    (row.events ?? []).some((event) =>
+      event.from_status === 'correction_requested' && event.to_status === 'submitted');
   return {
     verification: submitted.filter((row) =>
       row.identity_verification_status !== 'verified' || row.document_verification_status !== 'verified'),
     correctionResubmission: rows.value.filter((row) => row.status === 'correction_requested'),
+    correctionResubmitted: submitted.filter(correctionResubmitted),
     review: submitted.filter((row) =>
       row.identity_verification_status === 'verified' && row.document_verification_status === 'verified'),
     decision: rows.value.filter((row) => row.status === 'reviewed'),
@@ -868,11 +872,23 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           <p class="muted">Correction has been requested; awaiting shareholder resubmission.</p>
           <button v-for="item in reviewerQueues.correctionResubmission" :key="item.id" type="button" class="queue-record" @click="selected(item)">
             <strong>{{ item.reference_code }}</strong>
-            <span>Identity: {{ item.identity_verification_status }} · Documents: {{ item.document_verification_status }}</span>
+            <span>Awaiting shareholder action · Identity: {{ item.identity_verification_status }} · Documents: {{ item.document_verification_status }}</span>
             <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
-            <span>Last submission: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+            <span>Correction reason: {{ proxyOutcomeReason(item) || 'Not returned by API' }}</span>
+            <span>Prior submission: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
           </button>
           <p v-if="!reviewerQueues.correctionResubmission.length" class="muted" role="status">No loaded records awaiting correction resubmission.</p>
+        </section>
+        <section class="reviewer-queue" aria-labelledby="correction-resubmitted-queue-title">
+          <h3 id="correction-resubmitted-queue-title">የተመለሰ ማስተካከያ / Correction resubmitted <span>{{ reviewerQueues.correctionResubmitted.length }}</span></h3>
+          <p class="muted">Submitted records whose API event history records a transition from correction requested to submitted; they return to the normal verification and review gates.</p>
+          <button v-for="item in reviewerQueues.correctionResubmitted" :key="item.id" type="button" class="queue-record" @click="selected(item)">
+            <strong>{{ item.reference_code }}</strong>
+            <span>Identity: {{ item.identity_verification_status }} · Documents: {{ item.document_verification_status }}</span>
+            <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
+            <span>Resubmitted: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+          </button>
+          <p v-if="!reviewerQueues.correctionResubmitted.length" class="muted" role="status">No loaded correction resubmissions recorded by the API.</p>
         </section>
         <section class="reviewer-queue" aria-labelledby="review-queue-title">
           <h3 id="review-queue-title">ለግምገማ ዝግጁ / Review ready <span>{{ reviewerQueues.review.length }}</span></h3>
