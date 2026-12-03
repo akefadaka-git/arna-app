@@ -145,6 +145,7 @@ const identityFile = ref<File | null>(null);
 const formErrors = ref<string[]>([]);
 const previewOpen = ref(false);
 const declarationConfirmed = ref(false);
+const submissionReceipt = ref<ProxyAuthorization | null>(null);
 const form = ref({
   representative_name_am: '',
   representative_name_en: '',
@@ -372,8 +373,15 @@ function openSubmissionPreview(): void {
 
 async function submitAfterDeclaration(authorizationId: number): Promise<void> {
   if (!declarationConfirmed.value) return;
+  submissionReceipt.value = null;
   await runAction(
-    () => submitProxyAuthorization(authorizationId),
+    async () => {
+      const submitted = await submitProxyAuthorization(authorizationId);
+      if (submitted.id === authorizationId && submitted.status === 'submitted') {
+        submissionReceipt.value = submitted;
+      }
+      return submitted;
+    },
     'Submitted for independent verification.',
   );
   previewOpen.value = false;
@@ -572,6 +580,7 @@ async function reserveElectionEntitlement(authorizationId: number): Promise<void
 }
 
 async function selected(row: ProxyAuthorization): Promise<void> {
+  if (selectedId.value !== row.id) submissionReceipt.value = null;
   selectedId.value = row.id;
   electionId.value = row.appointment_scope_type === 'election' && row.appointment_scope_id ? String(row.appointment_scope_id) : '';
   electionEligibility.value = null;
@@ -609,6 +618,19 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
+    <section v-if="submissionReceipt" class="submission-receipt" aria-label="Proxy submission receipt">
+      <h2>የውክልና ማቅረቢያ ደረሰኝ / Proxy submission receipt</h2>
+      <p role="status">ውክልናው በተሳካ ሁኔታ ቀርቧል። / Submission accepted by the API.</p>
+      <dl class="preview-grid">
+        <div><dt>የማጣቀሻ ቁጥር / Reference</dt><dd>{{ submissionReceipt.reference_code }}</dd></div>
+        <div><dt>የመዝገብ ቁጥር / Record ID</dt><dd>{{ submissionReceipt.id }}</dd></div>
+        <div><dt>ሁኔታ / Status</dt><dd>{{ submissionReceipt.status }}</dd></div>
+        <div><dt>የቀረበበት ጊዜ / Submitted at</dt><dd>{{ submissionReceipt.submitted_at || 'Not returned by API' }}</dd></div>
+      </dl>
+      <p class="muted">የስሪት ቁጥር በAPI ምላሹ አልተሰጠም። / No version identifier was returned by the API; this receipt does not invent one.</p>
+      <p class="muted">ይህ የማስረከቢያ ማረጋገጫ ነው፤ የሕጋዊ ማጽደቂያ ሰነድ አይደለም። / Submission confirmation only; not an official approval instrument.</p>
+      <button type="button" @click="window.print()">ደረሰኙን አትም / Print receipt</button>
+    </section>
 
     <section v-if="!reviewMode && shareholderId" class="panel">
       <h2>አዲስ ውክልና</h2>
@@ -975,7 +997,12 @@ header h1 { flex-basis: 100%; margin: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
 .form-section-title { grid-column: 1 / -1; margin: .5rem 0 0; padding-top: .65rem; border-top: 1px solid var(--color-border, #d0d5dd); }
 .form-errors { grid-column: 1 / -1; margin: 0; padding: .75rem .75rem .75rem 2rem; }
-.submission-preview { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .6rem; }
+.submission-preview, .submission-receipt { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--color-border, #98a2b3); border-radius: .6rem; }
+@media print {
+  .proxy-workspace > *:not(.submission-receipt) { display: none !important; }
+  .submission-receipt { border: 0; padding: 0; }
+  .submission-receipt button { display: none !important; }
+}
 .preview-warning { font-weight: 700; }
 .preview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; margin: 0; }
 .preview-grid div { min-width: 0; }
