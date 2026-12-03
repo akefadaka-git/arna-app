@@ -1,24 +1,32 @@
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.EXECUTIVE_OVERVIEW_TEST_URL ?? 'http://127.0.0.1:4174/tests/fixtures/executive-overview-harness.html';
-const endpoint = '**/api/dashboard/v1/overview';
+const endpoint = '**/api/dashboard/v1/DB02/composition';
 const deferredUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}deferred=1`;
 
-function envelope(entityCode = 'A4-ENTITY', status = 'complete') {
+function envelope(entityCode = 'A4-ENTITY', unavailable = false) {
   return {
     success: true,
     data: {
-      status,
-      contract_version: '1.0',
+      family_id: 'DB02',
+      audience_key: 'executive',
       generated_at: '2026-11-09T12:00:00Z',
+      contract_version: '1.0.0',
       widgets: [{
-        key: 'finance.trial_balance',
-        status: 'available',
-        source: { domain: 'finance', report_key: 'trial_balance', calculation_version: '1' },
-        entity: { code: entityCode, name_am: 'የሙከራ አካል', name_en: entityCode },
-        as_of: '2026-11-09',
-        currency: 'ETB',
-        value: { total_debits: '100.00', total_credits: '100.00', difference: '0.00', is_balanced: true },
+        id: 'finance.trial_balance',
+        status: unavailable ? 'unavailable' : 'available',
+        contract_version: '1.0.0',
+        schema_version: '1.0.0',
+        generated_at: '2026-11-09T12:00:00Z',
+        data: unavailable ? null : {
+          entities: [{
+            entity: { code: entityCode, name_am: 'የሙከራ አካል', name_en: entityCode },
+            as_of: '2026-11-09',
+            currency: 'ETB',
+            value: { total_debits: '100.00', total_credits: '100.00', difference: '0.00', is_balanced: true },
+          }],
+        },
+        ...(unavailable ? { error: { code: 'PROVIDER_UNAVAILABLE' } } : {}),
       }],
     },
   };
@@ -187,14 +195,15 @@ test.describe('Executive Overview authenticated browser security', () => {
     await expect(page.getByTestId('executive-overview-error')).toContainText('temporarily unavailable');
   });
 
-  test('partial response displays the explicit partial-data state', async ({ page }) => {
+  test('unavailable widget renders a non-disclosing unavailable state', async ({ page }) => {
     await page.route(endpoint, (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(envelope('A4-PARTIAL-ENTITY', 'partial')),
+      body: JSON.stringify(envelope('A4-UNAVAILABLE-ENTITY', true)),
     }));
     await page.goto(baseUrl);
-    await expect(page.getByTestId('executive-overview-partial')).toBeVisible();
-    await expect(page.getByText('A4-PARTIAL-ENTITY').first()).toBeVisible();
+    await expect(page.getByTestId('executive-overview-widgets')).toBeVisible();
+    await expect(page.getByTestId('executive-overview-widgets')).toContainText('temporarily unavailable');
+    await expect(page.getByTestId('executive-overview-widgets')).not.toContainText('A4-UNAVAILABLE-ENTITY');
   });
 });
