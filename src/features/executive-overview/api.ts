@@ -50,10 +50,7 @@ export type ExecutiveWidgetData =
   | ExecutiveFinanceWidgetData
   | ExecutiveWorkforceWidgetData;
 
-export type ExecutiveDashboardWidget =
-  | ExecutiveOverviewFinanceWidget
-  | ExecutiveOverviewWorkforceWidget
-  | (DashboardWidgetResult<never> & { readonly status: 'unavailable' });
+export type ExecutiveDashboardWidget = DashboardWidgetResult<ExecutiveWidgetData>;
 
 export type ExecutiveOverviewResponse = DashboardCompositionResponse<ExecutiveWidgetData>;
 
