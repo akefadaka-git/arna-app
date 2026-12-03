@@ -447,3 +447,17 @@ test('submission preview presents appointment authority validity restrictions an
   assert.match(view, /@click="openSubmissionPreview"/);
   assert.doesNotMatch(view, /@click="openSubmissionPreview"[^>]*submitProxyAuthorization/);
 });
+
+
+test('submission receipt and tracking use only the successful API response', () => {
+  assert.match(api, /readonly reference_code: string/);
+  assert.match(api, /readonly submitted_at: string \| null/);
+  assert.match(view, /const submissionReceipt = ref<ProxyAuthorization \| null>\(null\)/);
+  assert.match(view, /const submitted = await submitProxyAuthorization\(authorizationId\)/);
+  assert.match(view, /submitted\.id === authorizationId && submitted\.status === 'submitted'/);
+  assert.match(view, /submissionReceipt\.reference_code/);
+  assert.match(view, /submissionReceipt\.submitted_at \|\| 'Not returned by API'/);
+  assert.match(view, /No version identifier was returned by the API/);
+  assert.match(view, /not an official approval instrument/);
+  assert.match(view, /@click="window\.print\(\)"/);
+});
