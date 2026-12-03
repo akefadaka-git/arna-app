@@ -82,7 +82,7 @@ test.describe('Executive Overview authenticated browser security', () => {
 
     await page.goto(baseUrl);
     await expect(page.getByText('SESSION-EXPIRY-DATA').first()).toBeVisible();
-    const secondRequest = page.waitForRequest((request) => request.url().includes('/api/dashboard/v1/overview') && requestCount >= 1);
+    const secondRequest = page.waitForRequest((request) => request.url().includes('/api/dashboard/v1/DB02/composition') && requestCount >= 1);
     await page.evaluate(() => window.__a4.auth.setUser(window.__a4.makeUser({ name: 'Refreshed session snapshot' })));
     await secondRequest;
     await expect(page.getByTestId('executive-overview-root')).not.toContainText('SESSION-EXPIRY-DATA');
@@ -143,7 +143,7 @@ test.describe('Executive Overview authenticated browser security', () => {
     const delayed = new Promise((resolve) => { release = resolve; });
     let requestFailed = false;
     page.on('requestfailed', (request) => {
-      if (request.url().includes('/api/dashboard/v1/overview')) requestFailed = true;
+      if (request.url().includes('/api/dashboard/v1/DB02/composition')) requestFailed = true;
     });
 
     await page.goto(deferredUrl);
@@ -163,7 +163,7 @@ test.describe('Executive Overview authenticated browser security', () => {
         // Expected after AbortController cancellation.
       }
     });
-    const pendingRequest = page.waitForRequest((request) => request.url().includes('/api/dashboard/v1/overview'));
+    const pendingRequest = page.waitForRequest((request) => request.url().includes('/api/dashboard/v1/DB02/composition'));
     await page.evaluate(() => {
       window.__a4.useRealRequestExecutor();
       window.__a4.auth.setUser(window.__a4.makeUser({ name: 'Unmount refresh' }));
