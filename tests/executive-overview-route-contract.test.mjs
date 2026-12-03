@@ -27,8 +27,8 @@ test('Executive Overview calls and validates the server-authoritative DB02 compo
   const contracts = await read('../src/features/dashboard-catalogue/contracts.ts');
   assert.ok(api.includes('/api/dashboard/v1/DB02/composition'));
   assert.ok(api.includes('isDashboardCompositionResponse'));
-  assert.ok(api.includes("response.family_id !== 'DB02'"));
-  assert.ok(api.includes("response.audience_key !== 'executive'"));
+  assert.ok(api.includes("value.family_id !== 'DB02'"));
+  assert.ok(api.includes("value.audience_key !== 'executive'"));
   assert.ok(contracts.includes("contract_version: '1.0.0'"));
   assert.ok(contracts.includes('family_id: string'));
   assert.ok(contracts.includes('audience_key: string'));
