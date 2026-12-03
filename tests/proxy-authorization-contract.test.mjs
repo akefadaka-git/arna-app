@@ -490,6 +490,12 @@ test('reviewer workspace exposes API-derived verification, correction, review an
   assert.match(view, /verification: submitted\.filter/);
   assert.match(view, /row\.identity_verification_status !== 'verified' \|\| row\.document_verification_status !== 'verified'/);
   assert.match(view, /correctionResubmission: rows\.value\.filter\(\(row\) => row\.status === 'correction_requested'\)/);
+  assert.match(view, /const correctionResubmitted = \(row: ProxyAuthorization\): boolean =>/);
+  assert.match(view, /event\.from_status === 'correction_requested' && event\.to_status === 'submitted'/);
+  assert.match(view, /correctionResubmitted: submitted\.filter\(correctionResubmitted\)/);
+  assert.match(view, /Correction resubmitted/);
+  assert.match(view, /Awaiting shareholder action/);
+  assert.match(view, /Correction reason: \{\{ proxyOutcomeReason\(item\) \|\| 'Not returned by API' \}\}/);
   assert.match(view, /review: submitted\.filter/);
   assert.match(view, /row\.identity_verification_status === 'verified' && row\.document_verification_status === 'verified'/);
   assert.match(view, /decision: rows\.value\.filter\(\(row\) => row\.status === 'reviewed'\)/);
