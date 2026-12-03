@@ -7,7 +7,7 @@
  * Layer:     Core (router configuration)
  * Version:   3.2.0
  * Status:    ACTIVE — Owner-authorized MFA enhancement
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
+ * Authority: ARNA shared UI component contract §9 (Localization)
  *            Architecture Freeze §9.1 (Amharic-first)
  *
  * -----------------------------------------------------------------------------

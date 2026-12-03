@@ -8,7 +8,7 @@
  * Version:   1.0.2
  * Status:    FROZEN
  * Authority: G1 — Admin Application Architecture (approved, §8.1)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2
+ *            ARNA unified-platform architecture contract §14.2
  *
  * -----------------------------------------------------------------------------
  * Revision history
@@ -233,7 +233,7 @@ export const routesAdmin: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/AdminLayout'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, applicationAccess: 'app.admin.access' },
     children: [
       // -----------------------------------------------------------------------
       // Subdomain root — / → /admin

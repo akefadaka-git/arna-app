@@ -1,10 +1,11 @@
 /*
  * ARNA UI — Vite configuration
  *
- * Four independent static entry points:
+ * Five independent static entry points:
  *   --mode workspace → workspace-entry/index.html → dist/
  *   --mode portal    → portal-entry/index.html    → dist-portal/
  *   --mode admin     → admin-entry/index.html     → dist-admin/
+ *   --mode finance   → finance-entry/index.html   → dist-finance/
  *   --mode public    → public-entry/index.html    → dist-public/
  *
  * The public corporate website is a standalone entry and does not boot the
@@ -16,7 +17,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-type BuildMode = 'workspace' | 'portal' | 'admin' | 'public';
+type BuildMode = 'workspace' | 'portal' | 'admin' | 'finance' | 'public';
 
 interface BuildDescriptor {
   readonly entry: string;
@@ -40,6 +41,11 @@ const BUILD_DESCRIPTORS: Record<BuildMode, BuildDescriptor> = {
     outDir: 'dist-admin',
     devOpen: '/admin-entry/',
   },
+  finance: {
+    entry: './finance-entry/index.html',
+    outDir: 'dist-finance',
+    devOpen: '/finance-entry/',
+  },
   public: {
     entry: './public-entry/index.html',
     outDir: 'dist-public',
@@ -50,6 +56,7 @@ const BUILD_DESCRIPTORS: Record<BuildMode, BuildDescriptor> = {
 function resolveBuildMode(mode: string): BuildMode {
   if (mode === 'portal') return 'portal';
   if (mode === 'admin') return 'admin';
+  if (mode === 'finance') return 'finance';
   if (mode === 'public') return 'public';
   return 'workspace';
 }

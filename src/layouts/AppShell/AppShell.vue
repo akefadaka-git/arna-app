@@ -7,9 +7,9 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.2.0
  Status:    ENHANCEMENT — forced-colors shell accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.1
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1, §18, §22
+ Authority: ARNA shared UI component contract §6.1
+            ARNA unified-platform design-system contract v1.0.0
+            ARNA unified-platform architecture contract §15.1, §18, §22
             CR-FOOTER1 (this delivery)
 
  -----------------------------------------------------------------------------
@@ -205,7 +205,7 @@
  `aranaBrandLabels`. The component is
  layouts/AppShell/AranaBrand/AranaBrand.vue. See that file and the
  CR-BRAND1 block in shell-labels.ts for the derivation of the
- header's short form (ማሌ ዓርና + ማሴስ) and for why the corporate
+ header's short form (ማሌ ዓርና + ARNA) and for why the corporate
  emblem is not rendered in the header.
 
  -----------------------------------------------------------------------------
@@ -759,6 +759,7 @@ function onMaintenanceDismiss(): void {
     <AppFooter
       :copyright="footerCopyright"
       :version="footerVersion"
+      :stretch-slot="true"
     >
       <slot name="footer">
         <AranaFooterContent />
@@ -978,6 +979,14 @@ function onMaintenanceDismiss(): void {
 
   .app-shell__main:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (min-width: 900px) {
+  .app-shell__footer-preferences {
+    width: auto;
+    flex: 0 0 auto;
+    justify-self: end;
   }
 }
 

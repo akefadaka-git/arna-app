@@ -74,7 +74,7 @@
       switches languages.
 
       ---------------------------------------------------------------------
-      Why <title>ARNA Administration</title>
+      Why <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
       ---------------------------------------------------------------------
       Pre-JS default only. App.vue mounts and the active route wrapper's
       onMounted hook overwrites document.title on every route change
@@ -181,9 +181,9 @@
 
     <!--
       Title. Overwritten by the router on mount; see the file header
-      comment §"Why <title>ARNA አስተዳደር</title>".
+      comment §"Why <title>%VITE_APP_NAME%</title>".
     -->
-    <title>ARNA አስተዳደር</title>
+    <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
 
     <!--
       Description. Consumed by search engines and by social-platform
@@ -232,14 +232,14 @@
       that an installed admin tile is distinguishable from an
       installed workspace tile.
     -->
-    <meta name="application-name" content="ARNA Administration" />
+    <meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS home-screen title. Unchanged from the workspace file in this
       initial delivery. See the file header comment §"Additional
       consistency deltas".
     -->
-    <meta name="apple-mobile-web-app-title" content="ARNA" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS status bar style. Same value as the workspace file.
@@ -261,8 +261,8 @@
       consistency deltas".
     -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ARNA" />
-    <meta property="og:title" content="ARNA Administration" />
+    <meta property="og:site_name" content="ዓርና" />
+    <meta property="og:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       property="og:description"
       content="The ARNA administration console."
@@ -277,7 +277,7 @@
       deltas".
     -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ARNA" />
+    <meta name="twitter:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       name="twitter:description"
       content="The ARNA shared-equity management platform."

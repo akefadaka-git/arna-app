@@ -4,7 +4,17 @@ import test from 'node:test';
 
 const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.vue', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
+const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
+const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
+const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
+const layout = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
+const layoutAdmin = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
+const layoutApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
+const publicEntry = readFileSync(new URL('../public-entry/index.html', import.meta.url), 'utf8');
+const feed = readFileSync(new URL('../src/public-site/components/CorporateEntryFeed.vue', import.meta.url), 'utf8');
+const inquiryForm = readFileSync(new URL('../src/public-site/components/CorporateInquiryForm.vue', import.meta.url), 'utf8');
+const opportunityForm = readFileSync(new URL('../src/public-site/components/CorporateOpportunityForm.vue', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -27,6 +37,53 @@ test('corporate CMS provides a structured bilingual section composer', () => {
     'page composition must not require editing a JSON textarea');
 });
 
+test('Admin Console loads every page, editorial entry and inquiry across paginated API queues', () => {
+  for (const helper of ['listAllCorporatePages', 'listAllCorporateEntries', 'listAllCorporateInquiries']) {
+    assert.ok(api.includes(`export async function ${helper}`), `missing complete queue helper: ${helper}`);
+    assert.ok(admin.includes(`${helper}(`), `Admin Console does not consume ${helper}`);
+  }
+  assert.match(api, /for \(let page = 2; page <= firstPage\.last_page; page \+= 1\)/);
+  assert.match(api, /listCorporateEntries\(includeDeleted, page\)/);
+  assert.match(api, /listCorporateInquiries\(page\)/);
+});
+
+test('page composer selects only clean, published media from the protected media library', () => {
+  assert.match(api, /export async function listAllCorporateMedia\(\)/);
+  assert.match(api, /listCorporateEntries\(false, page, 'media'\)/);
+  assert.match(admin, /listAllCorporateMedia\(\)/);
+  assert.match(admin, /entry\.status === 'published' && entry\.is_enabled && entry\.payload\?\.scan_status === 'clean'/);
+  assert.match(admin, /applyApprovedMedia\(section, 'am', \$event\)/);
+  assert.match(admin, /applyApprovedMedia\(section, 'en', \$event\)/);
+  assert.match(admin, /corporateMediaAssetUrl\(asset\.public_id\)/);
+  assert.match(admin, /asset\.asset_mime/);
+  assert.match(admin, /media_url/);
+  assert.ok(publicApi.includes('/api/public/site/media/${encodeURIComponent(publicId)}/asset'));
+});
+
+test('corporate page authoring provides a safe bilingual preview of unsaved drafts', () => {
+  for (const contract of ['showPagePreview', 'pagePreviewLocale', 'Preview draft', 'safePreviewUrl', 'corporate-admin__draft-preview', 'aria-expanded']) {
+    assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
+  }
+  assert.doesNotMatch(admin, /v-html=/, 'draft preview must render untrusted content as text');
+  assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
+});
+
+test('corporate page review offers reasoned rejection and request-changes decisions', () => {
+  assert.ok(admin.includes('pageReviewNote'));
+  assert.ok(admin.includes("'request_changes'"));
+  assert.ok(admin.includes("'reject'"));
+  assert.match(api, /moderation_note: moderationNote/);
+});
+
+test('Admin Console exposes page and editorial version history with actor and review metadata', () => {
+  for (const helper of ['getCorporatePageHistory', 'getCorporateEntryHistory']) {
+    assert.ok(api.includes(`export function ${helper}(`), `missing history API client: ${helper}`);
+  }
+  for (const contract of ['openPageHistory', 'openEntryHistory', 'Version history', 'actor_email', 'changed_fields', 'moderation_note']) {
+    assert.ok(admin.includes(contract), `missing CMS history display contract: ${contract}`);
+  }
+});
+
 test('corporate CMS exposes versioned enable, disable, archive, restore and safe delete controls', () => {
   for (const action of ['enable', 'disable', 'archive', 'restore', 'delete']) {
     assert.ok(api.includes(`' ${action}'`.trim()) || api.includes(`'${action}'`),
@@ -47,8 +104,70 @@ test('editorial authoring uses independent bilingual summary and structured meta
     'routine editorial authoring must not require JSON payload editing');
 });
 
-test('public corporate page routes render structured section items, images and calls to action', () => {
-  for (const contract of ['sectionItems(section)', 'image_url', 'image_alt', 'cta_url', 'cta_label', 'corporate-page-route__items']) {
-    assert.ok(pageRoute.includes(contract), `public page renderer is missing ${contract}`);
+test('public corporate pages use the shared safe renderer and honor CMS visibility', () => {
+  assert.match(pageRoute, /<CorporateContentRenderer/);
+  for (const contract of ['items(section)', 'image_url', 'image_alt', 'cta_url', 'cta_label', 'corporate-content-block__grid', 'safeHref', 'visible !== false']) {
+    assert.ok(renderer.includes(contract), `shared public renderer is missing ${contract}`);
   }
+  assert.doesNotMatch(renderer, /v-html=/, 'public content must never render untrusted HTML');
+});
+
+test('homepage and CMS pages share the reusable renderer and approved-only project cards', () => {
+  assert.match(home, /<CorporateContentRenderer/);
+  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(renderer, /public_approved === true/);
+  assert.match(renderer, /function isVisibleSection\(/);
+  assert.match(renderer, /v-for="\(section, index\) in sections\.filter\(isVisibleSection\)"/);
+  assert.match(layout, /<slot name="navigation" \/>/);
+  for (const type of ['quote', 'notice', 'spacer']) {
+    assert.ok(layout.includes(`component.type === '${type}'`), `missing public layout renderer for ${type}`);
+    assert.ok(layoutAdmin.includes(`'${type}'`), `Admin layout manager does not expose ${type}`);
+  }
+});
+
+test('homepage content feeds are reusable and render only API-supplied published entries', () => {
+  assert.match(home, /<CorporateEntryFeed/);
+  assert.doesNotMatch(home, /section v-for="group in feedGroups"/);
+  for (const contract of ['CorporatePublicEntry', 'RouterLink', 'entry.public_id', 'entry.published_at', 'group.failed']) {
+    assert.ok(feed.includes(contract), `published content feed is missing ${contract}`);
+  }
+});
+
+test('shared renderer preserves the mandatory community responsibility section', () => {
+  assert.match(renderer, /requiredCommunitySection/);
+  assert.match(renderer, /community_responsibility/);
+  assert.match(renderer, /return requiredCommunitySection \|\| section\.content\.visible !== false/);
+});
+
+test('every corporate page loads published CMS navigation instead of a home-only menu', () => {
+  assert.match(pageRoute, /fetchCorporatePages\(locale\.value\)/);
+  assert.match(pageRoute, /v-for="item in pages"/);
+  assert.match(pageRoute, /item\.slug/);
+});
+
+test('named reusable templates are editable in Admin and resolved by the public shell', () => {
+  for (const contract of ['template_library', 'page_template_assignments', 'createReusableTemplate', 'assignReusableTemplate', 'deleteReusableTemplate']) {
+    assert.ok(layoutAdmin.includes(contract), `Admin template manager is missing ${contract}`);
+  }
+  assert.match(layout, /config\.page_template_assignments\?\.\[route\.path\]/);
+  assert.match(layout, /config\.template_library\?\.\[assignedTemplate\]/);
+  assert.match(layoutApi, /template_library\?: Readonly<Record<string, readonly string\[\]>>/);
+  assert.match(layoutApi, /page_template_assignments\?: Readonly<Record<string, string>>/);
+});
+
+test('public website fallback uses the approved Maale Arna Share Company terminology', () => {
+  assert.match(publicEntry, /የማኅበሩ መተዳደሪያ ደንብ/);
+  assert.doesNotMatch(publicEntry, /ኩባንያ/);
+});
+
+test('homepage composes reusable bilingual public submission forms', () => {
+  assert.match(home, /<CorporateInquiryForm :locale="locale"/);
+  assert.match(home, /<CorporateOpportunityForm :locale="locale"/);
+  assert.doesNotMatch(home, /<form class="public-form"/);
+  assert.match(inquiryForm, /submitCorporateInquiry\(draft\.value\)/);
+  assert.match(inquiryForm, /props\.locale === 'am'/);
+  assert.match(inquiryForm, /draft\.consent/);
+  assert.match(inquiryForm, /draft\.website/);
+  assert.match(opportunityForm, /submitCorporateOpportunity\(type, \{ \.\.\.payload, locale: props\.locale \}\)/);
+  assert.match(opportunityForm, /aria-live="polite"/);
 });

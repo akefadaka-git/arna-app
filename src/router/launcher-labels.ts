@@ -5,10 +5,10 @@
  *
  * File:      src/router/launcher-labels.ts
  * Layer:     Core (router configuration)
- * Version:   1.0.0
- * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
+ * Version:   1.1.0
+ * Status:    ACTIVE — search and category filter enhancement
+ * Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
+ *            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
  *
  * -----------------------------------------------------------------------------
  * Purpose
@@ -25,18 +25,17 @@
  * -----------------------------------------------------------------------------
  * Revision history
  * -----------------------------------------------------------------------------
- * 1.0.0  — initial delivery. Amharic values for the five label keys
- *          that LauncherGridLabels requires. No component file is
- *          modified by this unit. LauncherRoute.vue continues to
- *          declare its own inline English object until the subsequent
- *          unit (L-2) imports from this file.
+ * 1.1.0  — Amharic search, category-filter and no-results labels added
+ *          for the enhanced launcher. The API remains the authority
+ *          for the authorized application list; filters operate only
+ *          on that returned list.
  *
  * -----------------------------------------------------------------------------
  * The launcher labels interface
  * -----------------------------------------------------------------------------
  * The shape is owned by LauncherGrid.vue and re-exported through the
- * barrel at @/layouts/AppShell/LauncherGrid. It declares exactly five
- * readonly string fields, all required:
+ * barrel at @/layouts/AppShell/LauncherGrid. It declares twelve required fields: the original loading, empty and error
+ * labels plus search, category-filter and no-results labels.
  *
  *     loadingMessage       — the loading affordance
  *     emptyTitle           — the empty-state heading
@@ -229,4 +228,19 @@ export const launcherGridLabels: LauncherGridLabels = {
    * delivered label sets.
    */
   errorRetryLabel: 'እንደገና ይሞክሩ',
+
+  searchLabel: 'አፕሊኬሽን ፈልግ',
+  searchPlaceholder: 'በስም፣ በመግለጫ ወይም በድረ-ገጽ ፈልግ…',
+  categoryFilterLabel: 'በምድብ ይምረጡ',
+  categoryAllLabel: 'ሁሉም',
+  categoryLabels: {
+    financial: 'ፋይናንስ',
+    operational: 'ኦፕሬሽን',
+    governance: 'አስተዳደር',
+    administrative: 'አስተዳደር',
+    shareholder: 'ባለአክሲዮን',
+    platform: 'መድረክ',
+  },
+  noResultsTitle: 'የሚዛመዱ አፕሊኬሽኖች የሉም',
+  noResultsDescription: 'የፍለጋ ቃልዎን ወይም የምድብ ምርጫዎን ይቀይሩ።',
 };

@@ -38,6 +38,22 @@ test('public shell consumes only the published layout endpoint and keeps an acce
   assert.doesNotMatch(publicShell, /\/api\/admin\/corporate-site\/layout/);
 });
 
+test('layout manager assigns reusable components to every active bilingual CMS page', () => {
+  assert.match(editor, /listAllCorporatePages\(\)/);
+  assert.match(editor, /page\.slug_am/);
+  assert.match(editor, /page\.slug_en/);
+  assert.match(editor, /filter\(\(page\) => page\.page_key !== 'home'\)/);
+  assert.match(editor, /templateRoutes\.value = \[\.\.\.builtInTemplateRoutes, \.\.\.corporatePageRoutes\]/);
+  assert.match(editor, /fetchCorporatePage\(previewLocale\.value, slug\)/);
+  assert.match(editor, /watch\(\[previewLocale, templateRoute\], \(\) => \{/);
+  assert.match(editor, /selectedTemplate\.value = draft\.value\.page_template_assignments\[templateRoute\.value\] \?\? ''/);
+  assert.match(adminApi, /export function listCorporatePages\(includeDeleted = false, page = 1\)/);
+  assert.match(adminApi, /export async function listAllCorporatePages\(/);
+  assert.match(adminApi, /listCorporatePages\(includeDeleted, page\)/);
+  assert.match(adminApi, /listCorporatePages\(includeDeleted\)/);
+  assert.match(publicApi, /export async function fetchCorporatePage\(/);
+});
+
 test('admin layout mutations use optimistic version checks and independent approval endpoints', () => {
   assert.match(adminApi, /expected_version: expectedVersion/);
   assert.match(adminApi, /\/layout\/approve/);
@@ -56,4 +72,16 @@ test('layout editor exposes immutable published revision history and draft resto
   assert.match(editor, /moveItem\(draft\.footer\.columns/);
   assert.match(editor, /Published versions/);
   assert.match(editor, /Restore as draft/);
+});
+
+test('public layout enforces the shared ARNA brand and approved media blocks', () => {
+  assert.match(editor, /value\.header\.show_brand = true/);
+  assert.match(editor, /Corporate brand is mandatory/);
+  assert.doesNotMatch(editor, /v-model="draft\.header\.show_brand"/);
+  assert.match(editor, /listAllCorporateMedia\(\)/);
+  assert.match(editor, /applyApprovedComponentMedia/);
+  assert.match(editor, /CorporateMediaAsset/);
+  assert.match(editor, /media_mime/);
+  assert.match(editor, /corporateMediaAssetUrl/);
+  assert.match(publicShell, /CorporateMediaAsset/);
 });

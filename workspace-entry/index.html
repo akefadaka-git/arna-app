@@ -78,23 +78,18 @@
                favicon references, noscript fallback, and the Vite
                entry <script> are byte-for-byte identical to 1.1.0.
 
-      1.3.0  — SVG favicon and Web App Manifest (L-2.4):
-               · Added a <link rel="icon" type="image/svg+xml" />
-                 reference to /favicon.svg, placed BEFORE the existing
-                 PNG favicon reference. Browsers that support SVG
-                 favicons (Chrome 80+, Firefox 90+, Safari 14+, Edge,
-                 every modern mobile browser) will use the SVG; those
-                 that do not will fall through to the next icon
-                 reference, which is the existing PNG.
+      1.3.0  — Web App Manifest and canonical PNG favicon (L-2.4):
+               · The approved /favicon.png remains the sole active
+                 favicon. The draft /favicon.svg is not approved and
+                 must not be linked by any host until formally
+                 approved as the replacement.
                · Added a <link rel="manifest" /> reference to
                  /manifest.webmanifest. The manifest declares the
-                 installed app's name, icons, and theme colours;
+                 installed app's name, PNG icon, and theme colours;
                  it is what appears on a home screen and in the OS
                  install prompt.
-               · No existing meta tag, link, script, noscript
-                 fallback, or inline preloader style changed. The
-                 file is byte-for-byte identical to 1.2.0 except for
-                 the two new <link> elements and this revision entry.
+               · The canonical PNG favicon link remains unchanged.
+                 No favicon asset was replaced.
 
       ---------------------------------------------------------------------
       Purpose
@@ -132,7 +127,7 @@
       languages.
 
       ---------------------------------------------------------------------
-      Why <title>ARNA Workspace</title>
+      Why <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
       ---------------------------------------------------------------------
       Pre-JS default only. App.vue mounts and PageTitle (Unit 11.9)
       overwrites document.title on every route change. The initial
@@ -145,10 +140,10 @@
       Why favicon and manifest links use absolute paths
       ---------------------------------------------------------------------
       Vite copies the project's `public/` directory to the output
-      root without a prefix. `public/favicon.svg` becomes
-      `dist/favicon.svg`. An absolute path resolves correctly in both
-      the dev server and the production build. The same reasoning
-      applies to /favicon.png, /manifest.webmanifest, /logo.png,
+      root without a prefix. The canonical `public/favicon.png`
+      becomes `dist/favicon.png`. An absolute path resolves correctly
+      in both the dev server and the production build. The same
+      reasoning applies to /manifest.webmanifest, /logo.png,
       /apple-touch-icon.png, and any future assets placed in
       `public/`.
 
@@ -263,9 +258,9 @@
 
     <!--
       Title. Overwritten by the router on mount; see the file header
-      comment §"Why <title>ARNA</title>".
+      comment §"Why <title>%VITE_APP_NAME%</title>".
     -->
-    <title>ARNA</title>
+    <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
 
     <!--
       Description. Consumed by search engines and by social-platform
@@ -315,13 +310,13 @@
       home screen. On iOS, the equivalent is
       apple-mobile-web-app-title below.
     -->
-    <meta name="application-name" content="ARNA Workspace" />
+    <meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS home-screen title. Kept short because iOS truncates long
       titles to approximately 12 characters on the home screen.
     -->
-    <meta name="apple-mobile-web-app-title" content="ARNA" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS status bar style. "default" renders the status bar in the
@@ -347,8 +342,8 @@
       Telegram, and most other platforms when a ARNA URL is shared.
     -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ARNA" />
-    <meta property="og:title" content="ARNA Workspace" />
+    <meta property="og:site_name" content="ዓርና" />
+    <meta property="og:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       property="og:description"
       content="The Maale Arna shared-equity management platform."
@@ -364,7 +359,7 @@
       twitter:image at that asset.
     -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ARNA Workspace" />
+    <meta name="twitter:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       name="twitter:description"
       content="The Maale Arna shared-equity management platform."
@@ -394,12 +389,11 @@
       so dist/manifest.webmanifest and dist-portal/manifest.webmanifest
       are byte-identical.
 
-      The manifest declares the SVG favicon and the PNG favicon
-      among its icon candidates, plus forward-declared references
-      to /icon-192.png and /icon-512.png (PENDING brand-owner
-      delivery). A missing icon does not fail the manifest; the OS
-      logs it and moves to the next candidate. See the manifest
-      file for the full rationale on the icon list.
+      The manifest declares only the approved /favicon.png asset.
+      The draft /favicon.svg is intentionally excluded pending
+      formal brand-owner approval. Forward-declared references to
+      /icon-192.png and /icon-512.png remain pending brand-owner
+      delivery; they are not active favicon replacements.
     -->
     <link rel="manifest" href="/manifest.webmanifest" />
 

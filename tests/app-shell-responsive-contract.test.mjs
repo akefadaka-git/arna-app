@@ -30,14 +30,17 @@ test('shell layout retains reduced-motion and forced-colors accommodations', () 
   assert.match(shell, /outline-color:\s*Highlight/);
 });
 
-test('brand lockup uses the circular corporate emblem, bilingual identity and tagline', () => {
+test('brand lockup uses the corporate emblem, Amharic app name and active platform label', () => {
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /width="56"[\s\S]*height="56"/);
   assert.match(brand, /border-radius:\s*50%/);
-  assert.match(brand, /aranaBrandLabels\.tagline/);
-  assert.match(labels, /tagline:\s*'Lead by example • Build lasting trust'/);
+  assert.match(brand, /aranaBrandLabels\.productName/);
+  assert.match(brand, /VITE_PLATFORM_NAME/);
+  assert.match(brand, /data-testid="arna-brand-platform"/);
+  assert.doesNotMatch(brand, /@media\s*\(max-width:\s*639px\)[\s\S]*?arna-brand__platform[\s\S]*?display:\s*none/);
+  assert.match(labels, /tagline:\s*\{ am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' \}/);
 });
 
 test('notification control is connected to the authenticated notification center', () => {
@@ -48,20 +51,24 @@ test('notification control is connected to the authenticated notification center
   assert.ok(api.includes('/api/notifications/read-all'));
 });
 
-test('brand lockup uses the approved emblem, product name, and descriptive tagline', () => {
+test('brand lockup exposes the approved emblem, Amharic product name and platform identity', () => {
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /border-radius:\s*50%/);
   assert.match(brand, /width:\s*56px/);
   assert.match(brand, /aranaBrandLabels\.productName/);
-  assert.match(brand, /Maale Arna Smart System/);
+  assert.match(brand, /data-testid="arna-brand-platform"/);
 });
 
-test('header reserves a responsive second row for breadcrumbs on narrow screens', () => {
+test('mobile header actions scroll within their own row and desktop actions return inline', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
   assert.match(header, /flex-wrap:\s*wrap/);
   assert.match(header, /\.app-header__nav\s*\{[^}]*flex:\s*1 1 100%/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*1 1 100%[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
   assert.match(header, /\.app-header__nav,\s*\.app-header__actions\s*\{\s*order:\s*0/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*visible/s);
+  assert.match(header, /@media\s*\(min-width:\s*900px\)/);
+  assert.match(header, /@media\s*\(min-width:\s*640px\)/);
   assert.match(header, /flex-wrap:\s*nowrap/);
 });
 
@@ -102,7 +109,35 @@ test('E.C. is the default calendar and G.C. is a mutually exclusive preference',
 
 test('date-bearing views use the shared calendar formatter instead of dual calendar labels', () => {
   const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
-  const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
+  const copyright = readFileSync('src/layouts/shared/AranaCopyright.vue', 'utf8');
   assert.match(center, /formatCalendarDate\(value/);
-  assert.match(footer, /formatCalendarDate\(new Date\(\)/);
+  assert.match(copyright, /formatCalendarDate\(new Date\(\)/);
+});
+
+
+test('mobile footer attribution and legal links fill the available row', () => {
+  const footer = readFileSync('src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', 'utf8');
+  assert.match(footer, /\.arana-footer-content__copyright\s*\{[^}]*width:\s*100%/s);
+  assert.match(footer, /\.arana-footer-content__links\s*\{[^}]*width:\s*100%/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.arana-footer-content__copyright\s*\{[^}]*width:\s*auto/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.arana-footer-content__links\s*\{[^}]*width:\s*auto/s);
+});
+
+
+test('footer slot stacks on mobile and uses a two-track desktop grid', () => {
+  const footer = readFileSync('src/layouts/AppShell/AppFooter/AppFooter.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(footer, /\.app-footer__slot\s*\{[^}]*flex-direction:\s*column[^}]*align-items:\s*stretch/s);
+  assert.match(footer, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-footer__slot\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/s);
+  assert.match(shellLayout, /@media\s*\(min-width:\s*900px\)[\s\S]*\.app-shell__footer-preferences\s*\{[^}]*width:\s*auto[^}]*flex:\s*0 0 auto[^}]*justify-self:\s*end/s);
+});
+
+
+test('composed AppShell footer opts into stretch without changing default single-slot alignment', () => {
+  const footer = readFileSync('src/layouts/AppShell/AppFooter/AppFooter.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(footer, /stretchSlot\?: boolean/);
+  assert.match(footer, /:data-stretch-slot="stretchSlot \? 'true' : undefined"/);
+  assert.match(footer, /\.app-footer\[data-region-count='1'\]\[data-has-slot='true'\]\[data-stretch-slot='true'\] \.app-footer__slot\s*\{[^}]*flex:\s*1 1 auto/s);
+  assert.match(shellLayout, /<AppFooter[\s\S]*:stretch-slot="true"/);
 });

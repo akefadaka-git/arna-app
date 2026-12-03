@@ -7,9 +7,9 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.1.0
  Status:    ENHANCEMENT — narrow-container resilience
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §7.3, §9.1–§9.3
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §13.2, §15.1, §20.1, §22
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §7.3, §9.1–§9.3
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §13.2, §15.1, §20.1, §22
 
  -----------------------------------------------------------------------------
  Purpose
@@ -96,7 +96,7 @@ import type { IconName } from '@/components/primitives/BaseIcon';
 /**
  * The data state of the launcher surface.
  */
-export type LauncherGridState = 'loading' | 'error' | 'empty' | 'ready';
+export type LauncherGridState = 'loading' | 'error' | 'empty' | 'no-results' | 'ready';
 
 /**
  * Consumer-supplied, translated labels.
@@ -119,13 +119,26 @@ export interface LauncherGridLabels {
 
   /** Error-state retry button label. */
   readonly errorRetryLabel: string;
+
+  /** Accessible search label and placeholder. */
+  readonly searchLabel: string;
+  readonly searchPlaceholder: string;
+
+  /** Category filter labels. */
+  readonly categoryFilterLabel: string;
+  readonly categoryAllLabel: string;
+  readonly categoryLabels: Readonly<Record<string, string>>;
+
+  /** Empty state when search/category filters return no matches. */
+  readonly noResultsTitle: string;
+  readonly noResultsDescription: string;
 }
 
 export type { IconName };
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useLauncherStore } from '@/stores/launcher';
 import LauncherTile from '@/layouts/AppShell/LauncherTile';
 import LoadingState from '@/components/composites/LoadingState';
@@ -181,14 +194,51 @@ const emit = defineEmits<{
 const launcher = useLauncherStore();
 
 const applications = computed(() => launcher.applications);
+const searchQuery = ref('');
+const selectedCategory = ref('all');
+
+const categories = computed(() => [...new Set(
+  applications.value
+    .map((application) => application.category)
+    .filter((category): category is string => typeof category === 'string' && category.trim() !== ''),
+)].sort((left, right) => left.localeCompare(right)));
+
+watch(categories, (available) => {
+  if (selectedCategory.value !== 'all' && !available.includes(selectedCategory.value)) {
+    selectedCategory.value = 'all';
+  }
+});
+
+const filteredApplications = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase();
+
+  return applications.value.filter((application) => {
+    const categoryMatches = selectedCategory.value === 'all'
+      || application.category === selectedCategory.value;
+    if (!categoryMatches) return false;
+    if (query === '') return true;
+
+    const searchableFields = [
+      application.slug,
+      application.name_am,
+      application.name_en,
+      application.description_am,
+      application.description_en,
+      application.domain,
+    ];
+
+    return searchableFields.some((value) => value?.toLocaleLowerCase().includes(query) ?? false);
+  });
+});
 
 // -----------------------------------------------------------------------------
-// State derivation (loading > error > empty > ready)
+// State derivation (loading > error > empty > no-results > ready)
 // -----------------------------------------------------------------------------
 const state = computed<LauncherGridState>(() => {
   if (props.loading) return 'loading';
   if (props.error !== undefined && props.error !== null) return 'error';
   if (applications.value.length === 0) return 'empty';
+  if (filteredApplications.value.length === 0) return 'no-results';
   return 'ready';
 });
 
@@ -233,7 +283,7 @@ function onRetry(): void {
     />
 
     <!-- ============================================================
-         Empty
+         Empty — no applications are authorized and ready
          ============================================================ -->
     <EmptyState
       v-else-if="state === 'empty'"
@@ -242,15 +292,75 @@ function onRetry(): void {
     />
 
     <!-- ============================================================
-         Ready — the tile grid
+         Search and category filters — only authorized applications
+         ============================================================ -->
+    <div
+      v-if="applications.length > 0 && state !== 'loading' && state !== 'error'"
+      class="launcher-grid__controls"
+    >
+      <div class="launcher-grid__search">
+        <label for="launcher-grid-search">{{ labels.searchLabel }}</label>
+        <input
+          id="launcher-grid-search"
+          v-model="searchQuery"
+          type="search"
+          autocomplete="off"
+          :placeholder="labels.searchPlaceholder"
+          data-testid="launcher-grid-search"
+        />
+      </div>
+
+      <div
+        v-if="categories.length > 0"
+        class="launcher-grid__categories"
+        role="group"
+        :aria-label="labels.categoryFilterLabel"
+        data-testid="launcher-grid-categories"
+      >
+        <button
+          type="button"
+          class="launcher-grid__category"
+          :data-active="selectedCategory === 'all'"
+          :aria-pressed="selectedCategory === 'all'"
+          data-testid="launcher-grid-category"
+          @click="selectedCategory = 'all'"
+        >
+          {{ labels.categoryAllLabel }}
+        </button>
+        <button
+          v-for="category in categories"
+          :key="category"
+          type="button"
+          class="launcher-grid__category"
+          :data-active="selectedCategory === category"
+          :aria-pressed="selectedCategory === category"
+          data-testid="launcher-grid-category"
+          @click="selectedCategory = category"
+        >
+          {{ labels.categoryLabels[category] ?? category }}
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         No matches — filters never change the authorized source list
+         ============================================================ -->
+    <EmptyState
+      v-if="state === 'no-results'"
+      :title="labels.noResultsTitle"
+      :description="labels.noResultsDescription"
+    />
+
+    <!-- ============================================================
+         Ready — the filtered authorized tile grid
          ============================================================ -->
     <ul
-      v-else
+      v-if="state === 'ready'"
       class="launcher-grid__list"
       data-testid="launcher-grid-grid"
     >
       <li
-        v-for="app in applications"
+        v-for="app in filteredApplications"
         :key="app.slug"
         class="launcher-grid__item"
         data-testid="launcher-grid-item"
@@ -288,6 +398,77 @@ function onRetry(): void {
    to fill the row. See the response preamble §"Design note — auto-fill
    grid".
    ============================================================================ */
+.launcher-grid__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-3);
+  margin-block-end: var(--arna-space-5);
+}
+
+.launcher-grid__search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-2);
+  max-width: 36rem;
+}
+
+.launcher-grid__search label {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-medium);
+}
+
+.launcher-grid__search input {
+  width: 100%;
+  min-height: 44px;
+  padding-inline: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-md);
+  background: var(--arna-color-surface-page);
+  color: var(--arna-color-text-primary);
+  font: inherit;
+}
+
+.launcher-grid__search input:focus-visible {
+  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
+  outline-offset: var(--arna-focus-ring-offset);
+}
+
+.launcher-grid__categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--arna-space-2);
+}
+
+.launcher-grid__category {
+  min-height: 36px;
+  padding-inline: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-full);
+  background: var(--arna-color-surface-page);
+  color: var(--arna-color-text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--arna-font-size-body-sm);
+}
+
+.launcher-grid__category:hover {
+  border-color: var(--arna-color-border-strong);
+  color: var(--arna-color-text-primary);
+}
+
+.launcher-grid__category[data-active='true'] {
+  border-color: var(--arna-color-border-strong);
+  background: var(--arna-color-surface-accent);
+  color: var(--arna-color-text-primary);
+  font-weight: var(--arna-font-weight-semibold);
+}
+
+.launcher-grid__category:focus-visible {
+  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
+  outline-offset: var(--arna-focus-ring-offset);
+}
+
 .launcher-grid__list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));

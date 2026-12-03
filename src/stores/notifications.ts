@@ -7,7 +7,7 @@
  * Layer:     Stores (Architecture Freeze §13.2)
  * Version:   1.0.0
  * Status:    FROZEN
- * Author:    MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Author:    ARNA unified-platform architecture contract
  *              §13   State architecture
  *              §20.2 GET /api/notifications/* contract (DEPENDENCY MISSING)
  *

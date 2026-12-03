@@ -1,12 +1,21 @@
+import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.APP_SHELLS_URL ?? 'http://127.0.0.1:4175/tests/fixtures/app-shells.html';
-const surfaces = [
+const requestedSurface = process.env.APP_SHELL_SURFACE;
+const allSurfaces = [
   { key: 'workspace', label: 'Workspace' },
   { key: 'portal', label: 'Shareholder Portal' },
   { key: 'admin', label: 'Administration' },
+  { key: 'finance', label: 'Finance' },
 ];
+const surfaces = requestedSurface
+  ? allSurfaces.filter((surface) => surface.key === requestedSurface)
+  : allSurfaces;
+if (requestedSurface && surfaces.length === 0) {
+  throw new Error(`Unsupported APP_SHELL_SURFACE: ${requestedSurface}`);
+}
 const viewports = [
   { width: 320, height: 740 },
   { width: 360, height: 800 },
@@ -33,7 +42,7 @@ for (const surface of surfaces) {
     }
     await expect(root).toBeVisible();
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
-    await expect(page.getByTestId('arna-brand-product')).toContainText('ARNA');
+    await expect(page.getByTestId('arna-brand-product')).toContainText('ዓርና');
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
 
@@ -43,6 +52,9 @@ for (const surface of surfaces) {
     await expect(skip).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('app-shell-main')).toBeFocused();
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
@@ -53,10 +65,85 @@ for (const surface of surfaces) {
       expect(dimensions.document, `${surface.label} horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
     }
 
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
-    expect(serious.map((item) => item.id + ': ' + item.help), JSON.stringify(serious, null, 2)).toEqual([]);
+    await page.evaluate(async () => {
+      await Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => undefined)));
+      await document.fonts.ready;
+    });
+
+    const screenshotDirectory = 'artifacts/visual-review/platform-shells';
+    mkdirSync(screenshotDirectory, { recursive: true });
+
+    const themeCases = [
+      { key: 'light', colorScheme: 'dark', attribute: 'light' },
+      { key: 'dark', colorScheme: 'light', attribute: 'dark' },
+      { key: 'system-light', colorScheme: 'light', attribute: null },
+      { key: 'system-dark', colorScheme: 'dark', attribute: null },
+    ];
+
+    for (const themeCase of themeCases) {
+      await page.emulateMedia({ colorScheme: themeCase.colorScheme });
+      await page.evaluate((attribute) => {
+        if (attribute) document.documentElement.setAttribute('data-theme', attribute);
+        else document.documentElement.removeAttribute('data-theme');
+      }, themeCase.attribute);
+
+      for (const viewport of [
+        { width: 390, height: 844 },
+        { width: 768, height: 1024 },
+        { width: 1440, height: 960 },
+      ]) {
+        await page.setViewportSize(viewport);
+
+        if (surface.key === 'workspace' && themeCase.key === 'light' && viewport.width === 1440) {
+          const footerLayout = await page.evaluate(() => {
+            const footer = document.querySelector('[data-testid="app-footer-root"]');
+            const slot = footer?.querySelector('[data-testid="app-footer-slot"]');
+            const legal = slot?.querySelector('.arana-footer-content');
+            const preferences = slot?.querySelector('.app-shell__footer-preferences');
+            const measure = (element) => {
+              if (!element) return null;
+              const rect = element.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              return {
+                width: Math.round(rect.width),
+                display: style.display,
+                flex: style.flex,
+                gridTemplateColumns: style.gridTemplateColumns,
+                minWidth: style.minWidth,
+              };
+            };
+            return {
+              attributes: {
+                regionCount: footer?.getAttribute('data-region-count'),
+                stretchSlot: footer?.getAttribute('data-stretch-slot'),
+              },
+              footer: measure(footer),
+              slot: measure(slot),
+              legal: measure(legal),
+              preferences: measure(preferences),
+              slotChildCount: slot?.children.length ?? 0,
+            };
+          });
+          console.log('ARNA footer runtime layout', JSON.stringify(footerLayout));
+          expect(footerLayout.attributes.stretchSlot).toBe('true');
+          expect(footerLayout.slot.display).toBe('grid');
+          expect(footerLayout.slot.flex).toBe('1 1 auto');
+          expect(footerLayout.slot.width).toBeGreaterThan(600);
+          expect(footerLayout.legal.width).toBeGreaterThan(800);
+          expect(footerLayout.preferences.width).toBeLessThan(400);
+        }
+
+        await page.screenshot({
+          path: `${screenshotDirectory}/${surface.key}-${themeCase.key}-${viewport.width}.png`,
+          fullPage: true,
+        });
+      }
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+      expect(serious.map((item) => item.id + ': ' + item.help), JSON.stringify(serious, null, 2)).toEqual([]);
+    }
   });
 }

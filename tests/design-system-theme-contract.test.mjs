@@ -11,11 +11,12 @@ const card = read('src/components/patterns/Card/Card.vue');
 const table = read('src/components/patterns/DataTable/DataTable.vue');
 const modal = read('src/components/composites/Modal/Modal.vue');
 
-test('all four application entry points import the shared theme layer', () => {
+test('all five application entry points import the shared theme layer', () => {
   for (const entry of [
     'workspace-entry/main.ts',
     'portal-entry/main.ts',
     'admin-entry/main.ts',
+    'finance-entry/main.ts',
     'public-entry/main.ts',
   ]) {
     assert.match(read(entry), /import\s+['"]@\/styles\/themes\.css['"]/,
@@ -142,11 +143,12 @@ test('theme preference control is available on authenticated, authentication, an
   assert.ok(publicEntry.includes('initializeThemePreference()'));
 });
 
-test('all application entry documents default to Amharic and runtime locale updates document language', () => {
+test('all five application entry documents default to Amharic and runtime locale updates document language', () => {
   for (const entry of [
     'workspace-entry/index.html',
     'portal-entry/index.html',
     'admin-entry/index.html',
+    'finance-entry/index.html',
     'public-entry/index.html',
   ]) {
     assert.match(read(entry), /<html\s+lang="am"/, `${entry} must default to Amharic`);
@@ -154,4 +156,73 @@ test('all application entry documents default to Amharic and runtime locale upda
   assert.ok(appRoot.includes('document.documentElement.lang = value'));
   assert.ok(theme.includes('html[lang="am"] body'));
   assert.ok(theme.includes('html[lang="en"] body'));
+});
+
+
+test('Finance entry uses the shared ARNA first-paint and platform metadata contract', () => {
+  const financeEntry = read('finance-entry/index.html');
+  assert.ok(financeEntry.includes('<title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>'));
+  assert.ok(financeEntry.includes('name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"'));
+  assert.ok(financeEntry.includes('media="(prefers-color-scheme: light)"'));
+  assert.ok(financeEntry.includes('media="(prefers-color-scheme: dark)"'));
+  assert.ok(financeEntry.includes('rel="icon" type="image/png" href="/favicon.png"'));
+  assert.ok(financeEntry.includes('rel="apple-touch-icon" href="/favicon.png"'));
+  assert.equal(financeEntry.split('rel="preload"').length - 1, 1);
+  assert.ok(financeEntry.includes('role="status" aria-live="polite"'));
+  assert.ok(financeEntry.includes('prefers-reduced-motion: reduce'));
+  assert.ok(!financeEntry.includes('favicon.svg'));
+  assert.ok(!financeEntry.includes('#142C3B'));
+  assert.ok(!financeEntry.includes('#1d6b72'));
+});
+
+
+function paletteHex(token) {
+  const line = tokens.split('\n').find((candidate) => candidate.trim().startsWith(token + ':'));
+  assert.ok(line, `Missing palette value for ${token}`);
+  const value = line.slice(line.indexOf(':') + 1).trim().replace(/;$/, '');
+  assert.match(value, /^#[0-9a-f]{6}$/i);
+  return value;
+}
+
+function relativeLuminance(hex) {
+  const channels = hex.slice(1).match(/../g).map((part) => parseInt(part, 16) / 255);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrastRatio(foreground, background) {
+  const a = relativeLuminance(foreground);
+  const b = relativeLuminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test('light and dark tertiary/muted text roles meet WCAG AA on shell surfaces', () => {
+  assert.doesNotMatch(appShell, /--arna-color-text-(?:tertiary|muted):/);
+  assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-600)'));
+  assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-600)'));
+  assert.ok(theme.includes('--arna-color-text-tertiary: var(--arna-color-neutral-300)'));
+  assert.ok(theme.includes('--arna-color-text-muted: var(--arna-color-neutral-400)'));
+  assert.ok(theme.includes('--arna-color-text-brand: var(--arna-color-crimson-200)'));
+  assert.ok(theme.includes('--arna-color-action-link: var(--arna-color-crimson-200)'));
+  assert.ok(theme.includes('--arna-color-action-link-hover: var(--arna-color-crimson-100)'));
+
+  const lightForeground = paletteHex('--arna-color-neutral-600');
+  const lightSurface = paletteHex('--arna-color-neutral-100');
+  const darkTertiary = paletteHex('--arna-color-neutral-300');
+  const darkMuted = paletteHex('--arna-color-neutral-400');
+  const darkSurface = paletteHex('--arna-color-neutral-800');
+  const darkBrand = paletteHex('--arna-color-crimson-200');
+  const darkBrandHover = paletteHex('--arna-color-crimson-100');
+
+  assert.ok(contrastRatio(lightForeground, lightSurface) >= 4.5,
+    `Light tertiary/muted text must meet 4.5:1 (got ${contrastRatio(lightForeground, lightSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkTertiary, darkSurface) >= 4.5,
+    `Dark tertiary text must meet 4.5:1 (got ${contrastRatio(darkTertiary, darkSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkMuted, darkSurface) >= 4.5,
+    `Dark muted text must meet 4.5:1 (got ${contrastRatio(darkMuted, darkSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkBrand, darkSurface) >= 4.5,
+    `Dark brand/link text must meet 4.5:1 (got ${contrastRatio(darkBrand, darkSurface).toFixed(2)}:1)`);
+  assert.ok(contrastRatio(darkBrandHover, darkSurface) >= 4.5,
+    `Dark brand/link hover text must meet 4.5:1 (got ${contrastRatio(darkBrandHover, darkSurface).toFixed(2)}:1)`);
 });

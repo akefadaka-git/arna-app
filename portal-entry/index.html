@@ -70,23 +70,18 @@
                the noscript fallback, and the Vite entry <script> are
                byte-for-byte identical to 1.1.0.
 
-      1.3.0  — SVG favicon and Web App Manifest (L-2.5):
-               · Added a <link rel="icon" type="image/svg+xml" />
-                 reference to /favicon.svg, placed BEFORE the existing
-                 PNG favicon reference. Browsers that support SVG
-                 favicons (Chrome 80+, Firefox 90+, Safari 14+,
-                 Edge, every modern mobile browser) use the SVG;
-                 those that do not fall through to the next icon
-                 reference, which is the existing PNG.
+      1.3.0  — Web App Manifest and canonical PNG favicon (L-2.5):
+               · The approved /favicon.png remains the sole active
+                 favicon. The draft /favicon.svg is not approved and
+                 must not be linked by any host until formally
+                 approved as the replacement.
                · Added a <link rel="manifest" /> reference to
                  /manifest.webmanifest. The manifest is shared with
                  the workspace build — Vite copies public/ into both
                  output directories, so dist/manifest.webmanifest and
                  dist-portal/manifest.webmanifest are byte-identical.
-               · No existing meta tag, link, script, noscript
-                 fallback, or inline preloader style changed. The
-                 file is byte-for-byte identical to 1.2.0 except for
-                 the two new <link> elements and this revision entry.
+               · The canonical PNG favicon link remains unchanged.
+                 No favicon asset was replaced.
 
                The change is the portal counterpart of L-2.4
                (workspace-entry/index.html 1.3.0). The two entry
@@ -111,7 +106,7 @@
       and are not repeated here.
 
       ---------------------------------------------------------------------
-      Why <title>ARNA Shareholder Portal</title>
+      Why <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
       ---------------------------------------------------------------------
       The portal is presented to shareholders as the public-facing
       brand surface. The workspace uses the shorter project name
@@ -209,9 +204,9 @@
 
     <!--
       Title. Overwritten by the router on mount. See the file header
-      comment §"Why <title>Maale Arna Portal</title>".
+      comment §"Why <title>%VITE_APP_NAME%</title>".
     -->
-    <title>Maale Arna Portal</title>
+    <title>%VITE_APP_NAME% — %VITE_PLATFORM_NAME%</title>
 
     <!--
       Description. Consumed by search engines and by social-platform
@@ -261,14 +256,14 @@
       Application name. Used by Android when the site is added to the
       home screen.
     -->
-    <meta name="application-name" content="ARNA Shareholder Portal" />
+    <meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS home-screen title. Deliberately shorter than the
       application-name above — see the file header comment §"iOS
       home-screen title".
     -->
-    <meta name="apple-mobile-web-app-title" content="ARNA" />
+    <meta name="apple-mobile-web-app-title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
 
     <!--
       iOS status bar style. "default" respects the user's light/dark
@@ -290,8 +285,8 @@
       shareholder audience rather than for internal operators.
     -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ARNA" />
-    <meta property="og:title" content="ARNA Shareholder Portal" />
+    <meta property="og:site_name" content="ዓርና" />
+    <meta property="og:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       property="og:description"
       content="View your share holdings, dividend history, and account information."
@@ -307,7 +302,7 @@
       entry) to "summary_large_image".
     -->
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="ARNA Shareholder Portal" />
+    <meta name="twitter:title" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%" />
     <meta
       name="twitter:description"
       content="View your share holdings, dividend history, and account information."

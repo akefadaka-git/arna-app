@@ -7,8 +7,8 @@
  * Layer:     Features (Stage 12 — Authentication UI)
  * Version:   1.1.0
  * Status:    ACTIVE — Owner-authorized enhancement
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6, §11, §12
- *            MASES_PHASE_2_UI_COMPONENT_CATALOG.md §26.1, §26.2
+ * Authority: ARNA unified-platform architecture contract §6, §11, §12
+ *            ARNA shared UI component contract §26.1, §26.2
  *            Verified against:
  *              App\Http\Controllers\Auth\AuthController.php
  *              routes/api.php

@@ -7,9 +7,8 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.2.0
  Status:    ENHANCEMENT — forced-colors accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.x (Layout)
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1, §22 STAGE 11
+ Authority: ARNA unified five-host integration contract A2 §4
+            ARNA GUI design specification v1.1
 
  -----------------------------------------------------------------------------
  Revision history
@@ -586,8 +585,8 @@ function onToggleClick(): void {
   font-family: inherit;
 }
 
-/* Tablet and up: the wider desktop chrome rhythm. */
-@media (min-width: 640px) {
+/* Desktop and up (900px+): the wider single-row chrome rhythm. */
+@media (min-width: 900px) {
   .app-header__nav,
   .app-header__actions {
     order: 0;
@@ -599,7 +598,10 @@ function onToggleClick(): void {
 
   .app-header__actions {
     flex: 0 0 auto;
+    min-width: auto;
     max-width: none;
+    overflow: visible;
+    justify-content: flex-end;
   }
 
   .app-header {
@@ -679,7 +681,7 @@ function onToggleClick(): void {
    Nav region
    ---------------------------------------------------------------------------
    Center-anchored, this is the elastic region between the brand and
-   actions. On mobile it occupies a dedicated second row; at tablet
+   actions. On mobile it occupies a dedicated second row; at desktop
    widths it grows into the space between the fixed brand and actions.
    `min-width: 0` prevents a long unbreakable child from forcing the
    entire header wider than the viewport. Inline overflow is scrollable
@@ -705,22 +707,27 @@ function onToggleClick(): void {
 /* ---------------------------------------------------------------------------
    Actions region
    ---------------------------------------------------------------------------
-   Right-anchored, does not shrink. The three current controls
-   (notifications bell, tenant switcher, user menu) each reserve
-   their own intrinsic width, so the cluster's width is the sum of
-   those plus two gaps. `flex-shrink: 0` keeps the cluster at its
-   natural size and forces the nav region to yield instead — the
-   correct priority order for chrome: identity and actions are fixed,
-   navigation is elastic.
+   MOBILE: a full-width horizontal scroller beneath the brand row.
+   Its min-width: 0 and max-width: 100% constrain the scrollport to
+   the viewport; controls retain their intrinsic hit areas and remain
+   reachable by touch, trackpad, mouse wheel and keyboard focus.
+   DESKTOP AND UP (900px+): returns to its intrinsic width at the trailing edge.
    --------------------------------------------------------------------------- */
 .app-header__actions {
   display: flex;
   order: 3;
   align-items: center;
   gap: var(--arna-space-2);
-  flex: 1 1 auto;
-  justify-content: flex-end;
+  flex: 1 1 100%;
+  justify-content: flex-start;
+  min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--arna-space-2);
+  scrollbar-color: var(--arna-color-border-strong) transparent;
+  scrollbar-width: thin;
 }
 
 /* ============================================================================

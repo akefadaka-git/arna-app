@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
 import { formatCalendarDate } from '@/core/dates/calendar';
+import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
@@ -22,7 +23,7 @@ async function load(): Promise<void> {
   loading.value = true; failed.value = false;
   try {
     entry.value = await fetchCorporateEntry(type, locale.value, slug);
-    document.title = `${entry.value.seo?.title ?? entry.value.title} | ARNA`;
+    document.title = composeDocumentTitle(entry.value.seo?.title ?? entry.value.title);
     document.documentElement.lang = locale.value;
     const description = entry.value.summary || entry.value.body.slice(0, 160);
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -33,7 +34,7 @@ async function load(): Promise<void> {
     ogTitle.content = document.title;
     let siteName = document.querySelector<HTMLMetaElement>('meta[property="og:site_name"]');
     if (!siteName) { siteName = document.createElement('meta'); siteName.setAttribute('property', 'og:site_name'); document.head.append(siteName); }
-    siteName.content = 'ARNA';
+    siteName.content = 'ዓርና';
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
     canonical.href = entry.value.seo?.canonical_url ?? window.location.href;

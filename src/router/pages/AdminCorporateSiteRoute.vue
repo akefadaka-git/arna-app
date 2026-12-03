@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
+import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
+import { corporateMediaAssetUrl, resolveCorporateMediaUrl } from '@/features/public-site/api';
 import Card from '@/components/patterns/Card';
 import {
   createCorporatePage,
   updateCorporatePage,
   createCorporateEntry,
   updateCorporateEntry,
-  listCorporatePages,
-  listCorporateEntries,
-  listCorporateInquiries,
+  listAllCorporatePages,
+  listAllCorporateEntries,
+  listAllCorporateInquiries,
+  listAllCorporateMedia,
   reviewCorporatePage,
   reviewCorporateEntry,
   scanCorporateMedia,
@@ -17,6 +20,9 @@ import {
   updateCorporateInquiry,
   updateCorporatePageLifecycle,
   updateCorporateEntryLifecycle,
+  getCorporatePageHistory,
+  getCorporateEntryHistory,
+  type CorporateContentHistoryRecord,
   type CorporateLifecycleAction,
   type CorporatePageRecord,
   type CorporateEntryRecord,
@@ -25,8 +31,13 @@ import {
 
 const tab = ref<'pages' | 'editorial' | 'inquiries'>('pages');
 const pages = ref<CorporatePageRecord[]>([]);
+const approvedMedia = ref<CorporateEntryRecord[]>([]);
 const entries = ref<CorporateEntryRecord[]>([]);
 const inquiries = ref<CorporateInquiryRecord[]>([]);
+const history = ref<CorporateContentHistoryRecord[]>([]);
+const historyTitle = ref('');
+const showHistory = ref(false);
+const historyLoading = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const showDeleted = ref(false);
@@ -42,17 +53,20 @@ const summaryEn = ref('');
 const bodyAm = ref('');
 const bodyEn = ref('');
 type EditableItem = { title: string; body: string; [key: string]: unknown };
-type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; [key: string]: unknown };
+type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; media_url: string; media_mime: string; media_caption: string; [key: string]: unknown };
 type EditableSection = {
   id: string;
   type: string;
   content: { am: EditableLocaleContent; en: EditableLocaleContent; visible?: boolean; [key: string]: unknown };
 };
 const sectionsDraft = ref<EditableSection[]>([]);
+const showPagePreview = ref(false);
+const pagePreviewLocale = ref<'am' | 'en'>('am');
 const pageSeoAmJson = ref('{}');
 const pageSeoEnJson = ref('{}');
 const selectedPage = ref<CorporatePageRecord | null>(null);
 const scheduleAt = ref('');
+const pageReviewNote = ref('');
 const entryType = ref('news');
 const entrySlugAm = ref('');
 const entrySlugEn = ref('');
@@ -82,6 +96,10 @@ function parseJsonObject(value: string, label: string): Record<string, unknown> 
   return parsed as Record<string, unknown>;
 }
 
+function safePreviewUrl(value: string): string {
+  return resolveCorporateMediaUrl(value);
+}
+
 function isCommunitySection(section: Pick<EditableSection, 'type'>): boolean {
   return ['community_responsibility', 'community-responsibility', 'responsibility'].includes(section.type.toLowerCase());
 }
@@ -104,6 +122,9 @@ function normalizeSections(input: readonly Record<string, unknown>[] = []): Edit
         cta_url: String(value.cta_url ?? ''),
         image_url: String(value.image_url ?? ''),
         image_alt: String(value.image_alt ?? ''),
+        media_url: String(value.media_url ?? ''),
+        media_mime: String(value.media_mime ?? ''),
+        media_caption: String(value.media_caption ?? ''),
         items: items.map((item) => ({ ...item, title: String(item.title ?? ''), body: String(item.body ?? item.description ?? '') })),
       };
     };
@@ -127,10 +148,32 @@ function addSection(): void {
     type: 'text',
     content: {
       visible: true,
-      am: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '' },
-      en: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '' },
+      am: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '', media_url: '', media_mime: '', media_caption: '' },
+      en: { title: '', body: '', items: [], cta_label: '', cta_url: '', image_url: '', image_alt: '', media_url: '', media_mime: '', media_caption: '' },
     },
   });
+}
+
+function applyApprovedMedia(section: EditableSection, locale: 'am' | 'en', event: Event): void {
+  const target = event.target;
+  const publicId = target instanceof HTMLSelectElement ? target.value : '';
+  if (!publicId) return;
+  const asset = approvedMedia.value.find((entry) => entry.public_id === publicId);
+  if (!asset) return;
+  const assetUrl = corporateMediaAssetUrl(asset.public_id);
+  const title = asset.translations[locale]?.title ?? asset.translations.am?.title ?? asset.translations.en?.title ?? '';
+  const mime = String(asset.asset_mime ?? '').toLowerCase();
+  if (mime.startsWith('image/')) {
+    section.content[locale].image_url = assetUrl;
+    section.content[locale].media_url = '';
+    section.content[locale].media_mime = '';
+    if (!section.content[locale].image_alt.trim()) section.content[locale].image_alt = title;
+  } else if (mime === 'application/pdf' || mime === 'video/mp4') {
+    section.content[locale].media_url = assetUrl;
+    section.content[locale].media_mime = mime;
+    section.content[locale].image_url = '';
+    section.content[locale].media_caption = title;
+  }
 }
 
 function addSectionItem(section: EditableSection, locale: 'am' | 'en'): void {
@@ -166,12 +209,16 @@ async function refresh(): Promise<void> {
   error.value = '';
   try {
     if (tab.value === 'pages') {
-      const result = await listCorporatePages(showDeleted.value);
-      pages.value = result.data;
+      const [loadedPages, media] = await Promise.all([
+        listAllCorporatePages(showDeleted.value),
+        listAllCorporateMedia(),
+      ]);
+      pages.value = loadedPages;
+      approvedMedia.value = media.filter((entry) => entry.status === 'published' && entry.is_enabled && entry.payload?.scan_status === 'clean' && !entry.deleted_at && !entry.archived_at);
     } else if (tab.value === 'editorial') {
-      entries.value = await listCorporateEntries(showDeleted.value);
+      entries.value = await listAllCorporateEntries(showDeleted.value);
     } else {
-      inquiries.value = await listCorporateInquiries();
+      inquiries.value = await listAllCorporateInquiries();
     }
   } catch {
     error.value = 'Unable to load this queue. Confirm your permission and API availability.';
@@ -248,11 +295,12 @@ function clearPageEditor(): void {
   sectionsDraft.value = []; pageSeoAmJson.value = '{}'; pageSeoEnJson.value = '{}';
 }
 
-async function pageAction(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish'): Promise<void> {
+async function pageAction(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish' | 'reject' | 'request_changes'): Promise<void> {
   saving.value = true;
   error.value = '';
   try {
-    await reviewCorporatePage(page, decision, decision === 'schedule' ? scheduleAt.value : undefined);
+    await reviewCorporatePage(page, decision, decision === 'schedule' ? scheduleAt.value : undefined, ['reject', 'request_changes'].includes(decision) ? pageReviewNote.value.trim() : undefined);
+    if (['reject', 'request_changes'].includes(decision)) pageReviewNote.value = '';
     notice.value = `Page ${decision} action completed.`;
     await refresh();
   } catch {
@@ -400,6 +448,32 @@ async function inquiryStatus(inquiry: CorporateInquiryRecord, status: string): P
   }
 }
 
+async function openPageHistory(page: CorporatePageRecord): Promise<void> {
+  showHistory.value = true;
+  historyTitle.value = page.translations.am?.title ?? page.page_key;
+  historyLoading.value = true;
+  history.value = [];
+  try { history.value = (await getCorporatePageHistory(page)).data; }
+  catch { error.value = 'Unable to load this page history. Confirm your permission and API availability.'; }
+  finally { historyLoading.value = false; }
+}
+
+async function openEntryHistory(entry: CorporateEntryRecord): Promise<void> {
+  showHistory.value = true;
+  historyTitle.value = entry.translations.am?.title ?? entry.entry_type;
+  historyLoading.value = true;
+  history.value = [];
+  try { history.value = (await getCorporateEntryHistory(entry)).data; }
+  catch { error.value = 'Unable to load this editorial history. Confirm your permission and API availability.'; }
+  finally { historyLoading.value = false; }
+}
+
+function closeHistory(): void {
+  showHistory.value = false;
+  history.value = [];
+  historyTitle.value = '';
+}
+
 function setTab(next: 'pages' | 'editorial' | 'inquiries'): void {
   tab.value = next;
   void refresh();
@@ -420,6 +494,23 @@ onMounted(() => void refresh());
       <p v-if="error" class="corporate-admin__error" role="alert">{{ error }}</p>
       <p v-if="notice" class="corporate-admin__notice" role="status">{{ notice }}</p>
       <p v-if="loading" role="status">Loading…</p>
+      <section v-if="showHistory" class="corporate-admin__history" aria-labelledby="history-heading">
+        <div class="corporate-admin__builder-heading">
+          <div><h2 id="history-heading">Version history · {{ historyTitle }}</h2><p class="corporate-admin__help">Recorded editor, action, version and approval events for this content item.</p></div>
+          <button type="button" @click="closeHistory">Close history</button>
+        </div>
+        <p v-if="historyLoading" role="status">Loading history…</p>
+        <ol v-else-if="history.length">
+          <li v-for="event in history" :key="event.id">
+            <strong>{{ event.action }}</strong>
+            <span>v{{ event.new_values.version ?? event.old_values.version ?? '—' }} · {{ event.new_values.status ?? event.old_values.status ?? '—' }}</span>
+            <small>{{ event.actor_email || (event.actor_id ? `User #${event.actor_id}` : 'Unknown actor') }} · {{ new Date(event.created_at).toLocaleString() }}</small>
+            <p v-if="event.new_values.changed_fields?.length">Changed: {{ event.new_values.changed_fields.join(', ') }}</p>
+            <p v-if="event.new_values.moderation_note">Reviewer note: {{ event.new_values.moderation_note }}</p>
+          </li>
+        </ol>
+        <p v-else-if="!historyLoading">No history events recorded.</p>
+      </section>
 
       <section v-if="tab === 'pages'" aria-labelledby="pages-heading">
         <h2 id="pages-heading">Create a bilingual page draft</h2>
@@ -443,7 +534,7 @@ onMounted(() => void refresh());
               <div class="corporate-admin__section-toolbar">
                 <label>Section type
                   <select v-model="section.type" :disabled="isCommunitySection(section)">
-                    <option value="hero">Hero</option><option value="text">Text</option><option value="feature_grid">Feature grid</option><option value="business_areas">Business areas</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
+                    <option value="hero">Hero</option><option value="text">Text</option><option value="feature_grid">Feature grid</option><option value="business_areas">Business areas</option><option value="media">Media</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
                   </select>
                 </label>
                 <label class="corporate-admin__visibility"><input v-model="section.content.visible" type="checkbox" :disabled="isCommunitySection(section)" /> Visible on public site</label>
@@ -460,7 +551,9 @@ onMounted(() => void refresh());
                   <label>የአዝራር ጽሑፍ <input v-model="section.content.am.cta_label" maxlength="100" /></label>
                   <label>የአዝራር አገናኝ <input v-model="section.content.am.cta_url" maxlength="1000" /></label>
                   <label>የምስል አገናኝ <input v-model="section.content.am.image_url" maxlength="1000" /></label>
+                  <label>የሚዲያ ቤተ-መጽሐፍት <select @change="applyApprovedMedia(section, 'am', $event)"><option value="">የተፈቀደ ሚዲያ ይምረጡ</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.am?.title || asset.translations.en?.title || asset.public_id }} · {{ asset.asset_mime || 'media' }}</option></select></label>
                   <label>የምስል መግለጫ <input v-model="section.content.am.image_alt" maxlength="300" /></label>
+                  <label>የሚዲያ መግለጫ <input v-model="section.content.am.media_caption" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>የይዘት ንጥሎች</h4>
                     <div v-for="(item, itemIndex) in section.content.am.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>ርዕስ <input v-model="item.title" maxlength="180" /></label>
@@ -476,7 +569,9 @@ onMounted(() => void refresh());
                   <label>Call-to-action label <input v-model="section.content.en.cta_label" maxlength="100" /></label>
                   <label>Call-to-action URL <input v-model="section.content.en.cta_url" maxlength="1000" /></label>
                   <label>Image URL <input v-model="section.content.en.image_url" maxlength="1000" /></label>
+                  <label>Approved media library <select @change="applyApprovedMedia(section, 'en', $event)"><option value="">Select approved media</option><option v-for="asset in approvedMedia" :key="asset.public_id" :value="asset.public_id">{{ asset.translations.en?.title || asset.translations.am?.title || asset.public_id }} · {{ asset.asset_mime || 'media' }}</option></select></label>
                   <label>Image alternative text <input v-model="section.content.en.image_alt" maxlength="300" /></label>
+                  <label>Media caption <input v-model="section.content.en.media_caption" maxlength="300" /></label>
                   <div class="corporate-admin__items"><h4>Content items</h4>
                     <div v-for="(item, itemIndex) in section.content.en.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>Title <input v-model="item.title" maxlength="180" /></label>
@@ -489,20 +584,52 @@ onMounted(() => void refresh());
               </div>
             </fieldset>
           </div>
+          <section class="corporate-admin__draft-preview" aria-label="Unsaved public page preview">
+            <div class="corporate-admin__builder-heading">
+              <div><h3>Draft preview</h3><p class="corporate-admin__help">Preview the current unsaved page content. It remains private until independently approved and published.</p></div>
+              <button type="button" :aria-expanded="showPagePreview" @click="showPagePreview = !showPagePreview">{{ showPagePreview ? 'Hide preview' : 'Preview draft' }}</button>
+            </div>
+            <div v-if="showPagePreview" class="corporate-admin__preview-surface" :lang="pagePreviewLocale">
+              <div class="corporate-admin__actions" role="group" aria-label="Preview language">
+                <button type="button" :aria-pressed="pagePreviewLocale === 'am'" @click="pagePreviewLocale = 'am'">አማርኛ</button>
+                <button type="button" :aria-pressed="pagePreviewLocale === 'en'" @click="pagePreviewLocale = 'en'">English</button>
+              </div>
+              <p class="eyebrow">{{ pageKey || 'corporate-page' }}</p>
+              <h2>{{ pagePreviewLocale === 'am' ? titleAm : titleEn }}</h2>
+              <p v-if="pagePreviewLocale === 'am' ? summaryAm : summaryEn">{{ pagePreviewLocale === 'am' ? summaryAm : summaryEn }}</p>
+              <p v-if="pagePreviewLocale === 'am' ? bodyAm : bodyEn">{{ pagePreviewLocale === 'am' ? bodyAm : bodyEn }}</p>
+              <section v-for="(section, index) in sectionsDraft.filter((item) => item.content.visible !== false)" :key="section.id || index" class="corporate-admin__preview-section">
+                <h3 v-if="section.content[pagePreviewLocale].title">{{ section.content[pagePreviewLocale].title }}</h3>
+                <p v-if="section.content[pagePreviewLocale].body">{{ section.content[pagePreviewLocale].body }}</p>
+                <img v-if="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :src="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :alt="section.content[pagePreviewLocale].image_alt || section.content[pagePreviewLocale].title" loading="lazy">
+                <CorporateMediaAsset v-if="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :url="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :mime="section.content[pagePreviewLocale].media_mime" :caption="section.content[pagePreviewLocale].media_caption" :locale="pagePreviewLocale" />
+                <ul v-if="section.content[pagePreviewLocale].items.length">
+                  <li v-for="(item, itemIndex) in section.content[pagePreviewLocale].items" :key="itemIndex">
+                    <strong>{{ item.title }}</strong><p>{{ item.body }}</p>
+                  </li>
+                </ul>
+                <a v-if="section.content[pagePreviewLocale].cta_label && safePreviewUrl(section.content[pagePreviewLocale].cta_url)" :href="safePreviewUrl(section.content[pagePreviewLocale].cta_url)">{{ section.content[pagePreviewLocale].cta_label }}</a>
+              </section>
+            </div>
+          </section>
           <label>Amharic SEO metadata — JSON <textarea v-model="pageSeoAmJson" rows="5" spellcheck="false" /></label>
           <label>English SEO metadata — JSON <textarea v-model="pageSeoEnJson" rows="5" spellcheck="false" /></label>
           <button type="submit" :disabled="saving">{{ selectedPage ? "Update draft" : "Save draft" }}</button>
           <button v-if="selectedPage" type="button" :disabled="saving" @click="clearPageEditor">Cancel edit</button>
         </form>
         <h2>Page register</h2>
+        <label>Reviewer note (required for rejection or requested changes) <input v-model="pageReviewNote" maxlength="1000" /></label>
         <label class="corporate-admin__visibility"><input v-model="showDeleted" type="checkbox" @change="refresh" /> Show archived and deleted records</label>
         <ul class="corporate-admin__list">
           <li v-for="page in pages" :key="page.id">
             <div><strong>{{ page.translations?.am?.title ?? page.page_key }}</strong><small>{{ page.slug_en }} · v{{ page.version }} · {{ page.status }}</small></div>
             <div class="corporate-admin__actions">
               <button type="button" :disabled="saving" @click="editPage(page)">Edit</button>
+              <button type="button" :disabled="saving" @click="openPageHistory(page)">History</button>
               <button v-if="page.status === 'draft' && page.translations.am?.title && page.translations.en?.title && page.slug_am && page.slug_en" type="button" :disabled="saving" @click="pageAction(page, 'approve')">Approve</button>
               <button v-if="page.status === 'approved'" type="button" :disabled="saving" @click="pageAction(page, 'publish')">Publish</button>
+              <button v-if="['draft', 'approved'].includes(page.status)" type="button" :disabled="saving || !pageReviewNote.trim()" @click="pageAction(page, 'request_changes')">Request changes</button>
+              <button v-if="['draft', 'approved'].includes(page.status)" type="button" :disabled="saving || !pageReviewNote.trim()" @click="pageAction(page, 'reject')">Reject</button>
               <input v-if="page.status === 'approved'" v-model="scheduleAt" aria-label="Schedule date and time" type="datetime-local" />
               <button v-if="page.status === 'approved'" type="button" :disabled="saving || !scheduleAt" @click="pageAction(page, 'schedule')">Schedule</button>
               <button v-if="page.status === 'published' || page.status === 'scheduled'" type="button" :disabled="saving" @click="pageAction(page, 'unpublish')">Unpublish</button>
@@ -551,6 +678,7 @@ onMounted(() => void refresh());
             <div><strong>{{ entry.translations?.am?.title ?? entry.entry_type }}</strong><small>{{ entry.entry_type }} · {{ entry.status }} · v{{ entry.version }}</small></div>
             <div class="corporate-admin__actions">
               <button type="button" :disabled="saving" @click="editEntry(entry)">Edit</button>
+              <button type="button" :disabled="saving" @click="openEntryHistory(entry)">History</button>
               <button v-if="entry.entry_type === 'media' && entry.status === 'draft'" type="button" :disabled="saving" @click="scanEntry(entry)">Run media scan</button>
               <button v-if="entry.status === 'draft' && entry.translations.am?.title && entry.translations.en?.title && entry.slug_am && entry.slug_en" type="button" :disabled="saving" @click="entryAction(entry, 'approve')">Approve</button>
               <button v-if="entry.status === 'approved'" type="button" :disabled="saving" @click="entryAction(entry, 'publish')">Publish</button>
@@ -614,4 +742,12 @@ onMounted(() => void refresh());
 .corporate-admin__error { color: var(--status-danger-text); }
 .corporate-admin__notice { color: var(--status-success-text); }
 @media (max-width: 680px) { .corporate-admin__form, .corporate-admin__section-languages { grid-template-columns: 1fr; } .corporate-admin__list li { align-items: stretch; } }
+ .corporate-admin__history { margin-block: 1.5rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: .75rem; }
+.corporate-admin__history ol { display: grid; gap: .75rem; padding-left: 1.5rem; }
+.corporate-admin__history li { padding: .75rem; border: 1px solid var(--border-subtle); border-radius: .5rem; }
+.corporate-admin__history small { display: block; color: var(--text-muted); margin-top: .25rem; }
+.corporate-admin__preview-surface { margin-top: 1rem; padding: 1.5rem; border: 1px solid var(--arna-border-subtle, #cbd5e1); border-radius: 1rem; background: var(--arna-surface, #fff); }
+.corporate-admin__preview-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--arna-border-subtle, #cbd5e1); }
+.corporate-admin__preview-surface img { display: block; max-width: 100%; max-height: 24rem; object-fit: contain; border-radius: .75rem; }
+.corporate-admin__preview-surface li { margin-block: .5rem; }
 </style>

@@ -2,9 +2,13 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { api } from '@/core/api/client';
+import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
-import { formatCalendarDate } from '@/core/dates/calendar';
-import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, submitCorporateInquiry, submitCorporateOpportunity, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
+import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
+import CorporateEntryFeed from '@/public-site/components/CorporateEntryFeed.vue';
+import CorporateInquiryForm from '@/public-site/components/CorporateInquiryForm.vue';
+import CorporateOpportunityForm from '@/public-site/components/CorporateOpportunityForm.vue';
+import { fetchCorporateHome, fetchCorporatePages, fetchCorporateEntries, type CorporateLocale, type CorporateSitePage, type CorporateSiteSection, type CorporatePublicEntry } from '@/features/public-site/api';
 
 type SectionContent = {
   eyebrow?: string;
@@ -34,11 +38,6 @@ const contributorContent = ref<PublishedContributorContent[]>([]);
 const contributorContentFailed = ref(false);
 const entryCollections = ref<Record<string, CorporatePublicEntry[]>>({});
 const feedFailures = ref<Record<string, boolean>>({});
-const inquiryDraft = ref({ inquiry_type: 'general' as const, name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' });
-const inquiryStatus = ref('');
-const opportunityDraft = ref({ type: 'career' as 'career' | 'opportunity' | 'advertisement' | 'marketplace', name: '', email: '', title: '', description: '', organization: '' });
-const opportunityStatus = ref('');
-const submitting = ref(false);
 const feedGroups = computed(() => [
   { type: 'news', title: locale.value === 'am' ? 'ዜና' : 'News', entries: entryCollections.value.news ?? [], failed: feedFailures.value.news ?? false },
   { type: 'announcement', title: locale.value === 'am' ? 'ማስታወቂያዎች' : 'Announcements', entries: entryCollections.value.announcement ?? [], failed: feedFailures.value.announcement ?? false },
@@ -56,23 +55,12 @@ const communitySection = (section: CorporateSiteSection) =>
 const visibleSections = computed(() => (page.value?.sections ?? []).filter((section) =>
   communitySection(section) || section.content.visible !== false
 ));
-const approvedProjects = (section: CorporateSiteSection) => {
-  const projects = sectionData(section).projects ?? [];
-  return projects.filter((project) => (project as typeof project & { public_approved?: boolean }).public_approved === true);
-};
 const navSections = computed(() => visibleSections.value.filter((section) => {
   const data = section.content[locale.value] as SectionContent | undefined;
   return Boolean(data?.title && section.id);
 }));
 const sectionData = (section: CorporateSiteSection): SectionContent =>
   (section.content[locale.value] as SectionContent | undefined) ?? {};
-const safePublicHref = (url: string) => {
-  const candidate = url.trim();
-  if (/^https:\/\//i.test(candidate)) return candidate;
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return candidate;
-  return '';
-};
-const isExternal = (url: string) => /^https:\/\//i.test(url);
 const sectionId = (section: CorporateSiteSection, index: number) =>
   section.id || `section-${index + 1}`;
 
@@ -110,8 +98,8 @@ async function load(): Promise<void> {
       contributorContent.value = [];
       contributorContentFailed.value = true;
     }
-    if (home?.seo?.title) document.title = `${home.seo.title} | ARNA`;
-    else document.title = home?.title ? `${home.title} | ARNA` : 'ARNA | Official Website';
+    if (home?.seo?.title) document.title = composeDocumentTitle(home.seo.title);
+    else document.title = composeDocumentTitle(home?.title ?? (locale.value === 'am' ? 'የድርጅት ድረ-ገጽ' : 'Official Website'));
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!description) {
       description = document.createElement('meta');
@@ -121,9 +109,9 @@ async function load(): Promise<void> {
     description.content = home?.seo?.description || home?.summary || '';
     if (home?.seo?.robots) upsertMeta('robots', home.seo.robots);
     if (home?.seo?.title) {
-      upsertMeta('og:title', `${home.seo.title} | ARNA`, 'property');
-      upsertMeta('og:site_name', 'ARNA', 'property');
-      upsertMeta('twitter:title', home.seo.title);
+      upsertMeta('og:title', document.title, 'property');
+      upsertMeta('og:site_name', 'ዓርና', 'property');
+      upsertMeta('twitter:title', document.title);
     }
     if (home?.seo?.description || home?.summary) {
       const summary = home?.seo?.description || home?.summary || '';
@@ -145,29 +133,6 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false;
   }
-}
-async function submitInquiry(): Promise<void> {
-  submitting.value = true;
-  inquiryStatus.value = '';
-  try {
-    const result = await submitCorporateInquiry(inquiryDraft.value);
-    inquiryStatus.value = locale.value === 'am' ? `ጥያቄዎ ተቀብሏል። ማጣቀሻ: ${result.reference}` : `Your inquiry was received. Reference: ${result.reference}`;
-    inquiryDraft.value = { inquiry_type: 'general', name: '', email: '', phone: '', subject: '', message: '', consent: false, website: '' };
-  } catch {
-    inquiryStatus.value = locale.value === 'am' ? 'ጥያቄው አልተላከም። እባክዎ ያረጋግጡና ይድገሙ።' : 'The inquiry could not be sent. Please check the form and try again.';
-  } finally { submitting.value = false; }
-}
-async function submitOpportunity(): Promise<void> {
-  submitting.value = true;
-  opportunityStatus.value = '';
-  try {
-    const { type, ...draft } = opportunityDraft.value;
-    const result = await submitCorporateOpportunity(type, { ...draft, locale: locale.value });
-    opportunityStatus.value = locale.value === 'am' ? `ማቅረቢያዎ ተቀብሏል። ማጣቀሻ: ${result.reference}` : `Your submission was received. Reference: ${result.reference}`;
-    opportunityDraft.value = { type: 'career', name: '', email: '', title: '', description: '', organization: '' };
-  } catch {
-    opportunityStatus.value = locale.value === 'am' ? 'ማቅረቢያው አልተላከም። እባክዎ ያረጋግጡና ይድገሙ።' : 'The submission could not be sent. Please check the form and try again.';
-  } finally { submitting.value = false; }
 }
 async function switchLocale(): Promise<void> {
   const next = locale.value === 'am' ? 'en' : 'am';
@@ -195,73 +160,13 @@ watch(() => route.query.locale, (value) => {
         <div class="state-panel" role="alert">{{ locale === 'am' ? 'ይዘቱን ማምጣት አልተቻለም። እባክዎ ቆይተው ይሞክሩ።' : 'Published content could not be loaded. Please try again later.' }}</div>
       </template>
       <div v-else-if="!page" class="state-panel" role="status">
-        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በARNA አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ARNA Admin Console.' }}
+        {{ locale === 'am' ? 'ገና የታተመ ዋና ገጽ የለም። ይዘቱ በዓርና አስተዳደር ማዕከል ከተገመገመና ከታተመ በኋላ እዚህ ይታያል።' : 'No corporate homepage has been published yet. Content will appear here after it is reviewed and published in the ዓርና Administration.' }}
       </div>
       <template v-else>
-        <section v-for="(section, index) in visibleSections" :id="sectionId(section, index)" :key="section.id || index"
-          class="content-section" :class="{ 'content-section--hero': ['hero', 'banner'].includes(section.type.toLowerCase()), 'content-section--responsibility': communitySection(section) }">
-          <div class="content-section__inner">
-            <p v-if="sectionData(section).eyebrow" class="eyebrow">{{ sectionData(section).eyebrow }}</p>
-            <h1 v-if="index === 0 || ['hero', 'banner'].includes(section.type.toLowerCase())" :id="sectionId(section, index) + '-title'" :lang="locale" class="section-title">
-              {{ sectionData(section).title || page.title }}
-              <span v-if="sectionData(section).accent">{{ sectionData(section).accent }}</span>
-            </h1>
-            <h2 v-else :id="sectionId(section, index) + '-title'" :lang="locale" class="section-title">
-              {{ sectionData(section).title }}
-              <span v-if="sectionData(section).accent">{{ sectionData(section).accent }}</span>
-            </h2>
-            <p v-if="sectionData(section).intro || sectionData(section).body" class="section-copy">
-              {{ sectionData(section).intro || sectionData(section).body }}
-            </p>
-            <p v-if="index === 0 && page.body" class="section-copy">{{ page.body }}</p>
-            <p v-if="communitySection(section) && approvedProjects(section).length === 0" class="section-note">{{ locale === 'am' ? 'የተጸደቁና በሰነድ የተደገፉ ፕሮጀክቶች ሲኖሩ እዚህ ይታያሉ።' : 'Approved and documented projects will appear here when available.' }}</p>
-            <div v-if="communitySection(section) && approvedProjects(section).length" class="content-grid">
-              <article v-for="(project, projectIndex) in approvedProjects(section)" :key="project.public_id || project.title || projectIndex" class="content-card">
-                <h3>{{ project.title }}</h3><p>{{ project.summary || project.body }}</p>
-                <p v-if="project.partner"><strong>{{ locale === 'am' ? 'አጋር' : 'Partner' }}:</strong> {{ project.partner }}</p>
-                <p v-if="project.budget"><strong>{{ locale === 'am' ? 'በጀት' : 'Budget' }}:</strong> {{ project.budget }}</p>
-                <p v-if="project.outcome"><strong>{{ locale === 'am' ? 'ውጤት' : 'Outcome' }}:</strong> {{ project.outcome }}</p>
-                
-              </article>
-            </div>
-            <div v-if="safePublicHref(sectionData(section).image_url || '')" class="section-image">
-              <img :src="safePublicHref(sectionData(section).image_url || '')" :alt="sectionData(section).image_alt || sectionData(section).title || ''" loading="lazy">
-            </div>
-            <div v-if="sectionData(section).items?.length" class="content-grid">
-              <article v-for="(item, itemIndex) in sectionData(section).items" :key="itemIndex" class="content-card">
-                <img v-if="item.image_url" :src="item.image_url" :alt="item.image_alt || item.title || ''" loading="lazy">
-                <p v-if="item.label" class="card-label">{{ item.label }}</p>
-                <strong v-if="item.value" class="card-value">{{ item.value }}</strong>
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.body || item.description }}</p>
-                <span v-if="item.status" class="card-status">{{ item.status }}</span>
-                <a v-if="item.url && safePublicHref(item.url)" :href="safePublicHref(item.url)" :target="isExternal(item.url) ? '_blank' : undefined"
-                  :rel="isExternal(item.url) ? 'noopener noreferrer' : undefined">
-                  {{ locale === 'am' ? 'ተጨማሪ ይወቁ' : 'Learn more' }}
-                </a>
-              </article>
-            </div>
-            <p v-if="sectionData(section).note" class="section-note">{{ sectionData(section).note }}</p>
-            <a v-if="safePublicHref(sectionData(section).cta_url || '') && sectionData(section).cta_label" class="section-cta"
-              :href="safePublicHref(sectionData(section).cta_url || '')">{{ sectionData(section).cta_label }}</a>
-          </div>
-        </section>
+        <p v-if="page.body" class="section-copy">{{ page.body }}</p>
+        <CorporateContentRenderer :sections="visibleSections" :locale="locale" :page-title="page.title" />
         <p v-if="!visibleSections.length" class="state-panel">{{ locale === 'am' ? 'የታተሙ የይዘት ክፍሎች የሉም።' : 'No published page sections are available.' }}</p>
-        <section v-for="group in feedGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
-          <div class="content-section__inner">
-            <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
-            <div v-if="group.entries.length" class="content-grid">
-              <article v-for="entry in group.entries" :key="entry.public_id" class="content-card">
-                <img v-if="entry.asset_url && group.type === 'media'" :src="entry.asset_url" :alt="entry.title" loading="lazy">
-                <h3>{{ entry.title }}</h3><p>{{ entry.summary || entry.body }}</p>
-                <RouterLink v-if="entry.slug" :to="`/${locale}/content/${group.type}/${entry.slug}`">{{ locale === 'am' ? 'ሙሉ ይዘት ይመልከቱ' : 'Read full item' }}</RouterLink>
-                <small v-if="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</small>
-              </article>
-            </div>
-            <p v-else-if="group.failed" class="section-note" role="status">{{ locale === 'am' ? 'ይዘቱን ለጊዜው ማምጣት አልተቻለም።' : 'This content feed is temporarily unavailable.' }}</p>
-            <p v-else class="section-note">{{ locale === 'am' ? 'በአሁኑ ጊዜ የተጸደቀ ይዘት የለም።' : 'No approved content is currently published.' }}</p>
-          </div>
-        </section>
+        <CorporateEntryFeed :groups="feedGroups" :locale="locale" />
         <section v-if="contributorContent.length || contributorContentFailed" class="content-section" aria-labelledby="contributor-content-title">
           <div class="content-section__inner">
             <h2 id="contributor-content-title" class="section-title">{{ locale === 'am' ? 'የማኅበረሰብ ይዘት' : 'Community contributions' }}</h2>
@@ -274,37 +179,13 @@ watch(() => route.query.locale, (value) => {
         <section class="content-section" aria-labelledby="opportunity-form-title">
           <div class="content-section__inner">
             <h2 id="opportunity-form-title" class="section-title">{{ locale === 'am' ? 'የሥራና የትብብር እድሎች' : 'Careers & opportunity submissions' }}</h2>
-            <form class="public-form" @submit.prevent="submitOpportunity">
-              <label>{{ locale === 'am' ? 'የማቅረቢያ አይነት' : 'Submission type' }}
-                <select v-model="opportunityDraft.type"><option value="career">{{ locale === 'am' ? 'ሥራ' : 'Career' }}</option><option value="opportunity">{{ locale === 'am' ? 'እድል' : 'Opportunity' }}</option><option value="advertisement">{{ locale === 'am' ? 'ማስታወቂያ' : 'Advertisement' }}</option><option value="marketplace">{{ locale === 'am' ? 'ገበያ' : 'Marketplace' }}</option></select>
-              </label>
-              <label>{{ locale === 'am' ? 'ሙሉ ስም' : 'Full name' }}<input v-model="opportunityDraft.name" required maxlength="160"></label>
-              <label>Email<input v-model="opportunityDraft.email" type="email" required maxlength="190"></label>
-              <label>{{ locale === 'am' ? 'ድርጅት' : 'Organization' }}<input v-model="opportunityDraft.organization" maxlength="180"></label>
-              <label>{{ locale === 'am' ? 'ርዕስ' : 'Title' }}<input v-model="opportunityDraft.title" required maxlength="180"></label>
-              <label>{{ locale === 'am' ? 'መግለጫ' : 'Description' }}<textarea v-model="opportunityDraft.description" required maxlength="12000" rows="4"></textarea></label>
-              <button type="submit" :disabled="submitting">{{ locale === 'am' ? 'ላክ' : 'Submit' }}</button>
-              <p v-if="opportunityStatus" role="status">{{ opportunityStatus }}</p>
-            </form>
+            <CorporateOpportunityForm :locale="locale" />
           </div>
         </section>
         <section class="content-section" aria-labelledby="contact-form-title">
           <div class="content-section__inner">
             <h2 id="contact-form-title" class="section-title">{{ locale === 'am' ? 'ያግኙን' : 'Contact us' }}</h2>
-            <form class="public-form" @submit.prevent="submitInquiry">
-              <label>{{ locale === 'am' ? 'የጥያቄ አይነት' : 'Inquiry type' }}
-                <select v-model="inquiryDraft.inquiry_type"><option value="general">{{ locale === 'am' ? 'አጠቃላይ' : 'General' }}</option><option value="investor">{{ locale === 'am' ? 'ባለአክሲዮን / ኢንቨስተር' : 'Shareholder / investor' }}</option><option value="partnership">{{ locale === 'am' ? 'አጋርነት' : 'Partnership' }}</option><option value="media">{{ locale === 'am' ? 'ሚዲያ' : 'Media' }}</option></select>
-              </label>
-              <label>{{ locale === 'am' ? 'ሙሉ ስም' : 'Full name' }}<input v-model="inquiryDraft.name" required maxlength="160"></label>
-              <label>Email<input v-model="inquiryDraft.email" type="email" required maxlength="190"></label>
-              <label>{{ locale === 'am' ? 'ስልክ' : 'Phone' }}<input v-model="inquiryDraft.phone" maxlength="50"></label>
-              <label>{{ locale === 'am' ? 'ርዕስ' : 'Subject' }}<input v-model="inquiryDraft.subject" required maxlength="200"></label>
-              <label>{{ locale === 'am' ? 'መልዕክት' : 'Message' }}<textarea v-model="inquiryDraft.message" required maxlength="10000" rows="5"></textarea></label>
-              <label class="consent"><input v-model="inquiryDraft.consent" type="checkbox" required> {{ locale === 'am' ? 'መረጃዬ ለዚህ ጥያቄ እንዲጠቀም እስማማለሁ።' : 'I consent to the use of my information to respond to this inquiry.' }}</label>
-              <label class="honeypot" aria-hidden="true">Website<input v-model="inquiryDraft.website" tabindex="-1" autocomplete="off"></label>
-              <button type="submit" :disabled="submitting">{{ locale === 'am' ? 'መልዕክት ላክ' : 'Send inquiry' }}</button>
-              <p v-if="inquiryStatus" role="status">{{ inquiryStatus }}</p>
-            </form>
+            <CorporateInquiryForm :locale="locale" />
           </div>
         </section>
         <section class="content-section">
@@ -334,7 +215,7 @@ watch(() => route.query.locale, (value) => {
 .card-value{font-size:2rem}.card-status,.section-note{font-size:.9rem;line-height:1.6}
 .section-image{max-width:900px;margin-top:2rem}.section-cta{display:inline-block;margin-top:1.5rem}
 .state-panel{max-width:900px;margin:5rem auto;padding:2rem;text-align:center}
-.public-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:850px}.public-form label{display:grid;gap:.4rem;font-weight:600}.public-form input,.public-form select,.public-form textarea{width:100%;min-width:0;padding:.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.5rem;background:var(--arna-public-surface);color:inherit;font:inherit}.public-form button{justify-self:start;border:0;border-radius:999px;padding:.8rem 1.4rem;background:var(--arna-public-action);color:white;font:inherit;cursor:pointer}.public-form button:disabled{opacity:.55;cursor:wait}.public-form .consent,.public-form p{grid-column:1/-1}.public-form .consent{display:flex;align-items:center}.public-form .consent input{width:auto}.honeypot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
 .content-section{scroll-margin-top:6rem}
-@media(max-width:760px){.public-form{grid-template-columns:1fr}.corporate-home-navigation{flex-basis:100%;justify-content:flex-start}.content-section{padding-inline:1rem}}
+@media(max-width:760px){.corporate-home-navigation{flex-basis:100%;justify-content:flex-start}.content-section{padding-inline:1rem}}
 </style>

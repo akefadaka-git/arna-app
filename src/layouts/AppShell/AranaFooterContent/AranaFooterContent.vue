@@ -187,11 +187,10 @@
 -->
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { aranaFooterLabels } from '@/router/shell-labels';
-import { formatCalendarDate } from '@/core/dates/calendar';
+import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 
 // -----------------------------------------------------------------------------
 // Support destination
@@ -208,35 +207,6 @@ import { formatCalendarDate } from '@/core/dates/calendar';
  */
 const SUPPORT_EMAIL = 'support@maalearna.com.et';
 
-// -----------------------------------------------------------------------------
-// Copyright year — Ethiopian calendar
-// -----------------------------------------------------------------------------
-/**
- * Return the current year in the Ethiopian calendar as a string of
- * ASCII digits (e.g. "2019"), or fall back to the Gregorian year if
- * the ethiopic calendar extension is unavailable in the current
- * `Intl` implementation.
- *
- * The fallback is not silent by accident — it is deliberate. This is
- * a shell component; failing to log a rare degradation is preferable
- * to spamming the console on every render of the footer. The value
- * remains a real year, and the string remains readable.
- */
-function resolveCurrentCalendarYear(): string {
-  return formatCalendarDate(new Date(), { year: 'numeric' });
-}
-
-/**
- * The copyright line with the {year} placeholder substituted.
- *
- * Computed once at setup. The value does not change reactively — a
- * year rollover mid-session would require a page reload to pick up,
- * which is acceptable for a footer attribution line.
- */
-const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace(
-  '{year}',
-  resolveCurrentCalendarYear(),
-));
 </script>
 
 <template>
@@ -247,10 +217,10 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
     <!-- ================================================================
          Copyright line
          ================================================================ -->
-    <span
+    <AranaCopyright
       class="arana-footer-content__copyright"
       data-testid="arana-footer-content-copyright"
-    >{{ copyrightText }}</span>
+    />
 
     <!-- ================================================================
          Link row
@@ -308,13 +278,14 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
 .arana-footer-content {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   align-items: flex-start;
   gap: var(--arna-space-2);
   width: 100%;
   min-width: 0;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .arana-footer-content {
     flex-direction: row;
     align-items: center;
@@ -336,6 +307,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
    otherwise overflow a narrow container.
    ============================================================================ */
 .arana-footer-content__copyright {
+  width: 100%;
   min-width: 0;
   color: var(--arna-color-text-tertiary);
   font-size: var(--arna-font-size-caption);
@@ -359,6 +331,7 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
   display: flex;
   flex-wrap: wrap;
   flex-shrink: 0;
+  width: 100%;
   gap: var(--arna-space-2) var(--arna-space-4);
   margin: 0;
   padding: 0;
@@ -434,3 +407,14 @@ const copyrightText = computed(() => aranaFooterLabels.copyrightTemplate.replace
 }
 
 </style>
+
+@media (min-width: 900px) {
+  .arana-footer-content__copyright {
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .arana-footer-content__links {
+    width: auto;
+  }
+}

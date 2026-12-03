@@ -7,12 +7,12 @@
  * Layer:     Features (Stage 14 — File Management vertical)
  * Version:   1.0.2
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §7.3.1  File permission slugs
  *              §7.4.1  FileService defect (advisory permissions)
  *              §11     Error envelope
  *              §12     API client architecture
- *            MASES_PHASE_2_UI_COMPONENT_CATALOG.md §26.6
+ *            ARNA shared UI component contract §26.6
  *            routes/api.php (file group)
  *            FileService.php (verified against source)
  *            src/core/api/client.ts (Phase 2 Unit 2.1, verified)

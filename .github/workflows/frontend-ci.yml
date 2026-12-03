@@ -48,6 +48,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify canonical ARNA brand identity and favicon contract
+        run: npm run test:brand-identity-contract
       - name: Report dependency vulnerability inventory
         shell: bash
         run: |
@@ -101,6 +103,10 @@ jobs:
         run: npm run test:workspace-dashboard-route-contract
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
+      - name: Verify five-domain Finance host, shared shell and application-access contracts
+        run: npm run test:finance-host-contract
+      - name: Verify launcher search, category filtering and empty states
+        run: npm run test:launcher-grid-enhancement
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
       - name: Verify D08 Task workspace route, API ownership and RBAC contracts
@@ -111,6 +117,50 @@ jobs:
         run: npm run test:executive-overview-route-contract
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
+      - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
+        shell: bash
+        run: |
+          set -euo pipefail
+          PIDS=()
+          cleanup() {
+            for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+          }
+          trap cleanup EXIT
+
+          npx vite --mode workspace --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/app-shell-preview.log" 2>&1 &
+          PIDS+=("$!")
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
+
+          echo "Host gate 1/5: Workspace shell"
+          APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 2/5: Administration shell"
+          APP_SHELL_SURFACE=admin APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 3/5: Finance shared shell"
+          APP_SHELL_SURFACE=finance APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
+
+          echo "Host gate 4/5: Finance host"
+          VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite build --mode finance --outDir dist-finance-browser
+          cp dist-finance-browser/finance-entry/index.html dist-finance-browser/index.html
+          npx vite preview --mode finance --outDir dist-finance-browser --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/finance-host-preview.log" 2>&1 &
+          PIDS+=("$!")
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4182/ >/dev/null; then break; fi
+            sleep 1
+          done
+          if ! curl --fail --silent http://127.0.0.1:4182/ >/dev/null; then
+            cat "$RUNNER_TEMP/finance-host-preview.log"
+            exit 1
+          fi
+          FINANCE_HOST_URL=http://127.0.0.1:4182 npm run test:finance-host-browser
+
+          echo "Host gate 5/5: Shareholder Portal"
+          APP_SHELL_SURFACE=portal APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash
         run: |
@@ -251,7 +301,10 @@ jobs:
             dist/
             dist-portal/
             dist-admin/
+            dist-finance/
             dist-public/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 14
+
+

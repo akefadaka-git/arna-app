@@ -15,7 +15,7 @@ The public site represents **Maale Arna Share Company** as a corporate organizat
 Brand hierarchy:
 - **Maale Arna:** corporate identity and organization.
 - **ARNA:** master name for the wider system/platform.
-- **MASES:** legacy/original product identity retained where historical or technical context requires it.
+- **ARNA:** the sole active platform identity across public and authenticated experiences.
 
 The corporate website and authenticated shareholder/workspace applications are distinct surfaces.
 

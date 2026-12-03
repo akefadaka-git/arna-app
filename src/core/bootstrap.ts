@@ -7,7 +7,7 @@
  * Layer:     Core (shared infrastructure)
  * Version:   1.0.1
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §6.6  Token storage policy (interim freeze)
  *              §8.5  Tenant-scoped cache invalidation
  *              §13   State architecture
@@ -33,11 +33,11 @@
  * -----------------------------------------------------------------------------
  * Purpose
  * -----------------------------------------------------------------------------
- * The single shared startup routine for both builds (workspace-entry
- * and portal-entry). Performs four things, in order:
+ * The single shared startup routine for the authenticated browser builds
+ * (Workspace, Admin, Finance and Shareholder Portal). Performs four things, in order:
  *
- *   1. Install the auth token storage adapter (interim §6.6 freeze:
- *      sessionStorage). Must run BEFORE any store is created, because
+ *   1. Keep the auth token in the in-memory storage adapter. The shared
+ *      HttpOnly SSO cookie restores identity after reload and across hosts. Must run BEFORE any store is created, because
  *      the auth store reads its storage on setup.
  *
  *   2. Install the API client's three providers (bearer token, tenant
@@ -48,9 +48,9 @@
  *   3. Wire the tenant → cache $onAction subscription (§8.5, §13.5).
  *
  *   4. Restore the session by calling the auth service's
- *      bootstrapSession() (Unit 12.3), which reads the stored token,
- *      fetches GET /api/user if a token is present, and hydrates the
- *      auth, tenant, and locale stores.
+ *      bootstrapSession() (Unit 12.3), which attempts GET /api/user
+ *      unconditionally so the HttpOnly SSO cookie can restore identity
+ *      even when no in-memory bearer token exists.
  *
  * The routine returns the session status so the entry point can react
  * (e.g. show an offline banner when the status is 'network-error').
@@ -77,7 +77,7 @@
  *   3. app.use(pinia).
  *   4. app.use(router) — the router is delivered as Unit 12.12, and
  *      both entry points (Unit 12.14) already install it.
- *   5. await bootstrapApp(pinia, { tokenStorage: 'session' }).
+ *   5. await bootstrapApp(pinia, { tokenStorage: 'memory' }).
  *   6. app.mount('#app').
  *
  * Step 3 (app.use(pinia)) installs the plugin's active-pinia side
@@ -144,18 +144,18 @@
  * -----------------------------------------------------------------------------
  * Token storage policy (§6.6 interim freeze)
  * -----------------------------------------------------------------------------
- * §6.6 lists three candidates (in-memory, sessionStorage, localStorage
- * — the last prohibited by default) and defers the final decision until
- * refresh-from-cold-load is verified against a running backend. Since
- * that verification cannot happen from within a chat, the interim
- * freeze is sessionStorage.
+ * Browser SPAs use in-memory storage for the transient bearer token.
+ * The server-issued HttpOnly parent-domain SSO cookie is the durable
+ * browser credential and restores identity through GET /api/user after
+ * a reload or navigation to another approved first-party host. The
+ * sessionStorage adapter remains available only for explicit tests or
+ * isolated compatibility scenarios; production entry points must not
+ * select it.
  *
  * The choice is expressed at the CALL SITE, not baked into this file:
- * the entry points pass { tokenStorage: 'session' }. Tests that wish to
- * use a custom adapter install it before calling this function and pass
- * no options. A future switch to in-memory (candidate A) is a one-word
- * change at each entry point, with no change to this file or to the
- * auth store.
+ * the entry points explicitly pass { tokenStorage: 'memory' }. The
+ * shared SSO cookie is HttpOnly and never copied into browser storage.
+ * A future change to this policy requires a separate security review.
  *
  * -----------------------------------------------------------------------------
  * No hardcoded user-facing string
@@ -213,12 +213,11 @@ export interface BootstrapOptions {
    *   undefined  →  do not install any adapter; the store keeps
    *                 whatever it currently has (its in-memory default,
    *                 or a caller-installed adapter)
-   *   'session'  →  install the sessionStorage adapter (interim §6.6
-   *                 freeze); this is what both production entry points
-   *                 pass
+   *   'session'  →  install the legacy sessionStorage adapter for
+   *                 explicit compatibility tests only; not production
    *   'memory'   →  install nothing; the store's default in-memory
-   *                 storage remains in effect; this is the recommended
-   *                 option for tests
+   *                 storage remains in effect; required for production
+   *                 browser SPAs and recommended for tests
    */
   readonly tokenStorage?: 'session' | 'memory';
 }
@@ -293,9 +292,9 @@ export async function bootstrapApp(
 /**
  * Install the auth token storage adapter, if the caller requested one.
  *
- * See the file header comment §"Token storage policy". When `kind` is
- * undefined or 'memory', no adapter is installed and the store keeps
- * its default (in-memory) storage.
+ * Production browser SPAs select `memory`, so no persistent adapter is
+ * installed. The legacy `session` adapter is retained only for explicit
+ * compatibility tests and must not be selected by production entries.
  */
 function installAuthTokenStorage(
   kind: 'session' | 'memory' | undefined,
@@ -349,11 +348,10 @@ function installApiClientProviders(pinia: Pinia): void {
 }
 
 /**
- * The sessionStorage-backed token storage. Used for the interim §6.6
- * freeze. This is the ONLY storage adapter installed by the bootstrap;
- * the tenant and locale stores keep their default localStorage
- * adapters, matching the frozen §13.4 persistence rules (only the token
- * is affected by the §6.6 deferral).
+ * Legacy sessionStorage-backed token storage. Retained behind the
+ * AuthTokenStorage interface for explicit compatibility tests only.
+ * Production browser entries must select the in-memory default; the
+ * HttpOnly SSO cookie restores identity after reload and across hosts.
  *
  * The storage key is namespaced (`arna.auth_token`). Only the canonical ARNA key is read, written and cleared; no legacy
  * storage key is consulted.

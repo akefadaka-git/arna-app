@@ -63,7 +63,7 @@
  * Layer:     Features (Wallet domain)
  * Version:   1.0.4
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §12.5  Service-layer orchestration
  *              §13.3  Feature state lives in the feature module
  *            Wallet domain Step 7 v1.1.0 §C.1 (Route surface)

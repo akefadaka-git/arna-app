@@ -18,9 +18,17 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const source = await read('../src/router/shell-labels.ts');
   assert.match(source, /export const arnaShellLabels/);
   assert.match(source, /export const arnaUserMenuItems/);
-  assert.match(source, /productName: 'ARNA'/);
-  assert.match(source, /fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም \(ARNA\)'/);
-  assert.match(source, /ወደ ARNA ወርክስፔስ/);
+  assert.match(source, /productName: 'ዓርና'/);
+  assert.match(source, /fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'/);
+  assert.match(source, /ወደ ዓርና ወርክስፔስ/);
+  const publicLayout = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.match(publicLayout, /import AranaBrand from/);
+  assert.match(publicLayout, /<AranaBrand\s*\/>/);
+  assert.doesNotMatch(publicLayout, /public-site-layout__emblem/);
+  const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
+  assert.match(brand, /VITE_PLATFORM_NAME/);
+  assert.equal((brand.match(/data-testid="arna-brand-platform"/g) ?? []).length, 1);
+  assert.match(brand, /class="arna-brand__platform"/);
   assert.doesNotMatch(source, /export const mases(?:ShellLabels|UserMenuItems)/);
 });
 
@@ -29,6 +37,7 @@ test('all authenticated surfaces import canonical shared exports', async () => {
     '../src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue',
     '../src/features/portal/PortalLayout.vue',
     '../src/layouts/AdminLayout/AdminLayout.vue',
+    '../src/layouts/FinanceLayout.vue',
     '../src/router/admin-labels.ts',
   ]) {
     const source = await read(path);
@@ -37,19 +46,19 @@ test('all authenticated surfaces import canonical shared exports', async () => {
   }
 });
 
-test('all entry documents identify the ARNA product', async () => {
-  const expected = [
-    ['../workspace-entry/index.html', 'ARNA Workspace'],
-    ['../portal-entry/index.html', 'ARNA Shareholder Portal'],
-    ['../admin-entry/index.html', 'ARNA Administration'],
-    ['../public-entry/index.html', 'ARNA'],
-  ];
-  for (const [path, brand] of expected) {
+test('all five entry documents bind app and platform identity from Vite environment', async () => {
+  for (const path of [
+    '../workspace-entry/index.html',
+    '../portal-entry/index.html',
+    '../admin-entry/index.html',
+    '../finance-entry/index.html',
+    '../public-entry/index.html',
+  ]) {
     const source = await read(path);
-    const title = source.match(/<title>([^<]*)<\/title>/i)?.[1] ?? '';
-    assert.ok(source.includes(brand), 'entry must expose its ARNA surface name');
-    assert.ok(title.length > 0, 'entry must have a document title');
-    assert.doesNotMatch(title, /MASES/i, 'active document title must not use legacy product identity');
+    const title = source.match(/^\s*<title>([^<]*)<\/title>\s*$/im)?.[1] ?? '';
+    assert.ok(title.includes('%VITE_APP_NAME%') && title.includes('%VITE_PLATFORM_NAME%'), `${path} must use the build-time app and platform names`);
+    assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"\s*\/>/i, path);
+    assert.doesNotMatch(title, /MASES|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
   }
 });
 
@@ -59,6 +68,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
     '../workspace-entry/index.html',
     '../portal-entry/index.html',
     '../admin-entry/index.html',
+    '../finance-entry/index.html',
     '../public-entry/index.html',
   ]) {
     const source = await read(path);
@@ -69,7 +79,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
 
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
   assert.equal(manifest.short_name, 'ዓርና');
-  assert.match(manifest.name, /ዓርና/);
+  assert.equal(manifest.name, 'ዓርና');
   assert.doesNotMatch(manifest.name, /MASES|ማሴስ/i);
   assert.ok(manifest.icons.some((icon) => icon.src === '/favicon.png'));
   assert.ok(manifest.icons.every((icon) => icon.src === '/favicon.png'));
@@ -78,14 +88,33 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
   assert.deepEqual(publicFavicon, rootFavicon, 'all app builds must ship the same canonical favicon bytes');
 });
 
-test('build environments use ARNA surface names', async () => {
-  for (const [path, value] of [
-    ['../.env.workspace', 'VITE_APP_NAME="ARNA Workspace"'],
-    ['../.env.portal', 'VITE_APP_NAME="ARNA Shareholder Portal"'],
-    ['../.env.admin', 'VITE_APP_NAME=ARNA Administration'],
-  ]) {
-    assert.ok((await read(path)).includes(value), 'build environment must use its ARNA surface name');
+test('all five build environments use the canonical app name and platform label', async () => {
+  const expected = new Map([
+    ['../.env.workspace', 'ወርክስፔስ'],
+    ['../.env.portal', 'ባለአክሲዮን ፖርታል'],
+    ['../.env.admin', 'አድሚንስትሬሽን'],
+    ['../.env.finance', 'ፋይናንስ'],
+    ['../.env.public', 'የድርጅት ድረ-ገጽ'],
+  ]);
+  for (const [path, platformName] of expected) {
+    const source = await read(path);
+    assert.equal(source.match(/^VITE_APP_NAME=.*$/m)?.[0], 'VITE_APP_NAME="ዓርና"', path);
+    assert.equal(source.match(/^VITE_PLATFORM_NAME=.*$/m)?.[0], `VITE_PLATFORM_NAME="${platformName}"`, path);
   }
+
+  const layout = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.match(layout, /import AranaBrand from/);
+  assert.match(layout, /<AranaBrand\s*\/>/);
+  assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
+  const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
+  assert.match(brand, /VITE_PLATFORM_NAME/);
+  const title = await read('../src/core/document-title.ts');
+  assert.match(title, /VITE_APP_NAME/);
+  assert.match(title, /VITE_PLATFORM_NAME/);
+  const envTypes = await read('../src/vite-env.d.ts');
+  assert.match(envTypes, /readonly VITE_APP_NAME: string/);
+  assert.match(envTypes, /readonly VITE_PLATFORM_NAME: string/);
+  assert.match(title, /\[appName, platformName, page\]/);
 });
 
 test('locale storage uses only the canonical ARNA key', async () => {
@@ -117,6 +146,11 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
   const bootstrap = await read('../src/core/bootstrap.ts');
   assert.ok(bootstrap.includes("const KEY = 'arna.auth_token'"));
   assert.ok(bootstrap.includes('sessionStorage.getItem(KEY)'));
+  for (const path of ['../workspace-entry/main.ts', '../portal-entry/main.ts', '../admin-entry/main.ts', '../finance-entry/main.ts']) {
+    const entry = await read(path);
+    assert.ok(entry.includes("tokenStorage: 'memory'"), `${path} must keep browser bearer tokens in memory`);
+    assert.ok(!entry.includes("tokenStorage: 'session'"), `${path} must not persist bearer tokens in sessionStorage`);
+  }
   assert.doesNotMatch(bootstrap, /mases\.auth_token|LEGACY_KEY|sessionStorage\.getItem\(KEY\)\s*\?\?/);
 
   const login = await read('../src/features/auth/LoginForm/LoginForm.vue');
@@ -126,7 +160,7 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
 
 test('application source has no active legacy MASES component or DOM namespaces', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const roots = ['src', 'workspace-entry', 'portal-entry', 'admin-entry', 'public-entry'];
+  const roots = ['src', 'workspace-entry', 'portal-entry', 'admin-entry', 'finance-entry', 'public-entry'];
   const files = (await Promise.all(roots.map((name) => collectFiles(join(root, name))))).flat();
   const findings = [];
   for (const path of files) {
@@ -164,7 +198,7 @@ test('active accessibility utility uses ARNA namespace', async () => {
 
 test('repository product metadata consistently identifies ARNA', async () => {
   const readme = await read('../README.md');
-  assert.match(readme, /ARNA is the canonical product name/);
+  assert.match(readme, /ARNA is the canonical product(?:\/platform)? name/);
   assert.doesNotMatch(readme, /MASES is the established legacy\/product name used during the transition/i);
 
   for (const path of ['../.env.workspace', '../.env.portal', '../.env.admin']) {

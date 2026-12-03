@@ -81,9 +81,9 @@
  Layer:     Core (router page)
  Version:   1.1.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2 (route tiers)
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+ Authority: ARNA unified-platform architecture contract §9.1 (Amharic-first)
+            ARNA unified-platform architecture contract §14.2 (route tiers)
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             L-4.9 (this revision)
 
  -----------------------------------------------------------------------------

@@ -5,9 +5,9 @@
  *
  * File:      workspace-entry/main.ts
  * Layer:     Root (application entry)
- * Version:   1.0.3
- * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
+ * Version:   1.0.4
+ * Status:    ACTIVE — cookie-first SSO security enhancement
+ * Authority: ARNA unified-platform architecture contract §6.6, §22
  *            Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
  *
  * -----------------------------------------------------------------------------
@@ -24,6 +24,11 @@
  *          synchronously, so bootstrapApp must run BEFORE it in order
  *          for the auth guard to see the restored session on the very
  *          first navigation after a refresh.
+ *
+ * 1.0.4  — memory-only bearer token policy. The SPA keeps the
+ *          transient bearer token in memory; the HttpOnly parent-domain
+ *          SSO cookie restores the user after reload and across approved
+ *          subdomains. No bearer token is persisted in browser storage.
  *
  * 1.0.3  — pre-mount router readiness wait.
  *          The static preloader added to workspace-entry/index.html
@@ -86,13 +91,12 @@
  * preloader and the view. See the 1.0.3 revision entry.
  *
  * -----------------------------------------------------------------------------
- * Token storage policy — interim freeze (§6.6)
+ * Token storage policy — cookie-restored memory-only browser auth
  * -----------------------------------------------------------------------------
- * The explicit { tokenStorage: 'session' } below is the Stage 12
- * interim freeze decision documented in Unit 12.4. When the §6.6
- * refresh-from-cold-load verification completes and candidate A
- * (in-memory) is confirmed, this value becomes 'memory' — a one-word
- * change. No other file changes.
+ * The entry explicitly selects in-memory bearer-token storage. The
+ * browser's HttpOnly parent-domain SSO cookie restores identity after
+ * reload and across approved subdomains; no bearer token is persisted
+ * in localStorage or sessionStorage.
  *
  * -----------------------------------------------------------------------------
  * No Vite-specific code
@@ -130,12 +134,12 @@ export async function startWorkspace(): Promise<void> {
    * app.use(router) below starts Vue Router's initial navigation
    * synchronously; the router guards evaluate during that navigation
    * and read the auth store. If the store were constructed before
-   * bootstrapApp installed the sessionStorage adapter, it would hold
-   * a null token and the guard would redirect every authenticated
-   * route to /login. See the 1.0.2 revision entry.
+   * bootstrapApp restored the cookie-authenticated user before the
+   * router's initial navigation, the guard could incorrectly redirect
+   * a valid SSO session to /login. See the 1.0.2 revision entry.
    * ──────────────────────────────────────────────────────────────────
    */
-  await bootstrapApp(pinia, { tokenStorage: 'session' });
+  await bootstrapApp(pinia, { tokenStorage: 'memory' });
 
   app.use(router);
 

@@ -9,7 +9,7 @@
  * Status:    FROZEN
  * Authority: Stage 15.12 Final Implementation Plan §3 (Unit 15.12-F)
  *            Stage 15.12 Identity Contract (approved)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §13.3
+ *            ARNA unified-platform architecture contract §13.3
  *
  * -----------------------------------------------------------------------------
  * Purpose

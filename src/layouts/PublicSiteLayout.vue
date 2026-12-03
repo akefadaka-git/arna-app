@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { aranaBrandLabels } from '@/router/shell-labels';
+import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
+import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
+import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
 import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
-import { fetchPublishedPublicLayout, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
+import { fetchPublishedPublicLayout, resolveCorporateMediaUrl, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
 
 const route = useRoute();
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean; localeControl?: boolean }>(), { corporate: false, localeControl: false });
@@ -28,14 +30,16 @@ const copy = computed(() => locale.value === 'en' ? {
   switchLocale: 'English',
   sidebar: 'የገጽ አሰሳ',
 });
-const appName: string = import.meta.env.VITE_APP_NAME || 'ARNA';
 const visibleHeaderLinks = computed(() => (layoutConfig.value?.header.navigation ?? []).filter((item) => item.visible !== false));
 const visibleSidebarGroups = computed(() => (layoutConfig.value?.sidebar.groups ?? []).map((group) => ({ ...group, links: group.links.filter((item) => item.visible !== false) })));
 const visibleFooterColumns = computed(() => layoutConfig.value?.footer.columns ?? []);
 const pageComponents = computed(() => {
   const config = layoutConfig.value;
   if (!config) return [];
-  const ids = config.page_templates[route.path] ?? [];
+  const assignedTemplate = config.page_template_assignments?.[route.path];
+  const ids = assignedTemplate
+    ? config.template_library?.[assignedTemplate] ?? []
+    : config.page_templates[route.path] ?? [];
   return ids.flatMap((id) => {
     const component = config.components.find((item) => item.id === id);
     return component && component.visible !== false ? [component] : [];
@@ -46,12 +50,9 @@ function componentContent(component: PublicLayoutConfig['components'][number]): 
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 function componentUrl(value: unknown): string {
-  if (typeof value !== 'string') return '';
-  const candidate = value.trim();
-  return (candidate.startsWith('/') && !candidate.startsWith('//')) || /^https:\/\//i.test(candidate) ? candidate : '';
+  return resolveCorporateMediaUrl(value);
 }
 const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
-const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
 const showLocaleSwitcher = computed(() => layoutConfig.value?.header.show_locale_switcher !== false);
 const sidebarEnabled = computed(() => layoutConfig.value?.sidebar.enabled === true && visibleSidebarGroups.value.length > 0);
 const widthClass = computed(() => `public-site-layout--width-${layoutConfig.value?.theme.content_width ?? 'wide'}`);
@@ -82,7 +83,7 @@ onMounted(async () => {
     <a class="public-site-layout__skip-link" href="#public-site-main">{{ copy.skip }}</a>
     <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': headerSticky }">
       <div class="public-site-layout__nav">
-        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="`${aranaBrandLabels.fullCorporateIdentity} ARNA`"><img class="public-site-layout__emblem" src="/logo.png" alt="" width="40" height="40" /><span>{{ aranaBrandLabels.fullCorporateIdentity }} <small>ARNA</small></span></RouterLink>
+        <RouterLink class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }"><AranaBrand /></RouterLink>
         <div class="public-site-layout__links">
           <nav v-if="visibleHeaderLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
             <template v-for="item in visibleHeaderLinks" :key="item.id">
@@ -90,7 +91,7 @@ onMounted(async () => {
               <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
             </template>
           </nav>
-          <slot v-else name="navigation" />
+          <slot name="navigation" />
           <CorporateApplicationLinks v-if="props.corporate" :locale="locale" />
           <nav v-if="!props.corporate && !visibleHeaderLinks.length" :aria-label="copy.navigation">
             <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
@@ -119,8 +120,18 @@ onMounted(async () => {
         <div v-if="pageComponents.length" class="public-site-layout__page-components">
           <section v-for="component in pageComponents" :key="component.id" class="public-site-layout__page-component" :data-component-type="component.type">
             <hr v-if="component.type === 'divider'">
+            <div v-else-if="component.type === 'spacer'" aria-hidden="true" class="public-site-layout__component-spacer"></div>
+            <blockquote v-else-if="component.type === 'quote'">
+              <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
+              <cite v-if="componentContent(component).title">{{ componentContent(component).title }}</cite>
+            </blockquote>
+            <aside v-else-if="component.type === 'notice'" class="public-site-layout__component-notice" role="note">
+              <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
+              <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
+            </aside>
             <template v-else>
               <img v-if="component.type === 'image' && componentUrl(componentContent(component).image_url)" :src="componentUrl(componentContent(component).image_url)" :alt="String(componentContent(component).image_alt || '')" loading="lazy">
+               <CorporateMediaAsset v-if="component.type === 'image' && componentUrl(componentContent(component).media_url)" :url="componentUrl(componentContent(component).media_url)" :mime="String(componentContent(component).media_mime || '')" :alt="String(componentContent(component).media_caption || componentContent(component).title || '')" :caption="String(componentContent(component).media_caption || '')" :locale="locale" />
               <h2 v-if="componentContent(component).title">{{ componentContent(component).title }}</h2>
               <p v-if="componentContent(component).body">{{ componentContent(component).body }}</p>
               <RouterLink v-if="componentContent(component).cta_label && componentUrl(componentContent(component).cta_url) && isInternal(componentUrl(componentContent(component).cta_url))" :to="componentUrl(componentContent(component).cta_url)">{{ componentContent(component).cta_label }}</RouterLink>
@@ -147,7 +158,7 @@ onMounted(async () => {
         <span aria-hidden="true">·</span>
         <RouterLink to="/verify">{{ copy.verification }}</RouterLink>
       </nav>
-      <small>© {{ new Date().getFullYear() }} {{ appName }} · {{ label(layoutConfig?.footer.copyright) || (locale === 'am' ? 'መብቱ በሕግ የተጠበቀ ነው' : 'All rights reserved') }}</small>
+      <AranaCopyright class="public-site-layout__copyright" :locale="locale" :override="label(layoutConfig?.footer.copyright)" />
     </footer>
   </div>
 </template>
@@ -159,7 +170,6 @@ onMounted(async () => {
 .public-site-layout__footer{margin-top:auto;border-width:1px 0 0;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .public-site-layout__nav,.public-site-layout__links,.public-site-layout__footer nav,.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .public-site-layout__brand{display:inline-flex;align-items:center;gap:var(--arna-space-3);color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
-.public-site-layout__emblem{display:block;width:2.5rem;height:2.5rem;flex:0 0 auto;object-fit:contain}
 .public-site-layout__skip-link{position:absolute;z-index:1000;inset-block-start:.5rem;inset-inline-start:.5rem;padding:.65rem .9rem;color:var(--arna-public-text-primary);background:var(--arna-public-page-surface);border:2px solid currentColor;border-radius:var(--arna-radius-sm);transform:translateY(calc(-100% - 1rem))}
 .public-site-layout__skip-link:focus{transform:translateY(0)}
 .public-site-layout a{color:var(--arna-public-text-primary);text-underline-offset:.2em}

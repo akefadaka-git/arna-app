@@ -6,6 +6,7 @@ const builds = [
   ['workspace', 'dist'],
   ['portal', 'dist-portal'],
   ['admin', 'dist-admin'],
+  ['finance', 'dist-finance'],
   ['public', 'dist-public'],
 ];
 const requiredApiOrigin = 'https://api.maalearna.com.et';
@@ -76,5 +77,5 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log('\nAll four static build outputs satisfy the deployment preflight contract.');
+  console.log('\nAll five static build outputs satisfy the deployment preflight contract.');
 }

@@ -7,7 +7,7 @@
  * Layer:     Core (router configuration)
  * Version:   1.2.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14
+ * Authority: ARNA unified-platform architecture contract §14
  *            Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
  *            G1 — Admin Application Architecture (approved, §3.6)
  *
@@ -240,6 +240,7 @@ import { routesBase, catchAllRoute } from './routes-base';
 import { routesWorkspace } from './routes-workspace';
 import { routesPortal } from './routes-portal';
 import { routesAdmin } from './routes-admin';
+import { routesFinance } from './routes-finance';
 import { installAuthGuards } from './guards';
 
 /**
@@ -265,7 +266,7 @@ import { installAuthGuards } from './guards';
  * only routes shared by all three are the base routes and the
  * catch-all.
  */
-export type AppScope = 'workspace' | 'portal' | 'admin';
+export type AppScope = 'workspace' | 'portal' | 'admin' | 'finance';
 
 /**
  * Build a router instance for the given build scope.
@@ -313,11 +314,13 @@ export function createAppRouter(scope: AppScope): Router {
    * considering only if the number of scopes grows past four.
    */
   const scopedRoutes: RouteRecordRaw[] =
-    scope === 'admin'
-      ? routesAdmin
-      : scope === 'portal'
-        ? routesPortal
-        : routesWorkspace;
+    scope === 'finance'
+      ? routesFinance
+      : scope === 'admin'
+        ? routesAdmin
+        : scope === 'portal'
+          ? routesPortal
+          : routesWorkspace;
 
   /*
    * Construct the router.

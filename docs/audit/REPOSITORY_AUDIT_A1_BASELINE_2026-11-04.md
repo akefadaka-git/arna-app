@@ -40,7 +40,7 @@ The public entry intentionally uses its own route table and does not boot the au
 - src/features/launcher/service.ts contains historical comments saying GET /api/launcher is not deployed, while the current API routes/api.php registers the endpoint and documents the historical fix. Reconcile stale comments with the current API contract; do not remove the working launcher service.
 - workspace, portal and admin entry points have similar boot sequencing. Their shared sequence is intentional, but duplicated implementation should be evaluated for a safe shared bootstrap helper without changing per-app router, auth, storage, or trust boundaries.
 - src/features/loans/service.ts re-exports formatAmount from the wallet feature. This is shared functionality, not evidence of duplicate implementation.
-- package metadata still identifies the package as mases. This is naming/metadata debt, not unused code; preserve namespace and compatibility decisions during any rename discussion.
+- At this audit baseline, package metadata still used a superseded legacy identifier. This naming debt was subsequently addressed by the ARNA identity migration.
 
 ## Duplicate/competing implementation groups requiring contract reconciliation
 

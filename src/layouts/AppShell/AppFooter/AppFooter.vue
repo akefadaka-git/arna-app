@@ -5,11 +5,11 @@
 
  File:      src/layouts/AppShell/AppFooter/AppFooter.vue
  Layer:     4 (Shell — AppShell family)
- Version:   1.2.0
+ Version:   1.3.0
  Status:    ENHANCEMENT — forced-colors accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.x (Layout)
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1, §22 STAGE 11
+ Authority: ARNA shared UI component contract §6.x (Layout)
+            ARNA unified-platform design-system contract v1.0.0
+            ARNA unified-platform architecture contract §15.1, §22 STAGE 11
 
  -----------------------------------------------------------------------------
  Revision history
@@ -190,11 +190,21 @@ interface Props {
    * this prop is omitted.
    */
   version?: string;
+
+  /**
+   * Let a composed slot fill the available footer width even when
+   * it is the only counted region. Use when the slot contains
+   * multiple independent regions, such as legal content and
+   * preference controls. Defaults to false to preserve centered
+   * single-slot behavior for other consumers.
+   */
+  stretchSlot?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   copyright: undefined,
   version: undefined,
+  stretchSlot: false,
 });
 
 /**
@@ -258,6 +268,7 @@ const regionCount = computed<number>(() => {
     :data-has-copyright="hasCopyright ? 'true' : undefined"
     :data-has-slot="hasSlot ? 'true' : undefined"
     :data-has-version="hasVersion ? 'true' : undefined"
+    :data-stretch-slot="stretchSlot ? 'true' : undefined"
     data-testid="app-footer-root"
   >
     <!-- ============================================================
@@ -352,7 +363,7 @@ const regionCount = computed<number>(() => {
    mobile the column layout makes `justify-content` a no-op on the block
    axis — the mobile base is already `flex-start` for every region.
    ============================================================================ */
-@media (min-width: 640px) {
+@media (min-width: 900px) {
   .app-footer {
     flex-direction: row;
     align-items: center;
@@ -373,23 +384,6 @@ const regionCount = computed<number>(() => {
     justify-content: center;
   }
 
-  .app-footer__slot {
-    /*
-     * Reset the mobile width: 100% so flex-basis:auto is based on
-     * the slot's content at tablet/desktop widths. Otherwise the
-     * slot can claim the full row before copyright/version are laid
-     * out and cause avoidable wrapping.
-     */
-    width: auto;
-    flex: 1 1 auto;
-  }
-
-  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
-    /* A slot-only footer centers its content rather than stretching
-     * the wrapper across the whole row. */
-    flex: 0 1 auto;
-    justify-content: center;
-  }
 }
 
 /* ============================================================================
@@ -435,7 +429,9 @@ const regionCount = computed<number>(() => {
    ============================================================================ */
 .app-footer__slot {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--arna-space-2);
   flex: 0 0 auto;
   width: 100%;
   min-width: 0;
@@ -475,6 +471,47 @@ const regionCount = computed<number>(() => {
   .app-footer__copyright,
   .app-footer__version {
     color: CanvasText;
+  }
+}
+
+
+@media (min-width: 900px) {
+  /*
+   * This block intentionally follows the mobile base slot declaration
+   * below. Earlier desktop declarations are overridden by the base
+   * rule when placed before it in a Vue SFC stylesheet.
+   */
+  .app-footer__slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--arna-space-4);
+    width: auto;
+    flex: 1 1 auto;
+  }
+
+  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  .app-footer[data-region-count='1'][data-has-slot='true'][data-stretch-slot='true'] .app-footer__slot {
+    flex: 1 1 auto;
+    justify-content: stretch;
+  }
+}
+/*
+ * A single composite slot (ARNA's copyright + legal/support content)
+ * must receive the available desktop row width. Leaving its flex basis
+ * at auto lets the nested grid's min-content contribution collapse the
+ * slot to the width of a single Ethiopic glyph, forcing the copyright
+ * into a vertical character stack.
+ */
+@media (min-width: 900px) {
+  .app-footer[data-region-count='1'][data-has-slot='true'] .app-footer__slot {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
   }
 }
 

@@ -10,8 +10,8 @@
 ## Scope delivered
 
 - Migrated active CSS token definitions and consumers to canonical `--arna-*` identifiers.
-- Removed 242 ARNA-to-MASES compatibility alias declarations; retained 273 unique canonical ARNA token names.
-- Removed four browser-storage fallback keys: `mases.locale`, `mases.tenant_id`, `mases.auth_token` and `mases.auth.remembered_identifier`.
+- Removed 242 legacy compatibility alias declarations; retained 273 unique canonical ARNA token names.
+- Removed four retired browser-storage fallback keys for locale, tenant, authentication token and remembered identifier.
 - Updated notification/brand component identifiers, old labels, user-visible titles, provenance comments and stale `mase_app/` path comments.
 - Updated README and current brand/UX documentation.
 - Marked superseded GUI token-freeze and palette-candidate documents as superseded while preserving their historical contents.

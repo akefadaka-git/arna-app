@@ -7,7 +7,7 @@
  * Layer:     Features (Launcher surface)
  * Version:   1.0.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §13.3  Feature state lives in the feature module
  *              §13.5  Stores do not perform I/O
  *              §20.1  GET /api/launcher contract (backend pending)

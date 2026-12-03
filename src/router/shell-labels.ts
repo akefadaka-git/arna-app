@@ -141,14 +141,14 @@
  *   The file exported five constants: arnaShellLabels,
  *   arnaUserMenuItems, portalUserMenuItems, authenticatedNavItems,
  *   portalNavItems. No export carried the corporate brand identity
- *   (ማሌ ዓርና / ማሴስ). The two shell layouts (AuthenticatedLayout,
+ *   (ማሌ ዓርና / ARNA). The two shell layouts (AuthenticatedLayout,
  *   PortalLayout) bound AppShell's `#brand` slot to nothing, so the
  *   header's brand region rendered empty in both builds.
  *
  *   The approved corporate identity, confirmed by the brand owner
  *   for this CR, is:
  *
- *       ማሌ ዓርና ስማርት ሲስተም (ማሴስ)
+ *       ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
  *       ("Maale Arna Smart System (ARNA)")
  *
  *   The header's brand region cannot render this in full at any
@@ -160,8 +160,8 @@
  *
  *       aranaBrandLabels = {
  *         corporateName:         'ማሌ ዓርና',
- *         productName:           'ማሴስ',
- *         fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም (ARNA)',
+ *         productName:           'ዓርና',
+ *         fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
  *       } as const;
  *
  *   The header renders the two-line short form:
@@ -182,20 +182,20 @@
  *   is no English locale for them.
  *
  * -----------------------------------------------------------------------------
- * Why the header short form is ማሌ ዓርና + ማሴስ (not the descriptive form)
+ * Why the header short form is ማሌ ዓርና + ARNA (not the descriptive form)
  * -----------------------------------------------------------------------------
  * Three short forms were considered:
  *
  *   (1)  ማሌ ዓርና           ← line 1
- *        ማሴስ              ← line 2
+ *        ARNA              ← line 2
  *
  *   (2)  ማሌ ዓርና           ← line 1
  *        ስማርት ሲስተም        ← line 2
  *
- *   (3)  ማሴስ              (single line — product only)
+ *   (3)  ARNA              (single line — product only)
  *
  * Option (1) is chosen because:
- *   · ማሴስ is the parenthetical abbreviation in the approved corporate
+ *   · ARNA is the parenthetical abbreviation in the approved corporate
  *     string, so it is the officially sanctioned short form;
  *   · it fits comfortably in the header's brand region at every
  *     supported viewport (the mobile budget was measured against
@@ -204,7 +204,7 @@
  *     — organization name on line 1, product code on line 2.
  *
  * Option (2) was rejected: ስማርት ሲስተም is a descriptive phrase, not a
- * product mark, and it renders ~30% wider than ማሴስ at the same
+ * product mark, and it renders ~30% wider than ARNA at the same
  * point size — closing the mobile budget to near zero.
  *
  * Option (3) was rejected: it drops the corporate identity, which is
@@ -523,7 +523,7 @@
  *
  *     portalUserMenuItems = [
  *       { id: 'go-to-workspace',
- *         label: 'ወደ ARNA ወርክስፔስ',
+ *         label: 'ወደ ዓርና ወርክስፔስ',
  *         icon: 'layout-grid',
  *         permission: 'app.app.access' },
  *       ...arnaUserMenuItems,       // the shared `logout`
@@ -824,9 +824,9 @@
  * Layer:     Core (router configuration)
  * Version:   1.10.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1 (shell chrome)
+ * Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §9 (Localization)
+ *            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
+ *            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1 (shell chrome)
  *
  * -----------------------------------------------------------------------------
  * Revision history
@@ -851,12 +851,12 @@
  *
  * 1.9.0  — corporate brand identity (CR-BRAND1). One new exported
  *          const `aranaBrandLabels`, carrying the corporate name
- *          'ማሌ ዓርና', the product code 'ማሴስ', and the full approved
- *          corporate identity 'ማሌ ዓርና ስማርት ሲስተም (ማሴስ)'. Consumed by
+ *          'ማሌ ዓርና', the application name 'ዓርና', and the full approved
+ *          corporate identity 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'. Consumed by
  *          AranaBrand.vue (a companion change in the same CR) via the
  *          AppShell `#brand` slot. See the CR-BRAND1 block at the top
  *          of this file for the rationale and for why
- *          ማሌ ዓርና + ማሴስ is the header's short form.
+ *          ማሌ ዓርና + ARNA is the header's short form.
  *
  *          These strings are corporate-approved and are NOT added to
  *          the §"Native-speaker review needed" list below; they have
@@ -1198,9 +1198,9 @@
  * administration); the permission's Amharic name in the SQL dump
  * ('የአስተዳደር አካላትን ማየት') uses the same root.
  *
- * "ወደ ማሴስ ወርክስፔስ" (To ARNA Workspace) is used for the portal's
+ * "ወደ ዓርና ወርክስፔስ" (To ARNA Workspace) is used for the portal's
  * back-to-workspace user-menu item (1.7.0). The string names the
- * destination by its own application name — 'ማሴስ ወርክስፔስ' is the same
+ * destination by its own application name — 'ዓርና ወርክስፔስ' is the same
  * label the platform stores on the workspace's `platform_applications`
  * row and the string the workspace's own launcher tile renders. The
  * prefix 'ወደ' ("to") makes the direction explicit, distinguishing the
@@ -1209,8 +1209,8 @@
  * The corporate brand identity (1.9.0, CR-BRAND1):
  *
  *     'ማሌ ዓርና'                        — the organization name
- *     'ማሴስ'                          — the product code
- *     'ማሌ ዓርና ስማርት ሲስተም (ማሴስ)'   — the full approved identity
+ *     'ዓርና'                          — the application name
+ *     'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም' — the full application name
  *
  * These are PROPER NOUNS, not translatable strings. There is no
  * English locale for them — the "English" form of 'ማሌ ዓርና' is not a
@@ -1219,7 +1219,7 @@
  * email). The Amharic form is the canonical form and is what this
  * file exports.
  *
- * The three strings are corporate-approved and are not part of the
+ * The application and corporate identity strings are owner-directed and are not part of the
  * native-speaker review queue. A reviewer who believes one of them is
  * misspelled should route the correction through the brand owner, not
  * through the translation review process — the strings are
@@ -1379,7 +1379,7 @@
  * ('የብድር ዓይነቶች'), delivered in 1.6.0, joins the list; the string
  * is shared with the destination page's pageTitle, so a reviewer's
  * decision applies to both surfaces in the same change. The portal
- * back-to-workspace user-menu label ('ወደ ማሴስ ወርክስፔስ'), delivered in
+ * back-to-workspace user-menu label ('ወደ ዓርና ወርክስፔስ'), delivered in
  * 1.7.0, joins the list; the reviewer's decision applies to this
  * label alone, because it is not shared with any other surface. The
  * workspace dashboard nav label ('ዳሽቦርድ'), delivered in 1.8.0, joins
@@ -1391,7 +1391,7 @@
  * so a reviewer's decision applies to both surfaces in the same
  * change.
  *
- * The corporate brand strings ('ማሌ ዓርና', 'ማሴስ', and the full approved
+ * The corporate brand strings ('ማሌ ዓርና', 'ARNA', and the full approved
  * identity), delivered in 1.9.0, do NOT join this list. They are
  * corporate-approved proper nouns, not translatable content. See the
  * §"Terms handled deliberately" note on the corporate name for the
@@ -1423,10 +1423,9 @@ import type {
  * project's "no hardcoded user-facing string" policy they live here
  * rather than inside AranaBrand.vue.
  *
- * The full approved corporate identity, confirmed by the brand owner
- * for CR-BRAND1, is:
+ * The current application display identity is:
  *
- *     ማሌ ዓርና ስማርት ሲስተም (ማሴስ)
+ *     ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
  *     ("Maale Arna Smart System (ARNA)")
  *
  * `corporateName` and `productName` are the header's short form — the
@@ -1448,9 +1447,9 @@ import type {
  */
 export const aranaBrandLabels = {
   corporateName: 'ማሌ ዓርና',
-  productName: 'ARNA',
-  tagline: 'Lead by example • Build lasting trust',
-  fullCorporateIdentity: 'ማሌ ዓርና ስማርት ሲስተም (ARNA)',
+  productName: 'ዓርና',
+  tagline: { am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' },
+  fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
 } as const;
 
 /**
@@ -1640,9 +1639,8 @@ export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
 export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
   {
     id: 'go-to-workspace',
-    label: 'ወደ ማሴስ ወርክስፔስ',
+    label: 'መተግበሪያዎች',
     icon: 'layout-grid',
-    permission: 'app.app.access',
   },
   ...arnaUserMenuItems,
 ];
@@ -1845,4 +1843,31 @@ export const portalNavItems: ReadonlyArray<NavItem> = [
     to: '/my/proxies',
     icon: 'users',
   },
+];
+
+/** Finance-only navigation for the independently deployed Finance host. */
+export const financeNavItems: ReadonlyArray<NavItem> = [
+  {
+    id: 'dashboard',
+    label: 'ዳሽቦርድ',
+    to: '/',
+    icon: 'layout-dashboard',
+  },
+  {
+    id: 'finance',
+    label: 'ፋይናንስ',
+    to: '/finance',
+    icon: 'calculator',
+    permission: 'finance.entity.view',
+  },
+];
+
+/** Finance user menu; the authenticated launcher returns only applications the caller may access. */
+export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
+  {
+    id: 'go-to-workspace',
+    label: 'መተግበሪያዎች',
+    icon: 'layout-grid',
+  },
+  ...arnaUserMenuItems,
 ];

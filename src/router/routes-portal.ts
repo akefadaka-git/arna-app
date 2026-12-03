@@ -74,7 +74,7 @@
  * Version:   1.0.3
  * Status:    FROZEN
  * Authority: Stage 15.12 Final Implementation Plan §3 (Unit 15.12-D)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §22
+ *            ARNA unified-platform architecture contract §14.2, §22
  *
  * -----------------------------------------------------------------------------
  * Revision history
@@ -220,7 +220,7 @@ export const routesPortal: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/features/portal/PortalLayout.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, applicationAccess: 'app.portal.access' },
     children: [
       // -----------------------------------------------------------------------
       // Landing page

@@ -5,8 +5,9 @@ withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), { locale: 'am' });
 <template>
   <nav class="corporate-application-links" :aria-label="locale === 'am' ? 'የተጠቃሚ መግቢያዎች' : 'Application access'">
     <a href="https://app.maalearna.com.et/">{{ locale === 'am' ? 'የድርጅት መግቢያ' : 'Workspace sign in' }}</a>
-    <a href="https://portal.maalearna.com.et/">{{ locale === 'am' ? 'የባለአክሲዮን መግቢያ' : 'Shareholder sign in' }}</a>
     <a href="https://admin.maalearna.com.et/">{{ locale === 'am' ? 'የአስተዳደር መግቢያ' : 'Administration sign in' }}</a>
+    <a href="https://finance.maalearna.com.et/">{{ locale === 'am' ? 'የፋይናንስ መግቢያ' : 'Finance sign in' }}</a>
+    <a href="https://portal.maalearna.com.et/">{{ locale === 'am' ? 'የባለአክሲዮን መግቢያ' : 'Shareholder sign in' }}</a>
   </nav>
 </template>
 

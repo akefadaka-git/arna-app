@@ -60,7 +60,7 @@
  * Layer:     Stores (Architecture Freeze §13.2)
  * Version:   1.1.0
  * Status:    FROZEN
- * Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md
+ * Authority: ARNA unified-platform architecture contract
  *              §6    Authentication contract
  *              §7    Authorization contract
  *              §8.5  Tenant context (user.tenants[])
@@ -101,9 +101,9 @@
  * -----------------------------------------------------------------------------
  * §6.6 defers the persistence mechanism to Stage 12. This store takes
  * a storage ABSTRACTION (AuthTokenStorage) with an in-memory default.
- * Stage 12 will either confirm in-memory (candidate A of §6.6) or
- * install a sessionStorage adapter via setAuthTokenStorage() at app
- * bootstrap — WITHOUT touching this file.
+ * Production browser entries retain the in-memory default. The shared
+ * HttpOnly SSO cookie, not browser token persistence, restores identity
+ * after reload and across approved first-party subdomains.
  *
  * The store's public API does not change if the storage changes.
  *
@@ -210,8 +210,8 @@ export interface SessionPayload {
 /**
  * The pluggable storage backend for the bearer token.
  *
- * The default is in-memory. Stage 12 will install a sessionStorage
- * adapter (or confirm in-memory) at app bootstrap.
+ * The production browser default is in-memory; persistent adapters are
+ * not selected by the authenticated application entry points.
  */
 export interface AuthTokenStorage {
   get(): string | null;

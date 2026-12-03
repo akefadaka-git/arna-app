@@ -5,14 +5,19 @@
  *
  * File:      admin-entry/main.ts
  * Layer:     Root (application entry)
- * Version:   1.0.0
- * Status:    FROZEN
+ * Version:   1.1.0
+ * Status:    ACTIVE — cookie-first SSO security enhancement
  * Authority: G1 — Admin Application Architecture (approved)
- *            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.6, §22
+ *            ARNA unified-platform SSO and Admin architecture contracts
  *
  * -----------------------------------------------------------------------------
  * Revision history
  * -----------------------------------------------------------------------------
+ * 1.1.0  — memory-only bearer token policy. The SPA keeps the transient
+ *          bearer token in memory; the HttpOnly parent-domain SSO cookie
+ *          restores the user after reload and across approved subdomains.
+ *          No bearer token is persisted in browser storage.
+ *
  * 1.0.0  — G2.5 (admin application scaffold, step 5 of 10). The admin
  *          build's entry point. Structurally identical to
  *          workspace-entry/main.ts v1.0.3 with three mechanical
@@ -73,22 +78,12 @@
  * rationale. (Preserved from workspace-entry/main.ts v1.0.3.)
  *
  * -----------------------------------------------------------------------------
- * Token storage policy — interim freeze (§6.6)
+ * Token storage policy — cookie-restored memory-only browser auth
  * -----------------------------------------------------------------------------
- * The explicit { tokenStorage: 'session' } below matches the
- * workspace entry and the interim freeze decision documented in
- * Unit 12.4. When the §6.6 refresh-from-cold-load verification
- * completes and candidate A (in-memory) is confirmed, this value
- * becomes 'memory' — a one-word change in the workspace entry and
- * here. No other file changes.
- *
- * The shared storage value matters for SSO across subdomains. The
- * Sanctum session cookie is scoped to .maalearna.com.et, so a user
- * who authenticates on any sibling origin is restored on the others
- * by the same bootstrapSession() call this file invokes (via
- * bootstrapApp). The storage policy governs where the bearer token
- * is held after that restoration; it does not affect whether the
- * session cookie is honoured.
+ * This entry explicitly selects in-memory bearer-token storage. The
+ * HttpOnly parent-domain SSO cookie restores the authenticated user
+ * after reload and across approved first-party subdomains. No bearer
+ * token is persisted in localStorage or sessionStorage.
  *
  * -----------------------------------------------------------------------------
  * The intermediate state — the admin router is not yet runnable
@@ -154,14 +149,14 @@ export async function startAdmin(): Promise<void> {
    * app.use(router) below starts Vue Router's initial navigation
    * synchronously; the router guards evaluate during that navigation
    * and read the auth store. If the store were constructed before
-   * bootstrapApp installed the sessionStorage adapter, it would hold
-   * a null token and the guard would redirect every authenticated
-   * route to /login. See workspace-entry/main.ts v1.0.2 for the
+   * bootstrapApp restored the cookie-authenticated user before the
+   * router's initial navigation, the guard could incorrectly redirect
+   * a valid SSO session to /login. See workspace-entry/main.ts v1.0.2 for the
    * revision that established this ordering; the reasoning is
    * identical here.
    * ──────────────────────────────────────────────────────────────────
    */
-  await bootstrapApp(pinia, { tokenStorage: 'session' });
+  await bootstrapApp(pinia, { tokenStorage: 'memory' });
 
   app.use(router);
 

@@ -7,9 +7,9 @@
  Layer:     3 (Patterns)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §4.14
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.4, §14.5, §22
+ Authority: ARNA shared UI component contract §4.14
+            ARNA unified-platform design-system contract v1.0.0
+            ARNA unified-platform architecture contract §14.4, §14.5, §22
 
  -----------------------------------------------------------------------------
  Purpose

@@ -7,9 +7,8 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.1.0
  Status:    ENHANCEMENT — forced-colors accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §24.19
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1, §20.2, §22
+ Authority: ARNA unified five-host integration contract A2 §4
+            ARNA GUI design specification v1.1
 
  -----------------------------------------------------------------------------
  Revision history
@@ -285,6 +284,7 @@ function onClick(): void {
       type="button"
       variant="ghost"
       size="md"
+      icon-only
       :aria-label="triggerAriaLabel"
       aria-disabled="true"
       data-disabled="true"
@@ -305,6 +305,7 @@ function onClick(): void {
     type="button"
     variant="ghost"
     size="md"
+    icon-only
     :aria-label="triggerAriaLabel"
     data-testid="notifications-bell-trigger"
     @click="onClick"

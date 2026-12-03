@@ -1,7 +1,7 @@
 import { api } from '@/core/api/client';
 import type { CorporateLocale } from './api';
 
-export type CorporatePageStatus = 'draft' | 'approved' | 'scheduled' | 'published' | 'unpublished' | 'archived';
+export type CorporatePageStatus = 'draft' | 'approved' | 'scheduled' | 'published' | 'unpublished' | 'rejected' | 'changes_requested' | 'archived';
 export type CorporateLifecycleAction = 'enable' | 'disable' | 'archive' | 'restore' | 'delete';
 
 export interface CorporatePageTranslation {
@@ -45,8 +45,26 @@ export interface CorporateEntryRecord {
   readonly translations: Partial<Record<CorporateLocale, { title?: string; summary?: string; body?: string }>>;
   readonly created_at: string;
   readonly moderation_note: string | null;
+  readonly asset_mime?: string | null;
+  readonly asset_size?: number | null;
   readonly payload?: Record<string, unknown> & { readonly scan_status?: string };
   readonly seo?: Record<string, Record<string, string>>;
+}
+
+export interface CorporateContentHistoryRecord {
+  readonly id: number;
+  readonly action: string;
+  readonly actor_id: number | null;
+  readonly actor_email: string | null;
+  readonly created_at: string;
+  readonly old_values: { readonly version?: number; readonly status?: string };
+  readonly new_values: {
+    readonly version?: number;
+    readonly status?: string;
+    readonly changed_fields?: readonly string[];
+    readonly moderation_note?: string | null;
+    readonly scan_status?: string;
+  };
 }
 
 export interface CorporateInquiryRecord {
@@ -65,8 +83,22 @@ export interface CorporateInquiryRecord {
 
 const base = '/api/admin/corporate-site';
 
-export function listCorporatePages(includeDeleted = false): Promise<{ data: CorporatePageRecord[]; current_page: number; last_page: number; total: number }> {
-  return api.get('/api/admin/corporate-site/pages', { params: includeDeleted ? { include_deleted: 1 } : {} });
+export function listCorporatePages(includeDeleted = false, page = 1): Promise<{ data: CorporatePageRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get('/api/admin/corporate-site/pages', {
+    params: { ...(includeDeleted ? { include_deleted: 1 } : {}), page },
+  });
+}
+export async function listAllCorporatePages(includeDeleted = false): Promise<CorporatePageRecord[]> {
+  const firstPage = await listCorporatePages(includeDeleted);
+  const pages = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporatePages(includeDeleted, page);
+    pages.push(...nextPage.data);
+  }
+  return pages;
+}
+export function getCorporatePageHistory(page: CorporatePageRecord): Promise<{ data: CorporateContentHistoryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`/api/admin/corporate-site/pages/${page.id}/history`);
 }
 export function createCorporatePage(draft: CorporatePageDraft): Promise<CorporatePageRecord> {
   return api.post('/api/admin/corporate-site/pages', draft);
@@ -80,10 +112,11 @@ export function updateCorporatePageLifecycle(page: CorporatePageRecord, action: 
     action,
   });
 }
-export function reviewCorporatePage(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish', scheduledAt?: string): Promise<CorporatePageRecord> {
+export function reviewCorporatePage(page: CorporatePageRecord, decision: 'approve' | 'publish' | 'schedule' | 'unpublish' | 'reject' | 'request_changes', scheduledAt?: string, moderationNote?: string): Promise<CorporatePageRecord> {
   return api.post(`/api/admin/corporate-site/pages/${page.id}/${decision}`, {
     expected_version: page.version,
     ...(scheduledAt ? { scheduled_at: scheduledAt } : {}),
+    ...(moderationNote ? { moderation_note: moderationNote } : {}),
   });
 }
 export interface CorporateEntryDraft {
@@ -95,15 +128,37 @@ export interface CorporateEntryDraft {
   readonly seo?: Record<string, Record<string, string>>;
 }
 
+export function getCorporateEntryHistory(entry: CorporateEntryRecord): Promise<{ data: CorporateContentHistoryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`${base}/entries/${entry.id}/history`);
+}
 export async function createCorporateEntry(draft: CorporateEntryDraft & { entry_type: string }): Promise<CorporateEntryRecord> {
   return api.post(`${base}/entries`, draft);
 }
 export function updateCorporateEntry(entry: CorporateEntryRecord, draft: CorporateEntryDraft): Promise<CorporateEntryRecord> {
   return api.put(`${base}/entries/${entry.id}`, { ...draft, expected_version: entry.version });
 }
-export async function listCorporateEntries(includeDeleted = false): Promise<CorporateEntryRecord[]> {
-  const result = await api.get<{ data: CorporateEntryRecord[] }>(`${base}/entries`, { params: includeDeleted ? { include_deleted: 1 } : {} });
-  return result.data;
+export async function listCorporateEntries(includeDeleted = false, page = 1, type?: string): Promise<{ data: CorporateEntryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`${base}/entries`, {
+    params: { ...(includeDeleted ? { include_deleted: 1 } : {}), ...(type ? { type } : {}), page },
+  });
+}
+export async function listAllCorporateMedia(): Promise<CorporateEntryRecord[]> {
+  const firstPage = await listCorporateEntries(false, 1, 'media');
+  const media = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporateEntries(false, page, 'media');
+    media.push(...nextPage.data);
+  }
+  return media;
+}
+export async function listAllCorporateEntries(includeDeleted = false): Promise<CorporateEntryRecord[]> {
+  const firstPage = await listCorporateEntries(includeDeleted);
+  const entries = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporateEntries(includeDeleted, page);
+    entries.push(...nextPage.data);
+  }
+  return entries;
 }
 export function scanCorporateMedia(entry: CorporateEntryRecord): Promise<{ public_id: string; scan_status: string; version: number }> {
   return api.post(`${base}/entries/${entry.id}/scan`, { expected_version: entry.version });
@@ -120,9 +175,17 @@ export function reviewCorporateEntry(entry: CorporateEntryRecord, decision: 'app
     moderation_note: note,
   });
 }
-export async function listCorporateInquiries(): Promise<CorporateInquiryRecord[]> {
-  const result = await api.get<{ data: CorporateInquiryRecord[] }>(`${base}/inquiries`);
-  return result.data;
+export async function listCorporateInquiries(page = 1): Promise<{ data: CorporateInquiryRecord[]; current_page: number; last_page: number; total: number }> {
+  return api.get(`${base}/inquiries`, { params: { page } });
+}
+export async function listAllCorporateInquiries(): Promise<CorporateInquiryRecord[]> {
+  const firstPage = await listCorporateInquiries();
+  const inquiries = [...firstPage.data];
+  for (let page = 2; page <= firstPage.last_page; page += 1) {
+    const nextPage = await listCorporateInquiries(page);
+    inquiries.push(...nextPage.data);
+  }
+  return inquiries;
 }
 export function updateCorporateInquiry(inquiry: CorporateInquiryRecord, status: string): Promise<CorporateInquiryRecord> {
   return api.put(`${base}/inquiries/${inquiry.id}`, { status, expected_version: inquiry.version });
