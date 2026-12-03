@@ -858,7 +858,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           <p v-if="!reviewerQueues.correctionResubmission.length" class="muted" role="status">No loaded records awaiting correction resubmission.</p>
         </section>
         <section class="reviewer-queue" aria-labelledby="review-queue-title">
-          <h3 id="review-queue-title">ገለልተኛ ግምገማ / Review ready <span>{{ reviewerQueues.review.length }}</span></h3>
+          <h3 id="review-queue-title">ለግምገማ ዝግጁ / Review ready <span>{{ reviewerQueues.review.length }}</span></h3>
           <p class="muted">Submitted records with both identity and document verification marked verified.</p>
           <button v-for="item in reviewerQueues.review" :key="item.id" type="button" class="queue-record" @click="selected(item)">
             <strong>{{ item.reference_code }}</strong>
@@ -1093,14 +1093,14 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           </div>
 
           <div v-if="reviewMode" class="section-block">
-            <h3>Independent controls</h3>
+            <h3>Reviewer controls</h3>
             <label>Decision reason / reviewer note
               <textarea v-model="reason" rows="3" maxlength="2000" />
             </label>
             <div class="actions">
               <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status === 'verified'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status === 'failed'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status !== 'verified' || row.document_verification_status !== 'verified' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status !== 'verified' || row.document_verification_status !== 'verified' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">ማስተካከያ ጠይቅ / Request correction</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'rejected', reason), 'Proxy authorization rejected.')">Reject</button>
