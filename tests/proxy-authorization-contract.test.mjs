@@ -312,3 +312,12 @@ test('proxy register filters by the exact designated meeting or election ID with
   assert.match(view, /registerAppointmentId = ''/);
   assert.match(view, /registerScope\.value !== 'all'/);
 });
+
+test('proxy register filters general and limited authority scopes independently and clear resets the selection', () => {
+  assert.match(view, /registerAuthorityScope = ref<'all' \| ProxyAuthorization\['authority_scope'\]>\('all'\)/);
+  assert.match(view, /row\.authority_scope !== registerAuthorityScope\.value/);
+  assert.match(view, /Filter loaded proxy authorizations by authority scope/);
+  assert.match(view, /<option value="general">/);
+  assert.match(view, /<option value="limited">/);
+  assert.match(view, /registerAuthorityScope = 'all'/);
+});
