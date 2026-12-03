@@ -30,6 +30,16 @@ import type { GovernanceMeeting } from './attendance-api';
 const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: boolean }>(), {
   reviewMode: false,
 });
+
+function proxyEventReason(event: NonNullable<ProxyAuthorization['events']>[number]): string | null {
+  let payload: unknown = event.payload;
+  if (typeof payload === 'string') {
+    try { payload = JSON.parse(payload); } catch { return null; }
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const reason = (payload as Record<string, unknown>).reason;
+  return typeof reason === 'string' && reason.trim() ? reason.trim() : null;
+}
 const rows = ref<readonly ProxyAuthorization[]>([]);
 const registerSearch = ref('');
 const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
@@ -728,6 +738,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
               <li v-for="event in row.events" :key="event.id">
                 <strong>{{ event.event_type }}</strong>
                 <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }} · Actor #{{ event.actor_id ?? 'system' }}</span>
+                <span v-if="proxyEventReason(event)">Reason: {{ proxyEventReason(event) }}</span>
                 <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
               </li>
             </ol>
