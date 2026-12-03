@@ -356,3 +356,13 @@ test('proxy audit history exposes only a non-empty string reason from a safely p
   assert.match(view, /typeof reason === 'string' && reason\.trim\(\) \? reason\.trim\(\) : null/);
   assert.match(view, /v-if="proxyEventReason\(event\)">Reason: \{\{ proxyEventReason\(event\) \}\}/);
 });
+
+test('proxy audit history formats valid event timestamps locally and preserves raw invalid values', () => {
+  assert.match(view, /function formatProxyEventDate\(value: string\): string/);
+  assert.match(view, /const timestamp = Date\.parse\(value\)/);
+  assert.match(view, /if \(!Number\.isFinite\(timestamp\)\) return value/);
+  assert.match(view, /new Intl\.DateTimeFormat\(undefined, \{/);
+  assert.match(view, /dateStyle: 'medium'/);
+  assert.match(view, /timeStyle: 'short'/);
+  assert.match(view, /:datetime="event\.occurred_at">\{\{ formatProxyEventDate\(event\.occurred_at\) \}\}/);
+});
