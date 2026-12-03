@@ -536,7 +536,15 @@ test('decision summaries and shareholder notices use only API status, reasons an
   assert.match(view, /Decision reason:/);
   assert.match(view, /Decision date:/);
   assert.match(view, /Not returned by API/);
-  assert.match(view, /not a signed or legally certified instrument/);
+  assert.match(view, /decision-summary-fields/);
+  assert.match(view, /Shareholder record/);
+  assert.match(view, /Representative/);
+  assert.match(view, /Appointment scope/);
+  assert.match(view, /Authority scope/);
+  assert.match(view, /Permitted activities/);
+  assert.match(view, /Validity/);
+  assert.match(view, /row\.restrictions/);
+  assert.match(view, /does not replace corporate legal certification, a signature or a seal/);
   assert.match(view, /function printDecisionNotice\(\): void/);
   assert.match(view, /@click="printDecisionNotice"/);
   assert.match(view, /\.proxy-workspace:has\(\.decision-notice\)/);
