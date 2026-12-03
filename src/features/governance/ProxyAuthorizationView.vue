@@ -35,6 +35,7 @@ const registerSearch = ref('');
 const registerStatus = ref<'all' | ProxyAuthorization['status']>('all');
 const registerScope = ref<'all' | 'meeting' | 'election'>('all');
 const registerAuthorityScope = ref<'all' | ProxyAuthorization['authority_scope']>('all');
+const registerActivity = ref<'all' | 'attend_meeting' | 'vote'>('all');
 const registerAppointmentId = ref('');
 const registerIdentityVerification = ref<'all' | ProxyAuthorization['identity_verification_status']>('all');
 const registerDocumentVerification = ref<'all' | ProxyAuthorization['document_verification_status']>('all');
@@ -48,6 +49,13 @@ const filteredRows = computed(() => {
     if (registerStatus.value !== 'all' && row.status !== registerStatus.value) return false;
     if (registerScope.value !== 'all' && row.appointment_scope_type !== registerScope.value) return false;
     if (registerAuthorityScope.value !== 'all' && row.authority_scope !== registerAuthorityScope.value) return false;
+    if (registerActivity.value !== 'all') {
+      let activities: unknown = row.permitted_activities;
+      if (typeof activities === 'string') {
+        try { activities = JSON.parse(activities); } catch { activities = []; }
+      }
+      if (!Array.isArray(activities) || !activities.includes(registerActivity.value)) return false;
+    }
     if (registerAppointmentId.value && String(row.appointment_scope_id ?? '') !== registerAppointmentId.value) return false;
     if (registerIdentityVerification.value !== 'all' && row.identity_verification_status !== registerIdentityVerification.value) return false;
     if (registerDocumentVerification.value !== 'all' && row.document_verification_status !== registerDocumentVerification.value) return false;
@@ -577,6 +585,13 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <option value="limited">የተገደበ / Limited</option>
           </select>
         </label>
+        <label class="register-control">የተፈቀደ ተግባር / Permitted activity
+          <select v-model="registerActivity" aria-label="Filter loaded proxy authorizations by permitted activity">
+            <option value="all">ሁሉም / All activities</option>
+            <option value="attend_meeting">በስብሰባ መገኘት / Attend meeting</option>
+            <option value="vote">ድምፅ መስጠት / Vote</option>
+          </select>
+        </label>
         <label class="register-control">የስብሰባ / ምርጫ መለያ / Meeting or election ID
           <input v-model="registerAppointmentId" type="number" min="1" step="1" inputmode="numeric" aria-label="Filter loaded proxy authorizations by exact meeting or election ID" placeholder="Exact meeting or election ID">
         </label>
@@ -610,8 +625,8 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         </label>
         <div class="register-summary" aria-live="polite">
           <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
-          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAuthorityScope !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo" type="button"
-            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAuthorityScope = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''">
+          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAuthorityScope !== 'all' || registerActivity !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAuthorityScope = 'all'; registerActivity = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''">
             አጣራዎችን አጽዳ / Clear filters
           </button>
         </div>
