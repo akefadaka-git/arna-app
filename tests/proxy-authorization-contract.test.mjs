@@ -332,3 +332,17 @@ test('proxy register filters explicit permitted activities and clear resets the 
   assert.match(view, /<option value="vote">/);
   assert.match(view, /registerActivity = 'all'/);
 });
+
+
+test('proxy register filters submission dates inclusively and excludes records without submitted_at only while filtering', () => {
+  assert.match(api, /readonly submitted_at: string \\| null/);
+  assert.match(view, /registerSubmittedFrom = ref\\(''\\)/);
+  assert.match(view, /registerSubmittedTo = ref\\(''\\)/);
+  assert.match(view, /row\\.submitted_at \\? String\\(row\\.submitted_at\\)\\.slice\\(0, 10\\) : ''/);
+  assert.match(view, /if \\(!submittedDate\\) return false/);
+  assert.match(view, /submittedDate < registerSubmittedFrom\\.value/);
+  assert.match(view, /submittedDate > registerSubmittedTo\\.value/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by submission date from"/);
+  assert.match(view, /type="date" aria-label="Filter proxy authorizations by submission date to"/);
+  assert.match(view, /registerSubmittedFrom = ''; registerSubmittedTo = ''/);
+});
