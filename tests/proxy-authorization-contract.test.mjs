@@ -303,3 +303,12 @@ test('proxy register filters expiry dates inclusively and excludes records witho
   assert.match(view, /type="date" aria-label="Filter proxy authorizations by expiry date to"/);
   assert.match(view, /registerExpiryFrom = ''; registerExpiryTo = ''/);
 });
+
+test('proxy register filters by the exact designated meeting or election ID without broadening appointment scope', () => {
+  assert.match(view, /registerAppointmentId = ref\(''\)/);
+  assert.match(view, /String\(row\.appointment_scope_id \?\? ''\) !== registerAppointmentId\.value/);
+  assert.match(view, /Filter loaded proxy authorizations by exact meeting or election ID/);
+  assert.match(view, /type="number" min="1" step="1"/);
+  assert.match(view, /registerAppointmentId = ''/);
+  assert.match(view, /registerScope\.value !== 'all'/);
+});
