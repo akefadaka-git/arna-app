@@ -43,6 +43,8 @@ const registerEffectiveFrom = ref('');
 const registerEffectiveTo = ref('');
 const registerExpiryFrom = ref('');
 const registerExpiryTo = ref('');
+const registerSubmittedFrom = ref('');
+const registerSubmittedTo = ref('');
 const filteredRows = computed(() => {
   const query = registerSearch.value.trim().toLocaleLowerCase();
   return rows.value.filter((row) => {
@@ -63,6 +65,12 @@ const filteredRows = computed(() => {
     if (registerEffectiveTo.value && row.effective_from > registerEffectiveTo.value) return false;
     if (registerExpiryFrom.value && (!row.effective_until || row.effective_until < registerExpiryFrom.value)) return false;
     if (registerExpiryTo.value && (!row.effective_until || row.effective_until > registerExpiryTo.value)) return false;
+    if (registerSubmittedFrom.value || registerSubmittedTo.value) {
+      const submittedDate = row.submitted_at ? String(row.submitted_at).slice(0, 10) : '';
+      if (!submittedDate) return false;
+      if (registerSubmittedFrom.value && submittedDate < registerSubmittedFrom.value) return false;
+      if (registerSubmittedTo.value && submittedDate > registerSubmittedTo.value) return false;
+    }
     if (!query) return true;
     const searchable = [
       row.reference_code,
@@ -623,10 +631,16 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         <label class="register-control">የሥልጣን ማብቂያ እስከ / Expiry date to
           <input v-model="registerExpiryTo" type="date" aria-label="Filter proxy authorizations by expiry date to">
         </label>
+        <label class="register-control">የማመልከቻ ማቅረቢያ ቀን ከ / Submission date from
+          <input v-model="registerSubmittedFrom" type="date" aria-label="Filter proxy authorizations by submission date from">
+        </label>
+        <label class="register-control">የማመልከቻ ማቅረቢያ ቀን እስከ / Submission date to
+          <input v-model="registerSubmittedTo" type="date" aria-label="Filter proxy authorizations by submission date to">
+        </label>
         <div class="register-summary" aria-live="polite">
           <span>{{ filteredRows.length }} / {{ rows.length }} የተጫኑ መዝገቦች / loaded records</span>
-          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAuthorityScope !== 'all' || registerActivity !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo" type="button"
-            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAuthorityScope = 'all'; registerActivity = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''">
+          <button v-if="registerSearch || registerStatus !== 'all' || registerScope !== 'all' || registerAuthorityScope !== 'all' || registerActivity !== 'all' || registerAppointmentId || registerIdentityVerification !== 'all' || registerDocumentVerification !== 'all' || registerEffectiveFrom || registerEffectiveTo || registerExpiryFrom || registerExpiryTo || registerSubmittedFrom || registerSubmittedTo" type="button"
+            class="clear-register-filters" @click="registerSearch = ''; registerStatus = 'all'; registerScope = 'all'; registerAuthorityScope = 'all'; registerActivity = 'all'; registerAppointmentId = ''; registerIdentityVerification = 'all'; registerDocumentVerification = 'all'; registerEffectiveFrom = ''; registerEffectiveTo = ''; registerExpiryFrom = ''; registerExpiryTo = ''; registerSubmittedFrom = ''; registerSubmittedTo = ''">
             አጣራዎችን አጽዳ / Clear filters
           </button>
         </div>
