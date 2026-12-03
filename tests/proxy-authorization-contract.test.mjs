@@ -483,3 +483,33 @@ test('shareholder proxy dashboard summarizes only the currently loaded self-serv
   assert.match(api, /listMyProxyAuthorizations\(\): Promise<readonly ProxyAuthorization\[\]>/);
   assert.match(view, /rows\.value = props\.reviewMode \? await listProxyAuthorizations\(\) : await listMyProxyAuthorizations\(\)/);
 });
+
+
+test('reviewer workspace exposes API-derived verification, correction, review and decision queues', () => {
+  assert.match(view, /const reviewerQueues = computed\(\(\) =>/);
+  assert.match(view, /verification: submitted\.filter/);
+  assert.match(view, /row\.identity_verification_status !== 'verified' \|\| row\.document_verification_status !== 'verified'/);
+  assert.match(view, /correctionResubmission: rows\.value\.filter\(\(row\) => row\.status === 'correction_requested'\)/);
+  assert.match(view, /review: submitted\.filter/);
+  assert.match(view, /row\.identity_verification_status === 'verified' && row\.document_verification_status === 'verified'/);
+  assert.match(view, /decision: rows\.value\.filter\(\(row\) => row\.status === 'reviewed'\)/);
+  assert.match(view, /v-if="reviewMode" class="reviewer-queues"/);
+  for (const queue of ['Verification pending', 'Correction resubmission', 'Review ready', 'Decision pending']) {
+    assert.ok(view.includes(queue), `missing reviewer queue: ${queue}`);
+  }
+  assert.match(view, /up to 100 records/);
+  assert.match(view, /not complete historical or company-wide totals/);
+  assert.match(view, /proxySubmissionAge\(item\.submitted_at\)/);
+  assert.match(view, /@click="selected\(item\)"/);
+});
+
+test('review actions remain state-gated and require completed identity and document verification', () => {
+  assert.match(view, /row\.status !== 'submitted' \|\| row\.identity_verification_status === 'verified'/);
+  assert.match(view, /row\.status !== 'submitted' \|\| row\.identity_verification_status === 'failed'/);
+  assert.match(view, /row\.status !== 'submitted' \|\| row\.identity_verification_status !== 'verified' \|\| row\.document_verification_status !== 'verified' \|\| !reason\.trim\(\)/);
+  assert.match(view, /row\.status !== 'reviewed' \|\| !reason\.trim\(\)/);
+  assert.match(api, /verifyProxyIdentity\(id: number, decision: 'verified' \| 'failed', note\?: string\)/);
+  assert.match(api, /verifyProxyDocuments\(id: number, documentId: number, decision: 'verified' \| 'failed', note\?: string\)/);
+  assert.match(api, /reviewProxyAuthorization\(id: number, decision: 'reviewed' \| 'correction_requested', reason: string\)/);
+  assert.match(api, /decideProxyAuthorization\(id: number, decision: 'approved' \| 'rejected', reason: string\)/);
+});
