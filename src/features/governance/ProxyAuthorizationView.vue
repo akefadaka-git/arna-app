@@ -31,6 +31,15 @@ const props = withDefaults(defineProps<{ shareholderId?: number; reviewMode?: bo
   reviewMode: false,
 });
 
+function formatProxyEventDate(value: string): string {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return value;
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(timestamp));
+}
+
 function proxyEventReason(event: NonNullable<ProxyAuthorization['events']>[number]): string | null {
   let payload: unknown = event.payload;
   if (typeof payload === 'string') {
@@ -739,7 +748,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
                 <strong>{{ event.event_type }}</strong>
                 <span>{{ event.from_status || '—' }} → {{ event.to_status || '—' }} · Actor #{{ event.actor_id ?? 'system' }}</span>
                 <span v-if="proxyEventReason(event)">Reason: {{ proxyEventReason(event) }}</span>
-                <time :datetime="event.occurred_at">{{ event.occurred_at }}</time>
+                <time :datetime="event.occurred_at">{{ formatProxyEventDate(event.occurred_at) }}</time>
               </li>
             </ol>
           </section>
