@@ -394,3 +394,34 @@ test('proxy audit history localizes known lifecycle statuses and preserves unkno
   assert.match(view, /return labels\[value\] \?\? value/);
   assert.match(view, /formatProxyEventStatus\(event\.from_status\) \}\} → \{\{ formatProxyEventStatus\(event\.to_status\) \}\}/);
 });
+
+
+test('shareholder can resume an existing draft or correction request from the loaded record', () => {
+  assert.match(view, /function hydrateDraftForm\(row: ProxyAuthorization\): void/);
+  assert.match(view, /representative_shareholder_id: isShareholderRepresentative \? String\(row\.representative_shareholder_id\) : ''/);
+  assert.match(view, /form\.value\.effective_from: never/);
+  assert.match(view, /hydrateDraftForm\(current\)/);
+  assert.match(view, /\['draft', 'correction_requested'\]\.includes\(current\.status\)/);
+});
+
+test('shareholder draft validation checks identity, representative, exact appointment, scope and validity dates', () => {
+  assert.match(view, /function validateDraftForm\(\): string\[\]/);
+  for (const required of [
+    'Principal shareholder identity is not verified',
+    'Select a representative from the shareholder register',
+    'A shareholder cannot appoint themselves',
+    'Select a valid meeting or election',
+    'Permitted activity must match the selected appointment scope',
+    'Enter a valid effective-from date',
+    'Expiry cannot be earlier than the effective-from date',
+  ]) assert.ok(view.includes(required), `missing client validation: ${required}`);
+  assert.match(view, /formErrors\.value = validateDraftForm\(\)/);
+  assert.match(view, /if \(formErrors\.value\.length > 0\) return/);
+  assert.match(view, /role="alert" aria-label="Form validation errors"/);
+});
+
+test('proxy draft form groups fields into representative, appointment-authority, and validity sections', () => {
+  assert.ok(view.includes('Representative details'));
+  assert.ok(view.includes('Appointment and authority'));
+  assert.ok(view.includes('Validity and restrictions'));
+});
