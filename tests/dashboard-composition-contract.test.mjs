@@ -26,8 +26,8 @@ test('dashboard composition contract is explicitly versioned and family-bound', 
 test('Executive Overview calls the server-authoritative DB02 composition endpoint', () => {
   assert.ok(executiveApi.includes('/api/dashboard/v1/DB02/composition'));
   assert.ok(executiveApi.includes('isDashboardCompositionResponse'));
-  assert.ok(executiveApi.includes("response.family_id !== 'DB02'"));
-  assert.ok(executiveApi.includes("response.audience_key !== 'executive'"));
+  assert.ok(executiveApi.includes("value.family_id !== 'DB02'"));
+  assert.ok(executiveApi.includes("value.audience_key !== 'executive'"));
 });
 
 test('the UI renders versioned widget results and handles unavailable providers', () => {
@@ -40,7 +40,7 @@ test('the UI renders versioned widget results and handles unavailable providers'
 
 test('unavailable widgets cannot carry data payloads', () => {
   assert.ok(contract.includes('widget.data !== null'));
-  assert.ok(contract.includes("widget.status === 'unavailable'"));
+  assert.ok(contract.includes("widget.status !== 'available'"));
   assert.ok(contract.includes('PROVIDER_UNAVAILABLE'));
   assert.ok(contract.includes('CONTRACT_VERSION_MISMATCH'));
 });
