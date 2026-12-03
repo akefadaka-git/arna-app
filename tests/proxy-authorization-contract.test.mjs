@@ -459,5 +459,6 @@ test('submission receipt and tracking use only the successful API response', () 
   assert.match(view, /submissionReceipt\.submitted_at \|\| 'Not returned by API'/);
   assert.match(view, /No version identifier was returned by the API/);
   assert.match(view, /not an official approval instrument/);
-  assert.match(view, /@click="window\.print\(\)"/);
+  assert.match(view, /function printSubmissionReceipt\(\): void/);
+  assert.match(view, /@click="printSubmissionReceipt"/);
 });
