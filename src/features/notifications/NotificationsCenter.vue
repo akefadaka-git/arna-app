@@ -74,17 +74,26 @@ const PROXY_NOTIFICATION_EVENT_LABELS: Record<string, { am: string; en: string }
   'governance.proxy.suspended': { am: 'ውክልና ታግዷል', en: 'Suspended' },
   'governance.proxy.revoked': { am: 'ውክልና ተሰርዟል', en: 'Revoked' },
   'governance.proxy.meeting_assigned': { am: 'ለጉባኤ ተመድቧል', en: 'Meeting assigned' },
-  'governance.proxy.expired': { am: 'የውክልና ጊዜ አብቅቷል', en: 'Expired' },
 };
 const PROXY_NOTIFICATION_EVENT_KEYS = new Set(Object.keys(PROXY_NOTIFICATION_EVENT_LABELS));
 
 function isProxyNotification(item: ArnaNotification): boolean {
-  return Boolean(item.event_key && PROXY_NOTIFICATION_EVENT_KEYS.has(item.event_key));
+  // The current API inbox serializer omits event_key, but proxy lifecycle
+  // notifications still carry the API-owned portal route and typed resource.
+  // Treat that route as proxy-specific so it receives the stricter target
+  // validation even when event_key is absent from the response.
+  return Boolean(
+    (item.event_key && PROXY_NOTIFICATION_EVENT_KEYS.has(item.event_key))
+    || item.action?.route_name === 'portal-my-proxies',
+  );
 }
 
 function notificationContext(item: ArnaNotification): string {
-  if (!isProxyNotification(item) || !item.event_key) return item.category;
-  const label = PROXY_NOTIFICATION_EVENT_LABELS[item.event_key];
+  if (!isProxyNotification(item)) return item.category;
+  const label = item.event_key ? PROXY_NOTIFICATION_EVENT_LABELS[item.event_key] : undefined;
+  if (!label) {
+    return locale.value === 'am' ? 'የውክልና ማሳወቂያ' : 'Proxy authorization';
+  }
   const eventLabel = locale.value === 'am' ? label.am : label.en;
   return locale.value === 'am'
     ? `የውክልና ማሳወቂያ · ${eventLabel}`
