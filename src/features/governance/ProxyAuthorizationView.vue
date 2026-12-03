@@ -61,6 +61,14 @@ function formatProxyEventDate(value: string): string {
   }).format(new Date(timestamp));
 }
 
+function proxySubmissionAge(value: string | null): string {
+  if (!value) return 'Submission date unavailable';
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return 'Submission date unavailable';
+  const days = Math.max(0, Math.floor((Date.now() - timestamp) / 86_400_000));
+  return `${days} ${days === 1 ? 'day' : 'days'} ago`;
+}
+
 function proxyEventReason(event: NonNullable<ProxyAuthorization['events']>[number]): string | null {
   let payload: unknown = event.payload;
   if (typeof payload === 'string') {
@@ -120,6 +128,18 @@ const filteredRows = computed(() => {
     ].join(' ').toLocaleLowerCase();
     return searchable.includes(query);
   });
+});
+
+const reviewerQueues = computed(() => {
+  const submitted = rows.value.filter((row) => row.status === 'submitted');
+  return {
+    verification: submitted.filter((row) =>
+      row.identity_verification_status !== 'verified' || row.document_verification_status !== 'verified'),
+    correctionResubmission: rows.value.filter((row) => row.status === 'correction_requested'),
+    review: submitted.filter((row) =>
+      row.identity_verification_status === 'verified' && row.document_verification_status === 'verified'),
+    decision: rows.value.filter((row) => row.status === 'reviewed'),
+  };
 });
 
 const shareholderDashboard = computed(() => {
@@ -805,6 +825,61 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
       <p v-else-if="shareholderDashboard.total === 0" class="muted" role="status">No loaded proxy records yet. Create a draft below to begin.</p>
     </section>
 
+    <section v-if="reviewMode" class="reviewer-queues" aria-labelledby="reviewer-queues-title">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">Governance operations</p>
+          <h2 id="reviewer-queues-title">Verification and correction work queues</h2>
+        </div>
+        <p class="dashboard-total"><strong>{{ rows.length }}</strong> loaded records · API list is limited to up to 100 records</p>
+      </div>
+      <p class="dashboard-scope">Queues are derived only from API-returned lifecycle and verification states. They are not complete historical or company-wide totals. Select a record to open its detail and available actions.</p>
+      <div class="reviewer-queue-grid">
+        <section class="reviewer-queue" aria-labelledby="verification-queue-title">
+          <h3 id="verification-queue-title">ማንነትና ሰነድ ማረጋገጫ / Verification pending <span>{{ reviewerQueues.verification.length }}</span></h3>
+          <p class="muted">Submitted records where identity or document verification is not yet verified.</p>
+          <button v-for="item in reviewerQueues.verification" :key="item.id" type="button" class="queue-record" @click="selected(item)">
+            <strong>{{ item.reference_code }}</strong>
+            <span>Identity: {{ item.identity_verification_status }} · Documents: {{ item.document_verification_status }}</span>
+            <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
+            <span>Submitted: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+          </button>
+          <p v-if="!reviewerQueues.verification.length" class="muted" role="status">No loaded records awaiting verification.</p>
+        </section>
+        <section class="reviewer-queue" aria-labelledby="correction-queue-title">
+          <h3 id="correction-queue-title">ማስተካከያ መልሶ ማቅረብ / Correction resubmission <span>{{ reviewerQueues.correctionResubmission.length }}</span></h3>
+          <p class="muted">Correction has been requested; awaiting shareholder resubmission.</p>
+          <button v-for="item in reviewerQueues.correctionResubmission" :key="item.id" type="button" class="queue-record" @click="selected(item)">
+            <strong>{{ item.reference_code }}</strong>
+            <span>Identity: {{ item.identity_verification_status }} · Documents: {{ item.document_verification_status }}</span>
+            <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
+            <span>Last submission: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+          </button>
+          <p v-if="!reviewerQueues.correctionResubmission.length" class="muted" role="status">No loaded records awaiting correction resubmission.</p>
+        </section>
+        <section class="reviewer-queue" aria-labelledby="review-queue-title">
+          <h3 id="review-queue-title">ገለልተኛ ግምገማ / Review ready <span>{{ reviewerQueues.review.length }}</span></h3>
+          <p class="muted">Submitted records with both identity and document verification marked verified.</p>
+          <button v-for="item in reviewerQueues.review" :key="item.id" type="button" class="queue-record" @click="selected(item)">
+            <strong>{{ item.reference_code }}</strong>
+            <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
+            <span>Submitted: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+          </button>
+          <p v-if="!reviewerQueues.review.length" class="muted" role="status">No loaded records ready for independent review.</p>
+        </section>
+        <section class="reviewer-queue" aria-labelledby="decision-queue-title">
+          <h3 id="decision-queue-title">የውሳኔ ማስተናገጃ / Decision pending <span>{{ reviewerQueues.decision.length }}</span></h3>
+          <p class="muted">Reviewed records awaiting an authorized approval or rejection decision.</p>
+          <button v-for="item in reviewerQueues.decision" :key="item.id" type="button" class="queue-record" @click="selected(item)">
+            <strong>{{ item.reference_code }}</strong>
+            <span>{{ item.appointment_scope_type || 'Scope unavailable' }} #{{ item.appointment_scope_id ?? '—' }}</span>
+            <span>Submitted: {{ item.submitted_at ? formatProxyEventDate(item.submitted_at) : 'Not returned' }} · {{ proxySubmissionAge(item.submitted_at) }}</span>
+          </button>
+          <p v-if="!reviewerQueues.decision.length" class="muted" role="status">No loaded records awaiting a decision.</p>
+        </section>
+      </div>
+    </section>
+
     <section class="workspace-grid">
       <aside class="panel">
         <h2>{{ reviewMode ? 'Review queue' : 'My authorizations' }}</h2>
@@ -921,8 +996,8 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
                 <button type="button" :disabled="saving" @click="downloadEvidence(row.id, document.id, document.original_name)">Download private evidence</button>
               </div>
               <div class="actions" v-if="reviewMode && row.status === 'submitted'">
-                <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'verified', reason), 'Evidence document verified.')">Verify document</button>
-                <button type="button" :disabled="saving" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'failed', reason), 'Evidence document marked failed.')">Mark failed</button>
+                <button type="button" :disabled="saving || row.status !== 'submitted' || document.verification_status === 'verified'" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'verified', reason), 'Evidence document verified.')">Verify document</button>
+                <button type="button" :disabled="saving || row.status !== 'submitted' || document.verification_status === 'failed'" @click="runAction(() => verifyProxyDocuments(row.id, document.id, 'failed', reason), 'Evidence document marked failed.')">Mark failed</button>
               </div>
               <button v-else-if="!reviewMode && ['draft','correction_requested'].includes(row.status)" type="button"
                 :disabled="saving" @click="runAction(() => removeProxyDocument(row.id, document.id), 'Evidence document removed. You can upload a replacement.')">
@@ -1023,9 +1098,9 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
               <textarea v-model="reason" rows="3" maxlength="2000" />
             </label>
             <div class="actions">
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
-              <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status === 'verified'" @click="runAction(() => verifyProxyIdentity(row.id, 'verified', reason), 'Identity verification recorded.')">Verify identity</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status === 'failed'" @click="runAction(() => verifyProxyIdentity(row.id, 'failed', reason), 'Identity verification failure recorded.')">Mark identity failed</button>
+              <button type="button" :disabled="saving || row.status !== 'submitted' || row.identity_verification_status !== 'verified' || row.document_verification_status !== 'verified' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'reviewed', reason), 'Independent review completed.')">ግምገማን አጠናቅቅ / Complete review</button>
               <button type="button" :disabled="saving || row.status !== 'submitted' || !reason.trim()" @click="runAction(() => reviewProxyAuthorization(row.id, 'correction_requested', reason), 'Correction requested.')">ማስተካከያ ጠይቅ / Request correction</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'approved', reason), 'Proxy authorization approved.')">Approve</button>
               <button type="button" :disabled="saving || row.status !== 'reviewed' || !reason.trim()" @click="runAction(() => decideProxyAuthorization(row.id, 'rejected', reason), 'Proxy authorization rejected.')">Reject</button>
@@ -1067,6 +1142,14 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 .dashboard-card span { font-size: .9rem; color: var(--color-text-muted, #667085); }
 .dashboard-card strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .dashboard-card small { color: var(--color-text-muted, #667085); }
+.reviewer-queues { display: grid; gap: .85rem; max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; }
+.reviewer-queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
+.reviewer-queue { display: grid; align-content: start; gap: .5rem; min-width: 0; padding: .8rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .55rem; }
+.reviewer-queue h3 { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; font-size: 1rem; }
+.reviewer-queue h3 span { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.reviewer-queue > p { margin: 0; font-size: .875rem; }
+.queue-record { display: grid; gap: .25rem; width: 100%; text-align: left; }
+.queue-record span { color: var(--color-text-muted, #667085); font-size: .82rem; overflow-wrap: anywhere; }
 .proxy-workspace { display: grid; gap: 1.25rem; max-width: 76rem; margin: 0 auto; padding: 1.25rem; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 header h1 { flex-basis: 100%; margin: 0; }
