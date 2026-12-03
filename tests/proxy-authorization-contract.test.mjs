@@ -366,3 +366,24 @@ test('proxy audit history formats valid event timestamps locally and preserves r
   assert.match(view, /timeStyle: 'short'/);
   assert.match(view, /:datetime="event\.occurred_at">\{\{ formatProxyEventDate\(event\.occurred_at\) \}\}/);
 });
+
+
+test('proxy audit history localizes known lifecycle statuses and preserves unknown values', () => {
+  assert.match(view, /function formatProxyEventStatus\(value: string \| null\): string/);
+  for (const [status, label] of [
+    ['draft', 'ረቂቅ \/ Draft'],
+    ['submitted', 'ቀርቧል \/ Submitted'],
+    ['correction_requested', 'ማስተካከያ ተጠይቋል \/ Correction requested'],
+    ['reviewed', 'ተገምግሟል \/ Reviewed'],
+    ['approved', 'ጸድቋል \/ Approved'],
+    ['rejected', 'ውድቅ ተደርጓል \/ Rejected'],
+    ['suspended', 'ታግዷል \/ Suspended'],
+    ['revoked', 'ተሰርዟል \/ Revoked'],
+    ['expired', 'ጊዜው አብቅቷል \/ Expired'],
+  ]) {
+    assert.ok(view.includes(status + ':'));
+    assert.ok(view.includes(label));
+  }
+  assert.match(view, /return labels\[value\] \?\? value/);
+  assert.match(view, /formatProxyEventStatus\(event\.from_status\) \} → \{\{ formatProxyEventStatus\(event\.to_status\)/);
+});
