@@ -121,6 +121,29 @@ const filteredRows = computed(() => {
     return searchable.includes(query);
   });
 });
+
+const shareholderDashboard = computed(() => {
+  const counts: Record<ProxyAuthorization['status'], number> = {
+    draft: 0,
+    submitted: 0,
+    correction_requested: 0,
+    reviewed: 0,
+    approved: 0,
+    rejected: 0,
+    suspended: 0,
+    revoked: 0,
+    expired: 0,
+  };
+  for (const row of rows.value) counts[row.status] += 1;
+  return {
+    total: rows.value.length,
+    draft: counts.draft,
+    correctionRequested: counts.correction_requested,
+    awaitingDecision: counts.submitted + counts.reviewed,
+    approved: counts.approved,
+    closed: counts.rejected + counts.suspended + counts.revoked + counts.expired,
+  };
+});
 const principalShareholder = ref<Shareholder | null>(null);
 const representativeType = ref<'shareholder' | 'non_shareholder'>('shareholder');
 const representativeSearch = ref('');
@@ -740,6 +763,48 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
       </form>
     </section>
 
+    <section v-if="!reviewMode && shareholderId" class="shareholder-dashboard" aria-labelledby="shareholder-proxy-dashboard-title">
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">Shareholder self-service</p>
+          <h2 id="shareholder-proxy-dashboard-title">የውክልና አጠቃላይ እይታ / My proxy dashboard</h2>
+        </div>
+        <p class="dashboard-total"><strong>{{ shareholderDashboard.total }}</strong> loaded records</p>
+      </div>
+      <p class="muted dashboard-scope" role="note">
+        ቁጥሮቹ ከAPI በአሁኑ ጊዜ ከተጫኑት መዝገቦች ብቻ የተቆጠሩ ናቸው። APIው እስከ 100 መዝገቦችን ብቻ ይመልሳል፤ እነዚህ ቁጥሮች ሙሉ ታሪካዊ ወይም የድርጅቱ አጠቃላይ ቁጥር አይደሉም። / Counts below are calculated only from records currently loaded from the API (up to 100); they are not complete historical or company-wide totals.
+      </p>
+      <div class="dashboard-cards" aria-live="polite">
+        <article class="dashboard-card">
+          <span>ረቂቆች / Drafts</span>
+          <strong>{{ shareholderDashboard.draft }}</strong>
+          <small>Saved but not submitted</small>
+        </article>
+        <article class="dashboard-card">
+          <span>ማስተካከያ / Corrections requested</span>
+          <strong>{{ shareholderDashboard.correctionRequested }}</strong>
+          <small>Needs shareholder action</small>
+        </article>
+        <article class="dashboard-card">
+          <span>በግምገማ ላይ / In review</span>
+          <strong>{{ shareholderDashboard.awaitingDecision }}</strong>
+          <small>Submitted or reviewed</small>
+        </article>
+        <article class="dashboard-card">
+          <span>ጸድቀዋል / Approved</span>
+          <strong>{{ shareholderDashboard.approved }}</strong>
+          <small>Approval status returned by API</small>
+        </article>
+        <article class="dashboard-card">
+          <span>ሌሎች የተዘጉ / Other outcomes</span>
+          <strong>{{ shareholderDashboard.closed }}</strong>
+          <small>Rejected, suspended, revoked or expired</small>
+        </article>
+      </div>
+      <p v-if="loading" class="muted" role="status">Dashboard totals update after the proxy list loads.</p>
+      <p v-else-if="shareholderDashboard.total === 0" class="muted" role="status">No loaded proxy records yet. Create a draft below to begin.</p>
+    </section>
+
     <section class="workspace-grid">
       <aside class="panel">
         <h2>{{ reviewMode ? 'Review queue' : 'My authorizations' }}</h2>
@@ -990,6 +1055,18 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 </template>
 
 <style scoped>
+.shareholder-dashboard { display: grid; gap: .85rem; max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; }
+.dashboard-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.dashboard-heading h2 { margin: 0; }
+.dashboard-heading .eyebrow { margin: 0 0 .25rem; }
+.dashboard-total { margin: 0; color: var(--color-text-muted, #667085); }
+.dashboard-total strong { color: var(--color-text, inherit); font-size: 1.35rem; }
+.dashboard-scope { margin: 0; font-size: .9rem; }
+.dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .65rem; }
+.dashboard-card { display: grid; align-content: start; gap: .35rem; min-width: 0; padding: .8rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .55rem; }
+.dashboard-card span { font-size: .9rem; color: var(--color-text-muted, #667085); }
+.dashboard-card strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.dashboard-card small { color: var(--color-text-muted, #667085); }
 .proxy-workspace { display: grid; gap: 1.25rem; max-width: 76rem; margin: 0 auto; padding: 1.25rem; }
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 header h1 { flex-basis: 100%; margin: 0; }
