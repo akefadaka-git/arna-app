@@ -425,3 +425,25 @@ test('proxy draft form groups fields into representative, appointment-authority,
   assert.ok(view.includes('Appointment and authority'));
   assert.ok(view.includes('Validity and restrictions'));
 });
+
+
+test('shareholder submission requires a read-only preview and affirmative declaration', () => {
+  assert.match(view, /function openSubmissionPreview\(\): void/);
+  assert.match(view, /previewOpen\.value = true/);
+  assert.match(view, /function submitAfterDeclaration\(authorizationId: number\): Promise<void>/);
+  assert.match(view, /if \(!declarationConfirmed\.value\) return/);
+  assert.match(view, /v-if="previewOpen" class="submission-preview" aria-label="Read-only proxy submission preview"/);
+  assert.match(view, /Preview only — not submitted and not approved/);
+  assert.match(view, /v-model="declarationConfirmed" type="checkbox"/);
+  assert.match(view, /:disabled="saving \|\| !declarationConfirmed" @click="submitAfterDeclaration\(row\.id\)"/);
+  assert.match(view, /Return to edit/);
+});
+
+test('submission preview presents appointment authority validity restrictions and attached evidence without mutating the draft', () => {
+  for (const field of [
+    'Principal shareholder', 'Representative', 'Appointment', 'Authority',
+    'Permitted activity', 'Validity', 'Restrictions', 'Evidence',
+  ]) assert.ok(view.includes(field), `missing preview field: ${field}`);
+  assert.match(view, /@click="openSubmissionPreview"/);
+  assert.doesNotMatch(view, /@click="openSubmissionPreview"[^>]*submitProxyAuthorization/);
+});
