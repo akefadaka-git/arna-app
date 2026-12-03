@@ -399,7 +399,7 @@ test('proxy audit history localizes known lifecycle statuses and preserves unkno
 test('shareholder can resume an existing draft or correction request from the loaded record', () => {
   assert.match(view, /function hydrateDraftForm\(row: ProxyAuthorization\): void/);
   assert.match(view, /representative_shareholder_id: isShareholderRepresentative \? String\(row\.representative_shareholder_id\) : ''/);
-  assert.match(view, /form\.value\.effective_from: never/);
+  assert.ok(view.includes("effective_from: String(row.effective_from ?? '').slice(0, 10)"));
   assert.match(view, /hydrateDraftForm\(current\)/);
   assert.match(view, /\['draft', 'correction_requested'\]\.includes\(current\.status\)/);
 });
