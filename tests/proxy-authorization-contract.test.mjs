@@ -462,3 +462,24 @@ test('submission receipt and tracking use only the successful API response', () 
   assert.match(view, /function printSubmissionReceipt\(\): void/);
   assert.match(view, /@click="printSubmissionReceipt"/);
 });
+
+test('shareholder proxy dashboard summarizes only the currently loaded self-service records', () => {
+  assert.match(view, /const shareholderDashboard = computed\(\(\) =>/);
+  assert.match(view, /const counts: Record<ProxyAuthorization\['status'\], number>/);
+  assert.match(view, /for \(const row of rows\.value\) counts\[row\.status\] \+= 1/);
+  assert.match(view, /correctionRequested: counts\.correction_requested/);
+  assert.match(view, /awaitingDecision: counts\.submitted \+ counts\.reviewed/);
+  assert.match(view, /approved: counts\.approved/);
+  assert.match(view, /closed: counts\.rejected \+ counts\.suspended \+ counts\.revoked \+ counts\.expired/);
+  assert.match(view, /v-if="!reviewMode && shareholderId" class="shareholder-dashboard"/);
+  assert.match(view, /My proxy dashboard/);
+  assert.match(view, /up to 100/);
+  assert.match(view, /not complete historical or company-wide totals/);
+  assert.match(view, /shareholderDashboard\.total/);
+  assert.match(view, /shareholderDashboard\.correctionRequested/);
+  assert.match(view, /shareholderDashboard\.awaitingDecision/);
+  assert.match(view, /shareholderDashboard\.approved/);
+  assert.match(view, /shareholderDashboard\.closed/);
+  assert.match(api, /listMyProxyAuthorizations\(\): Promise<readonly ProxyAuthorization\[\]>/);
+  assert.match(view, /rows\.value = props\.reviewMode \? await listProxyAuthorizations\(\) : await listMyProxyAuthorizations\(\)/);
+});
