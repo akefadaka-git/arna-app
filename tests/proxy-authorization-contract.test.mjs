@@ -346,3 +346,13 @@ test('proxy register filters submission dates inclusively and excludes records w
   assert.ok(view.includes('type="date" aria-label="Filter proxy authorizations by submission date to"'));
   assert.ok(view.includes("registerSubmittedFrom = ''; registerSubmittedTo = ''"));
 });
+
+
+test('proxy audit history exposes only a non-empty string reason from a safely parsed event payload', () => {
+  assert.match(view, /function proxyEventReason\(event: NonNullable<ProxyAuthorization\['events'\]>\[number\]\): string \| null/);
+  assert.match(view, /try \{ payload = JSON\.parse\(payload\); \} catch \{ return null; \}/);
+  assert.match(view, /if \(!payload \|\| typeof payload !== 'object' \|\| Array\.isArray\(payload\)\) return null/);
+  assert.match(view, /const reason = \(payload as Record<string, unknown>\)\.reason/);
+  assert.match(view, /typeof reason === 'string' && reason\.trim\(\) \? reason\.trim\(\) : null/);
+  assert.match(view, /v-if="proxyEventReason\(event\)">Reason: \{\{ proxyEventReason\(event\) \}\}/);
+});
