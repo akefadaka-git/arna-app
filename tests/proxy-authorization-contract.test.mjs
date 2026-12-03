@@ -190,7 +190,7 @@ test('shareholder lookup does not expose KYC or private contact data for autofil
   assert.ok(view.includes('የተወካዩ መታወቂያ ቁጥር'));
   assert.ok(view.includes('የተወካዩ ስልክ ወይም የመገኛ መረጃ'));
   assert.ok(view.includes('<h3>የሚያያዙ ሰነዶች</h3>'));
-  assert.ok(view.includes('ለማረጋገጫ ላክ'));
+  assert.ok(view.includes('ቅድመ እይታ / Preview before submission'));
   assert.ok(!view.includes('<h3>Supporting documents</h3>'));
   for (const englishLabel of ['Signed proxy instrument', 'Representative identity document', 'Upload signed instrument', 'Upload identity document', 'Submit for verification']) {
     assert.ok(!view.includes(englishLabel), `Unexpected English proxy form label: ${englishLabel}`);
