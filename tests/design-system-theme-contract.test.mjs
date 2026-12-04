@@ -113,6 +113,7 @@ const appShell = read('src/layouts/AppShell/AppShell.vue');
 const authLayout = read('src/features/auth/AuthLayout/AuthLayout.vue');
 const publicLayout = read('src/layouts/PublicSiteLayout.vue');
 const publicHeader = read('src/layouts/PublicSiteHeader.vue');
+const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const appRoot = read('src/App.vue');
 const publicEntry = read('public-entry/main.ts');
 
