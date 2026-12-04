@@ -35,7 +35,7 @@
     "build:all": "npm run type-check && vite build --mode workspace && vite build --mode portal && vite build --mode admin && vite build --mode finance && vite build --mode public && node scripts/prepare-static-build.mjs",
     "build": "npm run build:all",
     "verify:build": "node scripts/verify-static-build.mjs",
-    "preview": "vite preview",
+    "preview": "vite preview --mode workspace",
     "test:public-build-smoke": "node --test tests/public-build-smoke.test.mjs",
     "test:public-cms-admin-lifecycle": "node --test tests/public-cms-admin-lifecycle.test.mjs",
     "test:brand-palette-contract": "node --test tests/brand-palette-contract.test.mjs",
@@ -75,7 +75,14 @@
     "build:finance": "npm run type-check && vite build --mode finance && node scripts/prepare-static-build.mjs finance",
     "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs",
     "test:launcher-grid-enhancement": "node --test tests/launcher-grid-enhancement.test.mjs",
-    "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs"
+    "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
+    "dev:workspace": "vite --mode workspace",
+    "build:verified": "npm run build:all && npm run verify:build",
+    "preview:workspace": "vite preview --mode workspace",
+    "preview:portal": "vite preview --mode portal",
+    "preview:admin": "vite preview --mode admin",
+    "preview:finance": "vite preview --mode finance",
+    "preview:public": "vite preview --mode public"
   },
   "dependencies": {
     "axios": "1.21.0",
