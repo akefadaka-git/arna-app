@@ -588,19 +588,71 @@ async function attach(kind: 'signed_instrument' | 'representative_identity', fil
   }
 }
 
+interface EvidencePreview {
+  readonly url: string;
+  readonly mimeType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  readonly fileName: string;
+}
+
+const evidencePreview = ref<EvidencePreview | null>(null);
+
+function supportedEvidencePreviewType(blob: Blob): EvidencePreview['mimeType'] | null {
+  const mimeType = blob.type.split(';', 1)[0]?.trim().toLocaleLowerCase();
+  return mimeType === 'application/pdf' || mimeType === 'image/jpeg' || mimeType === 'image/png'
+    ? mimeType
+    : null;
+}
+
+function downloadEvidenceBlob(blob: Blob, documentId: number, fileName?: string | null): void {
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = objectUrl;
+  anchor.download = fileName?.trim() || ('proxy-evidence-' + documentId);
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+function closeEvidencePreview(): void {
+  const current = evidencePreview.value;
+  evidencePreview.value = null;
+  if (current) URL.revokeObjectURL(current.url);
+}
+
+async function previewEvidence(authorizationId: number, documentId: number, fileName?: string | null): Promise<void> {
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    const blob = await downloadProxyDocument(authorizationId, documentId);
+    if (blob.size === 0) throw new Error('The authorized evidence download returned an empty file.');
+    const mimeType = supportedEvidencePreviewType(blob);
+    if (!mimeType) {
+      downloadEvidenceBlob(blob, documentId, fileName);
+      notice.value = 'Inline preview is unavailable for this file type. The private download was started instead.';
+      return;
+    }
+    closeEvidencePreview();
+    evidencePreview.value = {
+      url: URL.createObjectURL(blob),
+      mimeType,
+      fileName: fileName?.trim() || ('proxy-evidence-' + documentId),
+    };
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : 'Could not retrieve private evidence.';
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function downloadEvidence(authorizationId: number, documentId: number, fileName?: string | null): Promise<void> {
   saving.value = true;
   error.value = '';
   try {
     const blob = await downloadProxyDocument(authorizationId, documentId);
-    const objectUrl = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = fileName?.trim() || ('proxy-evidence-' + documentId);
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    if (blob.size === 0) throw new Error('The authorized evidence download returned an empty file.');
+    downloadEvidenceBlob(blob, documentId, fileName);
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Could not retrieve private evidence.';
   } finally {
@@ -714,7 +766,11 @@ async function selected(row: ProxyAuthorization): Promise<void> {
 }
 
 onMounted(() => { void load(); void loadMeetings(); void loadPrincipalShareholder(); });
-onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSearchTimer); representativeLookupSequence += 1; });
+onUnmounted(() => {
+  if (representativeSearchTimer) clearTimeout(representativeSearchTimer);
+  representativeLookupSequence += 1;
+  closeEvidencePreview();
+});
 </script>
 
 <template>
@@ -728,6 +784,29 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
+    <section v-if="evidencePreview" class="evidence-preview-backdrop" role="dialog" aria-modal="true" aria-label="Private evidence preview">
+      <div class="evidence-preview-panel">
+        <header class="evidence-preview-heading">
+          <div>
+            <h2>Private evidence preview</h2>
+            <p>{{ evidencePreview.fileName }} · {{ evidencePreview.mimeType }}</p>
+          </div>
+          <button type="button" @click="closeEvidencePreview" aria-label="Close evidence preview">Close</button>
+        </header>
+        <iframe
+          v-if="evidencePreview.mimeType === 'application/pdf'"
+          :src="evidencePreview.url"
+          title="PDF evidence preview"
+          sandbox="allow-same-origin"
+        ></iframe>
+        <img
+          v-else
+          :src="evidencePreview.url"
+          :alt="'Evidence preview: ' + evidencePreview.fileName"
+        />
+        <p class="muted">Retrieved through the existing private, authorized evidence endpoint. This temporary preview is not a public file link.</p>
+      </div>
+    </section>
     <section v-if="submissionReceipt" class="submission-receipt" aria-label="Proxy submission receipt">
       <h2>የውክልና ማቅረቢያ ደረሰኝ / Proxy submission receipt</h2>
       <p role="status">ውክልናው በተሳካ ሁኔታ ቀርቧል። / Submission accepted by the API.</p>
@@ -1126,6 +1205,7 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
             <article v-for="document in row.documents" :key="document.id" class="document-row">
               <span>{{ document.document_type }} · {{ document.original_name || ('file #' + document.file_id) }} · {{ document.verification_status }}</span>
               <div class="actions">
+                <button type="button" :disabled="saving" @click="previewEvidence(row.id, document.id, document.original_name)">Preview evidence</button>
                 <button type="button" :disabled="saving" @click="downloadEvidence(row.id, document.id, document.original_name)">Download private evidence</button>
               </div>
               <div class="actions" v-if="reviewMode && row.status === 'submitted'">
@@ -1263,6 +1343,13 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 </template>
 
 <style scoped>
+.evidence-preview-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / .68); }
+.evidence-preview-panel { display: grid; gap: .85rem; width: min(100%, 72rem); max-height: min(92vh, 60rem); overflow: auto; padding: 1rem; border-radius: .75rem; background: var(--color-surface, #fff); color: var(--color-text, #1d2939); }
+.evidence-preview-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.evidence-preview-heading h2, .evidence-preview-heading p { margin: 0; }
+.evidence-preview-panel iframe { width: 100%; height: min(70vh, 48rem); border: 1px solid var(--color-border, #d0d5dd); }
+.evidence-preview-panel img { display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; margin: 0 auto; object-fit: contain; }
+@media (max-width: 40rem) { .evidence-preview-backdrop { padding: .35rem; } .evidence-preview-panel { max-height: 98vh; padding: .65rem; } }
 .shareholder-dashboard { display: grid; gap: .85rem; max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; }
 .dashboard-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .dashboard-heading h2 { margin: 0; }
