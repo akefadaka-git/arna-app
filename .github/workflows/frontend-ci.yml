@@ -31,6 +31,7 @@ jobs:
         with:
           ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - name: Assert exact checked-out SHA
         shell: bash
         env:
