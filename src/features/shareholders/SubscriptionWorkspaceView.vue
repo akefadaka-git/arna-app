@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import {
   createShareSubscription, getShareSubscription, listShareSubscriptions,
-  listShareholders, listShareClasses, submitShareSubscription,
+  listShareholders, getShareholder, listShareClasses, getShareClass, submitShareSubscription,
   withdrawShareSubscription,
 } from '@/features/shareholders/service';
 import type {
@@ -99,12 +99,21 @@ async function load() {
   try {
     if (isDetail.value) {
       selected.value = await getShareSubscription(id.value);
+      const [personResult, classResult] = await Promise.allSettled([
+        getShareholder(selected.value.shareholder_id),
+        getShareClass(selected.value.share_class_id),
+      ]);
+      if (personResult.status === 'fulfilled') shareholders.value = [personResult.value];
+      if (classResult.status === 'fulfilled') classes.value = [classResult.value];
     } else {
       const result = await listShareSubscriptions(page.value);
       subscriptions.value = result.items; meta.value = result.meta;
-      if (canCreate.value && (isNew.value || !isDetail.value)) {
-        const [people, shareClasses] = await Promise.all([listShareholders({ is_active: true, per_page: 100 }), listShareClasses()]);
+      if (canCreate.value) {
+        const people = await listShareholders({ is_active: true, per_page: 100 });
         shareholders.value = people.items.filter(p => p.is_active);
+      }
+      if (isNew.value && canCreate.value) {
+        const shareClasses = await listShareClasses();
         classes.value = shareClasses.filter(c => c.is_active);
       }
     }
