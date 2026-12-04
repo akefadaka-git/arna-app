@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CorporateLocale, CorporatePublicEntry } from '@/features/public-site/api';
+import type { CorporateLocale } from '@/features/public-site/api';
 import CorporateEntryFeed, { type CorporateFeedGroup } from '@/public-site/components/CorporateEntryFeed.vue';
 
 type PublishedContributorContent = {
