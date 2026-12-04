@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router';
 import type { CorporateLocale } from '@/features/public-site/api';
 defineProps<{ locale: CorporateLocale; loading: boolean; failed: boolean }>();
 </script>
@@ -12,11 +13,6 @@ defineProps<{ locale: CorporateLocale; loading: boolean; failed: boolean }>();
     <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink>
   </section>
 </template>
-
-<script lang="ts">
-import { RouterLink } from 'vue-router';
-export default { components: { RouterLink } };
-</script>
 
 <style scoped>
 .corporate-page-state{width:min(100% - 2rem,900px);margin:3rem auto}
