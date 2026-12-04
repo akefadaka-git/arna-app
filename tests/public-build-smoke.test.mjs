@@ -68,3 +68,35 @@ test('public JavaScript bundle contains the CMS-driven homepage and public route
     assert.ok(source.includes(route), `public route ${route} must be present in the built bundle`);
   }
 });
+
+
+test('prepared public root entry and PWA manifest match the current ARNA public source', () => {
+  const rootIndexPath = join(outputDir, 'index.html');
+  assert.ok(existsSync(rootIndexPath), 'dist-public/index.html must exist after static preparation');
+  const rootHtml = readFileSync(rootIndexPath, 'utf8');
+  const nestedHtml = readFileSync(indexPath, 'utf8');
+
+  assert.equal(rootHtml, nestedHtml,
+    'prepared root index must be an exact copy of the compiled public entry');
+  assert.doesNotMatch(rootHtml, /የድረ ገጹን ሙሉ ይዘት እያዘጋጀን ነው|ARNA ይዘጋጃል|coming soon|under construction|website is being prepared/i,
+    'prepared public root must not contain obsolete placeholder copy');
+  assert.match(rootHtml, /<link rel="manifest" href="\\/manifest\\.webmanifest" \\/?>/,
+    'public root must register the PWA manifest');
+
+  const manifestPath = join(outputDir, 'manifest.webmanifest');
+  assert.ok(existsSync(manifestPath), 'public build must emit manifest.webmanifest');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  assert.equal(manifest.name, 'ዓርና');
+  assert.equal(manifest.short_name, 'ዓርና');
+  assert.doesNotMatch(JSON.stringify(manifest), /MASES|ማሴስ/i,
+    'PWA manifest must not contain legacy MASES branding');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0,
+    'PWA manifest must declare at least one icon');
+
+  for (const icon of manifest.icons) {
+    assert.ok(typeof icon.src === 'string' && icon.src.startsWith('/'),
+      'PWA icon paths must be root-relative');
+    assert.ok(existsSync(join(outputDir, icon.src.replace(/^\\/+/, ''))),
+      `PWA icon must exist in the public output: ${icon.src}`);
+  }
+});
