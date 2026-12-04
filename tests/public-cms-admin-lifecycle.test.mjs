@@ -198,9 +198,9 @@ test('public layout consumes the published CMS layout config for header brand, s
   for (const contract of [
     'fetchPublishedPublicLayout(locale.value)',
     'layoutConfig?.header.navigation',
-    'layoutConfig?.header.show_brand',
-    'layoutConfig?.sidebar.enabled',
-    'layoutConfig?.sidebar.groups',
+    'layoutConfig.value?.header.show_brand',
+    'layoutConfig.value?.sidebar.enabled',
+    'layoutConfig.value?.sidebar.groups',
     'layoutConfig?.footer.columns',
     'layoutConfig?.footer.copyright',
     'config.page_template_assignments?.[route.path]',
