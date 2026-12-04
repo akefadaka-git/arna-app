@@ -5,6 +5,9 @@ import test from 'node:test';
 const legacyLatin = ['MA', 'SES'].join('');
 const legacyAmharic = ['ማ', 'ሴ', 'ስ'].join('');
 
+const legacyLatin = ['MA', 'SES'].join('');
+const legacyAmharic = ['ማ', 'ሴ', 'ስ'].join('');
+
 const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes, financeDashboard] = await Promise.all([
   readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../package.json', import.meta.url), 'utf8'),
