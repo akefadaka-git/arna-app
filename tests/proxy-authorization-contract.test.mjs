@@ -590,7 +590,7 @@ test('proxy evidence preview uses only the existing private authorized download 
     assert.ok(view.includes("'" + mimeType + "'"), `missing supported preview MIME type: ${mimeType}`);
   }
   assert.match(view, /blob\.type\.split\(';', 1\)\[0\]/);
-  assert.match(view, /if \(mimeType !== 'application\\/pdf' && mimeType !== 'image\\/jpeg' && mimeType !== 'image\\/png'\) return null/);
+  assert.ok(view.includes("if (mimeType !== 'application/pdf' && mimeType !== 'image/jpeg' && mimeType !== 'image/png') return null"));
   assert.match(view, /async function previewEvidence\(authorizationId: number, documentId: number, fileName\?: string \| null\)/);
   assert.match(view, /const blob = await downloadProxyDocument\(authorizationId, documentId\)/);
   assert.match(view, /blob\.size === 0/);
@@ -608,7 +608,7 @@ test('proxy evidence preview creates temporary object URLs and revokes them on c
   assert.match(view, /closeEvidencePreview\(\);\s*evidencePreview\.value = \{/);
   assert.match(view, /onUnmounted\(\(\) => \{[\s\S]*closeEvidencePreview\(\);/);
   assert.match(view, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(objectUrl\), 1000\)/);
-  assert.match(view, /role="dialog" aria-modal="true" aria-labelledby="private-evidence-preview-title" @keydown\\.esc="closeEvidencePreview"/);
+  assert.ok(view.includes('role="dialog" aria-modal="true" aria-labelledby="private-evidence-preview-title" @keydown.esc="closeEvidencePreview"'));
   assert.match(view, /@click="closeEvidencePreview"/);
 });
 
