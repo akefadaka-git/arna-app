@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router';
 import type { CorporateLocale } from '@/features/public-site/api';
 import CorporateInquiryForm from '@/public-site/components/CorporateInquiryForm.vue';
 import CorporateOpportunityForm from '@/public-site/components/CorporateOpportunityForm.vue';
@@ -29,11 +30,6 @@ defineProps<{ locale: CorporateLocale }>();
     </section>
   </div>
 </template>
-
-<script lang="ts">
-import { RouterLink } from 'vue-router';
-export default { components: { RouterLink } };
-</script>
 
 <style scoped>
 .content-section{padding:clamp(3rem,7vw,6rem) 1.5rem;border-bottom:1px solid var(--arna-public-border-subtle)}
