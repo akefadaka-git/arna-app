@@ -903,6 +903,9 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
           <strong>{{ governanceDashboard.total }}</strong>
           <small>Clear status filter</small>
         </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('draft')">
+          <span>ረቂቅ / Draft</span><strong>{{ governanceDashboard.draft }}</strong>
+        </button>
         <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('submitted')">
           <span>ቀርቧል / Submitted</span><strong>{{ governanceDashboard.submitted }}</strong>
         </button>
