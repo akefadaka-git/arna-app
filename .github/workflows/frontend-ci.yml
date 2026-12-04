@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout exact requested SHA
+      - name: Checkout exact integration SHA (or explicit dispatch target)
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.target_sha || github.sha }}
