@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout exact integration SHA (or explicit dispatch target)
+      - name: Checkout exact requested SHA
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.target_sha || github.sha }}
@@ -109,7 +109,6 @@ jobs:
         run: npm run test:workspace-dashboard-route-contract
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
-      # Finance host checks require the base-branch integration tree; they remain mandatory for PR and main verification.
       - name: Verify five-domain Finance host, shared shell and application-access contracts
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:finance-host-contract
