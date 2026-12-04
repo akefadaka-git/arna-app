@@ -5,6 +5,8 @@ import test from 'node:test';
 const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const publicHome = readFileSync('src/public-site/CorporateDynamicHome.vue', 'utf8');
 const publicLayout = readFileSync('src/layouts/PublicSiteLayout.vue', 'utf8');
+const publicHeader = readFileSync('src/layouts/PublicSiteHeader.vue', 'utf8');
+const publicFooter = readFileSync('src/layouts/PublicSiteFooter.vue', 'utf8');
 const publicBrand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
 
 const approvedPalette = {
@@ -71,14 +73,15 @@ test('public home consumes shared semantic roles instead of its previous local p
 });
 
 test('public branding reuses the canonical ARNA brand component and accessible semantic roles', () => {
-  assert.ok(publicLayout.includes("import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue'"));
-  assert.ok(publicLayout.includes('<AranaBrand />'));
-  assert.ok(!publicLayout.includes('src="/logo.png"'));
-  assert.ok(!publicLayout.includes('platformName'));
-  assert.ok(!publicLayout.includes('aranaBrandLabels.fullCorporateIdentity'));
-  assert.ok(publicLayout.includes('class="public-site-layout__brand"'));
+  assert.ok(publicHeader.includes("import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue'"));
+  assert.ok(publicHeader.includes('<AranaBrand />'));
+  assert.ok(!publicHeader.includes('src="/logo.png"'));
+  assert.ok(!publicHeader.includes('platformName'));
+  assert.ok(!publicHeader.includes('aranaBrandLabels.fullCorporateIdentity'));
+  assert.ok(publicHeader.includes('class="public-site-layout__brand"'));
   assert.ok(publicLayout.includes('--arna-public-page-surface'));
   assert.ok(publicLayout.includes('--arna-public-text-primary'));
-  assert.ok(publicLayout.includes('--arna-public-border-subtle'));
+  assert.ok(publicHeader.includes('--arna-public-border-subtle'));
+  assert.ok(publicFooter.includes('--arna-public-border-subtle'));
   assert.ok(publicBrand.includes('color: var(--arna-color-text-secondary);'));
 });

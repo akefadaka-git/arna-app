@@ -79,10 +79,23 @@ jobs:
         run: npm run test:proxy-authorization-contract
       - name: Verify Governance meeting lifecycle API and UI contract
         run: npm run test:governance-meeting-lifecycle-contract
-      - name: Type-check and build all applications
-        run: npm run build
+      - name: Build all five current ARNA platforms from their dedicated entry points
+        run: npm run build:all
       - name: Verify root entry points, local assets, and deployment policy
         run: npm run verify:build
+      - name: Upload versioned five-platform build outputs before downstream test gates
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-frontend-build-${{ github.sha }}
+          path: |
+            dist/
+            dist-portal/
+            dist-admin/
+            dist-finance/
+            dist-public/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
       - name: Smoke-check the standalone public build artifacts
         run: npm run test:public-build-smoke
       - name: Verify structured bilingual corporate CMS and lifecycle controls
@@ -302,18 +315,3 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html >/dev/null
           A4_FILE_UPLOADER_URL=http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html npm run test:a4-file-uploader-browser
-      - name: Upload versioned static build outputs
-        uses: actions/upload-artifact@v4
-        with:
-          name: arna-frontend-build-${{ github.sha }}
-          path: |
-            dist/
-            dist-portal/
-            dist-admin/
-            dist-finance/
-            dist-public/
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 14
-
-
