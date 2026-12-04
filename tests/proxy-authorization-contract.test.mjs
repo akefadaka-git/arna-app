@@ -512,6 +512,33 @@ test('reviewer workspace exposes API-derived verification, correction, review an
   assert.match(view, /@click="selected\(item\)"/);
 });
 
+
+test('governance operations dashboard is reviewer-only and reconciles status and workload metrics from the loaded API records', () => {
+  assert.match(view, /const governanceDashboard = computed\(\(\) =>/);
+  assert.match(view, /for \(const row of rows\.value\) counts\[row\.status\] \+= 1/);
+  for (const status of ['draft', 'submitted', 'correction_requested', 'reviewed', 'approved', 'rejected', 'suspended', 'revoked', 'expired']) {
+    assert.match(view, new RegExp('\\\\{\\\\{ governanceDashboard\\\\.' + status + ' \\\\}\\\\}'));
+  }
+  for (const metric of ['verificationPending', 'correctionResubmission', 'correctionResubmitted', 'reviewReady', 'decisionPending']) {
+    assert.ok(view.includes(metric), `missing governance workload metric: ${metric}`);
+  }
+  assert.match(view, /v-if="reviewMode" class="reviewer-queues"/);
+  assert.match(view, /Governance operations/);
+  assert.match(view, /up to 100 records/);
+  assert.match(view, /not complete historical or company-wide totals/);
+  assert.match(view, /aria-label="Governance proxy status distribution"/);
+  assert.match(view, /function setReviewerStatusFilter\(status: 'all' \| ProxyAuthorization\['status'\]\): void/);
+  assert.match(view, /if \(!props\.reviewMode\) return/);
+  assert.match(view, /@click="setReviewerStatusFilter\('submitted'\)"/);
+  assert.match(view, /@click="setReviewerStatusFilter\('correction_requested'\)"/);
+  assert.match(view, /@click="setReviewerStatusFilter\('reviewed'\)"/);
+  assert.match(view, /rows\.value = props\.reviewMode \? await listProxyAuthorizations\(\) : await listMyProxyAuthorizations\(\)/);
+  assert.match(api, /listProxyAuthorizations\(\): Promise<readonly ProxyAuthorization\[\]>/);
+  assert.match(workspaceRoutes, /governance\/proxies/);
+  assert.match(workspaceRoutes, /governance\.proxy\.view/);
+});
+
+
 test('review actions remain state-gated and require completed identity and document verification', () => {
   assert.match(view, /row\.status !== 'submitted' \|\| row\.identity_verification_status === 'verified'/);
   assert.match(view, /row\.status !== 'submitted' \|\| row\.identity_verification_status === 'failed'/);
