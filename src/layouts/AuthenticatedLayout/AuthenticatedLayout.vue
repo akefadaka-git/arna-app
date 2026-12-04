@@ -7,7 +7,7 @@
  Layer:     Core (routing layout)
  Version:   1.0.3
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §14.2, §15.1
+ Authority: ARNA unified-platform architecture contract §7.3.2, §14.2, §15.1
 
  -----------------------------------------------------------------------------
  Revision history

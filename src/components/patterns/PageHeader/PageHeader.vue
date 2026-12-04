@@ -98,8 +98,8 @@
  Layer:     3 (Patterns)
  Version:   1.0.2
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §4.3
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+ Authority: ARNA shared component catalog §4.3
+            ARNA design-system contract v1.0.0
 
  -----------------------------------------------------------------------------
  Revision history

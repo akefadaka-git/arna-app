@@ -71,7 +71,7 @@
  *     here would produce two sources of truth for the same strings.
  *
  *   · Brand identity labels. `aranaBrandLabels` (in `shell-labels.ts`)
- *     carries `ማሌ ዓርና` / `ማሴስ` / the full approved identity. The admin
+ *     carries `ማሌ ዓርና` / `ዓርና` / the full approved identity. The admin
  *     build consumes those unchanged. Note that the admin build's
  *     *application name* — `ARNA አስተዳደር` — is NOT
  *     `aranaBrandLabels.productName`; it is supplied by `VITE_APP_NAME`

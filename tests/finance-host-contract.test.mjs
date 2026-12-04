@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
+const legacyLatin = ['MA', 'SES'].join('');
+const legacyAmharic = ['ማ', 'ሴ', 'ስ'].join('');
+
 const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes, financeDashboard] = await Promise.all([
   readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../package.json', import.meta.url), 'utf8'),
@@ -59,7 +62,7 @@ test('Admin and Shareholder Portal enforce application-level permissions at thei
 
 test('Finance branding and launcher labels use the canonical ARNA identity', () => {
   assert.match(labels, /label: 'መተግበሪያዎች'/);
-  assert.doesNotMatch(labels, /ማሴስ|MASES/i);
+  assert.doesNotMatch(labels, new RegExp(legacyAmharic + '|' + legacyLatin, 'i'));
 });
 
 test('Finance landing dashboard supports app-authorized roles without entity-view grants', () => {

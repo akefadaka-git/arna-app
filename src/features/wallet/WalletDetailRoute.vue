@@ -7,7 +7,7 @@
  Layer:     Features (Wallet domain) — route wrapper
  Version:   1.0.3
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §22
+ Authority: ARNA unified-platform architecture contract §14.2, §22
             Wallet domain Step 7 v1.1.0 §C.1 (Route surface)
 
  -----------------------------------------------------------------------------

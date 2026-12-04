@@ -80,7 +80,7 @@
  Status:    FROZEN
  Authority: CR-L1 (the aggregate /loans/{loan} contract)
             CR-L3 (this delivery)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §13.3
+            ARNA unified-platform architecture contract §13.3
 
  -----------------------------------------------------------------------------
  Purpose

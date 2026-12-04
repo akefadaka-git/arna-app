@@ -7,9 +7,9 @@
  Layer:     Features (Stage 15 — Shareholder Portal)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §8.x, §10.1
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
+ Authority: ARNA shared component catalog §8.x, §10.1
+            ARNA design-system contract v1.0.0
+            ARNA unified-platform architecture contract §7.3.2, §11.4,
               §11.5, §13.3, §22 STAGE 15
             ShareHoldingController.php (store method)
             ShareHoldingEntry model (D6, D16-R8, direction derivation)

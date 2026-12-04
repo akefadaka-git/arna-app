@@ -57,13 +57,7 @@
    arna-brand-product) are preserved unchanged. One new testid is
    added: arna-brand-symbol.
 
- Forthcoming (Path B):
-   A design pass will produce a compact SVG mark derived from the
-   emblem's identifying invariants. That mark will replace the
-   <img> in this file, be delivered as public/favicon.svg (L-2.2),
-   and be adopted by the shell in a dedicated CR. See the file
-   header §"Path A → Path B migration" for the exact sequence and
-   the touchpoints.
+ Brand asset policy: public/logo.png is the approved corporate emblem. Do not substitute an invented mark or alternate graphic; any replacement requires explicit Owner approval.
 
  Dependency note:
    · No new import. The component continues to import aranaBrandLabels
@@ -129,7 +123,7 @@
                ARNA         ← product name (parenthetical abbreviation)
 
  The full approved corporate identity is
- `ማሌ ዓርና ስማርት ሲስተም (ARNA)` ("Maale Arna Smart System (ARNA)"). It
+ `ማሌ ዓርና ስማርት ሲስተም (ARNA)` ("Maale Arna Share Company Enterprise Platform (ARNA)"). It
  is exported from @/router/shell-labels as
  `aranaBrandLabels.fullCorporateIdentity` for surfaces with more room
  (page titles, document.title, About panels). The header's brand

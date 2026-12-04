@@ -7,9 +7,9 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.2.0
  Status:    ENHANCEMENT — forced-colors accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §7.4
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.5, §15.1, §20.1, §22
+ Authority: ARNA shared component catalog §7.4
+            ARNA design-system contract v1.0.0
+            ARNA unified-platform architecture contract §9.5, §15.1, §20.1, §22
 
  -----------------------------------------------------------------------------
  Revision history

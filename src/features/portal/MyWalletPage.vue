@@ -80,7 +80,7 @@
  Status:    FROZEN
  Authority: CR-W1 (/api/wallets/me contract)
             CR-W2 (this delivery)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §13.3
+            ARNA unified-platform architecture contract §13.3
 
  -----------------------------------------------------------------------------
  Purpose

@@ -7,9 +7,9 @@
  Layer:     Features (Stage 12 — Authentication UI)
  Version:   1.2.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §8.x
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §6.2, §11.4, §11.5,
+ Authority: ARNA shared component catalog §8.x
+            ARNA design-system contract v1.0.0
+            ARNA unified-platform architecture contract §6.2, §11.4, §11.5,
               §14.2, §22 STAGE 12
             App\Http\Controllers\Auth\AuthController.php
               (sendPasswordResetLink)

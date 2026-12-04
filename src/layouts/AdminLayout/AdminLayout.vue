@@ -8,7 +8,7 @@
  Version:   1.0.1
  Status:    ENHANCEMENT — logout history documentation
  Authority: G1 — Admin Application Architecture (approved, §5.1, §5.4)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §15.1
+            ARNA unified-platform architecture contract §14.2, §15.1
 
  -----------------------------------------------------------------------------
  Revision history

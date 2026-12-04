@@ -149,7 +149,7 @@
  *   for this CR, is:
  *
  *       ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
- *       ("Maale Arna Smart System (ARNA)")
+ *       ("Maale Arna Share Company Enterprise Platform (ARNA)")
  *
  *   The header's brand region cannot render this in full at any
  *   realistic width — the full string exceeds the mobile budget. A
@@ -1426,7 +1426,7 @@ import type {
  * The current application display identity is:
  *
  *     ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
- *     ("Maale Arna Smart System (ARNA)")
+ *     ("Maale Arna Share Company Enterprise Platform (ARNA)")
  *
  * `corporateName` and `productName` are the header's short form — the
  * organization name on line 1, the parenthetical abbreviation on

@@ -7,10 +7,10 @@
  Layer:     Features (Stage 14 — File Management vertical)
  Version:   1.0.1
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.3,
+ Authority: ARNA shared component catalog §6.5, §7.4, §11.3,
               §11.8, §16.3, §16.4, §16.7
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.1, §7.4.1,
+            ARNA design-system contract v1.0.0
+            ARNA unified-platform architecture contract §7.3.1, §7.4.1,
               §11.5, §13.3, §22 STAGE 14
 
  -----------------------------------------------------------------------------

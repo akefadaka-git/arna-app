@@ -50,15 +50,15 @@
  Layer:     Features (Stage 15 — Shareholder Portal)
  Version:   1.1.1
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §8.6,
+ Authority: ARNA shared component catalog §6.5, §8.6,
               §9.14–§9.15, §9.19–§9.21, §11.1
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
+            ARNA design-system contract v1.0.0
+            ARNA unified-platform architecture contract §7.3.2, §11.4,
               §13.3, §22 STAGE 15
             ShareholderController.php  (verified against source)
             ShareholderResource.php    (verified against source)
             P3 · Unit 2 (date rendering)
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA shell design-system master specification §23, §71
             CR-WORKSPACE-TITLE Phase 1 (this revision)
 
  -----------------------------------------------------------------------------
