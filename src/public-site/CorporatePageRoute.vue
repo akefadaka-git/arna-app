@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { useRoute, RouterLink } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { fetchCorporatePage, fetchCorporatePages, type CorporateLocale, type CorporateSitePage } from '@/features/public-site/api';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
-import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
+import CorporatePageArticle from '@/public-site/components/CorporatePageArticle.vue';
+import CorporatePageNavigation from '@/public-site/components/CorporatePageNavigation.vue';
+import CorporatePageState from '@/public-site/components/CorporatePageState.vue';
 
 const route = useRoute();
 const page = ref<CorporateSitePage | null>(null);
@@ -53,7 +55,11 @@ async function loadPage(): Promise<void> {
     setMeta('meta[property="og:description"]', 'property', 'og:description', seo?.description);
     if (seo?.canonical_url) {
       let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-      if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.append(canonical);
+      }
       canonical.href = seo.canonical_url;
     }
   } catch {
@@ -71,33 +77,22 @@ onMounted(() => void loadPage());
 <template>
   <PublicSiteLayout :locale="locale" corporate>
     <template #navigation>
-      <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
-        <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
-        <RouterLink v-for="item in pages" :key="item.public_id" :to="`/${locale}/${item.slug}`">{{ item.title }}</RouterLink>
-        <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/${page?.alternate_slug || String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
-      </nav>
+      <CorporatePageNavigation
+        :locale="locale"
+        :pages="pages"
+        :current-slug="String(route.params.slug)"
+        :alternate-slug="page?.alternate_slug ?? null"
+      />
     </template>
     <div class="corporate-page-route">
       <div id="page-content" class="site-container" aria-live="polite" tabindex="-1">
-        <p v-if="loading">{{ locale === 'am' ? 'በመጫን ላይ…' : 'Loading…' }}</p>
-        <section v-else-if="failed || !page" role="status">
-          <h1>{{ locale === 'am' ? 'ይህ ገጽ አልተገኘም' : 'Page not found' }}</h1>
-          <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink>
-        </section>
-        <article v-else>
-          <p class="eyebrow">{{ page.page_key }}</p>
-          <h1>{{ page.title }}</h1>
-          <p v-if="page.summary">{{ page.summary }}</p>
-          <p v-if="page.body" class="corporate-page-route__body">{{ page.body }}</p>
-          <CorporateContentRenderer :sections="page.sections" :locale="locale" :page-title="page.title" />
-        </article>
+        <CorporatePageState :locale="locale" :loading="loading" :failed="failed || !page" />
+        <CorporatePageArticle v-if="!loading && !failed && page" :page="page" :locale="locale" />
       </div>
     </div>
   </PublicSiteLayout>
 </template>
 
 <style scoped>
-.site-container { width: min(100% - 2rem, 900px); margin-inline: auto; }
-.corporate-route-navigation { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; }
-.corporate-page-route__body { max-width: 76ch; line-height: 1.75; }
+.site-container{width:min(100% - 2rem,900px);margin-inline:auto}
 </style>

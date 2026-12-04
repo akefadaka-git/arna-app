@@ -415,4 +415,21 @@ test.describe('ARNA public site browser contract', () => {
     await expect(amharicNavigation.getByRole('link', { name: 'ሰነድ ማረጋገጫ' })).toBeVisible();
   });
 
+  test('renders homepage navigation, CMS sections, feeds and engagement as separate modules', async ({ page }) => {
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-layout')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-feeds')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-engagement')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-unpublished')).toHaveCount(0);
+    await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት');
+    await expect(page.getByRole('heading', { name: 'Careers & opportunity submissions' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
+    await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#hero-title')).toContainText('Shared progress.');
+  });
+
 });

@@ -102,6 +102,8 @@ jobs:
         run: npm run test:public-cms-admin-lifecycle
       - name: Verify API-backed public layout manager and published shell contracts
         run: npm run test:public-layout-manager-contract
+      - name: Verify modular public homepage composition and five-output build boundary
+        run: npm run test:public-home-modules-contract
       - name: Verify official ARNA legal publication status and clause integrity
         run: npm run test:legal-publication-contract
       - name: Verify approved ARNA palette and contrast contract

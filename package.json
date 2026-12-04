@@ -68,6 +68,7 @@
     "test:governance-meetings-browser": "playwright test tests/governance-meetings-browser.spec.mjs",
     "test:legal-publication-contract": "node --test tests/legal-publication-contract.test.mjs",
     "test:public-layout-manager-contract": "node --test tests/public-layout-manager-contract.test.mjs",
+    "test:public-home-modules-contract": "node --test tests/public-home-modules-contract.test.mjs",
     "test:finance-workspace-contract": "node --test tests/finance-workspace-contract.test.mjs",
     "test:finance-workspace-browser": "playwright test tests/finance-workspace-browser.spec.mjs",
     "test:finance-api-integration": "playwright test tests/finance-api-integration.spec.mjs",

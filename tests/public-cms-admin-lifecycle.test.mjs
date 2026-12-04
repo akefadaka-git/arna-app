@@ -6,8 +6,13 @@ const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
+const pageArticle = readFileSync(new URL('../src/public-site/components/CorporatePageArticle.vue', import.meta.url), 'utf8');
+const pageNavigation = readFileSync(new URL('../src/public-site/components/CorporatePageNavigation.vue', import.meta.url), 'utf8');
 const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
+const homePageContent = readFileSync(new URL('../src/public-site/components/CorporateHomePageContent.vue', import.meta.url), 'utf8');
+const homeFeeds = readFileSync(new URL('../src/public-site/components/CorporateHomeFeeds.vue', import.meta.url), 'utf8');
+const homeEngagement = readFileSync(new URL('../src/public-site/components/CorporateHomeEngagement.vue', import.meta.url), 'utf8');
 const layout = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
 const header = readFileSync(new URL('../src/layouts/PublicSiteHeader.vue', import.meta.url), 'utf8');
 const sidebar = readFileSync(new URL('../src/layouts/PublicSiteSidebar.vue', import.meta.url), 'utf8');
@@ -109,7 +114,8 @@ test('editorial authoring uses independent bilingual summary and structured meta
 });
 
 test('public corporate pages use the shared safe renderer and honor CMS visibility', () => {
-  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(pageRoute, /<CorporatePageArticle/);
+  assert.match(pageArticle, /<CorporateContentRenderer/);
   for (const contract of ['items(section)', 'image_url', 'image_alt', 'cta_url', 'cta_label', 'corporate-content-block__grid', 'safeHref', 'visible !== false']) {
     assert.ok(renderer.includes(contract), `shared public renderer is missing ${contract}`);
   }
@@ -117,8 +123,10 @@ test('public corporate pages use the shared safe renderer and honor CMS visibili
 });
 
 test('homepage and CMS pages share the reusable renderer and approved-only project cards', () => {
-  assert.match(home, /<CorporateContentRenderer/);
-  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(homePageContent, /<CorporateContentRenderer/);
+  assert.match(home, /<CorporateHomePageContent/);
+  assert.match(pageRoute, /<CorporatePageArticle/);
+  assert.match(pageArticle, /<CorporateContentRenderer/);
   assert.match(renderer, /public_approved === true/);
   assert.match(renderer, /function isVisibleSection\(/);
   assert.match(renderer, /v-for="\(section, index\) in sections\.filter\(isVisibleSection\)"/);
@@ -130,7 +138,8 @@ test('homepage and CMS pages share the reusable renderer and approved-only proje
 });
 
 test('homepage content feeds are reusable and render only API-supplied published entries', () => {
-  assert.match(home, /<CorporateEntryFeed/);
+  assert.match(homeFeeds, /<CorporateEntryFeed/);
+  assert.match(home, /<CorporateHomeFeeds/);
   assert.doesNotMatch(home, /section v-for="group in feedGroups"/);
   for (const contract of ['CorporatePublicEntry', 'RouterLink', 'entry.public_id', 'entry.published_at', 'group.failed']) {
     assert.ok(feed.includes(contract), `published content feed is missing ${contract}`);
@@ -145,8 +154,9 @@ test('shared renderer preserves the mandatory community responsibility section',
 
 test('every corporate page loads published CMS navigation instead of a home-only menu', () => {
   assert.match(pageRoute, /fetchCorporatePages\(locale\.value\)/);
-  assert.match(pageRoute, /v-for="item in pages"/);
-  assert.match(pageRoute, /item\.slug/);
+  assert.match(pageRoute, /<CorporatePageNavigation/);
+  assert.match(pageNavigation, /v-for="item in pages"/);
+  assert.match(pageNavigation, /item\.slug/);
 });
 
 test('named reusable templates are editable in Admin and resolved by the public shell', () => {
@@ -165,8 +175,9 @@ test('public website fallback uses the approved Maale Arna Share Company termino
 });
 
 test('homepage composes reusable bilingual public submission forms', () => {
-  assert.match(home, /<CorporateInquiryForm :locale="locale"/);
-  assert.match(home, /<CorporateOpportunityForm :locale="locale"/);
+  assert.match(homeEngagement, /<CorporateInquiryForm :locale="locale"/);
+  assert.match(homeEngagement, /<CorporateOpportunityForm :locale="locale"/);
+  assert.match(home, /<CorporateHomeEngagement/);
   assert.doesNotMatch(home, /<form class="public-form"/);
   assert.match(inquiryForm, /submitCorporateInquiry\(draft\.value\)/);
   assert.match(inquiryForm, /props\.locale === 'am'/);

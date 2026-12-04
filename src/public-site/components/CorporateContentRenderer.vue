@@ -28,6 +28,7 @@ function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
 }
 function sectionId(section: CorporateSiteSection, index: number): string { return text(section.id).trim() || `content-section-${index + 1}`; }
 function isHero(type: string): boolean { return ['hero', 'banner'].includes(type.toLowerCase()); }
+function isResponsibility(type: string): boolean { return ['community_responsibility', 'community-responsibility', 'responsibility'].includes(type.toLowerCase()); }
 function isDivider(type: string): boolean { return ['divider', 'separator'].includes(type.toLowerCase()); }
 function isCallToAction(type: string): boolean { return ['call_to_action', 'call-to-action', 'cta'].includes(type.toLowerCase()); }
 </script>
@@ -35,7 +36,7 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
 <template>
   <div class="corporate-content-renderer" data-testid="corporate-content-renderer">
     <section v-for="(section, index) in sections.filter(isVisibleSection)" :id="sectionId(section, index)" :key="section.id || index"
-      class="corporate-content-block" :class="{ 'corporate-content-block--hero': isHero(section.type), 'corporate-content-block--divider': isDivider(section.type) }">
+      class="corporate-content-block" :class="{ 'corporate-content-block--hero': isHero(section.type), 'corporate-content-block--responsibility': isResponsibility(section.type), 'corporate-content-block--divider': isDivider(section.type) }">
       <hr v-if="isDivider(section.type)" class="corporate-content-block__divider">
       <template v-else>
         <p v-if="text(content(section).eyebrow)" class="corporate-content-block__eyebrow">{{ content(section).eyebrow }}</p>
@@ -80,7 +81,10 @@ function isCallToAction(type: string): boolean { return ['call_to_action', 'call
 <style scoped>
 .corporate-content-renderer { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); }
 .corporate-content-block { min-width: 0; }
-.corporate-content-block--hero { padding-block: clamp(2rem, 7vw, 6rem); }
+.corporate-content-block--hero { padding: clamp(2rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem); color: var(--arna-public-surface); background: linear-gradient(135deg, var(--arna-public-brand-anchor), var(--arna-public-action)); border-radius: var(--arna-radius-lg); }
+.corporate-content-block--hero h2 span { color: inherit; }
+.corporate-content-block--hero .corporate-content-block__eyebrow { color: inherit; opacity: .88; }
+.corporate-content-block--responsibility { padding: clamp(1.5rem, 4vw, 3rem); background: var(--arna-public-surface-soft); border-radius: var(--arna-radius-lg); }
 .corporate-content-block h2 { max-width: 22ch; margin: 0 0 .75rem; font-size: clamp(1.8rem, 4vw, 3.25rem); line-height: 1.12; }
 .corporate-content-block h2 span { display: block; color: var(--arna-public-text-secondary); }
 .corporate-content-block__eyebrow { color: var(--arna-public-text-secondary); font-size: .85rem; font-weight: 700; letter-spacing: .06em; }
