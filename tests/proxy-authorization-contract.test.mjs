@@ -580,3 +580,43 @@ test('decision summaries and shareholder notices use only API status, reasons an
   assert.match(api, /readonly decision_reason: string \| null/);
   assert.match(api, /readonly occurred_at: string/);
 });
+
+
+test('proxy evidence preview uses only the existing private authorized download and a strict inline MIME allowlist', () => {
+  assert.match(api, /export function downloadProxyDocument\(authorizationId: number, documentId: number\): Promise<Blob>/);
+  assert.match(api, /api\.download\(\`\/api\/governance\/proxy-authorizations\/\$\{authorizationId\}\/documents\/\$\{documentId\}\/download\`\)/);
+  assert.match(view, /function supportedEvidencePreviewType\(blob: Blob\)/);
+  for (const mimeType of ['application/pdf', 'image/jpeg', 'image/png']) {
+    assert.ok(view.includes("'" + mimeType + "'"), `missing supported preview MIME type: ${mimeType}`);
+  }
+  assert.match(view, /blob\.type\.split\(';', 1\)\[0\]/);
+  assert.match(view, /return mimeType === 'application\/pdf' \|\| mimeType === 'image\/jpeg' \|\| mimeType === 'image\/png'/);
+  assert.match(view, /async function previewEvidence\(authorizationId: number, documentId: number, fileName\?: string \| null\)/);
+  assert.match(view, /const blob = await downloadProxyDocument\(authorizationId, documentId\)/);
+  assert.match(view, /blob\.size === 0/);
+  assert.match(view, /Inline preview is unavailable for this file type/);
+  assert.match(view, /downloadEvidenceBlob\(blob, documentId, fileName\)/);
+  assert.match(view, /Retrieved through the existing private, authorized evidence endpoint/);
+  assert.doesNotMatch(view, /\/api\/.*(?:preview|public).*document/);
+});
+
+test('proxy evidence preview creates temporary object URLs and revokes them on close, replacement and unmount', () => {
+  assert.match(view, /const evidencePreview = ref<EvidencePreview \| null>\(null\)/);
+  assert.match(view, /URL\.createObjectURL\(blob\)/);
+  assert.match(view, /function closeEvidencePreview\(\): void/);
+  assert.match(view, /if \(current\) URL\.revokeObjectURL\(current\.url\)/);
+  assert.match(view, /closeEvidencePreview\(\);\s*evidencePreview\.value = \{/);
+  assert.match(view, /onUnmounted\(\(\) => \{[\s\S]*closeEvidencePreview\(\);/);
+  assert.match(view, /window\.setTimeout\(\(\) => URL\.revokeObjectURL\(objectUrl\), 1000\)/);
+  assert.match(view, /role="dialog" aria-modal="true" aria-label="Private evidence preview"/);
+  assert.match(view, /@click="closeEvidencePreview"/);
+});
+
+test('proxy evidence preview renders PDF or raster image only and preserves private download fallback', () => {
+  assert.match(view, /v-if="evidencePreview\.mimeType === 'application\/pdf'"/);
+  assert.match(view, /title="PDF evidence preview"/);
+  assert.match(view, /v-else[\s\S]*:src="evidencePreview\.url"/);
+  assert.match(view, /<button type="button" :disabled="saving" @click="previewEvidence\(row\.id, document\.id, document\.original_name\)">Preview evidence<\/button>/);
+  assert.match(view, /@click="downloadEvidence\(row\.id, document\.id, document\.original_name\)">Download private evidence/);
+  assert.match(view, /Could not retrieve private evidence/);
+});
