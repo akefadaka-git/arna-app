@@ -585,7 +585,7 @@ test('decision summaries and shareholder notices use only API status, reasons an
 test('proxy evidence preview uses only the existing private authorized download and a strict inline MIME allowlist', () => {
   assert.match(api, /export function downloadProxyDocument\(authorizationId: number, documentId: number\): Promise<Blob>/);
   assert.match(api, /api\.download\(\`\/api\/governance\/proxy-authorizations\/\$\{authorizationId\}\/documents\/\$\{documentId\}\/download\`\)/);
-  assert.match(view, /function supportedEvidencePreviewType\(blob: Blob\)/);
+  assert.match(view, /async function supportedEvidencePreviewType\(blob: Blob\): Promise<EvidencePreview\['mimeType'\] \| null>/);
   for (const mimeType of ['application/pdf', 'image/jpeg', 'image/png']) {
     assert.ok(view.includes("'" + mimeType + "'"), `missing supported preview MIME type: ${mimeType}`);
   }
@@ -619,4 +619,20 @@ test('proxy evidence preview renders PDF or raster image only and preserves priv
   assert.match(view, /<button type="button" :disabled="saving" @click="previewEvidence\(row\.id, document\.id, document\.original_name\)">Preview evidence<\/button>/);
   assert.match(view, /@click="downloadEvidence\(row\.id, document\.id, document\.original_name\)">Download private evidence/);
   assert.match(view, /Could not retrieve private evidence/);
+});
+
+
+test('proxy evidence inline preview verifies file signatures to prevent MIME spoofing', () => {
+  assert.match(view, /const signature = new Uint8Array\(await blob\.slice\(0, 8\)\.arrayBuffer\(\)\)/);
+  assert.match(view, /signature\[0\] === 0x25[\s\S]*signature\[4\] === 0x2d/);
+  assert.match(view, /signature\[0\] === 0xff[\s\S]*signature\[2\] === 0xff/);
+  assert.match(view, /signature\[0\] === 0x89[\s\S]*signature\[7\] === 0x0a/);
+  assert.match(view, /return matchesSignature \? mimeType : null/);
+  assert.match(view, /const mimeType = await supportedEvidencePreviewType\(blob\)/);
+});
+
+test('proxy evidence preview dialog is keyboard-dismissible and programmatically labelled', () => {
+  assert.match(view, /role="dialog" aria-modal="true" aria-labelledby="private-evidence-preview-title" @keydown\.esc="closeEvidencePreview"/);
+  assert.match(view, /id="private-evidence-preview-title"/);
+  assert.match(view, /aria-label="Close evidence preview" autofocus/);
 });
