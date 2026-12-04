@@ -126,7 +126,21 @@ jobs:
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
       - name: Verify password, OTP and tenant-scoped browser login
-        run: npm run test:auth-login-browser
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4178 npx vite --mode workspace --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/auth-login-preview.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/auth-login.html >/dev/null; then break; fi
+            sleep 1
+          done
+          if ! curl --fail --silent http://127.0.0.1:4178/tests/fixtures/auth-login.html >/dev/null; then
+            cat "$RUNNER_TEMP/auth-login-preview.log"
+            exit 1
+          fi
+          AUTH_LOGIN_APP_URL=http://127.0.0.1:4178/tests/fixtures/auth-login.html npm run test:auth-login-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash
