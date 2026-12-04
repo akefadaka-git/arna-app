@@ -6,6 +6,8 @@ const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
+const pageArticle = readFileSync(new URL('../src/public-site/components/CorporatePageArticle.vue', import.meta.url), 'utf8');
+const pageNavigation = readFileSync(new URL('../src/public-site/components/CorporatePageNavigation.vue', import.meta.url), 'utf8');
 const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
 const homePageContent = readFileSync(new URL('../src/public-site/components/CorporateHomePageContent.vue', import.meta.url), 'utf8');
@@ -112,7 +114,8 @@ test('editorial authoring uses independent bilingual summary and structured meta
 });
 
 test('public corporate pages use the shared safe renderer and honor CMS visibility', () => {
-  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(pageRoute, /<CorporatePageArticle/);
+  assert.match(pageArticle, /<CorporateContentRenderer/);
   for (const contract of ['items(section)', 'image_url', 'image_alt', 'cta_url', 'cta_label', 'corporate-content-block__grid', 'safeHref', 'visible !== false']) {
     assert.ok(renderer.includes(contract), `shared public renderer is missing ${contract}`);
   }
@@ -150,8 +153,9 @@ test('shared renderer preserves the mandatory community responsibility section',
 
 test('every corporate page loads published CMS navigation instead of a home-only menu', () => {
   assert.match(pageRoute, /fetchCorporatePages\(locale\.value\)/);
-  assert.match(pageRoute, /v-for="item in pages"/);
-  assert.match(pageRoute, /item\.slug/);
+  assert.match(pageRoute, /<CorporatePageNavigation/);
+  assert.match(pageNavigation, /v-for="item in pages"/);
+  assert.match(pageNavigation, /item\.slug/);
 });
 
 test('named reusable templates are editable in Admin and resolved by the public shell', () => {
