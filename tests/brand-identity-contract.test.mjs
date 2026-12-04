@@ -21,7 +21,7 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(source, /productName: 'ዓርና'/);
   assert.match(source, /fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'/);
   assert.match(source, /ወደ ዓርና ወርክስፔስ/);
-  const publicLayout = await read('../src/layouts/PublicSiteLayout.vue');
+  const publicLayout = await read('../src/layouts/PublicSiteHeader.vue');
   assert.match(publicLayout, /import AranaBrand from/);
   assert.match(publicLayout, /<AranaBrand\s*\/>/);
   assert.doesNotMatch(publicLayout, /public-site-layout__emblem/);
@@ -102,7 +102,7 @@ test('all five build environments use the canonical app name and platform label'
     assert.equal(source.match(/^VITE_PLATFORM_NAME=.*$/m)?.[0], `VITE_PLATFORM_NAME="${platformName}"`, path);
   }
 
-  const layout = await read('../src/layouts/PublicSiteLayout.vue');
+  const layout = await read('../src/layouts/PublicSiteHeader.vue');
   assert.match(layout, /import AranaBrand from/);
   assert.match(layout, /<AranaBrand\s*\/>/);
   assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
@@ -209,9 +209,10 @@ test('repository product metadata consistently identifies ARNA', async () => {
   const vite = await read('../vite.config.ts');
   assert.match(vite, /^\s*\* ARNA UI — Vite configuration/m);
 
-  const publicShell = await read('../src/layouts/PublicSiteLayout.vue');
-  assert.match(publicShell, /Main navigation/);
-  assert.match(publicShell, /Document verification/);
-  assert.match(publicShell, /Legal information/);
-  assert.match(publicShell, /Skip to main content/);
+  const publicHeader = await read('../src/layouts/PublicSiteHeader.vue');
+  const publicLayout = await read('../src/layouts/PublicSiteLayout.vue');
+  assert.match(publicHeader, /Main navigation/);
+  assert.match(publicHeader, /Document verification/);
+  assert.match(publicHeader, /Legal information/);
+  assert.match(publicLayout, /Skip to main content/);
 });
