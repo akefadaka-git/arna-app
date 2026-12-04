@@ -4,6 +4,10 @@ import test from 'node:test';
 
 const editor = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
 const publicShell = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
+const publicHeader = readFileSync(new URL('../src/layouts/PublicSiteHeader.vue', import.meta.url), 'utf8');
+const publicSidebar = readFileSync(new URL('../src/layouts/PublicSiteSidebar.vue', import.meta.url), 'utf8');
+const publicFooter = readFileSync(new URL('../src/layouts/PublicSiteFooter.vue', import.meta.url), 'utf8');
+const publicPageComponents = readFileSync(new URL('../src/layouts/PublicSitePageComponents.vue', import.meta.url), 'utf8');
 const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const adminApi = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
@@ -31,10 +35,13 @@ test('public shell consumes only the published layout endpoint and keeps an acce
   assert.match(publicShell, /fetchPublishedPublicLayout\(locale\.value\)/);
   assert.match(publicShell, /accessible built-in shell/);
   assert.match(publicShell, /public-site-layout__skip-link/);
-  assert.match(publicShell, /public-site-layout__sidebar/);
-  assert.match(publicShell, /public-site-layout__footer-columns/);
+  assert.match(publicShell, /<PublicSiteSidebar/);
+  assert.match(publicShell, /<PublicSiteFooter/);
+  assert.match(publicShell, /<PublicSitePageComponents/);
+  assert.match(publicSidebar, /public-site-layout__sidebar/);
+  assert.match(publicFooter, /public-site-layout__footer-columns/);
   assert.match(publicShell, /pageComponents/);
-  assert.match(publicShell, /data-component-type/);
+  assert.match(publicPageComponents, /data-component-type/);
   assert.doesNotMatch(publicShell, /\/api\/admin\/corporate-site\/layout/);
 });
 
@@ -83,5 +90,6 @@ test('public layout enforces the shared ARNA brand and approved media blocks', (
   assert.match(editor, /CorporateMediaAsset/);
   assert.match(editor, /media_mime/);
   assert.match(editor, /corporateMediaAssetUrl/);
-  assert.match(publicShell, /CorporateMediaAsset/);
+  assert.match(publicHeader, /AranaBrand/);
+  assert.match(publicPageComponents, /CorporateMediaAsset/);
 });
