@@ -29,18 +29,23 @@ jobs:
       - name: Checkout exact requested SHA
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.target_sha || github.sha }}
           persist-credentials: false
       - name: Assert exact checked-out SHA
         shell: bash
         env:
-          EXPECTED_SHA: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
         run: |
           set -euo pipefail
           ACTUAL_SHA="$(git rev-parse HEAD)"
           echo "Expected SHA: $EXPECTED_SHA"
           echo "Actual SHA:   $ACTUAL_SHA"
           test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            PR_HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            echo "Verified PR head ancestry: $PR_HEAD_SHA"
+            git merge-base --is-ancestor "$PR_HEAD_SHA" "$ACTUAL_SHA"
+          fi
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
