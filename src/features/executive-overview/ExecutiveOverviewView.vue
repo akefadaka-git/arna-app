@@ -11,7 +11,7 @@ import { formatCalendarDate } from '@/core/dates/calendar';
 import { useLocaleStore } from '@/stores/locale';
 
 import { executiveOverviewRequestKey, getExecutiveOverview } from './service';
-import type { ExecutiveOverviewResponse } from './api';
+import type { ExecutiveDashboardWidget, ExecutiveFinanceEntity, ExecutiveOverviewResponse } from './api';
 import { executiveOverviewEnglishLabels } from './labels';
 import type { ExecutiveOverviewLabels } from './labels';
 
@@ -33,6 +33,16 @@ const loadErrorKind = ref<'forbidden' | 'unavailable' | 'generic' | null>(null);
 const overview = ref<ExecutiveOverviewResponse | null>(null);
 let activeController: AbortController | null = null;
 let requestSequence = 0;
+
+function financeEntities(widget: ExecutiveDashboardWidget): readonly ExecutiveFinanceEntity[] {
+  if (widget.id !== 'finance.trial_balance' || widget.data === null || !('entities' in widget.data)) return [];
+  return Array.isArray(widget.data.entities) ? widget.data.entities : [];
+}
+
+function workforceCount(widget: ExecutiveDashboardWidget): number | null {
+  if (widget.id !== 'people.workforce.active' || widget.data === null || !('active' in widget.data)) return null;
+  return typeof widget.data.active === 'number' ? widget.data.active : null;
+}
 
 function canViewOverview(): boolean {
   return auth.isAuthenticated
@@ -157,50 +167,64 @@ onBeforeUnmount(() => {
       aria-label="Authorized executive metrics"
       data-testid="executive-overview-widgets"
     >
-      <p v-if="overview.status === 'partial'" role="status" data-testid="executive-overview-partial">
-        {{ labels.partialDataMessage }}
-      </p>
       <Card
-        v-for="(widget, index) in overview.widgets"
-        :key="widget.key + ':' + index"
+        v-for="widget in overview.widgets"
+        :key="widget.id"
         class="executive-overview__card"
       >
-        <template v-if="widget.key === 'finance.trial_balance'">
-          <div class="executive-overview__card-heading">
-            <div>
-              <p class="executive-overview__eyebrow">{{ labels.financeTitle }}</p>
-              <h2>{{ locale.locale === 'en' ? (widget.entity.name_en || widget.entity.name_am) : (widget.entity.name_am || widget.entity.name_en) }}</h2>
-              <p class="executive-overview__entity-code">{{ widget.entity.code }}</p>
-            </div>
-            <span
-              class="executive-overview__status"
-              :data-balanced="widget.value.is_balanced"
-            >
-              {{ widget.value.is_balanced ? labels.balancedLabel : labels.unbalancedLabel }}
-            </span>
-          </div>
-
-          <dl class="executive-overview__metrics">
-            <div>
-              <dt>{{ labels.debitLabel }}</dt>
-              <dd>{{ widget.value.total_debits }} {{ widget.currency }}</dd>
-            </div>
-            <div>
-              <dt>{{ labels.creditLabel }}</dt>
-              <dd>{{ widget.value.total_credits }} {{ widget.currency }}</dd>
-            </div>
-            <div>
-              <dt>{{ labels.differenceLabel }}</dt>
-              <dd>{{ widget.value.difference }} {{ widget.currency }}</dd>
-            </div>
-          </dl>
-
-          <p class="executive-overview__as-of">
-            {{ labels.asOfLabel }}: {{ formatCalendarDate(widget.as_of, { dateStyle: 'medium' }) }}
-          </p>
+        <template v-if="widget.status === 'unavailable'">
+          <h2>{{ labels.unavailableTitle }}</h2>
+          <p>{{ labels.unavailableDescription }}</p>
         </template>
 
-        <template v-else-if="widget.key === 'people.workforce.active'">
+        <template v-else-if="widget.id === 'finance.trial_balance'">
+          <template v-if="financeEntities(widget).length > 0">
+            <div
+              v-for="entry in financeEntities(widget)"
+              :key="entry.entity.code"
+              class="executive-overview__entity"
+            >
+              <div class="executive-overview__card-heading">
+                <div>
+                  <p class="executive-overview__eyebrow">{{ labels.financeTitle }}</p>
+                  <h2>{{ locale.locale === 'en' ? (entry.entity.name_en || entry.entity.name_am) : (entry.entity.name_am || entry.entity.name_en) }}</h2>
+                  <p class="executive-overview__entity-code">{{ entry.entity.code }}</p>
+                </div>
+                <span
+                  class="executive-overview__status"
+                  :data-balanced="entry.value.is_balanced"
+                >
+                  {{ entry.value.is_balanced ? labels.balancedLabel : labels.unbalancedLabel }}
+                </span>
+              </div>
+
+              <dl class="executive-overview__metrics">
+                <div>
+                  <dt>{{ labels.debitLabel }}</dt>
+                  <dd>{{ entry.value.total_debits }} {{ entry.currency }}</dd>
+                </div>
+                <div>
+                  <dt>{{ labels.creditLabel }}</dt>
+                  <dd>{{ entry.value.total_credits }} {{ entry.currency }}</dd>
+                </div>
+                <div>
+                  <dt>{{ labels.differenceLabel }}</dt>
+                  <dd>{{ entry.value.difference }} {{ entry.currency }}</dd>
+                </div>
+              </dl>
+
+              <p class="executive-overview__as-of">
+                {{ labels.asOfLabel }}: {{ formatCalendarDate(entry.as_of, { dateStyle: 'medium' }) }}
+              </p>
+            </div>
+          </template>
+          <template v-else>
+            <h2>{{ labels.financeTitle }}</h2>
+            <p>{{ labels.emptyDescription }}</p>
+          </template>
+        </template>
+
+        <template v-else-if="widget.id === 'people.workforce.active'">
           <div class="executive-overview__card-heading">
             <div>
               <p class="executive-overview__eyebrow">{{ labels.workforceTitle }}</p>
@@ -210,12 +234,17 @@ onBeforeUnmount(() => {
           <dl class="executive-overview__metrics">
             <div>
               <dt>{{ labels.activeWorkforceLabel }}</dt>
-              <dd data-testid="executive-overview-workforce-count">{{ widget.value.active }}</dd>
+              <dd data-testid="executive-overview-workforce-count">{{ workforceCount(widget) ?? '—' }}</dd>
             </div>
           </dl>
           <p class="executive-overview__as-of">
-            {{ labels.observedAtLabel }}: {{ formatCalendarDate(widget.observed_at, { dateStyle: 'medium', timeStyle: 'short' }) }}
+            {{ labels.observedAtLabel }}: {{ formatCalendarDate(widget.generated_at ?? overview.generated_at, { dateStyle: 'medium', timeStyle: 'short' }) }}
           </p>
+        </template>
+
+        <template v-else>
+          <h2>{{ labels.unavailableTitle }}</h2>
+          <p>{{ labels.unavailableDescription }}</p>
         </template>
       </Card>
     </section>
