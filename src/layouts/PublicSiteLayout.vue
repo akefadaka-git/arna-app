@@ -5,7 +5,7 @@ import PublicSiteHeader from '@/layouts/PublicSiteHeader.vue';
 import PublicSiteSidebar from '@/layouts/PublicSiteSidebar.vue';
 import PublicSiteFooter from '@/layouts/PublicSiteFooter.vue';
 import PublicSitePageComponents from '@/layouts/PublicSitePageComponents.vue';
-import { fetchPublishedPublicLayout, type CorporateLocale, type PublicLayoutConfig } from '@/features/public-site/api';
+import { fetchPublishedPublicLayout, type PublicLayoutConfig } from '@/features/public-site/api';
 
 const route = useRoute();
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; corporate?: boolean; localeControl?: boolean }>(), {
