@@ -62,6 +62,44 @@ const PER_PAGE = 20;
  * route. The router must also contain the route in this application build.
  * resource_ref is data, never a URL and never spread into a route object.
  */
+const PROXY_NOTIFICATION_EVENT_LABELS: Record<string, { am: string; en: string }> = {
+  'governance.proxy.created': { am: 'ረቂቅ ተፈጥሯል', en: 'Draft created' },
+  'governance.proxy.submitted': { am: 'ማመልከቻ ተልኳል', en: 'Submitted' },
+  'governance.proxy.identity.verification': { am: 'የማንነት ማረጋገጫ', en: 'Identity verification' },
+  'governance.proxy.document.verification': { am: 'የሰነድ ማረጋገጫ', en: 'Document verification' },
+  'governance.proxy.review.correction_requested': { am: 'ማስተካከያ ተጠይቋል', en: 'Correction requested' },
+  'governance.proxy.review.reviewed': { am: 'ግምገማ ተጠናቋል', en: 'Review completed' },
+  'governance.proxy.approved': { am: 'ውክልና ጸድቋል', en: 'Approved' },
+  'governance.proxy.rejected': { am: 'ውክልና ውድቅ ተደርጓል', en: 'Rejected' },
+  'governance.proxy.suspended': { am: 'ውክልና ታግዷል', en: 'Suspended' },
+  'governance.proxy.revoked': { am: 'ውክልና ተሰርዟል', en: 'Revoked' },
+  'governance.proxy.meeting_assigned': { am: 'ለጉባኤ ተመድቧል', en: 'Meeting assigned' },
+};
+const PROXY_NOTIFICATION_EVENT_KEYS = new Set(Object.keys(PROXY_NOTIFICATION_EVENT_LABELS));
+
+function isProxyNotification(item: ArnaNotification): boolean {
+  // The current API inbox serializer omits event_key, but proxy lifecycle
+  // notifications still carry the API-owned portal route and typed resource.
+  // Treat that route as proxy-specific so it receives the stricter target
+  // validation even when event_key is absent from the response.
+  return Boolean(
+    (item.event_key && PROXY_NOTIFICATION_EVENT_KEYS.has(item.event_key))
+    || item.action?.route_name === 'portal-my-proxies',
+  );
+}
+
+function notificationContext(item: ArnaNotification): string {
+  if (!isProxyNotification(item)) return item.category;
+  const label = item.event_key ? PROXY_NOTIFICATION_EVENT_LABELS[item.event_key] : undefined;
+  if (!label) {
+    return locale.value === 'am' ? 'የውክልና ማሳወቂያ' : 'Proxy authorization';
+  }
+  const eventLabel = locale.value === 'am' ? label.am : label.en;
+  return locale.value === 'am'
+    ? `የውክልና ማሳወቂያ · ${eventLabel}`
+    : `Proxy authorization · ${eventLabel}`;
+}
+
 const NOTIFICATION_DETAIL_ROUTES = new Set([
   'file-detail',
   'shareholder-detail',
@@ -102,9 +140,22 @@ const NOTIFICATION_LIST_ROUTES = new Set([
 ]);
 
 function resolveNotificationTarget(
-  action: ArnaNotification['action'],
+  item: ArnaNotification,
 ): { name: string; params?: { id: string } } | null {
+  const action = item.action;
   if (!action || !router.hasRoute(action.route_name)) return null;
+
+  if (isProxyNotification(item)) {
+    if (action.route_name !== 'portal-my-proxies') return null;
+    const resource = action.resource_ref;
+    if (resource === null || typeof resource !== 'object' || Array.isArray(resource)) return null;
+    const data = resource as Record<string, unknown>;
+    if (data.type !== 'proxy_authorization') return null;
+    const rawId = data.id;
+    if ((typeof rawId !== 'string' && typeof rawId !== 'number') || !/^[A-Za-z0-9_-]{1,128}$/.test(String(rawId))) return null;
+    return { name: 'portal-my-proxies' };
+  }
+
   if (NOTIFICATION_LIST_ROUTES.has(action.route_name)) return { name: action.route_name };
   if (!NOTIFICATION_DETAIL_ROUTES.has(action.route_name)) return null;
 
@@ -159,7 +210,7 @@ async function openNotification(id: string): Promise<void> {
     }
 
     if (item.action) {
-      const target = resolveNotificationTarget(item.action);
+      const target = resolveNotificationTarget(item);
       if (!target) {
         destinationUnavailable.value = true;
         return;
@@ -318,7 +369,7 @@ onUnmounted(() => {
             </span>
             <span v-if="item.body" class="notification-center__body">{{ item.body }}</span>
             <span class="notification-center__meta">
-              {{ item.category }} · {{ formatDate(item.created_at) }}
+              {{ notificationContext(item) }} · {{ formatDate(item.created_at) }}
             </span>
           </button>
         </li>

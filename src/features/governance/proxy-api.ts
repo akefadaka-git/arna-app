@@ -32,6 +32,7 @@ export interface ProxyAuthorization {
   readonly restrictions: string | null;
   readonly effective_from: string;
   readonly effective_until: string | null;
+  readonly submitted_at: string | null;
   readonly status: ProxyAuthorizationStatus;
   readonly identity_verification_status: 'pending' | 'verified' | 'failed';
   readonly document_verification_status: 'pending' | 'verified' | 'failed';

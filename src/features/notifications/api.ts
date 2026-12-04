@@ -16,6 +16,7 @@ interface LocalizedText {
 
 interface ApiNotification {
   readonly id: string;
+  readonly event_key?: string;
   readonly title: LocalizedText;
   readonly body: LocalizedText | null;
   readonly category: string;
@@ -70,6 +71,7 @@ function localized(value: LocalizedText | null, locale: 'am' | 'en'): string | u
 function present(item: ApiNotification, locale: SupportedLocale): ArnaNotification {
   if (
     typeof item.id !== 'string' ||
+    (item.event_key !== undefined && typeof item.event_key !== 'string') ||
     typeof item.category !== 'string' ||
     !['low', 'normal', 'high'].includes(item.priority) ||
     typeof item.is_read !== 'boolean' ||
@@ -83,6 +85,7 @@ function present(item: ApiNotification, locale: SupportedLocale): ArnaNotificati
 
   return {
     id: item.id,
+    ...(item.event_key ? { event_key: item.event_key } : {}),
     title,
     body: localized(item.body, locale),
     category: item.category,
