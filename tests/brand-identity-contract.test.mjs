@@ -164,7 +164,7 @@ test('active accessibility utility uses ARNA namespace', async () => {
 
 test('repository product metadata consistently identifies ARNA', async () => {
   const readme = await read('../README.md');
-  assert.match(readme, /ARNA is the canonical product name/);
+  assert.match(readme, /ARNA is the canonical product(?:\/platform)? name/);
   assert.doesNotMatch(readme, /MASES is the established legacy\/product name used during the transition/i);
 
   for (const path of ['../.env.workspace', '../.env.portal', '../.env.admin']) {
