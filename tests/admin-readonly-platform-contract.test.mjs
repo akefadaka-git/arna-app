@@ -11,12 +11,12 @@ const memberships = await readFile(new URL('../src/router/pages/AdminTenantMembe
 const audit = await readFile(new URL('../src/router/pages/AdminPlatformAuditSecurityRoute.vue', import.meta.url), 'utf8');
 
 test('Platform overview and application routes use backend-owned read permissions', () => {
-  assert.match(routes, /name: 'admin-home'[\\s\\S]*?platform\\.overview\\.read/);
-  assert.match(routes, /name: 'admin-platforms'[\\s\\S]*?platform\\.applications\\.read/);
-  assert.match(nav, /to: '\\/admin'[\\s\\S]*?platform\\.overview\\.read/);
-  assert.match(nav, /to: '\\/admin\\/platforms'[\\s\\S]*?platform\\.applications\\.read/);
-  assert.match(overview, /\\/api\\/admin\\/platform\\/overview/);
-  assert.match(applications, /\\/api\\/admin\\/platform\\/applications/);
+  assert.match(routes, /name: 'admin-home'[\s\S]*?platform\.overview\.read/);
+  assert.match(routes, /name: 'admin-platforms'[\s\S]*?platform\.applications\.read/);
+  assert.match(nav, /to: '\/admin'[\s\S]*?platform\.overview\.read/);
+  assert.match(nav, /to: '\/admin\/platforms'[\s\S]*?platform\.applications\.read/);
+  assert.match(overview, /\/api\/admin\/platform\/overview/);
+  assert.match(applications, /\/api\/admin\/platform\/applications/);
 });
 
 test('Identity, RBAC and tenant directories use canonical platform endpoints and permissions', () => {
@@ -24,22 +24,22 @@ test('Identity, RBAC and tenant directories use canonical platform endpoints and
     assert.ok(routes.includes(slug));
     assert.ok(nav.includes(slug));
   }
-  assert.match(directory, /\\/api\\/admin\\/platform\\/identity\\/users/);
-  assert.match(directory, /\\/api\\/admin\\/platform\\/rbac\\/roles/);
-  assert.match(directory, /\\/api\\/admin\\/platform\\/rbac\\/permissions/);
-  assert.match(directory, /\\/api\\/admin\\/platform\\/tenants/);
+  assert.match(directory, /\/api\/admin\/platform\/identity\/users/);
+  assert.match(directory, /\/api\/admin\/platform\/rbac\/roles/);
+  assert.match(directory, /\/api\/admin\/platform\/rbac\/permissions/);
+  assert.match(directory, /\/api\/admin\/platform\/tenants/);
 });
 
 test('Tenant membership detail is read-only and consumes platform tenancy API', () => {
   assert.match(routes, /name: 'admin-tenant-memberships'/);
-  assert.match(memberships, /\\/api\\/admin\\/platform\\/tenants\\//);
-  assert.match(memberships, /api\\.get/);
-  assert.doesNotMatch(memberships, /api\\.(post|put|patch|delete)/);
+  assert.match(memberships, /\/api\/admin\/platform\/tenants\//);
+  assert.match(memberships, /api\.get/);
+  assert.doesNotMatch(memberships, /api\.(post|put|patch|delete)/);
 });
 
 test('Platform audit/security uses global read endpoints and is read-only', () => {
   assert.match(routes, /name: 'admin-platform-audit-security'/);
-  assert.match(audit, /\\/api\\/admin\\/platform\\/audit-logs/);
-  assert.match(audit, /\\/api\\/admin\\/platform\\/security-events/);
-  assert.doesNotMatch(audit, /api\\.(post|put|patch|delete)/);
+  assert.match(audit, /\/api\/admin\/platform\/audit-logs/);
+  assert.match(audit, /\/api\/admin\/platform\/security-events/);
+  assert.doesNotMatch(audit, /api\.(post|put|patch|delete)/);
 });

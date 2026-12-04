@@ -316,7 +316,6 @@ export const routesAdmin: RouteRecordRaw[] = [
         component: () => import('./pages/AdminPlatformAuditSecurityRoute.vue'),
         meta: { permission: ['platform.audit.read', 'platform.security.read'], permissionMode: 'any' },
       },
-      },
 
       // -----------------------------------------------------------------------
       // /launcher compatibility shim — /launcher → /admin
