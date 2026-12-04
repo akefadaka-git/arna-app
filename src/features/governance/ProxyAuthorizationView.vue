@@ -163,6 +163,48 @@ const reviewerQueues = computed(() => {
   };
 });
 
+const governanceDashboard = computed(() => {
+  const counts: Record<ProxyAuthorization['status'], number> = {
+    draft: 0,
+    submitted: 0,
+    correction_requested: 0,
+    reviewed: 0,
+    approved: 0,
+    rejected: 0,
+    suspended: 0,
+    revoked: 0,
+    expired: 0,
+  };
+  for (const row of rows.value) counts[row.status] += 1;
+  return {
+    total: rows.value.length,
+    ...counts,
+    verificationPending: reviewerQueues.value.verification.length,
+    correctionResubmission: reviewerQueues.value.correctionResubmission.length,
+    correctionResubmitted: reviewerQueues.value.correctionResubmitted.length,
+    reviewReady: reviewerQueues.value.review.length,
+    decisionPending: reviewerQueues.value.decision.length,
+  };
+});
+
+function setReviewerStatusFilter(status: 'all' | ProxyAuthorization['status']): void {
+  if (!props.reviewMode) return;
+  registerStatus.value = status;
+  registerSearch.value = '';
+  registerScope.value = 'all';
+  registerAuthorityScope.value = 'all';
+  registerActivity.value = 'all';
+  registerAppointmentId.value = '';
+  registerIdentityVerification.value = 'all';
+  registerDocumentVerification.value = 'all';
+  registerEffectiveFrom.value = '';
+  registerEffectiveTo.value = '';
+  registerExpiryFrom.value = '';
+  registerExpiryTo.value = '';
+  registerSubmittedFrom.value = '';
+  registerSubmittedTo.value = '';
+}
+
 const shareholderDashboard = computed(() => {
   const counts: Record<ProxyAuthorization['status'], number> = {
     draft: 0,
@@ -855,6 +897,37 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
         <p class="dashboard-total"><strong>{{ rows.length }}</strong> loaded records · API list is limited to up to 100 records</p>
       </div>
       <p class="dashboard-scope">Queues are derived only from API-returned lifecycle and verification states. They are not complete historical or company-wide totals. Select a record to open its detail and available actions.</p>
+      <div class="dashboard-cards" aria-label="Governance proxy status distribution">
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('all')">
+          <span>ሁሉም የተጫኑ መዝገቦች / All loaded records</span>
+          <strong>{{ governanceDashboard.total }}</strong>
+          <small>Clear status filter</small>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('submitted')">
+          <span>ቀርቧል / Submitted</span><strong>{{ governanceDashboard.submitted }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('correction_requested')">
+          <span>ማስተካከያ / Correction requested</span><strong>{{ governanceDashboard.correction_requested }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('reviewed')">
+          <span>ተገምግሟል / Reviewed</span><strong>{{ governanceDashboard.reviewed }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('approved')">
+          <span>ጸድቋል / Approved</span><strong>{{ governanceDashboard.approved }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('rejected')">
+          <span>ውድቅ / Rejected</span><strong>{{ governanceDashboard.rejected }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('suspended')">
+          <span>ታግዷል / Suspended</span><strong>{{ governanceDashboard.suspended }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('revoked')">
+          <span>ተሰርዟል / Revoked</span><strong>{{ governanceDashboard.revoked }}</strong>
+        </button>
+        <button type="button" class="dashboard-card dashboard-filter" @click="setReviewerStatusFilter('expired')">
+          <span>ጊዜው አብቅቷል / Expired</span><strong>{{ governanceDashboard.expired }}</strong>
+        </button>
+      </div>
       <div class="reviewer-queue-grid">
         <section class="reviewer-queue" aria-labelledby="verification-queue-title">
           <h3 id="verification-queue-title">ማንነትና ሰነድ ማረጋገጫ / Verification pending <span>{{ reviewerQueues.verification.length }}</span></h3>
@@ -1200,6 +1273,9 @@ onUnmounted(() => { if (representativeSearchTimer) clearTimeout(representativeSe
 .dashboard-card strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .dashboard-card small { color: var(--color-text-muted, #667085); }
 .reviewer-queues { display: grid; gap: .85rem; max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .75rem; }
+.dashboard-filter { appearance: none; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.dashboard-filter:hover { border-color: var(--color-primary, currentColor); }
+.dashboard-filter:focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 2px; }
 .reviewer-queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; }
 .reviewer-queue { display: grid; align-content: start; gap: .5rem; min-width: 0; padding: .8rem; border: 1px solid var(--color-border, #d0d5dd); border-radius: .55rem; }
 .reviewer-queue h3 { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; font-size: 1rem; }
