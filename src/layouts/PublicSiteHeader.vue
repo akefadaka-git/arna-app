@@ -83,10 +83,10 @@ function switchLocaleRoute(): Record<string, unknown> {
 .public-site-layout__header--sticky{position:sticky;top:0;z-index:50;background:var(--arna-public-page-surface)}
 .public-site-layout__nav,.public-site-layout__links,.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .public-site-layout__brand{display:inline-flex;align-items:center;gap:var(--arna-space-3);color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
-.public-site-layout a{color:var(--arna-public-text-primary);text-underline-offset:.2em}
-.public-site-layout a:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
+.public-site-layout__header a{color:var(--arna-public-text-primary);text-underline-offset:.2em}
+.public-site-layout__header a:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
 .public-site-layout__locale{min-height:2.5rem;padding:.5rem .85rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .public-site-layout__locale:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
 @media(max-width:760px){.public-site-layout__nav{align-items:flex-start;flex-direction:column}.public-site-layout__links{justify-content:flex-start}}
-@media(forced-colors:active){.public-site-layout__header{border-color:CanvasText}.public-site-layout a{color:LinkText}.public-site-layout a:focus-visible{outline-color:Highlight}}
+@media(forced-colors:active){.public-site-layout__header{border-color:CanvasText}.public-site-layout__header a{color:LinkText}.public-site-layout__header a:focus-visible{outline-color:Highlight}}
 </style>
