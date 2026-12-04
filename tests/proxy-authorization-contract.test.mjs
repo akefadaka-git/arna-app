@@ -517,7 +517,7 @@ test('governance operations dashboard is reviewer-only and reconciles status and
   assert.match(view, /const governanceDashboard = computed\(\(\) =>/);
   assert.match(view, /for \(const row of rows\.value\) counts\[row\.status\] \+= 1/);
   for (const status of ['draft', 'submitted', 'correction_requested', 'reviewed', 'approved', 'rejected', 'suspended', 'revoked', 'expired']) {
-    assert.match(view, new RegExp('\\\\{\\\\{ governanceDashboard\\\\.' + status + ' \\\\}\\\\}'));
+    assert.ok(view.includes(`{{ governanceDashboard.${status} }}`), `missing status card: ${status}`);
   }
   for (const metric of ['verificationPending', 'correctionResubmission', 'correctionResubmitted', 'reviewReady', 'decisionPending']) {
     assert.ok(view.includes(metric), `missing governance workload metric: ${metric}`);
