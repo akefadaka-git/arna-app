@@ -42,4 +42,10 @@ test('Platform audit/security uses global read endpoints and is read-only', () =
   assert.match(audit, /\/api\/admin\/platform\/audit-logs/);
   assert.match(audit, /\/api\/admin\/platform\/security-events/);
   assert.doesNotMatch(audit, /api\.(post|put|patch|delete)/);
+  assert.match(audit, /useAuthStore/);
+  assert.match(audit, /auth\.hasPermission\('platform\.audit\.read'\)/);
+  assert.match(audit, /auth\.hasPermission\('platform\.security\.read'\)/);
+  const cssTokens = [...audit.matchAll(/var\((--[^,)]+)/g)].map((match) => match[1]);
+  assert.ok(cssTokens.every((token) => token.startsWith('--arna-') || token.startsWith('--color-')));
+
 });
