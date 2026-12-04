@@ -109,6 +109,7 @@ jobs:
         run: npm run test:workspace-dashboard-route-contract
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
+      # Finance host checks require the base-branch integration tree; they remain mandatory for PR and main verification.
       - name: Verify five-domain Finance host, shared shell and application-access contracts
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:finance-host-contract
