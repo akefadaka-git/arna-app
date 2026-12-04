@@ -125,7 +125,8 @@ test('public corporate pages use the shared safe renderer and honor CMS visibili
 test('homepage and CMS pages share the reusable renderer and approved-only project cards', () => {
   assert.match(homePageContent, /<CorporateContentRenderer/);
   assert.match(home, /<CorporateHomePageContent/);
-  assert.match(pageRoute, /<CorporateContentRenderer/);
+  assert.match(pageRoute, /<CorporatePageArticle/);
+  assert.match(pageArticle, /<CorporateContentRenderer/);
   assert.match(renderer, /public_approved === true/);
   assert.match(renderer, /function isVisibleSection\(/);
   assert.match(renderer, /v-for="\(section, index\) in sections\.filter\(isVisibleSection\)"/);
