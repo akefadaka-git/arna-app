@@ -79,8 +79,8 @@ jobs:
         run: npm run test:proxy-authorization-contract
       - name: Verify Governance meeting lifecycle API and UI contract
         run: npm run test:governance-meeting-lifecycle-contract
-      - name: Type-check and build all applications
-        run: npm run build
+      - name: Build all five current ARNA platforms from their dedicated entry points
+        run: npm run build:all
       - name: Verify root entry points, local assets, and deployment policy
         run: npm run verify:build
       - name: Smoke-check the standalone public build artifacts
