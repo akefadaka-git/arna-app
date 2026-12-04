@@ -612,6 +612,24 @@ export const routesWorkspace: RouteRecordRaw[] = [
         meta: { permission: 'share_class.view' },
       },
       {
+        path: 'shareholders/subscriptions',
+        name: 'shareholder-subscriptions',
+        component: () => import('@/features/shareholders/SubscriptionWorkspaceView.vue'),
+        meta: { permission: 'shareholder.view' },
+      },
+      {
+        path: 'shareholders/subscriptions/new',
+        name: 'shareholder-subscription-new',
+        component: () => import('@/features/shareholders/SubscriptionWorkspaceView.vue'),
+        meta: { permission: ['shareholder.view', 'shareholder.create'], permissionMode: 'all' },
+      },
+      {
+        path: 'shareholders/subscriptions/:id',
+        name: 'shareholder-subscription-detail',
+        component: () => import('@/features/shareholders/SubscriptionWorkspaceView.vue'),
+        meta: { permission: 'shareholder.view' },
+      },
+      {
         path: 'shareholders/:id',
         name: 'shareholder-detail',
         component: () => import('./pages/ShareholderDetailRoute.vue'),

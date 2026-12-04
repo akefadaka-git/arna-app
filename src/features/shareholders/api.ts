@@ -636,3 +636,70 @@ export function cancelCertificate(
     body,
   );
 }
+
+/* =============================================================================
+ * Share subscription lifecycle — D10 A3.1 API contract
+ * Pricing fields are authoritative server snapshots; never calculate totals here.
+ * ============================================================================= */
+export interface ShareSubscription {
+  readonly id: number;
+  readonly public_id: string;
+  readonly tenant_id: number;
+  readonly shareholder_id: number;
+  readonly share_class_id: number;
+  readonly requested_quantity: number | string;
+  readonly nominal_value: string;
+  readonly currency: string;
+  readonly capital_amount: string;
+  readonly service_fee_rate: string;
+  readonly service_fee_amount: string;
+  readonly registration_fee_amount: string;
+  readonly total_amount: string;
+  readonly pricing_policy_version: string;
+  readonly pricing_snapshot: Readonly<Record<string, unknown>>;
+  readonly status: 'draft' | 'submitted' | 'accepted' | 'rejected' | 'withdrawn';
+  readonly submitted_at: string | null;
+  readonly submitted_by: number | null;
+  readonly reviewed_at: string | null;
+  readonly withdrawn_at: string | null;
+  readonly withdrawn_by: number | null;
+  readonly reviewed_by: number | null;
+  readonly review_reason: string | null;
+  readonly created_at: string | null;
+  readonly updated_at: string | null;
+}
+export interface PaginatedShareSubscriptions {
+  readonly items: readonly ShareSubscription[];
+  readonly meta: PaginationMeta;
+}
+export interface CreateShareSubscriptionPayload {
+  readonly shareholder_id: number;
+  readonly share_class_id: number;
+  readonly requested_quantity: number;
+}
+export async function listShareSubscriptions(page = 1): Promise<PaginatedShareSubscriptions> {
+  const response = await api.getWithMeta<readonly ShareSubscription[]>(
+    '/api/shareholders/subscriptions',
+    { params: { page, per_page: 100 } },
+  );
+  return { items: response.data, meta: (response.meta ?? {}) as PaginationMeta };
+}
+export function getShareSubscription(id: number): Promise<ShareSubscription> {
+  return api.get<ShareSubscription>('/api/shareholders/subscriptions/' + id);
+}
+export function createShareSubscription(
+  payload: CreateShareSubscriptionPayload,
+  idempotencyKey: string,
+): Promise<ShareSubscription> {
+  return api.post<ShareSubscription>(
+    '/api/shareholders/subscriptions',
+    payload,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  );
+}
+export function submitShareSubscription(id: number): Promise<ShareSubscription> {
+  return api.post<ShareSubscription>('/api/shareholders/subscriptions/' + id + '/submit');
+}
+export function withdrawShareSubscription(id: number): Promise<ShareSubscription> {
+  return api.post<ShareSubscription>('/api/shareholders/subscriptions/' + id + '/withdraw');
+}

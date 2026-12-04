@@ -308,3 +308,23 @@ export function formatQuantity(decimal: string): string {
 export function quantityToNumber(decimal: string): number {
   return Number(decimal);
 }
+
+/* Share subscription lifecycle — thin orchestration wrappers. */
+export function listShareSubscriptions(page = 1) {
+  return shareholdersApi.listShareSubscriptions(page);
+}
+export function getShareSubscription(id: number) {
+  return shareholdersApi.getShareSubscription(id);
+}
+export function createShareSubscription(
+  payload: shareholdersApi.CreateShareSubscriptionPayload,
+  idempotencyKey: string,
+) {
+  return shareholdersApi.createShareSubscription(payload, idempotencyKey);
+}
+export function submitShareSubscription(id: number) {
+  return shareholdersApi.submitShareSubscription(id);
+}
+export function withdrawShareSubscription(id: number) {
+  return shareholdersApi.withdrawShareSubscription(id);
+}

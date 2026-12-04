@@ -334,6 +334,7 @@ export interface ShareholderListViewLabels {
 </script>
 
 <script setup lang="ts">
+import { RouterLink } from 'vue-router';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -694,6 +695,7 @@ async function onCreate(): Promise<void> {
           @click="onCreate"
         >{{ labels.newShareholderLabel }}</PrimaryButton>
       </PermissionGate>
+      <RouterLink class="shareholder-list-view__subscriptions" to="/shareholders/subscriptions">የአክሲዮን ጥያቄዎች / Subscriptions</RouterLink>
     </PageHeader>
 
     <!-- ============================================================
@@ -859,6 +861,8 @@ async function onCreate(): Promise<void> {
 /* ============================================================================
    Root
    ============================================================================ */
+.shareholder-list-view__subscriptions { display: inline-flex; align-items: center; margin-inline-start: 0.75rem; color: var(--color-primary, #176b58); font-weight: 600; text-decoration: none; }
+.shareholder-list-view__subscriptions:hover { text-decoration: underline; }
 .shareholder-list-view {
   display: flex;
   flex-direction: column;

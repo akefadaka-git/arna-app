@@ -505,6 +505,9 @@ export interface ApiRequestOptions {
    */
   readonly params?: Record<string, string | number | boolean | undefined>;
 
+  /** Per-request headers for contract-defined idempotency and correlation. */
+  readonly headers?: Record<string, string>;
+
   /**
    * An AbortSignal. When the signal is aborted, the underlying
    * request is aborted and the promise rejects with a
@@ -1239,6 +1242,10 @@ function toAxiosConfig(options?: ApiRequestOptions): AxiosRequestConfig {
 
   if (options.params !== undefined) {
     config.params = options.params;
+  }
+
+  if (options.headers !== undefined) {
+    config.headers = options.headers;
   }
 
   if (options.signal !== undefined) {
