@@ -271,7 +271,50 @@ export const routesAdmin: RouteRecordRaw[] = [
       {
         path: 'admin',
         name: 'admin-home',
-        component: () => import('./pages/AdminDashboardRoute.vue'),
+        component: () => import('./pages/AdminOverviewRoute.vue'),
+        meta: { permission: 'platform.overview.read' },
+      },
+      {
+        path: 'admin/platforms',
+        name: 'admin-platforms',
+        component: () => import('./pages/AdminApplicationsRoute.vue'),
+        meta: { permission: 'platform.applications.read' },
+      },
+      {
+        path: 'admin/users',
+        name: 'admin-users',
+        component: () => import('./pages/AdminDirectoryRoute.vue'),
+        meta: { permission: 'platform.identity.read' },
+      },
+      {
+        path: 'admin/roles',
+        name: 'admin-roles',
+        component: () => import('./pages/AdminDirectoryRoute.vue'),
+        meta: { permission: 'platform.rbac.read' },
+      },
+      {
+        path: 'admin/permissions',
+        name: 'admin-permissions',
+        component: () => import('./pages/AdminDirectoryRoute.vue'),
+        meta: { permission: 'platform.rbac.read' },
+      },
+      {
+        path: 'admin/tenants',
+        name: 'admin-tenants',
+        component: () => import('./pages/AdminDirectoryRoute.vue'),
+        meta: { permission: 'platform.tenancy.read' },
+      },
+      {
+        path: 'admin/tenants/:tenantId/memberships',
+        name: 'admin-tenant-memberships',
+        component: () => import('./pages/AdminTenantMembershipsRoute.vue'),
+        meta: { permission: 'platform.tenancy.read' },
+      },
+      {
+        path: 'admin/platform/audit-security',
+        name: 'admin-platform-audit-security',
+        component: () => import('./pages/AdminPlatformAuditSecurityRoute.vue'),
+        meta: { permission: ['platform.audit.read', 'platform.security.read'], permissionMode: 'any' },
       },
 
       // -----------------------------------------------------------------------
