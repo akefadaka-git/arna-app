@@ -22,6 +22,7 @@ async function readable(file) {
 }
 
 for (const [name, outDir] of builds) {
+  const failureCountBefore = failures.length;
   const root = path.resolve(outDir);
   const htmlPath = path.join(root, 'index.html');
   if (!(await readable(htmlPath))) {
@@ -69,7 +70,59 @@ for (const [name, outDir] of builds) {
     }
   }
 
-  console.log(`Verified ${name}: root index, generated JS/CSS, referenced local assets, and deployment configuration`);
+  if (name === 'public') {
+    const nestedEntryPath = path.join(root, 'public-entry', 'index.html');
+    if (!(await readable(nestedEntryPath))) {
+      failures.push('public: missing compiled public-entry/index.html');
+    } else {
+      const nestedEntry = await readFile(nestedEntryPath, 'utf8');
+      if (html !== nestedEntry) {
+        failures.push('public: root index.html does not match the compiled public-entry/index.html');
+      }
+    }
+
+    if (/የድረ ገጹን ሙሉ ይዘት እያዘጋጀን ነው|ARNA ይዘጋጃል|coming soon|under construction|website is being prepared/i.test(html)) {
+      failures.push('public: root index.html contains obsolete placeholder copy');
+    }
+    if (!/rel=["']manifest["'][^>]*href=["']\/manifest\.webmanifest["']|href=["']\/manifest\.webmanifest["'][^>]*rel=["']manifest["']/i.test(html)) {
+      failures.push('public: root index.html must link /manifest.webmanifest');
+    }
+
+    const manifestPath = path.join(root, 'manifest.webmanifest');
+    if (!(await readable(manifestPath))) {
+      failures.push('public: missing manifest.webmanifest');
+    } else {
+      try {
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+        if (manifest.name !== 'ዓርና' || manifest.short_name !== 'ዓርና') {
+          failures.push('public: manifest name and short_name must both be ዓርና');
+        }
+        if (/MASES|ማሴስ/i.test(JSON.stringify(manifest))) {
+          failures.push('public: manifest contains prohibited legacy MASES branding');
+        }
+        if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
+          failures.push('public: manifest must declare at least one icon');
+        } else {
+          for (const icon of manifest.icons) {
+            if (typeof icon.src !== 'string' || !icon.src.startsWith('/')) {
+              failures.push('public: manifest icon paths must be root-relative');
+              continue;
+            }
+            const iconPath = path.resolve(root, icon.src.slice(1));
+            if (!iconPath.startsWith(root + path.sep) || !(await readable(iconPath))) {
+              failures.push(`public: manifest icon is missing or escapes output root: ${icon.src}`);
+            }
+          }
+        }
+      } catch {
+        failures.push('public: manifest.webmanifest is not valid JSON');
+      }
+    }
+  }
+
+  if (failures.length === failureCountBefore) {
+    console.log(`Verified ${name}: root index, generated JS/CSS, referenced local assets, and deployment configuration`);
+  }
 }
 
 if (failures.length) {
