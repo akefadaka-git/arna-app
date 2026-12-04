@@ -22,6 +22,17 @@ test.describe('ARNA returning-user OTP login', () => {
       sessionStorage.clear();
     });
 
+    await page.route('**/api/login/tenant', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(envelope({
+        id: 7,
+        slug: 'main',
+        name_am: 'ማሌ ዓርና ዋና',
+        name_en: 'Maale Arna Main',
+      })),
+    }));
+
     await page.route('**/sanctum/csrf-cookie', (route) => route.fulfill({
       status: 204,
       headers: {
@@ -52,6 +63,47 @@ test.describe('ARNA returning-user OTP login', () => {
 
     await page.goto(appUrl);
     await expect(page.getByTestId('login-form-root')).toBeVisible();
+  });
+
+  test('resolves the canonical tenant before password login with a shareholder identifier', async ({ page }) => {
+    let loginRequest;
+    const testPassword = 'x'.repeat(24);
+    await page.route('**/api/login', async (route) => {
+      loginRequest = route.request().postDataJSON();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: {
+          'set-cookie': 'arna_sso_token=browser-otp-session; Path=/; HttpOnly; Secure; SameSite=Lax',
+        },
+        body: JSON.stringify(envelope({
+          user: {
+            id: authenticatedUser.id,
+            name: authenticatedUser.name,
+            email: authenticatedUser.email,
+            locale: authenticatedUser.locale,
+            default_tenant_id: 7,
+          },
+          token: 'browser-test-bearer-token',
+          token_type: 'Bearer',
+        })),
+      });
+    });
+
+    await page.locator('#login-identifier').fill('SH-000041');
+    await page.locator('#login-password').fill(testPassword);
+    const loginResponsePromise = page.waitForResponse((response) =>
+      response.url().endsWith('/api/login'),
+    );
+    await page.getByTestId('login-form-submit').click();
+    await loginResponsePromise;
+
+    expect(loginRequest).toMatchObject({
+      email: 'SH-000041',
+      password: testPassword,
+      tenant_id: 7,
+    });
+    await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
   });
 
   test('requests OTP, verifies it, receives the HttpOnly SSO cookie, and avoids persistent token storage', async ({ page }) => {
@@ -123,6 +175,7 @@ test.describe('ARNA returning-user OTP login', () => {
     expect(challengeRequest).toMatchObject({
       identifier: 'EMP-000041',
       channel: 'sms',
+      tenant_id: 7,
     });
 
     await page.locator('#login-otp-code').fill('482913');
@@ -137,6 +190,7 @@ test.describe('ARNA returning-user OTP login', () => {
       authenticator: 'otp',
       code: '482913',
       challenge_token: 'a'.repeat(64),
+      tenant_id: 7,
     });
 
     await expect.poll(() => authenticatedUserCookie).toContain('arna_sso_token=browser-otp-session');

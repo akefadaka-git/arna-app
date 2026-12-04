@@ -125,6 +125,8 @@ jobs:
         run: npm run test:executive-overview-route-contract
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
+      - name: Verify password, OTP and tenant-scoped browser login
+        run: npm run test:auth-login-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash
@@ -182,7 +184,7 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4180/tests/fixtures/finance-workspace-browser.html >/dev/null
           FINANCE_WORKSPACE_APP_URL=http://127.0.0.1:4180/ npm run test:finance-workspace-browser
-      - name: Verify returning-user OTP login and browser SSO cookie lifecycle
+      - name: Verify password, OTP, tenant-scoped login and browser SSO cookie lifecycle
         shell: bash
         run: |
           VITE_API_BASE_URL=http://localhost:4178 npx vite --mode workspace --host localhost --port 4178 --strictPort > "$RUNNER_TEMP/auth-login-preview.log" 2>&1 &
@@ -274,7 +276,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arna-visual-review-${{ github.sha }}
+          name: arna-visual-review-${{ inputs.target_sha || github.sha }}
           path: artifacts/visual-review/
           if-no-files-found: warn
           retention-days: 14
@@ -305,7 +307,7 @@ jobs:
       - name: Upload versioned static build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: arna-frontend-build-${{ github.sha }}
+          name: arna-frontend-build-${{ inputs.target_sha || github.sha }}
           path: |
             dist/
             dist-portal/

@@ -137,6 +137,13 @@ export interface LoginRequest {
   readonly mfa_code?: string;
 }
 
+export interface LoginTenantContext {
+  readonly id: number;
+  readonly slug: string;
+  readonly name_am: string;
+  readonly name_en: string;
+}
+
 export interface LoginSuccessResponse {
   readonly mfa_required?: false;
   readonly user: LoginResponseUser;
@@ -243,6 +250,14 @@ export interface ResetPasswordRequest {
 // =============================================================================
 // API functions — one per endpoint
 // =============================================================================
+
+/**
+ * GET /api/login/tenant — public. Supplies the canonical tenant context
+ * for tenant-scoped login identifiers.
+ */
+export function fetchLoginTenant(): Promise<LoginTenantContext> {
+  return api.get<LoginTenantContext>('/api/login/tenant');
+}
 
 /**
  * POST /api/login — public.

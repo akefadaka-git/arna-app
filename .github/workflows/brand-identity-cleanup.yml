@@ -1,0 +1,53 @@
+name: ARNA identity reconciliation and exact-SHA verification
+
+on:
+  push:
+    branches:
+      - integration/arna-app-brand-unification-current-head-v3
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    outputs:
+      target_sha: ${{ steps.commit.outputs.target_sha }}
+    steps:
+      - name: Check out the existing integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Remove former identity from all tracked text
+        run: node scripts/cleanup-brand-identity.mjs
+      - name: Check patch whitespace
+        run: git diff --check
+      - name: Commit and push the bounded cleanup to the same branch
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(branding): enforce canonical ARNA identity"
+          fi
+          target_sha="$(git rev-parse HEAD)"
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
+          echo "Verified source candidate: $target_sha" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    needs: cleanup
+    permissions:
+      contents: read
+    uses: ./.github/workflows/frontend-ci.yml
+    with:
+      target_sha: ${{ needs.cleanup.outputs.target_sha }}

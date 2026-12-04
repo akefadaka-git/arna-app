@@ -10,6 +10,14 @@ const builds = [
   ['public', 'dist-public'],
 ];
 const requiredApiOrigin = 'https://api.maalearna.com.et';
+const forbiddenBrand = ['MA', 'SES'].join('');
+const expectedBuilds = {
+  workspace: { host: 'app.maalearna.com.et', platform: 'ወርክስፔስ' },
+  portal: { host: 'portal.maalearna.com.et', platform: 'ባለአክሲዮን ፖርታል' },
+  admin: { host: 'admin.maalearna.com.et', platform: 'አድሚንስትሬሽን' },
+  finance: { host: 'finance.maalearna.com.et', platform: 'ፋይናንስ' },
+  public: { host: 'www.maalearna.com.et', platform: 'የድርጅት ድረ-ገጽ' },
+};
 const failures = [];
 
 async function readable(file) {
@@ -30,6 +38,38 @@ for (const [name, outDir] of builds) {
   }
 
   const html = await readFile(htmlPath, 'utf8');
+  if (html.toLowerCase().includes(forbiddenBrand.toLowerCase())) {
+    failures.push(`${name}: built HTML contains a legacy product identity`);
+  }
+
+  for (const asset of ['logo.png', 'favicon.png']) {
+    if (!(await readable(path.join(root, asset)))) {
+      failures.push(`${name}: required ARNA brand asset is missing: ${asset}`);
+    }
+  }
+
+  const manifestPath = path.join(root, 'deployment-manifest.json');
+  if (!(await readable(manifestPath))) {
+    failures.push(`${name}: deployment-manifest.json is missing; source provenance cannot be verified`);
+  } else {
+    try {
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+      if (manifest.application !== 'ARNA' || manifest.app_name !== 'ዓርና') {
+        failures.push(`${name}: release manifest does not identify the canonical ARNA application`);
+      }
+      if (manifest.build_target !== name) {
+        failures.push(`${name}: release manifest build_target does not match this output directory`);
+      }
+      if (manifest.expected_host !== expectedBuilds[name].host || manifest.platform_name !== expectedBuilds[name].platform) {
+        failures.push(`${name}: release manifest host/platform does not match the selected application target`);
+      }
+      if (!/^[0-9a-f]{40}$/.test(manifest.source_sha ?? '')) {
+        failures.push(`${name}: release manifest source_sha is missing or invalid`);
+      }
+    } catch {
+      failures.push(`${name}: deployment-manifest.json is not valid JSON`);
+    }
+  }
   if (!/<script\b[^>]*\bsrc=["'][^"']+\.js(?:[?#][^"']*)?["'][^>]*>/i.test(html)) {
     failures.push(`${name}: root index.html has no generated JavaScript entry reference`);
   }

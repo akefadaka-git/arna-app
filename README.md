@@ -1,6 +1,6 @@
-# ARNA — Maale Arna Smart System | Frontend
+# ARNA — Maale Arna Share Company Enterprise Platform | Frontend
 
-**ARNA is the canonical product/platform name for the Maale Arna Smart System.**
+**ARNA is the canonical enterprise platform for Maale Arna Share Company.**
 
 ARNA is an Amharic-first, mobile-first enterprise platform. This repository contains its Vue 3 / TypeScript frontend: the enterprise workspace, shareholder portal, administration console, Finance application, and public corporate website. The API/backend is maintained separately in [akefadaka-git/arna-api](https://github.com/akefadaka-git/arna-api).
 
@@ -107,6 +107,19 @@ npm run test:brand-palette-contract
 The `frontend-ci.yml` workflow runs on pull requests targeting `main` and pushes to `main`, `feat/**`, and `test/**`. It installs with `npm ci`, runs the full build, verifies the static outputs, runs the public-build smoke test and brand-palette contract test, and uploads commit-specific build artifacts. A documentation-only branch may not receive a push-triggered run; the pull-request workflow is the relevant verification path.
 
 A command listed here is an available verification command, not evidence that it has been executed. Report results against the exact commit SHA and link the corresponding workflow run.
+
+### Manual Plesk static publication
+
+The enterprise workspace is the **built contents of `dist/`**, not the repository root and not `workspace-entry/`. The other applications have their own independent output directories listed above. A Git checkout alone is source code; it is not a Vite production build.
+
+For a verified release, run `npm ci`, `npm run build`, and `npm run verify:build`. Publish the contents of `dist/` to the document root serving `app.maalearna.com.et`. Do not publish the repository root or another application's output directory as the workspace.
+
+After publication, verify both public release files:
+
+- `https://app.maalearna.com.et/deployment-manifest.json` must report `application: "ARNA"`, `build_target: "workspace"`, and the exact verified `source_sha`.
+- `https://app.maalearna.com.et/logo.png` must serve the approved corporate emblem.
+
+A missing manifest, wrong build target, SHA mismatch, or missing logo means the host is serving the wrong or incomplete artifact. Do not accept that deployment.
 
 ## Repository map
 

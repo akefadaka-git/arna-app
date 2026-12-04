@@ -435,6 +435,7 @@ import BaseInput from '@/components/primitives/BaseInput';
 import BaseLink from '@/components/primitives/BaseLink';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
 
+import { fetchLoginTenant, type LoginTenantContext } from '@/features/auth/api';
 import { completeMfaLogin, completeOtpLogin, login, requestLoginOtp } from '@/features/auth/service';
 import { resolveSafeRedirect } from '@/router/guards';
 
@@ -479,6 +480,25 @@ const otpCode = ref<string>('');
 const otpChallengeToken = ref<string | null>(null);
 const otpChannel = ref<'email' | 'sms'>('email');
 const isOtpChallengeActive = computed<boolean>(() => otpChallengeToken.value !== null);
+const loginTenant = ref<LoginTenantContext | null>(null);
+let loginTenantRequest: Promise<number | undefined> | null = null;
+
+async function resolveLoginTenantId(): Promise<number | undefined> {
+  if (loginTenant.value !== null) return loginTenant.value.id;
+  if (loginTenantRequest !== null) return loginTenantRequest;
+
+  loginTenantRequest = fetchLoginTenant()
+    .then((tenant) => {
+      loginTenant.value = tenant;
+      return tenant.id;
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      loginTenantRequest = null;
+    });
+
+  return loginTenantRequest;
+}
 
 /*
  * Whether the password is visible. When false (default), the input
@@ -628,6 +648,7 @@ function onIdentifierBlur(): void {
 // Mount: pre-fill identifier, set initial focus
 // -----------------------------------------------------------------------------
 onMounted(async () => {
+  void resolveLoginTenantId();
   const remembered = loadRememberedIdentifier();
 
   if (remembered !== null) {
@@ -751,11 +772,13 @@ async function onSubmit(): Promise<void> {
 
   isSubmitting.value = true;
   try {
+    const tenantId = await resolveLoginTenantId();
     if (isOtpChallengeActive.value) {
       await completeOtpLogin(
         identifier.value,
         otpChallengeToken.value as string,
         otpCode.value,
+        { tenantId },
       );
     } else if (isMfaChallengeActive.value) {
       await completeMfaLogin(
@@ -763,13 +786,13 @@ async function onSubmit(): Promise<void> {
         password.value,
         mfaChallengeToken.value as string,
         mfaCode.value,
-        { remember: rememberMe.value },
+        { tenantId, remember: rememberMe.value },
       );
     } else {
       const result = await login(
         identifier.value,
         password.value,
-        { remember: rememberMe.value },
+        { tenantId, remember: rememberMe.value },
       );
 
       if (result.status === 'mfa-required') {
@@ -819,7 +842,8 @@ async function requestOtpChallenge(): Promise<void> {
   fieldErrors.value = {};
   isSubmitting.value = true;
   try {
-    const challenge = await requestLoginOtp(identifier.value, otpChannel.value);
+    const tenantId = await resolveLoginTenantId();
+    const challenge = await requestLoginOtp(identifier.value, otpChannel.value, { tenantId });
     otpChallengeToken.value = challenge.challengeToken;
     otpCode.value = '';
     await nextTick();

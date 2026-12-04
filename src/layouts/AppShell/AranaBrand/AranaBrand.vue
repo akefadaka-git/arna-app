@@ -43,7 +43,7 @@
    emblem is a compact mark.
 
    Responsive behaviour:
-     · Mobile (< 640px):  emblem hidden; text only. Byte-for-byte
+     · Mobile (< 640px): emblem visible at 32×32; text remains visible. Byte-for-byte
                          identical to v1.0.0 in every pixel.
      · Tablet+ (≥ 640px): emblem visible at 44×44 CSS pixels; text
                          column to its right.
@@ -531,8 +531,7 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
    Root — emblem + text column
    ---------------------------------------------------------------------------
    A horizontal flex row. The gap between the emblem and the text column
-   is --arna-space-3 (12px). At mobile the emblem is display: none, so
-   the gap has no effect and the layout is identical to v1.0.0.
+   is --arna-space-3 (12px). The emblem remains visible at every viewport; mobile uses a compact 32px mark.
    ============================================================================ */
 .arna-brand {
   display: inline-flex;
@@ -545,26 +544,27 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
 /* ============================================================================
    Emblem wrapper
    ---------------------------------------------------------------------------
-   MOBILE BASE: hidden. The header's mobile budget is a shared resource
-   and does not have room for both a 44px emblem and the two text lines.
-   See the file header §"Responsive behaviour".
-
-   TABLET AND UP: shown, flush-left with the text column to its right.
+   ALL VIEWPORTS: shown, flush-left with the text column to its right. Mobile reduces the emblem to 32px; tablet and desktop retain 56px.
 
    The wrapper's class, testid, and display rules are the migration
    contract for Path B: the eventual compact SVG replaces the <img>
    inside this wrapper; the wrapper itself is unchanged.
    ============================================================================ */
 .arna-brand__symbol {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-@media (min-width: 640px) {
-  .arna-brand__symbol {
-    display: inline-flex;
+@media (max-width: 639px) {
+  .arna-brand {
+    gap: var(--arna-space-2);
+  }
+
+  .arna-brand__symbol-image {
+    width: 32px;
+    height: 32px;
   }
 }
 
