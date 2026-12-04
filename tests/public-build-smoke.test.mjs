@@ -80,7 +80,7 @@ test('prepared public root entry and PWA manifest match the current ARNA public 
     'prepared root index must be an exact copy of the compiled public entry');
   assert.doesNotMatch(rootHtml, /የድረ ገጹን ሙሉ ይዘት እያዘጋጀን ነው|ARNA ይዘጋጃል|coming soon|under construction|website is being prepared/i,
     'prepared public root must not contain obsolete placeholder copy');
-  assert.match(rootHtml, /<link rel="manifest" href="\\/manifest\\.webmanifest" \\/?>/,
+  assert.ok(rootHtml.includes('<link rel="manifest" href="/manifest.webmanifest" />'),
     'public root must register the PWA manifest');
 
   const manifestPath = join(outputDir, 'manifest.webmanifest');
@@ -96,7 +96,7 @@ test('prepared public root entry and PWA manifest match the current ARNA public 
   for (const icon of manifest.icons) {
     assert.ok(typeof icon.src === 'string' && icon.src.startsWith('/'),
       'PWA icon paths must be root-relative');
-    assert.ok(existsSync(join(outputDir, icon.src.replace(/^\\/+/, ''))),
+    assert.ok(existsSync(join(outputDir, icon.src.replace(/^\/+/, ''))),
       `PWA icon must exist in the public output: ${icon.src}`);
   }
 });
