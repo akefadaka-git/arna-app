@@ -596,11 +596,18 @@ interface EvidencePreview {
 
 const evidencePreview = ref<EvidencePreview | null>(null);
 
-function supportedEvidencePreviewType(blob: Blob): EvidencePreview['mimeType'] | null {
+async function supportedEvidencePreviewType(blob: Blob): Promise<EvidencePreview['mimeType'] | null> {
   const mimeType = blob.type.split(';', 1)[0]?.trim().toLocaleLowerCase();
-  return mimeType === 'application/pdf' || mimeType === 'image/jpeg' || mimeType === 'image/png'
-    ? mimeType
-    : null;
+  if (mimeType !== 'application/pdf' && mimeType !== 'image/jpeg' && mimeType !== 'image/png') return null;
+
+  const signature = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+  const matchesSignature = mimeType === 'application/pdf'
+    ? signature.length >= 5 && signature[0] === 0x25 && signature[1] === 0x50 && signature[2] === 0x44 && signature[3] === 0x46 && signature[4] === 0x2d
+    : mimeType === 'image/jpeg'
+      ? signature.length >= 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff
+      : signature.length === 8 && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a;
+
+  return matchesSignature ? mimeType : null;
 }
 
 function downloadEvidenceBlob(blob: Blob, documentId: number, fileName?: string | null): void {
@@ -627,7 +634,7 @@ async function previewEvidence(authorizationId: number, documentId: number, file
   try {
     const blob = await downloadProxyDocument(authorizationId, documentId);
     if (blob.size === 0) throw new Error('The authorized evidence download returned an empty file.');
-    const mimeType = supportedEvidencePreviewType(blob);
+    const mimeType = await supportedEvidencePreviewType(blob);
     if (!mimeType) {
       downloadEvidenceBlob(blob, documentId, fileName);
       notice.value = 'Inline preview is unavailable for this file type. The private download was started instead.';
@@ -784,14 +791,14 @@ onUnmounted(() => {
 
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
-    <section v-if="evidencePreview" class="evidence-preview-backdrop" role="dialog" aria-modal="true" aria-label="Private evidence preview">
+    <section v-if="evidencePreview" class="evidence-preview-backdrop" role="dialog" aria-modal="true" aria-labelledby="private-evidence-preview-title" @keydown.esc="closeEvidencePreview">
       <div class="evidence-preview-panel">
         <header class="evidence-preview-heading">
           <div>
-            <h2>Private evidence preview</h2>
+            <h2 id="private-evidence-preview-title">Private evidence preview</h2>
             <p>{{ evidencePreview.fileName }} · {{ evidencePreview.mimeType }}</p>
           </div>
-          <button type="button" @click="closeEvidencePreview" aria-label="Close evidence preview">Close</button>
+          <button type="button" @click="closeEvidencePreview" aria-label="Close evidence preview" autofocus>Close</button>
         </header>
         <iframe
           v-if="evidencePreview.mimeType === 'application/pdf'"
