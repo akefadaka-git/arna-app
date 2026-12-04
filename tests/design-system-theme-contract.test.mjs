@@ -112,6 +112,7 @@ const themeControl = read('src/layouts/ThemePreferenceControl.vue');
 const appShell = read('src/layouts/AppShell/AppShell.vue');
 const authLayout = read('src/features/auth/AuthLayout/AuthLayout.vue');
 const publicLayout = read('src/layouts/PublicSiteLayout.vue');
+const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const appRoot = read('src/App.vue');
 const publicEntry = read('public-entry/main.ts');
 
@@ -135,10 +136,10 @@ test('theme preference control is available on authenticated, authentication, an
   assert.ok(authLayout.includes('href="#auth-main-content"'));
   assert.ok(authLayout.includes('id="auth-main-content"'));
   assert.ok(authLayout.includes('tabindex="-1"'));
-  assert.ok(publicLayout.includes('<ThemePreferenceControl />'));
+  assert.ok(publicHeader.includes('<ThemePreferenceControl />'));
   assert.ok(appShell.includes("import ThemePreferenceControl"));
   assert.ok(authLayout.includes("import ThemePreferenceControl"));
-  assert.ok(publicLayout.includes("import ThemePreferenceControl"));
+  assert.ok(publicHeader.includes("import ThemePreferenceControl"));
   assert.ok(appRoot.includes('initializeThemePreference()'));
   assert.ok(publicEntry.includes('initializeThemePreference()'));
 });
