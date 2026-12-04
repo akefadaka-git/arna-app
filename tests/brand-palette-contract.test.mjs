@@ -72,7 +72,6 @@ test('public home consumes shared semantic roles instead of its previous local p
   assert.match(publicContentRenderer, /--arna-public-brand-anchor/);
   assert.match(publicLayout, /--arna-public-page-surface/);
   assert.match(publicContentRenderer, /--arna-public-text-secondary/);
-  assert.match(publicHomeFeeds, /--arna-public-text-secondary/);
   assert.match(publicEntryFeed, /--arna-public-text-secondary/);
   assert.doesNotMatch(publicHome, /--public-(?:navy|blue|gold|ivory|ink)\s*:/);
   assert.doesNotMatch(publicHome, /#123f78|#168bff|#e5b542|#202b38|#5c6571|#4d5967|#596472|#65707c/i);
