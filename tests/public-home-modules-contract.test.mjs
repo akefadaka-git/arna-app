@@ -10,6 +10,9 @@ const feeds = read('../src/public-site/components/CorporateHomeFeeds.vue');
 const engagement = read('../src/public-site/components/CorporateHomeEngagement.vue');
 const states = read('../src/public-site/components/CorporateHomeStatus.vue');
 const pageRoute = read('../src/public-site/CorporatePageRoute.vue');
+const pageArticle = read('../src/public-site/components/CorporatePageArticle.vue');
+const pageNavigation = read('../src/public-site/components/CorporatePageNavigation.vue');
+const pageState = read('../src/public-site/components/CorporatePageState.vue');
 const vite = read('../vite.config.ts');
 const prepare = read('../scripts/prepare-static-build.mjs');
 const verify = read('../scripts/verify-static-build.mjs');
@@ -52,7 +55,12 @@ test('published feeds, community content, contact and opportunity forms remain i
   assert.match(engagement, /CorporateOpportunityForm/);
   assert.match(engagement, /CorporateInquiryForm/);
   assert.match(engagement, /RouterLink to="\/verify"/);
-  assert.match(pageRoute, /CorporateContentRenderer/);
+  assert.match(pageRoute, /CorporatePageArticle/);
+  assert.match(pageRoute, /CorporatePageNavigation/);
+  assert.match(pageRoute, /CorporatePageState/);
+  assert.match(pageArticle, /CorporateContentRenderer/);
+  assert.match(pageNavigation, /v-for="item in pages"/);
+  assert.match(pageState, /corporate-page-not-found/);
 });
 
 test('public-site refactor preserves the five independent build and deployment outputs', () => {
