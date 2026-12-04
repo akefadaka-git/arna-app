@@ -108,10 +108,8 @@ async function load() {
     } else {
       const result = await listShareSubscriptions(page.value);
       subscriptions.value = result.items; meta.value = result.meta;
-      if (canCreate.value) {
-        const people = await listShareholders({ is_active: true, per_page: 100 });
-        shareholders.value = people.items.filter(p => p.is_active);
-      }
+      const people = await listShareholders({ is_active: true, per_page: 100 });
+      shareholders.value = people.items.filter(p => p.is_active);
       if (isNew.value && canCreate.value) {
         const shareClasses = await listShareClasses();
         classes.value = shareClasses.filter(c => c.is_active);
