@@ -4,6 +4,10 @@ import test from 'node:test';
 
 const tokens = readFileSync('src/styles/tokens.css', 'utf8');
 const publicHome = readFileSync('src/public-site/CorporateDynamicHome.vue', 'utf8');
+const publicHomePageContent = readFileSync('src/public-site/components/CorporateHomePageContent.vue', 'utf8');
+const publicHomeFeeds = readFileSync('src/public-site/components/CorporateHomeFeeds.vue', 'utf8');
+const publicEntryFeed = readFileSync('src/public-site/components/CorporateEntryFeed.vue', 'utf8');
+const publicContentRenderer = readFileSync('src/public-site/components/CorporateContentRenderer.vue', 'utf8');
 const publicLayout = readFileSync('src/layouts/PublicSiteLayout.vue', 'utf8');
 const publicHeader = readFileSync('src/layouts/PublicSiteHeader.vue', 'utf8');
 const publicFooter = readFileSync('src/layouts/PublicSiteFooter.vue', 'utf8');
@@ -65,9 +69,11 @@ test('public-site foreground roles meet WCAG AA normal-text contrast on assigned
 });
 
 test('public home consumes shared semantic roles instead of its previous local palette', () => {
-  assert.match(publicHome, /--arna-public-brand-anchor/);
+  assert.match(publicContentRenderer, /--arna-public-brand-anchor/);
   assert.match(publicLayout, /--arna-public-page-surface/);
-  assert.match(publicHome, /--arna-public-text-secondary/);
+  assert.match(publicContentRenderer, /--arna-public-text-secondary/);
+  assert.match(publicHomeFeeds, /--arna-public-text-secondary/);
+  assert.match(publicEntryFeed, /--arna-public-text-secondary/);
   assert.doesNotMatch(publicHome, /--public-(?:navy|blue|gold|ivory|ink)\s*:/);
   assert.doesNotMatch(publicHome, /#123f78|#168bff|#e5b542|#202b38|#5c6571|#4d5967|#596472|#65707c/i);
 });
