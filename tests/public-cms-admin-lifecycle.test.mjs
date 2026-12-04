@@ -9,6 +9,10 @@ const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vu
 const renderer = readFileSync(new URL('../src/public-site/components/CorporateContentRenderer.vue', import.meta.url), 'utf8');
 const home = readFileSync(new URL('../src/public-site/CorporateDynamicHome.vue', import.meta.url), 'utf8');
 const layout = readFileSync(new URL('../src/layouts/PublicSiteLayout.vue', import.meta.url), 'utf8');
+const header = readFileSync(new URL('../src/layouts/PublicSiteHeader.vue', import.meta.url), 'utf8');
+const sidebar = readFileSync(new URL('../src/layouts/PublicSiteSidebar.vue', import.meta.url), 'utf8');
+const footer = readFileSync(new URL('../src/layouts/PublicSiteFooter.vue', import.meta.url), 'utf8');
+const pageComponents = readFileSync(new URL('../src/layouts/PublicSitePageComponents.vue', import.meta.url), 'utf8');
 const layoutAdmin = readFileSync(new URL('../src/router/pages/AdminPublicLayoutManagerRoute.vue', import.meta.url), 'utf8');
 const layoutApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const publicEntry = readFileSync(new URL('../public-entry/index.html', import.meta.url), 'utf8');
@@ -120,7 +124,7 @@ test('homepage and CMS pages share the reusable renderer and approved-only proje
   assert.match(renderer, /v-for="\(section, index\) in sections\.filter\(isVisibleSection\)"/);
   assert.match(layout, /<slot name="navigation" \/>/);
   for (const type of ['quote', 'notice', 'spacer']) {
-    assert.ok(layout.includes(`component.type === '${type}'`), `missing public layout renderer for ${type}`);
+    assert.ok(pageComponents.includes(`component.type === '${type}'`), `missing public layout renderer for ${type}`);
     assert.ok(layoutAdmin.includes(`'${type}'`), `Admin layout manager does not expose ${type}`);
   }
 });
@@ -170,4 +174,36 @@ test('homepage composes reusable bilingual public submission forms', () => {
   assert.match(inquiryForm, /draft\.website/);
   assert.match(opportunityForm, /submitCorporateOpportunity\(type, \{ \.\.\.payload, locale: props\.locale \}\)/);
   assert.match(opportunityForm, /aria-live="polite"/);
+});
+
+
+test('public website shell composes independently reusable header, sidebar, footer and CMS page-component partials', () => {
+  for (const component of ['PublicSiteHeader', 'PublicSiteSidebar', 'PublicSiteFooter', 'PublicSitePageComponents']) {
+    assert.ok(layout.includes(`import ${component} from`), `layout does not import ${component}`);
+    assert.ok(layout.includes(`<${component}`), `layout does not render ${component}`);
+  }
+  assert.match(header, /CorporateApplicationLinks/);
+  assert.match(header, /ThemePreferenceControl/);
+  assert.match(header, /navigation\?: readonly PublicLayoutLink\[\]/);
+  assert.match(header, /showBrand\?: boolean/);
+  assert.match(sidebar, /groups\?: readonly SidebarGroup\[\]/);
+  assert.match(sidebar, /enabled && groups\.length/);
+  assert.match(footer, /columns\?: readonly FooterColumn\[\]/);
+  assert.match(footer, /AranaCopyright/);
+  assert.match(pageComponents, /component\.content\?\.\[props\.locale\]/);
+  assert.doesNotMatch(pageComponents, /v-html=/, 'CMS layout components must remain text-rendered, not injected HTML');
+});
+
+test('public layout consumes the published CMS layout config for header brand, sidebar, footer, templates and theme', () => {
+  for (const contract of [
+    'fetchPublishedPublicLayout(locale.value)',
+    'layoutConfig?.header.navigation',
+    'layoutConfig?.header.show_brand',
+    'layoutConfig?.sidebar.enabled',
+    'layoutConfig?.sidebar.groups',
+    'layoutConfig?.footer.columns',
+    'layoutConfig?.footer.copyright',
+    'config.page_template_assignments?.[route.path]',
+    'config.template_library?.[assignedTemplate]',
+  ]) assert.ok(layout.includes(contract), `public layout does not consume ${contract}`);
 });
