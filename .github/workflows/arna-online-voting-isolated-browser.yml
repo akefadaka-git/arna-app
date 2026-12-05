@@ -10,7 +10,7 @@ on:
       - "tests/governance-online-voting-test-browser.spec.mjs"
       - ".github/workflows/arna-online-voting-isolated-browser.yml"
   pull_request:
-    branches: [a3/board-election-current-main-integration]
+    branches: [main]
     paths:
       - "src/features/governance/election-api.ts"
       - "src/features/governance/OnlineVotingTestPanel.vue"
