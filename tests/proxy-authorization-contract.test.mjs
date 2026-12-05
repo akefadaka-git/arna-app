@@ -109,6 +109,9 @@ test('review workspace exposes election proxy eligibility without exposing ballo
   assert.ok(view.includes('evaluateProxyElectionEligibility'));
   assert.ok(view.includes('technical entitlement reservation are managed here'));
   assert.ok(view.includes('legal/electorate activation remains a separate gate'));
+  assert.ok(view.includes('Technical eligibility:'));
+  assert.ok(view.includes('Legal/electorate activation:'));
+  assert.ok(view.includes('electionEligibility.activation_reasons'));
   assert.ok(view.includes('reserveProxyElectionEntitlement'));
   assert.ok(view.includes('Check election voting eligibility'));
   assert.ok(view.includes('Reserve single-channel proxy entitlement'));
