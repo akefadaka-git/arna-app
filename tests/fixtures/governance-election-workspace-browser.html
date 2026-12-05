@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARNA Election Workspace browser verification</title>
+</head>
+<body>
+  <div id="election-workspace-test-root"></div>
+  <script type="module">
+    import { createApp } from 'vue';
+    import { createPinia } from 'pinia';
+    import ElectionWorkspacePage from '/src/features/governance/ElectionWorkspacePage.vue';
+    import { useAuthStore } from '/src/stores/auth.ts';
+
+    const pinia = createPinia();
+    const app = createApp(ElectionWorkspacePage);
+    app.use(pinia);
+    const auth = useAuthStore(pinia);
+    auth.setUser({
+      id: 9001,
+      name: 'Election Workspace Browser QA',
+      email: 'election-workspace-qa@example.invalid',
+      locale: 'am',
+      default_tenant_id: 9001,
+      roles: [],
+      permissions: [
+        'governance.election.view',
+        'governance.election.committee.view',
+        'governance.election.register.view',
+        'governance.election.proxy.view',
+      ],
+      tenants: [],
+    });
+    app.mount('#election-workspace-test-root');
+    window.__electionWorkspaceBrowserHarness = app;
+  </script>
+</body>
+</html>
