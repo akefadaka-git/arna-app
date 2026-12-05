@@ -325,7 +325,12 @@ jobs:
 
           const server = await createServer({
             mode: 'workspace',
-            server: { host: '127.0.0.1', port: 4183, strictPort: true },
+            server: {
+    host: '127.0.0.1',
+    port: 4183,
+    strictPort: true,
+    watch: { ignored: ['**/arna-api/**'] },
+  },
           });
           await server.listen();
           try {
