@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const baseUrl = process.env.GOVERNANCE_ELECTION_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4182/';
+const baseUrl = process.env.GOVERNANCE_ELECTION_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4183/';
 
 const election = {
   id: 501, code: 'AGM-2026', title_am: 'ዓመታዊ ጠቅላላ ጉባኤ', title_en: 'Annual General Assembly',
