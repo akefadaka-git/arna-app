@@ -89,7 +89,7 @@ async function openElection(election: GovernanceElection): Promise<void> {
   detailLoading.value = true;
   panelLoading.value = true;
 
-  const [detail, authority, committee, snapshots, proxies] = await Promise.allSettled([
+  const [detail, authority, committee, snapshots, proxies, ballots] = await Promise.allSettled([
     getGovernanceElection(election.id),
     listElectionAuthorityEvidence(election.id),
     listElectionCommitteeMembers(election.id),
