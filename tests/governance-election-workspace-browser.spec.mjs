@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.GOVERNANCE_ELECTION_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4183/';
+const syntheticApiBaseUrl = process.env.SYNTHETIC_VOTING_API_URL ?? 'http://127.0.0.1:8000';
 
 const election = {
   id: 501, code: 'AGM-2026', title_am: 'ዓመታዊ ጠቅላላ ጉባኤ', title_en: 'Annual General Assembly',
@@ -48,91 +49,13 @@ async function installElectionApi(page) {
     });
   });
 
-  const synthetic = {
-    created: false,
-    closed: false,
-    voters: new Set(),
-    candidates: new Set(),
-    issued: new Map(),
-    used: new Set(),
-    idempotency: new Map(),
-    ballots: [],
-  };
-  let receiptSequence = 0;
+  // Forward the synthetic client contract to the real Laravel test-only API.
+  // Other election reads above remain deterministic browser fixtures.
   await page.route('**/api/testing/governance/elections**', async (route) => {
-    const url = new URL(route.request().url());
-    const marker = url.pathname.lastIndexOf('/api/testing/governance/elections');
-    const path = marker >= 0 ? url.pathname.slice(marker + '/api/testing/governance/elections'.length) : url.pathname;
-    const method = route.request().method();
-    const body = method === 'GET' ? {} : route.request().postDataJSON();
-
-    const respond = (status, data) => route.fulfill({
-      status,
-      contentType: 'application/json',
-      body: JSON.stringify(status >= 400
-        ? { success: false, error: { code: 'SYNTHETIC_TEST_ERROR', message: data } }
-        : { success: true, data }),
-    });
-
-    if (method === 'POST' && (path === '' || path === '/')) {
-      if (!Array.isArray(body.synthetic_voters) || !Array.isArray(body.candidate_ids)
-        || body.synthetic_voters.some((voter) => !/^SYNTH-[A-Z0-9-]{3,48}$/.test(voter))) {
-        return respond(422, 'Only synthetic voter references are accepted.');
-      }
-      synthetic.created = true;
-      synthetic.closed = false;
-      synthetic.voters = new Set(body.synthetic_voters);
-      synthetic.candidates = new Set(body.candidate_ids);
-      synthetic.issued.clear();
-      synthetic.used.clear();
-      synthetic.idempotency.clear();
-      synthetic.ballots = [];
-      receiptSequence = 0;
-      return respond(201, { election_id: 70001, status: 'open', synthetic_only: true });
-    }
-
-    if (!synthetic.created || !path.startsWith('/70001/')) return respond(404, 'Synthetic election not found.');
-
-    if (method === 'POST' && path === '/70001/credentials') {
-      const voter = body.synthetic_voter_ref;
-      if (!synthetic.voters.has(voter) || synthetic.issued.has(voter)) return respond(409, 'Synthetic voter is not eligible for another credential.');
-      const credential = voter.endsWith('102') ? 'b'.repeat(64) : 'a'.repeat(64);
-      synthetic.issued.set(voter, credential);
-      return respond(200, { credential });
-    }
-
-    if (method === 'POST' && path === '/70001/ballots') {
-      if (synthetic.closed) return respond(409, 'Synthetic election is closed.');
-      const prior = synthetic.idempotency.get(body.idempotency_key);
-      if (prior) {
-        if (prior.credential === body.credential && prior.candidate_id === body.candidate_id) return respond(200, { receipt: prior.receipt });
-        return respond(409, 'Idempotency key has already been used.');
-      }
-      const voter = [...synthetic.issued.entries()].find(([, value]) => value === body.credential)?.[0];
-      if (!voter || synthetic.used.has(body.credential)) return respond(409, 'Credential is invalid or has already been used.');
-      if (!synthetic.candidates.has(body.candidate_id)) return respond(422, 'Candidate is not on this synthetic ballot.');
-      const receipt = `SYNTH-RECEIPT-${String(++receiptSequence).padStart(3, '0')}`;
-      synthetic.used.add(body.credential);
-      synthetic.ballots.push({ candidate_id: body.candidate_id, receipt });
-      synthetic.idempotency.set(body.idempotency_key, { credential: body.credential, candidate_id: body.candidate_id, receipt });
-      return respond(200, { receipt });
-    }
-
-    if (method === 'POST' && path === '/70001/close') {
-      synthetic.closed = true;
-      return respond(200, { status: 'closed' });
-    }
-
-    if (method === 'GET' && path === '/70001/tally') {
-      if (!synthetic.closed) return respond(409, 'Close the synthetic election before tallying.');
-      const votes = Object.fromEntries([...synthetic.candidates].map((candidate) => [
-        candidate,
-        synthetic.ballots.filter((ballot) => ballot.candidate_id === candidate).length,
-      ]));
-      return respond(200, { ballot_count: synthetic.ballots.length, votes });
-    }
-
-    return respond(404, 'Unknown synthetic voting endpoint.');
+    const requestUrl = new URL(route.request().url());
+    const upstreamUrl = new URL(`${requestUrl.pathname}${requestUrl.search}`, syntheticApiBaseUrl).toString();
+    const upstreamResponse = await route.fetch({ url: upstreamUrl });
+    await route.fulfill({ response: upstreamResponse });
   });
 }
 
