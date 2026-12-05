@@ -164,3 +164,73 @@ export function getElectionSourceSnapshotDetail(
 export function listElectionProxyEntitlements(electionId: number): Promise<readonly ElectionProxyEntitlement[]> {
   return api.get<readonly ElectionProxyEntitlement[]>(`/api/governance/elections/${electionId}/proxy-entitlements`);
 }
+
+
+export interface ElectionManualBallotCustodyEvent {
+  readonly id: number;
+  readonly event_type: string;
+  readonly from_status: string | null;
+  readonly to_status: string | null;
+  readonly polling_station_code: string | null;
+  readonly from_custodian_id: number | null;
+  readonly to_custodian_id: number | null;
+  readonly actor_id: number;
+  readonly reason: string | null;
+  readonly replacement_ballot_id: number | null;
+  readonly occurred_at: string;
+}
+
+export interface ElectionManualBallot {
+  readonly id: number;
+  readonly ballot_serial: string;
+  readonly serial_prefix: string;
+  readonly serial_sequence: number;
+  readonly status: 'available' | 'issued' | 'returned_unused' | 'spoiled' | string;
+  readonly polling_station_code: string | null;
+  readonly current_custodian_id: number | null;
+  readonly issued_at: string | null;
+  readonly returned_at: string | null;
+  readonly spoiled_at: string | null;
+  readonly spoiled_reason: string | null;
+  readonly replacement_for_ballot_id: number | null;
+  readonly custody_events: readonly ElectionManualBallotCustodyEvent[];
+}
+
+export interface ElectionManualBallotInventory {
+  readonly ballots: readonly ElectionManualBallot[];
+  readonly online_voting: 'disabled' | string;
+}
+
+export function listElectionManualBallots(electionId: number): Promise<ElectionManualBallotInventory> {
+  return api.get<ElectionManualBallotInventory>(\`/api/governance/elections/\${electionId}/manual-ballots\`);
+}
+
+export function allocateElectionManualBallots(electionId: number, serialPrefix: string, quantity: number): Promise<{ readonly count: number }> {
+  return api.post<{ readonly count: number }>(\`/api/governance/elections/\${electionId}/manual-ballots/allocate\`, {
+    serial_prefix: serialPrefix,
+    quantity,
+  });
+}
+
+export function issueElectionManualBallot(electionId: number, ballotId: number, station: string, custodianId: number): Promise<unknown> {
+  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/issue\`, {
+    polling_station_code: station,
+    custodian_id: custodianId,
+  });
+}
+
+export function returnElectionManualBallot(electionId: number, ballotId: number, reason: string): Promise<unknown> {
+  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/return\`, { reason });
+}
+
+export function spoilElectionManualBallot(electionId: number, ballotId: number, reason: string): Promise<unknown> {
+  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/spoil\`, { reason });
+}
+
+export function replaceElectionManualBallot(electionId: number, ballotId: number, station: string, custodianId: number, reason: string): Promise<unknown> {
+  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/replace\`, {
+    polling_station_code: station,
+    custodian_id: custodianId,
+    reason,
+  });
+}
