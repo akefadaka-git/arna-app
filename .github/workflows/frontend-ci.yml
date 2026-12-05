@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/**", "fix/**", "test/**"]
+    branches: [main, "feat/**", "fix/**", "test/**", "a3/**"]
   workflow_dispatch:
     inputs:
       target_sha:
