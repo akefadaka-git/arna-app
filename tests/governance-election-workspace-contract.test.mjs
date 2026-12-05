@@ -26,7 +26,10 @@ test('client uses tenant-scoped election read and physical ballot custody endpoi
     assert.ok(api.includes(endpoint), `Missing manual ballot endpoint: ${endpoint}`);
   }
   assert.ok(api.includes('api.post('));
-  assert.ok(!api.includes('/online-voting'));
+  assert.ok(api.includes('/api/governance/test/elections/'));
+  assert.ok(api.includes('/online-voting/credentials'));
+  assert.ok(api.includes('/online-voting/cast'));
+  assert.ok(api.includes('/online-voting/receipts/verify'));
   assert.ok(!api.includes("channel: 'online'"));
 });
 
@@ -57,5 +60,7 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(!page.includes('verifyAuthority'));
   assert.ok(!page.includes('appointCommittee'));
   assert.ok(page.includes('Online voting remains disabled'));
+  assert.ok(page.includes('VITE_ARNA_ONLINE_VOTING_TEST_UI'));
+  assert.ok(page.includes('OnlineVotingTestPanel'));
   assert.ok(page.includes('This workspace provides read-only election'));
 });
