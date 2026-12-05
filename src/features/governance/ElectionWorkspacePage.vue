@@ -286,7 +286,7 @@ onMounted(load);
 .panel h2 { margin-top: 0; }
 .election-list { position: sticky; top: 1rem; }
 .election-row { display: grid; width: 100%; text-align: left; gap: .3rem; padding: .9rem .65rem; border: 0; border-top: 1px solid var(--color-border, #e3e7ee); background: transparent; cursor: pointer; color: inherit; }
-.election-row[aria-pressed="true"] { background: var(--color-surface-subtle, #f2f5f9); border-radius: .5rem; }
+.election-row[aria-pressed="true"] { background: var(--color-surface, white); border-radius: .5rem; outline: 1px solid var(--color-border, #cbd2dd); }
 .record-title { font-weight: 650; }
 .pagination { padding-top: 1rem; font-size: .85rem; }
 button.secondary { border: 1px solid var(--color-border, #cbd2dd); border-radius: .55rem; padding: .55rem .8rem; background: transparent; color: inherit; cursor: pointer; }
