@@ -1,4 +1,5 @@
 name: ARNA isolated online voting browser E2E
+# Exact-head browser test includes the API contract guard for production-disabled state.
 
 on:
   push:
