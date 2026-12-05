@@ -312,9 +312,15 @@ jobs:
           <body><div id="election-workspace-test-root"></div><script type="module" src="/src/test-harnesses/governance-election-workspace-browser.ts"></script></body>
           </html>
           EOF
-          VITE_API_BASE_URL=http://127.0.0.1:4183 ./node_modules/.bin/vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
+          nohup env VITE_API_BASE_URL=http://127.0.0.1:4183 ./node_modules/.bin/vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort </dev/null > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
           VITE_PID=$!
-          trap 'kill "$VITE_PID" "$API_PID" 2>/dev/null || true; rm -f workspace-entry/governance-election-workspace-browser.html' EXIT
+          disown "$VITE_PID" 2>/dev/null || true
+          cleanup() {
+            kill "$VITE_PID" "$API_PID" 2>/dev/null || true
+            wait "$VITE_PID" "$API_PID" 2>/dev/null || true
+            rm -f workspace-entry/governance-election-workspace-browser.html
+          }
+          trap cleanup EXIT
           SERVED=false
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4183/workspace-entry/governance-election-workspace-browser.html > "$RUNNER_TEMP/governance-election-workspace-fixture.html"; then
