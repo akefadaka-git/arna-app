@@ -1,7 +1,6 @@
 name: ARNA isolated online voting browser E2E
-# Exact-head browser test includes the API contract guard for production-disabled state.
-# CI runs only on the isolated feature branch and uses synthetic browser fixtures.
-
+# Cross-repository browser journey against the API's disposable MySQL database.
+# The browser uses real Sanctum bearer authentication, tenant context and RBAC.
 on:
   push:
     branches: [a3/online-voting-isolated]
@@ -9,6 +8,7 @@ on:
       - "src/features/governance/election-api.ts"
       - "src/features/governance/OnlineVotingTestPanel.vue"
       - "src/features/governance/ElectionWorkspacePage.vue"
+      - "src/features/governance/election-workspace-browser-test.ts"
       - "tests/governance-online-voting-test-browser.spec.mjs"
       - ".github/workflows/arna-online-voting-isolated-browser.yml"
   pull_request:
@@ -17,6 +17,7 @@ on:
       - "src/features/governance/election-api.ts"
       - "src/features/governance/OnlineVotingTestPanel.vue"
       - "src/features/governance/ElectionWorkspacePage.vue"
+      - "src/features/governance/election-workspace-browser-test.ts"
       - "tests/governance-online-voting-test-browser.spec.mjs"
       - ".github/workflows/arna-online-voting-isolated-browser.yml"
 
@@ -30,26 +31,130 @@ concurrency:
 jobs:
   browser-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: arna_online_voting_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout API feature branch
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: a3/online-voting-isolated
+          path: api
+          # arna-api is public; no cross-repository credential is required.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - name: Install locked dependencies
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, curl, dom, fileinfo, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+      - name: Install API dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Migrate the disposable API database
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_DEBUG: "false"
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ARNA_ONLINE_VOTING_TEST_ENABLED: "true"
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: arna_online_voting_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: php artisan migrate:fresh --force
+      - name: Create synthetic Sanctum, tenant and RBAC fixture
+        id: fixture
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_DEBUG: "false"
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ARNA_ONLINE_VOTING_TEST_ENABLED: "true"
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: arna_online_voting_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: |
+          FIXTURE="$(php scripts/online-voting-browser-fixture.php)"
+          TOKEN="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).api_token)' "$FIXTURE")"
+          TENANT="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).tenant_id))' "$FIXTURE")"
+          ELECTION="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).election_id))' "$FIXTURE")"
+          SHAREHOLDER="$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).shareholder_id))' "$FIXTURE")"
+          echo "::add-mask::$TOKEN"
+          {
+            echo "ARNA_E2E_TOKEN=$TOKEN"
+            echo "ARNA_E2E_TENANT_ID=$TENANT"
+            echo "ARNA_E2E_ELECTION_ID=$ELECTION"
+            echo "ARNA_E2E_SHAREHOLDER_ID=$SHAREHOLDER"
+          } >> "$GITHUB_ENV"
+      - name: Start isolated Laravel API
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_DEBUG: "false"
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          ARNA_ONLINE_VOTING_TEST_ENABLED: "true"
+          APP_URL: http://127.0.0.1:8000
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: arna_online_voting_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+        run: php artisan serve --host 127.0.0.1 --port 8000 > /tmp/arna-api.log 2>&1 &
+      - name: Wait for Laravel API
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:8000/api/governance/ping >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/arna-api.log
+          exit 1
+      - name: Install locked App dependencies
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Build isolated workspace UI
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
+          VITE_API_BASE_URL: http://127.0.0.1:8000
         run: npm run build:workspace
-      - name: Start isolated workspace dev server with test harness enabled
+      - name: Start isolated workspace dev server
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
+          VITE_API_BASE_URL: http://127.0.0.1:8000
         run: npm run dev -- --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
-      - name: Wait for static preview
+      - name: Wait for workspace preview
         run: |
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4183/workspace-entry/governance-election-workspace-browser.html >/dev/null; then exit 0; fi
@@ -59,7 +164,15 @@ jobs:
           exit 1
       - name: Run election workspace API and production-disabled contract regression
         run: npm run test:governance-election-workspace
-      - name: Run isolated online voting browser lifecycle
+      - name: Run authenticated App-to-API online voting browser lifecycle
         env:
           GOVERNANCE_ELECTION_WORKSPACE_APP_URL: http://127.0.0.1:4183/
+          ARNA_E2E_LIVE_API: "true"
+          ARNA_E2E_TOKEN: ${{ env.ARNA_E2E_TOKEN }}
+          ARNA_E2E_TENANT_ID: ${{ env.ARNA_E2E_TENANT_ID }}
+          ARNA_E2E_ELECTION_ID: ${{ env.ARNA_E2E_ELECTION_ID }}
+          ARNA_E2E_SHAREHOLDER_ID: ${{ env.ARNA_E2E_SHAREHOLDER_ID }}
         run: npx playwright test tests/governance-online-voting-test-browser.spec.mjs
+      - name: Print API logs on failure
+        if: failure()
+        run: cat /tmp/arna-api.log
