@@ -265,7 +265,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 846f8c643556baf634859a2350a6be677af0b189
+          ref: b0a6fc04b47a6952324d4528f520a20ac2caa824
           path: arna-api
           persist-credentials: false
       - name: Set up PHP 8.3 for isolated synthetic voting API
@@ -290,7 +290,7 @@ jobs:
           touch /tmp/arna-synthetic-voting.sqlite
           (
             cd arna-api
-            APP_ENV=testing APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file CACHE_STORE=array QUEUE_CONNECTION=sync MAIL_MAILER=array DB_CONNECTION=sqlite DB_DATABASE=/tmp/arna-synthetic-voting.sqlite php artisan serve --host 127.0.0.1 --port 8000
+            APP_ENV=testing SYNTHETIC_VOTING_HTTP_ENABLED=true APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file CACHE_STORE=array QUEUE_CONNECTION=sync MAIL_MAILER=array DB_CONNECTION=sqlite DB_DATABASE=/tmp/arna-synthetic-voting.sqlite php artisan serve --host 127.0.0.1 --port 8000
           ) > "$RUNNER_TEMP/arna-synthetic-voting-api.log" 2>&1 &
           API_PID=$!
           API_READY=false
