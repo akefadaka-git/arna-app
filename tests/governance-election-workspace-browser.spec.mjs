@@ -214,6 +214,8 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(tally).toContainText('Total ballots: 2');
     await expect(tally).toContainText('Candidate 11: 1');
     await expect(tally).toContainText('Candidate 12: 1');
+    const syntheticAccessibility = await new AxeBuilder({ page }).include('.synthetic-voting-panel').analyze();
+    expect(syntheticAccessibility.violations).toEqual([]);
 
     // The real election workspace remains read-only and explicitly disabled.
     await page.getByRole('button', { name: 'Manual ballots' }).click();
