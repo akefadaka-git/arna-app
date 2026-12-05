@@ -264,8 +264,9 @@ jobs:
       - name: Verify Governance Election supporting records, two-channel safeguards and accessibility in Chromium
         shell: bash
         run: |
-          mkdir -p tests/fixtures
-          cat > tests/fixtures/governance-election-workspace-browser.html <<'EOF'
+          set -euo pipefail
+          mkdir -p workspace-entry
+          cat > workspace-entry/governance-election-workspace-browser.html <<'EOF'
           <!doctype html>
           <html lang="am">
           <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARNA Election Workspace browser verification</title></head>
@@ -274,12 +275,19 @@ jobs:
           EOF
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite --mode workspace --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
           VITE_PID=$!
-          trap 'kill "$VITE_PID" 2>/dev/null || true; rm -f tests/fixtures/governance-election-workspace-browser.html' EXIT
+          trap 'kill "$VITE_PID" 2>/dev/null || true; rm -f workspace-entry/governance-election-workspace-browser.html' EXIT
+          SERVED=false
           for attempt in $(seq 1 40); do
-            if curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-workspace-browser.html >/dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:4182/workspace-entry/governance-election-workspace-browser.html > "$RUNNER_TEMP/governance-election-workspace-fixture.html"; then
+              if grep -q "election-workspace-test-root" "$RUNNER_TEMP/governance-election-workspace-fixture.html"; then SERVED=true; break; fi
+            fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-workspace-browser.html | grep -q "election-workspace-test-root"
+          if [[ "$SERVED" != "true" ]]; then
+            cat "$RUNNER_TEMP/governance-election-workspace-vite.log"
+            cat "$RUNNER_TEMP/governance-election-workspace-fixture.html" || true
+            exit 1
+          fi
           GOVERNANCE_ELECTION_WORKSPACE_APP_URL=http://127.0.0.1:4182/ npm run test:governance-election-workspace-browser
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
