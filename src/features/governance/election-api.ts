@@ -22,33 +22,30 @@ export interface ElectionPage {
   readonly total: number;
 }
 
+export interface ElectionTransition {
+  readonly id: number;
+  readonly from_status: string | null;
+  readonly to_status: string;
+  readonly action: string;
+  readonly reason: string | null;
+  readonly created_at: string;
+}
+
 export interface ElectionDetail {
   readonly election: GovernanceElection;
-  readonly transitions: readonly {
-    readonly id: number;
-    readonly from_status: string | null;
-    readonly to_status: string;
-    readonly action: string;
-    readonly reason: string | null;
-    readonly created_at: string;
-  }[];
+  readonly transitions: readonly ElectionTransition[];
 }
 
-/** API returns a success envelope; list data is a Laravel paginator nested inside it. */
-export async function listGovernanceElections(perPage = 25): Promise<ElectionPage> {
-  const response = await api.get<{ success: true; data: ElectionPage }>(
-    '/api/governance/elections',
-    { params: { per_page: perPage } },
-  );
-  return response.data;
+/** api.get unwraps the canonical success envelope and returns its data member. */
+export async function listGovernanceElections(perPage = 25, page = 1): Promise<ElectionPage> {
+  return api.get<ElectionPage>('/api/governance/elections', {
+    params: { per_page: perPage, page },
+  });
 }
 
-/** Detail is read-only in the first UI slice; mutations remain behind separate approvals. */
+/** Detail and lifecycle history use the client's metadata-preserving GET. */
 export async function getGovernanceElection(id: number): Promise<ElectionDetail> {
-  const response = await api.get<{
-    success: true;
-    data: GovernanceElection;
-    meta?: { transitions?: ElectionDetail['transitions'] };
-  }>(`/api/governance/elections/${id}`);
-  return { election: response.data, transitions: response.meta?.transitions ?? [] };
+  const response = await api.getWithMeta<GovernanceElection>(`/api/governance/elections/${id}`);
+  const meta = response.meta as { transitions?: readonly ElectionTransition[] } | undefined;
+  return { election: response.data, transitions: meta?.transitions ?? [] };
 }
