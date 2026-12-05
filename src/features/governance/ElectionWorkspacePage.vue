@@ -22,7 +22,7 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const result = await listGovernanceElections(25);
+    const result = await listGovernanceElections(25, page.value);
     elections.value = result.data;
     page.value = result.current_page;
     total.value = result.total;
