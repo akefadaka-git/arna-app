@@ -115,7 +115,7 @@ test('review workspace exposes election proxy eligibility without exposing ballo
   assert.ok(view.includes('reserveProxyElectionEntitlement'));
   assert.ok(view.includes('Check election voting eligibility'));
   assert.ok(view.includes('Reserve single-channel proxy entitlement'));
-  assert.ok(view.includes('The ballot subsystem remains disabled'));
+  assert.ok(view.includes('It does not activate a ballot or permit vote casting'));
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
 
