@@ -312,7 +312,7 @@ jobs:
           <body><div id="election-workspace-test-root"></div><script type="module" src="/src/test-harnesses/governance-election-workspace-browser.ts"></script></body>
           </html>
           EOF
-          VITE_API_BASE_URL=http://127.0.0.1:4183 npx vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
+          VITE_API_BASE_URL=http://127.0.0.1:4183 ./node_modules/.bin/vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
           VITE_PID=$!
           trap 'kill "$VITE_PID" "$API_PID" 2>/dev/null || true; rm -f workspace-entry/governance-election-workspace-browser.html' EXIT
           SERVED=false
@@ -327,7 +327,9 @@ jobs:
             cat "$RUNNER_TEMP/governance-election-workspace-fixture.html" || true
             exit 1
           fi
+          if ! kill -0 "$VITE_PID" 2>/dev/null; then cat "$RUNNER_TEMP/governance-election-workspace-vite.log"; exit 1; fi
           GOVERNANCE_ELECTION_WORKSPACE_APP_URL=http://127.0.0.1:4183/ SYNTHETIC_VOTING_API_URL=http://127.0.0.1:8000 npm run test:governance-election-workspace-browser
+          if ! kill -0 "$VITE_PID" 2>/dev/null; then cat "$RUNNER_TEMP/governance-election-workspace-vite.log"; exit 1; fi
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
