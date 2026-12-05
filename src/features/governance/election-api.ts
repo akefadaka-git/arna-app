@@ -143,24 +143,24 @@ export async function getGovernanceElection(id: number): Promise<ElectionDetail>
 }
 
 export function listElectionAuthorityEvidence(electionId: number): Promise<readonly ElectionAuthorityEvidence[]> {
-  return api.get(`/api/governance/elections/${electionId}/authority-evidence`);
+  return api.get<readonly ElectionAuthorityEvidence[]>(`/api/governance/elections/${electionId}/authority-evidence`);
 }
 
 export function listElectionCommitteeMembers(electionId: number): Promise<readonly ElectionCommitteeMember[]> {
-  return api.get(`/api/governance/elections/${electionId}/committee/members`);
+  return api.get<readonly ElectionCommitteeMember[]>(`/api/governance/elections/${electionId}/committee/members`);
 }
 
 export function listElectionSourceSnapshots(electionId: number): Promise<readonly ElectionSourceSnapshot[]> {
-  return api.get(`/api/governance/elections/${electionId}/shareholder-source-snapshots`);
+  return api.get<readonly ElectionSourceSnapshot[]>(`/api/governance/elections/${electionId}/shareholder-source-snapshots`);
 }
 
 export function getElectionSourceSnapshotDetail(
   electionId: number,
   snapshotId: number,
 ): Promise<ElectionSourceSnapshotDetail> {
-  return api.get(`/api/governance/elections/${electionId}/shareholder-source-snapshots/${snapshotId}`);
+  return api.get<ElectionSourceSnapshotDetail>(`/api/governance/elections/${electionId}/shareholder-source-snapshots/${snapshotId}`);
 }
 
 export function listElectionProxyEntitlements(electionId: number): Promise<readonly ElectionProxyEntitlement[]> {
-  return api.get(`/api/governance/elections/${electionId}/proxy-entitlements`);
+  return api.get<readonly ElectionProxyEntitlement[]>(`/api/governance/elections/${electionId}/proxy-entitlements`);
 }
