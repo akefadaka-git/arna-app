@@ -261,11 +261,50 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4181/tests/fixtures/governance-meetings-browser.html >/dev/null
           GOVERNANCE_MEETINGS_APP_URL=http://127.0.0.1:4181/ npm run test:governance-meetings-browser
+      - name: Checkout API revision for real synthetic voting HTTP integration
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: 846f8c643556baf634859a2350a6be677af0b189
+          path: arna-api
+          persist-credentials: false
+      - name: Set up PHP 8.3 for isolated synthetic voting API
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, intl, mbstring, mysqli, openssl, pcntl, pdo_mysql, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - name: Install isolated API dependencies
+        working-directory: arna-api
+        run: |
+          set -euo pipefail
+          touch .env
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
       - name: Verify Governance Election supporting records, two-channel safeguards and accessibility in Chromium
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p workspace-entry
+          mkdir -p workspace-entry arna-api/storage/framework/sessions
+          touch /tmp/arna-synthetic-voting.sqlite
+          (
+            cd arna-api
+            APP_ENV=testing APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file CACHE_STORE=array QUEUE_CONNECTION=sync MAIL_MAILER=array DB_CONNECTION=sqlite DB_DATABASE=/tmp/arna-synthetic-voting.sqlite php artisan serve --host 127.0.0.1 --port 8000
+          ) > "$RUNNER_TEMP/arna-synthetic-voting-api.log" 2>&1 &
+          API_PID=$!
+          API_READY=false
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:8000/api/health >/dev/null; then
+              route_status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/api/testing/governance/elections/70001/tally || true)"
+              if [[ "$route_status" == "409" ]]; then API_READY=true; break; fi
+            fi
+            sleep 1
+          done
+          if [[ "$API_READY" != "true" ]]; then
+            cat "$RUNNER_TEMP/arna-synthetic-voting-api.log"
+            exit 1
+          fi
           cat > workspace-entry/governance-election-workspace-browser.html <<'EOF'
           <!doctype html>
           <html lang="am">
@@ -275,7 +314,7 @@ jobs:
           EOF
           VITE_API_BASE_URL=http://127.0.0.1:4183 npx vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
           VITE_PID=$!
-          trap 'kill "$VITE_PID" 2>/dev/null || true; rm -f workspace-entry/governance-election-workspace-browser.html' EXIT
+          trap 'kill "$VITE_PID" "$API_PID" 2>/dev/null || true; rm -f workspace-entry/governance-election-workspace-browser.html' EXIT
           SERVED=false
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4183/workspace-entry/governance-election-workspace-browser.html > "$RUNNER_TEMP/governance-election-workspace-fixture.html"; then
@@ -288,7 +327,7 @@ jobs:
             cat "$RUNNER_TEMP/governance-election-workspace-fixture.html" || true
             exit 1
           fi
-          GOVERNANCE_ELECTION_WORKSPACE_APP_URL=http://127.0.0.1:4183/ npm run test:governance-election-workspace-browser
+          GOVERNANCE_ELECTION_WORKSPACE_APP_URL=http://127.0.0.1:4183/ SYNTHETIC_VOTING_API_URL=http://127.0.0.1:8000 npm run test:governance-election-workspace-browser
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
