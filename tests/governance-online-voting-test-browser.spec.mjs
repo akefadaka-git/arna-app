@@ -66,9 +66,14 @@ test('isolated online voting browser lifecycle: credential, cast, receipt, dupli
   await expect(panel).toBeVisible();
   await panel.getByRole('button', { name: 'Issue test credential' }).click();
   await expect(panel.getByText(/Test-only credential/)).toBeVisible();
+  const issuedCredential = await panel.getByLabel('One-time credential').inputValue();
+  expect(issuedCredential).toContain('synthetic-one-time-credential');
   await panel.getByRole('button', { name: 'Cast synthetic ballot' }).click();
   await expect(panel.getByText(/Synthetic ballot submitted/)).toBeVisible();
   await panel.getByRole('button', { name: 'Verify receipt' }).click();
   await expect(panel.getByText('Receipt verified.')).toBeVisible();
   await expect(panel.getByLabel('One-time credential')).toHaveValue('');
+  await panel.getByLabel('One-time credential').fill(issuedCredential);
+  await panel.getByRole('button', { name: 'Cast synthetic ballot' }).click();
+  await expect(panel.getByRole('alert')).toContainText('already been used');
 });
