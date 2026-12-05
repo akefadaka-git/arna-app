@@ -2,7 +2,7 @@ import { api } from '@/core/api/client';
 
 export interface SyntheticElectionCreated {
   readonly election_id: number;
-  readonly status: 'open' | string;
+  readonly status: 'open';
   readonly synthetic_only: true;
 }
 
@@ -40,7 +40,7 @@ export function castSyntheticBallot(
   });
 }
 
-export function closeSyntheticElection(electionId: number): Promise<{ readonly status: 'closed' | string }> {
+export function closeSyntheticElection(electionId: number): Promise<{ readonly status: 'closed' }> {
   return api.post<{ readonly status: 'closed' | string }>(`/api/testing/governance/elections/${electionId}/close`);
 }
 
