@@ -47,6 +47,93 @@ async function installElectionApi(page) {
       body: JSON.stringify({ success: true, data, ...(meta ? { meta } : {}) }),
     });
   });
+
+  const synthetic = {
+    created: false,
+    closed: false,
+    voters: new Set(),
+    candidates: new Set(),
+    issued: new Map(),
+    used: new Set(),
+    idempotency: new Map(),
+    ballots: [],
+  };
+  let receiptSequence = 0;
+  await page.route('**/api/testing/governance/elections**', async (route) => {
+    const url = new URL(route.request().url());
+    const marker = url.pathname.lastIndexOf('/api/testing/governance/elections');
+    const path = marker >= 0 ? url.pathname.slice(marker + '/api/testing/governance/elections'.length) : url.pathname;
+    const method = route.request().method();
+    const body = method === 'GET' ? {} : route.request().postDataJSON();
+
+    const respond = (status, data) => route.fulfill({
+      status,
+      contentType: 'application/json',
+      body: JSON.stringify(status >= 400
+        ? { success: false, error: { code: 'SYNTHETIC_TEST_ERROR', message: data } }
+        : { success: true, data }),
+    });
+
+    if (method === 'POST' && (path === '' || path === '/')) {
+      if (!Array.isArray(body.synthetic_voters) || !Array.isArray(body.candidate_ids)
+        || body.synthetic_voters.some((voter) => !/^SYNTH-[A-Z0-9-]{3,48}$/.test(voter))) {
+        return respond(422, 'Only synthetic voter references are accepted.');
+      }
+      synthetic.created = true;
+      synthetic.closed = false;
+      synthetic.voters = new Set(body.synthetic_voters);
+      synthetic.candidates = new Set(body.candidate_ids);
+      synthetic.issued.clear();
+      synthetic.used.clear();
+      synthetic.idempotency.clear();
+      synthetic.ballots = [];
+      receiptSequence = 0;
+      return respond(201, { election_id: 70001, status: 'open', synthetic_only: true });
+    }
+
+    if (!synthetic.created || !path.startsWith('/70001/')) return respond(404, 'Synthetic election not found.');
+
+    if (method === 'POST' && path === '/70001/credentials') {
+      const voter = body.synthetic_voter_ref;
+      if (!synthetic.voters.has(voter) || synthetic.issued.has(voter)) return respond(409, 'Synthetic voter is not eligible for another credential.');
+      const credential = voter.endsWith('102') ? 'b'.repeat(64) : 'a'.repeat(64);
+      synthetic.issued.set(voter, credential);
+      return respond(200, { credential });
+    }
+
+    if (method === 'POST' && path === '/70001/ballots') {
+      if (synthetic.closed) return respond(409, 'Synthetic election is closed.');
+      const prior = synthetic.idempotency.get(body.idempotency_key);
+      if (prior) {
+        if (prior.credential === body.credential && prior.candidate_id === body.candidate_id) return respond(200, { receipt: prior.receipt });
+        return respond(409, 'Idempotency key has already been used.');
+      }
+      const voter = [...synthetic.issued.entries()].find(([, value]) => value === body.credential)?.[0];
+      if (!voter || synthetic.used.has(body.credential)) return respond(409, 'Credential is invalid or has already been used.');
+      if (!synthetic.candidates.has(body.candidate_id)) return respond(422, 'Candidate is not on this synthetic ballot.');
+      const receipt = `SYNTH-RECEIPT-${String(++receiptSequence).padStart(3, '0')}`;
+      synthetic.used.add(body.credential);
+      synthetic.ballots.push({ candidate_id: body.candidate_id, receipt });
+      synthetic.idempotency.set(body.idempotency_key, { credential: body.credential, candidate_id: body.candidate_id, receipt });
+      return respond(200, { receipt });
+    }
+
+    if (method === 'POST' && path === '/70001/close') {
+      synthetic.closed = true;
+      return respond(200, { status: 'closed' });
+    }
+
+    if (method === 'GET' && path === '/70001/tally') {
+      if (!synthetic.closed) return respond(409, 'Close the synthetic election before tallying.');
+      const votes = Object.fromEntries([...synthetic.candidates].map((candidate) => [
+        candidate,
+        synthetic.ballots.filter((ballot) => ballot.candidate_id === candidate).length,
+      ]));
+      return respond(200, { ballot_count: synthetic.ballots.length, votes });
+    }
+
+    return respond(404, 'Unknown synthetic voting endpoint.');
+  });
 }
 
 async function mountWorkspace(page) {
@@ -96,6 +183,39 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(page.getByText(/only non-proxy channels are personal and physical/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /activate|appoint|verify|reconcile|reserve|consume|revoke|cast vote|submit ballot/i })).toHaveCount(0);
     await expect(page.getByText(/This workspace provides read-only election and supporting-record views/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Manual ballots' }).click();
+    await expect(page.getByText(/online voting remains disabled/i)).toBeVisible();
+  });
+
+
+
+  test('completes a synthetic API-to-App voting journey without exposing production voting controls', async ({ page }) => {
+    await mountWorkspace(page);
+
+    await page.getByRole('button', { name: 'Create synthetic election' }).click();
+    await expect(page.getByText(/Simulation status: open/i)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Issue synthetic credential' }).click();
+    await expect(page.getByText(/Synthetic credential issued and held in memory/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Cast synthetic ballot' }).click();
+    await expect(page.getByText('SYNTH-RECEIPT-001')).toBeVisible();
+
+    await page.getByLabel('Synthetic voter reference').selectOption('SYNTH-VOTER-102');
+    await page.getByLabel('Candidate ID').selectOption('12');
+    await page.getByRole('button', { name: 'Issue synthetic credential' }).click();
+    await page.getByRole('button', { name: 'Cast synthetic ballot' }).click();
+    await expect(page.getByText('SYNTH-RECEIPT-002')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Close synthetic election' }).click();
+    await expect(page.getByText(/Simulation status: closed/i)).toBeVisible();
+    await page.getByRole('button', { name: 'View synthetic tally' }).click();
+
+    const tally = page.getByRole('region', { name: 'Synthetic tally' });
+    await expect(tally).toContainText('Total ballots: 2');
+    await expect(tally).toContainText('Candidate 11: 1');
+    await expect(tally).toContainText('Candidate 12: 1');
+
+    // The real election workspace remains read-only and explicitly disabled.
     await page.getByRole('button', { name: 'Manual ballots' }).click();
     await expect(page.getByText(/online voting remains disabled/i)).toBeVisible();
   });
