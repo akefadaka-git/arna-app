@@ -149,6 +149,9 @@ export interface ProxyElectionEligibility {
   readonly proxy_authorization_id: number;
   readonly source_snapshot_id: number | null;
   readonly reasons: readonly string[];
+  readonly activation_eligible?: boolean;
+  readonly activation_status?: 'ready' | 'blocked';
+  readonly activation_reasons?: readonly string[];
   readonly conflict?: boolean;
   readonly existing_claim?: {
     readonly claim_id: number;
