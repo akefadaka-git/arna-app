@@ -1,16 +1,38 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import {
+  getElectionSourceSnapshotDetail,
   getGovernanceElection,
+  listElectionAuthorityEvidence,
+  listElectionCommitteeMembers,
+  listElectionProxyEntitlements,
+  listElectionSourceSnapshots,
   listGovernanceElections,
+  type ElectionAuthorityEvidence,
+  type ElectionCommitteeMember,
+  type ElectionProxyEntitlement,
+  type ElectionSourceSnapshot,
+  type ElectionSourceSnapshotDetail,
+  type ElectionTransition,
   type GovernanceElection,
 } from './election-api';
 
+type WorkspacePanel = 'authority' | 'committee' | 'register' | 'proxy';
+
 const elections = ref<readonly GovernanceElection[]>([]);
 const selected = ref<GovernanceElection | null>(null);
-const transitions = ref<readonly { id: number; from_status: string | null; to_status: string; action: string; reason: string | null; created_at: string }[]>([]);
+const transitions = ref<readonly ElectionTransition[]>([]);
+const authorityEvidence = ref<readonly ElectionAuthorityEvidence[]>([]);
+const committeeMembers = ref<readonly ElectionCommitteeMember[]>([]);
+const sourceSnapshots = ref<readonly ElectionSourceSnapshot[]>([]);
+const proxyEntitlements = ref<readonly ElectionProxyEntitlement[]>([]);
+const snapshotDetail = ref<ElectionSourceSnapshotDetail | null>(null);
+const activePanel = ref<WorkspacePanel>('authority');
+const panelErrors = ref<Partial<Record<WorkspacePanel, string>>>({});
 const loading = ref(true);
 const detailLoading = ref(false);
+const panelLoading = ref(false);
+const snapshotDetailLoading = ref(false);
 const error = ref('');
 const page = ref(1);
 const total = ref(0);
@@ -36,17 +58,64 @@ async function load(): Promise<void> {
 
 async function openElection(election: GovernanceElection): Promise<void> {
   selected.value = election;
-  detailLoading.value = true;
   transitions.value = [];
-  try {
-    const result = await getGovernanceElection(election.id);
-    selected.value = result.election;
-    transitions.value = result.transitions;
-  } catch {
-    error.value = 'Election detail could not be loaded. The list remains available.';
-  } finally {
-    detailLoading.value = false;
+  authorityEvidence.value = [];
+  committeeMembers.value = [];
+  sourceSnapshots.value = [];
+  proxyEntitlements.value = [];
+  snapshotDetail.value = null;
+  panelErrors.value = {};
+  detailLoading.value = true;
+  panelLoading.value = true;
+
+  const [detail, authority, committee, snapshots, proxies] = await Promise.allSettled([
+    getGovernanceElection(election.id),
+    listElectionAuthorityEvidence(election.id),
+    listElectionCommitteeMembers(election.id),
+    listElectionSourceSnapshots(election.id),
+    listElectionProxyEntitlements(election.id),
+  ]);
+
+  if (detail.status === 'fulfilled') {
+    selected.value = detail.value.election;
+    transitions.value = detail.value.transitions;
+  } else {
+    error.value = 'Election detail could not be loaded. Other permitted read sections may still be available.';
   }
+  if (authority.status === 'fulfilled') authorityEvidence.value = authority.value;
+  else panelErrors.value = { ...panelErrors.value, authority: 'Authority evidence is unavailable with the current access or API response.' };
+  if (committee.status === 'fulfilled') committeeMembers.value = committee.value;
+  else panelErrors.value = { ...panelErrors.value, committee: 'Committee records are unavailable with the current access or API response.' };
+  if (snapshots.status === 'fulfilled') sourceSnapshots.value = snapshots.value;
+  else panelErrors.value = { ...panelErrors.value, register: 'Shareholder source snapshots are unavailable with the current access or API response.' };
+  if (proxies.status === 'fulfilled') proxyEntitlements.value = proxies.value;
+  else panelErrors.value = { ...panelErrors.value, proxy: 'Proxy entitlement records are unavailable with the current access or API response.' };
+
+  detailLoading.value = false;
+  panelLoading.value = false;
+}
+
+async function inspectSnapshot(snapshot: ElectionSourceSnapshot): Promise<void> {
+  if (!selected.value) return;
+  snapshotDetailLoading.value = true;
+  snapshotDetail.value = null;
+  try {
+    snapshotDetail.value = await getElectionSourceSnapshotDetail(selected.value.id, snapshot.id);
+  } catch {
+    panelErrors.value = { ...panelErrors.value, register: 'Snapshot details could not be loaded with the current access.' };
+  } finally {
+    snapshotDetailLoading.value = false;
+  }
+}
+
+function shortDigest(value: string): string {
+  return value ? `${value.slice(0, 12)}…${value.slice(-8)}` : '—';
+}
+
+function displayDate(value: string | null | undefined): string {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
 }
 
 onMounted(load);
@@ -58,15 +127,15 @@ onMounted(load);
       <div>
         <p class="eyebrow">GOVERNANCE · ELECTIONS</p>
         <h1>Board Election Workspace</h1>
-        <p class="muted">Read-only election register and lifecycle history.</p>
+        <p class="muted">Election detail and supporting records · read-only view.</p>
       </div>
-      <button type="button" class="secondary" @click="load" :disabled="loading">Refresh</button>
+      <button type="button" class="secondary" @click="load" :disabled="loading">Refresh elections</button>
     </header>
 
     <p v-if="error" class="notice" role="alert">{{ error }}</p>
     <p v-if="loading" class="muted" role="status">Loading election records…</p>
     <section v-else class="workspace-grid">
-      <div class="panel">
+      <div class="panel election-list">
         <div class="panel-heading">
           <h2>Election register</h2>
           <span>{{ total }} records</span>
@@ -90,62 +159,154 @@ onMounted(load);
         </div>
       </div>
 
-      <aside class="panel detail-panel">
+      <section class="panel detail-panel">
         <template v-if="selected">
           <p class="eyebrow">ELECTION DETAIL</p>
           <h2>{{ selected.title_en || selected.title_am || selected.code }}</h2>
-          <dl>
+          <dl class="election-facts">
             <div><dt>Reference</dt><dd>{{ selected.code }}</dd></div>
             <div><dt>Status</dt><dd>{{ selected.status }}</dd></div>
             <div><dt>Scope</dt><dd>{{ selected.election_scope }}</dd></div>
             <div><dt>Type</dt><dd>{{ selected.election_type }}</dd></div>
             <div><dt>Version</dt><dd>{{ selected.version }}</dd></div>
+            <div><dt>Time zone</dt><dd>{{ selected.timezone }}</dd></div>
           </dl>
-          <p v-if="detailLoading" class="muted">Loading lifecycle history…</p>
+          <p v-if="detailLoading" class="muted">Refreshing lifecycle history…</p>
           <h3>Lifecycle history</h3>
           <p v-if="!detailLoading && transitions.length === 0" class="muted">No lifecycle transitions recorded.</p>
-          <ol v-else>
+          <ol v-else class="timeline">
             <li v-for="event in transitions" :key="event.id">
               <strong>{{ event.action }}</strong>
               <span>{{ event.from_status || '—' }} → {{ event.to_status }}</span>
-              <small>{{ event.reason || 'No reason supplied' }}</small>
+              <small>{{ event.reason || 'No reason supplied' }} · {{ displayDate(event.created_at) }}</small>
             </li>
           </ol>
+
+          <nav class="section-tabs" aria-label="Election supporting records">
+            <button type="button" :aria-pressed="activePanel === 'authority'" @click="activePanel = 'authority'">Authority evidence</button>
+            <button type="button" :aria-pressed="activePanel === 'committee'" @click="activePanel = 'committee'">Committee</button>
+            <button type="button" :aria-pressed="activePanel === 'register'" @click="activePanel = 'register'">Shareholder snapshots</button>
+            <button type="button" :aria-pressed="activePanel === 'proxy'" @click="activePanel = 'proxy'">Proxy entitlements</button>
+          </nav>
+          <p v-if="panelLoading" class="muted" role="status">Loading supporting records…</p>
+
+          <section v-if="activePanel === 'authority'" class="support-section">
+            <h3>Authority evidence</h3>
+            <p v-if="panelErrors.authority" class="notice" role="alert">{{ panelErrors.authority }}</p>
+            <p v-else-if="!panelLoading && authorityEvidence.length === 0" class="muted">No authority evidence records are available.</p>
+            <article v-for="item in authorityEvidence" :key="item.id" class="record-card">
+              <div class="record-heading"><strong>{{ item.instrument_type }} · {{ item.instrument_reference }}</strong><span class="state">{{ item.status }}</span></div>
+              <p>Document #{{ item.document_id }} · dated {{ item.instrument_date || 'not recorded' }}</p>
+              <p class="record-meta">SHA-256: {{ shortDigest(item.content_sha256) }}</p>
+              <p class="record-meta">Recorded by #{{ item.recorded_by }}</p>
+              <p v-if="item.reviewed_by" class="record-meta">Reviewed by #{{ item.reviewed_by }} · {{ displayDate(item.reviewed_at) }}</p>
+              <p v-if="item.review_reason" class="record-meta">Review note: {{ item.review_reason }}</p>
+              <p v-if="item.verified_by" class="record-meta">Verified by #{{ item.verified_by }} · {{ displayDate(item.verified_at) }}</p>
+              <p v-if="item.verification_reason" class="record-meta">Verification note: {{ item.verification_reason }}</p>
+            </article>
+          </section>
+
+          <section v-if="activePanel === 'committee'" class="support-section">
+            <h3>Committee roster</h3>
+            <p v-if="panelErrors.committee" class="notice" role="alert">{{ panelErrors.committee }}</p>
+            <p v-else-if="!panelLoading && committeeMembers.length === 0" class="muted">No committee appointment records are available.</p>
+            <article v-for="member in committeeMembers" :key="member.id" class="record-card">
+              <div class="record-heading"><strong>{{ member.member_role }}</strong><span class="state">{{ member.status }}</span></div>
+              <p>Person #{{ member.person_id }} · account #{{ member.user_id }} · {{ member.ex_officio ? 'Ex officio' : 'Appointed member' }}</p>
+              <p class="record-meta">Appointment {{ member.appointment_reference }} · evidence #{{ member.appointment_evidence_id }}</p>
+              <p class="record-meta">Appointed {{ displayDate(member.appointed_at) }} by #{{ member.appointed_by }}</p>
+              <p v-if="member.revoked_at" class="record-meta">Revoked {{ displayDate(member.revoked_at) }} by #{{ member.revoked_by }} · {{ member.revocation_reason }}</p>
+            </article>
+          </section>
+
+          <section v-if="activePanel === 'register'" class="support-section">
+            <h3>Shareholder source snapshots</h3>
+            <p class="safeguard">Technical source evidence only. The electorate remains blocked_unverified; matching digests do not establish legal ownership or voting rights.</p>
+            <p v-if="panelErrors.register" class="notice" role="alert">{{ panelErrors.register }}</p>
+            <p v-else-if="!panelLoading && sourceSnapshots.length === 0" class="muted">No source snapshots are available.</p>
+            <article v-for="snapshot in sourceSnapshots" :key="snapshot.id" class="record-card">
+              <div class="record-heading"><strong>Snapshot v{{ snapshot.version }}</strong><span class="state">{{ snapshot.snapshot_state }}</span></div>
+              <p>{{ snapshot.shareholder_count }} shareholders · {{ snapshot.holding_count }} holdings · {{ snapshot.ledger_entry_count }} ledger entries</p>
+              <p>Record date {{ displayDate(snapshot.record_date_time_utc) }} ({{ snapshot.record_date_timezone }})</p>
+              <p class="record-meta">Source {{ shortDigest(snapshot.source_digest) }} · Manifest {{ shortDigest(snapshot.manifest_digest) }}</p>
+              <p class="record-meta">Electorate: <strong>{{ snapshot.electorate_state }}</strong></p>
+              <button type="button" class="secondary" @click="inspectSnapshot(snapshot)" :disabled="snapshotDetailLoading">Inspect snapshot contents</button>
+            </article>
+            <p v-if="snapshotDetailLoading" class="muted">Loading immutable snapshot contents…</p>
+            <section v-if="snapshotDetail" class="snapshot-detail">
+              <h4>Snapshot v{{ snapshotDetail.snapshot.version }} contents</h4>
+              <p>{{ snapshotDetail.holders.length }} holders · {{ snapshotDetail.holdings.length }} holdings · {{ snapshotDetail.source_entries.length }} source entries · {{ snapshotDetail.reconciliations.length }} reconciliation records</p>
+              <p class="safeguard">Inspection only. No electorate approval, reconciliation action, share weighting or eligibility decision is performed here.</p>
+            </section>
+          </section>
+
+          <section v-if="activePanel === 'proxy'" class="support-section">
+            <h3>Proxy and channel entitlements</h3>
+            <p class="safeguard">Proxy is representation attached to an entitlement, not a third voting channel. The only non-proxy channels are personal and physical. This workspace cannot reserve, consume or revoke claims.</p>
+            <p v-if="panelErrors.proxy" class="notice" role="alert">{{ panelErrors.proxy }}</p>
+            <p v-else-if="!panelLoading && proxyEntitlements.length === 0" class="muted">No entitlement claims are available.</p>
+            <article v-for="claim in proxyEntitlements" :key="claim.id" class="record-card">
+              <div class="record-heading"><strong>Claim #{{ claim.id }} · Shareholder #{{ claim.shareholder_id }}</strong><span class="state">{{ claim.status }}</span></div>
+              <p>Channel: <strong>{{ claim.channel }}</strong> · Proxy authorization: {{ claim.proxy_authorization_id ?? '—' }}</p>
+              <p class="record-meta">Source snapshot #{{ claim.source_snapshot_id ?? '—' }} · reserved {{ displayDate(claim.reserved_at) }}</p>
+              <p v-if="claim.consumed_at" class="record-meta">Consumed {{ displayDate(claim.consumed_at) }} by #{{ claim.consumed_by }}</p>
+              <p v-if="claim.revoked_at" class="record-meta">Revoked {{ displayDate(claim.revoked_at) }} by #{{ claim.revoked_by }} · {{ claim.revocation_reason }}</p>
+              <details v-if="claim.events.length" class="claim-events">
+                <summary>{{ claim.events.length }} audit events</summary>
+                <ol>
+                  <li v-for="event in claim.events" :key="event.id">
+                    {{ event.event_type || event.to_status || 'Claim event' }} · {{ event.reason || 'No reason supplied' }} · {{ displayDate(event.created_at) }}
+                  </li>
+                </ol>
+              </details>
+            </article>
+          </section>
         </template>
         <div v-else class="empty-detail">
           <h2>Select an election</h2>
-          <p class="muted">Choose a record to inspect its current lifecycle state and recorded transitions.</p>
+          <p class="muted">Choose a record to inspect its lifecycle, authority evidence, committee roster, shareholder snapshots and proxy entitlements.</p>
         </div>
-      </aside>
+      </section>
     </section>
 
     <footer class="safeguard">
-      This workspace does not activate elections, determine shareholder voting rights, expose ballot choices, or enable online voting. Authority and election rules remain subject to verified evidence and approved procedures.
+      This workspace is read-only. It does not create or verify authority evidence, appoint committee members, capture or reconcile a register, reserve or consume entitlements, activate elections, determine voting rights, expose ballot choices, or enable online voting. Election activation and voting remain disabled pending the required documentary, institutional and security approvals.
     </footer>
   </main>
 </template>
 
 <style scoped>
 .election-workspace { display: grid; gap: 1.25rem; min-width: 0; color: var(--color-text, inherit); }
-.page-heading, .panel-heading, .pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.page-heading, .panel-heading, .pagination, .record-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .page-heading h1 { margin: .2rem 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 .eyebrow { font-size: .72rem; letter-spacing: .12em; font-weight: 700; opacity: .7; }
 .muted, .record-meta, .panel-heading span { color: var(--color-muted, #687386); }
-.workspace-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(18rem, .9fr); gap: 1rem; }
+.workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.7fr); gap: 1rem; align-items: start; }
 .panel { border: 1px solid var(--color-border, #d9dee7); border-radius: 1rem; padding: 1rem; min-width: 0; background: var(--color-surface, white); }
 .panel h2 { margin-top: 0; }
+.election-list { position: sticky; top: 1rem; }
 .election-row { display: grid; width: 100%; text-align: left; gap: .3rem; padding: .9rem .65rem; border: 0; border-top: 1px solid var(--color-border, #e3e7ee); background: transparent; cursor: pointer; color: inherit; }
 .election-row[aria-pressed="true"] { background: var(--color-surface-subtle, #f2f5f9); border-radius: .5rem; }
 .record-title { font-weight: 650; }
 .pagination { padding-top: 1rem; font-size: .85rem; }
 button.secondary { border: 1px solid var(--color-border, #cbd2dd); border-radius: .55rem; padding: .55rem .8rem; background: transparent; color: inherit; cursor: pointer; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-dl { display: grid; gap: .6rem; }
-dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border, #e3e7ee); padding-bottom: .4rem; }
-dt, small { color: var(--color-muted, #687386); }
+.election-facts { display: grid; gap: .6rem; }
+.election-facts div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border, #e3e7ee); padding-bottom: .4rem; }
+dt, small, .record-meta { color: var(--color-muted, #687386); }
 dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-li { display: grid; gap: .2rem; margin: .75rem 0; }
+.timeline li, .claim-events li { display: grid; gap: .2rem; margin: .75rem 0; }
+.section-tabs { display: flex; flex-wrap: wrap; gap: .45rem; border-bottom: 1px solid var(--color-border, #d9dee7); padding: .75rem 0; margin: 1rem 0; }
+.section-tabs button { border: 1px solid var(--color-border, #cbd2dd); border-radius: .55rem; padding: .55rem .75rem; background: transparent; color: inherit; cursor: pointer; }
+.section-tabs button[aria-pressed="true"] { background: var(--color-surface-subtle, #edf1f6); border-color: var(--color-text, #687386); }
+.support-section { display: grid; gap: .7rem; }
+.support-section h3 { margin-bottom: 0; }
+.record-card, .snapshot-detail { border: 1px solid var(--color-border, #d9dee7); border-radius: .7rem; padding: .8rem; min-width: 0; }
+.record-card p { margin: .45rem 0; overflow-wrap: anywhere; }
+.record-heading { align-items: flex-start; }
+.state { font-size: .78rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: 2rem; padding: .15rem .55rem; white-space: nowrap; }
 .notice { padding: .8rem; border: 1px solid #d49a42; border-radius: .6rem; }
 .safeguard { font-size: .85rem; color: var(--color-muted, #687386); border-left: 3px solid var(--color-border, #cbd2dd); padding: .5rem .8rem; }
-@media (max-width: 760px) { .workspace-grid { grid-template-columns: 1fr; } .page-heading { align-items: flex-start; } }
+.claim-events summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 850px) { .workspace-grid { grid-template-columns: 1fr; } .election-list { position: static; } .page-heading { align-items: flex-start; } }
 </style>
