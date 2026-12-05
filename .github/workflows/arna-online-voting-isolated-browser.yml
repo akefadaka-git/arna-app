@@ -43,8 +43,10 @@ jobs:
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
         run: npm run build:workspace
-      - name: Start static workspace preview
-        run: npm run preview -- --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
+      - name: Start isolated workspace dev server with test harness enabled
+        env:
+          VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
+        run: npm run dev -- --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
       - name: Wait for static preview
         run: |
           for attempt in $(seq 1 40); do
