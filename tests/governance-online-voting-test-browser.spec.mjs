@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.GOVERNANCE_ELECTION_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4183/';
+const liveApi = process.env.ARNA_E2E_LIVE_API === 'true';
+const electionId = Number(process.env.ARNA_E2E_ELECTION_ID ?? 501);
 const election = {
-  id: 501, code: 'SYN-ONLINE-01', title_am: 'ሰው ሠራሽ ምርጫ', title_en: 'Synthetic Online Election',
+  id: electionId, code: 'SYN-ONLINE-01', title_am: 'ሰው ሠራሽ ምርጫ', title_en: 'Synthetic Online Election',
   election_scope: 'board', election_type: 'director_election', status: 'authorized',
   version: 1, timezone: 'Africa/Addis_Ababa',
   created_at: '2026-12-05T08:00:00Z', updated_at: '2026-12-05T08:00:00Z',
@@ -17,7 +19,7 @@ test('isolated online voting browser lifecycle: credential, cast, receipt, dupli
     let meta;
     if (path.endsWith('/api/governance/elections') && route.request().method() === 'GET') {
       data = { data: [election], current_page: 1, last_page: 1, per_page: 25, total: 1 };
-    } else if (path.endsWith('/api/governance/elections/501') && route.request().method() === 'GET') {
+    } else if (path.endsWith(`/api/governance/elections/${electionId}`) && route.request().method() === 'GET') {
       data = election; meta = { transitions: [] };
     } else if (path.endsWith('/authority-evidence') || path.endsWith('/committee/members')
       || path.endsWith('/shareholder-source-snapshots') || path.endsWith('/proxy-entitlements')) {
@@ -31,7 +33,7 @@ test('isolated online voting browser lifecycle: credential, cast, receipt, dupli
       body: JSON.stringify({ success: true, data, ...(meta ? { meta } : {}) }) });
   });
 
-  await page.route('**/api/governance/test/elections/501/online-voting/**', async (route) => {
+  await page.route('**/api/governance/test/elections/${electionId}/online-voting/**', async (route) => {
     const path = new URL(route.request().url()).pathname;
     const body = route.request().postDataJSON();
     if (path.endsWith('/credentials') && !credentialIssued) {
@@ -64,7 +66,7 @@ test('isolated online voting browser lifecycle: credential, cast, receipt, dupli
 
   const panel = page.getByRole('region', { name: 'Isolated online-voting test harness' });
   await expect(panel).toBeVisible();
-  await panel.getByRole('button', { name: 'Issue test credential' }).click();
+  await panel.getByLabel('Synthetic shareholder ID').fill(process.env.ARNA_E2E_SHAREHOLDER_ID ?? '1');\n  await panel.getByRole('button', { name: 'Issue test credential' }).click();
   await expect(panel.getByText(/Test-only credential/)).toBeVisible();
   const issuedCredential = await panel.getByLabel('One-time credential').inputValue();
   expect(issuedCredential).toContain('synthetic-one-time-credential');
