@@ -8,6 +8,12 @@ import {
   listElectionProxyEntitlements,
   listElectionSourceSnapshots,
   listGovernanceElections,
+  listElectionManualBallots,
+  allocateElectionManualBallots,
+  issueElectionManualBallot,
+  returnElectionManualBallot,
+  spoilElectionManualBallot,
+  replaceElectionManualBallot,
   type ElectionAuthorityEvidence,
   type ElectionCommitteeMember,
   type ElectionProxyEntitlement,
@@ -15,9 +21,10 @@ import {
   type ElectionSourceSnapshotDetail,
   type ElectionTransition,
   type GovernanceElection,
+  type ElectionManualBallot,
 } from './election-api';
 
-type WorkspacePanel = 'authority' | 'committee' | 'register' | 'proxy';
+type WorkspacePanel = 'authority' | 'committee' | 'register' | 'proxy' | 'ballots';
 
 const elections = ref<readonly GovernanceElection[]>([]);
 const selected = ref<GovernanceElection | null>(null);
@@ -26,6 +33,16 @@ const authorityEvidence = ref<readonly ElectionAuthorityEvidence[]>([]);
 const committeeMembers = ref<readonly ElectionCommitteeMember[]>([]);
 const sourceSnapshots = ref<readonly ElectionSourceSnapshot[]>([]);
 const proxyEntitlements = ref<readonly ElectionProxyEntitlement[]>([]);
+const manualBallots = ref<readonly ElectionManualBallot[]>([]);
+const ballotError = ref('');
+const ballotNotice = ref('');
+const ballotBusy = ref(false);
+const serialPrefix = ref('AGM');
+const allocationQuantity = ref(20);
+const activeBallotAction = ref<{ id: number; action: 'issue' | 'return' | 'spoil' | 'replace' } | null>(null);
+const custodyStation = ref('');
+const custodyCustodianId = ref<number | null>(null);
+const custodyReason = ref('');
 const snapshotDetail = ref<ElectionSourceSnapshotDetail | null>(null);
 const activePanel = ref<WorkspacePanel>('authority');
 const panelErrors = ref<Partial<Record<WorkspacePanel, string>>>({});
@@ -63,6 +80,10 @@ async function openElection(election: GovernanceElection): Promise<void> {
   committeeMembers.value = [];
   sourceSnapshots.value = [];
   proxyEntitlements.value = [];
+  manualBallots.value = [];
+  ballotError.value = '';
+  ballotNotice.value = '';
+  activeBallotAction.value = null;
   snapshotDetail.value = null;
   panelErrors.value = {};
   detailLoading.value = true;
@@ -74,6 +95,7 @@ async function openElection(election: GovernanceElection): Promise<void> {
     listElectionCommitteeMembers(election.id),
     listElectionSourceSnapshots(election.id),
     listElectionProxyEntitlements(election.id),
+    listElectionManualBallots(election.id),
   ]);
 
   if (detail.status === 'fulfilled') {
@@ -90,6 +112,8 @@ async function openElection(election: GovernanceElection): Promise<void> {
   else panelErrors.value = { ...panelErrors.value, register: 'Shareholder source snapshots are unavailable with the current access or API response.' };
   if (proxies.status === 'fulfilled') proxyEntitlements.value = proxies.value;
   else panelErrors.value = { ...panelErrors.value, proxy: 'Proxy entitlement records are unavailable with the current access or API response.' };
+  if (ballots.status === 'fulfilled') manualBallots.value = ballots.value.ballots;
+  else panelErrors.value = { ...panelErrors.value, ballots: 'Manual ballot inventory is unavailable with the current access or API response.' };
 
   detailLoading.value = false;
   panelLoading.value = false;
@@ -105,6 +129,78 @@ async function inspectSnapshot(snapshot: ElectionSourceSnapshot): Promise<void> 
     panelErrors.value = { ...panelErrors.value, register: 'Snapshot details could not be loaded with the current access.' };
   } finally {
     snapshotDetailLoading.value = false;
+  }
+}
+
+
+async function refreshManualBallots(): Promise<void> {
+  if (!selected.value) return;
+  ballotBusy.value = true;
+  ballotError.value = '';
+  try {
+    const result = await listElectionManualBallots(selected.value.id);
+    manualBallots.value = result.ballots;
+  } catch {
+    ballotError.value = 'Manual ballot inventory could not be refreshed.';
+  } finally {
+    ballotBusy.value = false;
+  }
+}
+
+async function allocateManualBallots(): Promise<void> {
+  if (!selected.value) return;
+  ballotBusy.value = true;
+  ballotError.value = '';
+  ballotNotice.value = '';
+  try {
+    const result = await allocateElectionManualBallots(selected.value.id, serialPrefix.value, allocationQuantity.value);
+    ballotNotice.value = \`\${result.count} physical ballot serials allocated to stock.\`;
+    await refreshManualBallots();
+  } catch (error) {
+    ballotError.value = error instanceof Error ? error.message : 'Ballot stock allocation failed.';
+  } finally {
+    ballotBusy.value = false;
+  }
+}
+
+function beginBallotAction(ballot: ElectionManualBallot, action: 'issue' | 'return' | 'spoil' | 'replace'): void {
+  activeBallotAction.value = { id: ballot.id, action };
+  custodyReason.value = '';
+  custodyStation.value = ballot.polling_station_code ?? '';
+  custodyCustodianId.value = ballot.current_custodian_id;
+  ballotError.value = '';
+  ballotNotice.value = '';
+}
+
+async function submitBallotAction(): Promise<void> {
+  if (!selected.value || !activeBallotAction.value) return;
+  const { id, action } = activeBallotAction.value;
+  ballotBusy.value = true;
+  ballotError.value = '';
+  ballotNotice.value = '';
+  try {
+    if (action === 'issue') {
+      if (!custodyStation.value.trim() || !custodyCustodianId.value) throw new Error('Polling station and tenant-member custodian are required.');
+      await issueElectionManualBallot(selected.value.id, id, custodyStation.value.trim(), custodyCustodianId.value);
+    } else if (action === 'return') {
+      if (!custodyReason.value.trim()) throw new Error('A return reason is required.');
+      await returnElectionManualBallot(selected.value.id, id, custodyReason.value.trim());
+    } else if (action === 'spoil') {
+      if (!custodyReason.value.trim()) throw new Error('A spoilage reason is required.');
+      await spoilElectionManualBallot(selected.value.id, id, custodyReason.value.trim());
+    } else {
+      if (!custodyStation.value.trim() || !custodyCustodianId.value || !custodyReason.value.trim()) {
+        throw new Error('Replacement station, tenant-member custodian and reason are required.');
+      }
+      await replaceElectionManualBallot(selected.value.id, id, custodyStation.value.trim(), custodyCustodianId.value, custodyReason.value.trim());
+    }
+    ballotNotice.value = 'Custody event recorded.';
+    activeBallotAction.value = null;
+    await refreshManualBallots();
+  } catch (error) {
+    ballotError.value = error instanceof Error ? error.message : 'The custody operation was rejected.';
+  } finally {
+    ballotBusy.value = false;
   }
 }
 
@@ -187,6 +283,7 @@ onMounted(load);
             <button type="button" :aria-pressed="activePanel === 'committee'" @click="activePanel = 'committee'">Committee</button>
             <button type="button" :aria-pressed="activePanel === 'register'" @click="activePanel = 'register'">Shareholder snapshots</button>
             <button type="button" :aria-pressed="activePanel === 'proxy'" @click="activePanel = 'proxy'">Proxy entitlements</button>
+            <button type="button" :aria-pressed="activePanel === 'ballots'" @click="activePanel = 'ballots'">Manual ballots</button>
           </nav>
           <p v-if="panelLoading" class="muted" role="status">Loading supporting records…</p>
 
@@ -240,6 +337,48 @@ onMounted(load);
             </section>
           </section>
 
+
+          <section v-if="activePanel === 'ballots'" class="support-section">
+            <h3>Physical ballot inventory and custody</h3>
+            <p class="safeguard">Physical stock control only. This does not issue a ballot to a shareholder, consume an entitlement, record a marked choice or count votes. Custody operations are blocked by the API until election authority is independently verified. Online voting remains disabled.</p>
+            <p v-if="panelErrors.ballots" class="notice" role="alert">{{ panelErrors.ballots }}</p>
+            <p v-if="ballotError" class="notice" role="alert">{{ ballotError }}</p>
+            <p v-if="ballotNotice" class="success-notice" role="status">{{ ballotNotice }}</p>
+            <form class="ballot-allocation-form" @submit.prevent="allocateManualBallots">
+              <label>Serial prefix <input v-model="serialPrefix" maxlength="16" required autocomplete="off"></label>
+              <label>Quantity <input v-model.number="allocationQuantity" type="number" min="1" max="5000" required></label>
+              <button type="submit" class="secondary" :disabled="ballotBusy">Allocate physical stock</button>
+              <button type="button" class="secondary" :disabled="ballotBusy" @click="refreshManualBallots">Refresh stock</button>
+            </form>
+            <p v-if="!panelLoading && manualBallots.length === 0" class="muted">No manual ballot serials have been allocated.</p>
+            <article v-for="ballot in manualBallots" :key="ballot.id" class="record-card">
+              <div class="record-heading"><strong>{{ ballot.ballot_serial }}</strong><span class="state">{{ ballot.status }}</span></div>
+              <p>Station: {{ ballot.polling_station_code || 'Unassigned' }} · Custodian: {{ ballot.current_custodian_id ?? 'Unassigned' }}</p>
+              <p v-if="ballot.replacement_for_ballot_id" class="record-meta">Replacement for ballot #{{ ballot.replacement_for_ballot_id }}</p>
+              <p v-if="ballot.spoiled_reason" class="record-meta">Spoilage: {{ ballot.spoiled_reason }}</p>
+              <div class="ballot-action-buttons">
+                <button v-if="['available','returned_unused'].includes(ballot.status)" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'issue')">Issue to custodian</button>
+                <button v-if="ballot.status === 'issued'" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'return')">Return unused</button>
+                <button v-if="ballot.status === 'issued'" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'spoil')">Mark spoiled</button>
+                <button v-if="ballot.status === 'spoiled'" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'replace')">Issue replacement</button>
+              </div>
+              <form v-if="activeBallotAction?.id === ballot.id" class="ballot-action-form" @submit.prevent="submitBallotAction">
+                <strong>{{ activeBallotAction.action }} · {{ ballot.ballot_serial }}</strong>
+                <label v-if="['issue','replace'].includes(activeBallotAction.action)">Polling station code <input v-model="custodyStation" maxlength="40" required></label>
+                <label v-if="['issue','replace'].includes(activeBallotAction.action)">Custodian user ID <input v-model.number="custodyCustodianId" type="number" min="1" required></label>
+                <label v-if="['return','spoil','replace'].includes(activeBallotAction.action)">Reason <textarea v-model="custodyReason" minlength="3" maxlength="2000" required></textarea></label>
+                <div class="ballot-action-buttons">
+                  <button type="submit" class="secondary" :disabled="ballotBusy">Confirm custody event</button>
+                  <button type="button" class="secondary" :disabled="ballotBusy" @click="activeBallotAction = null">Cancel</button>
+                </div>
+              </form>
+              <details v-if="ballot.custody_events.length" class="claim-events">
+                <summary>{{ ballot.custody_events.length }} custody events</summary>
+                <ol><li v-for="event in ballot.custody_events" :key="event.id">{{ event.event_type }} · {{ event.reason || 'No reason supplied' }} · actor #{{ event.actor_id }} · {{ displayDate(event.occurred_at) }}</li></ol>
+              </details>
+            </article>
+          </section>
+
           <section v-if="activePanel === 'proxy'" class="support-section">
             <h3>Proxy and channel entitlements</h3>
             <p class="safeguard">Proxy is representation attached to an entitlement, not a third voting channel. The only non-proxy channels are personal and physical. This workspace cannot reserve, consume or revoke claims.</p>
@@ -270,7 +409,7 @@ onMounted(load);
     </section>
 
     <footer class="safeguard">
-      This workspace is read-only. It does not create or verify authority evidence, appoint committee members, capture or reconcile a register, reserve or consume entitlements, activate elections, determine voting rights, expose ballot choices, or enable online voting. Election activation and voting remain disabled pending the required documentary, institutional and security approvals.
+      This workspace provides read-only election and supporting-record views plus permission-gated physical ballot stock/custody controls. It does not determine voter eligibility or voting rights, issue ballots to shareholders, record ballot choices, count votes, activate elections or enable online voting. Custody operations remain blocked until independently verified authority is recorded.
     </footer>
   </main>
 </template>
@@ -294,7 +433,7 @@ button.secondary { border: 1px solid var(--color-border, #cbd2dd); border-radius
 button:disabled { opacity: .45; cursor: not-allowed; }
 .election-facts { display: grid; gap: .6rem; }
 .election-facts div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border, #e3e7ee); padding-bottom: .4rem; }
-dt, small, .record-meta { color: var(--color-muted, #687386); }
+dt, small { color: var(--color-muted, #687386); }
 dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .timeline li, .claim-events li { display: grid; gap: .2rem; margin: .75rem 0; }
 .section-tabs { display: flex; flex-wrap: wrap; gap: .45rem; border-bottom: 1px solid var(--color-border, #d9dee7); padding: .75rem 0; margin: 1rem 0; }
@@ -309,5 +448,11 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .notice { padding: .8rem; border: 1px solid #d49a42; border-radius: .6rem; }
 .safeguard { font-size: .85rem; color: var(--color-muted, #687386); border-left: 3px solid var(--color-border, #cbd2dd); padding: .5rem .8rem; }
 .claim-events summary { cursor: pointer; font-weight: 600; }
+.ballot-allocation-form, .ballot-action-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .65rem; align-items: end; padding: .8rem; border: 1px solid var(--color-border, #d9dee7); border-radius: .7rem; }
+.ballot-allocation-form label, .ballot-action-form label { display: grid; gap: .3rem; font-size: .85rem; }
+.ballot-allocation-form input, .ballot-action-form input, .ballot-action-form textarea { width: 100%; min-width: 0; border: 1px solid var(--color-border, #cbd2dd); border-radius: .45rem; padding: .5rem; color: inherit; background: var(--color-surface, white); }
+.ballot-action-form textarea { min-height: 4rem; }
+.ballot-action-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.success-notice { padding: .65rem; border: 1px solid #3b8059; border-radius: .55rem; color: #245c3d; }
 @media (max-width: 850px) { .workspace-grid { grid-template-columns: 1fr; } .election-list { position: static; } .page-heading { align-items: flex-start; } }
 </style>
