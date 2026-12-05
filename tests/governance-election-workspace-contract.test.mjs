@@ -12,7 +12,7 @@ test('admin election workspace route uses backend-owned permission', () => {
   assert.ok(routes.includes("permission: 'governance.election.view'"));
 });
 
-test('client uses canonical tenant-scoped read endpoints for all supporting workflows', () => {
+test('client uses tenant-scoped election read and physical ballot custody endpoints', () => {
   for (const endpoint of [
     '/api/governance/elections',
     '/authority-evidence',
@@ -22,11 +22,15 @@ test('client uses canonical tenant-scoped read endpoints for all supporting work
   ]) assert.ok(api.includes(endpoint), `Missing election read endpoint: ${endpoint}`);
   assert.ok(api.includes('/shareholder-source-snapshots/${snapshotId}'));
   assert.ok(api.includes('api.getWithMeta<GovernanceElection>'));
-  assert.ok(!api.includes('api.post('));
-  assert.ok(!api.includes('api.patch('));
+  for (const endpoint of ['/manual-ballots', '/manual-ballots/allocate', '/issue', '/return', '/spoil', '/replace']) {
+    assert.ok(api.includes(endpoint), `Missing manual ballot endpoint: ${endpoint}`);
+  }
+  assert.ok(api.includes('api.post('));
+  assert.ok(!api.includes('/online-voting'));
+  assert.ok(!api.includes("channel: 'online'"));
 });
 
-test('workspace renders all five read-only election work areas', () => {
+test('workspace renders election records and physical ballot custody work areas', () => {
   for (const label of [
     'ELECTION DETAIL',
     'Lifecycle history',
@@ -34,10 +38,14 @@ test('workspace renders all five read-only election work areas', () => {
     'Committee roster',
     'Shareholder source snapshots',
     'Proxy and channel entitlements',
+    'Manual ballots',
+    'Physical ballot inventory and custody',
   ]) assert.ok(page.includes(label), `Missing workspace section: ${label}`);
   assert.ok(page.includes('blocked_unverified'));
   assert.ok(page.includes('Technical source evidence only'));
   assert.ok(page.includes('cannot reserve, consume or revoke claims'));
+  assert.ok(page.includes('No manual ballot serials have been allocated'));
+  assert.ok(page.includes('append') || page.includes('custody_events'));
 });
 
 test('workspace preserves the two-channel model and does not expose voting actions', () => {
@@ -48,5 +56,6 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(!page.includes('reserveChannel'));
   assert.ok(!page.includes('verifyAuthority'));
   assert.ok(!page.includes('appointCommittee'));
-  assert.ok(page.includes('This workspace is read-only'));
+  assert.ok(page.includes('Online voting remains disabled'));
+  assert.ok(page.includes('This workspace provides read-only election'));
 });
