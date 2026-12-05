@@ -172,7 +172,7 @@ function beginBallotAction(ballot: ElectionManualBallot, action: 'issue' | 'retu
   ballotNotice.value = '';
 }
 
-async function submitBallotAction(): Promise<void> {
+async function submitCustodyAction(): Promise<void> {
   if (!selected.value || !activeBallotAction.value) return;
   const { id, action } = activeBallotAction.value;
   ballotBusy.value = true;
@@ -362,7 +362,7 @@ onMounted(load);
                 <button v-if="ballot.status === 'issued'" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'spoil')">Mark spoiled</button>
                 <button v-if="ballot.status === 'spoiled'" type="button" class="secondary" :disabled="ballotBusy" @click="beginBallotAction(ballot,'replace')">Issue replacement</button>
               </div>
-              <form v-if="activeBallotAction?.id === ballot.id" class="ballot-action-form" @submit.prevent="submitBallotAction">
+              <form v-if="activeBallotAction?.id === ballot.id" class="ballot-action-form" @submit.prevent="submitCustodyAction">
                 <strong>{{ activeBallotAction.action }} · {{ ballot.ballot_serial }}</strong>
                 <label v-if="['issue','replace'].includes(activeBallotAction.action)">Polling station code <input v-model="custodyStation" maxlength="40" required></label>
                 <label v-if="['issue','replace'].includes(activeBallotAction.action)">Custodian user ID <input v-model.number="custodyCustodianId" type="number" min="1" required></label>
