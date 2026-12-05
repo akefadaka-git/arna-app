@@ -53,7 +53,7 @@ async function mountWorkspace(page) {
   page.on('requestfailed', (request) => console.log('ELECTION_BROWSER_REQUEST_FAILED:', request.url(), request.failure()?.errorText));
   page.on('request', (request) => { if (request.url().includes('/governance/elections')) console.log('ELECTION_BROWSER_REQUEST:', request.url()); });
   await installElectionApi(page);
-  await page.goto(new URL('/tests/fixtures/governance-election-workspace-browser.html', baseUrl).toString());
+  await page.goto(new URL('/workspace-entry/governance-election-workspace-browser.html', baseUrl).toString());
   console.log('ELECTION_BROWSER_BODY:', (await page.locator('body').innerText()).slice(0, 700));
   console.log('ELECTION_BROWSER_ROOT:', (await page.locator('#election-workspace-test-root').innerHTML()).slice(0, 700));
   await expect(page.locator('.election-workspace h1')).toHaveText('Board Election Workspace');
