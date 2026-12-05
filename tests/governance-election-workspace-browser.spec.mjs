@@ -13,7 +13,9 @@ const election = {
 async function installElectionApi(page) {
   await page.route('**/api/governance/elections**', async (route) => {
     const url = new URL(route.request().url());
-    const path = url.pathname;
+    const rawPath = url.pathname;
+    const marker = rawPath.lastIndexOf('/api/governance/elections');
+    const path = marker >= 0 ? rawPath.slice(marker) : rawPath;
     if (route.request().method() !== 'GET') {
       return route.fulfill({ status: 405, contentType: 'application/json', body: '{}' });
     }
@@ -49,9 +51,12 @@ async function mountWorkspace(page) {
   page.on('pageerror', (error) => console.log('ELECTION_BROWSER_PAGE_ERROR:', error.stack || error.message));
   page.on('console', (message) => { if (message.type() === 'error') console.log('ELECTION_BROWSER_CONSOLE_ERROR:', message.text()); });
   page.on('requestfailed', (request) => console.log('ELECTION_BROWSER_REQUEST_FAILED:', request.url(), request.failure()?.errorText));
+  page.on('request', (request) => { if (request.url().includes('/governance/elections')) console.log('ELECTION_BROWSER_REQUEST:', request.url()); });
   await installElectionApi(page);
   await page.goto(new URL('/tests/fixtures/governance-election-workspace-browser.html', baseUrl).toString());
-  await expect(page.getByRole('heading', { name: 'Board Election Workspace' })).toBeVisible();
+  console.log('ELECTION_BROWSER_BODY:', (await page.locator('body').innerText()).slice(0, 700));
+  console.log('ELECTION_BROWSER_ROOT:', (await page.locator('#election-workspace-test-root').innerHTML()).slice(0, 700));
+  await expect(page.locator('.election-workspace h1')).toHaveText('Board Election Workspace');
   await page.getByRole('button', { name: /Annual General Assembly/ }).click();
   await expect(page.getByRole('heading', { name: 'Annual General Assembly' })).toBeVisible();
 }
