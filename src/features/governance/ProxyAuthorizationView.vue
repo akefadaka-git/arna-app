@@ -1237,10 +1237,14 @@ onUnmounted(() => {
             </div>
             <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
             <div v-if="electionEligibility" role="status">
-              <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p>Technical eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p>Legal/electorate activation: <strong>{{ electionEligibility.activation_status || 'not evaluated' }}</strong></p>
               <p v-if="electionEligibility.status === 'conflict'" role="alert">Channel conflict: this shareholder already has a reserved or consumed entitlement. A second proxy, personal, or physical channel cannot be assigned.</p>
-              <ul v-if="electionEligibility.reasons.length">
+              <ul v-if="electionEligibility.reasons.length" aria-label="Technical eligibility reasons">
                 <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
+              </ul>
+              <ul v-if="electionEligibility.activation_reasons?.length" aria-label="Ballot activation blockers">
+                <li v-for="item in electionEligibility.activation_reasons" :key="item">{{ item }}</li>
               </ul>
               <button v-if="electionEligibility.eligible && electionEligibility.status === 'eligible'" type="button" :disabled="saving"
                 @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
