@@ -74,7 +74,7 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(page.getByText('APPT-01')).toBeVisible();
 
     await page.getByRole('button', { name: 'Shareholder snapshots' }).click();
-    await expect(page.getByText('blocked_unverified')).toBeVisible();
+    await expect(page.getByText('blocked_unverified', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Inspect snapshot contents' }).click();
     await expect(page.getByText(/1 holders · 1 holdings · 1 source entries/)).toBeVisible();
 
@@ -85,6 +85,7 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
 
   test('keeps all governance and voting actions unavailable and preserves the two-channel rule', async ({ page }) => {
     await mountWorkspace(page);
+    await page.getByRole('button', { name: 'Proxy entitlements' }).click();
     await expect(page.getByText(/only non-proxy channels are personal and physical/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /activate|appoint|verify|reconcile|reserve|consume|revoke|cast vote|submit ballot/i })).toHaveCount(0);
     await expect(page.getByText(/does not create or verify authority evidence/i)).toBeVisible();
