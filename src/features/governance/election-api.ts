@@ -36,6 +36,98 @@ export interface ElectionDetail {
   readonly transitions: readonly ElectionTransition[];
 }
 
+export interface ElectionAuthorityEvidence {
+  readonly id: number;
+  readonly instrument_type: string;
+  readonly instrument_reference: string;
+  readonly instrument_date: string | null;
+  readonly document_id: number;
+  readonly content_sha256: string;
+  readonly status: string;
+  readonly recorded_by: number;
+  readonly reviewed_by: number | null;
+  readonly reviewed_at: string | null;
+  readonly review_reason: string | null;
+  readonly verified_by: number | null;
+  readonly verified_at: string | null;
+  readonly verification_reason: string | null;
+}
+
+export interface ElectionCommitteeMember {
+  readonly id: number;
+  readonly person_id: number;
+  readonly user_id: number;
+  readonly member_role: string;
+  readonly ex_officio: boolean;
+  readonly status: string;
+  readonly appointed_at: string;
+  readonly appointment_reference: string;
+  readonly appointment_evidence_id: number;
+  readonly appointed_by: number;
+  readonly revoked_by: number | null;
+  readonly revoked_at: string | null;
+  readonly revocation_reason: string | null;
+}
+
+export interface ElectionSourceSnapshot {
+  readonly id: number;
+  readonly version: number;
+  readonly record_date_time_utc: string;
+  readonly record_date_timezone: string;
+  readonly database_timezone: string;
+  readonly captured_at_utc: string;
+  readonly source_digest: string;
+  readonly manifest_digest: string;
+  readonly shareholder_count: number;
+  readonly holding_count: number;
+  readonly ledger_entry_count: number;
+  readonly snapshot_state: string;
+  readonly electorate_state: 'blocked_unverified' | string;
+  readonly prepared_by: number;
+  readonly prepared_at_utc: string;
+  readonly reconciliations?: readonly {
+    readonly id: number;
+    readonly status?: string;
+    readonly reason?: string | null;
+  }[];
+}
+
+export interface ElectionSourceSnapshotDetail {
+  readonly snapshot: ElectionSourceSnapshot;
+  readonly holders: readonly Record<string, unknown>[];
+  readonly holdings: readonly Record<string, unknown>[];
+  readonly source_entries: readonly Record<string, unknown>[];
+  readonly reconciliations: readonly Record<string, unknown>[];
+}
+
+export interface ElectionProxyEntitlementEvent {
+  readonly id: number;
+  readonly event_type?: string;
+  readonly from_status?: string | null;
+  readonly to_status?: string | null;
+  readonly reason?: string | null;
+  readonly created_at?: string;
+  readonly actor_id?: number;
+}
+
+export interface ElectionProxyEntitlement {
+  readonly id: number;
+  readonly election_id: number;
+  readonly shareholder_id: number;
+  readonly channel: 'proxy' | 'personal' | 'physical' | string;
+  readonly proxy_authorization_id: number | null;
+  readonly source_snapshot_id: number | null;
+  readonly status: string;
+  readonly reserved_by: number | null;
+  readonly reserved_at: string | null;
+  readonly consumed_by: number | null;
+  readonly consumed_at: string | null;
+  readonly revoked_by: number | null;
+  readonly revoked_at: string | null;
+  readonly revocation_reason: string | null;
+  readonly events: readonly ElectionProxyEntitlementEvent[];
+}
+
 /** api.get unwraps the canonical success envelope and returns its data member. */
 export async function listGovernanceElections(perPage = 25, page = 1): Promise<ElectionPage> {
   return api.get<ElectionPage>('/api/governance/elections', {
@@ -48,4 +140,27 @@ export async function getGovernanceElection(id: number): Promise<ElectionDetail>
   const response = await api.getWithMeta<GovernanceElection>(`/api/governance/elections/${id}`);
   const meta = response.meta as { transitions?: readonly ElectionTransition[] } | undefined;
   return { election: response.data, transitions: meta?.transitions ?? [] };
+}
+
+export function listElectionAuthorityEvidence(electionId: number): Promise<readonly ElectionAuthorityEvidence[]> {
+  return api.get(`/api/governance/elections/${electionId}/authority-evidence`);
+}
+
+export function listElectionCommitteeMembers(electionId: number): Promise<readonly ElectionCommitteeMember[]> {
+  return api.get(`/api/governance/elections/${electionId}/committee/members`);
+}
+
+export function listElectionSourceSnapshots(electionId: number): Promise<readonly ElectionSourceSnapshot[]> {
+  return api.get(`/api/governance/elections/${electionId}/shareholder-source-snapshots`);
+}
+
+export function getElectionSourceSnapshotDetail(
+  electionId: number,
+  snapshotId: number,
+): Promise<ElectionSourceSnapshotDetail> {
+  return api.get(`/api/governance/elections/${electionId}/shareholder-source-snapshots/${snapshotId}`);
+}
+
+export function listElectionProxyEntitlements(electionId: number): Promise<readonly ElectionProxyEntitlement[]> {
+  return api.get(`/api/governance/elections/${electionId}/proxy-entitlements`);
 }
