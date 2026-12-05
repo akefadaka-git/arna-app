@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import OnlineVotingTestPanel from './OnlineVotingTestPanel.vue';
 import {
   getElectionSourceSnapshotDetail,
   getGovernanceElection,
@@ -26,6 +27,7 @@ import {
 
 type WorkspacePanel = 'authority' | 'committee' | 'register' | 'proxy' | 'ballots';
 
+const onlineVotingTestUi = import.meta.env.VITE_ARNA_ONLINE_VOTING_TEST_UI === 'true';
 const elections = ref<readonly GovernanceElection[]>([]);
 const selected = ref<GovernanceElection | null>(null);
 const transitions = ref<readonly ElectionTransition[]>([]);
@@ -341,6 +343,7 @@ onMounted(load);
           <section v-if="activePanel === 'ballots'" class="support-section">
             <h3>Physical ballot inventory and custody</h3>
             <p class="safeguard">Physical stock control only. This does not issue a ballot to a shareholder, consume an entitlement, record a marked choice or count votes. Custody operations are blocked by the API until election authority is independently verified. Online voting remains disabled.</p>
+            <OnlineVotingTestPanel v-if="onlineVotingTestUi && selected" :election-id="selected.id" />
             <p v-if="panelErrors.ballots" class="notice" role="alert">{{ panelErrors.ballots }}</p>
             <p v-if="ballotError" class="notice" role="alert">{{ ballotError }}</p>
             <p v-if="ballotNotice" class="success-notice" role="status">{{ ballotNotice }}</p>
