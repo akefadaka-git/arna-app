@@ -50,7 +50,7 @@ jobs:
       - name: Wait for static preview
         run: |
           for attempt in $(seq 1 40); do
-            if curl --fail --silent http://127.0.0.1:4183/ >/dev/null; then exit 0; fi
+            if curl --fail --silent http://127.0.0.1:4183/workspace-entry/governance-election-workspace-browser.html >/dev/null; then exit 0; fi
             sleep 2
           done
           cat /tmp/arna-preview.log
