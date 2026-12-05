@@ -292,6 +292,12 @@ export const routesAdmin: RouteRecordRaw[] = [
       // directly.
       // -----------------------------------------------------------------------
       {
+        path: 'admin/elections',
+        name: 'admin-elections',
+        component: () => import('@/features/governance/ElectionWorkspacePage.vue'),
+        meta: { permission: 'governance.election.view' },
+      },
+      {
         path: 'admin/public-content',
         name: 'admin-public-content',
         component: () => import('./pages/AdminPublicContentRoute.vue'),
