@@ -280,7 +280,8 @@ onMounted(load);
 .page-heading, .panel-heading, .pagination, .record-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .page-heading h1 { margin: .2rem 0; font-size: clamp(1.5rem, 3vw, 2rem); }
 .eyebrow { font-size: .72rem; letter-spacing: .12em; font-weight: 700; opacity: .7; }
-.muted, .panel-heading span { color: var(--color-muted, #687386); }\n.record-meta { color: #566174; }
+.muted, .panel-heading span { color: var(--color-muted, #687386); }
+.record-meta { color: #566174; }
 .workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.7fr); gap: 1rem; align-items: start; }
 .panel { border: 1px solid var(--color-border, #d9dee7); border-radius: 1rem; padding: 1rem; min-width: 0; background: var(--color-surface, white); }
 .panel h2 { margin-top: 0; }
