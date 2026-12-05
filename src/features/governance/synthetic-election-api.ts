@@ -41,7 +41,7 @@ export function castSyntheticBallot(
 }
 
 export function closeSyntheticElection(electionId: number): Promise<{ readonly status: 'closed' }> {
-  return api.post<{ readonly status: 'closed' | string }>(`/api/testing/governance/elections/${electionId}/close`);
+  return api.post<{ readonly status: 'closed' }>(`/api/testing/governance/elections/${electionId}/close`);
 }
 
 export function getSyntheticElectionTally(electionId: number): Promise<SyntheticElectionTally> {
