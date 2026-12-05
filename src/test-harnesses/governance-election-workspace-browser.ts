@@ -1,10 +1,10 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
-import ElectionWorkspacePage from '@/features/governance/ElectionWorkspacePage.vue';
+import SyntheticVotingBrowserHarness from '@/test-harnesses/SyntheticVotingBrowserHarness.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const pinia = createPinia();
-const app = createApp(ElectionWorkspacePage);
+const app = createApp(SyntheticVotingBrowserHarness);
 app.use(pinia);
 
 const auth = useAuthStore(pinia);
