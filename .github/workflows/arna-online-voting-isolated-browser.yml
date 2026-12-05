@@ -1,0 +1,59 @@
+name: ARNA isolated online voting browser E2E
+
+on:
+  push:
+    branches: [a3/online-voting-isolated]
+    paths:
+      - "src/features/governance/election-api.ts"
+      - "src/features/governance/OnlineVotingTestPanel.vue"
+      - "src/features/governance/ElectionWorkspacePage.vue"
+      - "tests/governance-online-voting-test-browser.spec.mjs"
+      - ".github/workflows/arna-online-voting-isolated-browser.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/features/governance/election-api.ts"
+      - "src/features/governance/OnlineVotingTestPanel.vue"
+      - "src/features/governance/ElectionWorkspacePage.vue"
+      - "tests/governance-online-voting-test-browser.spec.mjs"
+      - ".github/workflows/arna-online-voting-isolated-browser.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-online-voting-browser-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build isolated workspace UI
+        env:
+          VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
+        run: npm run build:workspace
+      - name: Start static workspace preview
+        run: npm run preview -- --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
+      - name: Wait for static preview
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4183/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/arna-preview.log
+          exit 1
+      - name: Run isolated online voting browser lifecycle
+        env:
+          GOVERNANCE_ELECTION_WORKSPACE_APP_URL: http://127.0.0.1:4183/
+        run: npx playwright test tests/governance-online-voting-test-browser.spec.mjs
