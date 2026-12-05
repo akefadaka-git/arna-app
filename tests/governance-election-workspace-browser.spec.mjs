@@ -1,0 +1,90 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const baseUrl = process.env.GOVERNANCE_ELECTION_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4182/';
+
+const election = {
+  id: 501, code: 'AGM-2026', title_am: 'ዓመታዊ ጠቅላላ ጉባኤ', title_en: 'Annual General Assembly',
+  election_scope: 'board', election_type: 'director_election', status: 'draft',
+  version: 1, timezone: 'Africa/Addis_Ababa',
+  created_at: '2026-12-01T08:00:00Z', updated_at: '2026-12-01T08:00:00Z',
+};
+
+async function installElectionApi(page) {
+  await page.route('**/api/governance/elections**', async (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (route.request().method() !== 'GET') {
+      return route.fulfill({ status: 405, contentType: 'application/json', body: '{}' });
+    }
+    let data;
+    let meta;
+    if (path === '/api/governance/elections') {
+      data = { data: [election], current_page: 1, last_page: 1, per_page: 25, total: 1 };
+    } else if (path === '/api/governance/elections/501') {
+      data = election;
+      meta = { transitions: [{ id: 1, from_status: null, to_status: 'draft', action: 'created', reason: 'Initial record', created_at: '2026-12-01T08:00:00Z' }] };
+    } else if (path.endsWith('/authority-evidence')) {
+      data = [{ id: 601, instrument_type: 'resolution', instrument_reference: 'GA-RES-2026-01', instrument_date: '2026-11-30', document_id: 701, content_sha256: 'a'.repeat(64), status: 'pending_review', recorded_by: 11, reviewed_by: null, reviewed_at: null, review_reason: null, verified_by: null, verified_at: null, verification_reason: null }];
+    } else if (path.endsWith('/committee/members')) {
+      data = [{ id: 801, person_id: 91, user_id: 92, member_role: 'secretary', ex_officio: false, status: 'active', appointed_at: '2026-12-02T09:00:00Z', appointment_reference: 'APPT-01', appointment_evidence_id: 601, appointed_by: 12, revoked_by: null, revoked_at: null, revocation_reason: null }];
+    } else if (path.endsWith('/shareholder-source-snapshots')) {
+      data = [{ id: 901, version: 1, record_date_time_utc: '2026-11-30T20:59:59Z', record_date_timezone: '+03:00', database_timezone: 'UTC', captured_at_utc: '2026-12-01T08:00:00Z', source_digest: 'b'.repeat(64), manifest_digest: 'c'.repeat(64), shareholder_count: 29, holding_count: 29, ledger_entry_count: 29, snapshot_state: 'captured', electorate_state: 'blocked_unverified', prepared_by: 13, prepared_at_utc: '2026-12-01T08:00:00Z', reconciliations: [] }];
+    } else if (path.endsWith('/shareholder-source-snapshots/901')) {
+      data = { snapshot: { id: 901, version: 1, electorate_state: 'blocked_unverified' }, holders: [{ id: 1 }], holdings: [{ id: 1 }], source_entries: [{ id: 1 }], reconciliations: [] };
+    } else if (path.endsWith('/proxy-entitlements')) {
+      data = [{ id: 1001, election_id: 501, shareholder_id: 301, channel: 'proxy', proxy_authorization_id: 401, source_snapshot_id: 901, status: 'reserved', reserved_by: 14, reserved_at: '2026-12-02T10:00:00Z', consumed_by: null, consumed_at: null, revoked_by: null, revoked_at: null, revocation_reason: null, events: [{ id: 1, event_type: 'reserved', reason: 'Approved proxy mandate', created_at: '2026-12-02T10:00:00Z', actor_id: 14 }] }];
+    } else {
+      return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data, ...(meta ? { meta } : {}) }),
+    });
+  });
+}
+
+async function mountWorkspace(page) {
+  await installElectionApi(page);
+  await page.goto(new URL('/tests/fixtures/governance-election-workspace-browser.html', baseUrl).toString());
+  await expect(page.getByRole('heading', { name: 'Board Election Workspace' })).toBeVisible();
+  await page.getByRole('button', { name: /Annual General Assembly/ }).click();
+  await expect(page.getByRole('heading', { name: 'Annual General Assembly' })).toBeVisible();
+}
+
+test.describe('ARNA Governance Election read-only browser integration', () => {
+  test('loads election detail and all five supporting API workflows', async ({ page }) => {
+    await mountWorkspace(page);
+    await expect(page.getByText('created', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Authority evidence' }).click();
+    await expect(page.getByText('GA-RES-2026-01')).toBeVisible();
+    await expect(page.getByText('pending_review')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Committee' }).click();
+    await expect(page.getByText('APPT-01')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Shareholder snapshots' }).click();
+    await expect(page.getByText('blocked_unverified')).toBeVisible();
+    await page.getByRole('button', { name: 'Inspect snapshot contents' }).click();
+    await expect(page.getByText(/1 holders · 1 holdings · 1 source entries/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Proxy entitlements' }).click();
+    await expect(page.getByText('Approved proxy mandate')).toBeVisible();
+    await expect(page.getByText('Channel:', { exact: false })).toBeVisible();
+  });
+
+  test('keeps all governance and voting actions unavailable and preserves the two-channel rule', async ({ page }) => {
+    await mountWorkspace(page);
+    await expect(page.getByText(/only non-proxy channels are personal and physical/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: /activate|appoint|verify|reconcile|reserve|consume|revoke|cast vote|submit ballot/i })).toHaveCount(0);
+    await expect(page.getByText(/does not create or verify authority evidence/i)).toBeVisible();
+  });
+
+  test('workspace has no automated WCAG violations', async ({ page }) => {
+    await mountWorkspace(page);
+    const results = await new AxeBuilder({ page }).include('.election-workspace').analyze();
+    expect(results.violations).toEqual([]);
+  });
+});
