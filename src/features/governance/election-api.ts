@@ -265,8 +265,7 @@ export async function castOnlineVotingTestBallot(
 ): Promise<OnlineVotingTestCastReceipt> {
   return api.post<OnlineVotingTestCastReceipt>(
     `/api/governance/test/elections/${electionId}/online-voting/cast`,
-    { credential, selections },
-    { headers: { 'Idempotency-Key': idempotencyKey } },
+    { credential, selections, idempotency_key: idempotencyKey },
   );
 }
 
