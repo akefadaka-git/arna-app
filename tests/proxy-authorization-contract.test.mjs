@@ -107,6 +107,8 @@ test('election proxy entitlement API is separate from ballot casting', () => {
 
 test('review workspace exposes election proxy eligibility without exposing ballot casting', () => {
   assert.ok(view.includes('evaluateProxyElectionEligibility'));
+  assert.ok(view.includes('technical entitlement reservation are managed here'));
+  assert.ok(view.includes('legal/electorate activation remains a separate gate'));
   assert.ok(view.includes('reserveProxyElectionEntitlement'));
   assert.ok(view.includes('Check election voting eligibility'));
   assert.ok(view.includes('Reserve single-channel proxy entitlement'));
