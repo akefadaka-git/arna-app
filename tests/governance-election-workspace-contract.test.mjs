@@ -59,3 +59,25 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(page.includes('Online voting remains disabled'));
   assert.ok(page.includes('This workspace provides read-only election'));
 });
+
+
+const syntheticApi = readFileSync(new URL('../src/features/governance/synthetic-election-api.ts', import.meta.url), 'utf8');
+const syntheticPanel = readFileSync(new URL('../src/features/governance/SyntheticOnlineVotingPanel.vue', import.meta.url), 'utf8');
+const syntheticHarness = readFileSync(new URL('../src/test-harnesses/SyntheticVotingBrowserHarness.vue', import.meta.url), 'utf8');
+
+test('synthetic voting client covers the isolated API lifecycle without adding production routes', () => {
+  for (const endpoint of [
+    '/api/testing/governance/elections',
+    '/credentials',
+    '/ballots',
+    '/close',
+    '/tally',
+  ]) assert.ok(syntheticApi.includes(endpoint), `Missing synthetic API endpoint: ${endpoint}`);
+  assert.ok(syntheticPanel.includes('NOT A PRODUCTION FEATURE'));
+  assert.ok(syntheticPanel.includes('SYNTH-VOTER-101'));
+  assert.ok(syntheticPanel.includes('production election workspace controls remain disabled'));
+  assert.ok(syntheticHarness.includes('SyntheticOnlineVotingPanel'));
+  assert.ok(!routes.includes('SyntheticOnlineVotingPanel'));
+  assert.ok(!page.includes('SyntheticOnlineVotingPanel'));
+  assert.ok(!api.includes('/api/testing/governance/elections'));
+});
