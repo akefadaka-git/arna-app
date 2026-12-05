@@ -81,6 +81,7 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(page.getByText(/1 holders · 1 holdings · 1 source entries/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Proxy entitlements' }).click();
+    await page.getByText('1 audit events', { exact: true }).click();
     await expect(page.locator('.support-section').getByText('Approved proxy mandate')).toBeVisible();
     await expect(page.getByText('Channel:', { exact: false })).toBeVisible();
 
@@ -94,7 +95,7 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await page.getByRole('button', { name: 'Proxy entitlements' }).click();
     await expect(page.getByText(/only non-proxy channels are personal and physical/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /activate|appoint|verify|reconcile|reserve|consume|revoke|cast vote|submit ballot/i })).toHaveCount(0);
-    await expect(page.getByText(/does not create or verify authority evidence/i)).toBeVisible();
+    await expect(page.getByText(/This workspace provides read-only election and supporting-record views/i)).toBeVisible();
     await page.getByRole('button', { name: 'Manual ballots' }).click();
     await expect(page.getByText(/online voting remains disabled/i)).toBeVisible();
   });
