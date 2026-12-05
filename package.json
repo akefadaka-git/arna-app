@@ -76,7 +76,8 @@
     "build:finance": "npm run type-check && vite build --mode finance && node scripts/prepare-static-build.mjs finance",
     "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs",
     "test:launcher-grid-enhancement": "node --test tests/launcher-grid-enhancement.test.mjs",
-    "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs"
+    "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
+    "test:governance-election-workspace": "node --test tests/governance-election-workspace-contract.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
