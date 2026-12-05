@@ -264,8 +264,8 @@ jobs:
       - name: Verify Governance Election supporting records, two-channel safeguards and accessibility in Chromium
         shell: bash
         run: |
-          mkdir -p public/tests/fixtures
-          cat > public/tests/fixtures/governance-election-workspace-browser.html <<'EOF'
+          mkdir -p tests/fixtures
+          cat > tests/fixtures/governance-election-workspace-browser.html <<'EOF'
           <!doctype html>
           <html lang="am">
           <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARNA Election Workspace browser verification</title></head>
@@ -274,7 +274,7 @@ jobs:
           EOF
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite --mode workspace --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/governance-election-workspace-vite.log" 2>&1 &
           VITE_PID=$!
-          trap 'kill "$VITE_PID" 2>/dev/null || true; rm -f public/tests/fixtures/governance-election-workspace-browser.html' EXIT
+          trap 'kill "$VITE_PID" 2>/dev/null || true; rm -f tests/fixtures/governance-election-workspace-browser.html' EXIT
           for attempt in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-workspace-browser.html >/dev/null; then break; fi
             sleep 1
