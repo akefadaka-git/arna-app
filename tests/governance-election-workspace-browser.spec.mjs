@@ -81,7 +81,7 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(page.getByText(/1 holders · 1 holdings · 1 source entries/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Proxy entitlements' }).click();
-    await expect(page.getByText('Approved proxy mandate')).toBeVisible();
+    await expect(page.locator('.support-section').getByText('Approved proxy mandate')).toBeVisible();
     await expect(page.getByText('Channel:', { exact: false })).toBeVisible();
 
     await page.getByRole('button', { name: 'Manual ballots' }).click();
