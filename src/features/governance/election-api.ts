@@ -202,33 +202,33 @@ export interface ElectionManualBallotInventory {
 }
 
 export function listElectionManualBallots(electionId: number): Promise<ElectionManualBallotInventory> {
-  return api.get<ElectionManualBallotInventory>(\`/api/governance/elections/\${electionId}/manual-ballots\`);
+  return api.get<ElectionManualBallotInventory>(`/api/governance/elections/${electionId}/manual-ballots`);
 }
 
 export function allocateElectionManualBallots(electionId: number, serialPrefix: string, quantity: number): Promise<{ readonly count: number }> {
-  return api.post<{ readonly count: number }>(\`/api/governance/elections/\${electionId}/manual-ballots/allocate\`, {
+  return api.post<{ readonly count: number }>(`/api/governance/elections/${electionId}/manual-ballots/allocate`, {
     serial_prefix: serialPrefix,
     quantity,
   });
 }
 
 export function issueElectionManualBallot(electionId: number, ballotId: number, station: string, custodianId: number): Promise<unknown> {
-  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/issue\`, {
+  return api.post(`/api/governance/elections/${electionId}/manual-ballots/${ballotId}/issue`, {
     polling_station_code: station,
     custodian_id: custodianId,
   });
 }
 
 export function returnElectionManualBallot(electionId: number, ballotId: number, reason: string): Promise<unknown> {
-  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/return\`, { reason });
+  return api.post(`/api/governance/elections/${electionId}/manual-ballots/${ballotId}/return`, { reason });
 }
 
 export function spoilElectionManualBallot(electionId: number, ballotId: number, reason: string): Promise<unknown> {
-  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/spoil\`, { reason });
+  return api.post(`/api/governance/elections/${electionId}/manual-ballots/${ballotId}/spoil`, { reason });
 }
 
 export function replaceElectionManualBallot(electionId: number, ballotId: number, station: string, custodianId: number, reason: string): Promise<unknown> {
-  return api.post(\`/api/governance/elections/\${electionId}/manual-ballots/\${ballotId}/replace\`, {
+  return api.post(`/api/governance/elections/${electionId}/manual-ballots/${ballotId}/replace`, {
     polling_station_code: station,
     custodian_id: custodianId,
     reason,
