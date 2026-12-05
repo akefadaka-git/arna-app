@@ -55,6 +55,8 @@ jobs:
           done
           cat /tmp/arna-preview.log
           exit 1
+      - name: Run election workspace API and production-disabled contract regression
+        run: npm run test:governance-election-workspace
       - name: Run isolated online voting browser lifecycle
         env:
           GOVERNANCE_ELECTION_WORKSPACE_APP_URL: http://127.0.0.1:4183/
