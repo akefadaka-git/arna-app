@@ -36,6 +36,8 @@ async function installElectionApi(page) {
       data = { snapshot: { id: 901, version: 1, electorate_state: 'blocked_unverified' }, holders: [{ id: 1 }], holdings: [{ id: 1 }], source_entries: [{ id: 1 }], reconciliations: [] };
     } else if (path.endsWith('/proxy-entitlements')) {
       data = [{ id: 1001, election_id: 501, shareholder_id: 301, channel: 'proxy', proxy_authorization_id: 401, source_snapshot_id: 901, status: 'reserved', reserved_by: 14, reserved_at: '2026-12-02T10:00:00Z', consumed_by: null, consumed_at: null, revoked_by: null, revoked_at: null, revocation_reason: null, events: [{ id: 1, event_type: 'reserved', reason: 'Approved proxy mandate', created_at: '2026-12-02T10:00:00Z', actor_id: 14 }] }];
+    } else if (path.endsWith('/manual-ballots')) {
+      data = { ballots: [], online_voting: 'disabled' };
     } else {
       return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
     }
@@ -81,6 +83,10 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await page.getByRole('button', { name: 'Proxy entitlements' }).click();
     await expect(page.getByText('Approved proxy mandate')).toBeVisible();
     await expect(page.getByText('Channel:', { exact: false })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Manual ballots' }).click();
+    await expect(page.getByText('No manual ballot serials have been allocated.')).toBeVisible();
+    await expect(page.getByText(/online voting remains disabled/i)).toBeVisible();
   });
 
   test('keeps all governance and voting actions unavailable and preserves the two-channel rule', async ({ page }) => {
@@ -89,6 +95,8 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await expect(page.getByText(/only non-proxy channels are personal and physical/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /activate|appoint|verify|reconcile|reserve|consume|revoke|cast vote|submit ballot/i })).toHaveCount(0);
     await expect(page.getByText(/does not create or verify authority evidence/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Manual ballots' }).click();
+    await expect(page.getByText(/online voting remains disabled/i)).toBeVisible();
   });
 
   test('workspace has no automated WCAG violations', async ({ page }) => {
