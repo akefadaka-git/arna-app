@@ -154,7 +154,7 @@ async function allocateManualBallots(): Promise<void> {
   ballotNotice.value = '';
   try {
     const result = await allocateElectionManualBallots(selected.value.id, serialPrefix.value, allocationQuantity.value);
-    ballotNotice.value = \`\${result.count} physical ballot serials allocated to stock.\`;
+    ballotNotice.value = `${result.count} physical ballot serials allocated to stock.`;
     await refreshManualBallots();
   } catch (error) {
     ballotError.value = error instanceof Error ? error.message : 'Ballot stock allocation failed.';
