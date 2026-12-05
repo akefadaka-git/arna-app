@@ -103,5 +103,8 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await mountWorkspace(page);
     const results = await new AxeBuilder({ page }).include('.election-workspace').analyze();
     expect(results.violations).toEqual([]);
+    await page.getByRole('button', { name: 'Manual ballots' }).click();
+    const manualBallotResults = await new AxeBuilder({ page }).include('.election-workspace').analyze();
+    expect(manualBallotResults.violations).toEqual([]);
   });
 });
