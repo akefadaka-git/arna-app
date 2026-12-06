@@ -716,4 +716,62 @@ function onCloseButtonClick(): void {
     transition-duration: 1ms;
   }
 }
+
+
+/* Fusion refinement — elevated dialog with clear content hierarchy. */
+.modal::backdrop {
+  background-color: var(--arna-color-overlay-scrim);
+  backdrop-filter: blur(4px);
+}
+.modal__container {
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-xl);
+  background: linear-gradient(155deg, var(--arna-color-surface-overlay), var(--arna-color-surface-raised));
+  box-shadow: var(--arna-shadow-elevation-4);
+  overflow: hidden;
+}
+.modal__header {
+  position: relative;
+  gap: var(--arna-space-4);
+  padding-block: var(--arna-space-5);
+  border-block-end: 1px solid var(--arna-color-border-subtle);
+  background: linear-gradient(90deg, var(--arna-color-surface-raised), var(--arna-color-cloud-surface));
+}
+.modal__header::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--arna-space-4);
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--arna-color-action-primary);
+  border-radius: 0 var(--arna-radius-full) var(--arna-radius-full) 0;
+}
+.modal__title { letter-spacing: normal; }
+.modal__body { line-height: var(--arna-line-height-body); }
+.modal__footer {
+  background-color: var(--arna-color-surface-raised);
+  border-block-start-color: var(--arna-color-border-subtle);
+}
+.modal__close {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--arna-radius-lg);
+  transition: background-color var(--arna-duration-fast) var(--arna-easing-standard), color var(--arna-duration-fast) var(--arna-easing-standard);
+}
+.modal__close:hover { background-color: var(--arna-color-state-hover); color: var(--arna-color-text-primary); }
+@media (max-width: 639px) {
+  .modal__container {
+    width: calc(100vw - var(--arna-space-4));
+    max-width: calc(100vw - var(--arna-space-4));
+    border-radius: var(--arna-radius-lg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal__close { transition: none; }
+}
+@media (forced-colors: active) {
+  .modal__container { border: 1px solid CanvasText; }
+  .modal__header { background: Canvas; }
+}
+
 </style>
