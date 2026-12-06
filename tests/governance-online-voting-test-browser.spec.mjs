@@ -11,6 +11,21 @@ const election = {
 };
 
 test('isolated online voting browser lifecycle: credential, cast, receipt, duplicate rejection', async ({ page }) => {
+  const browserDiagnostics = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') browserDiagnostics.push(`console.error: ${message.text()}`);
+  });
+  page.on('pageerror', (error) => browserDiagnostics.push(`pageerror: ${error.message}`));
+  page.on('requestfailed', (request) => {
+    browserDiagnostics.push(`requestfailed: ${request.method()} ${request.url()} — ${request.failure()?.errorText ?? 'unknown'}`);
+  });
+  page.on('response', async (response) => {
+    if (response.url().includes('/api/governance/elections') && response.request().method() === 'GET') {
+      let body = '';
+      try { body = JSON.stringify(await response.json()); } catch { body = '<non-JSON response>'; }
+      browserDiagnostics.push(`election-list response: HTTP ${response.status()} ${body}`);
+    }
+  });
   if (liveApi) {
     const token = process.env.ARNA_E2E_TOKEN;
     const tenantId = process.env.ARNA_E2E_TENANT_ID;
@@ -70,7 +85,13 @@ test('isolated online voting browser lifecycle: credential, cast, receipt, dupli
 
   await page.goto(new URL('/workspace-entry/governance-election-workspace-browser.html', baseUrl).toString());
   await expect(page.locator('.election-workspace h1')).toHaveText('Board Election Workspace');
-  await page.getByRole('button', { name: /Synthetic Online Election/ }).click();
+  const electionButton = page.getByRole('button', { name: /Synthetic Online Election/ });
+  await expect.poll(async () => electionButton.count(), { timeout: 5000 }).toBeGreaterThan(0).catch(async (error) => {
+    console.error('Browser integration diagnostics:', JSON.stringify(browserDiagnostics));
+    console.error('Workspace rendered text:', await page.locator('body').innerText());
+    throw error;
+  });
+  await electionButton.click();
   await page.getByRole('button', { name: 'Manual ballots' }).click();
 
   const panel = page.getByRole('region', { name: 'Isolated online-voting test harness' });
