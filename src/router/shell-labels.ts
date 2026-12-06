@@ -438,7 +438,7 @@
  *   agree on the string.
  *
  *   The icon `layout-grid` is REUSED from the existing registry set —
- *   it is already used by the portal user menu's `go-to-workspace`
+ *   it is already used by the portal user menu's `authorized-platform-links`
  *   entry (added in v1.7.0) and is the LauncherTile component's
  *   documented default icon. No new icon name is introduced. The
  *   reuse is itself a corroboration of the v1.7.0 registry assumption:
@@ -522,7 +522,7 @@
  *   A new exported const `portalUserMenuItems` is added:
  *
  *     portalUserMenuItems = [
- *       { id: 'go-to-workspace',
+ *       { id: 'authorized-platform-links',
  *         label: 'ወደ ዓርና ወርክስፔስ',
  *         icon: 'layout-grid',
  *         permission: 'app.app.access' },
@@ -563,7 +563,7 @@
  *
  * If `layout-grid` is NOT in the registry, the correction is a
  * one-line substitution on BOTH entries' `icon` field (the portal's
- * `go-to-workspace` and the workspace's `dashboard`). The next-best
+ * `authorized-platform-links` and the workspace's `dashboard`). The next-best
  * candidates, in order of preference, are `grid`, `home`, `briefcase`.
  * `home` and `briefcase` are already used by existing leaves; reusing
  * them here would create visual ambiguity in a design review, so they
@@ -582,7 +582,7 @@
  * menu shows the "back to workspace" entry exactly when the caller
  * could actually reach the workspace. A shareholder who logs into the
  * portal sees only `logout`; a super_admin who logs into the portal
- * sees both `go-to-workspace` and `logout`.
+ * sees both `authorized-platform-links` and `logout`.
  *
  * This is the UX-level gate. The destination's own route guard is the
  * authoritative check; the destination's route also carries no
@@ -878,7 +878,7 @@
  *              the CR-DASH1 block §"The permission-less design".
  *              The icon `layout-grid` is reused from the existing
  *              registry set (already used by the portal's
- *              `go-to-workspace` entry as of v1.7.0). No new icon
+ *              `authorized-platform-links` entry as of v1.7.0). No new icon
  *              name is introduced. The label 'ዳሽቦርድ' matches the
  *              dashboard view's `pageTitle` in
  *              features/dashboard/labels.ts (CR-DASH1 file 1).
@@ -907,7 +907,7 @@
  *          existing nav items.
  *
  * 1.7.0  — portal user-menu extension (back-to-workspace). One new
- *          exported const `portalUserMenuItems` = [go-to-workspace]
+ *          exported const `portalUserMenuItems` = [authorized-platform-links]
  *          ++ arnaUserMenuItems. The new entry is gated on
  *          `app.app.access`. `arnaUserMenuItems` and both nav trees
  *          are byte-for-byte unchanged.
@@ -1106,7 +1106,7 @@
  *     logout            → 'log-out'       (LogOut)
  *
  * User menu — portal (portalUserMenuItems):
- *     go-to-workspace   → 'layout-grid'   (LayoutGrid)
+ *     authorized-platform-links   → 'layout-grid'   (LayoutGrid)
  *     logout            → 'log-out'       (LogOut)
  *
  * Thirteen distinct icon names are used across the seventeen
@@ -1122,7 +1122,7 @@
  * The 1.4.1 revision corrected one name (`credit-card` → `coins`). The
  * 1.5.0 revision added `handshake`. The 1.6.0 revision added `package`.
  * The 1.7.0 revision added `layout-grid` (for the portal's
- * `go-to-workspace` entry). The 1.8.0 revision REUSED `layout-grid` for
+ * `authorized-platform-links` entry). The 1.8.0 revision REUSED `layout-grid` for
  * the workspace dashboard nav item and ADDED `landmark` for the
  * workspace governance-bodies nav item. `landmark` is verified against
  * BaseIcon.vue v2.0.0 in this session.
