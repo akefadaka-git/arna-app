@@ -18,7 +18,7 @@ test('election API client calls only implemented custody, tally, recount and cer
   const api = await read('../src/features/governance/election-api.ts');
   for (const endpoint of [
     '/api/governance/elections?per_page=100',
-    '/ballot-box',
+    '/shareholder-source-snapshots',\n    '/electorate-acceptances',\n    '/ballot-credentials',\n    '/anonymous-ballots',\n    '/entitlement-claims',\n    '/ballot-box',
     '/ballot-box/open',
     '/ballot-box/custody-transfers',
     '/ballot-box/closure-proposals',
@@ -42,4 +42,29 @@ test('election workspace remains synthetic-only and keeps voter identity separat
   assert.ok(!view.includes('shareholder_id'));
   assert.ok(!view.includes('credential_id'));
   assert.ok(!view.includes('encrypted_choice'));
+});
+
+test('electorate acceptance and anonymous voting journeys use the exact API request contracts', async () => {
+  const api = await read('../src/features/governance/election-api.ts');
+  const view = await read('../src/features/governance/GovernanceElectionLifecycleView.vue');
+  for (const contract of [
+    'listSourceSnapshots', 'captureSourceSnapshot', 'reconcileSourceSnapshot',
+    'prepareElectorateAcceptance', 'acceptElectorate', 'reserveElectionEntitlement',
+    'issueElectionCredential', 'castAnonymousBallot', 'record_date_time',
+    'snapshot_id', 'legal_evidence', 'entitlement_claim_id',
+  ]) assert.ok(api.includes(contract), `Missing electorate/voting contract ${contract}`);
+  for (const marker of [
+    'governance.election.register.prepare', 'governance.election.register.reconcile',
+    'governance.election.register.accept.prepare', 'governance.election.register.accept.review',
+    'governance.election.entitlement.manage', 'governance.election.ballot.credential.issue',
+    'governance.election.ballot.cast',
+  ]) assert.ok(view.includes(marker), `Missing permission gate ${marker}`);
+  assert.ok(view.includes('data-testid="governance-electorate-journey"'));
+  assert.ok(view.includes('data-testid="governance-anonymous-voting-journey"'));
+  assert.ok(view.includes('credentialSecret.value = issued.credential'));
+  assert.ok(view.includes("ballotCredentialInput.value = ''"));
+  assert.ok(view.includes('ballotReceipt.value = result.receipt'));
+  assert.ok(!view.includes('localStorage'));
+  assert.ok(!view.includes('sessionStorage'));
+  assert.ok(!view.includes('shareholder_id:'));
 });

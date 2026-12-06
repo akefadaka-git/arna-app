@@ -23,6 +23,23 @@ export interface ElectionPage {
   readonly total: number;
 }
 
+export interface SourceSnapshot {
+  readonly id: number; readonly election_id: number; readonly version: number;
+  readonly record_date_time_utc: string; readonly source_digest: string; readonly manifest_digest: string;
+  readonly snapshot_state: string; readonly electorate_state: string; readonly prepared_by: number;
+  readonly reconciliations?: readonly { readonly id: number; readonly result: string; readonly reconciled_by: number; readonly observed_source_digest: string }[];
+}
+export interface ElectorateAcceptance {
+  readonly id: number; readonly snapshot_id: number; readonly state: 'pending_review' | 'accepted';
+  readonly prepared_by: number; readonly accepted_by: number | null; readonly acceptance_reason?: string | null;
+}
+export interface EntitlementReservation {
+  readonly eligible: boolean; readonly status: string; readonly claim_id?: number;
+  readonly shareholder_id: number; readonly channel: 'personal' | 'physical'; readonly reasons?: readonly string[];
+}
+export interface IssuedBallotCredential { readonly credential: string; readonly status: 'issued'; readonly notice: string; }
+export interface AnonymousBallotReceipt { readonly accepted: true; readonly receipt: string; readonly notice: string; }
+
 export interface BallotBox {
   readonly id: number;
   readonly tenant_id: number;
@@ -111,6 +128,33 @@ export interface CertifiedElectionResult {
 
 export async function listElections(): Promise<ElectionPage> {
   return api.get<ElectionPage>('/api/governance/elections?per_page=100');
+}
+
+export async function listSourceSnapshots(electionId: number): Promise<readonly SourceSnapshot[]> {
+  return api.get<readonly SourceSnapshot[]>(`/api/governance/elections/${electionId}/shareholder-source-snapshots`);
+}
+export async function captureSourceSnapshot(electionId: number, recordDateTime: string): Promise<SourceSnapshot> {
+  return api.post<SourceSnapshot>(`/api/governance/elections/${electionId}/shareholder-source-snapshots`, { record_date_time: recordDateTime });
+}
+export async function reconcileSourceSnapshot(electionId: number, snapshotId: number, reason: string): Promise<unknown> {
+  return api.post<unknown>(`/api/governance/elections/${electionId}/shareholder-source-snapshots/${snapshotId}/reconcile`, { reason });
+}
+export async function prepareElectorateAcceptance(electionId: number, input: {
+  snapshot_id: number; legal_evidence: readonly { type: string; file_id: number; sha256: string }[];
+}): Promise<ElectorateAcceptance> {
+  return api.post<ElectorateAcceptance>(`/api/governance/elections/${electionId}/electorate-acceptances`, input);
+}
+export async function acceptElectorate(electionId: number, acceptanceId: number, reason: string): Promise<ElectorateAcceptance> {
+  return api.post<ElectorateAcceptance>(`/api/governance/elections/${electionId}/electorate-acceptances/${acceptanceId}/accept`, { reason });
+}
+export async function reserveElectionEntitlement(electionId: number, shareholderId: number, channel: 'personal' | 'physical'): Promise<EntitlementReservation> {
+  return api.post<EntitlementReservation>(`/api/governance/elections/${electionId}/entitlement-claims`, { shareholder_id: shareholderId, channel });
+}
+export async function issueElectionCredential(electionId: number, claimId: number): Promise<IssuedBallotCredential> {
+  return api.post<IssuedBallotCredential>(`/api/governance/elections/${electionId}/ballot-credentials`, { entitlement_claim_id: claimId });
+}
+export async function castAnonymousBallot(electionId: number, credential: string, choice: readonly unknown[]): Promise<AnonymousBallotReceipt> {
+  return api.post<AnonymousBallotReceipt>(`/api/governance/elections/${electionId}/anonymous-ballots`, { credential, choice });
 }
 
 export async function getBallotBox(electionId: number): Promise<BallotBoxDetail> {

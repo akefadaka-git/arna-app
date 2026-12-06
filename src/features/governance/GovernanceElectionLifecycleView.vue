@@ -25,9 +25,16 @@ import type {
   TallyRecord,
 } from './election-api';
 
-const appName = import.meta.env.VITE_APP_NAME;
+const appName = import.meta.env.VITE_APP_NAME ?? 'ዓርና';
 const auth = useAuthStore();
 const elections = ref<readonly ElectionRecord[]>([]);
+const sourceSnapshots = ref<readonly SourceSnapshot[]>([]);
+const selectedSnapshotId = ref<number | null>(null);
+const acceptanceId = ref('');
+const acceptanceState = ref('');
+const entitlementClaimId = ref('');
+const credentialSecret = ref('');
+const ballotReceipt = ref('');
 const selectedElectionId = ref<number | null>(null);
 const boxDetail = ref<BallotBoxDetail | null>(null);
 const tallies = ref<readonly TallyRecord[]>([]);
@@ -37,6 +44,14 @@ const submitting = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
 
+const canViewRegister = computed(() => auth.hasPermission('governance.election.register.view'));
+const canPrepareSnapshot = computed(() => auth.hasPermission('governance.election.register.prepare'));
+const canReconcileSnapshot = computed(() => auth.hasPermission('governance.election.register.reconcile'));
+const canPrepareAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.prepare'));
+const canReviewAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.review'));
+const canReserveEntitlement = computed(() => auth.hasPermission('governance.election.entitlement.manage'));
+const canIssueCredential = computed(() => auth.hasPermission('governance.election.ballot.credential.issue'));
+const canCastBallot = computed(() => auth.hasPermission('governance.election.ballot.cast'));
 const canViewTallies = computed(() => auth.hasPermission('governance.election.tally.view'));
 const canManageBox = computed(() => auth.hasPermission('governance.election.ballot.box.manage'));
 const canCloseBox = computed(() => auth.hasPermission('governance.election.ballot.box.close'));
@@ -61,6 +76,26 @@ const canCertifyLatest = computed(() =>
     && latestTally.value.approved_by !== auth.userId),
 );
 
+const sourceRecordDateTime = ref(new Date().toISOString().slice(0, 16));
+const snapshotReconciliationReason = ref('');
+const legalEvidenceTypes = [
+  { key: 'adopted_resolution', label: 'Adopted resolution / የጸደቀ ውሳኔ' },
+  { key: 'legal_opinion', label: 'Legal opinion / የሕግ አስተያየት' },
+  { key: 'operative_constitution', label: 'Operative constitution / ወቅታዊ መተዳደሪያ ደንብ' },
+  { key: 'voting_rules', label: 'Voting rules / የድምፅ መስጫ ደንቦች' },
+] as const;
+const legalEvidenceInputs = ref({
+  adopted_resolution: { file_id: '', sha256: '' },
+  legal_opinion: { file_id: '', sha256: '' },
+  operative_constitution: { file_id: '', sha256: '' },
+  voting_rules: { file_id: '', sha256: '' },
+});
+const acceptanceReason = ref('');
+const entitlementShareholderId = ref('');
+const entitlementChannel = ref<'personal' | 'physical'>('personal');
+const ballotCredentialInput = ref('');
+const ballotChoiceJson = ref('[\n  { "candidate_id": 1, "rank": 1 }\n]');
+const sourceSnapshotNotice = 'A source snapshot is technical evidence only; it does not itself constitute an accepted electorate.';
 const openingCustodianId = ref(String(auth.userId ?? ''));
 const openingSeal = ref('');
 const transferToUserId = ref('');
@@ -115,7 +150,7 @@ async function loadSelectedElection(): Promise<void> {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const [boxResult, tallyResult, result] = await Promise.all([
+    const [boxResult, tallyResult, result, snapshotsResult] = await Promise.all([
       getBallotBox(selectedElectionId.value).catch(() => null),
       canViewTallies.value ? listElectionTallies(selectedElectionId.value) : Promise.resolve([]),
       canViewTallies.value ? getCertifiedElectionResult(selectedElectionId.value).catch(() => null) : Promise.resolve(null),
@@ -144,7 +179,78 @@ async function perform(action: () => Promise<unknown>, message: string): Promise
   }
 }
 
-async function handleOpenBox(): Promise<void> {
+
+async function handleCaptureSnapshot(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  await perform(async () => {
+    const snapshot = await captureSourceSnapshot(selectedElectionId.value!, sourceRecordDateTime.value);
+    selectedSnapshotId.value = snapshot.id;
+  }, 'Immutable shareholder source snapshot captured. Reconciliation is still required.');
+}
+async function handleReconcileSnapshot(): Promise<void> {
+  if (selectedElectionId.value === null || selectedSnapshotId.value === null) return;
+  await perform(() => reconcileSourceSnapshot(selectedElectionId.value!, selectedSnapshotId.value!, snapshotReconciliationReason.value),
+    'Snapshot reconciliation submitted. Verify the recorded result and reviewer independence.');
+}
+async function handlePrepareAcceptance(): Promise<void> {
+  if (selectedElectionId.value === null || selectedSnapshotId.value === null) return;
+  const legalEvidence = legalEvidenceTypes.map(({ key }) => ({
+    type: key, file_id: Number(legalEvidenceInputs.value[key].file_id),
+    sha256: legalEvidenceInputs.value[key].sha256.trim().toLowerCase(),
+  }));
+  if (legalEvidence.some(item => !Number.isInteger(item.file_id) || item.file_id < 1 || !/^[a-f0-9]{64}$/.test(item.sha256))) {
+    errorMessage.value = 'Enter a published tenant-owned file ID and exact SHA-256 digest for all four legal documents.';
+    return;
+  }
+  await perform(async () => {
+    const acceptance = await prepareElectorateAcceptance(selectedElectionId.value!, { snapshot_id: selectedSnapshotId.value!, legal_evidence: legalEvidence });
+    acceptanceId.value = String(acceptance.id);
+    acceptanceState.value = acceptance.state;
+  }, 'Electorate acceptance submitted for independent legal review.');
+}
+async function handleAcceptElectorate(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  const id = Number(acceptanceId.value);
+  if (!Number.isInteger(id) || id < 1) { errorMessage.value = 'Enter the acceptance record ID returned by preparation.'; return; }
+  await perform(async () => {
+    const accepted = await acceptElectorate(selectedElectionId.value!, id, acceptanceReason.value);
+    acceptanceState.value = accepted.state;
+  }, 'Electorate independently accepted. Credential issuance remains subject to current entitlement and authority checks.');
+}
+async function handleReserveEntitlement(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  const shareholderId = Number(entitlementShareholderId.value);
+  if (!Number.isInteger(shareholderId) || shareholderId < 1) { errorMessage.value = 'Enter a valid shareholder ID from the accepted electorate.'; return; }
+  await perform(async () => {
+    const reservation = await reserveElectionEntitlement(selectedElectionId.value!, shareholderId, entitlementChannel.value);
+    if (!reservation.eligible || !reservation.claim_id) throw new Error((reservation.reasons ?? ['Entitlement reservation blocked.']).join(' '));
+    entitlementClaimId.value = String(reservation.claim_id);
+  }, 'Voting entitlement reserved. No ballot credential has been issued yet.');
+}
+async function handleIssueCredential(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  const claimId = Number(entitlementClaimId.value);
+  if (!Number.isInteger(claimId) || claimId < 1) { errorMessage.value = 'Enter a valid reserved entitlement claim ID.'; return; }
+  await perform(async () => {
+    const issued = await issueElectionCredential(selectedElectionId.value!, claimId);
+    credentialSecret.value = issued.credential;
+    ballotCredentialInput.value = issued.credential;
+    ballotReceipt.value = '';
+  }, 'One-time synthetic credential issued. Copy it securely; it is not persisted by this App.');
+}
+async function handleCastBallot(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  let choice: unknown;
+  try { choice = JSON.parse(ballotChoiceJson.value); } catch { errorMessage.value = 'Ballot choice must be valid JSON.'; return; }
+  if (!Array.isArray(choice) || choice.length === 0) { errorMessage.value = 'Ballot choice must be a non-empty JSON array.'; return; }
+  await perform(async () => {
+    const result = await castAnonymousBallot(selectedElectionId.value!, ballotCredentialInput.value.trim(), choice);
+    ballotReceipt.value = result.receipt;
+    ballotCredentialInput.value = '';
+    credentialSecret.value = '';
+  }, 'Synthetic ballot accepted. The one-time credential has been cleared from this App view.');
+}
+\nasync function handleOpenBox(): Promise<void> {
   if (selectedElectionId.value === null) return;
   const custodianId = Number(openingCustodianId.value);
   if (!Number.isInteger(custodianId) || custodianId < 1) {
@@ -272,6 +378,82 @@ onMounted(() => { void loadElections(); });
     </section>
 
     <template v-if="selectedElectionId !== null">
+
+      <section class="election-lifecycle__panel" aria-labelledby="electorate-heading" data-testid="governance-electorate-journey">
+        <h2 id="electorate-heading">0. የመራጮች ምንጭ እና ሕጋዊ ተቀባይነት / Electorate source and legal acceptance</h2>
+        <p>{{ sourceSnapshotNotice }}</p>
+        <form v-if="canPrepareSnapshot" class="election-lifecycle__form" @submit.prevent="handleCaptureSnapshot">
+          <h3>Capture immutable shareholder snapshot / የአክሲዮን ባለቤቶች ምንጭ ቅጽበታዊ መዝገብ</h3>
+          <label>Record-date cutoff<input v-model="sourceRecordDateTime" type="datetime-local" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Capture snapshot</button>
+        </form>
+        <div v-if="canViewRegister" class="election-lifecycle__form">
+          <h3>Source snapshots / የምንጭ ቅጽበታዊ መዝገቦች</h3>
+          <label>Snapshot<select v-model.number="selectedSnapshotId">
+            <option :value="null" disabled>Select a captured snapshot</option>
+            <option v-for="snapshot in sourceSnapshots" :key="snapshot.id" :value="snapshot.id">#{{ snapshot.id }} · v{{ snapshot.version }} · {{ snapshot.electorate_state }} · {{ snapshot.source_digest.slice(0, 12) }}</option>
+          </select></label>
+          <p v-if="sourceSnapshots.length === 0">No source snapshots are available for this election.</p>
+          <article v-for="snapshot in sourceSnapshots.filter(item => item.id === selectedSnapshotId)" :key="snapshot.id" class="election-lifecycle__record">
+            <p>Snapshot #{{ snapshot.id }} · {{ snapshot.snapshot_state }} · electorate {{ snapshot.electorate_state }}</p>
+            <p>Prepared by #{{ snapshot.prepared_by }} · source digest <code>{{ snapshot.source_digest }}</code></p>
+            <p v-for="entry in snapshot.reconciliations ?? []" :key="entry.id">Reconciliation #{{ entry.id }} · {{ entry.result }} · reviewer #{{ entry.reconciled_by }}</p>
+          </article>
+          <form v-if="canReconcileSnapshot && selectedSnapshotId !== null" class="election-lifecycle__form" @submit.prevent="handleReconcileSnapshot">
+            <label>Independent reconciliation reason<input v-model="snapshotReconciliationReason" minlength="10" maxlength="2000" required /></label>
+            <button class="election-lifecycle__button" type="submit" :disabled="submitting">Reconcile source snapshot</button>
+          </form>
+        </div>
+        <form v-if="canPrepareAcceptance && selectedSnapshotId !== null" class="election-lifecycle__form" @submit.prevent="handlePrepareAcceptance">
+          <h3>Submit legal electorate evidence / የሕጋዊ መራጮች ማስረጃ ማቅረብ</h3>
+          <p>All four documents must already be published in tenant File Management. The API verifies each stored file's SHA-256 bytes.</p>
+          <div v-for="evidence in legalEvidenceTypes" :key="evidence.key" class="election-lifecycle__record">
+            <strong>{{ evidence.label }}</strong>
+            <label>Published file ID<input v-model="legalEvidenceInputs[evidence.key].file_id" type="number" min="1" required /></label>
+            <label>Exact SHA-256 digest<input v-model="legalEvidenceInputs[evidence.key].sha256" minlength="64" maxlength="64" pattern="[a-fA-F0-9]{64}" required /></label>
+          </div>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Submit for independent acceptance</button>
+        </form>
+        <form v-if="canReviewAcceptance" class="election-lifecycle__form" @submit.prevent="handleAcceptElectorate">
+          <h3>Independent acceptance review / ገለልተኛ የመራጮች ማጽደቅ</h3>
+          <label>Acceptance record ID<input v-model="acceptanceId" type="number" min="1" required /></label>
+          <label>Review decision reason<input v-model="acceptanceReason" minlength="20" maxlength="2000" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Accept electorate</button>
+          <small>Must differ from both the snapshot preparer and independent source reconciler. The API enforces this.</small>
+        </form>
+        <p v-if="acceptanceState">Last acceptance action: {{ acceptanceState }} · record #{{ acceptanceId || '—' }}</p>
+      </section>
+
+      <section class="election-lifecycle__panel" aria-labelledby="voting-heading" data-testid="governance-anonymous-voting-journey">
+        <h2 id="voting-heading">0.1 የድምፅ መስጫ መብት እና ሚስጥራዊ ድምፅ / Entitlement and anonymous ballot</h2>
+        <p>Only an accepted electorate and verified authority permit credential issuance. A reserved entitlement must belong to that snapshot. The ballot request contains only a one-time credential and choice payload.</p>
+        <form v-if="canReserveEntitlement" class="election-lifecycle__form" @submit.prevent="handleReserveEntitlement">
+          <h3>Reserve one voting channel / አንድ የድምፅ መስጫ መንገድ ማስያዝ</h3>
+          <label>Shareholder ID from accepted electorate<input v-model="entitlementShareholderId" type="number" min="1" required /></label>
+          <label>Voting channel<select v-model="entitlementChannel"><option value="personal">Personal / በግል</option><option value="physical">Physical / በአካል</option></select></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Reserve entitlement</button>
+        </form>
+        <form v-if="canIssueCredential" class="election-lifecycle__form" @submit.prevent="handleIssueCredential">
+          <h3>Issue one-time synthetic credential / አንድ ጊዜ የሚሠራ የሙከራ መለያ</h3>
+          <label>Reserved entitlement claim ID<input v-model="entitlementClaimId" type="number" min="1" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Issue credential once</button>
+          <p v-if="credentialSecret" role="alert">Credential shown once — copy securely. Held only in page memory; cleared after casting or reload.</p>
+          <code v-if="credentialSecret" class="election-lifecycle__secret">{{ credentialSecret }}</code>
+        </form>
+        <form v-if="canCastBallot" class="election-lifecycle__form" @submit.prevent="handleCastBallot">
+          <h3>Cast anonymous synthetic ballot / ማንነትን ሳያካትት ድምፅ መስጠት</h3>
+          <label>One-time credential<input v-model="ballotCredentialInput" type="password" minlength="64" maxlength="64" autocomplete="off" required /></label>
+          <label>Choice payload (JSON array)<textarea v-model="ballotChoiceJson" rows="5" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Cast ballot</button>
+          <small>Do not include shareholder, user, proxy, entitlement or credential identifiers in the choice payload.</small>
+        </form>
+        <div v-if="ballotReceipt" class="election-lifecycle__record" role="status">
+          <strong>Ballot accepted — save this receipt now</strong>
+          <code class="election-lifecycle__secret">{{ ballotReceipt }}</code>
+          <p>The receipt is not a voter identifier and cannot retrieve the marked ballot. Displayed only in this page session.</p>
+        </div>
+      </section>
+
       <section class="election-lifecycle__panel" aria-labelledby="box-heading">
         <h2 id="box-heading">1. የድምፅ መስጫ ሳጥን እና ጥበቃ / Ballot box and custody</h2>
         <template v-if="box">
@@ -401,7 +583,7 @@ onMounted(() => { void loadElections(); });
 .election-lifecycle__panel label { display:flex; flex-direction:column; gap:.35rem; color:var(--arna-color-text-secondary); font-weight:600; }
 .election-lifecycle input,.election-lifecycle select,.election-lifecycle textarea { width:100%; min-height:2.6rem; padding:.55rem .7rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-sm); color:var(--arna-color-text-primary); background:var(--arna-color-surface-page); font:inherit; }
 .election-lifecycle textarea { min-height:7rem; font-family:ui-monospace,monospace; }
-.election-lifecycle__form { display:grid; gap:.8rem; padding:1rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-md); }
+.election-lifecycle__secret { display:block; overflow-wrap:anywhere; padding:.75rem; border:1px dashed var(--arna-color-border-subtle); border-radius:var(--arna-radius-sm); user-select:all; }\n.election-lifecycle__form { display:grid; gap:.8rem; padding:1rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-md); }
 .election-lifecycle__grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.7rem; }
 .election-lifecycle__facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.75rem; margin:0; }
 .election-lifecycle__facts div { min-width:0; padding:.7rem; border-radius:var(--arna-radius-sm); background:var(--arna-color-surface-raised); }
