@@ -68,3 +68,13 @@ test('electorate acceptance and anonymous voting journeys use the exact API requ
   assert.ok(!view.includes('sessionStorage'));
   assert.ok(!view.includes('shareholder_id:'));
 });
+
+test('ballot choice payload rejects identity-bearing fields recursively before anonymous cast', async () => {
+  const view = await read('../src/features/governance/GovernanceElectionLifecycleView.vue');
+  assert.ok(view.includes('const forbiddenBallotChoiceKeys = new Set'));
+  assert.ok(view.includes('function containsIdentityField(value: unknown)'));
+  assert.ok(view.includes('if (containsIdentityField(choice))'));
+  for (const key of ['shareholder_id', 'user_id', 'person_id', 'voter_id', 'proxy_authorization_id', 'entitlement_claim_id', 'credential_id']) {
+    assert.ok(view.includes(`'${key}'`), `Missing identity-field rejection for ${key}`);
+  }
+});

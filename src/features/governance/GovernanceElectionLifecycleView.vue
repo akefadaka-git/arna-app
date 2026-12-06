@@ -124,6 +124,21 @@ const recountReason = ref('');
 const certificationEvidenceReference = ref('');
 const certificationReason = ref('');
 
+
+const forbiddenBallotChoiceKeys = new Set([
+  'shareholder_id', 'user_id', 'person_id', 'voter_id', 'proxy_authorization_id',
+  'entitlement_claim_id', 'credential_id', 'email', 'phone', 'full_name', 'name',
+]);
+function containsIdentityField(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(containsIdentityField);
+  if (value !== null && typeof value === 'object') {
+    return Object.entries(value as Record<string, unknown>).some(([key, nested]) =>
+      forbiddenBallotChoiceKeys.has(key.toLowerCase()) || containsIdentityField(nested),
+    );
+  }
+  return false;
+}
+
 function displayTitle(election: ElectionRecord): string {
   return election.title_am || election.title_en || election.code;
 }
@@ -260,6 +275,10 @@ async function handleCastBallot(): Promise<void> {
   let choice: unknown;
   try { choice = JSON.parse(ballotChoiceJson.value); } catch { errorMessage.value = 'Ballot choice must be valid JSON.'; return; }
   if (!Array.isArray(choice) || choice.length === 0) { errorMessage.value = 'Ballot choice must be a non-empty JSON array.'; return; }
+  if (containsIdentityField(choice)) {
+    errorMessage.value = 'Ballot choices cannot contain shareholder, voter, user, proxy, entitlement, credential or contact identifiers.';
+    return;
+  }
   await perform(async () => {
     const result = await castAnonymousBallot(selectedElectionId.value!, ballotCredentialInput.value.trim(), choice);
     ballotReceipt.value = result.receipt;
