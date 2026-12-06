@@ -223,6 +223,40 @@ export interface RegisterRequest {
   readonly tenant_id?: number;
 }
 
+export interface OnboardingProfile {
+  readonly first_name_am: string | null;
+  readonly father_name_am: string | null;
+  readonly grandfather_name_am: string | null;
+  readonly first_name_en: string | null;
+  readonly father_name_en: string | null;
+  readonly grandfather_name_en: string | null;
+  readonly address: string | null;
+}
+export type OnboardingProfileUpdate = Partial<OnboardingProfile>;
+
+export interface RecoveryPreview {
+  readonly requested_count: number;
+  readonly eligible_count: number;
+  readonly pending_count: number;
+  readonly excluded_count: number;
+  readonly eligible: readonly { readonly id: number; readonly email: string; readonly name: string }[];
+  readonly pending_user_ids: readonly number[];
+  readonly excluded_user_ids: readonly number[];
+  readonly maximum_batch_size: number;
+}
+export interface RecoveryBatchItem {
+  readonly user_id: number;
+  readonly email: string;
+  readonly recovery_token: string;
+}
+export interface RecoveryBatchRequest {
+  readonly user_ids: readonly number[];
+  readonly authenticator: 'google_authenticator';
+  readonly code: string;
+  readonly knowledge_factor_type: 'password';
+  readonly knowledge_proof: string;
+}
+
 /**
  * POST /api/password/email request body.
  */
@@ -314,6 +348,26 @@ export function refreshToken(): Promise<TokenRefreshResponse> {
  */
 export function fetchCurrentUser(): Promise<AuthUser> {
   return api.get<AuthUser>('/api/user');
+}
+
+/** Retrieve the authenticated account's first-login profile fields. */
+export function fetchOnboardingProfile(): Promise<{ readonly onboarding_required: boolean; readonly profile: OnboardingProfile }> {
+  return api.get('/api/onboarding/profile');
+}
+
+/** Submit only values that fill currently blank profile fields. */
+export function completeOnboardingProfile(payload: OnboardingProfileUpdate): Promise<{ readonly onboarding_required: boolean }> {
+  return api.post('/api/onboarding/profile', payload);
+}
+
+/** Read-only preview of a super-admin-selected recovery batch. */
+export function previewRecoveryBatch(user_ids: readonly number[]): Promise<RecoveryPreview> {
+  return api.post('/api/admin/users/password-recovery-batch/preview', { user_ids });
+}
+
+/** Issue one-time tokens after TOTP + current-password step-up approval. */
+export function issueRecoveryBatch(payload: RecoveryBatchRequest): Promise<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
+  return api.post('/api/admin/users/password-recovery-batch', payload);
 }
 
 /**
