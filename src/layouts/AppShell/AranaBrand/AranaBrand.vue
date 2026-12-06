@@ -454,11 +454,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useLocaleStore } from '@/stores/locale';
 import { aranaBrandLabels } from '@/router/shell-labels';
 
-const localeStore = useLocaleStore();
-const tagline = computed(() => localeStore.locale === 'en'
+const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
+  locale: 'am',
+});
+const tagline = computed(() => props.locale === 'en'
   ? aranaBrandLabels.tagline.en
   : aranaBrandLabels.tagline.am);
 </script>
