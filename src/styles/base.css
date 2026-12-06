@@ -102,7 +102,7 @@
  *   · `color-scheme: light` on `<html>` prevents the browser from
  *     applying its dark-mode defaults to form controls, scrollbars,
  *     and autofill backgrounds. It overrides the
- *     `<meta name="color-scheme" content="light dark">` in each entry's
+ *     `<meta name="color-scheme" content="light">` in each entry's
  *     index.html. The ARNA design system ships no dark theme; the
  *     declaration makes that explicit at the stylesheet level.
  *
