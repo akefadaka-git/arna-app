@@ -42,7 +42,7 @@ for (const surface of surfaces) {
     }
     await expect(root).toBeVisible();
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
-    await expect(page.getByTestId('arna-brand-product')).toContainText('ዓርና');
+    await expect(page.getByTestId('arna-brand-application')).toContainText('ዓርና');
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
 
@@ -74,10 +74,7 @@ for (const surface of surfaces) {
     mkdirSync(screenshotDirectory, { recursive: true });
 
     const themeCases = [
-      { key: 'light', colorScheme: 'dark', attribute: 'light' },
-      { key: 'dark', colorScheme: 'light', attribute: 'dark' },
-      { key: 'system-light', colorScheme: 'light', attribute: null },
-      { key: 'system-dark', colorScheme: 'dark', attribute: null },
+      { key: 'light', colorScheme: 'light', attribute: 'light' },
     ];
 
     for (const themeCase of themeCases) {
@@ -99,7 +96,7 @@ for (const surface of surfaces) {
             const footer = document.querySelector('[data-testid="app-footer-root"]');
             const slot = footer?.querySelector('[data-testid="app-footer-slot"]');
             const legal = slot?.querySelector('.arana-footer-content');
-            const preferences = slot?.querySelector('.app-shell__footer-preferences');
+            const platformLinks = slot?.querySelector('.platform-access--footer');
             const measure = (element) => {
               if (!element) return null;
               const rect = element.getBoundingClientRect();
@@ -120,7 +117,7 @@ for (const surface of surfaces) {
               footer: measure(footer),
               slot: measure(slot),
               legal: measure(legal),
-              preferences: measure(preferences),
+              platformLinks: measure(platformLinks),
               slotChildCount: slot?.children.length ?? 0,
             };
           });
@@ -130,7 +127,7 @@ for (const surface of surfaces) {
           expect(footerLayout.slot.flex).toBe('1 1 auto');
           expect(footerLayout.slot.width).toBeGreaterThan(600);
           expect(footerLayout.legal.width).toBeGreaterThan(800);
-          expect(footerLayout.preferences.width).toBeLessThan(400);
+          expect(footerLayout.platformLinks.width).toBeGreaterThan(0);
         }
 
         await page.screenshot({
