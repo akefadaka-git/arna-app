@@ -31,6 +31,7 @@ function forward(req, res) {
   }
 
   const headers = { ...req.headers };
+  if (target.stripPrefix && !headers.origin) headers.origin = 'https://'+host;
   headers.host = '127.0.0.1:'+target.port;
   headers['x-forwarded-proto'] = 'https';
   headers['x-forwarded-host'] = host;
