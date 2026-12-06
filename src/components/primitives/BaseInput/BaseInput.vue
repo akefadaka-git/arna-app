@@ -83,7 +83,7 @@
       is present, the focus ring outlines the entire input region, not
       just the text field.
 
-   3. The wrapper carries the "invalid" visual state (crimson border)
+   3. The wrapper carries the "invalid" visual state (danger red border)
       in one place, so the input itself never needs to know about
       validity styling.
 
