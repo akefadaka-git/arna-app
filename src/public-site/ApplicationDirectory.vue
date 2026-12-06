@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 
 const locale = ref<'am' | 'en'>('am');
 const copy = computed(() => locale.value === 'am' ? {
@@ -53,7 +52,6 @@ const applications = [
       <nav aria-label="Public navigation">
         <a href="https://api.maalearna.com.et/">{{ copy.home }}</a>
         <button type="button" class="locale-button" @click="locale = locale === 'am' ? 'en' : 'am'">{{ copy.language }}</button>
-        <ThemePreferenceControl />
       </nav>
     </header>
     <main class="directory-main">
