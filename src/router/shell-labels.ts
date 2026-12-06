@@ -1754,13 +1754,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     icon: 'landmark',
     permission: 'governance.body.view',
   },
-  {
+  ...(import.meta.env.DEV ? [{
     id: 'governance-elections',
     label: 'የቦርድ ምርጫ አስተዳደር',
     to: '/governance/elections',
     icon: 'landmark',
     permission: 'governance.election.view',
-  },
+  }] : []),
   {
     id: 'governance-proxies',
     label: 'የውክልና ማረጋገጫ',
