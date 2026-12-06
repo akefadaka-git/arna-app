@@ -69,7 +69,9 @@ function displayName(application: LauncherApplication): string {
 .platform-access--sidebar ul { display: grid; gap: var(--arna-space-1); }
 .platform-access--sidebar a { display: block; padding-block: var(--arna-space-1); }
 .platform-access--footer ul { justify-content: flex-end; }
-@media (max-width: 639px) { .platform-access--header ul { inset-inline-start: 0; inset-inline-end: auto; } }
+@media (max-width: 639px) {
+  .platform-access--header ul { position: static; min-width: 0; margin-block-start: var(--arna-space-2); box-shadow: none; }
+}
 @media (forced-colors: active) {
   .platform-access a { color: LinkText; text-decoration: underline; }
   .platform-access--header summary { border-color: ButtonText; color: ButtonText; }
