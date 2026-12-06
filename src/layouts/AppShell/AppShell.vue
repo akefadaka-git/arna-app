@@ -991,7 +991,4 @@ function onMaintenanceDismiss(): void {
   }
 }
 
-@media (min-width: 900px) {
-}
-
 </style>
