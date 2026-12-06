@@ -127,6 +127,9 @@ jobs:
       - name: Verify five-domain Finance host, shared shell and application-access contracts
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:finance-host-contract
+      - name: Verify authenticated platform links and public navigation boundary
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        run: npm run test:platform-access-links-contract
       - name: Verify launcher search, category filtering and empty states
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:launcher-grid-enhancement
