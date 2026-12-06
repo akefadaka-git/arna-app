@@ -404,7 +404,8 @@ function clearAllStores(): void {
  * never sent, so no credential-specific messaging applies.
  */
 export type LoginResult =
-  | { readonly status: 'authenticated' }\n  | { readonly status: 'password-change-required' }
+  | { readonly status: 'authenticated' }
+  | { readonly status: 'password-change-required' }
   | {
       readonly status: 'mfa-required';
       readonly challengeToken: string;
@@ -422,11 +423,16 @@ async function establishSession(response: LoginSuccessResponse): Promise<void> {
       email: response.user.email,
       locale: response.user.locale,
       default_tenant_id: response.user.default_tenant_id,
+      must_change_password: response.user.must_change_password ?? false,
       roles: [],
       permissions: [],
       tenants: [],
     },
   });
+
+  if (response.user.must_change_password === true) {
+    return;
+  }
 
   try {
     const fullUser = await authApi.fetchCurrentUser();
@@ -465,7 +471,9 @@ export async function login(
   }
 
   await establishSession(response);
-  return { status: 'authenticated' };
+  return response.user.must_change_password === true
+    ? { status: 'password-change-required' }
+    : { status: 'authenticated' };
 }
 
 /**
