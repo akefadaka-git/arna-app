@@ -70,12 +70,28 @@ async function installElectionApi(page) {
     }
 
     const upstreamResponse = await route.fetch({ url: upstreamUrl, headers });
+    const setCookieNames: string[] = [];
     for (const header of await upstreamResponse.headersArray()) {
       if (header.name.toLowerCase() !== 'set-cookie') continue;
       const cookiePair = header.value.split(';', 1)[0];
       const separator = cookiePair.indexOf('=');
-      if (separator > 0) syntheticSessionCookies.set(cookiePair.slice(0, separator), cookiePair.slice(separator + 1));
+      if (separator > 0) {
+        const cookieName = cookiePair.slice(0, separator);
+        syntheticSessionCookies.set(cookieName, cookiePair.slice(separator + 1));
+        setCookieNames.push(cookieName);
+      }
     }
+    console.log(
+      'SYNTHETIC_VOTING_PROXY:',
+      route.request().method(),
+      requestUrl.pathname,
+      'status=',
+      upstreamResponse.status(),
+      'forwardedCookies=',
+      [...syntheticSessionCookies.keys()].join(',') || '(none)',
+      'setCookies=',
+      setCookieNames.join(',') || '(none)',
+    );
     await route.fulfill({ response: upstreamResponse });
   });
 }
