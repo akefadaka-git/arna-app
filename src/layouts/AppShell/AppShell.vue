@@ -774,8 +774,8 @@ function onMaintenanceDismiss(): void {
     >
       <slot name="footer">
         <AranaFooterContent />
-        <PlatformAccessLinks variant="footer" :applications="launcherStore.applications" :locale="localeStore.locale" />
       </slot>
+      <PlatformAccessLinks variant="footer" :applications="launcherStore.applications" :locale="localeStore.locale" />
     </AppFooter>
 
     <!-- ============================================================
