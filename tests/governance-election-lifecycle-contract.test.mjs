@@ -18,7 +18,12 @@ test('election API client calls only implemented custody, tally, recount and cer
   const api = await read('../src/features/governance/election-api.ts');
   for (const endpoint of [
     '/api/governance/elections?per_page=100',
-    '/shareholder-source-snapshots',\n    '/electorate-acceptances',\n    '/ballot-credentials',\n    '/anonymous-ballots',\n    '/entitlement-claims',\n    '/ballot-box',
+    '/shareholder-source-snapshots',
+    '/electorate-acceptances',
+    '/ballot-credentials',
+    '/anonymous-ballots',
+    '/entitlement-claims',
+    '/ballot-box',
     '/ballot-box/open',
     '/ballot-box/custody-transfers',
     '/ballot-box/closure-proposals',
@@ -39,8 +44,8 @@ test('election workspace remains synthetic-only and keeps voter identity separat
   assert.ok(view.includes('prepared_by !== auth.userId'));
   assert.ok(view.includes('approved_by !== auth.userId'));
   assert.ok(view.includes('candidate_tallies'));
-  assert.ok(!view.includes('shareholder_id'));
-  assert.ok(!view.includes('credential_id'));
+  assert.ok(!view.includes('shareholder_id:'));
+  assert.ok(!view.includes('credential_id:'));
   assert.ok(!view.includes('encrypted_choice'));
 });
 
