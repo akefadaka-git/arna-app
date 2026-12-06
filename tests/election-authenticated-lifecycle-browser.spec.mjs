@@ -33,7 +33,12 @@ async function loginActor(browser, fixture, role) {
   const login = await loginPromise;
   expect(login.status(), role+' must authenticate against the isolated MySQL API').toBe(200);
   await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
-  await page.goto(appBaseUrl+'/governance/elections');
+  await page.goto(appBaseUrl+'/workspace-entry/');
+  await page.evaluate(() => {
+    window.history.pushState({}, '', '/governance/elections');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page).toHaveURL(/\\/governance\\/elections$/);
   await expect(page.getByTestId('governance-electorate-journey')).toBeVisible();
   await expect(page.getByText('SYNTHETIC ELECTION — NOT FOR PRODUCTION')).toBeVisible();
   return { context, page };
