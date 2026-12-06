@@ -55,10 +55,27 @@ const panelLoading = ref(false);
 const snapshotDetailLoading = ref(false);
 const error = ref('');
 const page = ref(1);
+const searchQuery = ref('');
+const statusFilter = ref('all');
+const custodyConfirmed = ref(false);
 const total = ref(0);
 const lastPage = ref(1);
 const canGoBack = computed(() => page.value > 1);
 const canGoForward = computed(() => page.value < lastPage.value);
+const statusOptions = computed(() => [...new Set(elections.value.map((item) => item.status))].sort());
+const filteredElections = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase();
+  return elections.value.filter((item) => {
+    const matchesQuery = !query || [item.title_en, item.title_am, item.code, item.status]
+      .some((value) => String(value ?? '').toLocaleLowerCase().includes(query));
+    return matchesQuery && (statusFilter.value === 'all' || item.status === statusFilter.value);
+  });
+});
+const statusCounts = computed(() => ({
+  total: elections.value.length,
+  active: elections.value.filter((item) => ['active', 'open', 'in_progress'].includes(item.status.toLowerCase())).length,
+  draft: elections.value.filter((item) => ['draft', 'pending'].includes(item.status.toLowerCase())).length,
+}));
 
 async function load(): Promise<void> {
   loading.value = true;
@@ -169,6 +186,7 @@ async function allocateManualBallots(): Promise<void> {
 function beginBallotAction(ballot: ElectionManualBallot, action: 'issue' | 'return' | 'spoil' | 'replace'): void {
   activeBallotAction.value = { id: ballot.id, action };
   custodyReason.value = '';
+  custodyConfirmed.value = false;
   custodyStation.value = ballot.polling_station_code ?? '';
   custodyCustodianId.value = ballot.current_custodian_id;
   ballotError.value = '';
@@ -178,6 +196,10 @@ function beginBallotAction(ballot: ElectionManualBallot, action: 'issue' | 'retu
 async function submitCustodyAction(): Promise<void> {
   if (!selected.value || !activeBallotAction.value) return;
   const { id, action } = activeBallotAction.value;
+  if (!custodyConfirmed.value) {
+    ballotError.value = 'Confirm the physical custody details before submitting.';
+    return;
+  }
   ballotBusy.value = true;
   ballotError.value = '';
   ballotNotice.value = '';
@@ -199,6 +221,7 @@ async function submitCustodyAction(): Promise<void> {
     }
     ballotNotice.value = 'Custody event recorded.';
     activeBallotAction.value = null;
+    custodyConfirmed.value = false;
     await refreshManualBallots();
   } catch (error) {
     ballotError.value = error instanceof Error ? error.message : 'The custody operation was rejected.';
@@ -233,15 +256,27 @@ onMounted(load);
 
     <p v-if="error" class="notice" role="alert">{{ error }}</p>
     <p v-if="loading" class="muted" role="status">Loading election records…</p>
-    <section v-else class="workspace-grid">
+    <section v-else class="workspace-content">
+      <section class="overview-grid" aria-label="Election register summary">
+        <article class="overview-card"><span class="overview-label">Tenant election records</span><strong>{{ total }}</strong><small>Across all register pages</small></article>
+        <article class="overview-card"><span class="overview-label">Current page</span><strong>{{ statusCounts.total }}</strong><small>Loaded records · page {{ page }}</small></article>
+        <article class="overview-card"><span class="overview-label">Active / open</span><strong>{{ statusCounts.active }}</strong><small>Current page only</small></article>
+        <article class="overview-card"><span class="overview-label">Draft / pending</span><strong>{{ statusCounts.draft }}</strong><small>Current page only</small></article>
+      </section>
+      <div class="workspace-grid">
       <div class="panel election-list">
         <div class="panel-heading">
           <h2>Election register</h2>
           <span>{{ total }} records</span>
         </div>
-        <p v-if="elections.length === 0" class="muted">No election records are available in this tenant.</p>
+        <div class="register-filters">
+          <label>Search elections <input v-model="searchQuery" type="search" placeholder="Title, code or status" autocomplete="off"></label>
+          <label>Filter by status <select v-model="statusFilter"><option value="all">All statuses</option><option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option></select></label>
+        </div>
+        <p v-if="elections.length === 0" class="muted" role="status">No election records are available in this tenant.</p>
+        <p v-else-if="filteredElections.length === 0" class="muted" role="status">No elections match the current search and status filter. Clear the filters to see the current page.</p>
         <button
-          v-for="election in elections"
+          v-for="election in filteredElections"
           :key="election.id"
           type="button"
           class="election-row"
@@ -249,7 +284,8 @@ onMounted(load);
           @click="openElection(election)"
         >
           <span class="record-title">{{ election.title_en || election.title_am || election.code }}</span>
-          <span class="record-meta">{{ election.code }} · {{ election.status }}</span>
+          <span class="record-meta">{{ election.code }}</span>
+          <span class="state">{{ election.status }}</span>
         </button>
         <div class="pagination">
           <button class="secondary" type="button" :disabled="!canGoBack" @click="page = Math.max(1, page - 1); load()">Previous</button>
@@ -262,6 +298,13 @@ onMounted(load);
         <template v-if="selected">
           <p class="eyebrow">ELECTION DETAIL</p>
           <h2>{{ selected.title_en || selected.title_am || selected.code }}</h2>
+          <section class="detail-summary" aria-label="Selected election record counts">
+            <div><strong>{{ authorityEvidence.length }}</strong><span>Authority records</span></div>
+            <div><strong>{{ committeeMembers.length }}</strong><span>Committee appointments</span></div>
+            <div><strong>{{ sourceSnapshots.length }}</strong><span>Source snapshots</span></div>
+            <div><strong>{{ proxyEntitlements.length }}</strong><span>Proxy claims</span></div>
+            <div><strong>{{ manualBallots.length }}</strong><span>Physical stock records</span></div>
+          </section>
           <dl class="election-facts">
             <div><dt>Reference</dt><dd>{{ selected.code }}</dd></div>
             <div><dt>Status</dt><dd>{{ selected.status }}</dd></div>
@@ -290,7 +333,7 @@ onMounted(load);
           </nav>
           <p v-if="panelLoading" class="muted" role="status">Loading supporting records…</p>
 
-          <section v-if="activePanel === 'authority'" class="support-section">
+          <section v-if="activePanel === 'authority'" class="support-section" aria-label="Authority evidence">
             <h3>Authority evidence</h3>
             <p v-if="panelErrors.authority" class="notice" role="alert">{{ panelErrors.authority }}</p>
             <p v-else-if="!panelLoading && authorityEvidence.length === 0" class="muted">No authority evidence records are available.</p>
@@ -306,7 +349,7 @@ onMounted(load);
             </article>
           </section>
 
-          <section v-if="activePanel === 'committee'" class="support-section">
+          <section v-if="activePanel === 'committee'" class="support-section" aria-label="Committee roster">
             <h3>Committee roster</h3>
             <p v-if="panelErrors.committee" class="notice" role="alert">{{ panelErrors.committee }}</p>
             <p v-else-if="!panelLoading && committeeMembers.length === 0" class="muted">No committee appointment records are available.</p>
@@ -319,7 +362,7 @@ onMounted(load);
             </article>
           </section>
 
-          <section v-if="activePanel === 'register'" class="support-section">
+          <section v-if="activePanel === 'register'" class="support-section" aria-label="Shareholder source snapshots">
             <h3>Shareholder source snapshots</h3>
             <p class="safeguard">Technical source evidence only. The electorate remains blocked_unverified; matching digests do not establish legal ownership or voting rights.</p>
             <p v-if="panelErrors.register" class="notice" role="alert">{{ panelErrors.register }}</p>
@@ -341,7 +384,7 @@ onMounted(load);
           </section>
 
 
-          <section v-if="activePanel === 'ballots'" class="support-section">
+          <section v-if="activePanel === 'ballots'" class="support-section" aria-label="Physical ballot custody">
             <h3>Physical ballot inventory and custody</h3>
             <p class="safeguard">Physical stock control only. This does not issue a ballot to a shareholder, consume an entitlement, record a marked choice or count votes. Custody operations are blocked by the API until election authority is independently verified. Online voting remains disabled.</p>
             <OnlineVotingTestPanel v-if="onlineVotingTestUi && selected" :election-id="selected.id" />
@@ -371,8 +414,9 @@ onMounted(load);
                 <label v-if="['issue','replace'].includes(activeBallotAction.action)">Polling station code <input v-model="custodyStation" maxlength="40" required></label>
                 <label v-if="['issue','replace'].includes(activeBallotAction.action)">Custodian user ID <input v-model.number="custodyCustodianId" type="number" min="1" required></label>
                 <label v-if="['return','spoil','replace'].includes(activeBallotAction.action)">Reason <textarea v-model="custodyReason" minlength="3" maxlength="2000" required></textarea></label>
+                <label class="custody-confirmation"><input v-model="custodyConfirmed" type="checkbox"> I confirm this physical custody event and its recorded details. This does not authorize ballot marking, vote casting or counting.</label>
                 <div class="ballot-action-buttons">
-                  <button type="submit" class="secondary" :disabled="ballotBusy">Confirm custody event</button>
+                  <button type="submit" class="secondary" :disabled="ballotBusy || !custodyConfirmed">Confirm custody event</button>
                   <button type="button" class="secondary" :disabled="ballotBusy" @click="activeBallotAction = null">Cancel</button>
                 </div>
               </form>
@@ -383,7 +427,7 @@ onMounted(load);
             </article>
           </section>
 
-          <section v-if="activePanel === 'proxy'" class="support-section">
+          <section v-if="activePanel === 'proxy'" class="support-section" aria-label="Proxy entitlements">
             <h3>Proxy and channel entitlements</h3>
             <p class="safeguard">Proxy is representation attached to an entitlement, not a third voting channel. The only non-proxy channels are personal and physical. This workspace cannot reserve, consume or revoke claims.</p>
             <p v-if="panelErrors.proxy" class="notice" role="alert">{{ panelErrors.proxy }}</p>
@@ -410,6 +454,7 @@ onMounted(load);
           <p class="muted">Choose a record to inspect its lifecycle, authority evidence, committee roster, shareholder snapshots and proxy entitlements.</p>
         </div>
       </section>
+      </div>
     </section>
 
     <footer class="safeguard">
@@ -425,16 +470,26 @@ onMounted(load);
 .eyebrow { font-size: .72rem; letter-spacing: .12em; font-weight: 700; opacity: .7; }
 .muted, .panel-heading span { color: var(--color-muted, #687386); }
 .record-meta { color: #566174; }
+ .workspace-content { display: grid; gap: 1rem; min-width: 0; }
+.overview-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.overview-card, .detail-summary > div { display: grid; gap: .25rem; min-width: 0; padding: .9rem 1rem; border: 1px solid var(--color-border, #d9dee7); border-radius: .8rem; background: var(--color-surface, white); }
+.overview-card strong, .detail-summary strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.overview-label, .detail-summary span { color: var(--color-muted, #687386); font-size: .82rem; }
 .workspace-grid { display: grid; grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.7fr); gap: 1rem; align-items: start; }
 .panel { border: 1px solid var(--color-border, #d9dee7); border-radius: 1rem; padding: 1rem; min-width: 0; background: var(--color-surface, white); }
 .panel h2 { margin-top: 0; }
 .election-list { position: sticky; top: 1rem; }
+ .register-filters { display: grid; gap: .6rem; padding: .75rem 0; }
+.register-filters label { display: grid; gap: .3rem; color: var(--color-muted, #687386); font-size: .82rem; }
+.register-filters input, .register-filters select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: .5rem; background: var(--color-surface, white); color: inherit; font: inherit; }
 .election-row { display: grid; width: 100%; text-align: left; gap: .3rem; padding: .9rem .65rem; border: 0; border-top: 1px solid var(--color-border, #e3e7ee); background: transparent; cursor: pointer; color: inherit; }
 .election-row[aria-pressed="true"] { background: var(--color-surface, white); border-radius: .5rem; outline: 1px solid var(--color-border, #cbd2dd); }
 .record-title { font-weight: 650; }
 .pagination { padding-top: 1rem; font-size: .85rem; }
 button.secondary { border: 1px solid var(--color-border, #cbd2dd); border-radius: .55rem; padding: .55rem .8rem; background: transparent; color: inherit; cursor: pointer; }
 button:disabled { opacity: .45; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--color-focus, #4779c7); outline-offset: 2px; }
+ .detail-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .55rem; margin: 1rem 0; }
 .election-facts { display: grid; gap: .6rem; }
 .election-facts div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-border, #e3e7ee); padding-bottom: .4rem; }
 dt, small { color: var(--color-muted, #687386); }
@@ -456,7 +511,10 @@ dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .ballot-allocation-form label, .ballot-action-form label { display: grid; gap: .3rem; font-size: .85rem; }
 .ballot-allocation-form input, .ballot-action-form input, .ballot-action-form textarea { width: 100%; min-width: 0; border: 1px solid var(--color-border, #cbd2dd); border-radius: .45rem; padding: .5rem; color: inherit; background: var(--color-surface, white); }
 .ballot-action-form textarea { min-height: 4rem; }
+ .custody-confirmation { display: flex; align-items: flex-start; gap: .55rem; grid-column: 1 / -1; font-size: .85rem; line-height: 1.45; }
+.custody-confirmation input { width: 1rem; min-width: 1rem; margin-top: .15rem; }
 .ballot-action-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .success-notice { padding: .65rem; border: 1px solid #3b8059; border-radius: .55rem; color: #245c3d; }
-@media (max-width: 850px) { .workspace-grid { grid-template-columns: 1fr; } .election-list { position: static; } .page-heading { align-items: flex-start; } }
+@media (max-width: 850px) { .workspace-grid { grid-template-columns: 1fr; } .election-list { position: static; } .page-heading { align-items: flex-start; } .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .overview-grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .overview-card { padding: .7rem; } .panel { padding: .8rem; } .record-heading { flex-direction: column; } .section-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .section-tabs button { min-width: 0; } .pagination { flex-wrap: wrap; } }
 </style>
