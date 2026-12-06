@@ -726,6 +726,11 @@ export async function previewRecoveryBatch(userIds: readonly number[]): Promise<
   return authApi.previewRecoveryBatch(userIds);
 }
 
+export async function previewAllActiveRecoveryBatch(): Promise<authApi.RecoveryPreview> {
+  await api.csrfCookie();
+  return authApi.previewAllActiveRecoveryBatch();
+}
+
 export async function issueRecoveryBatch(
   payload: authApi.RecoveryBatchRequest,
 ): Promise<{ readonly items: readonly authApi.RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
