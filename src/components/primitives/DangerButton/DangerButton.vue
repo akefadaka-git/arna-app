@@ -25,9 +25,9 @@
  -----------------------------------------------------------------------------
  Visual identity
  -----------------------------------------------------------------------------
- The danger variant renders with the darkest crimson surface
- (--arna-color-action-danger, resolving to crimson-700). It is visually
- distinct from the primary button's crimson-600 surface, so a
+ The danger variant renders with the danger-red surface
+ (--arna-color-action-danger, resolving to danger red). It is visually
+ distinct from the primary button's action blue surface, so a
  confirmation dialog with "Save" (primary) and "Delete" (danger) does
  not present two identical-looking buttons.
 
