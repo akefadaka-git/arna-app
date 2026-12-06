@@ -32,7 +32,10 @@ test('canonical light fusion palette values are frozen at v2.0.0', () => {
   for (const [name, value] of Object.entries(palette)) assert.ok(tokens.includes(name + ': ' + value + ';'), name + ' mismatch');
   assert.doesNotMatch(tokens, /--arna-color-(?:aubergine|crimson)-|--arna-color-gold-\d+/);
 });
-test('live token source contains no legacy aubergine or crimson palette residue', () => {\n  assert.doesNotMatch(tokens, /aubergine|crimson/i);\n});\ntest('semantic foreground colors meet WCAG AA against warm ivory', () => {
+test('live token source contains no legacy aubergine or crimson palette residue', () => {
+  assert.doesNotMatch(tokens, /aubergine|crimson/i);
+});
+test('semantic foreground colors meet WCAG AA against warm ivory', () => {
   for (const [fg, label] of [['#123D68','enterprise blue'],['#1769AA','action blue'],['#78570B','gold strong'],['#263445','basalt'],['#64748B','secondary'],['#216747','living green'],['#B4233A','danger']]) {
     assert.ok(contrast(fg, '#FFFDF7') >= 4.5, label + ' contrast was ' + contrast(fg, '#FFFDF7').toFixed(2));
   }
