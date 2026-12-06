@@ -438,7 +438,7 @@
  *   agree on the string.
  *
  *   The icon `layout-grid` is REUSED from the existing registry set —
- *   it is already used by the portal user menu's `authorized-platform-links`
+ *   it is already used by the portal user menu's `platform-access links`
  *   entry (added in v1.7.0) and is the LauncherTile component's
  *   documented default icon. No new icon name is introduced. The
  *   reuse is itself a corroboration of the v1.7.0 registry assumption:
@@ -518,78 +518,18 @@
  *   therefore render on both surfaces — a portal-only entry could not
  *   be declared without also appearing in the workspace.
  *
- * After (v1.7.0):
- *   A new exported const `portalUserMenuItems` is added:
+ * Current A1 v2.0 behavior:
+ *   - portalUserMenuItems is the shared logout-only account menu.
+ *   - Cross-platform access is rendered separately by AppShell in the
+ *     authenticated header, sidebar/mobile drawer and footer.
+ *   - The links come from the authenticated GET /api/launcher response,
+ *     which is filtered server-side for the signed-in user's access.
+ *   - No static Workspace URL or app-specific shortcut belongs in this
+ *     labels module or in an account-menu item.
  *
- *     portalUserMenuItems = [
- *       { id: 'authorized-platform-links',
- *         label: 'ወደ ዓርና ወርክስፔስ',
- *         icon: 'layout-grid',
- *         permission: 'app.app.access' },
- *       ...arnaUserMenuItems,       // the shared `logout`
- *     ]
- *
- *   The new entry is a cross-domain navigation link to the workspace
- *   at https://app.maalearna.com.et/launcher. It is gated on
- *   `app.app.access` — the permission the platform assigns to every
- *   role that should be able to reach the workspace (super_admin,
- *   platform_admin, tenant_admin, and any future role with workspace
- *   access). A caller who cannot reach the workspace does not see the
- *   item.
- *
- *   `arnaUserMenuItems` itself is UNCHANGED. It continues to be the
- *   workspace's user menu (just `logout`) and the base for the
- *   portal's menu.
- *
- *   PortalLayout.vue binds its AppShell to `portalUserMenuItems` as
- *   of v1.1.0 (a companion change).
- *
- * -----------------------------------------------------------------------------
- * The icon name — please verify
- * -----------------------------------------------------------------------------
- * `layout-grid` is the name used in the new entry. It is the LauncherTile
- * component's documented default icon (see LauncherTile.vue's file
- * header §"Icon resolution" — "the tile's default 'layout-grid'"). It
- * is therefore presumed registered in BaseIcon.vue's ICONS object, but
- * this file's header is the place the constraint is stated and the
- * author could not verify against the registry from the editing
- * context.
- *
- * The v1.8.0 revision REUSES `layout-grid` for the workspace dashboard
- * nav item. That is a second reference, on a second surface, to the
- * same name — a registry miss would now be visible in two places
- * rather than one. It is not a substitute for registry verification,
- * but it does raise the cost of leaving the name unverified.
- *
- * If `layout-grid` is NOT in the registry, the correction is a
- * one-line substitution on BOTH entries' `icon` field (the portal's
- * `authorized-platform-links` and the workspace's `dashboard`). The next-best
- * candidates, in order of preference, are `grid`, `home`, `briefcase`.
- * `home` and `briefcase` are already used by existing leaves; reusing
- * them here would create visual ambiguity in a design review, so they
- * are fallbacks of last resort.
- *
- * -----------------------------------------------------------------------------
- * Why the entry is gated on `app.app.access`
- * -----------------------------------------------------------------------------
- * Per the RBAC matrix (B7) and the launcher's own filtering, the
- * workspace is a distinct platform application identified by the
- * permission `app.app.access`. Roles that hold that permission can
- * reach https://app.maalearna.com.et; roles that do not (shareholder,
- * board, secretary — which are portal-only) cannot.
- *
- * Mirroring that permission on the menu item means the portal's user
- * menu shows the "back to workspace" entry exactly when the caller
- * could actually reach the workspace. A shareholder who logs into the
- * portal sees only `logout`; a super_admin who logs into the portal
- * sees both `authorized-platform-links` and `logout`.
- *
- * This is the UX-level gate. The destination's own route guard is the
- * authoritative check; the destination's route also carries no
- * `meta.permission` on the launcher route, so authentication is the
- * only precondition there. See the UserMenu.vue file header
- * §"Per-item permission — why filtering is UX, not security" for the
- * full statement of the posture.
+ * The following historical icon and permission notes in this file are
+ * retained only as change history; they do not describe active menu
+ * entries or current platform-link authorization.
  *
  * Files modified:  this file only
  * Files added:     none
@@ -878,7 +818,7 @@
  *              the CR-DASH1 block §"The permission-less design".
  *              The icon `layout-grid` is reused from the existing
  *              registry set (already used by the portal's
- *              `authorized-platform-links` entry as of v1.7.0). No new icon
+ *              `platform-access links` entry as of v1.7.0). No new icon
  *              name is introduced. The label 'ዳሽቦርድ' matches the
  *              dashboard view's `pageTitle` in
  *              features/dashboard/labels.ts (CR-DASH1 file 1).
@@ -907,7 +847,7 @@
  *          existing nav items.
  *
  * 1.7.0  — portal user-menu extension (back-to-workspace). One new
- *          exported const `portalUserMenuItems` = [authorized-platform-links]
+ *          exported const `portalUserMenuItems` = [platform-access links]
  *          ++ arnaUserMenuItems. The new entry is gated on
  *          `app.app.access`. `arnaUserMenuItems` and both nav trees
  *          are byte-for-byte unchanged.
@@ -1106,7 +1046,7 @@
  *     logout            → 'log-out'       (LogOut)
  *
  * User menu — portal (portalUserMenuItems):
- *     authorized-platform-links   → 'layout-grid'   (LayoutGrid)
+ *     platform-access links   → 'layout-grid'   (LayoutGrid)
  *     logout            → 'log-out'       (LogOut)
  *
  * Thirteen distinct icon names are used across the seventeen
@@ -1122,7 +1062,7 @@
  * The 1.4.1 revision corrected one name (`credit-card` → `coins`). The
  * 1.5.0 revision added `handshake`. The 1.6.0 revision added `package`.
  * The 1.7.0 revision added `layout-grid` (for the portal's
- * `authorized-platform-links` entry). The 1.8.0 revision REUSED `layout-grid` for
+ * `platform-access links` entry). The 1.8.0 revision REUSED `layout-grid` for
  * the workspace dashboard nav item and ADDED `landmark` for the
  * workspace governance-bodies nav item. `landmark` is verified against
  * BaseIcon.vue v2.0.0 in this session.
