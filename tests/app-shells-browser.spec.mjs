@@ -51,7 +51,7 @@ for (const surface of surfaces) {
     await expect(platformHeader.locator('a[href="https://finance.maalearna.com.et"]')).toBeVisible();
     await platformHeader.locator('summary').click();
     await page.setViewportSize({ width: 1440, height: 960 });
-    await expect(page.getByTestId('platform-access-sidebar')).toBeVisible();
+    await expect(page.getByTestId('platform-access-sidebar').first()).toBeVisible();
     await expect(page.getByTestId('platform-access-footer')).toBeVisible();
 
     const skip = page.locator('a[href="#arna-main-content"]').first();
