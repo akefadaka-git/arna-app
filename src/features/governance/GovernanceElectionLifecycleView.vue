@@ -278,7 +278,8 @@ async function handleReserveProxyEntitlement(): Promise<void> {
     }
   }, 'Proxy voting entitlement reserved. Credential issuance still requires the accepted current electorate and verified authority.');
 }
-\nasync function handleIssueCredential(): Promise<void> {
+
+async function handleIssueCredential(): Promise<void> {
   if (selectedElectionId.value === null) return;
   const claimId = Number(entitlementClaimId.value);
   if (!Number.isInteger(claimId) || claimId < 1) { errorMessage.value = 'Enter a valid reserved entitlement claim ID.'; return; }

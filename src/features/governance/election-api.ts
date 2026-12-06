@@ -35,7 +35,9 @@ export interface ElectorateAcceptance {
 }
 export interface EntitlementReservation {
   readonly eligible: boolean; readonly status: string; readonly claim_id?: number;
-  readonly shareholder_id: number; readonly channel: 'personal' | 'physical' | 'proxy';\n  readonly activation_eligible?: boolean;\n  readonly activation_reasons?: readonly string[]; readonly reasons?: readonly string[];
+  readonly shareholder_id: number; readonly channel: 'personal' | 'physical' | 'proxy';
+  readonly activation_eligible?: boolean;
+  readonly activation_reasons?: readonly string[]; readonly reasons?: readonly string[];
 }
 export interface IssuedBallotCredential { readonly credential: string; readonly status: 'issued'; readonly notice: string; }
 export interface AnonymousBallotReceipt { readonly accepted: true; readonly receipt: string; readonly notice: string; }
