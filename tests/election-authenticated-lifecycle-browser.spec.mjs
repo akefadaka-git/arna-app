@@ -35,7 +35,7 @@ async function loginActor(browser, fixture, role, loadWorkspace = false) {
   await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
   const apiSession = await page.evaluate(async (baseUrl) => {
     const root = new URL(baseUrl);
-    const prefix = root.pathname.replace(/\\/$/, '');
+    const prefix = root.pathname.replace(/\/$/, '');
     const response = await fetch(root.origin+prefix+'/api/user', {
       credentials: 'include',
       headers: { Accept: 'application/json' },
