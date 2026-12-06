@@ -696,6 +696,14 @@ export async function bootstrapSession(): Promise<BootstrapResult> {
   }
 }
 
+/** Redeem an administrator-delivered one-time token and set a private password. */
+export async function completeAdministratorRecovery(
+  payload: authApi.AdministratorRecoveryRequest,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.completeAdministratorRecovery(payload);
+}
+
 /**
  * Load and complete the mandatory first-login profile. The API remains the
  * authority for blank-only updates and onboarding state.
