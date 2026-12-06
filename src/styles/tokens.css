@@ -3,8 +3,8 @@
  * =============================================================================
  *
  * File:      src/styles/tokens.css
- * Version:   1.0.0
- * Status:    FROZEN BASE + OWNER-APPROVED BRAND PALETTE v1.0.0 (reconciliation candidate)
+ * Version:   2.0.0
+ * Status:    FROZEN LIGHT FUSION PALETTE v2.0.0
  * Authority: ARNA unified-platform design-system contract v1.0.0
  *            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §7.1, §18, §29,
  *              §31, §33, §34, §60–§62
@@ -159,48 +159,21 @@
    * ===========================================================================
    */
 
-  /* ---------------------------------------------------------------------------
-   * Aubergine — brand dark. Hue ~280 degrees. Base: #1F0A2F at step 900.
-   * --------------------------------------------------------------------------- */
-  --arna-color-aubergine-50:  #F5F1F8;
-  --arna-color-aubergine-100: #E4DCE9;
-  --arna-color-aubergine-200: #C6B7CE;
-  --arna-color-aubergine-300: #9F8BAC;
-  --arna-color-aubergine-400: #786286;
-  --arna-color-aubergine-500: #574365;
-  --arna-color-aubergine-600: #3F2B4B;
-  --arna-color-aubergine-700: #2C1A38;
-  --arna-color-aubergine-800: #24132E;
-  --arna-color-aubergine-900: #1F0A2F;
-  --arna-color-aubergine-950: #140620;
-
-  /* ---------------------------------------------------------------------------
-   * Crimson — brand action. Hue ~350 degrees. Base: #9B1B30 at step 600.
-   * --------------------------------------------------------------------------- */
-  --arna-color-crimson-50:  #FCEBEF;
-  --arna-color-crimson-100: #F7CCD5;
-  --arna-color-crimson-200: #EC96A6;
-  --arna-color-crimson-300: #DE5E73;
-  --arna-color-crimson-400: #C8384F;
-  --arna-color-crimson-500: #AE2339;
-  --arna-color-crimson-600: #9B1B30;
-  --arna-color-crimson-700: #7A1526;
-  --arna-color-crimson-800: #5C101D;
-  --arna-color-crimson-900: #3E0A14;
-
-  /* ---------------------------------------------------------------------------
-   * Gold — brand accent. Hue ~42 degrees. Base: #D4A017 at step 500.
-   * --------------------------------------------------------------------------- */
-  --arna-color-gold-50:  #FDF6E1;
-  --arna-color-gold-100: #FAE9B3;
-  --arna-color-gold-200: #F2D274;
-  --arna-color-gold-300: #E8BC44;
-  --arna-color-gold-400: #DEAB28;
-  --arna-color-gold-500: #D4A017;
-  --arna-color-gold-600: #B08310;
-  --arna-color-gold-700: #8C660D;
-  --arna-color-gold-800: #694D0A;
-  --arna-color-gold-900: #4A3607;
+  /* Light fusion brand palette */
+  --arna-color-enterprise-blue: #123D68;
+  --arna-color-action-blue: #1769AA;
+  --arna-color-gold: #D4A017;
+  --arna-color-gold-strong: #78570B;
+  --arna-color-gold-soft: #F8EDCC;
+  --arna-color-warm-ivory: #FFFDF7;
+  --arna-color-living-green: #216747;
+  --arna-color-teal: #0F9D9A;
+  --arna-color-basalt-text: #263445;
+  --arna-color-secondary-text: #64748B;
+  --arna-color-cloud-surface: #F3F6FA;
+  --arna-color-white: #FFFFFF;
+  --arna-color-danger: #B4233A;
+  --arna-color-danger-soft: #FCEDEF;
 
   /* ---------------------------------------------------------------------------
    * Warm Neutral — text, borders, muted surfaces. Anchored on Ivory.
@@ -208,15 +181,15 @@
    * --------------------------------------------------------------------------- */
   --arna-color-neutral-0:   #FFFFFF;
   --arna-color-neutral-50:  #FFFDF7;
-  --arna-color-neutral-100: #F8F5EC;
-  --arna-color-neutral-200: #EFEADB;
-  --arna-color-neutral-300: #DDD5C0;
-  --arna-color-neutral-400: #BDB29A;
-  --arna-color-neutral-500: #8C8170;
-  --arna-color-neutral-600: #615847;
-  --arna-color-neutral-700: #3F382B;
-  --arna-color-neutral-800: #29231A;
-  --arna-color-neutral-900: #141009;
+  --arna-color-neutral-100: #F3F6FA;
+  --arna-color-neutral-200: #E6ECF2;
+  --arna-color-neutral-300: #D3DCE6;
+  --arna-color-neutral-400: #AAB8C8;
+  --arna-color-neutral-500: #7A8A9A;
+  --arna-color-neutral-600: #64748B;
+  --arna-color-neutral-700: #475569;
+  --arna-color-neutral-800: #334155;
+  --arna-color-neutral-900: #263445;
 
   /* ---------------------------------------------------------------------------
    * Success — hue ~145 degrees.
@@ -249,29 +222,7 @@
    * Danger — reuses the Crimson family. No separate red scale is defined.
    * --------------------------------------------------------------------------- */
 
-  /* ---------------------------------------------------------------------------
-   * ARNA brand palette — additive CR candidate v1.4.0
-   * Canonical values from docs/BRAND_IDENTITY_MASTER_SPEC_V1.0.md §6.
-   * These namespaced primitives do not rename or reassign frozen ARNA tokens.
-   * --------------------------------------------------------------------------- */
-  --arna-color-enterprise-blue: #123D68;
-  --arna-color-action-blue: #1769AA;
-  --arna-color-aubergine: #3D1C50;
-  --arna-color-crimson: #B4233A;
-  --arna-color-gold: #D4A017;
-  --arna-color-warm-ivory: #FFFDF7;
-  --arna-color-living-green: #216747;
-  --arna-color-bright-azure: #35A7FF;
-  --arna-color-violet: #8B5CF6;
-  --arna-color-rose: #E85D75;
-  --arna-color-teal: #0F9D9A;
-  --arna-color-citrus: #C4D83D;
-  --arna-color-basalt-text: #263445;
-  --arna-color-secondary-text: #64748B;
-  --arna-color-cloud-surface: #F3F6FA;
-  --arna-color-white: #FFFFFF;
-
-  /* Public-site semantic roles. Components consume roles, not raw palette. */
+  /* Public-site semantic roles share the canonical brand palette. */
   --arna-public-page-surface: var(--arna-color-warm-ivory);
   --arna-public-surface: var(--arna-color-white);
   --arna-public-text-primary: var(--arna-color-basalt-text);
@@ -280,9 +231,10 @@
   --arna-public-action: var(--arna-color-action-blue);
   --arna-public-accent: var(--arna-color-gold);
   --arna-public-border-subtle: color-mix(in srgb, var(--arna-color-basalt-text) 12%, transparent);
+  --arna-public-border-strong: color-mix(in srgb, var(--arna-color-enterprise-blue) 28%, transparent);
   --arna-public-brand-border: color-mix(in srgb, var(--arna-color-enterprise-blue) 14%, transparent);
-  --arna-public-surface-overlay: color-mix(in srgb, var(--arna-color-white) 76%, transparent);
-  --arna-public-surface-soft: color-mix(in srgb, var(--arna-color-white) 66%, transparent);
+  --arna-public-surface-overlay: color-mix(in srgb, var(--arna-color-white) 92%, transparent);
+  --arna-public-surface-soft: color-mix(in srgb, var(--arna-color-white) 78%, transparent);
   --arna-public-accent-soft: color-mix(in srgb, var(--arna-color-gold) 24%, transparent);
   --arna-public-accent-wash: color-mix(in srgb, var(--arna-color-gold) 13%, transparent);
   --arna-public-action-wash: color-mix(in srgb, var(--arna-color-action-blue) 7%, transparent);
@@ -304,97 +256,74 @@
    * for an empty-state card and an informational block that should read
    * as "slightly off the page" without the full recess of a well.
    * --------------------------------------------------------------------------- */
-  --arna-color-surface-page:             var(--arna-color-neutral-50);
-  --arna-color-surface-raised:           var(--arna-color-neutral-100);
-  --arna-color-surface-subtle:           var(--arna-color-neutral-100); /* 1.3.0 */
-  --arna-color-surface-overlay:          var(--arna-color-neutral-0);
-  --arna-color-surface-sunken:           var(--arna-color-neutral-200);
-  --arna-color-surface-inverse:          var(--arna-color-aubergine-800);
-  --arna-color-surface-inverse-raised:   var(--arna-color-aubergine-700);
-  --arna-color-surface-brand:            var(--arna-color-crimson-600);
-  --arna-color-surface-accent:           var(--arna-color-gold-100);
-  --arna-color-surface-disabled:         var(--arna-color-neutral-200);
-  --arna-color-surface-success:          var(--arna-color-success-50);
-  --arna-color-surface-warning:          var(--arna-color-warning-50);
-  --arna-color-surface-info:             var(--arna-color-info-50);
-  --arna-color-surface-danger:           var(--arna-color-crimson-50);
+  --arna-color-surface-page: var(--arna-color-warm-ivory);
+  --arna-color-surface-raised: var(--arna-color-white);
+  --arna-color-surface-subtle: var(--arna-color-cloud-surface);
+  --arna-color-surface-overlay: var(--arna-color-white);
+  --arna-color-surface-sunken: var(--arna-color-neutral-100);
+  --arna-color-surface-inverse: var(--arna-color-enterprise-blue);
+  --arna-color-surface-inverse-raised: #0D2E4F;
+  --arna-color-surface-brand: var(--arna-color-enterprise-blue);
+  --arna-color-surface-accent: var(--arna-color-gold-soft);
+  --arna-color-surface-disabled: var(--arna-color-neutral-200);
+  --arna-color-surface-success: #EAF5EE;
+  --arna-color-surface-warning: #FFF7E8;
+  --arna-color-surface-info: #EAF2FA;
+  --arna-color-surface-danger: var(--arna-color-danger-soft);
+  --arna-color-text-primary: var(--arna-color-basalt-text);
+  --arna-color-text-secondary: var(--arna-color-neutral-700);
+  --arna-color-text-tertiary: var(--arna-color-secondary-text);
+  --arna-color-text-muted: var(--arna-color-secondary-text);
+  --arna-color-text-inverse: var(--arna-color-white);
+  --arna-color-text-inverse-secondary: var(--arna-color-neutral-100);
+  --arna-color-text-brand: var(--arna-color-enterprise-blue);
+  --arna-color-text-accent: var(--arna-color-gold-strong);
+  --arna-color-text-success: #174A33;
+  --arna-color-text-warning: #6D450B;
+  --arna-color-text-info: var(--arna-color-enterprise-blue);
+  --arna-color-text-danger: var(--arna-color-danger);
+  --arna-color-text-disabled: var(--arna-color-neutral-500);
+  --arna-color-border-default: var(--arna-color-neutral-300);
+  --arna-color-border-strong: var(--arna-color-neutral-400);
+  --arna-color-border-subtle: var(--arna-color-neutral-200);
+  --arna-color-border-brand: var(--arna-color-enterprise-blue);
+  --arna-color-border-inverse: var(--arna-color-neutral-400);
+  --arna-color-border-success: var(--arna-color-living-green);
+  --arna-color-border-warning: #8C5B12;
+  --arna-color-border-info: var(--arna-color-action-blue);
+  --arna-color-border-danger: var(--arna-color-danger);
+  --arna-color-border-focus: var(--arna-color-action-blue);
+  --arna-color-action-primary: var(--arna-color-action-blue);
+  --arna-color-action-primary-hover: var(--arna-color-enterprise-blue);
+  --arna-color-action-primary-active: #0D2E4F;
+  --arna-color-action-primary-disabled: var(--arna-color-neutral-300);
+  --arna-color-action-secondary: var(--arna-color-enterprise-blue);
+  --arna-color-action-secondary-hover: #0D2E4F;
+  --arna-color-action-secondary-active: #0A2642;
+  --arna-color-action-ghost: transparent;
+  --arna-color-action-ghost-hover: var(--arna-color-neutral-100);
+  --arna-color-action-danger: var(--arna-color-danger);
+  --arna-color-action-danger-hover: #8F1C30;
+  --arna-color-action-link: var(--arna-color-action-blue);
+  --arna-color-action-link-hover: var(--arna-color-enterprise-blue);
+  --arna-color-icon-primary: var(--arna-color-basalt-text);
+  --arna-color-icon-secondary: var(--arna-color-secondary-text);
+  --arna-color-icon-inverse: var(--arna-color-white);
+  --arna-color-icon-brand: var(--arna-color-enterprise-blue);
+  --arna-color-icon-accent: var(--arna-color-gold-strong);
+  --arna-color-icon-success: var(--arna-color-living-green);
+  --arna-color-icon-warning: #8C5B12;
+  --arna-color-icon-info: var(--arna-color-action-blue);
+  --arna-color-icon-danger: var(--arna-color-danger);
+  --arna-color-state-hover: var(--arna-color-neutral-100);
+  --arna-color-state-selected: #EAF2FA;
+  --arna-color-state-selected-accent: var(--arna-color-action-blue);
+  --arna-color-state-disabled-bg: var(--arna-color-neutral-200);
+  --arna-color-state-disabled-text: var(--arna-color-neutral-500);
+  --arna-color-state-focus-ring: var(--arna-color-action-blue);
+  --arna-color-state-focus-ring-inverse: var(--arna-color-gold);
 
-  /* ---------------------------------------------------------------------------
-   * Text roles
-   * --------------------------------------------------------------------------- */
-  --arna-color-text-primary:             var(--arna-color-neutral-900);
-  --arna-color-text-secondary:           var(--arna-color-neutral-700);
-  --arna-color-text-tertiary:            var(--arna-color-neutral-500);
-  --arna-color-text-muted:               var(--arna-color-neutral-400);
-  --arna-color-text-inverse:             var(--arna-color-neutral-50);
-  --arna-color-text-inverse-secondary:   var(--arna-color-neutral-200);
-  --arna-color-text-brand:               var(--arna-color-crimson-600);
-  --arna-color-text-accent:              var(--arna-color-gold-700);
-  --arna-color-text-success:             var(--arna-color-success-700);
-  --arna-color-text-warning:             var(--arna-color-warning-700);
-  --arna-color-text-info:                var(--arna-color-info-700);
-  --arna-color-text-danger:              var(--arna-color-crimson-700);
-  --arna-color-text-disabled:            var(--arna-color-neutral-400);
-
-  /* ---------------------------------------------------------------------------
-   * Border roles
-   * --------------------------------------------------------------------------- */
-  --arna-color-border-default:           var(--arna-color-neutral-300);
-  --arna-color-border-strong:            var(--arna-color-neutral-400);
-  --arna-color-border-subtle:            var(--arna-color-neutral-200);
-  --arna-color-border-brand:             var(--arna-color-crimson-600);
-  --arna-color-border-inverse:           var(--arna-color-aubergine-600);
-  --arna-color-border-success:           var(--arna-color-success-500);
-  --arna-color-border-warning:           var(--arna-color-warning-500);
-  --arna-color-border-info:              var(--arna-color-info-500);
-  --arna-color-border-danger:            var(--arna-color-crimson-500);
-  --arna-color-border-focus:             var(--arna-color-aubergine-900);
-
-  /* ---------------------------------------------------------------------------
-   * Action roles — buttons and interactive surfaces
-   * --------------------------------------------------------------------------- */
-  --arna-color-action-primary:              var(--arna-color-crimson-600);
-  --arna-color-action-primary-hover:        var(--arna-color-crimson-500);
-  --arna-color-action-primary-active:       var(--arna-color-crimson-700);
-  --arna-color-action-primary-disabled:     var(--arna-color-crimson-200);
-  --arna-color-action-secondary:            var(--arna-color-aubergine-900);
-  --arna-color-action-secondary-hover:      var(--arna-color-aubergine-800);
-  --arna-color-action-secondary-active:     var(--arna-color-aubergine-950);
-  --arna-color-action-ghost:                transparent;
-  --arna-color-action-ghost-hover:          var(--arna-color-neutral-200);
-  --arna-color-action-danger:               var(--arna-color-crimson-700);
-  --arna-color-action-danger-hover:         var(--arna-color-crimson-800);
-  --arna-color-action-link:                 var(--arna-color-crimson-600);
-  --arna-color-action-link-hover:           var(--arna-color-crimson-700);
-
-  /* ---------------------------------------------------------------------------
-   * Icon roles
-   * --------------------------------------------------------------------------- */
-  --arna-color-icon-primary:             var(--arna-color-neutral-700);
-  --arna-color-icon-secondary:           var(--arna-color-neutral-500);
-  --arna-color-icon-inverse:             var(--arna-color-neutral-100);
-  --arna-color-icon-brand:               var(--arna-color-crimson-600);
-  --arna-color-icon-accent:              var(--arna-color-gold-600);
-  --arna-color-icon-success:             var(--arna-color-success-700);
-  --arna-color-icon-warning:             var(--arna-color-warning-700);
-  --arna-color-icon-info:                var(--arna-color-info-700);
-  --arna-color-icon-danger:              var(--arna-color-crimson-700);
-
-  /* ---------------------------------------------------------------------------
-   * State and interaction roles
-   * --------------------------------------------------------------------------- */
-  --arna-color-state-hover:              var(--arna-color-neutral-200);
-  --arna-color-state-selected:           var(--arna-color-crimson-50);
-  --arna-color-state-selected-accent:    var(--arna-color-crimson-600);
-  --arna-color-state-disabled-bg:        var(--arna-color-neutral-200);
-  --arna-color-state-disabled-text:      var(--arna-color-neutral-400);
-  --arna-color-state-focus-ring:         var(--arna-color-aubergine-900);
-  --arna-color-state-focus-ring-inverse: var(--arna-color-gold-400);
-
-  /* ---------------------------------------------------------------------------
-   * Overlay roles — scrims and dimming layers (1.2.0)
-   * --------------------------------------------------------------------------- */
-  --arna-color-overlay-scrim: rgba(31, 10, 47, 0.5);
+  --arna-color-overlay-scrim: rgba(18, 61, 104, 0.5);
 
   /* ===========================================================================
    * SPACING SCALE — 4px base. Every value is a multiple of 4px.
@@ -428,25 +357,25 @@
   /* ===========================================================================
    * ELEVATION (SHADOWS)
    * ===========================================================================
-   * Shadows use the aubergine RGB (31, 10, 47) at low alpha.
+   * Shadows use the enterprise blue RGB (31, 10, 47) at low alpha.
    * No shadow uses black or a generic gray.
    * ===========================================================================
    */
   --arna-shadow-elevation-1:
-    0 1px 2px rgba(31, 10, 47, 0.06),
-    0 1px 3px rgba(31, 10, 47, 0.10);
+    0 1px 2px rgba(18, 61, 104, 0.06),
+    0 1px 3px rgba(18, 61, 104, 0.10);
 
   --arna-shadow-elevation-2:
-    0 2px 4px rgba(31, 10, 47, 0.06),
-    0 4px 8px rgba(31, 10, 47, 0.08);
+    0 2px 4px rgba(18, 61, 104, 0.06),
+    0 4px 8px rgba(18, 61, 104, 0.08);
 
   --arna-shadow-elevation-3:
-    0 4px 8px rgba(31, 10, 47, 0.08),
-    0 8px 16px rgba(31, 10, 47, 0.12);
+    0 4px 8px rgba(18, 61, 104, 0.08),
+    0 8px 16px rgba(18, 61, 104, 0.12);
 
   --arna-shadow-elevation-4:
-    0 8px 16px rgba(31, 10, 47, 0.10),
-    0 16px 32px rgba(31, 10, 47, 0.14);
+    0 8px 16px rgba(18, 61, 104, 0.10),
+    0 16px 32px rgba(18, 61, 104, 0.14);
 
   /* ===========================================================================
    * MOTION
