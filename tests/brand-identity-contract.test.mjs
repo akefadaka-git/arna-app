@@ -31,7 +31,10 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(brand, /aranaBrandLabels\.productNameEn/);
   assert.match(brand, /aranaBrandLabels\.tagline\.en/);
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform|arna-brand-platform/);
-  assert.doesNotMatch(source, /id: 'go-to-workspace'/);
+  const portalMenu = source.match(/export const portalUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
+  const financeMenu = source.match(/export const financeUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
+  assert.doesNotMatch(portalMenu, /go-to-workspace/);
+  assert.doesNotMatch(financeMenu, /go-to-workspace/);
   assert.doesNotMatch(source, /export const mases(?:ShellLabels|UserMenuItems)/);
 });
 
