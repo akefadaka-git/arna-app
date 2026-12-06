@@ -49,7 +49,7 @@
  driven by CSS pseudo-class selectors on the native input:
 
    :checked          → box background is the brand action color
-                       (crimson), a checkmark is drawn via mask
+                       (action blue), a checkmark is drawn via mask
    :indeterminate    → box background is the brand action color,
                        a horizontal dash is drawn via mask
    :focus-visible    → focus ring drawn on the box
