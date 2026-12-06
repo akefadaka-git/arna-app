@@ -58,8 +58,14 @@ test('Admin and Shareholder Portal enforce application-level permissions at thei
   assert.match(portalRoutes, /applicationAccess: 'app\.portal\.access'/);
 });
 
-test('Finance branding and launcher labels use the canonical ARNA identity', () => {
-  assert.match(labels, /label: 'መተግበሪያዎች'/);
+test('Finance uses the canonical ARNA platform labels in the shared authenticated shell', () => {
+  const platformLabels = readFileSync('src/router/launcher-labels.ts', 'utf8');
+  const shell = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(platformLabels, /Your platforms/);
+  assert.match(platformLabels, /መድረኮች/);
+  assert.match(shell, /PlatformAccessLinks variant="header"/);
+  assert.match(shell, /PlatformAccessLinks variant="sidebar"/);
+  assert.match(shell, /PlatformAccessLinks variant="footer"/);
   assert.doesNotMatch(labels, /ማሴስ|MASES/i);
 });
 
