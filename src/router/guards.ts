@@ -671,6 +671,13 @@ function authGuard(
     };
   }
 
+  if (auth.user?.onboarding_required === true && to.path !== '/complete-profile') {
+    return { path: '/complete-profile' };
+  }
+  if (auth.user?.onboarding_required !== true && to.path === '/complete-profile') {
+    return { path: SAFE_REDIRECT_FALLBACK };
+  }
+
   /*
    * 403 branch: authenticated but unauthorized. Redirect to
    * /access-denied with the attempted path in `?from=`.
