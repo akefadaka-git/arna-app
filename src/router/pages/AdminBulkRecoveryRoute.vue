@@ -78,7 +78,7 @@ async function requestApprovalCode(): Promise<void> {
 
 async function issueTokens(): Promise<void> {
   if (!preview.value || preview.value.eligible_count < 1 || issuing.value) return;
-  if (!challengeToken.value || !/^\\d{6}$/.test(approvalCode.value.trim()) || !currentPassword.value) {
+  if (!challengeToken.value || !/^\d{6}$/.test(approvalCode.value.trim()) || !currentPassword.value) {
     error.value = 'Request a security code, then enter it with your current administrator password.';
     return;
   }
