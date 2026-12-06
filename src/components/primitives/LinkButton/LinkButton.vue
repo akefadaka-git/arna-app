@@ -28,7 +28,7 @@
  Visual identity
  -----------------------------------------------------------------------------
  The link variant renders as inline text in the brand action color
- (--arna-color-action-link, resolving to crimson-600) with no
+ (--arna-color-action-link, resolving to action blue) with no
  background, no border, no padding, and no minimum height. It receives
  an underline on hover or focus. It is designed to be visually
  indistinguishable from a hyperlink, while remaining a real <button>
