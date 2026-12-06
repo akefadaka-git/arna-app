@@ -70,7 +70,7 @@ async function installElectionApi(page) {
     }
 
     const upstreamResponse = await route.fetch({ url: upstreamUrl, headers });
-    const setCookieNames: string[] = [];
+    const setCookieNames = [];
     for (const header of await upstreamResponse.headersArray()) {
       if (header.name.toLowerCase() !== 'set-cookie') continue;
       const cookiePair = header.value.split(';', 1)[0];
