@@ -258,10 +258,24 @@ export interface RecoveryBatchItem {
 }
 export interface RecoveryBatchRequest {
   readonly user_ids: readonly number[];
-  readonly authenticator: 'google_authenticator';
+  readonly step_up_token: string;
+}
+export interface RecoveryStepUpChallenge {
+  readonly challenge_token: string;
+  readonly channel: 'email' | 'sms';
+  readonly destination: string;
+  readonly expires_at: string;
+}
+export interface RecoveryStepUpGrantRequest {
+  readonly user_ids: readonly number[];
+  readonly challenge_token: string;
   readonly code: string;
-  readonly knowledge_factor_type: 'password';
   readonly knowledge_proof: string;
+}
+export interface RecoveryStepUpGrant {
+  readonly step_up_token: string;
+  readonly expires_in: number;
+  readonly single_use: boolean;
 }
 
 /**
@@ -355,6 +369,34 @@ export function refreshToken(): Promise<TokenRefreshResponse> {
  */
 export function fetchCurrentUser(): Promise<AuthUser> {
   return api.get<AuthUser>('/api/user');
+}
+
+/** Issue a verified-channel OTP bound to the exact bulk target set. */
+export function requestRecoveryStepUpChallenge(
+  user_ids: readonly number[],
+  channel: 'email' | 'sms',
+): Promise<RecoveryStepUpChallenge> {
+  return api.post<RecoveryStepUpChallenge>('/api/auth/step-up/challenges', {
+    action: 'critical_admin_action',
+    channel,
+    context: { target_user_ids: [...user_ids].sort((a, b) => a - b) },
+  });
+}
+
+/** Verify the target-set OTP plus the administrator's current password. */
+export function verifyRecoveryStepUpChallenge(
+  payload: RecoveryStepUpGrantRequest,
+): Promise<RecoveryStepUpGrant> {
+  const user_ids = [...payload.user_ids].sort((a, b) => a - b);
+  return api.post<RecoveryStepUpGrant>('/api/auth/step-up/verify', {
+    action: 'critical_admin_action',
+    context: { target_user_ids: user_ids },
+    authenticator: 'otp',
+    code: payload.code,
+    challenge_token: payload.challenge_token,
+    knowledge_factor_type: 'password',
+    knowledge_proof: payload.knowledge_proof,
+  });
 }
 
 /** Redeem a one-time administrator-issued recovery token. */
