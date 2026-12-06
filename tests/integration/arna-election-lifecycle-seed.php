@@ -16,7 +16,7 @@ use MaaleArna\Arna\Core\Tenancy\Models\Tenant;
 use MaaleArna\Arna\Core\Tenancy\Services\RequestTenantResolver;
 use MaaleArna\Arna\Core\Tenancy\Services\TenantContextService;
 
-$apiRoot = getenv('ARNA_API_ROOT') ?: dirname(__DIR__, 3).'/api';
+$apiRoot = getenv('ARNA_API_ROOT') ?: dirname(__DIR__, 2).'/api';
 if (!is_file($apiRoot.'/vendor/autoload.php')) {
     throw new RuntimeException('Pinned API dependencies are not installed.');
 }
@@ -47,9 +47,9 @@ $fixture = DB::transaction(function (): array {
         'preparer' => [
             'app.app.access', 'governance.election.view',
             'governance.election.register.view', 'governance.election.register.prepare',
-            'governance.election.register.accept.prepare', 'governance.election.entitlement.manage',
+            'governance.election.register.accept.prepare', 'governance.election.register.accept.review', 'governance.election.entitlement.manage',
             'governance.election.tally.view', 'governance.election.tally.prepare',
-            'governance.election.tally.recount',
+            'governance.election.tally.recount', 'governance.election.tally.approve',
         ],
         'reconciler' => ['app.app.access', 'governance.election.view', 'governance.election.register.reconcile'],
         'reviewer' => [
