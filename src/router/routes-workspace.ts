@@ -780,6 +780,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
       // backend.
       // -----------------------------------------------------------------------
       {
+        path: 'governance/elections',
+        name: 'governance-elections',
+        component: () => import('@/features/governance/GovernanceElectionLifecycleView.vue'),
+        meta: { permission: 'governance.election.view' },
+      },
+
+      {
         path: 'governance/meetings',
         name: 'governance-meetings',
         component: () => import('@/features/governance/GovernanceMeetingsView.vue'),

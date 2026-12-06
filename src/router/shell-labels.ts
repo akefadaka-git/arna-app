@@ -1755,6 +1755,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'governance.body.view',
   },
   {
+    id: 'governance-elections',
+    label: 'የቦርድ ምርጫ አስተዳደር',
+    to: '/governance/elections',
+    icon: 'landmark',
+    permission: 'governance.election.view',
+  },
+  {
     id: 'governance-proxies',
     label: 'የውክልና ማረጋገጫ',
     to: '/governance/proxies',
