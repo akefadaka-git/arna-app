@@ -51,10 +51,31 @@ async function installElectionApi(page) {
 
   // Forward the synthetic client contract to the real Laravel test-only API.
   // Other election reads above remain deterministic browser fixtures.
+  // Playwright's route.fetch uses its own API request context. Keep the
+  // Laravel test-session cookies explicitly so each synthetic HTTP request
+  // reaches the same isolated session even when the browser proxy is used.
+  const syntheticSessionCookies = new Map<string, string>();
   await page.route('**/api/testing/governance/elections**', async (route) => {
     const requestUrl = new URL(route.request().url());
     const upstreamUrl = new URL(`${requestUrl.pathname}${requestUrl.search}`, syntheticApiBaseUrl).toString();
-    const upstreamResponse = await route.fetch({ url: upstreamUrl });
+    const browserCookie = route.request().headers().cookie ?? '';
+    for (const pair of browserCookie.split(';')) {
+      const separator = pair.indexOf('=');
+      if (separator > 0) syntheticSessionCookies.set(pair.slice(0, separator).trim(), pair.slice(separator + 1).trim());
+    }
+
+    const headers = { ...route.request().headers() };
+    if (syntheticSessionCookies.size > 0) {
+      headers.cookie = [...syntheticSessionCookies.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
+    }
+
+    const upstreamResponse = await route.fetch({ url: upstreamUrl, headers });
+    for (const header of await upstreamResponse.headersArray()) {
+      if (header.name.toLowerCase() !== 'set-cookie') continue;
+      const cookiePair = header.value.split(';', 1)[0];
+      const separator = cookiePair.indexOf('=');
+      if (separator > 0) syntheticSessionCookies.set(cookiePair.slice(0, separator), cookiePair.slice(separator + 1));
+    }
     await route.fulfill({ response: upstreamResponse });
   });
 }
@@ -63,7 +84,7 @@ async function mountWorkspace(page) {
   page.on('pageerror', (error) => console.log('ELECTION_BROWSER_PAGE_ERROR:', error.stack || error.message));
   page.on('console', (message) => { if (message.type() === 'error') console.log('ELECTION_BROWSER_CONSOLE_ERROR:', message.text()); });
   page.on('requestfailed', (request) => console.log('ELECTION_BROWSER_REQUEST_FAILED:', request.url(), request.failure()?.errorText));
-  page.on('request', (request) => { if (request.url().includes('/governance/elections')) console.log('ELECTION_BROWSER_REQUEST:', request.url()); });
+  page.on('request', (request) => { if (request.url().includes('/governance/elections')) console.log('ELECTION_BROWSER_REQUEST:', request.method(), request.url()); });
   await installElectionApi(page);
   await page.goto(new URL('/workspace-entry/governance-election-workspace-browser.html', baseUrl).toString());
   console.log('ELECTION_BROWSER_BODY:', (await page.locator('body').innerText()).slice(0, 700));
