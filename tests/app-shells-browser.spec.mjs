@@ -31,16 +31,6 @@ for (const surface of surfaces) {
     const runtimeErrors = [];
     page.on('pageerror', (error) => runtimeErrors.push(error.stack || error.message));
     page.on('console', (message) => { if (message.type() === 'error') runtimeErrors.push(message.text()); });
-    await page.route('**/api/launcher', (route) => route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { slug: 'workspace', name_am: 'ወርክስፔስ', name_en: 'Workspace', domain: 'app.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 1 },
-        { slug: 'portal', name_am: 'ባለአክሲዮን ፖርታል', name_en: 'Shareholder Portal', domain: 'portal.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 2 },
-        { slug: 'admin', name_am: 'አድሚንስትሬሽን', name_en: 'Administration', domain: 'admin.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 3 },
-        { slug: 'finance', name_am: 'ፋይናንስ', name_en: 'Finance', domain: 'finance.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 4 },
-      ]),
-    }));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${baseUrl}?surface=${surface.key}`);
 
@@ -58,7 +48,7 @@ for (const surface of surfaces) {
     const platformHeader = page.getByTestId('platform-access-header');
     await expect(platformHeader).toBeVisible();
     await platformHeader.locator('summary').click();
-    await expect(platformHeader.getByRole('link', { name: 'Finance' })).toHaveAttribute('href', 'https://finance.maalearna.com.et');
+    await expect(platformHeader.locator('a[href="https://finance.maalearna.com.et"]')).toBeVisible();
     await platformHeader.locator('summary').click();
     await page.setViewportSize({ width: 1440, height: 960 });
     await expect(page.getByTestId('platform-access-sidebar')).toBeVisible();
