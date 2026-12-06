@@ -36,6 +36,7 @@ async function loadPreview(): Promise<void> {
   preview.value = null;
   challengeToken.value = '';
   approvalCode.value = '';
+  currentPassword.value = '';
   try {
     preview.value = await previewRecoveryBatch(userIds.value);
   } catch {
@@ -103,7 +104,10 @@ async function issueTokens(): Promise<void> {
     challengeToken.value = '';
     currentPassword.value = '';
   } catch {
-    error.value = 'Approval or issuance failed. The security code may be expired or incorrect, the password may not match, or the target set may have changed.';
+    challengeToken.value = '';
+    approvalCode.value = '';
+    currentPassword.value = '';
+    error.value = 'Approval or issuance failed. Request a fresh security code and retry after checking the password and target set.';
   } finally {
     issuing.value = false;
   }
@@ -123,6 +127,7 @@ async function copyManifest(): Promise<void> {
 onBeforeUnmount(() => {
   // One-time credentials are deliberately kept only in component memory.
   items.value = [];
+  challengeToken.value = '';
   approvalCode.value = '';
   currentPassword.value = '';
 });
