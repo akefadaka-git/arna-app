@@ -4,7 +4,15 @@ import PageTitle from '@/layouts/AppShell/PageTitle';
 import PageHeader from '@/components/patterns/PageHeader';
 import { useAuthStore } from '@/stores/auth';
 import {
+  acceptElectorate,
   approveElectionTally,
+  captureSourceSnapshot,
+  castAnonymousBallot,
+  issueElectionCredential,
+  listSourceSnapshots,
+  prepareElectorateAcceptance,
+  reconcileSourceSnapshot,
+  reserveElectionEntitlement,
   certifyElectionResult,
   confirmBallotBoxClosure,
   getBallotBox,
@@ -19,6 +27,7 @@ import {
 } from './election-api';
 import type {
   BallotBoxDetail,
+  SourceSnapshot,
   BallotReconciliation,
   CertifiedElectionResult,
   ElectionRecord,
@@ -143,6 +152,8 @@ async function loadElections(): Promise<void> {
 async function loadSelectedElection(): Promise<void> {
   if (selectedElectionId.value === null) {
     boxDetail.value = null;
+    sourceSnapshots.value = [];
+    selectedSnapshotId.value = null;
     tallies.value = [];
     certifiedResult.value = null;
     return;
@@ -154,10 +165,16 @@ async function loadSelectedElection(): Promise<void> {
       getBallotBox(selectedElectionId.value).catch(() => null),
       canViewTallies.value ? listElectionTallies(selectedElectionId.value) : Promise.resolve([]),
       canViewTallies.value ? getCertifiedElectionResult(selectedElectionId.value).catch(() => null) : Promise.resolve(null),
+      canViewRegister.value ? listSourceSnapshots(selectedElectionId.value).catch(() => []) : Promise.resolve([]),
     ]);
     boxDetail.value = boxResult;
     tallies.value = tallyResult;
     certifiedResult.value = result;
+    sourceSnapshots.value = snapshotsResult;
+    if (selectedSnapshotId.value === null && snapshotsResult.length > 0) selectedSnapshotId.value = snapshotsResult[0].id;
+    if (selectedSnapshotId.value !== null && !snapshotsResult.some(item => item.id === selectedSnapshotId.value)) {
+      selectedSnapshotId.value = snapshotsResult[0]?.id ?? null;
+    }
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Unable to load election lifecycle records.';
   } finally {
