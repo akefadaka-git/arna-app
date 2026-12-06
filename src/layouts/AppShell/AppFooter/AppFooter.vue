@@ -515,4 +515,46 @@ const regionCount = computed<number>(() => {
   }
 }
 
+
+
+/* Fusion refinement — quiet, structured application footer. */
+.app-footer {
+  position: relative;
+  gap: var(--arna-space-3) var(--arna-space-8);
+  padding-block: var(--arna-space-5);
+  border-block-start: 1px solid var(--arna-color-border-subtle);
+  background:
+    linear-gradient(180deg, var(--arna-color-surface-raised), var(--arna-color-surface-page));
+  color: var(--arna-color-text-secondary);
+}
+.app-footer::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: var(--arna-shell-chrome-padding-inline-mobile);
+  width: var(--arna-space-12);
+  height: 2px;
+  background: var(--arna-color-accent-gold, var(--arna-color-gold));
+  border-radius: var(--arna-radius-full);
+}
+.app-footer a {
+  color: var(--arna-color-text-brand);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.app-footer a:hover { color: var(--arna-color-action-primary-hover); }
+.app-footer a:focus-visible {
+  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
+  outline-offset: var(--arna-focus-ring-offset);
+  border-radius: var(--arna-radius-sm);
+}
+.app-footer__copyright,
+.app-footer__version { line-height: var(--arna-line-height-body); }
+@media (min-width: 900px) {
+  .app-footer::before { inset-inline-start: var(--arna-shell-chrome-padding-inline-tablet); }
+}
+@media (forced-colors: active) {
+  .app-footer::before { background: CanvasText; }
+}
+
 </style>
