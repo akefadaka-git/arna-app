@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { issueRecoveryBatch, previewAllActiveRecoveryBatch, previewRecoveryBatch } from '@/features/auth/service';
+import { issueRecoveryBatch, previewAllActiveRecoveryBatch, previewRecoveryBatch, requestRecoveryStepUpChallenge, verifyRecoveryStepUpChallenge } from '@/features/auth/service';
 import type { RecoveryBatchItem, RecoveryPreview } from '@/features/auth/api';
 
 const userIdsText = ref('');
@@ -8,7 +8,10 @@ const preview = ref<RecoveryPreview | null>(null);
 const items = ref<readonly RecoveryBatchItem[]>([]);
 const expiresIn = ref(0);
 const deliveryNotice = ref('');
-const totpCode = ref('');
+const approvalCode = ref('');
+const challengeToken = ref('');
+const challengeDestination = ref('');
+const channel = ref<'email' | 'sms'>('email');
 const currentPassword = ref('');
 const loadingPreview = ref(false);
 const issuing = ref(false);
@@ -31,6 +34,8 @@ async function loadPreview(): Promise<void> {
   error.value = '';
   items.value = [];
   preview.value = null;
+  challengeToken.value = '';
+  approvalCode.value = '';
   try {
     preview.value = await previewRecoveryBatch(userIds.value);
   } catch {
@@ -45,6 +50,8 @@ async function loadAllActivePreview(): Promise<void> {
   error.value = '';
   items.value = [];
   preview.value = null;
+  challengeToken.value = '';
+  approvalCode.value = '';
   try {
     preview.value = await previewAllActiveRecoveryBatch();
     userIdsText.value = preview.value.eligible.map((user) => String(user.id)).join(', ');
@@ -55,30 +62,48 @@ async function loadAllActivePreview(): Promise<void> {
   }
 }
 
+async function requestApprovalCode(): Promise<void> {
+  if (!preview.value || preview.value.eligible_count < 1) return;
+  error.value = '';
+  try {
+    const ids = preview.value.eligible.map((user) => user.id);
+    const challenge = await requestRecoveryStepUpChallenge(ids, channel.value);
+    challengeToken.value = challenge.challenge_token;
+    challengeDestination.value = challenge.destination;
+  } catch {
+    error.value = 'The security code could not be sent. Confirm that your administrator contact channel is verified.';
+  }
+}
+
 async function issueTokens(): Promise<void> {
   if (!preview.value || preview.value.eligible_count < 1 || issuing.value) return;
-  if (!/^\d{6,8}$/.test(totpCode.value.trim()) || !currentPassword.value) {
-    error.value = 'Enter your current password and authenticator code to approve this exact batch.';
+  if (!challengeToken.value || !/^\\d{6}$/.test(approvalCode.value.trim()) || !currentPassword.value) {
+    error.value = 'Request a security code, then enter it with your current administrator password.';
     return;
   }
   issuing.value = true;
   error.value = '';
   copied.value = false;
   try {
-    const result = await issueRecoveryBatch({
-      user_ids: preview.value.eligible.map((user) => user.id),
-      authenticator: 'google_authenticator',
-      code: totpCode.value.trim(),
-      knowledge_factor_type: 'password',
+    const ids = preview.value.eligible.map((user) => user.id);
+    const grant = await verifyRecoveryStepUpChallenge({
+      user_ids: ids,
+      challenge_token: challengeToken.value,
+      code: approvalCode.value.trim(),
       knowledge_proof: currentPassword.value,
+    });
+    const result = await issueRecoveryBatch({
+      user_ids: ids,
+      step_up_token: grant.step_up_token,
     });
     items.value = result.items;
     expiresIn.value = result.expires_in_minutes;
     deliveryNotice.value = result.delivery_notice;
-    totpCode.value = '';
+    approvalCode.value = '';
+    challengeToken.value = '';
     currentPassword.value = '';
   } catch {
-    error.value = 'Issuance failed. The authenticator proof, password, target set or tenant context may be invalid.';
+    error.value = 'Approval or issuance failed. The security code may be expired or incorrect, the password may not match, or the target set may have changed.';
   } finally {
     issuing.value = false;
   }
@@ -98,7 +123,7 @@ async function copyManifest(): Promise<void> {
 onBeforeUnmount(() => {
   // One-time credentials are deliberately kept only in component memory.
   items.value = [];
-  totpCode.value = '';
+  approvalCode.value = '';
   currentPassword.value = '';
 });
 </script>
@@ -135,13 +160,20 @@ onBeforeUnmount(() => {
 
     <section v-if="preview && preview.eligible_count > 0 && !items.length" class="panel">
       <h2>2. Approve exact target set</h2>
-      <p>Approval requires your Google Authenticator code and current administrator password. The approval is bound to this exact user-ID set.</p>
-      <label for="totp">Authenticator code</label>
-      <input id="totp" v-model="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+      <p>Approval requires a one-time code sent to your verified administrator contact and your current administrator password. The approval is bound to this exact user-ID set.</p>
+      <label for="channel">Verified delivery channel</label>
+      <select id="channel" v-model="channel">
+        <option value="email">Verified email</option>
+        <option value="sms">Verified SMS</option>
+      </select>
+      <button type="button" @click="requestApprovalCode">Send administrator security code</button>
+      <p v-if="challengeDestination" role="status">Code sent to {{ challengeDestination }}. It expires shortly.</p>
+      <label for="approval-code">Security code</label>
+      <input id="approval-code" v-model="approvalCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" />
       <label for="current-password">Current administrator password</label>
       <input id="current-password" v-model="currentPassword" type="password" autocomplete="current-password" />
-      <button type="button" @click="issueTokens" :disabled="issuing">
-        {{ issuing ? 'Issuing one-time tokens…' : 'Approve and issue tokens' }}
+      <button type="button" @click="issueTokens" :disabled="issuing || !challengeToken">
+        {{ issuing ? 'Issuing one-time tokens…' : 'Verify and issue tokens' }}
       </button>
     </section>
 
