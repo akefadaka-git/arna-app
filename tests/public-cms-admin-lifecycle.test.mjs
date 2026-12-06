@@ -193,8 +193,9 @@ test('public website shell composes independently reusable header, sidebar, foot
     assert.ok(layout.includes(`import ${component} from`), `layout does not import ${component}`);
     assert.ok(layout.includes(`<${component}`), `layout does not render ${component}`);
   }
-  assert.match(header, /CorporateApplicationLinks/);
-  assert.match(header, /ThemePreferenceControl/);
+  assert.doesNotMatch(header, /CorporateApplicationLinks|ThemePreferenceControl/);
+  assert.match(header, /AUTHENTICATED_PLATFORM_HOSTS/);
+  assert.match(header, /!isAuthenticatedPlatformLink\(item\.href\)/);
   assert.match(header, /navigation\?: readonly PublicLayoutLink\[\]/);
   assert.match(header, /showBrand\?: boolean/);
   assert.match(sidebar, /groups\?: readonly SidebarGroup\[\]/);
