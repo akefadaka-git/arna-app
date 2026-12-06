@@ -1,4 +1,4 @@
-> **SUPERSEDED (2026-11-27):** The Owner-approved A1 ARNA identity decision supersedes this document's legacy token-substrate freeze and compatibility direction. This file is retained as historical design evidence; its legacy token and fallback requirements are not current implementation guidance.
+ > **SUPERSEDED (2026-12-06):** This v1.1 candidate is historical. The frozen A1 baseline is now `docs/ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md` (fusion identity, light-only theme, world-class ambition). Do not use v1.1 dark/system or legacy-palette guidance for new implementation.
 
 # ARNA GUI Design Specification v1.1
 
@@ -6,7 +6,7 @@
 - **Programme:** ARNA UI/UX Enhancement
 - **Version:** 1.1 — reconciled specification
 - **Stage:** A1 — assessment, specification and freeze
-- **Status:** **RECONCILED OWNER-REVIEW CANDIDATE — approval pending**
+- **Status:** **SUPERSEDED — historical reference only**
 - **Supersedes:** Draft `docs/ARNA_GUI_DESIGN_SPEC_v1.0.md` in PR #17
 - **Repository:** `akefadaka-git/arna-app`
 - **Specification baseline:** `main` at `85751ca489b7e2a250da46f408b040254827a199`
