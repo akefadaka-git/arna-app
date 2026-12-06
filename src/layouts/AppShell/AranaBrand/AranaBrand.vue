@@ -45,7 +45,7 @@
    Responsive behaviour:
      · Mobile (< 640px):  emblem hidden; text only. Byte-for-byte
                          identical to v1.0.0 in every pixel.
-     · Tablet+ (≥ 640px): emblem visible at 44×44 CSS pixels; text
+     · Tablet (640–899px): emblem 44×44; desktop (≥ 900px): emblem 56×56; text
                          column to its right.
 
    The emblem is decorative: alt="" and draggable="false". The
@@ -643,8 +643,8 @@ const tagline = computed(() => localeStore.locale === 'en'
 
 @media (min-width: 900px) {
   .arna-brand__symbol-image {
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
   }
   .arna-brand__text {
     max-width: min(30vw, 25rem);
