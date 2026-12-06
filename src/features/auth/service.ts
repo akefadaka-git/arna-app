@@ -481,6 +481,21 @@ export async function login(
  * resubmitted because the backend login controller validates it on each
  * request; the challenge token and code are sent only in this request body.
  */
+/** Complete the mandatory first-login password replacement. */
+export async function changeFirstLoginPassword(
+  currentPassword: string,
+  newPassword: string,
+  confirmation: string,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.changeFirstLoginPassword({
+    current_password: currentPassword,
+    password: newPassword,
+    password_confirmation: confirmation,
+  });
+  useAuthStore().clearSession();
+}
+
 export async function completeMfaLogin(
   identifier: string,
   password: string,
