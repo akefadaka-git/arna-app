@@ -58,7 +58,8 @@ const canPrepareSnapshot = computed(() => auth.hasPermission('governance.electio
 const canReconcileSnapshot = computed(() => auth.hasPermission('governance.election.register.reconcile'));
 const canPrepareAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.prepare'));
 const canReviewAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.review'));
-const canReserveEntitlement = computed(() => auth.hasPermission('governance.election.entitlement.manage'));\nconst canReserveProxyEntitlement = computed(() => auth.hasPermission('governance.election.proxy.manage'));
+const canReserveEntitlement = computed(() => auth.hasPermission('governance.election.entitlement.manage'));
+const canReserveProxyEntitlement = computed(() => auth.hasPermission('governance.election.proxy.manage'));
 const canIssueCredential = computed(() => auth.hasPermission('governance.election.ballot.credential.issue'));
 const canCastBallot = computed(() => auth.hasPermission('governance.election.ballot.cast'));
 const canViewTallies = computed(() => auth.hasPermission('governance.election.tally.view'));
@@ -100,7 +101,8 @@ const legalEvidenceInputs = ref({
   voting_rules: { file_id: '', sha256: '' },
 });
 const acceptanceReason = ref('');
-const entitlementShareholderId = ref('');\nconst proxyAuthorizationId = ref('');
+const entitlementShareholderId = ref('');
+const proxyAuthorizationId = ref('');
 const entitlementChannel = ref<'personal' | 'physical'>('personal');
 const ballotCredentialInput = ref('');
 const ballotChoiceJson = ref('[\n  { "candidate_id": 1, "rank": 1 }\n]');
@@ -306,7 +308,8 @@ async function handleCastBallot(): Promise<void> {
     credentialSecret.value = '';
   }, 'Synthetic ballot accepted. The one-time credential has been cleared from this App view.');
 }
-\nasync function handleOpenBox(): Promise<void> {
+
+async function handleOpenBox(): Promise<void> {
   if (selectedElectionId.value === null) return;
   const custodianId = Number(openingCustodianId.value);
   if (!Number.isInteger(custodianId) || custodianId < 1) {
@@ -645,7 +648,8 @@ onMounted(() => { void loadElections(); });
 .election-lifecycle__panel label { display:flex; flex-direction:column; gap:.35rem; color:var(--arna-color-text-secondary); font-weight:600; }
 .election-lifecycle input,.election-lifecycle select,.election-lifecycle textarea { width:100%; min-height:2.6rem; padding:.55rem .7rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-sm); color:var(--arna-color-text-primary); background:var(--arna-color-surface-page); font:inherit; }
 .election-lifecycle textarea { min-height:7rem; font-family:ui-monospace,monospace; }
-.election-lifecycle__secret { display:block; overflow-wrap:anywhere; padding:.75rem; border:1px dashed var(--arna-color-border-subtle); border-radius:var(--arna-radius-sm); user-select:all; }\n.election-lifecycle__form { display:grid; gap:.8rem; padding:1rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-md); }
+.election-lifecycle__secret { display:block; overflow-wrap:anywhere; padding:.75rem; border:1px dashed var(--arna-color-border-subtle); border-radius:var(--arna-radius-sm); user-select:all; }
+.election-lifecycle__form { display:grid; gap:.8rem; padding:1rem; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-md); }
 .election-lifecycle__grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.7rem; }
 .election-lifecycle__facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.75rem; margin:0; }
 .election-lifecycle__facts div { min-width:0; padding:.7rem; border-radius:var(--arna-radius-sm); background:var(--arna-color-surface-raised); }
