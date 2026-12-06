@@ -532,7 +532,7 @@ export const routesBase: RouteRecordRaw[] = [
     path: '/admin-recovery',
     name: 'admin-recovery',
     component: () => import('@/features/auth/AdministratorRecoveryView.vue'),
-    meta: { guestOnly: true },
+    // Recovery is also available to users with an existing session; successful redemption revokes it.
   },
   {
     path: '/complete-profile',
