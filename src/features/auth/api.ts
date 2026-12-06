@@ -108,7 +108,7 @@ import type { AuthUser } from '@/stores/auth';
  * The PARTIAL user returned by POST /api/login and POST /api/register.
  *
  * Verified against AuthController::login() / register():
- *   $result['user']->only(['id', 'name', 'email', 'locale', 'default_tenant_id', 'onboarding_required'])
+ *   $result['user']->only(['id', 'name', 'email', 'locale', 'default_tenant_id'])
  *
  * Does NOT include roles, permissions, or tenants — those come from
  * GET /api/user (fetchCurrentUser below).
@@ -119,7 +119,6 @@ export interface LoginResponseUser {
   readonly email: string;
   readonly locale: string;
   readonly default_tenant_id: number | null;
-  readonly onboarding_required: boolean;
 }
 
 /**
