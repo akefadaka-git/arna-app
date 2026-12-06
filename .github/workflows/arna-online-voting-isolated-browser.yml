@@ -151,12 +151,12 @@ jobs:
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
           VITE_API_BASE_URL: http://127.0.0.1:8000
-        run: npm run build:workspace
+        run: npm run type-check && npx vite build --mode workspace-e2e && node scripts/prepare-static-build.mjs workspace
       - name: Start isolated workspace dev server
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
           VITE_API_BASE_URL: http://127.0.0.1:8000
-        run: npm run dev -- --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
+        run: npx vite --mode workspace-e2e --host 127.0.0.1 --port 4183 > /tmp/arna-preview.log 2>&1 &
       - name: Wait for workspace preview
         run: |
           for attempt in $(seq 1 40); do
