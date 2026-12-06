@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-06):** This implementation guide records the previous dual-theme and legacy-palette design system. The active frozen baseline is [`ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md`](ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md). Its dark/system theme, persisted theme selector and old palette instructions are historical and must not be reintroduced.
+
 # ARNA Design System 2.0 — Implementation Guide
 
 **Status:** Phase 1 implementation guide  
