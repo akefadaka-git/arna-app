@@ -270,8 +270,9 @@ onMounted(load);
           <span>{{ total }} records</span>
         </div>
         <div class="register-filters">
-          <label>Search elections <input v-model="searchQuery" type="search" placeholder="Title, code or status" autocomplete="off"></label>
+          <label>Search current page <input v-model="searchQuery" type="search" placeholder="Title, code or status" autocomplete="off"></label>
           <label>Filter by status <select v-model="statusFilter"><option value="all">All statuses</option><option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option></select></label>
+          <button v-if="searchQuery || statusFilter !== 'all'" type="button" class="secondary" @click="searchQuery = ''; statusFilter = 'all'">Clear filters</button>
         </div>
         <p v-if="elections.length === 0" class="muted" role="status">No election records are available in this tenant.</p>
         <p v-else-if="filteredElections.length === 0" class="muted" role="status">No elections match the current search and status filter. Clear the filters to see the current page.</p>
