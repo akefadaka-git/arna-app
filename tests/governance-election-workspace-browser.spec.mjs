@@ -69,11 +69,20 @@ async function installElectionApi(page) {
       headers.cookie = [...syntheticSessionCookies.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
     }
 
-    const upstreamResponse = await route.fetch({ url: upstreamUrl, headers });
+    const method = route.request().method();
+    const upstreamResponse = await fetch(upstreamUrl, {
+      method,
+      headers,
+      body: method === 'GET' || method === 'HEAD' ? undefined : route.request().postData() ?? undefined,
+      redirect: 'manual',
+    });
+    const setCookieHeaders = typeof upstreamResponse.headers.getSetCookie === 'function'
+      ? upstreamResponse.headers.getSetCookie()
+      : [upstreamResponse.headers.get('set-cookie') ?? ''];
     const setCookieNames = [];
-    for (const header of await upstreamResponse.headersArray()) {
-      if (header.name.toLowerCase() !== 'set-cookie') continue;
-      const cookiePair = header.value.split(';', 1)[0];
+    for (const value of setCookieHeaders) {
+      if (!value) continue;
+      const cookiePair = value.split(';', 1)[0];
       const separator = cookiePair.indexOf('=');
       if (separator > 0) {
         const cookieName = cookiePair.slice(0, separator);
@@ -83,16 +92,27 @@ async function installElectionApi(page) {
     }
     console.log(
       'SYNTHETIC_VOTING_PROXY:',
-      route.request().method(),
+      method,
       requestUrl.pathname,
       'status=',
-      upstreamResponse.status(),
+      upstreamResponse.status,
+      'cookieSent=',
+      Boolean(headers.cookie),
       'forwardedCookies=',
       [...syntheticSessionCookies.keys()].join(',') || '(none)',
       'setCookies=',
       setCookieNames.join(',') || '(none)',
     );
-    await route.fulfill({ response: upstreamResponse });
+    const responseHeaders = Object.fromEntries(upstreamResponse.headers.entries());
+    delete responseHeaders['set-cookie'];
+    delete responseHeaders['content-length'];
+    delete responseHeaders['content-encoding'];
+    delete responseHeaders['transfer-encoding'];
+    await route.fulfill({
+      status: upstreamResponse.status,
+      headers: responseHeaders,
+      body: await upstreamResponse.text(),
+    });
   });
 }
 
