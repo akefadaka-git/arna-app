@@ -24,7 +24,7 @@
  *          is available.
  *
  *          The admin user-menu items reuse the pattern `shell-labels.ts`
- *          established for `portalUserMenuItems`: a `go-to-workspace`
+ *          established for `portalUserMenuItems`: a `authorized-platform-links`
  *          entry (gated on `app.app.access`, which is a confirmed
  *          permission slug — reused from `portalUserMenuItems`, not
  *          invented) spread together with the shared
@@ -56,7 +56,7 @@
  * Two constants:
  *
  *   adminNavItems        — the admin sidebar tree (one leaf at G2.7)
- *   adminUserMenuItems   — the admin user-menu items (go-to-workspace
+ *   adminUserMenuItems   — the admin user-menu items (authorized-platform-links
  *                          plus the shared logout)
  *
  * -----------------------------------------------------------------------------
@@ -115,15 +115,15 @@
  * backend's permission table.
  *
  * -----------------------------------------------------------------------------
- * The go-to-workspace item — reuse of the portal pattern
+ * The authorized-platform-links item — reuse of the portal pattern
  * -----------------------------------------------------------------------------
  * The admin user menu extends the shared `arnaUserMenuItems` with a
  * cross-domain navigation link back to the workspace. The link is
  * identical in shape and destination to the portal's
- * `go-to-workspace` item, defined in `shell-labels.ts`:
+ * `authorized-platform-links` item, defined in `shell-labels.ts`:
  *
  *     {
- *       id: 'go-to-workspace',
+ *       id: 'authorized-platform-links',
  *       label: 'መተግበሪያዎች',
  *       icon: 'layout-grid',
  *       permission: 'app.app.access',
@@ -134,7 +134,7 @@
  * The navigation is therefore a `window.location.assign(...)`, not a
  * RouterLink or a router push. The admin layout's `onUserMenuSelect`
  * handler performs it — see G2.8, which follows the same pattern
- * `PortalLayout.vue` uses for its own `go-to-workspace` branch.
+ * `PortalLayout.vue` uses for its own `authorized-platform-links` branch.
  *
  * The item appears FIRST in the array, matching the portal's
  * convention: cross-surface navigation precedes the terminal
@@ -143,7 +143,7 @@
  * -----------------------------------------------------------------------------
  * The permission slug — reused, not invented
  * -----------------------------------------------------------------------------
- * The `go-to-workspace` item carries `permission: 'app.app.access'`.
+ * The `authorized-platform-links` item carries `permission: 'app.app.access'`.
  * This slug is not new. It is used today by `portalUserMenuItems` in
  * `shell-labels.ts` for exactly the same purpose, and the change-
  * verification block in that file records it as "the permission the
@@ -169,11 +169,11 @@
  * ICONS object. Two distinct names appear:
  *
  *     dashboard        → 'layout-grid'   (LayoutGrid)
- *     go-to-workspace  → 'layout-grid'   (LayoutGrid)
+ *     authorized-platform-links  → 'layout-grid'   (LayoutGrid)
  *     logout           → 'log-out'       (LogOut)
  *
  * One icon name — `layout-grid` — is used by both the dashboard nav
- * item and the go-to-workspace user-menu item. The reuse is
+ * item and the authorized-platform-links user-menu item. The reuse is
  * deliberate: both surfaces navigate to a landing surface, and the
  * same glyph conveys that idea on both. A design review that wants
  * them distinguished can substitute a distinct name for either
@@ -182,7 +182,7 @@
  *
  * Both names are verified against `BaseIcon.vue` and both are
  * currently referenced by existing code — `layout-grid` by the
- * portal's `go-to-workspace` and the workspace's `dashboard` nav
+ * portal's `authorized-platform-links` and the workspace's `dashboard` nav
  * item, `log-out` by `arnaUserMenuItems`. No new icon name is
  * introduced by this file.
  *
@@ -196,7 +196,7 @@
  * matters when both are open in different tabs.
  *
  * "ወደ ARNA ወርክስፔስ" — "To ARNA Workspace". Identical to the portal's
- * `go-to-workspace` label. The label names the destination, which is
+ * `authorized-platform-links` label. The label names the destination, which is
  * the workspace on both builds; using the same string means a user
  * who has seen the item on the portal recognizes it on the admin.
  *
@@ -216,7 +216,7 @@
  *     reviewer's decision on the workspace label applies here without
  *     a separate review.
  *
- *   · 'ወደ ARNA ወርክስፔስ' — the portal's `go-to-workspace` label.
+ *   · 'ወደ ARNA ወርክስፔስ' — the portal's `authorized-platform-links` label.
  *     Already on the review list under `shell-labels.ts`'s
  *     "portal back-to-workspace" block. Same reasoning: one review
  *     covers both.
