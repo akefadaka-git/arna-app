@@ -60,6 +60,7 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(!page.includes('verifyAuthority'));
   assert.ok(!page.includes('appointCommittee'));
   assert.ok(page.includes('Online voting remains disabled'));
+  assert.ok(page.includes("import.meta.env.MODE === 'workspace-e2e'"));
   assert.ok(page.includes('VITE_ARNA_ONLINE_VOTING_TEST_UI'));
   assert.ok(page.includes('OnlineVotingTestPanel'));
   assert.ok(page.includes('This workspace provides read-only election'));
