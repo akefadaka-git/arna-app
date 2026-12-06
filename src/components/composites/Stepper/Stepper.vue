@@ -603,14 +603,14 @@ function onStepClick(step: StepperStep): void {
     color var(--arna-duration-fast) var(--arna-easing-standard);
 }
 
-/* Completed: crimson fill, inverse text, checkmark. */
+/* Completed: action blue fill, inverse text, checkmark. */
 .stepper__step--completed .stepper__marker {
   background-color: var(--arna-color-action-primary);
   border-color: var(--arna-color-action-primary);
   color: var(--arna-color-text-inverse);
 }
 
-/* Current: crimson border, ivory fill, crimson text. */
+/* Current: action blue border, ivory fill, action blue text. */
 .stepper__step--current .stepper__marker {
   background-color: var(--arna-color-surface-page);
   border-color: var(--arna-color-action-primary);
