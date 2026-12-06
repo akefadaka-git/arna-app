@@ -377,6 +377,10 @@ export function previewRecoveryBatch(user_ids: readonly number[]): Promise<Recov
   return api.post<RecoveryPreview>('/api/admin/users/password-recovery-batch/preview', { user_ids });
 }
 
+export function previewAllActiveRecoveryBatch(): Promise<RecoveryPreview> {
+  return api.post<RecoveryPreview>('/api/admin/users/password-recovery-batch/preview', { all_active: true });
+}
+
 /** Issue one-time tokens after TOTP + current-password step-up approval. */
 export function issueRecoveryBatch(payload: RecoveryBatchRequest): Promise<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
   return api.post<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }>('/api/admin/users/password-recovery-batch', payload);
