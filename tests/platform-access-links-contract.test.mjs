@@ -40,3 +40,11 @@ test('authenticated user menus no longer hardcode cross-platform destinations', 
     assert.doesNotMatch(read(path), /go-to-workspace|WORKSPACE_URL|WORKSPACE_LAUNCHER_URL/);
   }
 });
+
+test('public brand lockup is independent of authenticated Pinia stores', () => {
+  const brand = read('src/layouts/AppShell/AranaBrand/AranaBrand.vue');
+  assert.ok(brand.includes("defineProps<{ locale?: 'am' | 'en' }>()"));
+  assert.ok(brand.includes('props.locale'));
+  assert.doesNotMatch(brand, /useLocaleStore|from ['"]@\/stores\//);
+  assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
+});
