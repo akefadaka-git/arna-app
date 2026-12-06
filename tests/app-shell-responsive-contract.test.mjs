@@ -37,10 +37,15 @@ test('brand lockup uses the corporate emblem, Amharic app name and active platfo
   assert.match(brand, /width="56"[\s\S]*height="56"/);
   assert.match(brand, /border-radius:\s*50%/);
   assert.match(brand, /aranaBrandLabels\.productName/);
-  assert.match(brand, /VITE_PLATFORM_NAME/);
+  assert.match(brand, /aranaBrandLabels\.companyNameEn/);
+  assert.match(brand, /aranaBrandLabels\.companyNameAm/);
+  assert.match(brand, /aranaBrandLabels\.tagline\.en/);
+  assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform/);
   assert.match(brand, /data-testid="arna-brand-platform"/);
   assert.doesNotMatch(brand, /@media\s*\(max-width:\s*639px\)[\s\S]*?arna-brand__platform[\s\S]*?display:\s*none/);
-  assert.match(labels, /tagline:\s*\{ am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' \}/);
+  assert.match(labels, /companyNameEn: 'Maale Arna Smart System'/);
+  assert.match(labels, /companyNameAm: 'ማሌ ዓርና ስማርት ሲስተም'/);
+  assert.match(labels, /One platform · One design language · All experiences/);
 });
 
 test('notification control is connected to the authenticated notification center', () => {
