@@ -212,7 +212,7 @@ async function submitContent(): Promise<void> {
     <header class="contribute-header">
       <RouterLink class="contribute-brand" :to="{ path: '/', query: { locale } }">
         <img src="/logo.png" alt="" width="42" height="42" />
-        <span><strong>{{ aranaBrandLabels.corporateName }}</strong><small>{{ aranaBrandLabels.productName }} · PUBLIC</small></span>
+        <span><strong>{{ (locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn) }}</strong><small>{{ aranaBrandLabels.applicationNameEn }} · PUBLIC</small></span>
       </RouterLink>
       <RouterLink class="contribute-back" :to="{ path: '/', query: { locale } }">{{ copy.back }}</RouterLink>
       <RouterLink class="contribute-locale-switch" :to="{ path: route.path, query: locale === 'am' ? { locale: 'en' } : {} }">
@@ -287,7 +287,7 @@ async function submitContent(): Promise<void> {
         </button>
       </form>
     </main>
-    <footer class="contribute-footer">© {{ new Date().getFullYear() }} {{ aranaBrandLabels.corporateName }} · {{ copy.footer }}</footer>
+    <footer class="contribute-footer">© {{ new Date().getFullYear() }} {{ (locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn) }} · {{ copy.footer }}</footer>
   </div>
 </template>
 
