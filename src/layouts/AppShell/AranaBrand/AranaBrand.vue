@@ -54,7 +54,7 @@
 
    No existing prop, slot, emit, testid, class, or DOM element is
    removed. The two existing text testids (arna-brand-corporate,
-   arna-brand-product) are preserved unchanged. One new testid is
+   arna-brand-application) are preserved unchanged. One new testid is
    added: arna-brand-symbol.
 
  Forthcoming (Path B):
@@ -375,7 +375,7 @@
                                        presence and the `src` it
                                        carries at any breakpoint)
  data-testid="arna-brand-corporate"  on the corporate name <span>
- data-testid="arna-brand-product"    on the product name <span>
+ data-testid="arna-brand-application"    on the product name <span>
 
  The hooks are named by semantic role, not by CSS structure. The
  `arna-brand-symbol` hook name is preserved from the withdrawn
