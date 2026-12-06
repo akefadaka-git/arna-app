@@ -83,6 +83,18 @@ jobs:
         run: npm run test:governance-election-lifecycle-contract
       - name: Build all five current ARNA platforms from their dedicated entry points
         run: npm run build:all
+      - name: Assert synthetic election controls are absent from every production bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          for output in dist dist-portal dist-admin dist-finance dist-public; do
+            test -d "$output"
+            if grep -R -I -n -E 'SYNTHETIC ELECTION|/ballot-credentials|/anonymous-ballots|governance-election-lifecycle' "$output"; then
+              echo "Synthetic election code leaked into production output: $output"
+              exit 1
+            fi
+          done
+          echo "Verified no synthetic election controls or ballot credential endpoints in production outputs."
       - name: Verify root entry points, local assets, and deployment policy
         run: npm run verify:build
       - name: Upload versioned five-platform build outputs before downstream test gates
