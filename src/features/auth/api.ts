@@ -352,22 +352,22 @@ export function fetchCurrentUser(): Promise<AuthUser> {
 
 /** Retrieve the authenticated account's first-login profile fields. */
 export function fetchOnboardingProfile(): Promise<{ readonly onboarding_required: boolean; readonly profile: OnboardingProfile }> {
-  return api.get('/api/onboarding/profile');
+  return api.get<{ readonly onboarding_required: boolean; readonly profile: OnboardingProfile }>('/api/onboarding/profile');
 }
 
 /** Submit only values that fill currently blank profile fields. */
 export function completeOnboardingProfile(payload: OnboardingProfileUpdate): Promise<{ readonly onboarding_required: boolean }> {
-  return api.post('/api/onboarding/profile', payload);
+  return api.post<{ readonly onboarding_required: boolean }>('/api/onboarding/profile', payload);
 }
 
 /** Read-only preview of a super-admin-selected recovery batch. */
 export function previewRecoveryBatch(user_ids: readonly number[]): Promise<RecoveryPreview> {
-  return api.post('/api/admin/users/password-recovery-batch/preview', { user_ids });
+  return api.post<RecoveryPreview>('/api/admin/users/password-recovery-batch/preview', { user_ids });
 }
 
 /** Issue one-time tokens after TOTP + current-password step-up approval. */
 export function issueRecoveryBatch(payload: RecoveryBatchRequest): Promise<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
-  return api.post('/api/admin/users/password-recovery-batch', payload);
+  return api.post<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }>('/api/admin/users/password-recovery-batch', payload);
 }
 
 /**
