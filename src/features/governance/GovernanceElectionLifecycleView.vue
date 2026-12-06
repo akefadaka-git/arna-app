@@ -13,6 +13,7 @@ import {
   prepareElectorateAcceptance,
   reconcileSourceSnapshot,
   reserveElectionEntitlement,
+  reserveElectionProxyEntitlement,
   certifyElectionResult,
   confirmBallotBoxClosure,
   getBallotBox,

@@ -55,7 +55,7 @@ test('electorate acceptance and anonymous voting journeys use the exact API requ
   for (const contract of [
     'listSourceSnapshots', 'captureSourceSnapshot', 'reconcileSourceSnapshot',
     'prepareElectorateAcceptance', 'acceptElectorate', 'reserveElectionEntitlement',
-    'issueElectionCredential', 'castAnonymousBallot', 'record_date_time',
+    'issueElectionCredential', 'castAnonymousBallot', 'reserveElectionProxyEntitlement', 'record_date_time',
     'snapshot_id', 'legal_evidence', 'entitlement_claim_id',
   ]) assert.ok(api.includes(contract), `Missing electorate/voting contract ${contract}`);
   for (const marker of [
