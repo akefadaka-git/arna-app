@@ -779,12 +779,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
       // 78) and applied to the governance body read routes on the
       // backend.
       // -----------------------------------------------------------------------
-      {
+      // Synthetic election operations are development-only; production omits this route and its dynamic import.
+      ...(import.meta.env.DEV ? [{
         path: 'governance/elections',
         name: 'governance-elections',
         component: () => import('@/features/governance/GovernanceElectionLifecycleView.vue'),
         meta: { permission: 'governance.election.view' },
-      },
+      }] : []),
 
       {
         path: 'governance/meetings',
