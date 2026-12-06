@@ -26,8 +26,8 @@ const userIds = computed(() => {
 });
 
 async function loadPreview(): Promise<void> {
-  if (!userIds.value.length || userIds.value.length > 100) {
-    error.value = 'Enter 1–100 distinct positive user IDs.';
+  if (!userIds.value.length || userIds.value.length > 250) {
+    error.value = 'Enter 1–250 distinct positive user IDs.';
     return;
   }
   loadingPreview.value = true;
