@@ -61,7 +61,7 @@ test('electorate acceptance and anonymous voting journeys use the exact API requ
   for (const marker of [
     'governance.election.register.prepare', 'governance.election.register.reconcile',
     'governance.election.register.accept.prepare', 'governance.election.register.accept.review',
-    'governance.election.entitlement.manage', 'governance.election.ballot.credential.issue',
+    'governance.election.entitlement.manage', 'governance.election.proxy.manage', 'governance.election.ballot.credential.issue',
     'governance.election.ballot.cast',
   ]) assert.ok(view.includes(marker), `Missing permission gate ${marker}`);
   assert.ok(view.includes('data-testid="governance-electorate-journey"'));

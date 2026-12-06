@@ -58,7 +58,7 @@ const canPrepareSnapshot = computed(() => auth.hasPermission('governance.electio
 const canReconcileSnapshot = computed(() => auth.hasPermission('governance.election.register.reconcile'));
 const canPrepareAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.prepare'));
 const canReviewAcceptance = computed(() => auth.hasPermission('governance.election.register.accept.review'));
-const canReserveEntitlement = computed(() => auth.hasPermission('governance.election.entitlement.manage'));
+const canReserveEntitlement = computed(() => auth.hasPermission('governance.election.entitlement.manage'));\nconst canReserveProxyEntitlement = computed(() => auth.hasPermission('governance.election.proxy.manage'));
 const canIssueCredential = computed(() => auth.hasPermission('governance.election.ballot.credential.issue'));
 const canCastBallot = computed(() => auth.hasPermission('governance.election.ballot.cast'));
 const canViewTallies = computed(() => auth.hasPermission('governance.election.tally.view'));
@@ -100,7 +100,7 @@ const legalEvidenceInputs = ref({
   voting_rules: { file_id: '', sha256: '' },
 });
 const acceptanceReason = ref('');
-const entitlementShareholderId = ref('');
+const entitlementShareholderId = ref('');\nconst proxyAuthorizationId = ref('');
 const entitlementChannel = ref<'personal' | 'physical'>('personal');
 const ballotCredentialInput = ref('');
 const ballotChoiceJson = ref('[\n  { "candidate_id": 1, "rank": 1 }\n]');
@@ -259,7 +259,26 @@ async function handleReserveEntitlement(): Promise<void> {
     entitlementClaimId.value = String(reservation.claim_id);
   }, 'Voting entitlement reserved. No ballot credential has been issued yet.');
 }
-async function handleIssueCredential(): Promise<void> {
+
+async function handleReserveProxyEntitlement(): Promise<void> {
+  if (selectedElectionId.value === null) return;
+  const authorizationId = Number(proxyAuthorizationId.value);
+  if (!Number.isInteger(authorizationId) || authorizationId < 1) {
+    errorMessage.value = 'Enter a valid independently approved proxy authorization ID.';
+    return;
+  }
+  await perform(async () => {
+    const reservation = await reserveElectionProxyEntitlement(selectedElectionId.value!, authorizationId);
+    if (!reservation.eligible || !reservation.claim_id) {
+      throw new Error((reservation.reasons ?? ['Proxy entitlement reservation was blocked.']).join(' '));
+    }
+    entitlementClaimId.value = String(reservation.claim_id);
+    if (reservation.activation_eligible === false) {
+      successMessage.value = 'Proxy entitlement reserved, but ballot activation remains blocked: ' + (reservation.activation_reasons ?? []).join(' ');
+    }
+  }, 'Proxy voting entitlement reserved. Credential issuance still requires the accepted current electorate and verified authority.');
+}
+\nasync function handleIssueCredential(): Promise<void> {
   if (selectedElectionId.value === null) return;
   const claimId = Number(entitlementClaimId.value);
   if (!Number.isInteger(claimId) || claimId < 1) { errorMessage.value = 'Enter a valid reserved entitlement claim ID.'; return; }
@@ -468,6 +487,12 @@ onMounted(() => { void loadElections(); });
           <label>Shareholder ID from accepted electorate<input v-model="entitlementShareholderId" type="number" min="1" required /></label>
           <label>Voting channel<select v-model="entitlementChannel"><option value="personal">Personal / በግል</option><option value="physical">Physical / በአካል</option></select></label>
           <button class="election-lifecycle__button" type="submit" :disabled="submitting">Reserve entitlement</button>
+        </form>
+        <form v-if="canReserveProxyEntitlement" class="election-lifecycle__form" @submit.prevent="handleReserveProxyEntitlement">
+          <h3>Reserve approved proxy entitlement / የጸደቀ ውክልና መብት ማስያዝ</h3>
+          <label>Approved election-scoped proxy authorization ID<input v-model="proxyAuthorizationId" type="number" min="1" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Reserve proxy entitlement</button>
+          <small>The API verifies approval, election scope, explicit voting authority and the current accepted electorate before credential issuance.</small>
         </form>
         <form v-if="canIssueCredential" class="election-lifecycle__form" @submit.prevent="handleIssueCredential">
           <h3>Issue one-time synthetic credential / አንድ ጊዜ የሚሠራ የሙከራ መለያ</h3>

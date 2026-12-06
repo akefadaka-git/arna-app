@@ -35,7 +35,7 @@ export interface ElectorateAcceptance {
 }
 export interface EntitlementReservation {
   readonly eligible: boolean; readonly status: string; readonly claim_id?: number;
-  readonly shareholder_id: number; readonly channel: 'personal' | 'physical'; readonly reasons?: readonly string[];
+  readonly shareholder_id: number; readonly channel: 'personal' | 'physical' | 'proxy';\n  readonly activation_eligible?: boolean;\n  readonly activation_reasons?: readonly string[]; readonly reasons?: readonly string[];
 }
 export interface IssuedBallotCredential { readonly credential: string; readonly status: 'issued'; readonly notice: string; }
 export interface AnonymousBallotReceipt { readonly accepted: true; readonly receipt: string; readonly notice: string; }
@@ -150,6 +150,10 @@ export async function acceptElectorate(electionId: number, acceptanceId: number,
 export async function reserveElectionEntitlement(electionId: number, shareholderId: number, channel: 'personal' | 'physical'): Promise<EntitlementReservation> {
   return api.post<EntitlementReservation>(`/api/governance/elections/${electionId}/entitlement-claims`, { shareholder_id: shareholderId, channel });
 }
+export async function reserveElectionProxyEntitlement(electionId: number, authorizationId: number): Promise<EntitlementReservation> {
+  return api.post<EntitlementReservation>(`/api/governance/elections/${electionId}/proxy-entitlements`, { authorization_id: authorizationId });
+}
+
 export async function issueElectionCredential(electionId: number, claimId: number): Promise<IssuedBallotCredential> {
   return api.post<IssuedBallotCredential>(`/api/governance/elections/${electionId}/ballot-credentials`, { entitlement_claim_id: claimId });
 }
