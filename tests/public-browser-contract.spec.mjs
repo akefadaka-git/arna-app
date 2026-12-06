@@ -135,22 +135,23 @@ test.describe('ARNA public site browser contract', () => {
     await expect(navigation.getByRole('link', { name: 'ግባ' })).toHaveCount(0);
   });
 
-  test('uses the shared ARNA public shell, brand assets, theme control and footer', async ({ page }) => {
+  test('uses the shared ARNA public shell, brand assets, light theme and footer', async ({ page }) => {
     await page.goto(baseUrl);
     await expect(page.getByTestId('public-site-layout')).toBeVisible();
     await expect(page.locator('.public-site-layout__header')).toBeVisible();
     await expect(page.locator('.public-site-layout__brand img')).toHaveAttribute('src', '/logo.png');
-    await expect(page.getByTestId('theme-preference-control')).toBeVisible();
     await expect(page.locator('.public-site-layout__footer')).toBeVisible();
     await expect(page.locator('.public-site-layout__footer')).toContainText('ዓርና');
   });
 
-  test('provides direct entry points to authenticated ARNA applications', async ({ page }) => {
+  test('keeps authenticated platform hosts out of the public header', async ({ page }) => {
     await page.goto(baseUrl);
-    const access = page.getByRole('navigation', { name: 'የተጠቃሚ መግቢያዎች' });
-    await expect(access.getByRole('link', { name: 'የድርጅት መግቢያ' })).toHaveAttribute('href', 'https://app.maalearna.com.et/');
-    await expect(access.getByRole('link', { name: 'የባለአክሲዮን መግቢያ' })).toHaveAttribute('href', 'https://portal.maalearna.com.et/');
-    await expect(access.getByRole('link', { name: 'የአስተዳደር መግቢያ' })).toHaveAttribute('href', 'https://admin.maalearna.com.et/');
+    const header = page.locator('.public-site-layout__header');
+    for (const host of ['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et']) {
+      await expect(header.locator('a[href*="' + host + '"]')).toHaveCount(0);
+    }
+    await expect(header.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('supports keyboard skip navigation and visible focus', async ({ page }) => {
@@ -200,14 +201,7 @@ test.describe('ARNA public site browser contract', () => {
   test('switches the CMS homepage between Amharic and English', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(baseUrl);
-    const themeControl = page.getByTestId('theme-preference-control');
-    await expect(themeControl).toBeVisible();
-    await themeControl.selectOption('dark');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await themeControl.selectOption('light');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await themeControl.selectOption('system');
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 
     await page.getByRole('button', { name: 'English' }).click();
     await expect(page).toHaveURL(/locale=en/);
@@ -250,7 +244,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(opportunity.getByRole('status')).toContainText('SUB-TEST-001');
   });
 
-  test('provides locale, theme, keyboard and seven-viewport acceptance for corporate pages, content entries and contribution', async ({ page }) => {
+  test('provides locale, light-theme, keyboard and seven-viewport acceptance for corporate pages, content entries and contribution', async ({ page }) => {
     await page.route('**/api/public/site/pages/en/about', async (route) => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: {
         public_id: '00000000-0000-4000-8000-000000000002', page_key: 'about', locale: 'en', slug: 'about', alternate_slug: 'about-am',
@@ -293,14 +287,7 @@ test.describe('ARNA public site browser contract', () => {
         await expect(page.locator('.public-site-layout__footer')).toBeVisible();
         await expect(page.getByRole('navigation', { name: 'Application access' })).toBeVisible();
       }
-      const themeControl = page.getByTestId('theme-preference-control');
-      await expect(themeControl).toBeVisible();
-      await themeControl.selectOption('dark');
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await themeControl.selectOption('light');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      await themeControl.selectOption('system');
-      await expect(page.locator('html')).not.toHaveAttribute('data-theme');
 
       for (const viewport of viewports) {
         await page.setViewportSize(viewport);
@@ -361,8 +348,7 @@ test.describe('ARNA public site browser contract', () => {
     for (const route of ['/verify', '/legal', '/legal/terms']) {
       await page.goto(new URL(route, baseUrl).toString());
       await expect(page.locator('h1')).toBeVisible();
-      await expect(page.getByTestId('theme-preference-control')).toBeVisible();
-      await expectNoSeriousAccessibilityViolations(page, route);
+        await expectNoSeriousAccessibilityViolations(page, route);
     }
   });
 
@@ -381,14 +367,7 @@ test.describe('ARNA public site browser contract', () => {
       await expect(primaryNavigation.getByRole('link', { name: 'Document verification' })).toBeVisible();
       await expect(primaryNavigation.getByRole('link', { name: 'Legal information' })).toBeVisible();
       await expect(shell.locator('.public-site-layout__skip-link')).toContainText('Skip to main content');
-      await expect(shell.getByTestId('theme-preference-control')).toBeVisible();
-      const theme = shell.getByTestId('theme-preference-control');
-      await theme.selectOption('dark');
-      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-      await theme.selectOption('light');
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-      await theme.selectOption('system');
-      await expect(page.locator('html')).not.toHaveAttribute('data-theme');
       for (const viewport of viewports) {
         await page.setViewportSize(viewport);
         const dimensions = await page.evaluate(() => ({
