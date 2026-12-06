@@ -4,7 +4,6 @@ import { RouterLink, useRoute } from 'vue-router';
 import { aranaBrandLabels } from '@/router/shell-labels';
 import { api } from '@/core/api/client';
 import { composeDocumentTitle } from '@/core/document-title';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 
 type SubmissionKind = 'news' | 'article' | 'announcement' | 'press-release';
 const title = ref('');
@@ -218,7 +217,6 @@ async function submitContent(): Promise<void> {
       <RouterLink class="contribute-locale-switch" :to="{ path: route.path, query: locale === 'am' ? { locale: 'en' } : {} }">
         {{ locale === 'am' ? 'English' : 'አማርኛ' }}
       </RouterLink>
-      <ThemePreferenceControl />
     </header>
 
     <main id="contribute-main" class="contribute-main" tabindex="-1">
