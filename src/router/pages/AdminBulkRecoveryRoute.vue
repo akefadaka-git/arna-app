@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { issueRecoveryBatch, previewRecoveryBatch } from '@/features/auth/service';
+import { issueRecoveryBatch, previewAllActiveRecoveryBatch, previewRecoveryBatch } from '@/features/auth/service';
 import type { RecoveryBatchItem, RecoveryPreview } from '@/features/auth/api';
 
 const userIdsText = ref('');
@@ -35,6 +35,21 @@ async function loadPreview(): Promise<void> {
     preview.value = await previewRecoveryBatch(userIds.value);
   } catch {
     error.value = 'The account preview failed. Confirm your super-administrator role and tenant context.';
+  } finally {
+    loadingPreview.value = false;
+  }
+}
+
+async function loadAllActivePreview(): Promise<void> {
+  loadingPreview.value = true;
+  error.value = '';
+  items.value = [];
+  preview.value = null;
+  try {
+    preview.value = await previewAllActiveRecoveryBatch();
+    userIdsText.value = preview.value.eligible.map((user) => String(user.id)).join(', ');
+  } catch {
+    error.value = 'The all-active account preview failed or exceeds the safe batch limit.';
   } finally {
     loadingPreview.value = false;
   }
@@ -102,6 +117,9 @@ onBeforeUnmount(() => {
       <textarea id="user-ids" v-model="userIdsText" rows="4" placeholder="26, 27, 28" :disabled="items.length > 0"></textarea>
       <button type="button" @click="loadPreview" :disabled="loadingPreview || items.length > 0">
         {{ loadingPreview ? 'Checking accounts…' : 'Preview eligible accounts' }}
+      </button>
+      <button type="button" class="secondary" @click="loadAllActivePreview" :disabled="loadingPreview || items.length > 0">
+        Preview all active accounts
       </button>
       <div v-if="preview" class="preview">
         <div class="counts">
