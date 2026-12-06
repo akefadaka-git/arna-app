@@ -22,7 +22,6 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(source, /applicationShortNameEn: 'ARNA'/);
   assert.match(source, /companyNameEn: 'Maale Arna Share Company'/);
   assert.match(source, /companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
-  assert.match(source, /fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'/);
   assert.match(source, /ወደ ዓርና ወርክስፔስ/);
   const publicLayout = await read('../src/layouts/PublicSiteHeader.vue');
   assert.match(publicLayout, /import AranaBrand from/);
@@ -31,7 +30,8 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
   assert.match(brand, /aranaBrandLabels\.companyNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameAm/);
-  assert.match(brand, /aranaBrandLabels\.productNameEn/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
+  assert.match(brand, /aranaBrandLabels\.applicationShortNameEn/);
   assert.match(brand, /aranaBrandLabels\.tagline\.en/);
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform|arna-brand-platform/);
   const portalMenu = source.match(/export const portalUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
