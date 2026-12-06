@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue';
+import { issueRecoveryBatch, previewRecoveryBatch } from '@/features/auth/service';
+import type { RecoveryBatchItem, RecoveryPreview } from '@/features/auth/api';
+
+const userIdsText = ref('');
+const preview = ref<RecoveryPreview | null>(null);
+const items = ref<readonly RecoveryBatchItem[]>([]);
+const expiresIn = ref(0);
+const deliveryNotice = ref('');
+const totpCode = ref('');
+const currentPassword = ref('');
+const loadingPreview = ref(false);
+const issuing = ref(false);
+const error = ref('');
+const copied = ref(false);
+
+const userIds = computed(() => {
+  const raw = userIdsText.value.split(/[\s,;]+/).map((part) => part.trim()).filter(Boolean);
+  const parsed = raw.map(Number);
+  if (parsed.some((value) => !Number.isSafeInteger(value) || value < 1)) return [];
+  return [...new Set(parsed)].sort((a, b) => a - b);
+});
+
+async function loadPreview(): Promise<void> {
+  if (!userIds.value.length || userIds.value.length > 100) {
+    error.value = 'Enter 1–100 distinct positive user IDs.';
+    return;
+  }
+  loadingPreview.value = true;
+  error.value = '';
+  items.value = [];
+  preview.value = null;
+  try {
+    preview.value = await previewRecoveryBatch(userIds.value);
+  } catch {
+    error.value = 'The account preview failed. Confirm your super-administrator role and tenant context.';
+  } finally {
+    loadingPreview.value = false;
+  }
+}
+
+async function issueTokens(): Promise<void> {
+  if (!preview.value || preview.value.eligible_count < 1 || issuing.value) return;
+  if (!/^\d{6,8}$/.test(totpCode.value.trim()) || !currentPassword.value) {
+    error.value = 'Enter your current password and authenticator code to approve this exact batch.';
+    return;
+  }
+  issuing.value = true;
+  error.value = '';
+  copied.value = false;
+  try {
+    const result = await issueRecoveryBatch({
+      user_ids: preview.value.eligible.map((user) => user.id),
+      authenticator: 'google_authenticator',
+      code: totpCode.value.trim(),
+      knowledge_factor_type: 'password',
+      knowledge_proof: currentPassword.value,
+    });
+    items.value = result.items;
+    expiresIn.value = result.expires_in_minutes;
+    deliveryNotice.value = result.delivery_notice;
+    totpCode.value = '';
+    currentPassword.value = '';
+  } catch {
+    error.value = 'Issuance failed. The authenticator proof, password, target set or tenant context may be invalid.';
+  } finally {
+    issuing.value = false;
+  }
+}
+
+async function copyManifest(): Promise<void> {
+  if (!items.value.length) return;
+  const text = items.value.map((item) => `${item.email}\t${item.recovery_token}`).join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    copied.value = true;
+  } catch {
+    error.value = 'Clipboard access was denied. Copy the displayed tokens manually from this screen.';
+  }
+}
+
+onBeforeUnmount(() => {
+  // One-time credentials are deliberately kept only in component memory.
+  items.value = [];
+  totpCode.value = '';
+  currentPassword.value = '';
+});
+</script>
+
+<template>
+  <main class="recovery-page">
+    <header>
+      <p class="eyebrow">ARNA · SECURITY ADMINISTRATION</p>
+      <h1>Bulk account recovery</h1>
+      <p>Issue unique, expiring, single-use recovery tokens. You must independently verify each account holder and deliver the token through a secure channel.</p>
+    </header>
+
+    <section class="panel">
+      <h2>1. Select accounts</h2>
+      <label for="user-ids">User IDs (comma, space or newline separated)</label>
+      <textarea id="user-ids" v-model="userIdsText" rows="4" placeholder="26, 27, 28" :disabled="items.length > 0"></textarea>
+      <button type="button" @click="loadPreview" :disabled="loadingPreview || items.length > 0">
+        {{ loadingPreview ? 'Checking accounts…' : 'Preview eligible accounts' }}
+      </button>
+      <div v-if="preview" class="preview">
+        <div class="counts">
+          <span><strong>{{ preview.eligible_count }}</strong> eligible</span>
+          <span><strong>{{ preview.pending_count }}</strong> already pending</span>
+          <span><strong>{{ preview.excluded_count }}</strong> excluded</span>
+        </div>
+        <ul>
+          <li v-for="user in preview.eligible" :key="user.id">#{{ user.id }} · {{ user.name }} · {{ user.email }}</li>
+        </ul>
+      </div>
+    </section>
+
+    <section v-if="preview && preview.eligible_count > 0 && !items.length" class="panel">
+      <h2>2. Approve exact target set</h2>
+      <p>Approval requires your Google Authenticator code and current administrator password. The approval is bound to this exact user-ID set.</p>
+      <label for="totp">Authenticator code</label>
+      <input id="totp" v-model="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" />
+      <label for="current-password">Current administrator password</label>
+      <input id="current-password" v-model="currentPassword" type="password" autocomplete="current-password" />
+      <button type="button" @click="issueTokens" :disabled="issuing">
+        {{ issuing ? 'Issuing one-time tokens…' : 'Approve and issue tokens' }}
+      </button>
+    </section>
+
+    <section v-if="items.length" class="panel issued">
+      <h2>3. One-time distribution manifest</h2>
+      <p><strong>Expires in {{ expiresIn }} minutes.</strong> These tokens are shown only in this screen. They are not emailed or saved by ARNA.</p>
+      <p>{{ deliveryNotice }}</p>
+      <button type="button" @click="copyManifest">{{ copied ? 'Copied' : 'Copy email and token list' }}</button>
+      <div class="token-list">
+        <article v-for="item in items" :key="item.user_id">
+          <strong>{{ item.email }}</strong>
+          <code>{{ item.recovery_token }}</code>
+        </article>
+      </div>
+      <p class="warning">After distributing these credentials, close this page. Do not send a token to an unverified recipient or place it in a group message, ticket, shared document or public channel.</p>
+    </section>
+
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+  </main>
+</template>
+
+<style scoped>
+.recovery-page{max-width:920px;margin:0 auto;padding:2rem;color:var(--text,#172033)}
+header{margin-bottom:1.5rem}header p{line-height:1.6;color:var(--text-muted,#687386)}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em}
+.panel{padding:1.5rem;margin:1rem 0;border:1px solid var(--border,#d9dee7);border-radius:14px;background:var(--surface-raised,#fff)}
+h1{font-size:1.8rem}h2{font-size:1.15rem;margin:0 0 1rem}
+label{display:block;margin:.8rem 0 .35rem;font-weight:600}
+textarea,input{width:100%;box-sizing:border-box;padding:.75rem;border:1px solid var(--border,#cbd2dd);border-radius:8px;background:var(--surface,#fff);color:inherit}
+button{margin-top:1rem;padding:.75rem 1rem;border:0;border-radius:8px;background:var(--primary,#1d4ed8);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.counts{display:flex;gap:1.5rem;flex-wrap:wrap;margin:1rem 0}
+ul{padding-left:1.25rem;line-height:1.8}
+.token-list{margin-top:1rem;display:grid;gap:.75rem}.token-list article{padding:.85rem;border:1px solid var(--border,#d9dee7);border-radius:8px;display:grid;gap:.5rem}
+code{overflow-wrap:anywhere;font-size:.85rem}.warning{color:#9a3412}.error{color:#b42318}
+</style>
