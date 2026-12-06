@@ -54,7 +54,7 @@ async function installElectionApi(page) {
   // Playwright's route.fetch uses its own API request context. Keep the
   // Laravel test-session cookies explicitly so each synthetic HTTP request
   // reaches the same isolated session even when the browser proxy is used.
-  const syntheticSessionCookies = new Map<string, string>();
+  const syntheticSessionCookies = new Map();
   await page.route('**/api/testing/governance/elections**', async (route) => {
     const requestUrl = new URL(route.request().url());
     const upstreamUrl = new URL(`${requestUrl.pathname}${requestUrl.search}`, syntheticApiBaseUrl).toString();
