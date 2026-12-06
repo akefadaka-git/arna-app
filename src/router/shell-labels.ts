@@ -1446,9 +1446,15 @@ import type {
  * route it through the brand owner.
  */
 export const aranaBrandLabels = {
+  companyNameEn: 'Maale Arna Smart System',
+  companyNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
   corporateName: 'ማሌ ዓርና',
   productName: 'ዓርና',
-  tagline: { am: 'በምሳሌ መምራት • ዘላቂ እምነት መገንባት', en: 'Lead by example • Build lasting trust' },
+  productNameEn: 'ARNA',
+  tagline: {
+    am: 'አንድ መድረክ · አንድ የንድፍ ቋንቋ · ሁሉም ተሞክሮዎች',
+    en: 'One platform · One design language · All experiences',
+  },
   fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
 } as const;
 
@@ -1637,11 +1643,6 @@ export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
  * filtering is UX, not security" for the full posture.
  */
 export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  {
-    id: 'go-to-workspace',
-    label: 'መተግበሪያዎች',
-    icon: 'layout-grid',
-  },
   ...arnaUserMenuItems,
 ];
 
@@ -1864,10 +1865,5 @@ export const financeNavItems: ReadonlyArray<NavItem> = [
 
 /** Finance user menu; the authenticated launcher returns only applications the caller may access. */
 export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  {
-    id: 'go-to-workspace',
-    label: 'መተግበሪያዎች',
-    icon: 'layout-grid',
-  },
   ...arnaUserMenuItems,
 ];
