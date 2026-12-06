@@ -76,7 +76,12 @@ export default defineConfig(({ mode }) => {
       outDir: descriptor.outDir,
       emptyOutDir: true,
       rollupOptions: {
-        input: fileURLToPath(new URL(descriptor.entry, import.meta.url)),
+        input: mode === 'workspace-e2e'
+          ? {
+              workspace: fileURLToPath(new URL(descriptor.entry, import.meta.url)),
+              governanceElectionBrowserTest: fileURLToPath(new URL('./workspace-entry/governance-election-workspace-browser.html', import.meta.url)),
+            }
+          : fileURLToPath(new URL(descriptor.entry, import.meta.url)),
       },
       target: 'es2020',
     },
