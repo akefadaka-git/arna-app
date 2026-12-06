@@ -163,6 +163,19 @@ jobs:
           done
           cat /tmp/arna-preview.log
           exit 1
+      - name: Diagnose authenticated election-list API response
+        env:
+          ARNA_E2E_TOKEN: ${{ env.ARNA_E2E_TOKEN }}
+          ARNA_E2E_TENANT_ID: ${{ env.ARNA_E2E_TENANT_ID }}
+        run: |
+          STATUS="$(curl --silent --show-error --output /tmp/arna-election-list.json --write-out '%{http_code}' \
+            -H "Authorization: Bearer $ARNA_E2E_TOKEN" \
+            -H "X-Tenant-ID: $ARNA_E2E_TENANT_ID" \
+            -H "Accept: application/json" \
+            http://127.0.0.1:8000/api/governance/elections)"
+          echo "Authenticated election-list HTTP status: $STATUS"
+          cat /tmp/arna-election-list.json
+          test "$STATUS" = "200"
       - name: Run election workspace API and production-disabled contract regression
         run: npm run test:governance-election-workspace
       - name: Run authenticated App-to-API online voting browser lifecycle
