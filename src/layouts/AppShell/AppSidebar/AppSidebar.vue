@@ -916,4 +916,52 @@ function groupToggleAriaDisabled(): 'true' | undefined {
   }
 }
 
+
+
+/* Fusion refinement — navigation hierarchy and tactile states. */
+.app-sidebar {
+  gap: var(--arna-space-3);
+  padding-block: var(--arna-space-5);
+  padding-inline: var(--arna-space-3);
+  background:
+    linear-gradient(180deg, var(--arna-color-surface-raised), var(--arna-color-surface-page));
+}
+.app-sidebar__list { gap: var(--arna-space-2); }
+.app-sidebar__link,
+.app-sidebar__group-toggle {
+  position: relative;
+  min-height: 46px;
+  border-radius: var(--arna-radius-lg);
+  transition:
+    background-color var(--arna-duration-fast) var(--arna-easing-standard),
+    color var(--arna-duration-fast) var(--arna-easing-standard),
+    transform var(--arna-duration-fast) var(--arna-easing-standard),
+    box-shadow var(--arna-duration-fast) var(--arna-easing-standard);
+}
+.app-sidebar__link:hover,
+.app-sidebar__group-toggle:hover {
+  transform: translateX(2px);
+}
+.app-sidebar__link.router-link-active {
+  box-shadow: inset 0 0 0 1px var(--arna-color-border-brand);
+  font-weight: var(--arna-font-weight-semibold);
+}
+.app-sidebar__link.router-link-active .app-sidebar__icon {
+  color: var(--arna-color-action-primary);
+}
+.app-sidebar__group-toggle {
+  font-weight: var(--arna-font-weight-semibold);
+}
+.app-sidebar__group-list {
+  margin-block-start: var(--arna-space-1);
+  margin-inline-start: var(--arna-space-3);
+  padding-inline-start: var(--arna-space-3);
+  border-inline-start: 1px solid var(--arna-color-border-subtle);
+}
+.app-sidebar[data-collapsed='true'] { padding-inline: var(--arna-space-2); }
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar__link,
+  .app-sidebar__group-toggle { transition: none; }
+}
+
 </style>
