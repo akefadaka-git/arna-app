@@ -94,16 +94,16 @@
  User menu actions
  -----------------------------------------------------------------------------
  onUserMenuSelect dispatches on the item's `id`. The recognized ids
- are 'go-to-workspace' and 'logout'; both are declared in
+ are 'authorized platform links' and 'logout'; both are declared in
  @/router/admin-labels's `adminUserMenuItems` export.
 
  An unrecognized id triggers a dev-only console.warn — see the section
  §"Defensive user-menu id handling".
 
  -----------------------------------------------------------------------------
- Cross-domain navigation — go-to-workspace
+ Cross-domain navigation — authorized platform links
  -----------------------------------------------------------------------------
- The `go-to-workspace` user-menu item navigates from the admin
+ The `authorized platform links` user-menu item navigates from the admin
  application to the workspace at a different origin
  (admin.maalearna.com.et → app.maalearna.com.et). Two constraints
  follow:
@@ -112,7 +112,7 @@
       navigates within the current SPA instance; a cross-origin
       destination is not a route the router knows about.
 
-   2. The destination URL is a full absolute URL (WORKSPACE_URL), not
+   2. The destination URL is a full absolute URL (authorized platform destinations), not
       a path relative to the current document.
 
  The destination is the workspace LAUNCHER (`/launcher`), not the
@@ -123,7 +123,7 @@
  The URL itself is NOT a label — it is topology. It is therefore
  declared as a module-scoped const in this file rather than in
  admin-labels.ts. This matches the pattern PortalLayout.vue
- established for its own WORKSPACE_URL. A future CR that renames the
+ established for its own authorized platform destinations. A future CR that renames the
  workspace's launcher route changes this const and the workspace's
  route registration in the same commit.
 
@@ -133,7 +133,7 @@
  onUserMenuSelect dispatches on the item's `id`. As of v1.0.0 the
  recognized ids are:
 
-   · 'go-to-workspace'  — cross-domain navigation to WORKSPACE_URL
+   · 'authorized platform links'  — cross-domain navigation to authorized platform destinations
    · 'logout'           — clear session, redirect to /login
 
  Any other id reaching the handler is unrecognized. In development,
@@ -177,9 +177,9 @@
  admin-labels.ts §"The admin nav tree — one item at G2.7" for the
  full reasoning.
 
- The `go-to-workspace` user-menu item DOES carry a permission field
+ The `authorized platform links` user-menu item DOES carry a permission field
  (`app.app.access`), reused verbatim from the workspace's
- authenticatedNavItems and the portal's go-to-workspace item. It is a
+ authenticatedNavItems and the portal's authorized platform links item. It is a
  UX filter that hides the entry from callers who cannot reach the
  workspace. It is not a security boundary; the workspace's own route
  guard is the authoritative check.
@@ -191,7 +191,7 @@
  @/router/admin-labels, @/router/shell-labels, or AppShell's own
  rendering of those labels. The layout contributes none of its own.
 
- The two module-scoped constants (WORKSPACE_URL, footerVersion) are
+ The two module-scoped constants (authorized platform destinations, footerVersion) are
  NOT user-facing strings — one is a URL (topology), the other is
  build metadata.
 
@@ -264,7 +264,7 @@ const router = useRouter();
 // -----------------------------------------------------------------------------
 
 /**
- * The workspace's landing URL. The `go-to-workspace` user-menu item
+ * The workspace's landing URL. The `authorized platform links` user-menu item
  * navigates here via window.location.assign.
  *
  * This is the workspace's LAUNCHER route — the workspace's declared
@@ -272,10 +272,9 @@ const router = useRouter();
  * view is appropriate for the caller's permissions.
  *
  * Not a label. See the file header §"Cross-domain navigation —
- * go-to-workspace" for why this is a const here rather than in
+ * authorized platform links" for why this is a const here rather than in
  * admin-labels.ts.
  */
-const WORKSPACE_URL = 'https://app.maalearna.com.et/launcher';
 
 /**
  * A placeholder build identifier. Not a translatable label; a
@@ -289,31 +288,13 @@ const footerVersion = 'v0.1.0';
 // -----------------------------------------------------------------------------
 /*
  * Dispatches on the UserMenuItem's `id`. The recognized ids are
- * 'go-to-workspace' and 'logout'; both are declared in
+ * 'authorized platform links' and 'logout'; both are declared in
  * @/router/admin-labels's `adminUserMenuItems` export.
  *
  * An unrecognized id triggers a dev-only warning — see the file
  * header §"Defensive user-menu id handling".
  */
 async function onUserMenuSelect(payload: { id: string }): Promise<void> {
-  // ---------------------------------------------------------------------------
-  // go-to-workspace — cross-domain navigation to the workspace
-  // ---------------------------------------------------------------------------
-  /*
-   * A full-page navigation, not a router push. The destination is on
-   * a different origin; router.push cannot reach it. See the file
-   * header §"Cross-domain navigation — go-to-workspace".
-   *
-   * The function returns after the assign; the browser begins
-   * unloading the current document. Any code after the assign call
-   * would race the unload, which is why the branch returns
-   * explicitly.
-   */
-  if (payload.id === 'go-to-workspace') {
-    window.location.assign(WORKSPACE_URL);
-    return;
-  }
-
   // ---------------------------------------------------------------------------
   // logout — clear session, redirect to /login
   // ---------------------------------------------------------------------------
