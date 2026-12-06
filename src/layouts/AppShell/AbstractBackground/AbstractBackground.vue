@@ -28,7 +28,7 @@
  four of the five layers listed in Master Spec §28:
 
      base            —  a solid page-surface colour
-     gradient        —  two soft radial washes (gold, aubergine)
+     gradient        —  two soft radial washes (gold, enterprise blue)
      geometric       —  a repeating diagonal hairline pattern
      pattern
      texture         —  a fine dot grid, tactile depth
@@ -72,7 +72,7 @@
      ├────────────────────────────────────────────────┤
      │  pattern   (diagonal hairlines)                │   layer 3
      ├────────────────────────────────────────────────┤
-     │  gradient  (gold + aubergine radial washes)    │   layer 2
+     │  gradient  (gold + enterprise blue radial washes)    │   layer 2
      ├────────────────────────────────────────────────┤
      │  base      (solid ivory)                       │   layer 1
      └────────────────────────────────────────────────┘
@@ -80,7 +80,7 @@
  The visual stacking order in CSS is expressed by the order of the
  `background-image` list. CSS paints the FIRST image entry closest
  to the user, so the list is written top-first (texture, pattern,
- gradient-gold, gradient-aubergine) and `background-color` supplies
+ gradient-gold, gradient-enterprise blue) and `background-color` supplies
  the base layer at the bottom.
 
  -----------------------------------------------------------------------------
@@ -101,12 +101,12 @@
  Two `radial-gradient` layers, both at very low alpha:
 
    · Gold wash — anchored at the top-right (90% 5%). Uses the
-     design system's gold-500 (#D4A017) at 4.5% alpha, fading to
+     design system's gold (#D4A017) at 4.5% alpha, fading to
      transparent at 65%. Reads as a faint warm light entering from
      the corner opposite the shell's sidebar.
 
    · Aubergine wash — anchored at the bottom-left (10% 95%). Uses
-     the design system's aubergine-900 (#1F0A2F) at 4% alpha,
+     the design system's enterprise-blue (#123D68) at 4% alpha,
      fading to transparent at 60%. Reads as a faint cool shadow
      under the sidebar column.
 
@@ -124,7 +124,7 @@
  The pattern layer — diagonal hairlines
  -----------------------------------------------------------------------------
  A `repeating-linear-gradient` at 45° with a 1px hairline every
- 14px. Uses aubergine-900 at 1.2% alpha. This is the layer most
+ 14px. Uses enterprise-blue at 1.2% alpha. This is the layer most
  likely to be invisible at first glance — it produces a faint
  regular rhythm that the eye reads as texture rather than as
  stripes.
@@ -141,7 +141,7 @@
  -----------------------------------------------------------------------------
  The texture layer — fine dot grid
  -----------------------------------------------------------------------------
- A `radial-gradient` used as a tiled dot: a half-pixel aubergine
+ A `radial-gradient` used as a tiled dot: a half-pixel enterprise blue
  dot at 2% alpha, on an 8×8 tile. This is the classic "paper
  texture" trick in CSS — a grid of sub-pixel dots that produces
  an almost imperceptible grain at normal viewing distances.
@@ -258,8 +258,8 @@
  The four decorative layers use literal rgba() values that are
  derived from three Tier 1 primitives:
 
-     rgba(212, 160, 23, α)   —  --arna-color-gold-500, α ∈ {0.045, 0.03}
-     rgba(31, 10, 47, α)     —  --arna-color-aubergine-900, α ∈
+     rgba(212, 160, 23, α)   —  --arna-color-gold, α ∈ {0.045, 0.03}
+     rgba(18, 61, 104, α)     —  --arna-color-enterprise-blue, α ∈
                                   {0.04, 0.025, 0.02, 0.012}
 
  These values are literal rather than `color-mix()` expressions
@@ -351,7 +351,7 @@
  3. Dark mode. If ARNA adds a dark theme (the Master Spec §32
     mentions dark surfaces as deferred), the component will need a
     dark-theme branch. The current values are tuned for the ivory
-    light surface; on a dark surface the gold and aubergine washes
+    light surface; on a dark surface the gold and enterprise blue washes
     would need re-tuning.
 =============================================================================
 -->
@@ -442,24 +442,24 @@
    *   1. texture   — fine dot grid, 8×8 tile
    *   2. pattern   — diagonal hairlines, 45°, 14px spacing
    *   3. gradient  — gold wash from the top-right
-   *   4. gradient  — aubergine wash from the bottom-left
+   *   4. gradient  — enterprise blue wash from the bottom-left
    *
    * The rgba() values are literal. See the file docblock §"Token
    * discipline" for why these are not color-mix() expressions and
    * for the derivation of each alpha.
    */
   background-image:
-    /* 1. Texture — a half-pixel aubergine dot on an 8×8 tile. */
+    /* 1. Texture — a half-pixel enterprise blue dot on an 8×8 tile. */
     radial-gradient(
       circle at 0 0,
-      rgba(31, 10, 47, 0.02) 0.5px,
+      rgba(18, 61, 104, 0.02) 0.5px,
       transparent 0.5px
     ),
     /* 2. Pattern — diagonal hairlines at 45°, 1px per 14px. */
     repeating-linear-gradient(
       45deg,
-      rgba(31, 10, 47, 0.012) 0,
-      rgba(31, 10, 47, 0.012) 1px,
+      rgba(18, 61, 104, 0.012) 0,
+      rgba(18, 61, 104, 0.012) 1px,
       transparent 1px,
       transparent 14px
     ),
@@ -469,10 +469,10 @@
       rgba(212, 160, 23, 0.045) 0%,
       transparent 65%
     ),
-    /* 4. Gradient — aubergine wash from the bottom-left corner. */
+    /* 4. Gradient — enterprise blue wash from the bottom-left corner. */
     radial-gradient(
       ellipse 80% 60% at 10% 95%,
-      rgba(31, 10, 47, 0.04) 0%,
+      rgba(18, 61, 104, 0.04) 0%,
       transparent 60%
     );
 
