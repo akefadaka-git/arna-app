@@ -43,7 +43,7 @@
             runtime behavior is unchanged.
 
  1.0.3  — brand slot fallback (CR-BRAND1):
-          · The `#brand` forwarding slot now renders <AranaBrand /> as
+          · The `#brand` forwarding slot now renders <AranaBrand :locale="localeStore.locale" /> as
             its fallback content when no consumer supplies the slot.
             Previously the region rendered empty for both current
             consumers (AuthenticatedLayout.vue v1.0.3, PortalLayout.vue
