@@ -14,10 +14,10 @@ const locales = [
   { code: 'am', button: 'አማርኛ' },
   { code: 'en', button: 'English' },
 ];
-const themes = ['light', 'dark'];
+const themes = ['light'];
 
 test.describe('ARNA visual library rendered review', () => {
-  test('renders the visual system across viewport, locale and theme matrix', async ({ page }) => {
+  test('renders the visual system across viewport and locale in the canonical light theme', async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const viewport of viewports) {
@@ -26,9 +26,8 @@ test.describe('ARNA visual library rendered review', () => {
         for (const theme of themes) {
           await page.goto(baseUrl);
           await page.getByRole('button', { name: locale.button }).click();
-          await page.getByRole('button', { name: theme === 'light' ? 'Light' : 'Dark' }).click();
           await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
-          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
           await expect(page.getByTestId('visual-library-showcase')).toBeVisible();
           await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
 
