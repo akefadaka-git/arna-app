@@ -22,7 +22,7 @@
                tracing would degrade quality. No other change.
 
       1.1.0  — first-paint, branding, and platform metadata:
-               · Added meta description, theme-color (light and dark),
+               · Added meta description, theme-color (light only),
                  color-scheme, application-name, apple-mobile-web-app-
                  title, and format-detection.
                · Added preconnect and dns-prefetch to the API origin
@@ -279,29 +279,8 @@
     -->
     <meta name="robots" content="noindex, nofollow" />
 
-    <!--
-      Theme color. Two entries, selected by the browser based on the
-      user's preference. The light value matches --arna-color-surface-page
-      (white); the dark value is a neutral near-black used as the
-      fallback before tokens.css loads. If the design system's dark
-      surface token changes, update the dark value here to match.
-    -->
-    <meta
-      name="theme-color"
-     
-      content="#ffffff"
-    />
-    <meta
-      name="theme-color"
-      content="#0b0b0d"
-    />
-
-    <!--
-      Color scheme. Tells the browser that both schemes are supported,
-      so it renders native form controls (checkboxes, scrollbars,
-      autofill backgrounds) in the scheme the user prefers, even
-      before any CSS is parsed.
-    -->
+    <!-- Canonical light theme browser chrome and native controls. -->
+    <meta name="theme-color" content="#FFFDF7" />
     <meta name="color-scheme" content="light" />
 
     <!--
