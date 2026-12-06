@@ -1863,7 +1863,7 @@ export const financeNavItems: ReadonlyArray<NavItem> = [
   },
 ];
 
-/** Finance user menu; the authenticated launcher returns only applications the caller may access. */
+/** Finance header menu; cross-platform links stay out of the shared account menu. */
 export const financeUserMenuItems: ReadonlyArray<UserMenuItem> = [
   ...arnaUserMenuItems,
 ];
