@@ -21,11 +21,5 @@ document.querySelectorAll<HTMLButtonElement>('[data-locale]').forEach((button) =
     if (value === 'am' || value === 'en') setLocale(value);
   });
 });
-document.querySelectorAll<HTMLButtonElement>('[data-theme]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const value = button.dataset.theme;
-    if (value === 'light' || value === 'dark') root.dataset.theme = value;
-  });
-});
 setLocale('am');
 root.dataset.theme = 'light';
