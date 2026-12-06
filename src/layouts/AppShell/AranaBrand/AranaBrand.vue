@@ -514,11 +514,12 @@ const tagline = computed(() => localeStore.locale === 'en'
          Text column — company identity, application name and motto
          ================================================================ -->
     <span class="arna-brand__text">
-      <span class="arna-brand__application" data-testid="arna-brand-product">
-        <strong>{{ aranaBrandLabels.productName }}</strong>
+      <span class="arna-brand__application" data-testid="arna-brand-application">
+        <strong>{{ aranaBrandLabels.applicationShortNameAm }}</strong>
         <span aria-hidden="true">·</span>
-        <span>{{ aranaBrandLabels.productNameEn }}</span>
+        <span>{{ aranaBrandLabels.applicationShortNameEn }}</span>
       </span>
+      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ aranaBrandLabels.applicationNameEn }}</span>
       <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
       <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
       <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
@@ -573,6 +574,16 @@ const tagline = computed(() => localeStore.locale === 'en'
   color: var(--arna-color-text-brand);
   font-size: var(--arna-font-size-body);
   font-weight: var(--arna-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.arna-brand__application-name {
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-caption);
+  font-weight: var(--arna-font-weight-medium);
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
