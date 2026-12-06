@@ -714,6 +714,7 @@ export async function completeOnboardingProfile(
 }
 
 export async function previewRecoveryBatch(userIds: readonly number[]): Promise<authApi.RecoveryPreview> {
+  await api.csrfCookie();
   return authApi.previewRecoveryBatch(userIds);
 }
 
