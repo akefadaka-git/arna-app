@@ -121,7 +121,7 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   // Confirm the parent-domain SSO cookie still restores Workspace when
   // an authenticated user navigates directly to its own application host.
   await page.goto('https://app.maalearna.com.et:8443/launcher');
-  await expect(page).not.toHaveURL(/\\/(?:login|access-denied)(?:[?#]|$)/);
+  await expect(page).not.toHaveURL(/\/(?:login|access-denied)(?:[?#]|$)/);
   await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 
   // Logout only the disposable identity in the isolated MySQL database.
