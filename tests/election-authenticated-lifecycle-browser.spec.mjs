@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test.use({ ignoreHTTPSErrors: true });
 
 const appBaseUrl = 'https://app.maalearna.com.et:8443';
-const apiBaseUrl = process.env.ARNA_API_BASE_URL ?? 'https://api.maalearna.com.et:8443';
+const apiBaseUrl = process.env.ARNA_API_BASE_URL ?? 'https://app.maalearna.com.et:8443/__api';
 
 function loadFixture() {
   const fixturePath = process.env.ARNA_ELECTION_FIXTURE_FILE;
@@ -20,7 +20,7 @@ function loadFixture() {
   return fixture;
 }
 
-async function loginActor(browser, fixture, role) {
+async function loginActor(browser, fixture, role, loadWorkspace = false) {
   const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await context.newPage();
   await page.goto(appBaseUrl+'/tests/fixtures/auth-login.html');
@@ -33,24 +33,37 @@ async function loginActor(browser, fixture, role) {
   const login = await loginPromise;
   expect(login.status(), role+' must authenticate against the isolated MySQL API').toBe(200);
   await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
-  await page.goto(appBaseUrl+'/workspace-entry/');
-  await page.evaluate(() => {
-    window.history.pushState({}, '', '/governance/elections');
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  });
-  await expect(page).toHaveURL(/\/governance\/elections$/);
-  await expect(page.getByTestId('governance-electorate-journey')).toBeVisible();
-  await expect(page.getByText('SYNTHETIC ELECTION — NOT FOR PRODUCTION')).toBeVisible();
+  if (loadWorkspace) {
+    await page.goto(appBaseUrl+'/workspace-entry/');
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/governance/elections');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await expect(page).toHaveURL(/\/governance\/elections$/);
+    await expect(page.getByTestId('governance-electorate-journey')).toBeVisible();
+    await expect(page.getByText('SYNTHETIC ELECTION — NOT FOR PRODUCTION')).toBeVisible();
+  }
   return { context, page };
 }
 
 async function api(page, tenantId, method, path, payload, expectedStatus = 200) {
   const result = await page.evaluate(async ({ apiBaseUrl, tenantId, method, path, payload }) => {
-    await fetch(new URL('/sanctum/csrf-cookie', apiBaseUrl), {
-      method: 'GET',
-      credentials: 'include',
-      headers: { Accept: 'application/json' },
-    });
+    const apiRoot = new URL(apiBaseUrl);
+    const prefix = apiRoot.pathname.replace(/\\/$/, '');
+    const csrfUrl = apiRoot.origin+prefix+'/sanctum/csrf-cookie';
+    let csrfResponse;
+    try {
+      csrfResponse = await fetch(csrfUrl, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'application/json' },
+      });
+    } catch (error) {
+      return { status: 0, body: null, networkError: 'csrf-cookie '+csrfUrl+' '+String(error), origin: location.origin };
+    }
+    if (!csrfResponse.ok && csrfResponse.status !== 204) {
+      return { status: csrfResponse.status, body: null, networkError: 'csrf-cookie returned '+csrfResponse.status, origin: location.origin };
+    }
     const xsrfPair = document.cookie.split('; ')
       .find((item) => item.startsWith('XSRF-TOKEN='));
     const headers = {
@@ -61,17 +74,24 @@ async function api(page, tenantId, method, path, payload, expectedStatus = 200) 
       headers['Content-Type'] = 'application/json';
       if (xsrfPair) headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrfPair.slice('XSRF-TOKEN='.length));
     }
-    const response = await fetch(new URL(path, apiBaseUrl), {
-      method,
-      credentials: 'include',
-      headers,
-      ...(method === 'GET' ? {} : { body: JSON.stringify(payload ?? {}) }),
-    });
+    const targetUrl = apiRoot.origin+prefix+path;
+    let response;
+    try {
+      response = await fetch(targetUrl, {
+        method,
+        credentials: 'include',
+        headers,
+        ...(method === 'GET' ? {} : { body: JSON.stringify(payload ?? {}) }),
+      });
+    } catch (error) {
+      return { status: 0, body: null, networkError: 'api '+method+' '+targetUrl+' '+String(error), origin: location.origin, xsrfCookiePresent: Boolean(xsrfPair) };
+    }
     let body = null;
     try { body = await response.json(); } catch { /* Status is still asserted by the caller. */ }
     return { status: response.status, body };
   }, { apiBaseUrl, tenantId, method, path, payload });
 
+  if (result.networkError) throw new Error(result.networkError+'; browser origin='+result.origin);
   expect(result.status, method+' '+path+' response: '+JSON.stringify(result.body)).toBe(expectedStatus);
   return result.body?.data ?? null;
 }
@@ -97,7 +117,7 @@ test('authenticated browser drives the isolated election from source capture thr
         await actors.custodian_a.page.waitForTimeout(61_000);
       }
       const role = roles[index];
-      actors[role] = await loginActor(browser, fixture, role);
+      actors[role] = await loginActor(browser, fixture, role, role === 'preparer');
     }
 
     const electionPath = '/api/governance/elections/'+electionId;
@@ -276,7 +296,9 @@ test('authenticated browser drives the isolated election from source capture thr
     expect(result).not.toHaveProperty('winner');
 
     const appIdentity = await actors.preparer.page.evaluate(async (apiBaseUrl) => {
-      const response = await fetch(new URL('/api/user', apiBaseUrl), { credentials: 'include', headers: { Accept: 'application/json' } });
+      const apiRoot = new URL(apiBaseUrl);
+      const prefix = apiRoot.pathname.replace(/\\/$/, '');
+      const response = await fetch(apiRoot.origin+prefix+'/api/user', { credentials: 'include', headers: { Accept: 'application/json' } });
       return { status: response.status, body: await response.json() };
     }, apiBaseUrl);
     expect(appIdentity.status).toBe(200);
