@@ -45,7 +45,6 @@ jobs:
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
       CORS_ALLOWED_ORIGINS: https://app.maalearna.com.et:8443,https://api.maalearna.com.et:8443
-      ARNA_ELECTION_FIXTURE_FILE: ${{ runner.temp }}/arna-election-fixture.env
       ARNA_API_BASE_URL: https://api.maalearna.com.et:8443
     services:
       mysql:
@@ -129,6 +128,7 @@ jobs:
         working-directory: harness
         env:
           ARNA_API_ROOT: ${{ github.workspace }}/api
+          ARNA_ELECTION_FIXTURE_FILE: ${{ runner.temp }}/arna-election-fixture.env
         run: php tests/integration/arna-election-lifecycle-seed.php
 
       - name: Set up Node.js 22
@@ -214,6 +214,7 @@ jobs:
         working-directory: harness
         env:
           ARNA_API_ROOT: ${{ github.workspace }}/api
+          ARNA_ELECTION_FIXTURE_FILE: ${{ runner.temp }}/arna-election-fixture.env
         run: php tests/integration/arna-election-lifecycle-verify.php
 
       - name: Stop isolated services
