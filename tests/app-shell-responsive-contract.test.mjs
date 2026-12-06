@@ -36,15 +36,17 @@ test('brand lockup uses the corporate emblem, Amharic app name and active platfo
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /width="56"[\s\S]*height="56"/);
   assert.match(brand, /border-radius:\s*50%/);
-  assert.match(brand, /aranaBrandLabels\.productName/);
+  assert.match(brand, /aranaBrandLabels\.applicationShortNameAm/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameAm/);
   assert.match(brand, /aranaBrandLabels\.tagline\.en/);
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform/);
-  assert.match(brand, /data-testid="arna-brand-platform"/);
-  assert.doesNotMatch(brand, /@media\s*\(max-width:\s*639px\)[\s\S]*?arna-brand__platform[\s\S]*?display:\s*none/);
-  assert.match(labels, /companyNameEn: 'Maale Arna Smart System'/);
-  assert.match(labels, /companyNameAm: 'ማሌ ዓርና ስማርት ሲስተም'/);
+  assert.match(brand, /data-testid="arna-brand-application-name"/);
+  assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform/);
+  assert.match(labels, /companyNameEn: 'Maale Arna Share Company'/);
+  assert.match(labels, /applicationNameEn: 'Maale Arna Smart System'/);
+  assert.match(labels, /companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
   assert.match(labels, /One platform · One design language · All experiences/);
 });
 
@@ -61,8 +63,9 @@ test('brand lockup exposes the approved emblem, Amharic product name and platfor
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /border-radius:\s*50%/);
   assert.match(brand, /width:\s*56px/);
-  assert.match(brand, /aranaBrandLabels\.productName/);
-  assert.match(brand, /data-testid="arna-brand-platform"/);
+  assert.match(brand, /aranaBrandLabels\.applicationShortNameAm/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
+  assert.match(brand, /data-testid="arna-brand-application-name"/);
 });
 
 test('mobile header actions scroll within their own row and desktop actions return inline', () => {
