@@ -42,10 +42,10 @@ function displayName(application: LauncherApplication): string {
     </summary>
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
   </details>
-  <section v-else-if="variant === 'sidebar' && accessibleApplications.length" class="platform-access platform-access--sidebar" :aria-label="copy.navigation" data-testid="platform-access-sidebar">
+  <nav v-else-if="variant === 'sidebar' && accessibleApplications.length" class="platform-access platform-access--sidebar" :aria-label="copy.navigation" data-testid="platform-access-sidebar">
     <h2>{{ copy.heading }}</h2>
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
-  </section>
+  </nav>
   <nav v-else-if="variant === 'footer' && accessibleApplications.length" class="platform-access platform-access--footer" :aria-label="copy.navigation" data-testid="platform-access-footer">
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
   </nav>
