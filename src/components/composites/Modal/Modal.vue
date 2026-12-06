@@ -97,8 +97,8 @@
    --arna-container-modal-lg   (896px)
    --arna-container-modal-full (calc(100vw - 64px))
 
- The backdrop color is a scrim, not a shadow. It uses the aubergine
- base color at low alpha (31, 10, 47 = #1F0A2F) so that the scrim
+ The backdrop color is a scrim, not a shadow. It uses the enterprise blue
+ base color at low alpha (18, 61, 104 = #123D68) so that the scrim
  aligns with the brand rather than introducing a neutral black.
 
  -----------------------------------------------------------------------------
@@ -494,7 +494,7 @@ function onCloseButtonClick(): void {
   margin: auto;
 }
 
-/* Backdrop scrim. Uses the aubergine base color at low alpha. */
+/* Backdrop scrim. Uses the enterprise blue base color at low alpha. */
 .modal::backdrop {
   background-color: var(--arna-color-overlay-scrim);
 }
