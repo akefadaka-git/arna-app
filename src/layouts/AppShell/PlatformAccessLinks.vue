@@ -36,7 +36,7 @@ function displayName(application: LauncherApplication): string {
 
 <template>
   <details v-if="variant === 'header' && accessibleApplications.length" class="platform-access platform-access--header" data-testid="platform-access-header">
-    <summary :aria-label="copy.navigation">
+    <summary>
       <span>{{ copy.trigger }}</span>
       <span class="platform-access__count">{{ accessibleApplications.length }}</span>
     </summary>
