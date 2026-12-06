@@ -49,7 +49,7 @@ async function loginActor(browser, fixture, role, loadWorkspace = false) {
 async function api(page, tenantId, method, path, payload, expectedStatus = 200) {
   const result = await page.evaluate(async ({ apiBaseUrl, tenantId, method, path, payload }) => {
     const apiRoot = new URL(apiBaseUrl);
-    const prefix = apiRoot.pathname.replace(/\\/$/, '');
+    const prefix = apiRoot.pathname.replace(/\/$/, '');
     const csrfUrl = apiRoot.origin+prefix+'/sanctum/csrf-cookie';
     let csrfResponse;
     try {
@@ -297,7 +297,7 @@ test('authenticated browser drives the isolated election from source capture thr
 
     const appIdentity = await actors.preparer.page.evaluate(async (apiBaseUrl) => {
       const apiRoot = new URL(apiBaseUrl);
-      const prefix = apiRoot.pathname.replace(/\\/$/, '');
+    const prefix = apiRoot.pathname.replace(/\/$/, '');
       const response = await fetch(apiRoot.origin+prefix+'/api/user', { credentials: 'include', headers: { Accept: 'application/json' } });
       return { status: response.status, body: await response.json() };
     }, apiBaseUrl);
