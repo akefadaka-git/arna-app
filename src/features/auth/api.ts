@@ -119,6 +119,7 @@ export interface LoginResponseUser {
   readonly email: string;
   readonly locale: string;
   readonly default_tenant_id: number | null;
+  readonly must_change_password?: boolean;
 }
 
 /**
@@ -240,6 +241,12 @@ export interface ResetPasswordRequest {
   readonly password_confirmation: string;
 }
 
+export interface FirstLoginPasswordChangeRequest {
+  readonly current_password: string;
+  readonly password: string;
+  readonly password_confirmation: string;
+}
+
 // =============================================================================
 // API functions — one per endpoint
 // =============================================================================
@@ -339,6 +346,13 @@ export function resetPassword(
   payload: ResetPasswordRequest,
 ): Promise<unknown> {
   return api.post<unknown>('/api/password/reset', payload);
+}
+
+/** POST /api/auth/password/change — authenticated mandatory first-login replacement. */
+export function changeFirstLoginPassword(
+  payload: FirstLoginPasswordChangeRequest,
+): Promise<{ readonly login_required: boolean }> {
+  return api.post<{ readonly login_required: boolean }>('/api/auth/password/change', payload);
 }
 
 /**
