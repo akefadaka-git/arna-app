@@ -25,10 +25,13 @@ test('administrator recovery requires target-set preview and two-factor approval
   const page = read('../src/router/pages/AdminBulkRecoveryRoute.vue');
   const routes = read('../src/router/routes-admin.ts');
   assert.match(api, /password-recovery-batch\/preview/);
+  assert.match(api, /all_active: true/);
   assert.match(api, /password-recovery-batch'/);
   assert.match(page, /authenticator: 'google_authenticator'/);
   assert.match(page, /knowledge_factor_type: 'password'/);
   assert.match(page, /previewRecoveryBatch\(userIds\.value\)/);
+  assert.match(page, /previewAllActiveRecoveryBatch\(\)/);
+  assert.match(page, /Preview all active accounts/);
   assert.match(routes, /requiredRoles: \['super_admin'\]/);
 });
 
