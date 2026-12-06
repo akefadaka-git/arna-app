@@ -38,7 +38,7 @@ async function loginActor(browser, fixture, role) {
     window.history.pushState({}, '', '/governance/elections');
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
-  await expect(page).toHaveURL(/\\/governance\\/elections$/);
+  await expect(page).toHaveURL(/\/governance\/elections$/);
   await expect(page.getByTestId('governance-electorate-journey')).toBeVisible();
   await expect(page.getByText('SYNTHETIC ELECTION — NOT FOR PRODUCTION')).toBeVisible();
   return { context, page };
