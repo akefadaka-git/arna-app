@@ -105,16 +105,10 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     expect(layoutDenial.status, host+' must enforce the CMS layout permission').toBe(403);
   }
 
-  // The public website is a fifth independently built application. It
-  // remains public, but its first-party application links must preserve
-  // the existing parent-domain SSO cookie when opening Workspace.
-  // The test proxy uses :8443 while production cross-host links use the
-  // canonical HTTPS origin on :443. Rewrite only the test navigation port.
-  await context.route('https://app.maalearna.com.et/**', async (route) => {
-    const target = new URL(route.request().url());
-    if (!target.port) target.port = '8443';
-    await route.continue({ url: target.toString() });
-  });
+  // The public website is a fifth independently built application.
+  // It remains public and must not expose authenticated platform links.
+  // SSO is tested by navigating directly to each authenticated host above,
+  // not by placing Workspace/Admin/Finance/Portal links in public navigation.
   const publicHomeResponsePromise = page.waitForResponse((response) =>
     response.url().includes('/api/public/site/home'),
   );
@@ -122,9 +116,12 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   const publicHomeResponse = await publicHomeResponsePromise;
   expect(publicHomeResponse.status()).toBe(200);
   await expect(page.locator('.public-site-layout')).toBeVisible();
-  await page.locator('.corporate-application-links a').first().click();
-  await expect(page).toHaveURL(/app\.maalearna\.com\.et/);
-  await expect(page).not.toHaveURL(/\/(?:login|access-denied)(?:[?#]|$)/);
+  await expect(page.locator('.corporate-application-links a')).toHaveCount(0);
+
+  // Confirm the parent-domain SSO cookie still restores Workspace when
+  // an authenticated user navigates directly to its own application host.
+  await page.goto('https://app.maalearna.com.et:8443/launcher');
+  await expect(page).not.toHaveURL(/\\/(?:login|access-denied)(?:[?#]|$)/);
   await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 
   // Logout only the disposable identity in the isolated MySQL database.
