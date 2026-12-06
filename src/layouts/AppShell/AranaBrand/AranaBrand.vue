@@ -516,7 +516,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
       <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
       <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
       <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
-        {{ aranaBrandLabels.tagline.en }}
+        {{ tagline }}
       </span>
     </span>
   </span>
@@ -630,7 +630,7 @@ import { aranaBrandLabels } from '@/router/shell-labels';
     height: 48px;
   }
   .arna-brand__text {
-    max-width: 25rem;
+    max-width: min(30vw, 25rem);
   }
 }
 
