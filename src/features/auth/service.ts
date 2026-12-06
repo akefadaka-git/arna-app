@@ -731,6 +731,21 @@ export async function previewAllActiveRecoveryBatch(): Promise<authApi.RecoveryP
   return authApi.previewAllActiveRecoveryBatch();
 }
 
+export async function requestRecoveryStepUpChallenge(
+  userIds: readonly number[],
+  channel: 'email' | 'sms',
+): Promise<authApi.RecoveryStepUpChallenge> {
+  await api.csrfCookie();
+  return authApi.requestRecoveryStepUpChallenge(userIds, channel);
+}
+
+export async function verifyRecoveryStepUpChallenge(
+  payload: authApi.RecoveryStepUpGrantRequest,
+): Promise<authApi.RecoveryStepUpGrant> {
+  await api.csrfCookie();
+  return authApi.verifyRecoveryStepUpChallenge(payload);
+}
+
 export async function issueRecoveryBatch(
   payload: authApi.RecoveryBatchRequest,
 ): Promise<{ readonly items: readonly authApi.RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
