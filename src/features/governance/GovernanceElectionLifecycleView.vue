@@ -47,6 +47,8 @@ const canCertify = computed(() => auth.hasPermission('governance.election.result
 const box = computed(() => boxDetail.value?.box ?? null);
 const latestTally = computed(() => [...tallies.value].sort((a, b) => b.revision - a.revision)[0] ?? null);
 const currentCustodian = computed(() => box.value?.current_custodian_user_id === auth.userId);
+const closureCountFields = ['issued', 'cast', 'spoiled', 'unused', 'returned'] as const;
+const reconciliationFields = ['issued', 'cast', 'spoiled', 'unused', 'returned', 'valid', 'invalid', 'challenged'] as const;
 const canConfirmClosure = computed(() =>
   box.value?.state === 'closure_pending'
   && canCloseBox.value
@@ -82,10 +84,6 @@ function displayTitle(election: ElectionRecord): string {
   return election.title_am || election.title_en || election.code;
 }
 
-function parseObject<T>(value: string | T): T {
-  return (typeof value === 'string' ? JSON.parse(value) : value) as T;
-}
-
 function clearMessages(): void {
   errorMessage.value = '';
   successMessage.value = '';
@@ -117,13 +115,14 @@ async function loadSelectedElection(): Promise<void> {
   loading.value = true;
   errorMessage.value = '';
   try {
-    const [boxResult, tallyResult] = await Promise.all([
+    const [boxResult, tallyResult, result] = await Promise.all([
       getBallotBox(selectedElectionId.value).catch(() => null),
       canViewTallies.value ? listElectionTallies(selectedElectionId.value) : Promise.resolve([]),
+      canViewTallies.value ? getCertifiedElectionResult(selectedElectionId.value).catch(() => null) : Promise.resolve(null),
     ]);
     boxDetail.value = boxResult;
     tallies.value = tallyResult;
-    certifiedResult.value = null;
+    certifiedResult.value = result;
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Unable to load election lifecycle records.';
   } finally {
@@ -301,7 +300,7 @@ onMounted(() => { void loadElections(); });
           <form v-if="canManageBox && box.state === 'open' && currentCustodian" class="election-lifecycle__form" @submit.prevent="handleProposeClosure">
             <h3>Propose physical closure / መዝጊያ ማቅረብ</h3>
             <div class="election-lifecycle__grid">
-              <label v-for="key in ['issued','cast','spoiled','unused','returned']" :key="key">{{ key }}<input v-model.number="closureCounts[key as keyof typeof closureCounts]" type="number" min="0" required /></label>
+              <label v-for="key in closureCountFields" :key="key">{{ key }}<input v-model.number="closureCounts[key]" type="number" min="0" required /></label>
             </div>
             <label>Reason<input v-model="closureReason" minlength="10" maxlength="1000" required /></label>
             <button class="election-lifecycle__button" type="submit" :disabled="submitting">Submit closure proposal</button>
@@ -332,21 +331,31 @@ onMounted(() => { void loadElections(); });
             <h3>Revision {{ record.revision }} · {{ record.record_type }} · {{ record.state }}</h3>
             <p>Prepared by #{{ record.prepared_by }} · Approved by {{ record.approved_by ? '#' + record.approved_by : '—' }}</p>
             <p>Evidence: {{ record.tally_sheet_reference }} · {{ record.teller_signature_reference }}</p>
-            <button v-if="record.state === 'pending_review' && canApproveTally && record.prepared_by !== auth.userId"
-              class="election-lifecycle__button" type="button" :disabled="submitting" @click="handleApproveTally(record)">
-              Approve tally / ቆጠራ አጽድቅ
-            </button>
-            <button v-if="record.state === 'approved' && record.id === latestTally?.id && canRecount"
-              class="election-lifecycle__button election-lifecycle__button--secondary" type="button" :disabled="submitting" @click="handleRecount(record)">
-              Prepare linked recount / ድጋሚ ቆጠራ አዘጋጅ
-            </button>
+            <template v-if="record.state === 'pending_review' && canApproveTally && record.prepared_by !== auth.userId">
+              <label>Independent approval reason<input v-model="approvalReason" minlength="10" maxlength="1000" required /></label>
+              <button class="election-lifecycle__button" type="button" :disabled="submitting || !approvalReason.trim()" @click="handleApproveTally(record)">
+                Approve tally / ቆጠራ አጽድቅ
+              </button>
+            </template>
           </article>
         </div>
+
+        <form v-if="canRecount && latestTally?.state === 'approved'" class="election-lifecycle__form" @submit.prevent="handleRecount(latestTally)">
+          <h3>Prepare linked recount / ድጋሚ ቆጠራ ማዘጋጀት</h3>
+          <div class="election-lifecycle__grid">
+            <label v-for="key in reconciliationFields" :key="key">{{ key }}<input v-model.number="reconciliation[key]" type="number" min="0" required /></label>
+          </div>
+          <label>Candidate tally rows (JSON)<textarea v-model="candidateTalliesJson" rows="4" required /></label>
+          <label>Recount sheet reference<input v-model="tallySheetReference" maxlength="200" required /></label>
+          <label>Recount teller signature reference<input v-model="tellerSignatureReference" maxlength="200" required /></label>
+          <label>Recount reason<input v-model="recountReason" minlength="10" maxlength="2000" required /></label>
+          <button class="election-lifecycle__button" type="submit" :disabled="submitting">Submit recount</button>
+        </form>
 
         <form v-if="canPrepareTally && tallies.length === 0" class="election-lifecycle__form" @submit.prevent="handlePrepareTally">
           <h3>Prepare initial tally / የመጀመሪያ ቆጠራ</h3>
           <div class="election-lifecycle__grid">
-            <label v-for="key in ['issued','cast','spoiled','unused','returned','valid','invalid','challenged']" :key="key">{{ key }}<input v-model.number="reconciliation[key as keyof BallotReconciliation]" type="number" min="0" required /></label>
+            <label v-for="key in reconciliationFields" :key="key">{{ key }}<input v-model.number="reconciliation[key]" type="number" min="0" required /></label>
           </div>
           <label>Candidate tally rows (JSON)<textarea v-model="candidateTalliesJson" rows="4" required /></label>
           <label>Tally sheet reference<input v-model="tallySheetReference" maxlength="200" required /></label>
@@ -362,10 +371,6 @@ onMounted(() => { void loadElections(); });
           <button class="election-lifecycle__button" type="submit" :disabled="submitting">Certify aggregate</button>
         </form>
 
-        <form v-if="canApproveTally && tallies.some(record => record.state === 'pending_review' && record.prepared_by !== auth.userId)" class="election-lifecycle__form" @submit.prevent>
-          <label>Independent approval reason<input v-model="approvalReason" minlength="10" maxlength="1000" required /></label>
-          <label>Recount reason<input v-model="recountReason" minlength="10" maxlength="2000" /></label>
-        </form>
       </section>
 
       <section v-if="certifiedResult" class="election-lifecycle__panel" aria-labelledby="result-heading">
