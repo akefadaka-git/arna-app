@@ -223,6 +223,13 @@ export interface RegisterRequest {
   readonly tenant_id?: number;
 }
 
+export interface AdministratorRecoveryRequest {
+  readonly email: string;
+  readonly token: string;
+  readonly password: string;
+  readonly password_confirmation: string;
+}
+
 export interface OnboardingProfile {
   readonly first_name_am: string | null;
   readonly father_name_am: string | null;
@@ -348,6 +355,11 @@ export function refreshToken(): Promise<TokenRefreshResponse> {
  */
 export function fetchCurrentUser(): Promise<AuthUser> {
   return api.get<AuthUser>('/api/user');
+}
+
+/** Redeem a one-time administrator-issued recovery token. */
+export function completeAdministratorRecovery(payload: AdministratorRecoveryRequest): Promise<{ readonly password_reset: boolean; readonly login_required: boolean }> {
+  return api.post<{ readonly password_reset: boolean; readonly login_required: boolean }>('/api/password/admin-recovery', payload);
 }
 
 /** Retrieve the authenticated account's first-login profile fields. */
