@@ -661,4 +661,49 @@ const classes = computed<Array<string | Record<string, boolean>>>(() => [
   overflow-wrap: break-word;
   word-break: normal;
 }
+
+
+/* Fusion refinement — calm labels, clear validation, consistent rhythm. */
+.form-field {
+  gap: var(--arna-space-2);
+  min-width: 0;
+}
+.form-field__label-row { gap: var(--arna-space-4); }
+.form-field__control {
+  min-width: 0;
+  border-radius: var(--arna-radius-md);
+}
+.form-field__control :deep(input),
+.form-field__control :deep(select),
+.form-field__control :deep(textarea) {
+  transition:
+    border-color var(--arna-duration-fast) var(--arna-easing-standard),
+    box-shadow var(--arna-duration-fast) var(--arna-easing-standard),
+    background-color var(--arna-duration-fast) var(--arna-easing-standard);
+}
+.form-field__control :deep(input:focus-visible),
+.form-field__control :deep(select:focus-visible),
+.form-field__control :deep(textarea:focus-visible) {
+  outline: none;
+  border-color: var(--arna-color-border-focus);
+  box-shadow: 0 0 0 3px var(--arna-color-state-focus-ring);
+}
+.form-field[data-invalid='true'] .form-field__control :deep(input),
+.form-field[data-invalid='true'] .form-field__control :deep(select),
+.form-field[data-invalid='true'] .form-field__control :deep(textarea) {
+  border-color: var(--arna-color-border-danger);
+}
+.form-field__error {
+  padding: var(--arna-space-2) var(--arna-space-3);
+  border-inline-start: 2px solid var(--arna-color-text-danger);
+  border-radius: var(--arna-radius-sm);
+  background-color: var(--arna-color-surface-danger);
+}
+.form-field__help { line-height: var(--arna-line-height-body-sm); }
+@media (prefers-reduced-motion: reduce) {
+  .form-field__control :deep(input),
+  .form-field__control :deep(select),
+  .form-field__control :deep(textarea) { transition: none; }
+}
+
 </style>
