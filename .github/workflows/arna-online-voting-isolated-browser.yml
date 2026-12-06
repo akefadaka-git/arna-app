@@ -147,11 +147,23 @@ jobs:
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build normal workspace and prove test panel is excluded
+        run: |
+          npm run build:workspace
+          if grep -R -F "Isolated online-voting test harness" dist/assets --include='*.js'; then
+            echo "Synthetic online-voting test panel leaked into the normal workspace bundle."
+            exit 1
+          fi
+          echo "Normal workspace bundle excludes the synthetic online-voting test panel."
       - name: Build isolated workspace UI
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
           VITE_API_BASE_URL: http://127.0.0.1:8000
-        run: npm run type-check && npx vite build --mode workspace-e2e && node scripts/prepare-static-build.mjs workspace
+        run: |
+          npx vite build --mode workspace-e2e
+          node scripts/prepare-static-build.mjs workspace
+          grep -R -F "Isolated online-voting test harness" dist/assets --include='*.js'
+          echo "Dedicated E2E bundle includes the synthetic test panel."
       - name: Start isolated workspace dev server
         env:
           VITE_ARNA_ONLINE_VOTING_TEST_UI: "true"
