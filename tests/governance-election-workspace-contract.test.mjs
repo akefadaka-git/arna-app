@@ -63,5 +63,14 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(page.includes("import.meta.env.MODE === 'workspace-e2e'"));
   assert.ok(page.includes('VITE_ARNA_ONLINE_VOTING_TEST_UI'));
   assert.ok(page.includes('OnlineVotingTestPanel'));
+  assert.ok(page.includes('const filteredElections = computed'));
+  assert.ok(page.includes('Search elections'));
+  assert.ok(page.includes('Filter by status'));
+  assert.ok(page.includes('overview-grid'));
+  assert.ok(page.includes('Current page only'));
+  assert.ok(page.includes('custodyConfirmed'));
+  assert.ok(page.includes('I confirm this physical custody event'));
+  assert.ok(page.includes('max-width: 480px'));
+  assert.ok(page.includes('focus-visible'));
   assert.ok(page.includes('This workspace provides read-only election'));
 });
