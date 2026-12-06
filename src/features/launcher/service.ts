@@ -55,9 +55,10 @@
  *   - It does not suppress or reinterpret API errors. Every failure
  *     propagates as a NormalizedApiError, unchanged, matching the
  *     convention established by other feature services.
- *   - It does not read the auth store. Which applications a given
- *     user may access is decided server-side; the frontend renders
- *     whatever the endpoint returns.
+ *   - It never decides application authorization. The API filters
+ *     by the authenticated user's permissions. The service snapshots
+ *     user and tenant identity only to discard a response that arrives
+ *     after the active session or tenant has changed.
  *   - It does not fabricate live data. If the endpoint is absent or
  *     returns an empty list, the store records "we fetched, and there
  *     is nothing to show" — the grid renders its empty state.
@@ -79,6 +80,8 @@ import type { Ref } from 'vue';
 
 import { api } from '@/core/api/client';
 import { useLauncherStore } from '@/stores/launcher';
+import { useAuthStore } from '@/stores/auth';
+import { useTenantStore } from '@/stores/tenant';
 import type { LauncherApplication } from '@/stores/launcher';
 
 // =============================================================================
@@ -155,10 +158,25 @@ export interface LauncherFetchState {
  */
 export async function fetchLauncherApplications(): Promise<void> {
   const store = useLauncherStore();
+  const authStore = useAuthStore();
+  const tenantStore = useTenantStore();
+  const requestedUserId = authStore.user?.id ?? null;
+  const requestedTenantId = tenantStore.effectiveTenantId;
+  const requestedAccess = authStore.user
+    ? authStore.user.roles.join('|') + ':' + authStore.user.permissions.join('|')
+    : '';
 
   const apps = await api.get<readonly LauncherApplication[]>(
     '/api/launcher',
   );
+  const currentAccess = authStore.user
+    ? authStore.user.roles.join('|') + ':' + authStore.user.permissions.join('|')
+    : '';
+  if (
+    authStore.user?.id !== requestedUserId
+    || tenantStore.effectiveTenantId !== requestedTenantId
+    || currentAccess !== requestedAccess
+  ) return;
   store.setApplications(apps);
 }
 
