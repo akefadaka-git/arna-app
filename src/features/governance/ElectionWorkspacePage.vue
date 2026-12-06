@@ -27,7 +27,8 @@ import {
 
 type WorkspacePanel = 'authority' | 'committee' | 'register' | 'proxy' | 'ballots';
 
-const onlineVotingTestUi = import.meta.env.VITE_ARNA_ONLINE_VOTING_TEST_UI === 'true';
+const onlineVotingTestUi = import.meta.env.MODE === 'workspace-e2e'
+  && import.meta.env.VITE_ARNA_ONLINE_VOTING_TEST_UI === 'true';
 const elections = ref<readonly GovernanceElection[]>([]);
 const selected = ref<GovernanceElection | null>(null);
 const transitions = ref<readonly ElectionTransition[]>([]);
