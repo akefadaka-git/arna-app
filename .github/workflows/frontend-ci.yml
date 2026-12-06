@@ -319,6 +319,7 @@ jobs:
           }
           trap cleanup EXIT
           export VITE_API_BASE_URL=http://127.0.0.1:4183
+          set +e
           node --input-type=module <<'NODE'
           import { createServer } from 'vite';
           import { spawn } from 'node:child_process';
@@ -355,6 +356,11 @@ jobs:
             await server.close();
           }
           NODE
+          TEST_EXIT=$?
+          set -e
+          echo "===== Synthetic voting Laravel API server log ====="
+          cat "$RUNNER_TEMP/arna-synthetic-voting-api.log"
+          exit "$TEST_EXIT"
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
