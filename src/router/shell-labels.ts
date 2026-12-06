@@ -1446,16 +1446,15 @@ import type {
  * route it through the brand owner.
  */
 export const aranaBrandLabels = {
-  companyNameEn: 'Maale Arna Smart System',
-  companyNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
-  corporateName: 'ማሌ ዓርና',
-  productName: 'ዓርና',
-  productNameEn: 'ARNA',
+  companyNameEn: 'Maale Arna Share Company',
+  companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር',
+  applicationNameEn: 'Maale Arna Smart System',
+  applicationShortNameEn: 'ARNA',
+  applicationShortNameAm: 'ዓርና',
   tagline: {
     am: 'አንድ መድረክ · አንድ የንድፍ ቋንቋ · ሁሉም ተሞክሮዎች',
     en: 'One platform · One design language · All experiences',
   },
-  fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
 } as const;
 
 /**
