@@ -40,7 +40,7 @@ function forward(req, res) {
     hostname: '127.0.0.1',
     port: target.port,
     method: req.method,
-    path: target.stripPrefix ? req.url.replace(/^\\/__api(?=\\/|\\?)/, '') : req.url,
+    path: target.stripPrefix ? req.url.replace(/^\/__api(?=\/|\?)/, '') : req.url,
     headers,
   }, (upstreamResponse) => {
     res.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers);
