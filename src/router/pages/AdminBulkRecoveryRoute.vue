@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
 
     <section v-if="items.length" class="panel issued">
       <h2>3. One-time distribution manifest</h2>
-      <p><strong>Expires in {{ expiresIn }} minutes.</strong> These tokens are shown only in this screen. They are not emailed or saved by ARNA.</p>
+      <p><strong>Expires in {{ expiresIn }} minutes.</strong> These tokens are shown only in this screen and are never stored in plaintext or emailed automatically.</p>
       <p>{{ deliveryNotice }}</p>
       <button type="button" @click="copyManifest">{{ copied ? 'Copied' : 'Copy email and token list' }}</button>
       <div class="token-list">
