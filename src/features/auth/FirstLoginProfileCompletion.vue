@@ -40,10 +40,11 @@ onMounted(async () => {
 
 async function submit(): Promise<void> {
   if (saving.value) return;
-  const first = draft.first_name_am.trim() || draft.first_name_en.trim();
-  const father = draft.father_name_am.trim() || draft.father_name_en.trim();
-  if (!first || !father) {
-    error.value = 'Enter at least one first-name value and one father-name value in Amharic or English.';
+  const missingFields = fields.filter((field) =>
+    !profile[field.key]?.trim() && !draft[field.key].trim(),
+  );
+  if (missingFields.length > 0) {
+    error.value = `Complete every blank profile field before continuing: ${missingFields.map((field) => field.label).join(', ')}.`;
     return;
   }
   const payload: OnboardingProfileUpdate = {};
