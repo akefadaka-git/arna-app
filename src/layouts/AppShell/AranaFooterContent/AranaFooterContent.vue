@@ -341,7 +341,7 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
 /* ============================================================================
    Individual link
    ---------------------------------------------------------------------------
-   Link-colored (crimson). Underline is off by default and applied on
+   Link-colored (action blue). Underline is off by default and applied on
    hover and keyboard focus — matching the AppFooter family's
    restraint, and matching the design system's convention that
    inline links in chrome are not persistently underlined.
