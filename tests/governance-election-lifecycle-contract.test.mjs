@@ -7,6 +7,7 @@ const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 test('election operations route is permission-gated and reachable from workspace navigation', async () => {
   const routes = await read('../src/router/routes-workspace.ts');
   const navigation = await read('../src/router/shell-labels.ts');
+  assert.ok(routes.includes("import.meta.env.DEV ? [{"));
   assert.ok(routes.includes("path: 'governance/elections'"));
   assert.ok(routes.includes("name: 'governance-elections'"));
   assert.ok(routes.includes("meta: { permission: 'governance.election.view' }"));
@@ -82,4 +83,11 @@ test('ballot choice payload rejects identity-bearing fields recursively before a
   for (const key of ['shareholder_id', 'user_id', 'person_id', 'voter_id', 'proxy_authorization_id', 'entitlement_claim_id', 'credential_id']) {
     assert.ok(view.includes(`'${key}'`), `Missing identity-field rejection for ${key}`);
   }
+});
+
+test('synthetic election route and navigation are development-only', async () => {
+  const routes = await read('../src/router/routes-workspace.ts');
+  const navigation = await read('../src/router/shell-labels.ts');
+  assert.ok(routes.includes("import.meta.env.DEV ? [{"));
+  assert.ok(navigation.includes("import.meta.env.DEV ? [{"));
 });
