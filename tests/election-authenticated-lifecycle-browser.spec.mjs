@@ -77,6 +77,7 @@ async function api(page, tenantId, method, path, payload, expectedStatus = 200) 
 }
 
 test('authenticated browser drives the isolated election from source capture through independent certification', async ({ browser }) => {
+  test.setTimeout(180_000);
   const fixture = loadFixture();
   const tenantId = Number(fixture.tenant_id);
   const electionId = Number(fixture.election_id);
@@ -89,7 +90,13 @@ test('authenticated browser drives the isolated election from source capture thr
 
   const actors = {};
   try {
-    for (const role of ['preparer', 'reconciler', 'reviewer', 'custodian_a', 'certifier']) {
+    const roles = ['preparer', 'reconciler', 'reviewer', 'voter', 'custodian_a', 'custodian_b', 'certifier'];
+    for (let index = 0; index < roles.length; index += 1) {
+      if (index === 5) {
+        // Respect the API's production five-login-per-minute throttle.
+        await actors.custodian_a.page.waitForTimeout(61_000);
+      }
+      const role = roles[index];
       actors[role] = await loginActor(browser, fixture, role);
     }
 
@@ -157,15 +164,14 @@ test('authenticated browser drives the isolated election from source capture thr
     expect(opened.state).toBe('open');
 
     const cast = await api(
-      actors.custodian_a.page, tenantId, 'POST',
+      actors.voter.page, tenantId, 'POST',
       electionPath+'/anonymous-ballots',
       { credential: issued.credential, choice: [{ candidate_id: candidateId, rank: 1 }] }, 201,
     );
     expect(cast.accepted).toBe(true);
     expect(cast.receipt).toBeTruthy();
     await api(
-      actors.custodian_a.page, tenantId, 'POST',
-      electionPath+'/anonymous-ballots',
+      actors.voter.page, tenantId, 'POST',
       { credential: issued.credential, choice: [{ candidate_id: candidateId, rank: 1 }] }, 409,
     );
 
@@ -174,28 +180,28 @@ test('authenticated browser drives the isolated election from source capture thr
       electionPath+'/ballot-box/custody-transfers',
       {
         from_custodian_user_id: Number(fixture['actors.custodian_a.id']),
-        to_custodian_user_id: Number(fixture['actors.reviewer.id']),
+        to_custodian_user_id: Number(fixture['actors.custodian_b.id']),
         seal_reference: 'E2E-SEAL-TRANSFER-002',
       },
     );
-    expect(Number(transferred.current_custodian_user_id)).toBe(Number(fixture['actors.reviewer.id']));
+    expect(Number(transferred.current_custodian_user_id)).toBe(Number(fixture['actors.custodian_b.id']));
 
     const closureCounts = { issued: 1, cast: 1, spoiled: 0, unused: 0, returned: 0 };
     const closure = await api(
-      actors.reviewer.page, tenantId, 'POST',
+      actors.custodian_b.page, tenantId, 'POST',
       electionPath+'/ballot-box/closure-proposals',
       { counts: closureCounts, reason: 'Current custodian reconciles all issued and cast synthetic ballots.' },
     );
     expect(closure.state).toBe('closure_pending');
     await api(
-      actors.reviewer.page, tenantId, 'POST',
+      actors.custodian_b.page, tenantId, 'POST',
       electionPath+'/ballot-box/closure-confirmation',
       { reason: 'A closure proposer cannot independently confirm their own proposal.' }, 422,
     );
     const closed = await api(
-      actors.preparer.page, tenantId, 'POST',
+      actors.reviewer.page, tenantId, 'POST',
       electionPath+'/ballot-box/closure-confirmation',
-      { reason: 'Independent preparer confirms the sealed box and physical ballot accounting.' },
+      { reason: 'Independent reviewer confirms the sealed box and physical ballot accounting.' },
     );
     expect(closed.state).toBe('closed');
 
