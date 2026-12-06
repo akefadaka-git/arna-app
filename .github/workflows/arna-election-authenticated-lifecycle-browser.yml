@@ -1,0 +1,22 @@
+name: ARNA isolated authenticated election lifecycle browser
+
+on:
+  push:
+    branches:
+      - feat/a3-isolated-election-lifecycle-2026-12-05
+    paths:
+      - ".github/workflows/arna-election-authenticated-lifecycle-browser.yml"
+      - "tests/election-authenticated-lifecycle-browser.spec.mjs"
+      - "tests/integration/arna-election-lifecycle-seed.php"
+      - "tests/integration/arna-election-lifecycle-verify.php"
+      - "tests/integration/arna-election-test-proxy.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-authenticated-election-lifecycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
