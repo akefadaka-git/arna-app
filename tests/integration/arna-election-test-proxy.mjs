@@ -14,6 +14,9 @@ const apiHost = 'api.maalearna.com.et';
 function targetFor(host, requestPath = '') {
   const hostname = host.split(':')[0].toLowerCase();
   if (hostname === apiHost) return { port: 8000, api: true };
+  if (hostname === 'app.maalearna.com.et' && requestPath.startsWith('/__api/')) {
+    return { port: 8000, api: true, stripPrefix: '/__api' };
+  }
   if (hostname === 'app.maalearna.com.et') return { port: 4190, api: false };
   return null;
 }
@@ -37,7 +40,7 @@ function forward(req, res) {
     hostname: '127.0.0.1',
     port: target.port,
     method: req.method,
-    path: req.url,
+    path: target.stripPrefix ? req.url.replace(/^\\/__api(?=\\/|\\?)/, '') : req.url,
     headers,
   }, (upstreamResponse) => {
     res.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers);
