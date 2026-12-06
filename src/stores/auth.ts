@@ -189,6 +189,7 @@ export interface AuthUser {
   readonly email: string;
   readonly locale: string;
   readonly default_tenant_id: number | null;
+  readonly must_change_password?: boolean;
   readonly roles: readonly string[];
   readonly permissions: readonly string[];
   readonly tenants: readonly AuthTenantSummary[];
