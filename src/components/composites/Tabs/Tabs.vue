@@ -96,7 +96,7 @@
    - Counts use tabular-nums so columns of numbers align.
    - Reduced motion: hover transitions become effectively instant.
    - No color-only state: the active tab is distinguished by both color
-     (crimson underline / filled pill) and weight (semibold); the
+     (action blue underline / filled pill) and weight (semibold); the
      difference is also encoded in aria-selected.
 =============================================================================
 -->
@@ -582,7 +582,7 @@ watch(
    Variant — Underline (default)
    ---------------------------------------------------------------------------
    The tablist carries a subtle bottom border across the full width;
-   the active tab is indicated by a crimson underline on top of it.
+   the active tab is indicated by a action blue underline on top of it.
    ============================================================================ */
 .tabs--underline .tabs__list {
   border-block-end: 1px solid var(--arna-color-border-subtle);
