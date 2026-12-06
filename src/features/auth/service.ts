@@ -702,6 +702,8 @@ export async function completeAdministratorRecovery(
 ): Promise<void> {
   await api.csrfCookie();
   await authApi.completeAdministratorRecovery(payload);
+  // Recovery revokes every server-side session; clear the local SPA session too.
+  clearAllStores();
 }
 
 /**
