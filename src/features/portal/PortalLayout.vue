@@ -27,13 +27,13 @@
  *     `app.app.access` by UserMenu's own filter) followed by the
  *     shared `logout`.
  *
- *   · A module-scoped const `WORKSPACE_URL` names the destination
+ *   · A module-scoped const `authorized launcher catalogue` names the destination
  *     URL. The URL is not user-facing text and is not a label; it is
  *     the layout's own topology, so it lives here rather than in
  *     shell-labels.ts.
  *
  *   · `onUserMenuSelect` gained a `server-authorized platform links` branch that calls
- *     `window.location.assign(WORKSPACE_URL)` — a cross-domain
+ *     `window.location.assign(authorized launcher catalogue)` — a cross-domain
  *     navigation, not a router push. The destination is a different
  *     origin; a RouterLink or router.push would fail silently or
  *     mis-route.
@@ -81,7 +81,7 @@
             renders the `server-authorized platform links` entry — gated on
             `app.app.access` by UserMenu's own filter — above the
             shared `logout`.
-          · `WORKSPACE_URL` const added — names the workspace
+          · `authorized launcher catalogue` const added — names the workspace
             entry URL, used by the `server-authorized platform links` handler.
           · `onUserMenuSelect` extended with the `server-authorized platform links`
             branch. Cross-domain navigation uses
@@ -183,7 +183,7 @@
       cross-origin URL would be rejected by the router or mis-resolved
       against the portal's base path.
 
-   2. The destination URL is a full absolute URL (`WORKSPACE_URL`),
+   2. The destination URL is a full absolute URL (`authorized launcher catalogue`),
       not a path relative to the current document. `window.location.assign`
       resolves it against the document's own base, but the URL is
       already absolute, so the resolution is a no-op.
@@ -206,7 +206,7 @@
  `onUserMenuSelect` dispatches on the item's `id`. As of v1.1.0 the
  recognized ids are:
 
-   · 'server-authorized platform links'  — cross-domain navigation to WORKSPACE_URL
+   · 'server-authorized platform links'  — cross-domain navigation to authorized launcher catalogue
    · 'logout'           — clear session, redirect to /login
 
  Any other id reaching the handler is unrecognized. In development,
@@ -248,7 +248,7 @@
  Every user-facing string this layout surfaces comes from
  @/router/shell-labels. The layout contributes none of its own.
 
- The two module-scoped constants (`WORKSPACE_URL`, `footerVersion`)
+ The two module-scoped constants (`authorized launcher catalogue`, `footerVersion`)
  are NOT user-facing strings — one is a URL (topology), the other is
  build metadata. Neither belongs in the label surface.
 
