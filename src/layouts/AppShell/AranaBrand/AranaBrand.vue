@@ -455,7 +455,6 @@
 <script setup lang="ts">
 import { aranaBrandLabels } from '@/router/shell-labels';
 
-const platformName = import.meta.env.VITE_PLATFORM_NAME;
 </script>
 
 <template>
@@ -506,34 +505,24 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
     </span>
 
     <!-- ================================================================
-         Text column — corporate name, application name and platform
+         Text column — company identity, application name and motto
          ================================================================ -->
     <span class="arna-brand__text">
-      <span
-        class="arna-brand__corporate"
-        data-testid="arna-brand-corporate"
-      >{{ aranaBrandLabels.corporateName }}</span>
-      <span
-        class="arna-brand__product"
-        data-testid="arna-brand-product"
-      >{{ aranaBrandLabels.productName }}</span>
-      <span
-        v-if="platformName"
-        class="arna-brand__platform"
-        data-testid="arna-brand-platform"
-      >{{ platformName }}</span>
+      <span class="arna-brand__application" data-testid="arna-brand-product">
+        <strong>{{ aranaBrandLabels.productName }}</strong>
+        <span aria-hidden="true">·</span>
+        <span>{{ aranaBrandLabels.productNameEn }}</span>
+      </span>
+      <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
+      <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
+      <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
+        {{ aranaBrandLabels.tagline.en }}
+      </span>
     </span>
   </span>
 </template>
 
 <style scoped>
-/* ============================================================================
-   Root — emblem + text column
-   ---------------------------------------------------------------------------
-   A horizontal flex row. The gap between the emblem and the text column
-   is --arna-space-3 (12px). At mobile the emblem is display: none, so
-   the gap has no effect and the layout is identical to v1.0.0.
-   ============================================================================ */
 .arna-brand {
   display: inline-flex;
   align-items: center;
@@ -542,116 +531,119 @@ const platformName = import.meta.env.VITE_PLATFORM_NAME;
   max-width: 100%;
 }
 
-/* ============================================================================
-   Emblem wrapper
-   ---------------------------------------------------------------------------
-   MOBILE BASE: hidden. The header's mobile budget is a shared resource
-   and does not have room for both a 44px emblem and the two text lines.
-   See the file header §"Responsive behaviour".
-
-   TABLET AND UP: shown, flush-left with the text column to its right.
-
-   The wrapper's class, testid, and display rules are the migration
-   contract for Path B: the eventual compact SVG replaces the <img>
-   inside this wrapper; the wrapper itself is unchanged.
-   ============================================================================ */
 .arna-brand__symbol {
-  display: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
-@media (min-width: 640px) {
-  .arna-brand__symbol {
-    display: inline-flex;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Emblem image
-   ---------------------------------------------------------------------------
-   A square, at 44×44 CSS pixels. The values mirror the width/height
-   attributes on the <img> element — see the file header §"Token
-   discipline" for the rationale on the size and on the deliberate
-   duplication.
-
-   object-fit: contain guards against a future logo.png whose aspect
-   ratio is not 1:1 (a landscape corporate lockup, for example) — the
-   image will scale to fit the 44×44 box without distortion rather
-   than overflowing.
-   --------------------------------------------------------------------------- */
 .arna-brand__symbol-image {
   display: block;
-  width: 56px;
-  height: 56px;
+  width: 42px;
+  height: 42px;
   border: 1px solid var(--arna-color-border-subtle);
   border-radius: 50%;
-  background-color: var(--arna-color-surface-raised);
+  background: var(--arna-color-surface-raised);
   box-shadow: var(--arna-shadow-elevation-1);
   object-fit: cover;
 }
 
-/* ============================================================================
-   Text column — corporate name over product name
-   ---------------------------------------------------------------------------
-   A tight vertical stack. line-height: 1.2 is deliberate — the two
-   lines are a single visual mark, not body text. A larger line-height
-   would read as two unrelated pieces of text.
-   ============================================================================ */
 .arna-brand__text {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--arna-space-1);
+  justify-content: center;
+  gap: 1px;
   min-width: 0;
-  line-height: 1.2;
+  max-width: min(34vw, 24rem);
+  line-height: 1.15;
 }
 
-/* ============================================================================
-   Corporate name — ማሌ ዓርና
-   ---------------------------------------------------------------------------
-   The primary line. Brand-colored, body size, semibold — the header's
-   identity anchor.
-   ============================================================================ */
-.arna-brand__corporate {
+.arna-brand__application {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--arna-space-1);
   color: var(--arna-color-text-brand);
   font-size: var(--arna-font-size-body);
   font-weight: var(--arna-font-weight-semibold);
+  white-space: nowrap;
 }
 
-/* ============================================================================
-   Application name — ዓርና
-   ---------------------------------------------------------------------------
-   The application name. Secondary text color, caption size, medium
-   weight — clearly subordinate to the corporate name.
-   ============================================================================ */
-.arna-brand__product {
+.arna-brand__application strong {
+  font-weight: var(--arna-font-weight-bold, 700);
+}
+
+.arna-brand__company-en {
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-caption);
+  font-weight: var(--arna-font-weight-semibold);
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arna-brand__company-am {
   color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
   font-weight: var(--arna-font-weight-medium);
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.arna-brand__platform {
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-  line-height: 1.15;
+.arna-brand__tagline {
+  color: var(--arna-color-text-muted);
+  font-size: 10px;
   font-weight: var(--arna-font-weight-regular);
-  max-width: 20rem;
+  letter-spacing: 0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-
-
-/* ============================================================================
-   Reduced motion
-   ---------------------------------------------------------------------------
-   No animation is defined in this file. A defensive no-op block is
-   kept for future revisions, matching the convention used by
-   AppHeader.vue, AppFooter.vue, and AppShell.vue.
-   ============================================================================ */
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 639px) {
   .arna-brand {
-    /* no-op placeholder — see comment above */
+    gap: var(--arna-space-2);
+  }
+  .arna-brand__symbol-image {
+    width: 36px;
+    height: 36px;
+  }
+  .arna-brand__text {
+    max-width: min(58vw, 18rem);
+  }
+  .arna-brand__company-am {
+    font-size: 10px;
+  }
+  .arna-brand__tagline {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .arna-brand__symbol-image {
+    width: 48px;
+    height: 48px;
+  }
+  .arna-brand__text {
+    max-width: 25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arna-brand,
+  .arna-brand__symbol-image {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .arna-brand__symbol-image {
+    border-color: CanvasText;
   }
 }
 </style>
