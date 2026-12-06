@@ -35,7 +35,7 @@
  Four variants, matching Design System §2.4.1 (surface) and §2.4.5
  (icon — the visual weight is similar):
 
-   default  →  action-primary        (crimson)  — general progress
+   default  →  action-primary        (action blue)  — general progress
    success  →  success-500           — a completed / successful step
    warning  →  warning-500           — a warning state (rare)
    danger   →  action-danger         — an error state (bar halts)
