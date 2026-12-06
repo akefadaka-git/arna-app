@@ -410,8 +410,10 @@ export type {
 </script>
 
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
 import { useTenantStore } from '@/stores/tenant';
+import { useLauncherStore } from '@/stores/launcher';
+import { useLauncherFetchState } from '@/features/launcher/service';
 import { useLocaleStore } from '@/stores/locale';
 import type { SupportedLocale } from '@/stores/locale';
 import { saveLocalePreference } from '@/features/locale/api';
@@ -426,13 +428,13 @@ import NotificationsBell from '@/layouts/AppShell/NotificationsBell';
 import NotificationsCenter from '@/features/notifications/NotificationsCenter.vue';
 import LanguageSelector from '@/layouts/AppShell/LanguageSelector/LanguageSelector.vue';
 import CalendarPreferenceControl from '@/layouts/AppShell/CalendarPreferenceControl.vue';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 import TenantSwitcher from '@/layouts/AppShell/TenantSwitcher';
 import AppSidebar from '@/layouts/AppShell/AppSidebar';
 import CalendarContext from '@/layouts/AppShell/CalendarContext';
 import AppFooter from '@/layouts/AppShell/AppFooter';
 import AranaFooterContent from '@/layouts/AppShell/AranaFooterContent';
 import AppMobileDrawer from '@/layouts/AppShell/AppMobileDrawer';
+import PlatformAccessLinks from '@/layouts/AppShell/PlatformAccessLinks.vue';
 
 interface Props {
   /**
@@ -553,6 +555,13 @@ defineSlots<{
 // -----------------------------------------------------------------------------
 const tenantStore = useTenantStore();
 const localeStore = useLocaleStore();
+const launcherStore = useLauncherStore();
+const { ensureLoaded: ensurePlatformApplicationsLoaded } = useLauncherFetchState();
+onMounted(() => { void ensurePlatformApplicationsLoaded(); });
+watch(() => tenantStore.effectiveTenantId, async () => {
+  await nextTick();
+  await ensurePlatformApplicationsLoaded();
+});
 const isLocaleSaving = ref(false);
 const localeSaveFailed = ref(false);
 
@@ -670,6 +679,7 @@ function onMaintenanceDismiss(): void {
 
       <template #actions>
         <slot name="header-actions" />
+        <PlatformAccessLinks variant="header" :applications="launcherStore.applications" :locale="localeStore.locale" />
 
         <CalendarPreferenceControl />
 
@@ -720,6 +730,7 @@ function onMaintenanceDismiss(): void {
             :items="navItems"
             :labels="labels.sidebar"
           />
+          <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
         </div>
 
         <div
@@ -763,10 +774,8 @@ function onMaintenanceDismiss(): void {
     >
       <slot name="footer">
         <AranaFooterContent />
+        <PlatformAccessLinks variant="footer" :applications="launcherStore.applications" :locale="localeStore.locale" />
       </slot>
-      <div class="app-shell__footer-preferences">
-        <ThemePreferenceControl />
-      </div>
     </AppFooter>
 
     <!-- ============================================================
@@ -777,7 +786,9 @@ function onMaintenanceDismiss(): void {
       :items="navItems"
       :sidebar-labels="labels.sidebar"
       :labels="labels.drawer"
-    />
+    >
+      <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
+    </AppMobileDrawer>
   </div>
 </template>
 
@@ -788,13 +799,6 @@ function onMaintenanceDismiss(): void {
    A flex column: [maintenance?] header, body, footer. min-height forces
    the footer to the bottom of the viewport when content is short.
    ============================================================================ */
-.app-shell__footer-preferences {
-  display: flex;
-  justify-content: flex-end;
-  width: 100%;
-  padding: var(--arna-space-2) var(--arna-space-4);
-}
-
 .app-shell__language-error {
   color: var(--arna-color-text-secondary);
   font-size: 0.75rem;
@@ -877,12 +881,17 @@ function onMaintenanceDismiss(): void {
  * spanning the calendar sub-region too).
  */
 .app-shell__aside-nav {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
 }
 
 .app-shell__aside-nav :deep(.app-sidebar) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
   border-inline-end: 0;
 }
 
@@ -983,11 +992,6 @@ function onMaintenanceDismiss(): void {
 }
 
 @media (min-width: 900px) {
-  .app-shell__footer-preferences {
-    width: auto;
-    flex: 0 0 auto;
-    justify-self: end;
-  }
 }
 
 </style>
