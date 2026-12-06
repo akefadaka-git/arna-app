@@ -27,8 +27,10 @@ test('administrator recovery requires target-set preview and two-factor approval
   assert.match(api, /password-recovery-batch\/preview/);
   assert.match(api, /all_active: true/);
   assert.match(api, /password-recovery-batch'/);
-  assert.match(page, /authenticator: 'google_authenticator'/);
-  assert.match(page, /knowledge_factor_type: 'password'/);
+  assert.match(page, /requestRecoveryStepUpChallenge\(ids, channel\.value\)/);
+  assert.match(page, /verifyRecoveryStepUpChallenge\(/);
+  assert.match(api, /critical_admin_action/);
+  assert.match(api, /knowledge_factor_type: 'password'/);
   assert.match(page, /previewRecoveryBatch\(userIds\.value\)/);
   assert.match(page, /previewAllActiveRecoveryBatch\(\)/);
   assert.match(page, /Preview all active accounts/);
