@@ -60,7 +60,7 @@ function switchLocaleRoute(): Record<string, unknown> {
   <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
       <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }">
-        <AranaBrand />
+        <AranaBrand :locale="locale" />
       </RouterLink>
       <div class="public-site-layout__links">
         <nav v-if="visibleLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
