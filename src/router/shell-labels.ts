@@ -1600,50 +1600,11 @@ export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
 ];
 
 /**
- * The portal's user-menu items.
- *
- * Extends `arnaUserMenuItems` with a cross-domain "back to workspace"
- * entry, gated on `app.app.access` — the permission that identifies a
- * caller who can reach https://app.maalearna.com.et. A caller who does
- * not hold the permission (a shareholder, a board member whose role is
- * portal-only) sees only the shared `logout` item.
- *
- * The new entry appears FIRST in the array, so it renders above
- * `logout`. Logout is the terminal action; cross-surface navigation
- * precedes it by convention.
- *
- * -----------------------------------------------------------------------------
- * Navigation handling
- * -----------------------------------------------------------------------------
- * The destination is on a different origin (app.maalearna.com.et from
- * portal.maalearna.com.et). The item is therefore NOT a RouterLink —
- * PortalLayout.vue's `onUserMenuSelect` handler reads the `id` and
- * performs a `window.location.assign(...)` to the workspace's URL.
- * The UserMenu component itself does not distinguish the two cases;
- * it forwards the item's id, and the layout decides.
- *
- * See PortalLayout.vue for the handler that performs the cross-domain
- * navigation.
- *
- * -----------------------------------------------------------------------------
- * The permission gate is UX, not security
- * -----------------------------------------------------------------------------
- * The `permission` field is filtered by UserMenu.vue's `visibleItems`
- * computed, which reads the auth store's permission set. This is a
- * PRESENTATION filter: it hides the entry when the caller cannot
- * reach the destination. The destination's own route guard and the
- * workspace's session bootstrap are the authoritative checks — a
- * caller who somehow triggers the navigation without the permission
- * would arrive at the workspace, be treated as unauthenticated by the
- * workspace's guard (no `app.app.access` in their session), and be
- * redirected to /login.
- *
- * See UserMenu.vue's file header §"Per-item permission — why
- * filtering is UX, not security" for the full posture.
+ * The portal shares the standard logout-only user menu. Cross-platform
+ * access is rendered from the authenticated GET /api/launcher catalogue
+ * in the header, sidebar and footer; destinations are not hardcoded here.
  */
-export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  ...arnaUserMenuItems,
-];
+export const portalUserMenuItems: ReadonlyArray<UserMenuItem> = arnaUserMenuItems;
 
 /**
  * The workspace build's sidebar navigation tree.
