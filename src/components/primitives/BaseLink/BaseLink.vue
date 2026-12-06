@@ -99,7 +99,7 @@
    - The link's text content is its accessible name.
    - Underline on hover and focus, matching the interactive affordance
      convention used by LinkButton (Unit 8.7).
-   - The default variant's color (crimson-600) meets WCAG 2.1 AA
+   - The default variant's color (action-blue) meets WCAG 2.1 AA
      against the page surface at 8.03:1 (Design System §2.5.1).
    - The subtle variant's color (neutral-700) meets WCAG 2.1 AAA at
      12.04:1.
