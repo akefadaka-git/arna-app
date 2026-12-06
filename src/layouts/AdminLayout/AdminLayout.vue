@@ -287,9 +287,9 @@ const footerVersion = 'v0.1.0';
 // User menu actions
 // -----------------------------------------------------------------------------
 /*
- * Dispatches on the UserMenuItem's `id`. The recognized ids are
- * 'authorized platform links' and 'logout'; both are declared in
- * @/router/admin-labels's `adminUserMenuItems` export.
+ * Dispatches the logout action from the account menu. Application
+ * links are rendered separately by AppShell from the authorized
+ * GET /api/launcher catalogue.
  *
  * An unrecognized id triggers a dev-only warning — see the file
  * header §"Defensive user-menu id handling".
