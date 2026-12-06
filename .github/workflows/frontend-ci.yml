@@ -79,6 +79,8 @@ jobs:
         run: npm run test:proxy-authorization-contract
       - name: Verify Governance meeting lifecycle API and UI contract
         run: npm run test:governance-meeting-lifecycle-contract
+      - name: Verify synthetic election custody, tally, recount and certification API/UI contract
+        run: npm run test:governance-election-lifecycle-contract
       - name: Build all five current ARNA platforms from their dedicated entry points
         run: npm run build:all
       - name: Verify root entry points, local assets, and deployment policy
