@@ -164,7 +164,7 @@ test('authenticated browser drives the isolated election from source capture thr
     expect(cast.accepted).toBe(true);
     expect(cast.receipt).toBeTruthy();
     await api(
-      actors.voter.page, tenantId, 'POST',
+      actors.custodian_a.page, tenantId, 'POST',
       electionPath+'/anonymous-ballots',
       { credential: issued.credential, choice: [{ candidate_id: candidateId, rank: 1 }] }, 409,
     );
