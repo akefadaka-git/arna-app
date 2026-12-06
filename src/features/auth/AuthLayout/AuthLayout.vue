@@ -41,7 +41,7 @@
           variable definitions — previously fell through to the
           browser's default background. On a browser in dark mode
           (which the index.html declares via
-          color-scheme: light dark), that default is black. The
+          color-scheme: light), that default is black. The
           result was a black page with no visible card and no
           centered layout.
 
@@ -351,7 +351,6 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
 
 /**
  * The card width variant.
@@ -495,9 +494,6 @@ const resolvedLogoAlt = computed<string>(() => {
     <a class="auth-layout__skip-link" href="#auth-main-content">
       ወደ ዋናው ይዘት ዝለል
     </a>
-    <div class="auth-layout__theme">
-      <ThemePreferenceControl />
-    </div>
     <main
       id="auth-main-content"
       class="auth-layout__main"
