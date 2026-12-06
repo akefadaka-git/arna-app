@@ -48,8 +48,8 @@
  -----------------------------------------------------------------------------
  Variant → button mapping
  -----------------------------------------------------------------------------
-   'primary'  →  PrimaryButton  (crimson action surface)
-   'danger'   →  DangerButton   (darker crimson emphasis)
+   'primary'  →  PrimaryButton  (action blue action surface)
+   'danger'   →  DangerButton   (darker action blue emphasis)
 
  The `variant` prop has no semantic effect on the emitted events. It is
  a visual signal only. The consumer chooses the variant to match the
@@ -158,8 +158,8 @@ interface Props {
   /**
    * Visual variant. Defaults to 'primary'.
    *
-   *   'primary'  →  PrimaryButton  (crimson)
-   *   'danger'   →  DangerButton   (darker crimson emphasis)
+   *   'primary'  →  PrimaryButton  (action blue)
+   *   'danger'   →  DangerButton   (darker action blue emphasis)
    *
    * The variant has no semantic effect on the emitted events; it is a
    * visual signal only.
