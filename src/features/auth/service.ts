@@ -697,6 +697,34 @@ export async function bootstrapSession(): Promise<BootstrapResult> {
 }
 
 /**
+ * Load and complete the mandatory first-login profile. The API remains the
+ * authority for blank-only updates and onboarding state.
+ */
+export async function fetchOnboardingProfile(): Promise<authApi.OnboardingProfile> {
+  const result = await authApi.fetchOnboardingProfile();
+  return result.profile;
+}
+
+export async function completeOnboardingProfile(
+  payload: authApi.OnboardingProfileUpdate,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.completeOnboardingProfile(payload);
+  await fetchAndSyncCurrentUser();
+}
+
+export async function previewRecoveryBatch(userIds: readonly number[]): Promise<authApi.RecoveryPreview> {
+  return authApi.previewRecoveryBatch(userIds);
+}
+
+export async function issueRecoveryBatch(
+  payload: authApi.RecoveryBatchRequest,
+): Promise<{ readonly items: readonly authApi.RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
+  await api.csrfCookie();
+  return authApi.issueRecoveryBatch(payload);
+}
+
+/**
  * Request a password-reset email. Public endpoint.
  *
  * The backend validates that the email exists (`exists:users,email`),
