@@ -18,7 +18,10 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const source = await read('../src/router/shell-labels.ts');
   assert.match(source, /export const arnaShellLabels/);
   assert.match(source, /export const arnaUserMenuItems/);
-  assert.match(source, /productName: 'ዓርና'/);
+  assert.match(source, /applicationNameEn: 'Maale Arna Smart System'/);
+  assert.match(source, /applicationShortNameEn: 'ARNA'/);
+  assert.match(source, /companyNameEn: 'Maale Arna Share Company'/);
+  assert.match(source, /companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
   assert.match(source, /fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'/);
   assert.match(source, /ወደ ዓርና ወርክስፔስ/);
   const publicLayout = await read('../src/layouts/PublicSiteHeader.vue');
