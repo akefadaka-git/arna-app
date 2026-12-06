@@ -14,13 +14,7 @@ const apiHost = 'api.maalearna.com.et';
 function targetFor(host, requestPath = '') {
   const hostname = host.split(':')[0].toLowerCase();
   if (hostname === apiHost) return { port: 8000, api: true };
-  const devPaths = [
-    '/tests/fixtures/', '/@vite/', '/src/', '/node_modules/', '/@id/', '/@fs/',
-    '/governance/elections',
-  ];
-  if (hostname === 'app.maalearna.com.et' && devPaths.some((prefix) =>
-    requestPath === prefix || requestPath.startsWith(prefix),
-  )) return { port: 4190, api: false };
+  if (hostname === 'app.maalearna.com.et') return { port: 4190, api: false };
   return null;
 }
 
