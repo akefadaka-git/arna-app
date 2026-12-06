@@ -4,7 +4,7 @@ import ElectionWorkspacePage from './ElectionWorkspacePage.vue';
 
 declare global {
   interface Window {
-    __ARNA_E2E_AUTH__?: { token: string; tenantId: string };
+    __ARNA_E2E_AUTH__?: { token: string; tenantId: number };
   }
 }
 
