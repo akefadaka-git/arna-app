@@ -59,7 +59,7 @@
  *   `supportLinkLabel` is the footer's support entry. Its destination
  *   is not carried here — URLs are topology, not labels, and the
  *   convention established by PortalLayout.vue (see its
- *   `WORKSPACE_URL` comment) is that topology lives in the consuming
+ *   `authorized platform destination` comment) is that topology lives in the consuming
  *   component. ArnaFooterContent.vue carries the address today
  *   (`mailto:support@maalearna.com.et`) and a bounded CR will replace
  *   it once the official support channel is confirmed.
@@ -1477,7 +1477,7 @@ export const aranaBrandLabels = {
  * (`/legal`) and the support link's destination
  * (`mailto:support@maalearna.com.et` today) are topology, not
  * user-facing labels. They live in ArnaFooterContent.vue, matching
- * the convention PortalLayout.vue establishes for `WORKSPACE_URL`.
+ * the convention PortalLayout.vue establishes for `authorized platform destination`.
  *
  * Social link labels are deliberately absent. See the CR-FOOTER1
  * block §"After" for why icon-based social links are blocked on a
