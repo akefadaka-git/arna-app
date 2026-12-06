@@ -276,7 +276,7 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4173/ >/dev/null
           PUBLIC_SITE_URL=http://127.0.0.1:4173/ npm run test:public-browser
-      - name: Render visual library across mobile, tablet, desktop, locales and themes
+      - name: Render visual library across mobile, tablet and desktop in the light theme
         shell: bash
         run: |
           npx vite --mode workspace --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/visual-review-preview.log" 2>&1 &
