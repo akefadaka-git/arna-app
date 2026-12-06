@@ -550,7 +550,7 @@ function onCloseButtonClick(): void {
 
 /*
  * Backdrop scrim — same treatment as Modal.
- * Uses the aubergine base color at low alpha.
+ * Uses the enterprise blue base color at low alpha.
  */
 .drawer::backdrop {
   background-color: var(--arna-color-overlay-scrim);
