@@ -2,8 +2,6 @@
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
-import ThemePreferenceControl from '@/layouts/ThemePreferenceControl.vue';
-import CorporateApplicationLinks from '@/public-site/components/CorporateApplicationLinks.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 
 const props = withDefaults(defineProps<{
@@ -24,6 +22,7 @@ const props = withDefaults(defineProps<{
 });
 const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
+const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
   verification: 'Document verification',
@@ -35,7 +34,17 @@ const copy = computed(() => props.locale === 'en' ? {
   legal: 'ሕጋዊ መረጃ',
   switchLocale: 'English',
 });
-const visibleLinks = computed(() => props.navigation.filter((item) => item.visible !== false));
+function isAuthenticatedPlatformLink(href: string): boolean {
+  try {
+    const url = new URL(href, 'https://www.maalearna.com.et');
+    return AUTHENTICATED_PLATFORM_HOSTS.has(url.hostname.toLowerCase());
+  } catch {
+    return true;
+  }
+}
+const visibleLinks = computed(() => props.navigation.filter(
+  (item) => item.visible !== false && !isAuthenticatedPlatformLink(item.href),
+));
 function label(value: Partial<Record<CorporateLocale, string>>): string {
   return value[props.locale] || value[props.locale === 'am' ? 'en' : 'am'] || '';
 }
@@ -61,7 +70,6 @@ function switchLocaleRoute(): Record<string, unknown> {
           </template>
         </nav>
         <slot name="navigation" />
-        <CorporateApplicationLinks v-if="corporate" :locale="locale" />
         <nav v-if="!corporate && !visibleLinks.length" :aria-label="copy.navigation">
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
@@ -72,7 +80,6 @@ function switchLocaleRoute(): Record<string, unknown> {
         <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
           {{ copy.switchLocale }}
         </RouterLink>
-        <ThemePreferenceControl />
       </div>
     </div>
   </header>
