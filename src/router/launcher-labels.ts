@@ -244,3 +244,10 @@ export const launcherGridLabels: LauncherGridLabels = {
   noResultsTitle: 'የሚዛመዱ አፕሊኬሽኖች የሉም',
   noResultsDescription: 'የፍለጋ ቃልዎን ወይም የምድብ ምርጫዎን ይቀይሩ።',
 };
+
+/** Bilingual labels for links to applications in the authenticated launcher catalogue. */
+export const platformAccessLabels = {
+  heading: { am: 'የተፈቀዱ መድረኮች', en: 'Your platforms' },
+  trigger: { am: 'መድረኮች', en: 'Platforms' },
+  navigation: { am: 'የተፈቀዱ የዓርና መድረኮች', en: 'Your accessible ARNA platforms' },
+} as const;
