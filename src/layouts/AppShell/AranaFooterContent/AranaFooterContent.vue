@@ -139,7 +139,7 @@
 
  The mailto address is not user-facing text; it is topology, and it
  lives in this file's `SUPPORT_EMAIL` const. The same convention
- PortalLayout.vue establishes for `WORKSPACE_URL`.
+ PortalLayout.vue establishes for `the authenticated launcher catalogue`.
 
  -----------------------------------------------------------------------------
  Token discipline
@@ -198,7 +198,7 @@ import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 /*
  * The support contact address. Carried here, not in shell-labels.ts —
  * addresses and URLs are topology, not user-facing labels. Matches the
- * convention PortalLayout.vue establishes for `WORKSPACE_URL`.
+ * convention PortalLayout.vue establishes for `the authenticated launcher catalogue`.
  *
  * A future CR that establishes an in-app support route (a `/support`
  * page) would change this to a route target and the anchor below to a
