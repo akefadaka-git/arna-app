@@ -1,5 +1,6 @@
 import { createApp, h } from 'vue';
 import { createPinia } from 'pinia';
+import { useLauncherStore } from '../../src/stores/launcher.ts';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import AuthenticatedLayout from '../../src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue';
 import PortalLayout from '../../src/features/portal/PortalLayout.vue';
@@ -30,7 +31,15 @@ const app = createApp({ render: () => h(RouterView) });
 app.config.errorHandler = (error) => { window.__ARNA_SHELL_FIXTURE_ERROR__ = error instanceof Error ? error.stack : String(error); };
 window.addEventListener('error', (event) => { window.__ARNA_SHELL_FIXTURE_ERROR__ = event.error?.stack || event.message; });
 window.addEventListener('unhandledrejection', (event) => { window.__ARNA_SHELL_FIXTURE_ERROR__ = String(event.reason); });
-app.use(createPinia());
+const pinia = createPinia();
+app.use(pinia);
+const launcherStore = useLauncherStore(pinia);
+launcherStore.setApplications([
+  { slug: 'workspace', name_am: 'ወርክስፔስ', name_en: 'Workspace', domain: 'app.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 1 },
+  { slug: 'portal', name_am: 'ባለአክሲዮን ፖርታል', name_en: 'Shareholder Portal', domain: 'portal.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 2 },
+  { slug: 'admin', name_am: 'አድሚንስትሬሽን', name_en: 'Administration', domain: 'admin.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 3 },
+  { slug: 'finance', name_am: 'ፋይናንስ', name_en: 'Finance', domain: 'finance.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 4 },
+]);
 app.use(router);
 
 const requested = new URLSearchParams(window.location.search).get('surface') || 'workspace';
