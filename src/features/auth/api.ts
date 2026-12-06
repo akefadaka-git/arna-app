@@ -223,6 +223,61 @@ export interface RegisterRequest {
   readonly tenant_id?: number;
 }
 
+export interface AdministratorRecoveryRequest {
+  readonly email: string;
+  readonly token: string;
+  readonly password: string;
+  readonly password_confirmation: string;
+}
+
+export interface OnboardingProfile {
+  readonly first_name_am: string | null;
+  readonly father_name_am: string | null;
+  readonly grandfather_name_am: string | null;
+  readonly first_name_en: string | null;
+  readonly father_name_en: string | null;
+  readonly grandfather_name_en: string | null;
+  readonly address: string | null;
+}
+export type OnboardingProfileUpdate = Partial<OnboardingProfile>;
+
+export interface RecoveryPreview {
+  readonly requested_count: number;
+  readonly eligible_count: number;
+  readonly pending_count: number;
+  readonly excluded_count: number;
+  readonly eligible: readonly { readonly id: number; readonly email: string; readonly name: string }[];
+  readonly pending_user_ids: readonly number[];
+  readonly excluded_user_ids: readonly number[];
+  readonly maximum_batch_size: number;
+}
+export interface RecoveryBatchItem {
+  readonly user_id: number;
+  readonly email: string;
+  readonly recovery_token: string;
+}
+export interface RecoveryBatchRequest {
+  readonly user_ids: readonly number[];
+  readonly step_up_token: string;
+}
+export interface RecoveryStepUpChallenge {
+  readonly challenge_token: string;
+  readonly channel: 'email' | 'sms';
+  readonly destination: string;
+  readonly expires_at: string;
+}
+export interface RecoveryStepUpGrantRequest {
+  readonly user_ids: readonly number[];
+  readonly challenge_token: string;
+  readonly code: string;
+  readonly knowledge_proof: string;
+}
+export interface RecoveryStepUpGrant {
+  readonly step_up_token: string;
+  readonly expires_in: number;
+  readonly single_use: boolean;
+}
+
 /**
  * POST /api/password/email request body.
  */
@@ -314,6 +369,63 @@ export function refreshToken(): Promise<TokenRefreshResponse> {
  */
 export function fetchCurrentUser(): Promise<AuthUser> {
   return api.get<AuthUser>('/api/user');
+}
+
+/** Issue a verified-channel OTP bound to the exact bulk target set. */
+export function requestRecoveryStepUpChallenge(
+  user_ids: readonly number[],
+  channel: 'email' | 'sms',
+): Promise<RecoveryStepUpChallenge> {
+  return api.post<RecoveryStepUpChallenge>('/api/auth/step-up/challenges', {
+    action: 'critical_admin_action',
+    channel,
+    context: { target_user_ids: [...user_ids].sort((a, b) => a - b) },
+  });
+}
+
+/** Verify the target-set OTP plus the administrator's current password. */
+export function verifyRecoveryStepUpChallenge(
+  payload: RecoveryStepUpGrantRequest,
+): Promise<RecoveryStepUpGrant> {
+  const user_ids = [...payload.user_ids].sort((a, b) => a - b);
+  return api.post<RecoveryStepUpGrant>('/api/auth/step-up/verify', {
+    action: 'critical_admin_action',
+    context: { target_user_ids: user_ids },
+    authenticator: 'otp',
+    code: payload.code,
+    challenge_token: payload.challenge_token,
+    knowledge_factor_type: 'password',
+    knowledge_proof: payload.knowledge_proof,
+  });
+}
+
+/** Redeem a one-time administrator-issued recovery token. */
+export function completeAdministratorRecovery(payload: AdministratorRecoveryRequest): Promise<{ readonly password_reset: boolean; readonly login_required: boolean }> {
+  return api.post<{ readonly password_reset: boolean; readonly login_required: boolean }>('/api/password/admin-recovery', payload);
+}
+
+/** Retrieve the authenticated account's first-login profile fields. */
+export function fetchOnboardingProfile(): Promise<{ readonly onboarding_required: boolean; readonly profile: OnboardingProfile }> {
+  return api.get<{ readonly onboarding_required: boolean; readonly profile: OnboardingProfile }>('/api/onboarding/profile');
+}
+
+/** Submit only values that fill currently blank profile fields. */
+export function completeOnboardingProfile(payload: OnboardingProfileUpdate): Promise<{ readonly onboarding_required: boolean }> {
+  return api.post<{ readonly onboarding_required: boolean }>('/api/onboarding/profile', payload);
+}
+
+/** Read-only preview of a super-admin-selected recovery batch. */
+export function previewRecoveryBatch(user_ids: readonly number[]): Promise<RecoveryPreview> {
+  return api.post<RecoveryPreview>('/api/admin/users/password-recovery-batch/preview', { user_ids });
+}
+
+export function previewAllActiveRecoveryBatch(): Promise<RecoveryPreview> {
+  return api.post<RecoveryPreview>('/api/admin/users/password-recovery-batch/preview', { all_active: true });
+}
+
+/** Issue one-time tokens after TOTP + current-password step-up approval. */
+export function issueRecoveryBatch(payload: RecoveryBatchRequest): Promise<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
+  return api.post<{ readonly items: readonly RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }>('/api/admin/users/password-recovery-batch', payload);
 }
 
 /**

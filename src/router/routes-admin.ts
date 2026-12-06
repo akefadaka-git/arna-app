@@ -310,6 +310,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: 'public-content.review' },
       },
       {
+        path: 'admin/account-recovery',
+        name: 'admin-account-recovery',
+        component: () => import('./pages/AdminBulkRecoveryRoute.vue'),
+        meta: { requiredRoles: ['super_admin'] },
+      },
+      {
         path: 'admin/audit-security',
         name: 'admin-audit-security',
         component: () => import('./pages/AdminAuditSecurityRoute.vue'),

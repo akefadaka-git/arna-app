@@ -696,6 +696,65 @@ export async function bootstrapSession(): Promise<BootstrapResult> {
   }
 }
 
+/** Redeem an administrator-delivered one-time token and set a private password. */
+export async function completeAdministratorRecovery(
+  payload: authApi.AdministratorRecoveryRequest,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.completeAdministratorRecovery(payload);
+  // Recovery revokes every server-side session; clear the local SPA session too.
+  clearAllStores();
+}
+
+/**
+ * Load and complete the mandatory first-login profile. The API remains the
+ * authority for blank-only updates and onboarding state.
+ */
+export async function fetchOnboardingProfile(): Promise<authApi.OnboardingProfile> {
+  const result = await authApi.fetchOnboardingProfile();
+  return result.profile;
+}
+
+export async function completeOnboardingProfile(
+  payload: authApi.OnboardingProfileUpdate,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.completeOnboardingProfile(payload);
+  await fetchAndSyncCurrentUser();
+}
+
+export async function previewRecoveryBatch(userIds: readonly number[]): Promise<authApi.RecoveryPreview> {
+  await api.csrfCookie();
+  return authApi.previewRecoveryBatch(userIds);
+}
+
+export async function previewAllActiveRecoveryBatch(): Promise<authApi.RecoveryPreview> {
+  await api.csrfCookie();
+  return authApi.previewAllActiveRecoveryBatch();
+}
+
+export async function requestRecoveryStepUpChallenge(
+  userIds: readonly number[],
+  channel: 'email' | 'sms',
+): Promise<authApi.RecoveryStepUpChallenge> {
+  await api.csrfCookie();
+  return authApi.requestRecoveryStepUpChallenge(userIds, channel);
+}
+
+export async function verifyRecoveryStepUpChallenge(
+  payload: authApi.RecoveryStepUpGrantRequest,
+): Promise<authApi.RecoveryStepUpGrant> {
+  await api.csrfCookie();
+  return authApi.verifyRecoveryStepUpChallenge(payload);
+}
+
+export async function issueRecoveryBatch(
+  payload: authApi.RecoveryBatchRequest,
+): Promise<{ readonly items: readonly authApi.RecoveryBatchItem[]; readonly expires_in_minutes: number; readonly delivery_notice: string }> {
+  await api.csrfCookie();
+  return authApi.issueRecoveryBatch(payload);
+}
+
 /**
  * Request a password-reset email. Public endpoint.
  *

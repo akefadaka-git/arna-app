@@ -528,6 +528,19 @@ export const routesBase: RouteRecordRaw[] = [
     component: () => import('./pages/LegalDocumentRoute.vue'),
   },
 
+  {
+    path: '/admin-recovery',
+    name: 'admin-recovery',
+    component: () => import('@/features/auth/AdministratorRecoveryView.vue'),
+    // Recovery is also available to users with an existing session; successful redemption revokes it.
+  },
+  {
+    path: '/complete-profile',
+    name: 'complete-profile',
+    component: () => import('@/features/auth/FirstLoginProfileCompletion.vue'),
+    meta: { requiresAuth: true },
+  },
+
   // ===========================================================================
   // Error routes
   // ===========================================================================

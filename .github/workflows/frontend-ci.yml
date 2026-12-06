@@ -130,6 +130,9 @@ jobs:
       - name: Verify launcher search, category filtering and empty states
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:launcher-grid-enhancement
+      - name: Verify first-login recovery and onboarding contracts
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        run: npm run test:first-login-recovery-contract
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
       - name: Verify D08 Task workspace route, API ownership and RBAC contracts
