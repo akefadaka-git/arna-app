@@ -28,7 +28,7 @@
  1.1.0  — align navigation chrome with ARNA palette:
           · Use the raised surface token for the sidebar so it visually
             separates from the page canvas without introducing a literal color.
-          · Add a token-driven crimson selection rail to the active route link;
+          · Add a token-driven action blue selection rail to the active route link;
             preserve the existing selected surface and text roles.
           · Permission filtering, route matching, navigation contracts, and
             collapsed-mode behavior are unchanged.
