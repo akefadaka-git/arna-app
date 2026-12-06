@@ -494,7 +494,7 @@ const rootClasses = computed<Array<string | Record<string, boolean>>>(() => [
    The default variant uses border-strong (a muted neutral) so it does
    not compete with the semantic variants. The three semantic variants
    use their Design System §2.4 token (success-500, warning-500,
-   crimson-500).
+   danger red).
    ============================================================================ */
 .timeline__item[data-variant='default'] .timeline__marker-visual {
   background-color: var(--arna-color-border-strong);
@@ -509,7 +509,7 @@ const rootClasses = computed<Array<string | Record<string, boolean>>>(() => [
 }
 
 .timeline__item[data-variant='danger'] .timeline__marker-visual {
-  background-color: var(--arna-color-crimson-500);
+  background-color: var(--arna-color-danger);
 }
 
 /* ============================================================================
