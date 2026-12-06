@@ -136,7 +136,7 @@ test('authenticated browser drives the isolated election from source capture thr
     const reservation = await api(
       actors.preparer.page, tenantId, 'POST',
       electionPath+'/entitlement-claims',
-      { shareholder_id: shareholderId, channel: 'personal' }, 200,
+      { shareholder_id: shareholderId, channel: 'personal' }, 201,
     );
     expect(reservation.eligible).toBe(true);
     expect(reservation.status).toBe('reserved');
