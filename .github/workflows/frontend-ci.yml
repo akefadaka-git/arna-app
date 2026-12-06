@@ -282,6 +282,18 @@ jobs:
           touch .env
           composer validate --no-check-publish
           composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          # The synthetic API keeps raw binary encryption key material in its session.
+          # Use PHP serialization only for this isolated test checkout; JSON cannot
+          # represent arbitrary random_bytes() payloads and silently loses session state.
+          python3 - <<'PY'
+          from pathlib import Path
+          config = Path('config/session.php')
+          source = config.read_text()
+          needle = "    'serialization' => 'json',"
+          if source.count(needle) != 1:
+              raise SystemExit('Expected exactly one Laravel session serialization setting')
+          config.write_text(source.replace(needle, "    'serialization' => env('SESSION_SERIALIZATION', 'json'),"))
+          PY
       - name: Verify Governance Election supporting records, two-channel safeguards and accessibility in Chromium
         shell: bash
         run: |
@@ -290,7 +302,7 @@ jobs:
           touch /tmp/arna-synthetic-voting.sqlite
           (
             cd arna-api
-            APP_ENV=testing SYNTHETIC_VOTING_HTTP_ENABLED=true APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file CACHE_STORE=array QUEUE_CONNECTION=sync MAIL_MAILER=array DB_CONNECTION=sqlite DB_DATABASE=/tmp/arna-synthetic-voting.sqlite php artisan serve --host 127.0.0.1 --port 8000
+            APP_ENV=testing SYNTHETIC_VOTING_HTTP_ENABLED=true APP_DEBUG=false APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= APP_URL=http://127.0.0.1:8000 SESSION_DRIVER=file SESSION_SERIALIZATION=php CACHE_STORE=array QUEUE_CONNECTION=sync MAIL_MAILER=array DB_CONNECTION=sqlite DB_DATABASE=/tmp/arna-synthetic-voting.sqlite php artisan serve --host 127.0.0.1 --port 8000
           ) > "$RUNNER_TEMP/arna-synthetic-voting-api.log" 2>&1 &
           API_PID=$!
           API_READY=false
