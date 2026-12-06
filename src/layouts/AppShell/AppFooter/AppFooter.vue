@@ -336,7 +336,7 @@ const regionCount = computed<number>(() => {
    * content, so a page whose content ends without a border still
    * gets a clean transition into the footer.
    */
-  border-block-start: 2px solid var(--arna-color-gold-500);
+  border-block-start: 2px solid var(--arna-color-gold);
   background-color: var(--arna-color-surface-raised);
   color: var(--arna-color-text-secondary);
   font-family: inherit;
