@@ -95,7 +95,7 @@
 
  No hex value appears in this file. The backdrop colour is expressed
  via --arna-color-overlay-scrim (tokens.css v1.2.0), which resolves
- to the aubergine base (--arna-color-aubergine-900, #1F0A2F) at 50%
+ to the enterprise-blue scrim (#123D68) at 50%
  alpha — the same value the previous revision hardcoded.
 
  -----------------------------------------------------------------------------
@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
    */
   height: 100dvh;
   border: 0;
-  border-block-start: 3px solid var(--arna-color-gold-500);
+  border-block-start: 3px solid var(--arna-color-gold);
   background-color: var(--arna-color-surface-raised);
   color: var(--arna-color-text-primary);
   font-family: inherit;
@@ -530,7 +530,7 @@ html[dir='rtl'] .app-mobile-drawer {
    The ::backdrop pseudo-element only applies when the <dialog> is
    shown modally (showModal()). The colour is the shared overlay scrim
    (--arna-color-overlay-scrim, tokens.css v1.2.0), which resolves to
-   the aubergine base (--arna-color-aubergine-900, #1F0A2F) at 50%
+   the enterprise-blue scrim (#123D68) at 50%
    alpha — the same value the previous revision hardcoded.
    ============================================================================ */
 .app-mobile-drawer::backdrop {
