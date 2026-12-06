@@ -219,7 +219,7 @@
   --arna-color-info-900: #112840;
 
   /* ---------------------------------------------------------------------------
-   * Danger — reuses the Crimson family. No separate red scale is defined.
+   * Danger — uses the dedicated semantic danger primitive above.
    * --------------------------------------------------------------------------- */
 
   /* Public-site semantic roles share the canonical brand palette. */
