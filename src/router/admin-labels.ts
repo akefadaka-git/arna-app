@@ -331,29 +331,10 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
 ];
 
 /**
- * The admin build's user-menu items.
- *
- * The array is composed in the same shape as `portalUserMenuItems`
- * (see `shell-labels.ts`): a cross-surface navigation entry followed
- * by the shared `logout`, spread from `arnaUserMenuItems`.
- *
- * The `go-to-workspace` entry navigates to the workspace's launcher
- * at a different origin. The `permission` field is filtered by
- * `UserMenu.vue`'s `visibleItems` computed — a UX filter that hides
- * the entry from callers who cannot reach the workspace. The
- * workspace's own route guard is the authoritative check.
- *
- * The `logout` item — spread in from `arnaUserMenuItems` — is
- * declared once in `shell-labels.ts` and shared by all three builds.
- * `AdminLayout.vue`'s `onUserMenuSelect` handler dispatches on the
- * item's `id`; the ids this menu can carry are `'go-to-workspace'`
- * and `'logout'`.
+ * The admin build uses the shared logout-only account menu. Cross-platform
+ * navigation is supplied separately by AppShell from GET /api/launcher,
+ * which returns only applications authorized for the current user.
  */
 export const adminUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  {
-    id: 'go-to-workspace',
-    label: 'ወደ ARNA ወርክስፔስ',
-    icon: 'layout-grid',
-  },
   ...arnaUserMenuItems,
 ];
