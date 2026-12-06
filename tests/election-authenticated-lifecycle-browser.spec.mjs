@@ -33,6 +33,19 @@ async function loginActor(browser, fixture, role, loadWorkspace = false) {
   const login = await loginPromise;
   expect(login.status(), role+' must authenticate against the isolated MySQL API').toBe(200);
   await expect(page.getByTestId('auth-test-launcher')).toBeVisible();
+  const apiSession = await page.evaluate(async (baseUrl) => {
+    const root = new URL(baseUrl);
+    const prefix = root.pathname.replace(/\\/$/, '');
+    const response = await fetch(root.origin+prefix+'/api/user', {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    let body = null;
+    try { body = await response.json(); } catch { /* Status is asserted below. */ }
+    return { status: response.status, body };
+  }, apiBaseUrl);
+  expect(apiSession.status, role+' authenticated session: '+JSON.stringify(apiSession.body)).toBe(200);
+  expect(apiSession.body?.data?.email).toBe(fixture['actors.'+role+'.email']);
   if (loadWorkspace) {
     await page.goto(appBaseUrl+'/workspace-entry/');
     await page.evaluate(() => {
@@ -50,22 +63,25 @@ async function api(page, tenantId, method, path, payload, expectedStatus = 200) 
   const result = await page.evaluate(async ({ apiBaseUrl, tenantId, method, path, payload }) => {
     const apiRoot = new URL(apiBaseUrl);
     const prefix = apiRoot.pathname.replace(/\/$/, '');
-    const csrfUrl = apiRoot.origin+prefix+'/sanctum/csrf-cookie';
-    let csrfResponse;
-    try {
-      csrfResponse = await fetch(csrfUrl, {
-        method: 'GET',
-        credentials: 'include',
-        headers: { Accept: 'application/json' },
-      });
-    } catch (error) {
-      return { status: 0, body: null, networkError: 'csrf-cookie '+csrfUrl+' '+String(error), origin: location.origin };
+    let xsrfPair = null;
+    if (method !== 'GET') {
+      const csrfUrl = apiRoot.origin+prefix+'/sanctum/csrf-cookie';
+      let csrfResponse;
+      try {
+        csrfResponse = await fetch(csrfUrl, {
+          method: 'GET',
+          credentials: 'include',
+          headers: { Accept: 'application/json' },
+        });
+      } catch (error) {
+        return { status: 0, body: null, networkError: 'csrf-cookie '+csrfUrl+' '+String(error), origin: location.origin };
+      }
+      if (!csrfResponse.ok && csrfResponse.status !== 204) {
+        return { status: csrfResponse.status, body: null, networkError: 'csrf-cookie returned '+csrfResponse.status, origin: location.origin };
+      }
+      xsrfPair = document.cookie.split('; ')
+        .find((item) => item.startsWith('XSRF-TOKEN='));
     }
-    if (!csrfResponse.ok && csrfResponse.status !== 204) {
-      return { status: csrfResponse.status, body: null, networkError: 'csrf-cookie returned '+csrfResponse.status, origin: location.origin };
-    }
-    const xsrfPair = document.cookie.split('; ')
-      .find((item) => item.startsWith('XSRF-TOKEN='));
     const headers = {
       Accept: 'application/json',
       'X-Tenant-ID': String(tenantId),
