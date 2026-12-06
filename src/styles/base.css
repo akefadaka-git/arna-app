@@ -3,8 +3,8 @@
  * =============================================================================
  *
  * File:      src/styles/base.css
- * Version:   1.0.0
- * Status:    NEW (Session A1.1)
+ * Version:   2.0.0
+ * Status:    UPDATED — canonical light fusion baseline
  * Authority: ARNA unified-platform design-system contract v1.0.0
  * Companion: src/styles/tokens.css
  *
@@ -15,7 +15,7 @@
  * after tokens.css, so that the Amharic-first typography, the box-model
  * reset, the page-surface background, the link baseline, and the global
  * focus ring apply to every element in both builds (workspace and
- * portal) before any component's scoped styles run.
+ * Workspace, Shareholder Portal, Administration, Finance and Public Site) before any component's scoped styles run.
  *
  * This file exists because tokens.css declares the design system's
  * values (Tier 1 + Tier 2 + the bilingual typography override) but
