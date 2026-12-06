@@ -26,8 +26,8 @@
  reimplement any button behavior.
 
  Variant mapping:
-   primary    →  PrimaryButton    (crimson)
-   secondary  →  SecondaryButton  (aubergine)
+   primary    →  PrimaryButton    (action blue)
+   secondary  →  SecondaryButton  (enterprise blue)
    tertiary   →  GhostButton      (transparent)
 
  -----------------------------------------------------------------------------
@@ -150,7 +150,7 @@ interface Props {
   /**
    * The primary action, or null when the archetype defines none.
    *
-   * Rendered with PrimaryButton (crimson). The only action that carries
+   * Rendered with PrimaryButton (action blue). The only action that carries
    * a `disabled` field, per the catalog.
    */
   primary: ErrorAction | null;
@@ -158,7 +158,7 @@ interface Props {
   /**
    * The secondary action, or null.
    *
-   * Rendered with SecondaryButton (aubergine).
+   * Rendered with SecondaryButton (enterprise blue).
    */
   secondary: ErrorAction | null;
 
