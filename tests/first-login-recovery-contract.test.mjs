@@ -54,7 +54,7 @@ test('account holders redeem one-time recovery tokens and choose their own passw
   assert.match(page, /password_confirmation/);
   assert.match(routes, /path: '\/admin-recovery'/);
   const service = read('../src/features/auth/service.ts');
-  assert.match(service, /completeAdministratorRecovery[\\s\\S]*?clearAllStores\(\)/);
+  assert.match(service, /completeAdministratorRecovery[\s\S]*?clearAllStores\(\)/);
 });
 
 test('all five ARNA build targets remain present', () => {
