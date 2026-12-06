@@ -49,17 +49,23 @@ $fixture = DB::transaction(function (): array {
             'governance.election.register.view', 'governance.election.register.prepare',
             'governance.election.register.accept.prepare', 'governance.election.register.accept.review', 'governance.election.entitlement.manage',
             'governance.election.tally.view', 'governance.election.tally.prepare',
-            'governance.election.tally.recount', 'governance.election.tally.approve', 'governance.election.ballot.box.close',
+            'governance.election.tally.recount', 'governance.election.tally.approve',
         ],
         'reconciler' => ['app.app.access', 'governance.election.view', 'governance.election.register.reconcile'],
         'reviewer' => [
             'app.app.access', 'governance.election.view',
             'governance.election.register.accept.review', 'governance.election.ballot.credential.issue',
-            'governance.election.ballot.box.close', 'governance.election.ballot.box.manage', 'governance.election.tally.approve',
+            'governance.election.ballot.box.close', 'governance.election.tally.approve',
         ],
-                'custodian_a' => [
+                'voter' => ['app.app.access', 'governance.election.view', 'governance.election.ballot.cast'],
+        'custodian_a' => [
             'app.app.access', 'governance.election.view',
-            'governance.election.ballot.box.manage', 'governance.election.ballot.box.view', 'governance.election.ballot.cast',
+            'governance.election.ballot.box.manage', 'governance.election.ballot.box.view',
+        ],
+        'custodian_b' => [
+            'app.app.access', 'governance.election.view',
+            'governance.election.ballot.box.manage', 'governance.election.ballot.box.close',
+            'governance.election.ballot.box.view',
         ],
         'certifier' => [
             'app.app.access', 'governance.election.view',
@@ -252,5 +258,5 @@ if (file_put_contents($fixturePath, implode("\n", $lines)."\n", LOCK_EX) === fal
     throw new RuntimeException('Unable to write the runner-local election fixture.');
 }
 chmod($fixturePath, 0600);
-fwrite(STDOUT, "Created disposable tenant, five independently authenticated actors, one authority-verified scheduled election, one shareholder, four synthetic legal evidence files and one eligible candidate.\n");
+fwrite(STDOUT, "Created disposable tenant, seven independently authenticated actors, one authority-verified scheduled election, one shareholder, four synthetic legal evidence files and one eligible candidate.\n");
 fwrite(STDOUT, "All credentials remain in a runner-local fixture file with mode 0600; no production records or credentials are used.\n");
