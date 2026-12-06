@@ -285,7 +285,11 @@ test.describe('ARNA public site browser contract', () => {
         await expect(page.getByTestId('public-site-layout')).toBeVisible();
         await expect(page.locator('.public-site-layout__header')).toBeVisible();
         await expect(page.locator('.public-site-layout__footer')).toBeVisible();
-        await expect(page.getByRole('navigation', { name: 'Application access' })).toBeVisible();
+        const publicHeader = page.locator('.public-site-layout__header');
+        for (const host of ['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et']) {
+          await expect(publicHeader.locator('a[href*="' + host + '"]')).toHaveCount(0);
+        }
+        await expect(publicHeader.getByRole('navigation')).toBeVisible();
       }
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
