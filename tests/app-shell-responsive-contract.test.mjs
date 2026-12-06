@@ -30,7 +30,7 @@ test('shell layout retains reduced-motion and forced-colors accommodations', () 
   assert.match(shell, /outline-color:\s*Highlight/);
 });
 
-test('brand lockup uses the corporate emblem, Amharic app name and active platform label', () => {
+test('brand lockup uses the corporate emblem, canonical identity and explicit locale prop', () => {
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
