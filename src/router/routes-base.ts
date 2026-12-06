@@ -529,6 +529,12 @@ export const routesBase: RouteRecordRaw[] = [
   },
 
   {
+    path: '/admin-recovery',
+    name: 'admin-recovery',
+    component: () => import('@/features/auth/AdministratorRecoveryView.vue'),
+    meta: { guestOnly: true },
+  },
+  {
     path: '/complete-profile',
     name: 'complete-profile',
     component: () => import('@/features/auth/FirstLoginProfileCompletion.vue'),
