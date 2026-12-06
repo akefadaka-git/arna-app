@@ -404,7 +404,7 @@ function clearAllStores(): void {
  * never sent, so no credential-specific messaging applies.
  */
 export type LoginResult =
-  | { readonly status: 'authenticated' }
+  | { readonly status: 'authenticated' }\n  | { readonly status: 'password-change-required' }
   | {
       readonly status: 'mfa-required';
       readonly challengeToken: string;
