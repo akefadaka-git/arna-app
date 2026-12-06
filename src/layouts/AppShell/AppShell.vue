@@ -668,7 +668,7 @@ function onMaintenanceDismiss(): void {
     >
       <template #brand>
         <slot name="brand">
-          <AranaBrand />
+          <AranaBrand :locale="localeStore.locale" />
         </slot>
       </template>
 
