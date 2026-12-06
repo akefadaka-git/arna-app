@@ -178,13 +178,16 @@ test.describe('ARNA Governance Election read-only browser integration', () => {
     await page.getByRole('button', { name: 'Issue synthetic credential' }).click();
     await expect(page.getByText(/Synthetic credential issued and held in memory/i)).toBeVisible();
     await page.getByRole('button', { name: 'Cast synthetic ballot' }).click();
-    await expect(page.getByText('SYNTH-RECEIPT-001')).toBeVisible();
+    const receipts = page.getByRole('list', { name: 'Synthetic ballot receipts' });
+    await expect(receipts.locator('li')).toHaveCount(1);
+    await expect(receipts.locator('li').first()).toHaveText(/^[a-f0-9]{32}$/);
 
     await page.getByLabel('Synthetic voter reference').selectOption('SYNTH-VOTER-102');
     await page.getByLabel('Candidate ID').selectOption('12');
     await page.getByRole('button', { name: 'Issue synthetic credential' }).click();
     await page.getByRole('button', { name: 'Cast synthetic ballot' }).click();
-    await expect(page.getByText('SYNTH-RECEIPT-002')).toBeVisible();
+    await expect(receipts.locator('li')).toHaveCount(2);
+    await expect(receipts.locator('li').nth(1)).toHaveText(/^[a-f0-9]{32}$/);
 
     await page.getByRole('button', { name: 'Close synthetic election' }).click();
     await expect(page.getByText(/Simulation status: closed/i)).toBeVisible();
