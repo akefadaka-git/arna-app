@@ -51,7 +51,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: a3/online-voting-isolated
+          # Pin the exact API revision reviewed and exercised by this integration run.
+          ref: d9a7c03a1ae6ccb2a34626766f63f8f20b966aaa
           path: api
           # arna-api is public; no cross-repository credential is required.
           persist-credentials: false
