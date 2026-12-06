@@ -4,7 +4,7 @@
 
 Implementation branch: `feat/admin-controlled-bulk-password-recovery-first-login-2026-12-06`
 
-The App consumes the API's administrator-controlled, one-time recovery-token flow. The administrator is responsible for separately verifying the recipient and delivering the token; the App must not auto-send credentials.
+The App consumes the API's administrator-controlled, one-time recovery-token flow. The administrator previews all active accounts (up to 250 per batch), approves the exact target set using a verified email/SMS OTP plus current password, and separately verifies each recipient before delivering the token. The App must not auto-send account recovery credentials.
 
 ## User experience
 
@@ -16,6 +16,8 @@ The App consumes the API's administrator-controlled, one-time recovery-token flo
 - Existing populated values are preserved and not overwritten by this first-login form.
 - Required fields are driven by the API contract and account type. At minimum, require a supported first-name and father-name component; collect blank bilingual name components, phone and address where applicable.
 - After the API confirms completion, refresh the canonical current-user summary and continue to the user's normal authorized landing page.
+
+The account-holder redemption path is `/admin-recovery` (for example, `https://app.maalearna.com.et/admin-recovery`). Phone-number changes are excluded from onboarding and remain subject to the verified identity-change process.
 
 ## Security
 
