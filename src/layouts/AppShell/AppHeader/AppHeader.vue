@@ -578,7 +578,7 @@ function onToggleClick(): void {
    * so a page whose content begins without a border still gets a
    * clean transition under the header.
    */
-  border-block-start: 3px solid var(--arna-color-gold-500);
+  border-block-start: 3px solid var(--arna-color-gold);
   border-block-end: 1px solid var(--arna-color-border-brand);
   background-color: var(--arna-color-surface-raised);
   color: var(--arna-color-text-primary);
