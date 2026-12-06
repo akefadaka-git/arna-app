@@ -544,7 +544,7 @@ function onDismiss(): void {
    * deliberate but subtle affordance — the icon color remains the
    * variant's foreground, and the hover background uses the same
    * hue at low alpha. On light variants this reads as a light wash;
-   * on the danger variant it reads as a light crimson wash.
+   * on the danger variant it reads as a light danger red wash.
    */
 }
 
