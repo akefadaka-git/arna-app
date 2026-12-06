@@ -17,13 +17,13 @@
  *   dispatched on exactly one id ('logout').
  *
  *   The companion file `shell-labels.ts` now exports
- *   `portalUserMenuItems` — `[go-to-workspace] ++ arnaUserMenuItems`
- *   — but no file consumed it. The `go-to-workspace` entry was
+ *   `portalUserMenuItems` — `[server-authorized platform links] ++ arnaUserMenuItems`
+ *   — but no file consumed it. The `server-authorized platform links` entry was
  *   therefore inert.
  *
  * After (v1.1.0):
  *   · AppShell's `:user-menu-items` now binds to `portalUserMenuItems`.
- *     The portal user menu shows `go-to-workspace` (gated on
+ *     The portal user menu shows `server-authorized platform links` (gated on
  *     `app.app.access` by UserMenu's own filter) followed by the
  *     shared `logout`.
  *
@@ -32,7 +32,7 @@
  *     the layout's own topology, so it lives here rather than in
  *     shell-labels.ts.
  *
- *   · `onUserMenuSelect` gained a `go-to-workspace` branch that calls
+ *   · `onUserMenuSelect` gained a `server-authorized platform links` branch that calls
  *     `window.location.assign(WORKSPACE_URL)` — a cross-domain
  *     navigation, not a router push. The destination is a different
  *     origin; a RouterLink or router.push would fail silently or
@@ -78,12 +78,12 @@
           · AppShell's `:user-menu-items` now binds to the new
             `portalUserMenuItems` export (companion change in
             @/router/shell-labels, v1.7.0). The portal user menu
-            renders the `go-to-workspace` entry — gated on
+            renders the `server-authorized platform links` entry — gated on
             `app.app.access` by UserMenu's own filter — above the
             shared `logout`.
           · `WORKSPACE_URL` const added — names the workspace
-            entry URL, used by the `go-to-workspace` handler.
-          · `onUserMenuSelect` extended with the `go-to-workspace`
+            entry URL, used by the `server-authorized platform links` handler.
+          · `onUserMenuSelect` extended with the `server-authorized platform links`
             branch. Cross-domain navigation uses
             `window.location.assign(...)`; a RouterLink or
             router.push would fail, because the destination is on a
@@ -152,7 +152,7 @@
      · arnaShellLabels         — shell chrome labels (shared)
      · portalUserMenuItems      — portal user menu (this layout's
                                    binding; extends the shared items
-                                   with go-to-workspace)
+                                   with server-authorized platform links)
      · portalNavItems           — portal sidebar tree
 
  Does not reimplement any of the above.
@@ -170,9 +170,9 @@
  own shareholder record regardless of the display locale.
 
  -----------------------------------------------------------------------------
- Cross-domain navigation — go-to-workspace
+ Cross-domain navigation — server-authorized platform links
  -----------------------------------------------------------------------------
- The `go-to-workspace` user-menu item navigates from the portal to the
+ The `server-authorized platform links` user-menu item navigates from the portal to the
  workspace at a different origin
  (`portal.maalearna.com.et` → `app.maalearna.com.et`). Two constraints
  follow:
@@ -206,7 +206,7 @@
  `onUserMenuSelect` dispatches on the item's `id`. As of v1.1.0 the
  recognized ids are:
 
-   · 'go-to-workspace'  — cross-domain navigation to WORKSPACE_URL
+   · 'server-authorized platform links'  — cross-domain navigation to WORKSPACE_URL
    · 'logout'           — clear session, redirect to /login
 
  Any other id reaching the handler is unrecognized. In development,
@@ -235,7 +235,7 @@
  The portal nav items declared in @/router/shell-labels carry no
  `permission` field, matching this policy.
 
- The `go-to-workspace` user-menu item DOES carry a `permission` field
+ The `server-authorized platform links` user-menu item DOES carry a `permission` field
  (`app.app.access`) — see @/router/shell-labels's docblock for that
  entry. It is a UX filter that hides the entry for portal-only roles
  (shareholder, board, secretary) who cannot reach the workspace. It is
@@ -303,7 +303,7 @@ provideMyShareholder();
 // -----------------------------------------------------------------------------
 
 /**
- * The workspace's landing URL. The `go-to-workspace` user-menu item
+ * The workspace's landing URL. The `server-authorized platform links` user-menu item
  * navigates here via `window.location.assign`.
  *
  * This is the workspace's LAUNCHER route — the workspace's declared
@@ -313,7 +313,6 @@ provideMyShareholder();
  * Not a label. See the file header §"Cross-domain navigation" for why
  * this is a const here rather than in @/router/shell-labels.
  */
-const WORKSPACE_URL = 'https://app.maalearna.com.et/launcher';
 
 /**
  * A placeholder build identifier. Not a translatable label; a
@@ -328,30 +327,13 @@ const footerVersion = 'v0.1.0';
 // -----------------------------------------------------------------------------
 /*
  * Dispatches on the UserMenuItem's `id`. The recognized ids are
- * 'go-to-workspace' and 'logout'; both are declared in
+ * 'server-authorized platform links' and 'logout'; both are declared in
  * @/router/shell-labels's `portalUserMenuItems` export.
  *
  * An unrecognized id triggers a dev-only warning — see the file header
  * §"Defensive user-menu id handling".
  */
 async function onUserMenuSelect(payload: { id: string }): Promise<void> {
-  // ---------------------------------------------------------------------------
-  // go-to-workspace — cross-domain navigation to the workspace
-  // ---------------------------------------------------------------------------
-  /*
-   * A full-page navigation, not a router push. The destination is on a
-   * different origin; router.push cannot reach it. See the file header
-   * §"Cross-domain navigation — go-to-workspace".
-   *
-   * The function returns after the assign; the browser begins unloading
-   * the current document. Any code after the assign call would race the
-   * unload, which is why the branch returns explicitly.
-   */
-  if (payload.id === 'go-to-workspace') {
-    window.location.assign(WORKSPACE_URL);
-    return;
-  }
-
   // ---------------------------------------------------------------------------
   // logout — clear session, redirect to /login
   // ---------------------------------------------------------------------------
