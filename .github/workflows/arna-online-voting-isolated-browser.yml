@@ -52,7 +52,7 @@ jobs:
         with:
           repository: akefadaka-git/arna-api
           # Pin the exact API revision reviewed and exercised by this integration run.
-          ref: 081fcc4fa013f2ceed08b312da942275a7d751b3
+          ref: b4a4556ab68b45f19fefe40259cc2ee39cc2d028
           path: api
           # arna-api is public; no cross-repository credential is required.
           persist-credentials: false
