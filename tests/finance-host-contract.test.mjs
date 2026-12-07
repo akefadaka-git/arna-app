@@ -84,5 +84,5 @@ test('Finance landing dashboard supports app-authorized roles without entity-vie
   assert.match(financeDashboard, /finance-dashboard-error/);
   assert.match(financeDashboard, /finance-dashboard-empty/);
   assert.match(financeDashboard, /finance-dashboard-partial-error/);
-  assert.match(financeDashboard, /grid-template-columns: repeat\(auto-fit/);
+  assert.match(financeDashboard, /grid-template-columns:\s*repeat\(auto-fit/);
 });
