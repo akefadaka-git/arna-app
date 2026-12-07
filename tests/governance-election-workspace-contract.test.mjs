@@ -75,6 +75,13 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(page.includes('Switch to Amharic'));
   assert.ok(page.includes('የቦርድ ምርጫ የሥራ ቦታ'));
   assert.ok(page.includes('heading-actions'));
+  assert.ok(page.includes('sourceSnapshots.length === 0'));
+  assert.ok(page.includes('proxyEntitlements.length === 0'));
+  assert.ok(page.includes('ui.noAuthority'));
+  assert.ok(page.includes('ui.noCommittee'));
+  assert.ok(page.includes('ui.physicalCustody'));
+  assert.ok(!page.includes("noAuthority: '{{ ui.noAuthority }}'"));
+  assert.ok(!page.includes("noCommittee: '{{ ui.noCommittee }}'"));
   assert.ok(page.includes('Filter by status'));
   assert.ok(page.includes('overview-grid'));
   assert.ok(page.includes('Current page only'));
