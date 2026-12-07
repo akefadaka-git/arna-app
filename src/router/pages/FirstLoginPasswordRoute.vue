@@ -63,7 +63,7 @@ async function submit(): Promise<void> {
         <input id="first-login-new" v-model="password" type="password" autocomplete="new-password" minlength="6" required />
 
         <label for="first-login-confirm">Confirm new password / አዲሱን ያረጋግጡ</label>
-        <input id="first-login-confirm" v-model="confirmation" type="password" autocomplete="new-password" minlength="12" required />
+        <input id="first-login-confirm" v-model="confirmation" type="password" autocomplete="new-password" minlength="6" required />
 
         <p v-if="errorMessage" class="first-login-password__error" role="alert">{{ errorMessage }}</p>
 
