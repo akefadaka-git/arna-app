@@ -77,5 +77,12 @@ test('Finance landing dashboard supports app-authorized roles without entity-vie
   assert.match(routes, /permission: 'finance\.entity\.view'/);
   assert.match(financeDashboard, /auth\.hasPermission\('finance\.entity\.view'\)/);
   assert.match(financeDashboard, /v-if="canOpen"/);
-  assert.match(financeDashboard, /finance-dashboard-no-workspace-permission/);\n  assert.match(financeDashboard, /listFinanceEntities/);\n  assert.match(financeDashboard, /Promise\.allSettled/);\n  assert.match(financeDashboard, /finance-dashboard-loading/);\n  assert.match(financeDashboard, /finance-dashboard-error/);\n  assert.match(financeDashboard, /finance-dashboard-empty/);\n  assert.match(financeDashboard, /finance-dashboard-partial-error/);\n  assert.match(financeDashboard, /grid-template-columns: repeat\(auto-fit/);
+  assert.match(financeDashboard, /finance-dashboard-no-workspace-permission/);
+  assert.match(financeDashboard, /listFinanceEntities/);
+  assert.match(financeDashboard, /Promise\.allSettled/);
+  assert.match(financeDashboard, /finance-dashboard-loading/);
+  assert.match(financeDashboard, /finance-dashboard-error/);
+  assert.match(financeDashboard, /finance-dashboard-empty/);
+  assert.match(financeDashboard, /finance-dashboard-partial-error/);
+  assert.match(financeDashboard, /grid-template-columns: repeat\(auto-fit/);
 });
