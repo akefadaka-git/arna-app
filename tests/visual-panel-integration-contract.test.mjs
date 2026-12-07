@@ -16,18 +16,22 @@ test('visual panels expose distinct 2D and CSS 3D treatments', () => {
   assert.match(panel, /max-width:\s*639px/);
 });
 
-test('workspace dashboard mounts the showcase and preserves component reachability', () => {
+test('showcase remains a standalone design-system preview, not operational dashboard content', () => {
   const dashboard = read('src/features/dashboard/DashboardView.vue');
   const showcase = read('src/components/visual/VisualLibraryShowcase.vue');
+  const preview = read('tests/fixtures/visual-library.ts');
+  const previewHtml = read('tests/fixtures/visual-library.html');
   for (const name of ['MetricWidget', 'ChartPanel', 'ImageFrame', 'PromoBanner', 'AbstractBackdrop', 'TextEffect', 'MotionReveal', 'VisualPanel']) {
     assert.ok(showcase.includes(name), `showcase must consume ${name}`);
   }
-  assert.match(dashboard, /import VisualLibraryShowcase from '@\/components\/visual\/VisualLibraryShowcase\.vue'/);
-  assert.match(dashboard, /<VisualLibraryShowcase\s*\/>/);
+  assert.doesNotMatch(dashboard, /VisualLibraryShowcase/);
+  assert.match(preview, /VisualLibraryShowcase/);
+  assert.match(preview, /createApp/);
+  assert.match(previewHtml, /visual-library\.ts/);
   assert.match(showcase, /useLocaleStore/);
   assert.match(showcase, /Synthetic example values|ሰው ሰራሽ/);
   assert.match(showcase, /No live data connected|ቀጥታ ውሂብ/);
-});
+});;
 
 test('showcase media resolves to a checked-in local asset', () => {
   const showcase = read('src/components/visual/VisualLibraryShowcase.vue');
