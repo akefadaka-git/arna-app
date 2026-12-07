@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 28faef117ec2e20658e11b9a8f6ffb26065a7809
+      API_SHA: 721c8ba657adff4c1d2366d69426c43b5ecd48d9
       APP_SHA: ${{ inputs.target_app_sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
@@ -52,7 +52,7 @@ jobs:
       DB_USERNAME: arna
       DB_PASSWORD: arna_auth_sso_e2e_password
       CACHE_STORE: file
-      SESSION_DRIVER: file
+      SESSION_DRIVER: database
       SESSION_DOMAIN: .maalearna.com.et
       SESSION_SECURE_COOKIE: "true"
       SESSION_HTTP_ONLY: "true"
