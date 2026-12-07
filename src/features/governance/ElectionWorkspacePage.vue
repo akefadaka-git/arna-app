@@ -86,9 +86,9 @@ const filteredProxyEntitlements = computed(() => proxyEntitlements.value.filter(
   (proxyStatusFilter.value === 'all' || item.status === proxyStatusFilter.value)
   && (proxyChannelFilter.value === 'all' || item.channel === proxyChannelFilter.value)));
 const ui = computed(() => interfaceLanguage.value === 'am' ? {
-  title: 'የቦርድ ምርጫ የሥራ ቦታ', register: 'የምርጫ መዝገብ', search: 'በአሁኑ ገጽ ይፈልጉ', status: 'በሁኔታ ያጣሩ', all: 'ሁሉም ሁኔታዎች', clear: 'ማጣሪያዎችን አጽዳ', snapshots: 'የባለአክሲዮኖች ምንጭ ቅጽበታዊ መዝገቦች', proxies: 'የውክልና መብቶች', channel: 'የድምፅ መስጫ መንገድ', noMatch: 'ከአሁኑ ፍለጋ ጋር የሚዛመድ መዝገብ የለም።'
+  title: 'የቦርድ ምርጫ የሥራ ቦታ', register: 'የምርጫ መዝገብ', search: 'በአሁኑ ገጽ ይፈልጉ', status: 'በሁኔታ ያጣሩ', all: 'ሁሉም ሁኔታዎች', clear: 'ማጣሪያዎችን አጽዳ', snapshots: 'የባለአክሲዮኖች ምንጭ ቅጽበታዊ መዝገቦች', proxies: 'የውክልና መብቶች', channel: 'የድምፅ መስጫ መንገድ', noMatch: 'ከአሁኑ ፍለጋ ጋር የሚዛመድ መዝገብ የለም።', subtitle: 'የምርጫ ዝርዝርና ደጋፊ መዝገቦች · ለማየት ብቻ', refresh: 'አድስ', tenantRecords: 'የማኅበሩ ምርጫ መዝገቦች', acrossPages: 'በሁሉም ገጾች', currentPage: 'የአሁኑ ገጽ', loaded: 'የተጫኑ መዝገቦች', active: 'ንቁ / ክፍት', draft: 'ረቂቅ / በመጠባበቅ ላይ', authority: 'የሥልጣን ማስረጃ', committee: 'ኮሚቴ', manualBallots: 'የወረቀት ድምፅ መስጫዎች', previous: 'ቀዳሚ', next: 'ቀጣይ', page: 'ገጽ', detail: 'የምርጫ ዝርዝር', lifecycle: 'የሂደት ታሪክ', noTransitions: 'የሂደት ለውጦች አልተመዘገቡም።', noSnapshots: 'የምንጭ ቅጽበታዊ መዝገቦች አልተገኙም።', noProxies: 'የውክልና መብት ጥያቄዎች አልተገኙም።'
 } : {
-  title: 'Board Election Workspace', register: 'Election register', search: 'Search current page', status: 'Filter by status', all: 'All statuses', clear: 'Clear filters', snapshots: 'Shareholder source snapshots', proxies: 'Proxy entitlements', channel: 'Voting channel', noMatch: 'No records match the current filters.'
+  title: 'Board Election Workspace', register: 'Election register', search: 'Search current page', status: 'Filter by status', all: 'All statuses', clear: 'Clear filters', snapshots: 'Shareholder source snapshots', proxies: 'Proxy entitlements', channel: 'Voting channel', noMatch: 'No records match the current filters.', subtitle: 'Election detail and supporting records · read-only view.', refresh: 'Refresh elections', tenantRecords: 'Tenant election records', acrossPages: 'Across all register pages', currentPage: 'Current page', loaded: 'Loaded records', active: 'Active / open', draft: 'Draft / pending', authority: 'Authority evidence', committee: 'Committee', manualBallots: 'Manual ballots', previous: 'Previous', next: 'Next', page: 'Page', detail: 'ELECTION DETAIL', lifecycle: 'Lifecycle history', noTransitions: '{{ ui.noTransitions }}', noSnapshots: '{{ ui.noSnapshots }}', noProxies: '{{ ui.noProxies }}'
 });
 const statusCounts = computed(() => ({
   total: elections.value.length,
@@ -268,20 +268,22 @@ onMounted(load);
       <div>
         <p class="eyebrow">GOVERNANCE · ELECTIONS</p>
         <h1>{{ ui.title }}</h1>
-      <button type="button" class="secondary language-toggle" :aria-label="interfaceLanguage === 'en' ? 'Switch to Amharic' : 'Switch to English'" @click="interfaceLanguage = interfaceLanguage === 'en' ? 'am' : 'en'">{{ interfaceLanguage === 'en' ? 'አማ' : 'EN' }}</button>
-        <p class="muted">Election detail and supporting records · read-only view.</p>
+        <p class="muted">{{ ui.subtitle }}</p>
       </div>
-      <button type="button" class="secondary" @click="load" :disabled="loading">Refresh elections</button>
+      <div class="heading-actions">
+        <button type="button" class="secondary language-toggle" :aria-label="interfaceLanguage === 'en' ? 'Switch to Amharic' : 'Switch to English'" @click="interfaceLanguage = interfaceLanguage === 'en' ? 'am' : 'en'">{{ interfaceLanguage === 'en' ? 'አማ' : 'EN' }}</button>
+        <button type="button" class="secondary" @click="load" :disabled="loading">{{ ui.refresh }}</button>
+      </div>
     </header>
 
     <p v-if="error" class="notice" role="alert">{{ error }}</p>
     <p v-if="loading" class="muted" role="status">Loading election records…</p>
     <section v-else class="workspace-content">
       <section class="overview-grid" aria-label="Election register summary">
-        <article class="overview-card"><span class="overview-label">Tenant election records</span><strong>{{ total }}</strong><small>Across all register pages</small></article>
-        <article class="overview-card"><span class="overview-label">Current page</span><strong>{{ statusCounts.total }}</strong><small>Loaded records · page {{ page }}</small></article>
-        <article class="overview-card"><span class="overview-label">Active / open</span><strong>{{ statusCounts.active }}</strong><small>Current page only</small></article>
-        <article class="overview-card"><span class="overview-label">Draft / pending</span><strong>{{ statusCounts.draft }}</strong><small>Current page only</small></article>
+        <article class="overview-card"><span class="overview-label">{{ ui.tenantRecords }}</span><strong>{{ total }}</strong><small>{{ ui.acrossPages }}</small></article>
+        <article class="overview-card"><span class="overview-label">{{ ui.currentPage }}</span><strong>{{ statusCounts.total }}</strong><small>{{ ui.loaded }} · {{ ui.page }} {{ page }}</small></article>
+        <article class="overview-card"><span class="overview-label">{{ ui.active }}</span><strong>{{ statusCounts.active }}</strong><small>Current page only</small></article>
+        <article class="overview-card"><span class="overview-label">{{ ui.draft }}</span><strong>{{ statusCounts.draft }}</strong><small>Current page only</small></article>
       </section>
       <div class="workspace-grid">
       <div class="panel election-list">
@@ -309,15 +311,15 @@ onMounted(load);
           <span class="state">{{ election.status }}</span>
         </button>
         <div class="pagination">
-          <button class="secondary" type="button" :disabled="!canGoBack" @click="page = Math.max(1, page - 1); load()">Previous</button>
-          <span>Page {{ page }} of {{ lastPage }}</span>
-          <button class="secondary" type="button" :disabled="!canGoForward" @click="page = Math.min(lastPage, page + 1); load()">Next</button>
+          <button class="secondary" type="button" :disabled="!canGoBack" @click="page = Math.max(1, page - 1); load()">{{ ui.previous }}</button>
+          <span>{{ ui.page }} {{ page }} / {{ lastPage }}</span>
+          <button class="secondary" type="button" :disabled="!canGoForward" @click="page = Math.min(lastPage, page + 1); load()">{{ ui.next }}</button>
         </div>
       </div>
 
       <section class="panel detail-panel">
         <template v-if="selected">
-          <p class="eyebrow">ELECTION DETAIL</p>
+          <p class="eyebrow">{{ ui.detail }}</p>
           <h2>{{ selected.title_en || selected.title_am || selected.code }}</h2>
           <section class="detail-summary" aria-label="Selected election record counts">
             <div><strong>{{ authorityEvidence.length }}</strong><span>Authority records</span></div>
@@ -335,7 +337,7 @@ onMounted(load);
             <div><dt>Time zone</dt><dd>{{ selected.timezone }}</dd></div>
           </dl>
           <p v-if="detailLoading" class="muted">Refreshing lifecycle history…</p>
-          <h3>Lifecycle history</h3>
+          <h3>{{ ui.lifecycle }}</h3>
           <p v-if="!detailLoading && transitions.length === 0" class="muted">No lifecycle transitions recorded.</p>
           <ol v-else class="timeline">
             <li v-for="event in transitions" :key="event.id">
@@ -346,11 +348,11 @@ onMounted(load);
           </ol>
 
           <nav class="section-tabs" aria-label="Election supporting records">
-            <button type="button" :aria-pressed="activePanel === 'authority'" @click="activePanel = 'authority'">Authority evidence</button>
-            <button type="button" :aria-pressed="activePanel === 'committee'" @click="activePanel = 'committee'">Committee</button>
+            <button type="button" :aria-pressed="activePanel === 'authority'" @click="activePanel = 'authority'">{{ ui.authority }}</button>
+            <button type="button" :aria-pressed="activePanel === 'committee'" @click="activePanel = 'committee'">{{ ui.committee }}</button>
             <button type="button" :aria-pressed="activePanel === 'register'" @click="activePanel = 'register'">Shareholder snapshots</button>
             <button type="button" :aria-pressed="activePanel === 'proxy'" @click="activePanel = 'proxy'">Proxy entitlements</button>
-            <button type="button" :aria-pressed="activePanel === 'ballots'" @click="activePanel = 'ballots'">Manual ballots</button>
+            <button type="button" :aria-pressed="activePanel === 'ballots'" @click="activePanel = 'ballots'">{{ ui.manualBallots }}</button>
           </nav>
           <p v-if="panelLoading" class="muted" role="status">Loading supporting records…</p>
 
@@ -514,6 +516,7 @@ onMounted(load);
 .record-filters input, .record-filters select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: .5rem; background: var(--color-surface, white); color: inherit; font: inherit; }
 .proxy-filters { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .language-toggle { margin-inline-start: .5rem; }
+.heading-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .register-filters { display: grid; gap: .6rem; padding: .75rem 0; }
 .register-filters label { display: grid; gap: .3rem; color: var(--color-muted, #687386); font-size: .82rem; }
 .register-filters input, .register-filters select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: .5rem; background: var(--color-surface, white); color: inherit; font: inherit; }
