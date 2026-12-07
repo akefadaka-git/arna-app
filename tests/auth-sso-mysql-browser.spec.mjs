@@ -36,17 +36,17 @@ function loadFixture() {
 }
 
 async function apiRequest(page, path, method = 'GET', headers = {}) {
-  return page.evaluate(async ({ apiBaseUrl, path, method, headers }) => {
-    const response = await fetch(new URL(path, apiBaseUrl), {
-      method,
-      credentials: 'include',
-      headers: { Accept: 'application/json', ...headers },
-      ...(method === 'POST' ? { body: '{}' } : {}),
-    });
-    let body = null;
-    try { body = await response.json(); } catch { /* Preserve status if the body is not JSON. */ }
-    return { status: response.status, body };
-  }, { apiBaseUrl, path, method, headers });
+  // Use the BrowserContext-bound API client so the browser's shared SSO
+  // cookies are preserved without making this API assertion depend on CORS
+  // behavior of whichever application host is currently open.
+  const response = await page.context().request.fetch(new URL(path, apiBaseUrl).toString(), {
+    method,
+    headers: { Accept: 'application/json', ...headers },
+    ...(method === 'POST' ? { data: {} } : {}),
+  });
+  let body = null;
+  try { body = await response.json(); } catch { /* Preserve status if the body is not JSON. */ }
+  return { status: response.status(), body };
 }
 
 test('real browser authenticates one isolated MySQL identity across all four ARNA hosts', async ({ page, context }) => {
@@ -193,7 +193,7 @@ test('forced first-login replacement is enforced in the real Workspace browser f
   const changeResponse = await changeResponsePromise;
   expect(changeResponse.status()).toBe(200);
   expect((await changeResponse.json()).data).toMatchObject({ must_change_password: false, login_required: true });
-  await expect(page).toHaveURL(/\/login\\?password=changed/);
+  await expect(page).toHaveURL(/\/login\?password=changed(?:[&#]|$)/);
 
   const revokedIdentity = await apiRequest(page, '/api/user');
   expect(revokedIdentity.status).toBe(401);
