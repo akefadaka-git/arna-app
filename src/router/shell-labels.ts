@@ -1642,13 +1642,6 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'loan_product.view',
   },
   {
-    id: 'finance',
-    label: 'ፋይናንስ',
-    to: '/finance',
-    icon: 'calculator',
-    permission: 'finance.entity.view',
-  },
-  {
     id: 'governance',
     label: 'የአስተዳደር ማዕከል',
     to: '/governance',

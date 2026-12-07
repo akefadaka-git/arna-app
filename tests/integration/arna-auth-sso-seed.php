@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use MaaleArna\Arna\Core\Domains\PublicContent\Models\CorporateSitePage;
 use Illuminate\Support\Facades\Hash;
 use MaaleArna\Arna\Core\Auth\Models\User;
 use MaaleArna\Arna\Core\Authorization\Models\Role;
@@ -92,6 +94,43 @@ $fixture = DB::transaction(function (): array {
         'assigned_at' => now(),
         'assigned_by' => null,
     ]);
+
+    // The public-site browser step needs an actual published homepage.
+    // Seed the authoritative baseline only in this disposable CI database,
+    // then add a test-only application CTA and publish that isolated fixture.
+    Artisan::call('db:seed', [
+        '--class' => 'Database\\Seeders\\CorporateSiteBaselineSeeder',
+        '--force' => true,
+    ]);
+    $home = CorporateSitePage::query()->where('page_key', 'home')->firstOrFail();
+    $sections = $home->sections ?? [];
+    $sections = array_values(array_filter($sections, static fn (array $section): bool =>
+        ($section['id'] ?? null) !== 'sso-test-application-link'
+    ));
+    $sections[] = [
+        'id' => 'sso-test-application-link',
+        'type' => 'call_to_action',
+        'content' => [
+            'visible' => true,
+            'am' => [
+                'title' => 'የሥራ ቦታ',
+                'cta_label' => 'የሥራ ቦታን ይክፈቱ',
+                'cta_url' => 'https://app.maalearna.com.et/launcher',
+            ],
+            'en' => [
+                'title' => 'Workspace',
+                'cta_label' => 'Open workspace',
+                'cta_url' => 'https://app.maalearna.com.et/launcher',
+            ],
+        ],
+    ];
+    $home->sections = $sections;
+    $home->status = 'published';
+    $home->is_enabled = true;
+    $home->scheduled_at = null;
+    $home->published_at = now();
+    $home->archived_at = null;
+    $home->save();
 
     return [
         'email' => $email,

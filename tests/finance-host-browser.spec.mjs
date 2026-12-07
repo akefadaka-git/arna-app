@@ -29,7 +29,13 @@ async function authenticateFinanceRole(page, permissions) {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(envelope([])),
+      body: JSON.stringify(envelope({
+        data: [],
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0,
+      })),
     });
   });
 
@@ -48,6 +54,9 @@ test.describe('ARNA Finance host role-aware landing', () => {
   test('Finance workspace link appears only when the operational permission is granted', async ({ page }) => {
     await authenticateFinanceRole(page, ['app.finance.access', 'finance.entity.view']);
 
+    // The API fixture returns an empty entity list; wait for the terminal empty state,
+    // not a transiently absent loading node, before asserting the role-gated link.
+    await expect(page.getByTestId('finance-dashboard-empty')).toBeVisible();
     await expect(page.getByTestId('finance-dashboard-workspace-link')).toBeVisible();
   });
 });

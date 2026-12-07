@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes, financeDashboard] = await Promise.all([
+const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoutes, portalRoutes, financeDashboard, workspaceRoutes] = await Promise.all([
   readFile(new URL('../vite.config.ts', import.meta.url), 'utf8'),
   readFile(new URL('../package.json', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/index.ts', import.meta.url), 'utf8'),
@@ -14,6 +14,7 @@ const [vite, manifest, router, routes, layout, labels, entry, guards, adminRoute
   readFile(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/finance/FinanceDashboardView.vue', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
 ]);
 
 test('Finance is an independent fifth static build with its own domain artifact', () => {
@@ -32,6 +33,7 @@ test('Finance router scope requires application access and Finance entity permis
   assert.match(routes, /applicationAccess: 'app\.finance\.access'/);
   assert.match(routes, /permission: 'finance\.entity\.view'/);
   assert.match(routes, /FinanceWorkspaceView\.vue/);
+  assert.doesNotMatch(workspaceRoutes, /FinanceWorkspaceView\.vue|name:\s*'finance-workspace'/);
 });
 
 test('Finance uses the shared shell and permission-filtered navigation', () => {
@@ -74,6 +76,13 @@ test('Finance landing dashboard supports app-authorized roles without entity-vie
   assert.match(routes, /FinanceDashboardView\.vue/);
   assert.match(routes, /permission: 'finance\.entity\.view'/);
   assert.match(financeDashboard, /auth\.hasPermission\('finance\.entity\.view'\)/);
-  assert.match(financeDashboard, /v-if="canOpenFinanceWorkspace"/);
+  assert.match(financeDashboard, /v-if="canOpen"/);
   assert.match(financeDashboard, /finance-dashboard-no-workspace-permission/);
+  assert.match(financeDashboard, /listFinanceEntities/);
+  assert.match(financeDashboard, /Promise\.allSettled/);
+  assert.match(financeDashboard, /finance-dashboard-loading/);
+  assert.match(financeDashboard, /finance-dashboard-error/);
+  assert.match(financeDashboard, /finance-dashboard-empty/);
+  assert.match(financeDashboard, /finance-dashboard-partial-error/);
+  assert.match(financeDashboard, /grid-template-columns:\s*repeat\(auto-fit/);
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [routes, shell, api, view, money, documentsPanel] = await Promise.all([
+const [workspaceRoutes, shell, api, view, money, documentsPanel] = await Promise.all([
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/shell-labels.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/finance/api.ts', import.meta.url), 'utf8'),
@@ -11,16 +11,13 @@ const [routes, shell, api, view, money, documentsPanel] = await Promise.all([
   readFile(new URL('../src/features/finance/FinanceDocumentsDimensionsPanel.vue', import.meta.url), 'utf8'),
 ]);
 
-test('Finance workspace route and navigation are unique and permission-gated', () => {
-  assert.equal((routes.match(/name:\s*'finance-workspace'/g) ?? []).length, 1);
-  assert.match(routes, /path:\s*'finance'[\s\S]*?name:\s*'finance-workspace'/);
-  assert.match(routes, /component:\s*\(\)\s*=>\s*import\('@\/features\/finance\/FinanceWorkspaceView\.vue'\)/);
-  assert.match(routes, /meta:\s*\{\s*permission:\s*'finance\.entity\.view'\s*\}/);
-  assert.equal((shell.match(/id:\s*'finance'/g) ?? []).length, 2);
+test('full Finance workspace is owned by the Finance host, not Workspace', () => {
+  assert.doesNotMatch(workspaceRoutes, /name:\s*'finance-workspace'/);
+  assert.doesNotMatch(workspaceRoutes, /FinanceWorkspaceView\.vue/);
+  const workspaceNav = shell.split('export const authenticatedNavItems:')[1]?.split('\nexport const ')[0] ?? '';
+  assert.doesNotMatch(workspaceNav, /id:\s*'finance'/);
   const financeNav = shell.split('export const financeNavItems:')[1]?.split('export const financeUserMenuItems:')[0] ?? '';
-  assert.ok(financeNav.includes("id: 'finance'"));
-  assert.ok(financeNav.includes("permission: 'finance.entity.view'"));
-  assert.match(shell, /id:\s*'finance'[\s\S]*?to:\s*'\/finance'[\s\S]*?permission:\s*'finance\.entity\.view'/);
+  assert.match(financeNav, /id:\s*'finance'[\s\S]*?to:\s*'\/finance'[\s\S]*?permission:\s*'finance\.entity\.view'/);
 });
 
 test('Finance API client matches the verified backend route and request contracts', () => {
