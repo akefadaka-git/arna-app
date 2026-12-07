@@ -64,7 +64,7 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(page.includes('VITE_ARNA_ONLINE_VOTING_TEST_UI'));
   assert.ok(page.includes('OnlineVotingTestPanel'));
   assert.ok(page.includes('const filteredElections = computed'));
-  assert.ok(page.includes('Search elections'));
+  assert.ok(page.includes('Search current page'));
   assert.ok(page.includes('Filter by status'));
   assert.ok(page.includes('overview-grid'));
   assert.ok(page.includes('Current page only'));
