@@ -29,7 +29,7 @@ function loadFixture() {
       ];
     }));
 
-  for (const key of ['email', 'password', 'authorized_email', 'authorized_password', 'tenant_id']) {
+  for (const key of ['email', 'password', 'first_login_email', 'first_login_password', 'authorized_email', 'authorized_password', 'tenant_id']) {
     if (!values[key]) throw new Error('Missing '+key+' in isolated browser identity fixture.');
   }
   return values;
@@ -167,4 +167,49 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     const identity = await apiRequest(page, '/api/user');
     expect(identity.status, host+' must reject the revoked SSO session').toBe(401);
   }
+});
+
+
+test('forced first-login replacement is enforced in the real Workspace browser flow', async ({ page }) => {
+  const fixture = loadFixture();
+  await page.goto('https://app.maalearna.com.et:8443/login');
+  await page.getByTestId('login-form-identifier').fill(fixture.first_login_email);
+  await page.getByTestId('login-form-password').fill(fixture.first_login_password);
+
+  const loginResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/login') && response.request().method() === 'POST',
+  );
+  await page.getByTestId('login-form-submit').click();
+  const loginResponse = await loginResponsePromise;
+  expect(loginResponse.status()).toBe(200);
+  expect((await loginResponse.json()).data.user.must_change_password).toBe(true);
+  await expect(page).toHaveURL(/\\/change-password(?:[?#]|$)/);
+  await expect(page.getByText('Change your temporary password')).toBeVisible();
+
+  await page.locator('#first-login-current').fill(fixture.first_login_password);
+  await page.locator('#first-login-new').fill('New@26');
+  await page.locator('#first-login-confirm').fill('New@26');
+  const changeResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/auth/password/change') && response.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: /Save new password/ }).click();
+  const changeResponse = await changeResponsePromise;
+  expect(changeResponse.status()).toBe(200);
+  expect((await changeResponse.json()).data).toMatchObject({ must_change_password: false, login_required: true });
+  await expect(page).toHaveURL(/\\/login\\?password=changed/);
+
+  const revokedIdentity = await apiRequest(page, '/api/user');
+  expect(revokedIdentity.status).toBe(401);
+
+  // The new password must authenticate normally and must not re-trigger the forced-change route.
+  await page.getByTestId('login-form-identifier').fill(fixture.first_login_email);
+  await page.getByTestId('login-form-password').fill('New@26');
+  const replacementLoginPromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/login') && response.request().method() === 'POST',
+  );
+  await page.getByTestId('login-form-submit').click();
+  const replacementLogin = await replacementLoginPromise;
+  expect(replacementLogin.status()).toBe(200);
+  expect((await replacementLogin.json()).data.user.must_change_password).toBe(false);
+  await expect(page).not.toHaveURL(/\\/change-password(?:[?#]|$)/);
 });
