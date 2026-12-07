@@ -251,6 +251,7 @@ jobs:
         working-directory: app
         env:
           ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
+          ARNA_API_ROOT: ${{ github.workspace }}/api
         run: npx playwright test tests/auth-sso-mysql-browser.spec.mjs
 
       - name: Stop isolated services
