@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use MaaleArna\Arna\Core\Auth\Models\User;
 use MaaleArna\Arna\Core\Authorization\Models\Role;
 use MaaleArna\Arna\Core\Tenancy\Models\Tenant;
@@ -17,6 +19,19 @@ if (!is_file($apiRoot.'/vendor/autoload.php')) {
 require $apiRoot.'/vendor/autoload.php';
 $app = require $apiRoot.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+// The browser acceptance test exercises password replacement, which must
+// revoke Laravel's database-backed browser sessions on the same MySQL DB.
+if (! Schema::hasTable('sessions')) {
+    Schema::create('sessions', function (Blueprint $table): void {
+        $table->string('id')->primary();
+        $table->foreignId('user_id')->nullable()->index();
+        $table->string('ip_address', 45)->nullable();
+        $table->text('user_agent')->nullable();
+        $table->longText('payload');
+        $table->integer('last_activity')->index();
+    });
+}
 
 $fixturePath = getenv('ARNA_AUTH_FIXTURE_FILE');
 if (!$fixturePath) {
