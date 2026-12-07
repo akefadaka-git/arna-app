@@ -48,6 +48,7 @@ test.describe('ARNA Finance host role-aware landing', () => {
   test('Finance workspace link appears only when the operational permission is granted', async ({ page }) => {
     await authenticateFinanceRole(page, ['app.finance.access', 'finance.entity.view']);
 
+    await expect(page.getByTestId('finance-dashboard-loading')).toBeHidden();
     await expect(page.getByTestId('finance-dashboard-workspace-link')).toBeVisible();
   });
 });
