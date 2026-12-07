@@ -613,6 +613,10 @@ function authGuard(
 ): true | { path: string; query?: Record<string, string> } {
   const auth = useAuthStore();
 
+  if (auth.isAuthenticated && auth.user?.must_change_password === true && to.path !== '/change-password') {
+    return { path: '/change-password' };
+  }
+
   /*
    * guestOnly: an authenticated user must not see the login,
    * register, or password-reset forms. Bounce them to their session —

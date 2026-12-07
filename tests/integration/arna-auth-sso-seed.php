@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use MaaleArna\Arna\Core\Domains\PublicContent\Models\CorporateSitePage;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use MaaleArna\Arna\Core\Domains\PublicContent\Models\CorporateSitePage;
 use MaaleArna\Arna\Core\Auth\Models\User;
 use MaaleArna\Arna\Core\Authorization\Models\Role;
 use MaaleArna\Arna\Core\Tenancy\Models\Tenant;
@@ -19,6 +21,19 @@ if (!is_file($apiRoot.'/vendor/autoload.php')) {
 require $apiRoot.'/vendor/autoload.php';
 $app = require $apiRoot.'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+// The browser acceptance test exercises password replacement, which must
+// revoke Laravel's database-backed browser sessions on the same MySQL DB.
+if (! Schema::hasTable('sessions')) {
+    Schema::create('sessions', function (Blueprint $table): void {
+        $table->string('id')->primary();
+        $table->foreignId('user_id')->nullable()->index();
+        $table->string('ip_address', 45)->nullable();
+        $table->text('user_agent')->nullable();
+        $table->longText('payload');
+        $table->integer('last_activity')->index();
+    });
+}
 
 $fixturePath = getenv('ARNA_AUTH_FIXTURE_FILE');
 if (!$fixturePath) {
@@ -47,6 +62,20 @@ $fixture = DB::transaction(function (): array {
     ]);
 
     $user->tenants()->attach($tenant->id);
+
+    // A dedicated identity exercises the forced first-login replacement flow.
+    $firstLoginEmail = 'browser-sso-first-login-'.$suffix.'@example.test';
+    $firstLoginPassword = 'Arna@2019';
+    $firstLoginUser = User::factory()->create([
+        'email' => $firstLoginEmail,
+        'password' => Hash::make($firstLoginPassword),
+        'is_active' => true,
+        'email_verified_at' => now(),
+        'default_tenant_id' => $tenant->id,
+        'locale' => 'en',
+        'must_change_password' => true,
+    ]);
+    $firstLoginUser->tenants()->attach($tenant->id);
 
     // A second identity receives only the application-entry roles needed
     // to exercise real protected pages on all four authenticated hosts.
@@ -95,46 +124,18 @@ $fixture = DB::transaction(function (): array {
         'assigned_by' => null,
     ]);
 
-    // The public-site browser step needs an actual published homepage.
-    // Seed the authoritative baseline only in this disposable CI database,
-    // then add a test-only application CTA and publish that isolated fixture.
+    // Keep the public homepage fixture available without adding authenticated-app CTAs.
     Artisan::call('db:seed', [
         '--class' => 'Database\\Seeders\\CorporateSiteBaselineSeeder',
         '--force' => true,
     ]);
-    $home = CorporateSitePage::query()->where('page_key', 'home')->firstOrFail();
-    $sections = $home->sections ?? [];
-    $sections = array_values(array_filter($sections, static fn (array $section): bool =>
-        ($section['id'] ?? null) !== 'sso-test-application-link'
-    ));
-    $sections[] = [
-        'id' => 'sso-test-application-link',
-        'type' => 'call_to_action',
-        'content' => [
-            'visible' => true,
-            'am' => [
-                'title' => 'የሥራ ቦታ',
-                'cta_label' => 'የሥራ ቦታን ይክፈቱ',
-                'cta_url' => 'https://app.maalearna.com.et/launcher',
-            ],
-            'en' => [
-                'title' => 'Workspace',
-                'cta_label' => 'Open workspace',
-                'cta_url' => 'https://app.maalearna.com.et/launcher',
-            ],
-        ],
-    ];
-    $home->sections = $sections;
-    $home->status = 'published';
-    $home->is_enabled = true;
-    $home->scheduled_at = null;
-    $home->published_at = now();
-    $home->archived_at = null;
-    $home->save();
+    CorporateSitePage::query()->where('page_key', 'home')->firstOrFail();
 
     return [
         'email' => $email,
         'password' => $password,
+        'first_login_email' => $firstLoginEmail,
+        'first_login_password' => $firstLoginPassword,
         'authorized_email' => $authorizedEmail,
         'authorized_password' => $authorizedPassword,
         'tenant_id' => (string) $tenant->id,

@@ -405,6 +405,7 @@ function clearAllStores(): void {
  */
 export type LoginResult =
   | { readonly status: 'authenticated' }
+  | { readonly status: 'password-change-required' }
   | {
       readonly status: 'mfa-required';
       readonly challengeToken: string;
@@ -422,11 +423,16 @@ async function establishSession(response: LoginSuccessResponse): Promise<void> {
       email: response.user.email,
       locale: response.user.locale,
       default_tenant_id: response.user.default_tenant_id,
+      must_change_password: response.user.must_change_password ?? false,
       roles: [],
       permissions: [],
       tenants: [],
     },
   });
+
+  if (response.user.must_change_password === true) {
+    return;
+  }
 
   try {
     const fullUser = await authApi.fetchCurrentUser();
@@ -465,7 +471,9 @@ export async function login(
   }
 
   await establishSession(response);
-  return { status: 'authenticated' };
+  return response.user.must_change_password === true
+    ? { status: 'password-change-required' }
+    : { status: 'authenticated' };
 }
 
 /**
@@ -473,6 +481,21 @@ export async function login(
  * resubmitted because the backend login controller validates it on each
  * request; the challenge token and code are sent only in this request body.
  */
+/** Complete the mandatory first-login password replacement. */
+export async function changeFirstLoginPassword(
+  currentPassword: string,
+  newPassword: string,
+  confirmation: string,
+): Promise<void> {
+  await api.csrfCookie();
+  await authApi.changeFirstLoginPassword({
+    current_password: currentPassword,
+    password: newPassword,
+    password_confirmation: confirmation,
+  });
+  clearAllStores();
+}
+
 export async function completeMfaLogin(
   identifier: string,
   password: string,

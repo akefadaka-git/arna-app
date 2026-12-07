@@ -361,6 +361,13 @@ export const routesBase: RouteRecordRaw[] = [
    * redirected away by the auth guard.
    */
   {
+    path: '/change-password',
+    name: 'first-login-password-change',
+    component: () => import('./pages/FirstLoginPasswordRoute.vue'),
+    meta: { requiresAuth: true },
+  },
+
+  {
     path: '/login',
     name: 'login',
     component: () => import('./pages/LoginRoute.vue'),
