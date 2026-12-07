@@ -91,7 +91,7 @@ function switchLocaleRoute(): Record<string, unknown> {
 </template>
 
 <style scoped>
-.public-site-layout__header{position:relative;isolation:isolate;width:100%;padding:clamp(.85rem,2vw,1.35rem) clamp(1rem,4vw,3rem);background:linear-gradient(112deg,color-mix(in srgb,var(--arna-public-brand-anchor) 7%,var(--arna-public-page-surface)),var(--arna-public-page-surface) 58%,color-mix(in srgb,var(--arna-public-accent) 9%,var(--arna-public-page-surface)));border-bottom:1px solid var(--arna-public-brand-border)}
+.public-site-layout__header{position:relative;isolation:isolate;width:100%;padding:clamp(.85rem,2vw,1.35rem) clamp(1rem,4vw,3rem);background:linear-gradient(112deg,color-mix(in srgb,var(--arna-public-brand-anchor) 7%,var(--arna-public-page-surface)),var(--arna-public-page-surface) 58%,color-mix(in srgb,var(--arna-public-accent) 9%,var(--arna-public-page-surface)));border-bottom:1px solid var(--arna-public-border-subtle);box-shadow:0 8px 28px var(--arna-public-card-shadow)}
 .public-site-layout__header::before{position:absolute;z-index:-1;inset-inline:0;inset-block-start:0;height:2px;content:"";background:linear-gradient(90deg,var(--arna-public-brand-anchor),var(--arna-public-action),var(--arna-public-accent));opacity:.9}
 .public-site-layout__header--sticky{position:sticky;top:0;z-index:50;background:var(--arna-public-surface-overlay);backdrop-filter:blur(18px) saturate(145%)}
 .public-site-layout__nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,2.5vw,2.5rem);max-width:var(--arna-container-page-wide);min-height:4.25rem;margin-inline:auto}
