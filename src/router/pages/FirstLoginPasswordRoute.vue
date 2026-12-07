@@ -17,8 +17,8 @@ const appName = import.meta.env.VITE_APP_NAME;
 async function submit(): Promise<void> {
   if (isSubmitting.value) return;
   errorMessage.value = '';
-  if (password.value.length < 12) {
-    errorMessage.value = 'Choose a new password with at least 12 characters. / አዲሱ የይለፍ ቃል ቢያንስ 12 ፊደላት ይኑሩት።';
+  if (password.value.length < 6) {
+    errorMessage.value = 'Choose a new password with at least 6 characters. / አዲሱ የይለፍ ቃል ቢያንስ 6 ፊደላት ይኑሩት።';
     return;
   }
   if (password.value !== confirmation.value) {
@@ -60,7 +60,7 @@ async function submit(): Promise<void> {
         <input id="first-login-current" v-model="currentPassword" type="password" autocomplete="current-password" required />
 
         <label for="first-login-new">New password / አዲስ የይለፍ ቃል</label>
-        <input id="first-login-new" v-model="password" type="password" autocomplete="new-password" minlength="12" required />
+        <input id="first-login-new" v-model="password" type="password" autocomplete="new-password" minlength="6" required />
 
         <label for="first-login-confirm">Confirm new password / አዲሱን ያረጋግጡ</label>
         <input id="first-login-confirm" v-model="confirmation" type="password" autocomplete="new-password" minlength="12" required />
