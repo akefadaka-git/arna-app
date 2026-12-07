@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 28faef117ec2e20658e11b9a8f6ffb26065a7809
+          ref: 721c8ba657adff4c1d2366d69426c43b5ecd48d9
           path: api
           persist-credentials: false
 
