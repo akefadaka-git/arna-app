@@ -31,7 +31,7 @@ test('showcase remains a standalone design-system preview, not operational dashb
   assert.match(showcase, /useLocaleStore/);
   assert.match(showcase, /Synthetic example values|ሰው ሰራሽ/);
   assert.match(showcase, /No live data connected|ቀጥታ ውሂብ/);
-});;
+});
 
 test('showcase media resolves to a checked-in local asset', () => {
   const showcase = read('src/components/visual/VisualLibraryShowcase.vue');
