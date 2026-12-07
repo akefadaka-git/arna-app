@@ -60,7 +60,7 @@ onMounted(() => { if (canOpen.value) void refresh(); });
   <main class="finance-dashboard" data-testid="finance-dashboard" aria-labelledby="finance-dashboard-title">
     <header class="finance-dashboard__header">
       <div>
-        <p class="finance-dashboard__eyebrow">MAALE ARNA SHARE COMPANY</p>
+        <p class="finance-dashboard__eyebrow">ማሌ ዓርና አክሲዮን ማኅበር</p>
         <h1 id="finance-dashboard-title">የፋይናንስ ዳሽቦርድ</h1>
         <p class="finance-dashboard__intro">የፋይናንስ መረጃዎችን፣ የሂሳብ ሪፖርቶችን እና የሥራ ቦታ መዳረሻዎችን በአንድ ቦታ ይመልከቱ።</p>
       </div>
