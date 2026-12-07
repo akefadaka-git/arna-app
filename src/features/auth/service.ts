@@ -493,7 +493,7 @@ export async function changeFirstLoginPassword(
     password: newPassword,
     password_confirmation: confirmation,
   });
-  useAuthStore().clearSession();
+  clearAllStores();
 }
 
 export async function completeMfaLogin(
