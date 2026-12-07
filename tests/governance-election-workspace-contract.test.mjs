@@ -65,6 +65,16 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(page.includes('OnlineVotingTestPanel'));
   assert.ok(page.includes('const filteredElections = computed'));
   assert.ok(page.includes('Search current page'));
+  assert.ok(page.includes('const snapshotResults = computed'));
+  assert.ok(page.includes('v-for="snapshot in snapshotResults"'));
+  assert.ok(page.includes('const filteredProxyEntitlements = computed'));
+  assert.ok(page.includes('v-for="claim in filteredProxyEntitlements"'));
+  assert.ok(page.includes('proxyChannelFilter'));
+  assert.ok(page.includes('proxyStatusFilter'));
+  assert.ok(page.includes("interfaceLanguage.value === 'am'"));
+  assert.ok(page.includes('Switch to Amharic'));
+  assert.ok(page.includes('የቦርድ ምርጫ የሥራ ቦታ'));
+  assert.ok(page.includes('heading-actions'));
   assert.ok(page.includes('Filter by status'));
   assert.ok(page.includes('overview-grid'));
   assert.ok(page.includes('Current page only'));
