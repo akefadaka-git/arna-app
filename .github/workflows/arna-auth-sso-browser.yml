@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 35
     env:
       API_SHA: 721c8ba657adff4c1d2366d69426c43b5ecd48d9
-      APP_SHA: ${{ inputs.target_app_sha || github.sha }}
+      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
       APP_URL: https://api.maalearna.com.et:8443
@@ -80,7 +80,7 @@ jobs:
       - name: Check out exact App target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_app_sha || github.sha }}
+          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
           path: app
           persist-credentials: false
           fetch-depth: 0
