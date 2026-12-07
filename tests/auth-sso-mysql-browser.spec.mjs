@@ -183,7 +183,7 @@ test('forced first-login replacement is enforced in the real Workspace browser f
   const loginResponse = await loginResponsePromise;
   expect(loginResponse.status()).toBe(200);
   expect((await loginResponse.json()).data.user.must_change_password).toBe(true);
-  await expect(page).toHaveURL(/\\/change-password(?:[?#]|$)/);
+  await expect(page).toHaveURL(/\/change-password(?:[?#]|$)/);
   await expect(page.getByText('Change your temporary password')).toBeVisible();
 
   await page.locator('#first-login-current').fill(fixture.first_login_password);
@@ -196,7 +196,7 @@ test('forced first-login replacement is enforced in the real Workspace browser f
   const changeResponse = await changeResponsePromise;
   expect(changeResponse.status()).toBe(200);
   expect((await changeResponse.json()).data).toMatchObject({ must_change_password: false, login_required: true });
-  await expect(page).toHaveURL(/\\/login\\?password=changed/);
+  await expect(page).toHaveURL(/\/login\\?password=changed/);
 
   const revokedIdentity = await apiRequest(page, '/api/user');
   expect(revokedIdentity.status).toBe(401);
@@ -211,5 +211,5 @@ test('forced first-login replacement is enforced in the real Workspace browser f
   const replacementLogin = await replacementLoginPromise;
   expect(replacementLogin.status()).toBe(200);
   expect((await replacementLogin.json()).data.user.must_change_password).toBe(false);
-  await expect(page).not.toHaveURL(/\\/change-password(?:[?#]|$)/);
+  await expect(page).not.toHaveURL(/\/change-password(?:[?#]|$)/);
 });
