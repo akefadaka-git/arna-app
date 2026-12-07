@@ -46,6 +46,20 @@ $fixture = DB::transaction(function (): array {
 
     $user->tenants()->attach($tenant->id);
 
+    // A dedicated identity exercises the forced first-login replacement flow.
+    $firstLoginEmail = 'browser-sso-first-login-'.$suffix.'@example.test';
+    $firstLoginPassword = 'Arna@2019';
+    $firstLoginUser = User::factory()->create([
+        'email' => $firstLoginEmail,
+        'password' => Hash::make($firstLoginPassword),
+        'is_active' => true,
+        'email_verified_at' => now(),
+        'default_tenant_id' => $tenant->id,
+        'locale' => 'en',
+        'must_change_password' => true,
+    ]);
+    $firstLoginUser->tenants()->attach($tenant->id);
+
     // A second identity receives only the application-entry roles needed
     // to exercise real protected pages on all four authenticated hosts.
     // Grants remain role-based; no direct user permission rows are created.
@@ -96,6 +110,8 @@ $fixture = DB::transaction(function (): array {
     return [
         'email' => $email,
         'password' => $password,
+        'first_login_email' => $firstLoginEmail,
+        'first_login_password' => $firstLoginPassword,
         'authorized_email' => $authorizedEmail,
         'authorized_password' => $authorizedPassword,
         'tenant_id' => (string) $tenant->id,
