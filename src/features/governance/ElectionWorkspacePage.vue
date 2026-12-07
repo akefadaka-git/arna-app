@@ -393,7 +393,8 @@ onMounted(load);
         <button v-if="snapshotQuery" type="button" class="secondary" @click="snapshotQuery = ''">{{ ui.clear }}</button>
       </div>
             <p v-if="panelErrors.register" class="notice" role="alert">{{ panelErrors.register }}</p>
-            <p v-else-if="!panelLoading && snapshotResults.length === 0" class="muted">No source snapshots are available.</p>
+            <p v-else-if="!panelLoading && sourceSnapshots.length === 0" class="muted">{{ ui.noSnapshots }}</p>
+            <p v-else-if="!panelLoading && snapshotResults.length === 0" class="muted" role="status">{{ ui.noMatch }}</p>
             <article v-for="snapshot in snapshotResults" :key="snapshot.id" class="record-card">
               <div class="record-heading"><strong>Snapshot v{{ snapshot.version }}</strong><span class="state">{{ snapshot.snapshot_state }}</span></div>
               <p>{{ snapshot.shareholder_count }} shareholders · {{ snapshot.holding_count }} holdings · {{ snapshot.ledger_entry_count }} ledger entries</p>
@@ -463,7 +464,8 @@ onMounted(load);
         <button v-if="proxyStatusFilter !== 'all' || proxyChannelFilter !== 'all'" type="button" class="secondary" @click="proxyStatusFilter = 'all'; proxyChannelFilter = 'all'">{{ ui.clear }}</button>
       </div>
             <p v-if="panelErrors.proxy" class="notice" role="alert">{{ panelErrors.proxy }}</p>
-            <p v-else-if="!panelLoading && filteredProxyEntitlements.length === 0" class="muted">No entitlement claims are available.</p>
+            <p v-else-if="!panelLoading && proxyEntitlements.length === 0" class="muted">{{ ui.noProxies }}</p>
+            <p v-else-if="!panelLoading && filteredProxyEntitlements.length === 0" class="muted" role="status">{{ ui.noMatch }}</p>
             <article v-for="claim in filteredProxyEntitlements" :key="claim.id" class="record-card">
               <div class="record-heading"><strong>Claim #{{ claim.id }} · Shareholder #{{ claim.shareholder_id }}</strong><span class="state">{{ claim.status }}</span></div>
               <p>Channel: <strong>{{ claim.channel }}</strong> · Proxy authorization: {{ claim.proxy_authorization_id ?? '—' }}</p>
