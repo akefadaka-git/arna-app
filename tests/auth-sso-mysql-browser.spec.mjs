@@ -105,11 +105,12 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     expect(layoutDenial.status, host+' must enforce the CMS layout permission').toBe(403);
   }
 
-  // The public website is a fifth independently built application. It
-  // remains public, but its first-party application links must preserve
-  // the existing parent-domain SSO cookie when opening Workspace.
-  // The test proxy uses :8443 while production cross-host links use the
-  // canonical HTTPS origin on :443. Rewrite only the test navigation port.
+  // The public website is a fifth independently built application. Its
+  // disposable database fixture publishes the baseline homepage plus a
+  // test-only Workspace CTA. Clicking that real rendered CTA must preserve
+  // the existing parent-domain SSO cookie across the public-to-app boundary.
+  // The test proxy uses :8443 while the CTA uses the canonical HTTPS origin
+  // on :443. Rewrite only the test navigation port.
   await context.route('https://app.maalearna.com.et/**', async (route) => {
     const target = new URL(route.request().url());
     if (!target.port) target.port = '8443';
@@ -122,7 +123,8 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   const publicHomeResponse = await publicHomeResponsePromise;
   expect(publicHomeResponse.status()).toBe(200);
   await expect(page.locator('.public-site-layout')).toBeVisible();
-  await page.locator('.corporate-application-links a').first().click();
+  await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
+  await page.locator('.corporate-content-block__cta[href^="https://app.maalearna.com.et/"]').click();
   await expect(page).toHaveURL(/app\.maalearna\.com\.et/);
   await expect(page).not.toHaveURL(/\/(?:login|access-denied)(?:[?#]|$)/);
   await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
