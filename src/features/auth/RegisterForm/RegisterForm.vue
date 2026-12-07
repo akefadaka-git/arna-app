@@ -416,7 +416,7 @@ export interface RegisterFormLabels {
   /**
    * Helper text shown under the password field. Reused under the
    * confirm field — a separate helper for the confirmation is not
-   * needed, since the guidance ("at least 8 characters") applies
+   * needed, since the guidance ("at least 6 characters") applies
    * to the password itself and the confirmation is only there to
    * catch typos.
    */

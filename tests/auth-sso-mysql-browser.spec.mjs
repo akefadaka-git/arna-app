@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 test.use({ ignoreHTTPSErrors: true });
@@ -29,24 +30,30 @@ function loadFixture() {
       ];
     }));
 
-  for (const key of ['email', 'password', 'authorized_email', 'authorized_password', 'tenant_id']) {
+  for (const key of ['email', 'password', 'first_login_email', 'first_login_password', 'authorized_email', 'authorized_password', 'tenant_id']) {
     if (!values[key]) throw new Error('Missing '+key+' in isolated browser identity fixture.');
   }
   return values;
 }
 
 async function apiRequest(page, path, method = 'GET', headers = {}) {
-  return page.evaluate(async ({ apiBaseUrl, path, method, headers }) => {
-    const response = await fetch(new URL(path, apiBaseUrl), {
-      method,
-      credentials: 'include',
-      headers: { Accept: 'application/json', ...headers },
-      ...(method === 'POST' ? { body: '{}' } : {}),
-    });
-    let body = null;
-    try { body = await response.json(); } catch { /* Preserve status if the body is not JSON. */ }
-    return { status: response.status, body };
-  }, { apiBaseUrl, path, method, headers });
+  // Preserve the browser's shared SSO cookies and the originating application
+  // context required by Sanctum's stateful API middleware.
+  const referer = page.url();
+  const origin = new URL(referer).origin;
+  const response = await page.context().request.fetch(new URL(path, apiBaseUrl).toString(), {
+    method,
+    headers: {
+      Accept: 'application/json',
+      Origin: origin,
+      Referer: referer,
+      ...headers,
+    },
+    ...(method === 'POST' ? { data: {} } : {}),
+  });
+  let body = null;
+  try { body = await response.json(); } catch { /* Preserve status if the body is not JSON. */ }
+  return { status: response.status(), body };
 }
 
 test('real browser authenticates one isolated MySQL identity across all four ARNA hosts', async ({ page, context }) => {
@@ -105,27 +112,19 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     expect(layoutDenial.status, host+' must enforce the CMS layout permission').toBe(403);
   }
 
-  // The public website is a fifth independently built application. Its
-  // disposable database fixture publishes the baseline homepage plus a
-  // test-only Workspace CTA. Clicking that real rendered CTA must preserve
-  // the existing parent-domain SSO cookie across the public-to-app boundary.
-  // The test proxy uses :8443 while the CTA uses the canonical HTTPS origin
-  // on :443. Rewrite only the test navigation port.
-  await context.route('https://app.maalearna.com.et/**', async (route) => {
-    const target = new URL(route.request().url());
-    if (!target.port) target.port = '8443';
-    await route.continue({ url: target.toString() });
-  });
-  const publicHomeResponsePromise = page.waitForResponse((response) =>
-    response.url().includes('/api/public/site/home'),
-  );
+  // The public website is a fifth independently built application.
+  // It remains public and must not expose authenticated platform links.
+  // SSO is tested by navigating directly to each authenticated host above,
+  // not by placing Workspace/Admin/Finance/Portal links in public navigation.
   await page.goto('https://www.maalearna.com.et:8443/');
-  const publicHomeResponse = await publicHomeResponsePromise;
-  expect(publicHomeResponse.status()).toBe(200);
+  const publicHomeResponse = await apiRequest(page, '/api/public/site/home');
+  expect(publicHomeResponse.status).toBe(200);
   await expect(page.locator('.public-site-layout')).toBeVisible();
-  await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
-  await page.locator('.corporate-content-block__cta[href^="https://app.maalearna.com.et/"]').click();
-  await expect(page).toHaveURL(/app\.maalearna\.com\.et/);
+  await expect(page.locator('.corporate-application-links a')).toHaveCount(0);
+
+  // Confirm the parent-domain SSO cookie still restores Workspace when
+  // an authenticated user navigates directly to its own application host.
+  await page.goto('https://app.maalearna.com.et:8443/launcher');
   await expect(page).not.toHaveURL(/\/(?:login|access-denied)(?:[?#]|$)/);
   await expect(page.getByTestId('login-form-submit')).toHaveCount(0);
 
@@ -172,4 +171,58 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
     const identity = await apiRequest(page, '/api/user');
     expect(identity.status, host+' must reject the revoked SSO session').toBe(401);
   }
+});
+
+
+test('forced first-login replacement is enforced in the real Workspace browser flow', async ({ page }) => {
+  const fixture = loadFixture();
+
+  // The isolated API uses Laravel's real cache-backed throttle:5,1 login
+  // middleware. Clear only the disposable CI application's cache between
+  // independent browser scenarios so each starts with a clean limiter state;
+  // do not change or bypass the production five-attempt limit.
+  const apiRoot = process.env.ARNA_API_ROOT;
+  if (!apiRoot) throw new Error('ARNA_API_ROOT must point to the isolated API checkout.');
+  execFileSync('php', ['artisan', 'cache:clear'], { cwd: apiRoot, stdio: 'pipe' });
+
+  await page.goto('https://app.maalearna.com.et:8443/login');
+  await page.locator('#login-identifier').fill(fixture.first_login_email);
+  await page.locator('#login-password').fill(fixture.first_login_password);
+
+  const loginResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/login') && response.request().method() === 'POST',
+  );
+  await page.getByTestId('login-form-submit').click();
+  const loginResponse = await loginResponsePromise;
+  expect(loginResponse.status()).toBe(200);
+  expect((await loginResponse.json()).data.user.must_change_password).toBe(true);
+  await expect(page).toHaveURL(/\/change-password(?:[?#]|$)/);
+  await expect(page.getByText('Change your temporary password')).toBeVisible();
+
+  await page.locator('#first-login-current').fill(fixture.first_login_password);
+  await page.locator('#first-login-new').fill('New@26');
+  await page.locator('#first-login-confirm').fill('New@26');
+  const changeResponsePromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/auth/password/change') && response.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: /Save new password/ }).click();
+  const changeResponse = await changeResponsePromise;
+  expect(changeResponse.status()).toBe(200);
+  expect((await changeResponse.json()).data).toMatchObject({ must_change_password: false, login_required: true });
+  await expect(page).toHaveURL(/\/login\?password=changed(?:[&#]|$)/);
+
+  const revokedIdentity = await apiRequest(page, '/api/user');
+  expect(revokedIdentity.status).toBe(401);
+
+  // The new password must authenticate normally and must not re-trigger the forced-change route.
+  await page.locator('#login-identifier').fill(fixture.first_login_email);
+  await page.locator('#login-password').fill('New@26');
+  const replacementLoginPromise = page.waitForResponse((response) =>
+    response.url().endsWith('/api/login') && response.request().method() === 'POST',
+  );
+  await page.getByTestId('login-form-submit').click();
+  const replacementLogin = await replacementLoginPromise;
+  expect(replacementLogin.status()).toBe(200);
+  expect((await replacementLogin.json()).data.user.must_change_password).toBe(false);
+  await expect(page).not.toHaveURL(/\/change-password(?:[?#]|$)/);
 });

@@ -780,6 +780,11 @@ async function onSubmit(): Promise<void> {
         if (mfaInput instanceof HTMLElement) mfaInput.focus();
         return;
       }
+
+      if (result.status === 'password-change-required') {
+        await router.replace('/change-password');
+        return;
+      }
     }
 
     // Persist only the identifier. Never persist passwords, MFA codes,

@@ -1,6 +1,11 @@
 name: ARNA isolated MySQL browser SSO
 
 on:
+  push:
+    branches: [feat/forced-first-login-password-reset]
+    paths:
+      - "tests/auth-sso-mysql-browser.spec.mjs"
+      - ".github/workflows/arna-auth-sso-browser.yml"
   pull_request:
     branches: [main]
     paths:
@@ -40,8 +45,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 28faef117ec2e20658e11b9a8f6ffb26065a7809
-      APP_SHA: ${{ inputs.target_app_sha || github.sha }}
+      API_SHA: 8711273b4340d9b8cbae37f16d3493212e4f169c
+      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
       APP_URL: https://api.maalearna.com.et:8443
@@ -52,7 +57,7 @@ jobs:
       DB_USERNAME: arna
       DB_PASSWORD: arna_auth_sso_e2e_password
       CACHE_STORE: file
-      SESSION_DRIVER: file
+      SESSION_DRIVER: database
       SESSION_DOMAIN: .maalearna.com.et
       SESSION_SECURE_COOKIE: "true"
       SESSION_HTTP_ONLY: "true"
@@ -80,7 +85,7 @@ jobs:
       - name: Check out exact App target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_app_sha || github.sha }}
+          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
           path: app
           persist-credentials: false
           fetch-depth: 0
@@ -89,7 +94,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 28faef117ec2e20658e11b9a8f6ffb26065a7809
+          ref: 8711273b4340d9b8cbae37f16d3493212e4f169c
           path: api
           persist-credentials: false
 
@@ -246,6 +251,7 @@ jobs:
         working-directory: app
         env:
           ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
+          ARNA_API_ROOT: ${{ github.workspace }}/api
         run: npx playwright test tests/auth-sso-mysql-browser.spec.mjs
 
       - name: Stop isolated services
