@@ -57,6 +57,10 @@ const error = ref('');
 const page = ref(1);
 const searchQuery = ref('');
 const statusFilter = ref('all');
+const snapshotQuery = ref('');
+const proxyStatusFilter = ref('all');
+const proxyChannelFilter = ref('all');
+const interfaceLanguage = ref<'en' | 'am'>('en');
 const custodyConfirmed = ref(false);
 const total = ref(0);
 const lastPage = ref(1);
@@ -70,6 +74,21 @@ const filteredElections = computed(() => {
       .some((value) => String(value ?? '').toLocaleLowerCase().includes(query));
     return matchesQuery && (statusFilter.value === 'all' || item.status === statusFilter.value);
   });
+});
+const snapshotResults = computed(() => {
+  const query = snapshotQuery.value.trim().toLocaleLowerCase();
+  return sourceSnapshots.value.filter((item) => !query || [item.version, item.snapshot_state, item.electorate_state, item.source_digest, item.manifest_digest]
+    .some((value) => String(value ?? '').toLocaleLowerCase().includes(query)));
+});
+const proxyStatusOptions = computed(() => [...new Set(proxyEntitlements.value.map((item) => item.status))].sort());
+const proxyChannelOptions = computed(() => [...new Set(proxyEntitlements.value.map((item) => item.channel))].sort());
+const filteredProxyEntitlements = computed(() => proxyEntitlements.value.filter((item) =>
+  (proxyStatusFilter.value === 'all' || item.status === proxyStatusFilter.value)
+  && (proxyChannelFilter.value === 'all' || item.channel === proxyChannelFilter.value)));
+const ui = computed(() => interfaceLanguage.value === 'am' ? {
+  title: 'የቦርድ ምርጫ የሥራ ቦታ', register: 'የምርጫ መዝገብ', search: 'በአሁኑ ገጽ ይፈልጉ', status: 'በሁኔታ ያጣሩ', all: 'ሁሉም ሁኔታዎች', clear: 'ማጣሪያዎችን አጽዳ', snapshots: 'የባለአክሲዮኖች ምንጭ ቅጽበታዊ መዝገቦች', proxies: 'የውክልና መብቶች', channel: 'የድምፅ መስጫ መንገድ', noMatch: 'ከአሁኑ ፍለጋ ጋር የሚዛመድ መዝገብ የለም።'
+} : {
+  title: 'Board Election Workspace', register: 'Election register', search: 'Search current page', status: 'Filter by status', all: 'All statuses', clear: 'Clear filters', snapshots: 'Shareholder source snapshots', proxies: 'Proxy entitlements', channel: 'Voting channel', noMatch: 'No records match the current filters.'
 });
 const statusCounts = computed(() => ({
   total: elections.value.length,
@@ -248,7 +267,8 @@ onMounted(load);
     <header class="page-heading">
       <div>
         <p class="eyebrow">GOVERNANCE · ELECTIONS</p>
-        <h1>Board Election Workspace</h1>
+        <h1>{{ ui.title }}</h1>
+      <button type="button" class="secondary language-toggle" :aria-label="interfaceLanguage === 'en' ? 'Switch to Amharic' : 'Switch to English'" @click="interfaceLanguage = interfaceLanguage === 'en' ? 'am' : 'en'">{{ interfaceLanguage === 'en' ? 'አማ' : 'EN' }}</button>
         <p class="muted">Election detail and supporting records · read-only view.</p>
       </div>
       <button type="button" class="secondary" @click="load" :disabled="loading">Refresh elections</button>
@@ -266,16 +286,16 @@ onMounted(load);
       <div class="workspace-grid">
       <div class="panel election-list">
         <div class="panel-heading">
-          <h2>Election register</h2>
+          <h2>{{ ui.register }}</h2>
           <span>{{ total }} records</span>
         </div>
         <div class="register-filters">
-          <label>Search current page <input v-model="searchQuery" type="search" placeholder="Title, code or status" autocomplete="off"></label>
-          <label>Filter by status <select v-model="statusFilter"><option value="all">All statuses</option><option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option></select></label>
-          <button v-if="searchQuery || statusFilter !== 'all'" type="button" class="secondary" @click="searchQuery = ''; statusFilter = 'all'">Clear filters</button>
+          <label>{{ ui.search }} <input v-model="searchQuery" type="search" placeholder="Title, code or status" autocomplete="off"></label>
+          <label>{{ ui.status }} <select v-model="statusFilter"><option value="all">{{ ui.all }}</option><option v-for="status in statusOptions" :key="status" :value="status">{{ status }}</option></select></label>
+          <button v-if="searchQuery || statusFilter !== 'all'" type="button" class="secondary" @click="searchQuery = ''; statusFilter = 'all'">{{ ui.clear }}</button>
         </div>
         <p v-if="elections.length === 0" class="muted" role="status">No election records are available in this tenant.</p>
-        <p v-else-if="filteredElections.length === 0" class="muted" role="status">No elections match the current search and status filter. Clear the filters to see the current page.</p>
+        <p v-else-if="filteredElections.length === 0" class="muted" role="status">{{ ui.noMatch }}</p>
         <button
           v-for="election in filteredElections"
           :key="election.id"
@@ -364,11 +384,15 @@ onMounted(load);
           </section>
 
           <section v-if="activePanel === 'register'" class="support-section" aria-label="Shareholder source snapshots">
-            <h3>Shareholder source snapshots</h3>
+            <h3>{{ ui.snapshots }}</h3>
             <p class="safeguard">Technical source evidence only. The electorate remains blocked_unverified; matching digests do not establish legal ownership or voting rights.</p>
+      <div class="record-filters">
+        <label>{{ interfaceLanguage === 'am' ? 'የቅጽበታዊ መዝገብ ፍለጋ' : 'Search source snapshots' }} <input v-model="snapshotQuery" type="search" placeholder="Version, state or digest" autocomplete="off"></label>
+        <button v-if="snapshotQuery" type="button" class="secondary" @click="snapshotQuery = ''">{{ ui.clear }}</button>
+      </div>
             <p v-if="panelErrors.register" class="notice" role="alert">{{ panelErrors.register }}</p>
-            <p v-else-if="!panelLoading && sourceSnapshots.length === 0" class="muted">No source snapshots are available.</p>
-            <article v-for="snapshot in sourceSnapshots" :key="snapshot.id" class="record-card">
+            <p v-else-if="!panelLoading && snapshotResults.length === 0" class="muted">No source snapshots are available.</p>
+            <article v-for="snapshot in snapshotResults" :key="snapshot.id" class="record-card">
               <div class="record-heading"><strong>Snapshot v{{ snapshot.version }}</strong><span class="state">{{ snapshot.snapshot_state }}</span></div>
               <p>{{ snapshot.shareholder_count }} shareholders · {{ snapshot.holding_count }} holdings · {{ snapshot.ledger_entry_count }} ledger entries</p>
               <p>Record date {{ displayDate(snapshot.record_date_time_utc) }} ({{ snapshot.record_date_timezone }})</p>
@@ -429,11 +453,16 @@ onMounted(load);
           </section>
 
           <section v-if="activePanel === 'proxy'" class="support-section" aria-label="Proxy entitlements">
-            <h3>Proxy and channel entitlements</h3>
+            <h3>{{ ui.proxies }}</h3>
             <p class="safeguard">Proxy is representation attached to an entitlement, not a third voting channel. The only non-proxy channels are personal and physical. This workspace cannot reserve, consume or revoke claims.</p>
+      <div class="record-filters proxy-filters">
+        <label>{{ interfaceLanguage === 'am' ? 'ሁኔታ' : 'Status' }} <select v-model="proxyStatusFilter"><option value="all">{{ ui.all }}</option><option v-for="status in proxyStatusOptions" :key="status" :value="status">{{ status }}</option></select></label>
+        <label>{{ ui.channel }} <select v-model="proxyChannelFilter"><option value="all">{{ ui.all }}</option><option v-for="channel in proxyChannelOptions" :key="channel" :value="channel">{{ channel }}</option></select></label>
+        <button v-if="proxyStatusFilter !== 'all' || proxyChannelFilter !== 'all'" type="button" class="secondary" @click="proxyStatusFilter = 'all'; proxyChannelFilter = 'all'">{{ ui.clear }}</button>
+      </div>
             <p v-if="panelErrors.proxy" class="notice" role="alert">{{ panelErrors.proxy }}</p>
-            <p v-else-if="!panelLoading && proxyEntitlements.length === 0" class="muted">No entitlement claims are available.</p>
-            <article v-for="claim in proxyEntitlements" :key="claim.id" class="record-card">
+            <p v-else-if="!panelLoading && filteredProxyEntitlements.length === 0" class="muted">No entitlement claims are available.</p>
+            <article v-for="claim in filteredProxyEntitlements" :key="claim.id" class="record-card">
               <div class="record-heading"><strong>Claim #{{ claim.id }} · Shareholder #{{ claim.shareholder_id }}</strong><span class="state">{{ claim.status }}</span></div>
               <p>Channel: <strong>{{ claim.channel }}</strong> · Proxy authorization: {{ claim.proxy_authorization_id ?? '—' }}</p>
               <p class="record-meta">Source snapshot #{{ claim.source_snapshot_id ?? '—' }} · reserved {{ displayDate(claim.reserved_at) }}</p>
@@ -480,7 +509,12 @@ onMounted(load);
 .panel { border: 1px solid var(--color-border, #d9dee7); border-radius: 1rem; padding: 1rem; min-width: 0; background: var(--color-surface, white); }
 .panel h2 { margin-top: 0; }
 .election-list { position: sticky; top: 1rem; }
- .register-filters { display: grid; gap: .6rem; padding: .75rem 0; }
+ .record-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; align-items: end; margin: .8rem 0; }
+.record-filters label { display: grid; gap: .3rem; color: var(--color-muted, #687386); font-size: .82rem; }
+.record-filters input, .record-filters select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: .5rem; background: var(--color-surface, white); color: inherit; font: inherit; }
+.proxy-filters { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.language-toggle { margin-inline-start: .5rem; }
+.register-filters { display: grid; gap: .6rem; padding: .75rem 0; }
 .register-filters label { display: grid; gap: .3rem; color: var(--color-muted, #687386); font-size: .82rem; }
 .register-filters input, .register-filters select { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--color-border, #cbd2dd); border-radius: .5rem; background: var(--color-surface, white); color: inherit; font: inherit; }
 .election-row { display: grid; width: 100%; text-align: left; gap: .3rem; padding: .9rem .65rem; border: 0; border-top: 1px solid var(--color-border, #e3e7ee); background: transparent; cursor: pointer; color: inherit; }
