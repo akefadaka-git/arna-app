@@ -26,7 +26,10 @@ test('client uses tenant-scoped election read and physical ballot custody endpoi
     assert.ok(api.includes(endpoint), `Missing manual ballot endpoint: ${endpoint}`);
   }
   assert.ok(api.includes('api.post('));
-  assert.ok(!api.includes('/online-voting'));
+  assert.ok(api.includes('/api/governance/test/elections/'));
+  assert.ok(api.includes('/online-voting/credentials'));
+  assert.ok(api.includes('/online-voting/cast'));
+  assert.ok(api.includes('/online-voting/receipts/verify'));
   assert.ok(!api.includes("channel: 'online'"));
 });
 
@@ -37,7 +40,7 @@ test('workspace renders election records and physical ballot custody work areas'
     'Authority evidence',
     'Committee roster',
     'Shareholder source snapshots',
-    'Proxy and channel entitlements',
+    'Proxy entitlements',
     'Manual ballots',
     'Physical ballot inventory and custody',
   ]) assert.ok(page.includes(label), `Missing workspace section: ${label}`);
@@ -57,6 +60,35 @@ test('workspace preserves the two-channel model and does not expose voting actio
   assert.ok(!page.includes('verifyAuthority'));
   assert.ok(!page.includes('appointCommittee'));
   assert.ok(page.includes('Online voting remains disabled'));
+  assert.ok(page.includes("import.meta.env.MODE === 'workspace-e2e'"));
+  assert.ok(page.includes('VITE_ARNA_ONLINE_VOTING_TEST_UI'));
+  assert.ok(page.includes('OnlineVotingTestPanel'));
+  assert.ok(page.includes('const filteredElections = computed'));
+  assert.ok(page.includes('Search current page'));
+  assert.ok(page.includes('const snapshotResults = computed'));
+  assert.ok(page.includes('v-for="snapshot in snapshotResults"'));
+  assert.ok(page.includes('const filteredProxyEntitlements = computed'));
+  assert.ok(page.includes('v-for="claim in filteredProxyEntitlements"'));
+  assert.ok(page.includes('proxyChannelFilter'));
+  assert.ok(page.includes('proxyStatusFilter'));
+  assert.ok(page.includes("interfaceLanguage.value === 'am'"));
+  assert.ok(page.includes('Switch to Amharic'));
+  assert.ok(page.includes('የቦርድ ምርጫ የሥራ ቦታ'));
+  assert.ok(page.includes('heading-actions'));
+  assert.ok(page.includes('sourceSnapshots.length === 0'));
+  assert.ok(page.includes('proxyEntitlements.length === 0'));
+  assert.ok(page.includes('ui.noAuthority'));
+  assert.ok(page.includes('ui.noCommittee'));
+  assert.ok(page.includes('ui.physicalCustody'));
+  assert.ok(!page.includes("noAuthority: '{{ ui.noAuthority }}'"));
+  assert.ok(!page.includes("noCommittee: '{{ ui.noCommittee }}'"));
+  assert.ok(page.includes('Filter by status'));
+  assert.ok(page.includes('overview-grid'));
+  assert.ok(page.includes('Current page only'));
+  assert.ok(page.includes('custodyConfirmed'));
+  assert.ok(page.includes('I confirm this physical custody event'));
+  assert.ok(page.includes('max-width: 480px'));
+  assert.ok(page.includes('focus-visible'));
   assert.ok(page.includes('This workspace provides read-only election'));
 });
 

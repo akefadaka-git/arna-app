@@ -234,3 +234,47 @@ export function replaceElectionManualBallot(electionId: number, ballotId: number
     reason,
   });
 }
+
+
+export interface OnlineVotingTestCredential {
+  readonly credential: string;
+  readonly expires: string | null;
+  readonly warning: string;
+}
+
+export interface OnlineVotingTestCastReceipt {
+  readonly ballot_id: number;
+  readonly receipt: string;
+  readonly cast_at: string;
+}
+
+export async function issueOnlineVotingTestCredential(
+  electionId: number,
+  shareholderId: number,
+): Promise<OnlineVotingTestCredential> {
+  return api.post<OnlineVotingTestCredential>(`/api/governance/test/elections/${electionId}/online-voting/credentials`, {
+    shareholder_id: shareholderId,
+  });
+}
+
+export async function castOnlineVotingTestBallot(
+  electionId: number,
+  credential: string,
+  selections: readonly number[],
+  idempotencyKey: string,
+): Promise<OnlineVotingTestCastReceipt> {
+  return api.post<OnlineVotingTestCastReceipt>(
+    `/api/governance/test/elections/${electionId}/online-voting/cast`,
+    { credential, selections, idempotency_key: idempotencyKey },
+  );
+}
+
+export async function verifyOnlineVotingTestReceipt(
+  electionId: number,
+  receipt: string,
+): Promise<{ readonly valid: boolean; readonly cast_at: string }> {
+  return api.post<{ readonly valid: boolean; readonly cast_at: string }>(
+    `/api/governance/test/elections/${electionId}/online-voting/receipts/verify`,
+    { receipt },
+  );
+}
