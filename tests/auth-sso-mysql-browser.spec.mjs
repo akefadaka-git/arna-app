@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 test.use({ ignoreHTTPSErrors: true });
@@ -36,12 +37,18 @@ function loadFixture() {
 }
 
 async function apiRequest(page, path, method = 'GET', headers = {}) {
-  // Use the BrowserContext-bound API client so the browser's shared SSO
-  // cookies are preserved without making this API assertion depend on CORS
-  // behavior of whichever application host is currently open.
+  // Preserve the browser's shared SSO cookies and the originating application
+  // context required by Sanctum's stateful API middleware.
+  const referer = page.url();
+  const origin = new URL(referer).origin;
   const response = await page.context().request.fetch(new URL(path, apiBaseUrl).toString(), {
     method,
-    headers: { Accept: 'application/json', ...headers },
+    headers: {
+      Accept: 'application/json',
+      Origin: origin,
+      Referer: referer,
+      ...headers,
+    },
     ...(method === 'POST' ? { data: {} } : {}),
   });
   let body = null;
@@ -169,6 +176,15 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
 
 test('forced first-login replacement is enforced in the real Workspace browser flow', async ({ page }) => {
   const fixture = loadFixture();
+
+  // The isolated API uses Laravel's real cache-backed throttle:5,1 login
+  // middleware. Clear only the disposable CI application's cache between
+  // independent browser scenarios so each starts with a clean limiter state;
+  // do not change or bypass the production five-attempt limit.
+  const apiRoot = process.env.ARNA_API_ROOT;
+  if (!apiRoot) throw new Error('ARNA_API_ROOT must point to the isolated API checkout.');
+  execFileSync('php', ['artisan', 'cache:clear'], { cwd: apiRoot, stdio: 'pipe' });
+
   await page.goto('https://app.maalearna.com.et:8443/login');
   await page.locator('#login-identifier').fill(fixture.first_login_email);
   await page.locator('#login-password').fill(fixture.first_login_password);
