@@ -109,12 +109,9 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
   // It remains public and must not expose authenticated platform links.
   // SSO is tested by navigating directly to each authenticated host above,
   // not by placing Workspace/Admin/Finance/Portal links in public navigation.
-  const publicHomeResponsePromise = page.waitForResponse((response) =>
-    response.url().includes('/api/public/site/home'),
-  );
   await page.goto('https://www.maalearna.com.et:8443/');
-  const publicHomeResponse = await publicHomeResponsePromise;
-  expect(publicHomeResponse.status()).toBe(200);
+  const publicHomeResponse = await apiRequest(page, '/api/public/site/home');
+  expect(publicHomeResponse.status).toBe(200);
   await expect(page.locator('.public-site-layout')).toBeVisible();
   await expect(page.locator('.corporate-application-links a')).toHaveCount(0);
 
@@ -173,8 +170,8 @@ test('real browser authenticates one isolated MySQL identity across all four ARN
 test('forced first-login replacement is enforced in the real Workspace browser flow', async ({ page }) => {
   const fixture = loadFixture();
   await page.goto('https://app.maalearna.com.et:8443/login');
-  await page.getByTestId('login-form-identifier').fill(fixture.first_login_email);
-  await page.getByTestId('login-form-password').fill(fixture.first_login_password);
+  await page.locator('#login-identifier').fill(fixture.first_login_email);
+  await page.locator('#login-password').fill(fixture.first_login_password);
 
   const loginResponsePromise = page.waitForResponse((response) =>
     response.url().endsWith('/api/login') && response.request().method() === 'POST',
@@ -202,8 +199,8 @@ test('forced first-login replacement is enforced in the real Workspace browser f
   expect(revokedIdentity.status).toBe(401);
 
   // The new password must authenticate normally and must not re-trigger the forced-change route.
-  await page.getByTestId('login-form-identifier').fill(fixture.first_login_email);
-  await page.getByTestId('login-form-password').fill('New@26');
+  await page.locator('#login-identifier').fill(fixture.first_login_email);
+  await page.locator('#login-password').fill('New@26');
   const replacementLoginPromise = page.waitForResponse((response) =>
     response.url().endsWith('/api/login') && response.request().method() === 'POST',
   );
