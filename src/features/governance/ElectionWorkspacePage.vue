@@ -86,9 +86,9 @@ const filteredProxyEntitlements = computed(() => proxyEntitlements.value.filter(
   (proxyStatusFilter.value === 'all' || item.status === proxyStatusFilter.value)
   && (proxyChannelFilter.value === 'all' || item.channel === proxyChannelFilter.value)));
 const ui = computed(() => interfaceLanguage.value === 'am' ? {
-  title: 'የቦርድ ምርጫ የሥራ ቦታ', register: 'የምርጫ መዝገብ', search: 'በአሁኑ ገጽ ይፈልጉ', status: 'በሁኔታ ያጣሩ', all: 'ሁሉም ሁኔታዎች', clear: 'ማጣሪያዎችን አጽዳ', snapshots: 'የባለአክሲዮኖች ምንጭ ቅጽበታዊ መዝገቦች', proxies: 'የውክልና መብቶች', channel: 'የድምፅ መስጫ መንገድ', noMatch: 'ከአሁኑ ፍለጋ ጋር የሚዛመድ መዝገብ የለም።', subtitle: 'የምርጫ ዝርዝርና ደጋፊ መዝገቦች · ለማየት ብቻ', refresh: 'አድስ', tenantRecords: 'የማኅበሩ ምርጫ መዝገቦች', acrossPages: 'በሁሉም ገጾች', currentPage: 'የአሁኑ ገጽ', loaded: 'የተጫኑ መዝገቦች', active: 'ንቁ / ክፍት', draft: 'ረቂቅ / በመጠባበቅ ላይ', authority: 'የሥልጣን ማስረጃ', committee: 'ኮሚቴ', manualBallots: 'የወረቀት ድምፅ መስጫዎች', previous: 'ቀዳሚ', next: 'ቀጣይ', page: 'ገጽ', detail: 'የምርጫ ዝርዝር', lifecycle: 'የሂደት ታሪክ', noTransitions: 'የሂደት ለውጦች አልተመዘገቡም።', noSnapshots: 'የምንጭ ቅጽበታዊ መዝገቦች አልተገኙም።', noProxies: 'የውክልና መብት ጥያቄዎች አልተገኙም።'
+  title: 'የቦርድ ምርጫ የሥራ ቦታ', register: 'የምርጫ መዝገብ', search: 'በአሁኑ ገጽ ይፈልጉ', status: 'በሁኔታ ያጣሩ', all: 'ሁሉም ሁኔታዎች', clear: 'ማጣሪያዎችን አጽዳ', snapshots: 'የባለአክሲዮኖች ምንጭ ቅጽበታዊ መዝገቦች', proxies: 'የውክልና መብቶች', channel: 'የድምፅ መስጫ መንገድ', noMatch: 'ከአሁኑ ፍለጋ ጋር የሚዛመድ መዝገብ የለም።', subtitle: 'የምርጫ ዝርዝርና ደጋፊ መዝገቦች · ለማየት ብቻ', refresh: 'አድስ', tenantRecords: 'የማኅበሩ ምርጫ መዝገቦች', acrossPages: 'በሁሉም ገጾች', currentPage: 'የአሁኑ ገጽ', loaded: 'የተጫኑ መዝገቦች', active: 'ንቁ / ክፍት', draft: 'ረቂቅ / በመጠባበቅ ላይ', authority: 'የሥልጣን ማስረጃ', committee: 'ኮሚቴ', committeeRoster: 'የኮሚቴ አባላት ዝርዝር', manualBallots: 'የወረቀት ድምፅ መስጫዎች', physicalCustody: 'የወረቀት ድምፅ መስጫ እቃና አያያዝ', noAuthority: 'የሥልጣን ማስረጃ አልተገኘም።', noCommittee: 'የኮሚቴ ሹመት መዝገቦች አልተገኙም።', previous: 'ቀዳሚ', next: 'ቀጣይ', page: 'ገጽ', detail: 'የምርጫ ዝርዝር', lifecycle: 'የሂደት ታሪክ', noTransitions: 'የሂደት ለውጦች አልተመዘገቡም።', noSnapshots: 'የምንጭ ቅጽበታዊ መዝገቦች አልተገኙም።', noProxies: 'የውክልና መብት ጥያቄዎች አልተገኙም።'
 } : {
-  title: 'Board Election Workspace', register: 'Election register', search: 'Search current page', status: 'Filter by status', all: 'All statuses', clear: 'Clear filters', snapshots: 'Shareholder source snapshots', proxies: 'Proxy entitlements', channel: 'Voting channel', noMatch: 'No records match the current filters.', subtitle: 'Election detail and supporting records · read-only view.', refresh: 'Refresh elections', tenantRecords: 'Tenant election records', acrossPages: 'Across all register pages', currentPage: 'Current page', loaded: 'Loaded records', active: 'Active / open', draft: 'Draft / pending', authority: 'Authority evidence', committee: 'Committee', manualBallots: 'Manual ballots', previous: 'Previous', next: 'Next', page: 'Page', detail: 'ELECTION DETAIL', lifecycle: 'Lifecycle history', noTransitions: 'No lifecycle transitions recorded.', noSnapshots: 'No source snapshots are available.', noProxies: 'No entitlement claims are available.'
+  title: 'Board Election Workspace', register: 'Election register', search: 'Search current page', status: 'Filter by status', all: 'All statuses', clear: 'Clear filters', snapshots: 'Shareholder source snapshots', proxies: 'Proxy entitlements', channel: 'Voting channel', noMatch: 'No records match the current filters.', subtitle: 'Election detail and supporting records · read-only view.', refresh: 'Refresh elections', tenantRecords: 'Tenant election records', acrossPages: 'Across all register pages', currentPage: 'Current page', loaded: 'Loaded records', active: 'Active / open', draft: 'Draft / pending', authority: 'Authority evidence', committee: 'Committee', committeeRoster: 'Committee roster', manualBallots: 'Manual ballots', physicalCustody: 'Physical ballot inventory and custody', noAuthority: '{{ ui.noAuthority }}', noCommittee: '{{ ui.noCommittee }}', previous: 'Previous', next: 'Next', page: 'Page', detail: 'ELECTION DETAIL', lifecycle: 'Lifecycle history', noTransitions: 'No lifecycle transitions recorded.', noSnapshots: 'No source snapshots are available.', noProxies: 'No entitlement claims are available.'
 });
 const statusCounts = computed(() => ({
   total: elections.value.length,
@@ -350,14 +350,14 @@ onMounted(load);
           <nav class="section-tabs" aria-label="Election supporting records">
             <button type="button" :aria-pressed="activePanel === 'authority'" @click="activePanel = 'authority'">{{ ui.authority }}</button>
             <button type="button" :aria-pressed="activePanel === 'committee'" @click="activePanel = 'committee'">{{ ui.committee }}</button>
-            <button type="button" :aria-pressed="activePanel === 'register'" @click="activePanel = 'register'">Shareholder snapshots</button>
-            <button type="button" :aria-pressed="activePanel === 'proxy'" @click="activePanel = 'proxy'">Proxy entitlements</button>
+            <button type="button" :aria-pressed="activePanel === 'register'" @click="activePanel = 'register'">{{ ui.snapshots }}</button>
+            <button type="button" :aria-pressed="activePanel === 'proxy'" @click="activePanel = 'proxy'">{{ ui.proxies }}</button>
             <button type="button" :aria-pressed="activePanel === 'ballots'" @click="activePanel = 'ballots'">{{ ui.manualBallots }}</button>
           </nav>
           <p v-if="panelLoading" class="muted" role="status">Loading supporting records…</p>
 
           <section v-if="activePanel === 'authority'" class="support-section" aria-label="Authority evidence">
-            <h3>Authority evidence</h3>
+            <h3>{{ ui.authority }}</h3>
             <p v-if="panelErrors.authority" class="notice" role="alert">{{ panelErrors.authority }}</p>
             <p v-else-if="!panelLoading && authorityEvidence.length === 0" class="muted">No authority evidence records are available.</p>
             <article v-for="item in authorityEvidence" :key="item.id" class="record-card">
@@ -373,7 +373,7 @@ onMounted(load);
           </section>
 
           <section v-if="activePanel === 'committee'" class="support-section" aria-label="Committee roster">
-            <h3>Committee roster</h3>
+            <h3>{{ ui.committeeRoster }}</h3>
             <p v-if="panelErrors.committee" class="notice" role="alert">{{ panelErrors.committee }}</p>
             <p v-else-if="!panelLoading && committeeMembers.length === 0" class="muted">No committee appointment records are available.</p>
             <article v-for="member in committeeMembers" :key="member.id" class="record-card">
@@ -413,7 +413,7 @@ onMounted(load);
 
 
           <section v-if="activePanel === 'ballots'" class="support-section" aria-label="Physical ballot custody">
-            <h3>Physical ballot inventory and custody</h3>
+            <h3>{{ ui.physicalCustody }}</h3>
             <p class="safeguard">Physical stock control only. This does not issue a ballot to a shareholder, consume an entitlement, record a marked choice or count votes. Custody operations are blocked by the API until election authority is independently verified. Online voting remains disabled.</p>
             <OnlineVotingTestPanel v-if="onlineVotingTestUi && selected" :election-id="selected.id" />
             <p v-if="panelErrors.ballots" class="notice" role="alert">{{ panelErrors.ballots }}</p>
