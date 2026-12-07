@@ -40,7 +40,7 @@ test('workspace renders election records and physical ballot custody work areas'
     'Authority evidence',
     'Committee roster',
     'Shareholder source snapshots',
-    'Proxy and channel entitlements',
+    'Proxy entitlements',
     'Manual ballots',
     'Physical ballot inventory and custody',
   ]) assert.ok(page.includes(label), `Missing workspace section: ${label}`);
