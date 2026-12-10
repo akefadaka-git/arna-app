@@ -243,6 +243,8 @@ test('public corporate experience composes reusable branded visual primitives an
   assert.match(actionButton, /noopener noreferrer/);
   assert.match(featureCard, /loading="lazy"/);
   assert.match(metricGrid, /value\(item, 'value'\)/);
+  assert.match(metricGrid, /visibleItems = computed/);
+  assert.ok(home.indexOf('if (!home)') < home.indexOf('feedTypes.map'), 'homepage feeds must not load before a published homepage exists');
   assert.match(mapWidget, /openstreetmap\.org\/export\/embed\.html/);
   assert.match(mapWidget, /latitude < -90 \|\| latitude > 90/);
   assert.match(mapWidget, /longitude < -180 \|\| longitude > 180/);
