@@ -46,7 +46,7 @@ const visibleLinks = computed(() => props.navigation.filter(
   (item) => item.visible !== false && Boolean(label(item.label)) && Boolean(resolvePublicNavigationHref(item.href)),
 ));
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
-function isInternal(href: string): boolean { return href.startsWith('/') && !href.startsWith('//'); }
+function isInternal(href: string): boolean { return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#'); }
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
 }
