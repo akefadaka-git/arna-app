@@ -620,9 +620,9 @@ onMounted(() => void refresh());
         <h2>Page register</h2>
         <aside v-if="!loading && pages.length === 0" class="corporate-admin__empty-state" role="status" data-testid="corporate-cms-empty-state">
           <h3>No corporate pages have been loaded</h3>
-          <p>The bilingual baseline page set is included in the API repository, but it is not inserted automatically. Load it as private drafts from the Plesk task interface after confirming that the corporate page lifecycle migration is applied.</p>
+          <p>The bilingual baseline page set is included in the API repository, but it is not inserted automatically. Load it as private drafts through Plesk Scheduled Tasks using the site's PHP 8.3 CLI after confirming that the corporate page lifecycle migration is applied. Do not expose a public web route or temporary PHP script for this operation.</p>
           <p><strong>Initial page set:</strong> Home, About, Vision/Mission/Values, Business Areas, Governance and Leadership, Community Responsibility, Public Disclosures, and Contact.</p>
-          <p><strong>Targeted command:</strong> <code>php artisan db:seed --class=CorporateSiteBaselineSeeder</code></p>
+          <p><strong>Targeted command:</strong> <code>php artisan db:seed --class=CorporateSiteBaselineSeeder --force</code></p>
           <p>This idempotent seeder inserts only missing pages. Every page remains a draft; it does not approve or publish anything. Each page requires independent review before publication.</p>
         </aside>
         <label>Reviewer note (required for rejection or requested changes) <input v-model="pageReviewNote" maxlength="1000" /></label>
