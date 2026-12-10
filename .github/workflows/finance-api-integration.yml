@@ -10,6 +10,7 @@ on:
       - "src/features/portal/**"
       - ".github/workflows/finance-api-integration.yml"
       - "tests/finance-api-integration.spec.mjs"
+      - "tests/shareholder-related-activity-contract.test.mjs"
       - "tests/integration/finance-api-seed.php"
       - "tests/fixtures/finance-api-integration.html"
       - "tests/finance-workspace-browser.spec.mjs"
@@ -114,6 +115,10 @@ jobs:
             git -C app merge-base --is-ancestor "$PR_HEAD_SHA" "$actual_app"
           fi
           test "$actual_api" = "$API_SHA"
+
+      - name: Verify shareholder detail and exact API SHA contract
+        working-directory: app
+        run: node --test tests/shareholder-related-activity-contract.test.mjs
 
       - name: Set up PHP 8.3 and MySQL extensions
         uses: shivammathur/setup-php@v2
