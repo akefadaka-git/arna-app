@@ -485,7 +485,7 @@ export function listFileShares(id: number): Promise<readonly FileShareRecord[]> 
 }
 export function setFolderPermission(
   id: number,
-  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'; enabled: boolean },
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.force_delete' | 'file.restore' | 'file.share'; enabled: boolean },
 ): Promise<unknown> {
   return api.put<unknown>(`/api/files/folders/${id}/permissions`, payload);
 }
