@@ -3,43 +3,53 @@ import { computed, ref } from 'vue';
 
 const locale = ref<'am' | 'en'>('am');
 const copy = computed(() => locale.value === 'am' ? {
-  eyebrow: 'የዓርና የመተግበሪያ ማዕከል',
-  title: 'የዓርና ዲጂታል አገልግሎቶች',
-  intro: 'የማሌ ዓርና አክሲዮን ማኅበር የተቀናጀ የድርጅት ስማርት ሲስተም። ከታች ያሉትን መተግበሪያዎች ይምረጡ።',
+  eyebrow: 'የዓርና መተግበሪያዎች',
+  brandName: 'ዓርና',
+  companyName: 'ማሌ ዓርና አክሲዮን ማኅበር',
+  navigationLabel: 'የይፋዊ ዳሰሳ',
+  applicationsEyebrow: 'መተግበሪያዎች',
+  applicationTags: ['01 · ወርክስፔስ', '02 · ባለአክሲዮን ፖርታል', '03 · አድሚኒስትሬሽን', '04 · ይፋዊ'], 
+  title: 'ዲጂታል አገልግሎቶች',
+  intro: 'ማሌ ዓርና ስማርት ሲስተም። ከታች ካሉት መተግበሪያዎች ይምረጡ።',
   access: 'የመግቢያ መመሪያ',
   accessText: 'አገናኙን ሲከፍቱ የመተግበሪያው የመግቢያ ቁጥጥር የነባር የገባ ሁኔታዎን ያረጋግጣል፤ ካልገቡ ወደ መግቢያ ገጽ ይመራዎታል። የመግቢያ ፈቃድ በሚና እና በፈቃድ ይወሰናል።',
   items: [
-    ['የድርጅት የሥራ ቦታ', 'ለሠራተኞች፣ ለአስተዳዳሪዎች እና ለአመራሮች ዋና የሥራ ቦታ።', 'የሥራ ቦታውን ይክፈቱ'],
-    ['የባለአክሲዮኖች ፖርታል', 'የባለአክሲዮን መረጃ እና የራስ-አገልግሎት መዳረሻ።', 'ፖርታሉን ይክፈቱ'],
+    ['ወርክስፔስ', 'ለሠራተኞች፣ ለአስተዳዳሪዎች እና ለአመራሮች ዋና የሥራ ቦታ።', 'የሥራ ቦታውን ይክፈቱ'],
+    ['ባለአክሲዮን ፖርታል', 'የባለአክሲዮን መረጃ እና የራስ-አገልግሎት መዳረሻ።', 'ፖርታሉን ይክፈቱ'],
     ['የአስተዳደር ኮንሶል', 'ለተፈቀደላቸው አስተዳዳሪዎች የሲስተም ቁጥጥር።', 'ኮንሶሉን ይክፈቱ'],
     ['ይፋዊ ድረ-ገጽ', 'ስለ ድርጅቱ፣ ዜናዎች፣ ማስታወቂያዎች እና ይፋዊ መረጃ።', 'ድረ-ገጹን ይጎብኙ'],
   ],
   domains: 'የተቀናጁ የድርጅት ዘርፎች',
-  domainText: 'ስትራቴጂ እና ዕቅድ · አስተዳደር · ባለአክሲዮኖች · ፋይናንስ · ሰው ኃይል · ሰነዶች · ሥራ አመራር · አደጋ እና ተገዢነት · ዳታ እና ARNA AI',
-  home: 'መነሻ', language: 'English', footer: 'Maale Arna Share Company · ARNA',
+  domainText: 'ስትራቴጂ እና ዕቅድ · አስተዳደር · ባለአክሲዮኖች · ፋይናንስ · ሰው ኃይል · ሰነዶች · ሥራ አመራር · አደጋ እና ተገዢነት · ዳታ እና ዓርና ኤ.አይ.',
+  home: 'መነሻ', language: 'English', footer: 'ማሌ ዓርና አክሲዮን ማኅበር · ዓርና',
 } : {
-  eyebrow: 'ARNA APPLICATION DIRECTORY',
-  title: 'ARNA digital services',
-  intro: 'The integrated smart enterprise system of Maale Arna Share Company. Select an application below.',
+  eyebrow: 'MAALE ARNA SMART SYSTEM',
+  brandName: 'Maale Arna Smart System',
+  companyName: 'Maale Arna Share Company',
+  navigationLabel: 'Public navigation',
+  applicationsEyebrow: 'APPLICATIONS',
+  applicationTags: ['01 · WORKSPACE', '02 · SHAREHOLDER PORTAL', '03 · ADMINISTRATION', '04 · PUBLIC'], 
+  title: 'Digital services',
+  intro: 'Maale Arna Smart System by Maale Arna Share Company. Select an application below.',
   access: 'How secure access works',
   accessText: 'When you open an application, its own access controls check your existing sign-in. If you are not signed in, it redirects you to its login page. Access remains subject to assigned roles and permissions.',
   items: [
-    ['Enterprise workspace', 'The primary workspace for employees, managers and executives.', 'Open workspace'],
+    ['Workspace', 'The primary workspace for employees, managers and executives.', 'Open workspace'],
     ['Shareholder portal', 'Shareholder information and self-service access.', 'Open portal'],
     ['Administration console', 'System administration for authorized administrators.', 'Open console'],
     ['Corporate website', 'Company information, news, announcements and public content.', 'Visit website'],
   ],
-  domains: 'Connected enterprise domains',
+  domains: 'Connected business domains',
   domainText: 'Strategy and planning · Governance · Shareholders · Finance · People · Documents · Operations · Risk and compliance · Data and ARNA AI',
-  home: 'Home', language: 'አማርኛ', footer: 'Maale Arna Share Company · ARNA',
+  home: 'Home', language: 'አማርኛ', footer: 'Maale Arna Share Company · Maale Arna Smart System',
 });
 
-const applications = [
-  { href: 'https://app.maalearna.com.et/', tag: '01 · WORKSPACE' },
-  { href: 'https://portal.maalearna.com.et/', tag: '02 · SHAREHOLDERS' },
-  { href: 'https://admin.maalearna.com.et/', tag: '03 · ADMINISTRATION' },
-  { href: 'https://www.maalearna.com.et/', tag: '04 · PUBLIC' },
-];
+const applications = computed(() => [
+  { href: 'https://app.maalearna.com.et/', tag: copy.value.applicationTags[0] },
+  { href: 'https://portal.maalearna.com.et/', tag: copy.value.applicationTags[1] },
+  { href: 'https://admin.maalearna.com.et/', tag: copy.value.applicationTags[2] },
+  { href: 'https://www.maalearna.com.et/', tag: copy.value.applicationTags[3] },
+]);
 </script>
 
 <template>
@@ -47,9 +57,9 @@ const applications = [
     <header class="directory-header">
       <a class="directory-brand" href="https://api.maalearna.com.et/">
         <span class="directory-mark" aria-hidden="true">ዓ</span>
-        <span><strong>ዓርና · ARNA</strong><small>Maale Arna Share Company</small></span>
+        <span><strong>{{ copy.brandName }}</strong><small>{{ copy.companyName }}</small></span>
       </a>
-      <nav aria-label="Public navigation">
+      <nav :aria-label="copy.navigationLabel">
         <a href="https://api.maalearna.com.et/">{{ copy.home }}</a>
         <button type="button" class="locale-button" @click="locale = locale === 'am' ? 'en' : 'am'">{{ copy.language }}</button>
       </nav>
@@ -65,7 +75,7 @@ const applications = [
         <p>{{ copy.accessText }}</p>
       </section>
       <section aria-labelledby="apps-title">
-        <div class="directory-section-heading"><p class="directory-eyebrow">APPLICATIONS</p><h2 id="apps-title">{{ locale === 'am' ? 'መተግበሪያዎች' : 'Applications' }}</h2></div>
+        <div class="directory-section-heading"><p class="directory-eyebrow">{{ copy.applicationsEyebrow }}</p><h2 id="apps-title">{{ locale === 'am' ? 'መተግበሪያዎች' : 'Applications' }}</h2></div>
         <div class="directory-grid">
           <article v-for="(app, index) in applications" :key="app.href" class="directory-card">
             <span class="directory-card-tag">{{ app.tag }}</span>
@@ -76,7 +86,7 @@ const applications = [
         </div>
       </section>
       <section class="directory-domains">
-        <p class="directory-eyebrow">ARNA ENTERPRISE SYSTEM</p>
+        <p class="directory-eyebrow">{{ copy.brandName }}</p>
         <h2>{{ copy.domains }}</h2>
         <p>{{ copy.domainText }}</p>
       </section>
