@@ -27,7 +27,7 @@ launcher.setApplications([
     is_active: true,
     is_frontend_ready: true,
     icon_key: null,
-    category: 'core',
+    category: 'operational',
     display_order: 1,
   },
   {
@@ -66,7 +66,7 @@ launcher.setApplications([
     is_active: true,
     is_frontend_ready: true,
     icon_key: null,
-    category: 'operations',
+    category: 'financial',
     display_order: 4,
   },
   {
