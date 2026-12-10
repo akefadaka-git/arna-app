@@ -32,7 +32,7 @@ const copy = computed(() => props.locale === 'en' ? {
   navigation: 'ዋና አሰሳ',
   verification: 'ሰነድ ማረጋገጫ',
   legal: 'ሕጋዊ መረጃ',
-  switchLocale: 'Switch language to English',
+  switchLocale: 'ወደ እንግሊዝኛ ቀይር',
 });
 function isAuthenticatedPlatformLink(href: string): boolean {
   try {
