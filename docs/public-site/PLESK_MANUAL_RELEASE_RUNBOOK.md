@@ -64,21 +64,22 @@ The API origin continues to serve Laravel for `/api/*`. Install the public Vue s
 
 ### At www.maalearna.com.et
 
-Upload the **contents** of the verified `dist-public/` artifact to the `httpdocs` document root, including:
+Verify `RELEASE_SOURCE.txt` and `SHA256SUMS` in the downloaded artifact, then upload the **website files only** from `dist-public/` to the `httpdocs` document root:
 
 - `index.html`
 - `assets/`
 - `logo.png` and favicon assets
 - the static site's `.htaccess`
-- `RELEASE_SOURCE.txt` and `SHA256SUMS`
+
+Keep `RELEASE_SOURCE.txt` and `SHA256SUMS` outside the public document root as release evidence; do not publish release metadata.
 
 ### At api.maalearna.com.et
 
-Install the same `index.html`, `assets/`, logo, favicon and other public static assets alongside Laravel's existing files.
+Install the same `index.html`, `assets/`, logo, favicon and other public static assets alongside Laravel's existing files. Keep the release manifest and checksums outside the document root.
 
 **Do not copy the static site's `.htaccess` over Laravel's `.htaccess`. Do not overwrite Laravel's `public/index.php`.** Preserve the Laravel API routing and environment-specific files. The `/api/*` routes must continue to resolve to Laravel.
 
-Verify the package's `RELEASE_SOURCE.txt` against the approved source SHA and check `SHA256SUMS` before and after upload. Do not upload the repository, `node_modules`, development files or another app's build output.
+Verify the package's `RELEASE_SOURCE.txt` against the approved source SHA and check `SHA256SUMS` before upload. After copying, verify the deployed static assets against the manifest from the owner-controlled release folder. Do not upload the repository, `node_modules`, development files or another app's build output.
 
 Do not replace the workspace, shareholder portal, Admin or Finance document roots as part of this release.
 
