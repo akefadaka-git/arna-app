@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 type MetricItem = Record<string, unknown>;
 const props = defineProps<{ items: readonly MetricItem[]; locale: 'am' | 'en' }>();
 function value(item: MetricItem, key: string): string {
