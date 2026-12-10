@@ -62,6 +62,7 @@ test('shared header uses four identity rows and selected locale code', () => {
   assert.match(shellLayout, /aranaBrandLabels\.companyNameEn/);
   assert.match(shellLayout, /aranaBrandLabels\.tagline\[localeStore\.locale\]/);
   assert.match(language, /locale\.locale\.toUpperCase\(\)/);
+  assert.match(language, /aria-label=.*locale\.locale\.toUpperCase\(\).*triggerAriaLabel/s);
   assert.doesNotMatch(shellLayout, /PlatformAccessLinks variant="header"/);
   assert.match(shellLayout, /PlatformAccessLinks variant="sidebar"/);
   assert.match(shellLayout, /PlatformAccessLinks variant="footer"/);
