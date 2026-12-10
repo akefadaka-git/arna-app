@@ -37,6 +37,7 @@ test('launcher distinguishes no matches from no authorized applications', () => 
 test('launcher search and category controls have Amharic labels', () => {
   assert.match(labels, /searchLabel: 'አፕሊኬሽን ፈልግ'/);
   assert.match(labels, /categoryAllLabel: 'ሁሉም'/);
+  assert.match(labels, /navigation: \{ am: 'የተፈቀዱ መድረኮች', en: 'Your accessible platforms' \}/);
   assert.match(labels, /noResultsTitle:/);
 });
 

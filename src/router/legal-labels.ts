@@ -168,7 +168,7 @@
  * Every value in this file is Amharic. There is no English
  * user-facing string. The one Latin-script term that appears
  * anywhere in the Legal Center's user-facing text is the corporate
- * brand mark ("ARNA" in the shell's brand slot; "ማሴስ" in the
+ * brand mark ("ARNA" in the shell's brand slot; the short ARNA mark in the
  * Amharic-script brand labels). This file does not render the
  * brand — that is the shell's responsibility — so no Latin-script
  * string appears here at all.

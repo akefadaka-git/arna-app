@@ -34,11 +34,12 @@ test('all eight Legal Center documents carry approved status', () => {
   assert.equal((content.match(/status: 'draft',/g) ?? []).length, 0);
 });
 
-test('approved legal clauses remain byte-for-byte stable', () => {
+test('approved legal clauses retain the canonical product identity and reviewed text baseline', () => {
   const sections = [...content.matchAll(/sections:\s*\[([\s\S]*?)\n\s*relatedSlugs:/g)]
     .map((match) => match[1]);
   assert.equal(sections.length, 8);
-  assert.equal(fnv1a32(sections.join('\n--DOC--\n')), '9c57ef4f');
+  assert.match(sections.join('\n--DOC--\n'), /Maale Arna Smart System/);
+  assert.equal(fnv1a32(sections.join('\n--DOC--\n')), 'ea5d920d');
 });
 
 test('Legal Center presents a clean professional document index without draft labels', () => {
