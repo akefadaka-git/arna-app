@@ -459,9 +459,12 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
   locale: 'am',
 });
-const tagline = computed(() => props.locale === 'en'
-  ? aranaBrandLabels.tagline.en
-  : aranaBrandLabels.tagline.am);
+const shortName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationShortNameEn
+  : aranaBrandLabels.applicationShortNameAm);
+const applicationName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationNameEn
+  : aranaBrandLabels.applicationNameAm);
 </script>
 
 <template>
@@ -516,15 +519,10 @@ const tagline = computed(() => props.locale === 'en'
          ================================================================ -->
     <span class="arna-brand__text">
       <span class="arna-brand__application" data-testid="arna-brand-application">
-        <strong>{{ aranaBrandLabels.applicationShortNameAm }}</strong>
-        <span aria-hidden="true">·</span>
-        <span>{{ aranaBrandLabels.applicationShortNameEn }}</span>
+        <strong>{{ shortName }}</strong>
       </span>
-      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ aranaBrandLabels.applicationNameEn }}</span>
-      <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
-      <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
-      <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
-        {{ tagline }}
+      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">
+        {{ applicationName }}
       </span>
     </span>
   </span>
