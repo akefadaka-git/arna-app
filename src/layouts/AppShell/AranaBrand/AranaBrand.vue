@@ -390,9 +390,9 @@ names are rendered independently according to the active locale.
      the empty-alt convention, which is correct for a decorative
      image whose adjacent text carries the meaning.
 
-   · The corporate name and product name are read in document order
-     by screen readers: "ማሌ ዓርና ARNA". No new announcement is
-     introduced.
+   · The active-locale corporate and application names are read in
+     document order by screen readers. No duplicate bilingual
+     announcement is introduced.
 
    · No aria-label is set on the container. Setting one would require
      a container role (role="img" or similar), which would announce
