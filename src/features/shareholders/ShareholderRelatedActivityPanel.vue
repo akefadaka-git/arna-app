@@ -262,6 +262,7 @@ function electionClaimStatuses(proxy: ProxyAuthorization): string {
     </section>
     <section class="shareholder-related__section">
       <h3>{{ labels.transactions }}</h3>
+      <p v-if="props.holdings.length === 0" class="shareholder-related__muted">{{ labels.noTransactions }}</p>
       <div v-for="holding in props.holdings" :key="holding.id" class="shareholder-related__holding">
         <h4>{{ holding.share_class?.display_name ?? holding.share_class_id }}</h4>
         <div v-if="holding.entries?.length" class="shareholder-related__table-wrap">
