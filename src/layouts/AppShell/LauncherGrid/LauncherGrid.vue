@@ -274,9 +274,9 @@ function onRetry(): void {
 .launcher-grid__group-title {
   margin: 0 0 var(--arna-space-3);
   color: var(--arna-color-text-primary);
-  font-size: var(--arna-font-size-heading-sm);
+  font-size: var(--arna-font-size-heading-6);
   font-weight: var(--arna-font-weight-semibold);
-  line-height: var(--arna-line-height-heading);
+  line-height: var(--arna-line-height-heading-6);
   overflow-wrap: anywhere;
 }
 .launcher-grid__list {
