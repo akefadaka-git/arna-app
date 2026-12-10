@@ -259,11 +259,37 @@
 -->
 
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
+import type { Component } from 'vue';
+import { RouterLink } from 'vue-router';
 import { composeDocumentTitle } from '@/core/document-title';
+import { useAuthStore } from '@/stores/auth';
+import { useLocaleStore } from '@/stores/locale';
+import { FileCheck, Globe, PanelsTopLeft, ShieldCheck } from 'lucide-vue-next';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
+
+const auth = useAuthStore();
+const localeStore = useLocaleStore();
+const locale = computed(() => localeStore.locale);
+
+const adminModules = computed(() => {
+  const am = locale.value === 'am';
+  const items: Array<{ id: string; to: string; title: string; description: string; icon: Component }> = [];
+
+  if (auth.hasPermission('public-content.review')) {
+    items.push(
+      { id: 'corporate-site', to: '/admin/corporate-site', title: am ? 'የድርጅት ድረ-ገጽ' : 'Corporate website', description: am ? 'ገጾችን፣ የመነሻ ገጽ ክፍሎችን፣ ዜናዎችንና የሚዲያ ይዘቶችን ያስተዳድሩ።' : 'Manage corporate pages, homepage sections, news and media content.', icon: Globe },
+      { id: 'public-content', to: '/admin/public-content', title: am ? 'ይፋዊ ይዘት ግምገማ' : 'Public content review', description: am ? 'የህዝብ ግቤቶችንና የአርትዖት ጥያቄዎችን ይገምግሙ።' : 'Review public submissions and editorial moderation queues.', icon: FileCheck },
+      { id: 'public-site-layout', to: '/admin/public-site-layout', title: am ? 'የድረ-ገጽ አቀማመጥ' : 'Website layout', description: am ? 'የህዝብ ድረ-ገጹን ራስጌ፣ አሰሳ፣ ጎን አሞሌና ግርጌ ያዋቅሩ።' : 'Configure the public website header, navigation, sidebar and footer.', icon: PanelsTopLeft },
+    );
+  }
+  if (auth.hasAnyPermission(['audit.view', 'security-event.view'])) {
+    items.push({ id: 'audit-security', to: '/admin/audit-security', title: am ? 'ኦዲት እና ደህንነት' : 'Audit and security', description: am ? 'የኦዲት መዝገቦችንና የደህንነት ክስተቶችን ይመልከቱ።' : 'Inspect audit records and security events.', icon: ShieldCheck });
+  }
+  return items;
+});
 
 /*
  * The page's user-facing strings.
@@ -340,6 +366,35 @@ onMounted(() => {
         {{ labels.welcomeBody }}
       </p>
     </Card>
+
+    <section class="admin-dashboard-route__modules" :aria-label="locale === 'am' ? 'የአስተዳደር መሣሪያዎች' : 'Administration tools'">
+      <header class="admin-dashboard-route__modules-heading">
+        <h2>{{ locale === 'am' ? 'የአስተዳደር መሣሪያዎች' : 'Administration tools' }}</h2>
+        <p>{{ locale === 'am' ? 'በመለያዎ የተፈቀዱ የአስተዳደር ተግባራት።' : 'Administrative areas available to your account.' }}</p>
+      </header>
+
+      <div v-if="adminModules.length" class="admin-dashboard-route__module-grid">
+        <RouterLink
+          v-for="module in adminModules"
+          :key="module.id"
+          :to="module.to"
+          class="admin-dashboard-route__module-link"
+          :data-testid="'admin-module-' + module.id"
+        >
+          <component :is="module.icon" class="admin-dashboard-route__module-icon" :size="21" :stroke-width="1.8" aria-hidden="true" />
+          <span class="admin-dashboard-route__module-copy">
+            <strong>{{ module.title }}</strong>
+            <span>{{ module.description }}</span>
+          </span>
+          <span class="admin-dashboard-route__module-arrow" aria-hidden="true">↗</span>
+        </RouterLink>
+      </div>
+      <Card v-else data-testid="admin-dashboard-no-permissions">
+        <p class="admin-dashboard-route__welcome-body">
+          {{ locale === 'am' ? 'ለዚህ መለያ የተመደበ የአስተዳደር ፈቃድ አልተገኘም። የሚናና የፈቃድ ምደባዎን ከስርዓት አስተዳዳሪ ጋር ያረጋግጡ።' : 'No administrative permissions are assigned to this account. Ask a system administrator to verify your role and permission grants.' }}
+        </p>
+      </Card>
+    </section>
   </div>
 </template>
 
@@ -393,6 +448,104 @@ onMounted(() => {
   font-size: var(--arna-font-size-body);
   line-height: var(--arna-line-height-body);
   overflow-wrap: anywhere;
+}
+
+.admin-dashboard-route__modules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-4);
+}
+
+.admin-dashboard-route__modules-heading h2,
+.admin-dashboard-route__modules-heading p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-route__modules-heading h2 {
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-heading-5);
+  line-height: var(--arna-line-height-heading-5);
+  font-weight: var(--arna-font-weight-semibold);
+}
+
+.admin-dashboard-route__modules-heading p {
+  margin-top: var(--arna-space-1);
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body);
+}
+
+.admin-dashboard-route__module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--arna-space-4);
+}
+
+.admin-dashboard-route__module-link {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--arna-space-3);
+  min-width: 0;
+  padding: var(--arna-space-5);
+  color: var(--arna-color-text-primary);
+  text-decoration: none;
+  background: var(--arna-color-surface);
+  border: 1px solid var(--arna-color-border);
+  border-radius: var(--arna-radius-lg);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.admin-dashboard-route__module-link:hover {
+  border-color: var(--arna-color-border-strong);
+  transform: translateY(-1px);
+}
+
+.admin-dashboard-route__module-link:focus-visible {
+  outline: 3px solid var(--arna-color-state-focus-ring);
+  outline-offset: 3px;
+}
+
+.admin-dashboard-route__module-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--arna-color-text-primary);
+  background: var(--arna-color-surface-subtle);
+  border-radius: var(--arna-radius-md);
+  font-size: 1.25rem;
+}
+
+.admin-dashboard-route__module-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--arna-space-1);
+  min-width: 0;
+}
+
+.admin-dashboard-route__module-copy strong {
+  font-weight: var(--arna-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-route__module-copy span {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body-sm);
+  line-height: var(--arna-line-height-body);
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-route__module-arrow {
+  color: var(--arna-color-text-secondary);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 40rem) {
+  .admin-dashboard-route__module-link {
+    padding: var(--arna-space-4);
+  }
 }
 
 /* ============================================================================
