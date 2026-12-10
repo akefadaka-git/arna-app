@@ -16,8 +16,9 @@ interface SearchNavItem {
 
 interface Props {
   items: ReadonlyArray<SearchNavItem>;
+  mode?: 'all' | 'search' | 'breadcrumbs';
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { mode: 'all' });
 const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
@@ -111,13 +112,49 @@ function onSearchKeydown(event: KeyboardEvent): void {
   }
 }
 
-const breadcrumbs = computed(() => route.matched
-  .filter((record) => typeof record.meta.breadcrumb === 'string' || typeof record.meta.title === 'string')
-  .map((record) => ({
-    label: String(record.meta.breadcrumb ?? record.meta.title),
-    path: record.path,
-  }))
-  .filter((item, index, all) => index === 0 || item.path !== all[index - 1]?.path));
+function targetPath(item: SearchNavItem): string {
+  if (typeof item.to === 'string') return item.to;
+  if (item.to && typeof item.to === 'object' && 'path' in item.to && typeof item.to.path === 'string') return item.to.path;
+  if (item.to) return router.resolve(item.to).path;
+  return '';
+}
+
+const navigationBreadcrumbs = computed(() => {
+  const matches: Array<{ depth: number; chain: Array<{ label: string; path: string }> }> = [];
+  const visit = (items: ReadonlyArray<SearchNavItem>, parents: Array<{ label: string; path: string }>) => {
+    for (const item of items) {
+      const path = targetPath(item);
+      const chain = path ? [...parents, { label: displayLabel(item), path }] : parents;
+      const normalized = path.replace(/\\/$/, '');
+      if (path && (route.path === normalized || route.path.startsWith(normalized + '/'))) {
+        matches.push({ depth: normalized.length, chain });
+      }
+      const children = item.visibleChildren ?? item.children ?? [];
+      if (children.length) visit(children, chain);
+    }
+  };
+  visit(props.items, []);
+  return matches.sort((a, b) => b.depth - a.depth)[0]?.chain ?? [];
+});
+
+const breadcrumbs = computed(() => {
+  const fromNavigation = navigationBreadcrumbs.value;
+  if (fromNavigation.length) return fromNavigation;
+
+  const fromMeta = route.matched
+    .filter((record) => typeof record.meta.breadcrumb === 'string' || typeof record.meta.title === 'string')
+    .map((record) => ({
+      label: String(record.meta.breadcrumb ?? record.meta.title),
+      path: record.path,
+    }));
+  if (fromMeta.length) return fromMeta;
+
+  const segments = route.path.split('/').filter(Boolean);
+  return segments.map((segment, index) => ({
+    label: displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase()) }),
+    path: '/' + segments.slice(0, index + 1).join('/'),
+  }));
+});
 
 function openSearch(): void {
   if (!dialog.value || dialog.value.open) return;
@@ -163,7 +200,12 @@ function navigate(item: SearchNavItem): void {
 
 <template>
   <div ref="navigationRoot" class="app-header-navigation" data-testid="app-header-navigation">
-    <nav v-if="breadcrumbs.length" :aria-label="labels.breadcrumb" class="app-header-navigation__breadcrumbs">
+    <nav
+      v-if="mode !== 'search' && breadcrumbs.length"
+      :aria-label="labels.breadcrumb"
+      class="app-header-navigation__breadcrumbs"
+      data-testid="app-header-breadcrumbs"
+    >
       <ol>
         <li v-for="(crumb, index) in breadcrumbs" :key="`${crumb.path}-${index}`">
           <span :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined">{{ crumb.label }}</span>
@@ -172,30 +214,36 @@ function navigate(item: SearchNavItem): void {
       </ol>
     </nav>
 
-    <div class="app-header-navigation__search-control">
+    <div v-if="mode !== 'breadcrumbs'" class="app-header-navigation__search-control">
       <BaseButton
         type="button"
         variant="ghost"
         size="sm"
         class="app-header-navigation__search-trigger"
-        aria-labelledby="app-header-search-trigger-label"
-        aria-haspopup="dialog"
+        :aria-label="labels.triggerText"
+        :title="labels.triggerText"
+        data-tooltip
         data-testid="app-header-search-trigger"
+        aria-haspopup="dialog"
         @click="openSearch"
       >
         <BaseIcon name="search" size="sm" />
-        <span id="app-header-search-trigger-label" class="app-header-navigation__search-label">{{ labels.triggerText }}</span>
       </BaseButton>
-      <kbd class="app-header-navigation__search-shortcut">Ctrl / ⌘ K</kbd>
     </div>
 
-    <dialog ref="dialog" class="app-header-navigation__dialog" aria-labelledby="app-header-search-title" @close="onSearchDialogClose">
+    <dialog
+      v-if="mode !== 'breadcrumbs'"
+      ref="dialog"
+      class="app-header-navigation__dialog"
+      aria-labelledby="app-header-search-title"
+      @close="onSearchDialogClose"
+    >
       <form method="dialog" class="app-header-navigation__dialog-head">
         <div>
           <h2 id="app-header-search-title">{{ labels.title }}</h2>
           <p>{{ labels.description }}</p>
         </div>
-        <BaseButton type="button" variant="ghost" size="sm" :aria-label="labels.close" @click="closeSearch">
+        <BaseButton type="button" variant="ghost" size="sm" :aria-label="labels.close" :title="labels.close" @click="closeSearch">
           <BaseIcon name="close" size="md" />
         </BaseButton>
       </form>
@@ -245,6 +293,7 @@ function navigate(item: SearchNavItem): void {
   gap: var(--arna-space-3);
   min-width: 0;
   width: 100%;
+  justify-content: flex-end;
 }
 .app-header-navigation__breadcrumbs {
   min-width: 0;
@@ -285,14 +334,7 @@ function navigate(item: SearchNavItem): void {
   flex-shrink: 0;
 }
 .app-header-navigation__search-label {
-  display: inline;
-}
-.app-header-navigation__search-shortcut {
-  padding: 1px var(--arna-space-1);
-  border: 1px solid var(--arna-color-border-subtle);
-  border-radius: var(--arna-radius-sm);
-  color: var(--arna-color-text-muted);
-  font-size: var(--arna-font-size-caption);
+  display: none;
 }
 .app-header-navigation__dialog {
   width: min(42rem, calc(100vw - 2rem));
@@ -376,12 +418,8 @@ function navigate(item: SearchNavItem): void {
   text-align: center;
 }
 @media (max-width: 767px) {
-  .app-header-navigation__search-label,
-  .app-header-navigation__search-trigger kbd {
-    display: none;
-  }
   .app-header-navigation__breadcrumbs {
-    display: none;
+    overflow-x: auto;
   }
 }
 @media (forced-colors: active) {
