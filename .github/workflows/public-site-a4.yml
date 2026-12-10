@@ -7,7 +7,10 @@ on:
     paths:
       - "docs/public-site/**"
       - "public-entry/**"
+      - "public/.htaccess"
       - "src/public-site/**"
+      - "src/layouts/PublicSiteHeader.vue"
+      - "src/layouts/PublicSiteFooter.vue"
       - "src/features/public-site/**"
       - "src/router/pages/AdminCorporateSiteRoute.vue"
       - "tests/public-build-smoke.test.mjs"
