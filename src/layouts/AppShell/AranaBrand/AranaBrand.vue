@@ -607,17 +607,6 @@ const tagline = computed(() => props.locale === 'en'
   white-space: nowrap;
 }
 
-/* The same company line is localized through the active locale. */
-.arna-brand__company--am {
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-  font-weight: var(--arna-font-weight-medium);
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .arna-brand__tagline {
   color: var(--arna-color-text-muted);
   font-size: 10px;
