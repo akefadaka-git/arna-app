@@ -348,3 +348,10 @@ export const listFavorites = () => filesApi.listFavorites();
 export const toggleFavorite = (id: number) => filesApi.toggleFavorite(id);
 export const createFileShare = (id: number, payload: filesApi.FileShareRequest) => filesApi.createFileShare(id, payload);
 export const revokeFileShare = (shareId: number) => filesApi.revokeFileShare(shareId);
+
+export const listFileShares = (id: number) => filesApi.listFileShares(id);
+export const setFolderPermission = (
+  id: number,
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'; enabled: boolean },
+) => filesApi.setFolderPermission(id, payload);
+export const accessPublicShare = (token: string, password?: string) => filesApi.accessPublicShare(token, password);
