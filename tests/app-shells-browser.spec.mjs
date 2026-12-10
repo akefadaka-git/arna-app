@@ -45,11 +45,7 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('arna-brand-application')).toContainText('ዓርና');
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
-    const platformHeader = page.getByTestId('platform-access-header');
-    await expect(platformHeader).toBeVisible();
-    await platformHeader.locator('summary').click();
-    await expect(platformHeader.locator('a[href="https://finance.maalearna.com.et"]')).toBeVisible();
-    await platformHeader.locator('summary').click();
+    await expect(page.getByTestId('platform-access-header')).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 960 });
     await expect(page.getByTestId('platform-access-sidebar').first()).toBeVisible();
     await expect(page.getByTestId('platform-access-footer')).toBeVisible();
