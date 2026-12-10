@@ -243,6 +243,7 @@ test('public corporate experience composes reusable branded visual primitives an
   assert.match(renderer, /<CorporateFeatureCard/);
   assert.match(renderer, /<CorporateMetricGrid/);
   assert.match(renderer, /<CorporateMapWidget/);
+  assert.match(renderer, /'latitude', 'longitude', 'lat', 'lng', 'lon'/);
   assert.match(renderer, /<CorporateActionButton/);
   assert.match(abstractArtwork, /prefers-reduced-motion/);
   assert.match(sectionHeading, /corporate-section-heading/);
