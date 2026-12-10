@@ -489,6 +489,25 @@ export function setFolderPermission(
 ): Promise<unknown> {
   return api.put<unknown>(`/api/files/folders/${id}/permissions`, payload);
 }
-export function accessPublicShare(token: string, password?: string): Promise<unknown> {
-  return api.post<unknown>(`/api/public/file-shares/${token}`, password ? { password } : {});
+export interface PublicFileShareMetadata {
+  readonly id: number;
+  readonly name: string;
+  readonly mime_type: string;
+  readonly size: number;
+  readonly created_at: string | null;
+}
+
+export function accessPublicShare(token: string, password?: string): Promise<PublicFileShareMetadata> {
+  return api.post<PublicFileShareMetadata>(
+    `/api/public/file-shares/${encodeURIComponent(token)}`,
+    password ? { password } : {},
+  );
+}
+
+/** Password-protected downloads must use POST; credentials never enter the URL. */
+export function downloadPublicShare(token: string, password?: string): Promise<Blob> {
+  return api.postDownload(
+    `/api/public/file-shares/${encodeURIComponent(token)}/download`,
+    password ? { password } : {},
+  );
 }
