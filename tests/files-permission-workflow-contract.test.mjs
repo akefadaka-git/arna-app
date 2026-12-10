@@ -58,6 +58,15 @@ test('Files list uses server-side pagination, search and tenant recycle-bin APIs
   assert.match(service, /filesApi\.listTrashedFiles\(query\)/);
 });
 
+
+test('file rename uses the canonical metadata update endpoint and permission gate', () => {
+  assert.match(detail, /<PermissionGate permission="file\.update">[\s\S]*?file-detail-view-rename/);
+  assert.match(detail, /updateFile\(current\.id, \{ original_name: nextName \}\)/);
+  assert.match(detail, /labels\.renameErrorMessage/);
+  assert.match(service, /filesApi\.updateFile\(id, payload\)/);
+  assert.match(api, /original_name\?: string/);
+});
+
 test('force-delete documentation matches the backend permission contract', () => {
   assert.match(api, /backend authorizes this operation with file\.force_delete/i);
   assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
