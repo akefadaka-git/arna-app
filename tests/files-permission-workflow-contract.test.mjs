@@ -111,10 +111,24 @@ test('folder, tag, favorite and secure-share APIs remain typed and tenant worksp
     'moveFileToFolder', 'listTags', 'createTag', 'assignFileTags',
     'listFavorites', 'toggleFavorite', 'createFileShare', 'revokeFileShare',
   ]) {
-    assert.match(api, new RegExp(`export function ${operation}\\\\b`));
-    assert.match(service, new RegExp(`export const ${operation}\\\\b`));
+    assert.match(api, new RegExp(`export function ${operation}\\b`));
+    assert.match(service, new RegExp(`export const ${operation}\\b`));
   }
   assert.match(api, /token: string/);
   assert.match(api, /scope: 'view' \| 'download'/);
   assert.match(api, /expires_at: string/);
+});
+
+
+test('Files workspace UI gates folders, tags, favorites and sharing by permission', async () => {
+  const panel = await readFile(new URL('../src/features/files/FilesListView/FileWorkspacePanel.vue', import.meta.url), 'utf8');
+  assert.match(list, /<FileWorkspacePanel :files="files"\s*\/>/);
+  assert.match(panel, /can\('file\.folder\.view'\)/);
+  assert.match(panel, /can\('file\.folder\.manage'\)/);
+  assert.match(panel, /can\('file\.tag\.manage'\)/);
+  assert.match(panel, /can\('file\.tag\.assign'\)/);
+  assert.match(panel, /can\('file\.favorite'\)/);
+  assert.match(panel, /can\('file\.share'\)/);
+  assert.match(panel, /revokeFileShare\(shareId\)/);
+  assert.match(panel, /setFolderPermission\(/);
 });
