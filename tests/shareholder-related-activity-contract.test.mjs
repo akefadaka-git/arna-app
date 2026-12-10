@@ -51,3 +51,11 @@ test('cross-repository acceptance workflows pin the exact API integration head',
   assert.ok(financeWorkflow.includes(expectedApiSha));
   assert.ok(filesWorkflow.includes(expectedApiSha));
 });
+
+
+test('shareholder governance APIs are tenant-filtered by the selected shareholder', () => {
+  const attendanceApi = read('../src/features/governance/attendance-api.ts');
+  const proxyApi = read('../src/features/governance/proxy-api.ts');
+  assert.match(attendanceApi, /governance\/shareholders\/\$\{shareholderId\}\/meeting-attendance/);
+  assert.match(proxyApi, /shareholder_id: shareholderId/);
+});
