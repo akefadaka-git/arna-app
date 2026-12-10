@@ -894,8 +894,8 @@ function onToggleClick(): void {
   .app-header__actions {
     grid-area: actions;
     justify-content: flex-end;
-    max-width: min(48vw, 21rem);
-    overflow-x: auto;
+    max-width: none;
+    overflow: visible;
     padding-block: 0;
   }
 }
