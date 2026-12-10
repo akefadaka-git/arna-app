@@ -24,6 +24,13 @@ const publicEntry = readFileSync(new URL('../public-entry/index.html', import.me
 const feed = readFileSync(new URL('../src/public-site/components/CorporateEntryFeed.vue', import.meta.url), 'utf8');
 const inquiryForm = readFileSync(new URL('../src/public-site/components/CorporateInquiryForm.vue', import.meta.url), 'utf8');
 const opportunityForm = readFileSync(new URL('../src/public-site/components/CorporateOpportunityForm.vue', import.meta.url), 'utf8');
+const abstractArtwork = readFileSync(new URL('../src/public-site/components/CorporateAbstractArtwork.vue', import.meta.url), 'utf8');
+const sectionHeading = readFileSync(new URL('../src/public-site/components/CorporateSectionHeading.vue', import.meta.url), 'utf8');
+const actionButton = readFileSync(new URL('../src/public-site/components/CorporateActionButton.vue', import.meta.url), 'utf8');
+const featureCard = readFileSync(new URL('../src/public-site/components/CorporateFeatureCard.vue', import.meta.url), 'utf8');
+const metricGrid = readFileSync(new URL('../src/public-site/components/CorporateMetricGrid.vue', import.meta.url), 'utf8');
+const mapWidget = readFileSync(new URL('../src/public-site/components/CorporateMapWidget.vue', import.meta.url), 'utf8');
+const homeStatus = readFileSync(new URL('../src/public-site/components/CorporateHomeStatus.vue', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -218,4 +225,48 @@ test('public layout consumes the published CMS layout config for header brand, s
     'config.page_template_assignments?.[route.path]',
     'config.template_library?.[assignedTemplate]',
   ]) assert.ok(layout.includes(contract), `public layout does not consume ${contract}`);
+});
+
+
+test('public corporate experience composes reusable branded visual primitives and data-driven widgets', () => {
+  assert.match(renderer, /<CorporateAbstractArtwork/);
+  assert.match(renderer, /<CorporateSectionHeading/);
+  assert.match(renderer, /<CorporateFeatureCard/);
+  assert.match(renderer, /<CorporateMetricGrid/);
+  assert.match(renderer, /<CorporateMapWidget/);
+  assert.match(renderer, /<CorporateActionButton/);
+  assert.match(abstractArtwork, /prefers-reduced-motion/);
+  assert.match(sectionHeading, /corporate-section-heading/);
+  assert.match(actionButton, /resolveCorporateMediaUrl/);
+  assert.match(actionButton, /noopener noreferrer/);
+  assert.match(featureCard, /loading="lazy"/);
+  assert.match(metricGrid, /value\(item, 'value'\)/);
+  assert.match(mapWidget, /openstreetmap\.org\/export\/embed\.html/);
+  assert.match(mapWidget, /latitude < -90 \|\| latitude > 90/);
+  assert.match(mapWidget, /longitude < -180 \|\| longitude > 180/);
+  assert.match(mapWidget, /loading="lazy"/);
+  assert.match(homePageContent, /!hasHero/);
+  assert.match(homePageContent, /corporate-home-fallback-hero/);
+  assert.match(homeStatus, /corporate-home-unpublished/);
+  assert.match(feed, /group\.entries\.length > 0 \|\| group\.failed/);
+});
+
+test('Admin CMS edits structured widget data and previews the exact shared public renderer', () => {
+  for (const type of ['metric_grid', 'location_map', 'timeline', 'gallery', 'call_to_action']) {
+    assert.ok(admin.includes(`value="${type}"`), `Admin CMS is missing the ${type} section type`);
+  }
+  for (const field of ['item.value', 'item.label', 'item.latitude', 'item.longitude', 'item.location', 'item.image_url', 'item.url']) {
+    assert.ok(admin.includes(field), `Admin CMS is missing structured widget field ${field}`);
+  }
+  assert.match(admin, /<CorporateContentRenderer/);
+  assert.match(admin, /:sections="sectionsDraft"/);
+  assert.match(admin, /:locale="pagePreviewLocale"/);
+});
+
+test('public corporate navigation and footer never fall back to mixed-language labels', () => {
+  assert.match(header, /return value\[props\.locale\] \|\| ''/);
+  assert.match(header, /menuOpen/);
+  assert.match(header, /aria-expanded="menuOpen"/);
+  assert.match(footer, /return value\?\.\[props\.locale\] \|\| ''/);
+  assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
 });
