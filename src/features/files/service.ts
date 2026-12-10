@@ -270,6 +270,21 @@ export function updateFile(id: number, payload: UpdateFileRequest): Promise<File
   return filesApi.updateFile(id, payload);
 }
 
+export function uploadNewVersionViaApi(id: number) {
+  return async (file: File, context: UploadContext): Promise<UploadedFile> => {
+    const options: ApiRequestOptions = {};
+    (options as { signal?: AbortSignal }).signal = context.signal;
+    (options as {
+      onUploadProgress?: (progress: { loaded: number; total?: number }) => void;
+    }).onUploadProgress = (progress) => {
+      if (!progress.total) return;
+      context.onProgress(Math.min(100, Math.round((progress.loaded / progress.total) * 100)));
+    };
+    const resource = await filesApi.createFileVersion(id, file, options);
+    return toUploaderFile(resource);
+  };
+}
+
 /**
  * Fetch a file's full version history, oldest first.
  */
