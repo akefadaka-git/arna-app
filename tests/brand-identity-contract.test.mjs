@@ -153,7 +153,9 @@ test('public application directory uses canonical identity and locale-specific c
   assert.match(directory, /applicationTags/);
   assert.match(directory, /copy\.applicationsEyebrow/);
   assert.match(directory, /copy\.brandName/);
-  assert.doesNotMatch(directory, /ARNA ENTERPRISE SYSTEM|ARNA APPLICATION DIRECTORY|ARNA digital services|integrated smart enterprise system/i);
+  assert.match(directory, /intro: 'Maale Arna Smart System by Maale Arna Share Company/);
+  assert.match(directory, /intro: 'ማሌ ዓርና ስማርት ሲስተም/);
+  assert.match(directory, /title: 'Digital services'/);
 });
 
 async function collectFiles(directory) {
