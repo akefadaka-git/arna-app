@@ -435,6 +435,7 @@ import AppFooter from '@/layouts/AppShell/AppFooter';
 import AranaFooterContent from '@/layouts/AppShell/AranaFooterContent';
 import AppMobileDrawer from '@/layouts/AppShell/AppMobileDrawer';
 import PlatformAccessLinks from '@/layouts/AppShell/PlatformAccessLinks.vue';
+import { aranaBrandLabels } from '@/router/shell-labels';
 
 interface Props {
   /**
@@ -672,6 +673,14 @@ function onMaintenanceDismiss(): void {
         </slot>
       </template>
 
+      <template #identity>
+        {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
+      </template>
+
+      <template #tagline>
+        {{ aranaBrandLabels.tagline[localeStore.locale] }}
+      </template>
+
       <template #nav>
         <AppHeaderNavigation :items="navItems" />
         <slot name="breadcrumbs" />
@@ -679,8 +688,6 @@ function onMaintenanceDismiss(): void {
 
       <template #actions>
         <slot name="header-actions" />
-        <PlatformAccessLinks variant="header" :applications="launcherStore.applications" :locale="localeStore.locale" />
-
         <CalendarPreferenceControl />
 
         <NotificationsBell
