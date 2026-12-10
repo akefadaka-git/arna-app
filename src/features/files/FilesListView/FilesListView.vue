@@ -608,9 +608,7 @@ function formatDate(iso: string | undefined): string {
  * without a signature change at the call site.
  */
 function rowActionsFor(_file: FileResource) {
-  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [
-    { key: 'view', label: props.labels.actionView, icon: 'eye' },
-  ];
+  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [];
   if (statusFilter.value === 'deleted') {
     if (authStore.permissions.includes('file.restore')) {
       actions.push({ key: 'restore', label: props.labels.actionRestore, icon: 'rotate-ccw' });
@@ -619,6 +617,7 @@ function rowActionsFor(_file: FileResource) {
       actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'trash-2', variant: 'danger' });
     }
   } else {
+    actions.push({ key: 'view', label: props.labels.actionView, icon: 'eye' });
     if (authStore.permissions.includes('file.download')) {
       actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
     }
@@ -869,7 +868,9 @@ async function onUploadCompleted(): Promise<void> {
         >
           <!-- Name -->
           <template #cell:name="{ row }">
+            <span v-if="statusFilter === 'deleted'">{{ asFile(row).original_name }}</span>
             <RouterLink
+              v-else
               class="files-list-view__name-link"
               :to="`/files/${asFile(row).id}`"
             >{{ asFile(row).original_name }}</RouterLink>
