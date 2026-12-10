@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: c865aa011d24e6d822a3ed8b181d2e60a9203353
+      API_SHA: d2a37bc751d7356c3d4834c8f9fbce604d315492
       APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
