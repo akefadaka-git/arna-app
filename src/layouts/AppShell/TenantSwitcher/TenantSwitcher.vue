@@ -178,6 +178,8 @@ interface Props {
    * Consumer-supplied, translated labels. Required.
    */
   labels: TenantSwitcherLabels;
+  /** Hide the tenant name in compact shell chrome; retain it in the menu. */
+  compact?: boolean;
 }
 
 /*
@@ -186,7 +188,7 @@ interface Props {
  * unwraps props there. Dropping the binding satisfies `noUnusedLocals`
  * without changing the runtime.
  */
-defineProps<Props>();
+withDefaults(defineProps<Props>(), { compact: false });
 
 const emit = defineEmits<{
   /**
@@ -320,6 +322,7 @@ function onSelect(key: string): void {
           :aria-expanded="ariaExpanded"
           :aria-controls="ariaControls"
           :aria-label="labels.triggerAriaLabel"
+          :title="labels.triggerAriaLabel"
           data-testid="tenant-switcher-trigger"
           @click="toggle"
         >
@@ -330,7 +333,7 @@ function onSelect(key: string): void {
               class="tenant-switcher__icon"
             />
             <span
-              v-if="effectiveTenantName"
+              v-if="!compact && effectiveTenantName"
               class="tenant-switcher__name"
               :title="effectiveTenantName"
               data-testid="tenant-switcher-name"
