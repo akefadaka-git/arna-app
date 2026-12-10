@@ -354,6 +354,26 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   );
   expect(foreignDividendHistory.status).toBe(404);
 
+  const shareholderAttendance = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/shareholders/' + fixtureConfig.shareholderId + '/meeting-attendance',
+  );
+  expect(shareholderAttendance.status).toBe(200);
+  expect(Array.isArray(shareholderAttendance.body?.data)).toBe(true);
+
+  const foreignAttendance = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/shareholders/' + fixtureConfig.foreignShareholderId + '/meeting-attendance',
+  );
+  expect(foreignAttendance.status).toBe(404);
+
+  const shareholderProxies = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/proxy-authorizations?shareholder_id=' + fixtureConfig.shareholderId,
+  );
+  expect(shareholderProxies.status).toBe(200);
+  expect(Array.isArray(shareholderProxies.body?.data)).toBe(true);
+
   const holdingLedger = await requestApi(
     page, fixtureConfig.ownerToken,
     '/api/share-holdings?shareholder_id=' + fixtureConfig.shareholderId + '&include_entries=true',
