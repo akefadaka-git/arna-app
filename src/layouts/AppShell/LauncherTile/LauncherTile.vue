@@ -6,7 +6,7 @@ export type LauncherTileTarget = '_self' | '_blank';
 import { computed } from 'vue';
 import { useLocaleStore } from '@/stores/locale';
 import type { LauncherApplication } from '@/stores/launcher';
-import { getApplicationIdentity } from '@/brand/application-identities';
+import { getApplicationIdentity, isAuthenticatedApplicationIdentity } from '@/brand/application-identities';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import type { IconName } from '@/components/primitives/BaseIcon';
 
@@ -22,7 +22,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const locale = useLocaleStore();
 
-const identity = computed(() => getApplicationIdentity(props.application.slug));
+const identity = computed(() => {\n  const candidate = getApplicationIdentity(props.application.slug);\n  return isAuthenticatedApplicationIdentity(candidate) ? candidate : undefined;\n});
 const displayName = computed<string>(() => {
   const am = props.application.name_am;
   const en = props.application.name_en;
