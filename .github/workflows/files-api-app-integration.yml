@@ -7,10 +7,13 @@ on:
       - "src/features/files/**"
       - "src/router/routes-base.ts"
       - "src/core/api/client.ts"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/portal/**"
       - "tests/files-permission-workflow-contract.test.mjs"
       - ".github/workflows/files-api-app-integration.yml"
   push:
-    branches: ["fix/files-permission-workflow-a3.1"]
+    branches: ["fix/files-permission-workflow-a3.1", "integration/shareholder-governance-current-main-2026-12-10"]
     paths:
       - "src/features/files/**"
       - "src/router/routes-base.ts"
@@ -26,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 8b524492790188e1972e1a6cf5ec673b98129d6e
+      API_SHA: 8e452eed41c37405fc1752e379c9d758591f911f
       APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
