@@ -12,6 +12,7 @@ on:
       - "src/features/portal/**"
       - ".github/workflows/files-api-app-integration.yml"
       - "tests/files-permission-workflow-contract.test.mjs"
+      - "tests/shareholder-related-activity-contract.test.mjs"
       - ".github/workflows/files-api-app-integration.yml"
   push:
     branches: ["fix/files-permission-workflow-a3.1", "integration/shareholder-governance-current-main-2026-12-10"]
@@ -19,7 +20,11 @@ on:
       - "src/features/files/**"
       - "src/router/routes-base.ts"
       - "src/core/api/client.ts"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/portal/**"
       - "tests/files-permission-workflow-contract.test.mjs"
+      - "tests/shareholder-related-activity-contract.test.mjs"
       - ".github/workflows/files-api-app-integration.yml"
 
 permissions:
@@ -88,6 +93,10 @@ jobs:
           echo "Actual API SHA:   $actual_api"
           test "$actual_app" = "$APP_SHA"
           test "$actual_api" = "$API_SHA"
+
+      - name: Verify shareholder detail and exact API SHA contract
+        working-directory: app
+        run: node --test tests/shareholder-related-activity-contract.test.mjs
 
       - name: Set up PHP 8.3 and MySQL extensions
         uses: shivammathur/setup-php@v2
