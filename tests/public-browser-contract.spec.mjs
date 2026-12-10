@@ -213,7 +213,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveTitle('ዓርና — የድርጅት ድረ-ገጽ — Maale Arna | Official Website');
     await expectNoSeriousAccessibilityViolations(page, 'English CMS homepage');
 
-    await page.getByRole('button', { name: 'አማርኛ' }).click();
+    await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
     await expect(page).toHaveURL(/locale=am/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'am');
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት።');
