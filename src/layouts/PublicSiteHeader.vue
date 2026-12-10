@@ -27,12 +27,12 @@ const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
   verification: 'Document verification',
   legal: 'Legal information',
-  switchLocale: 'አማርኛ',
+  switchLocale: 'Switch language to Amharic',
 } : {
   navigation: 'ዋና አሰሳ',
   verification: 'ሰነድ ማረጋገጫ',
   legal: 'ሕጋዊ መረጃ',
-  switchLocale: 'English',
+  switchLocale: 'Switch language to English',
 });
 function isAuthenticatedPlatformLink(href: string): boolean {
   try {
@@ -74,11 +74,11 @@ function switchLocaleRoute(): Record<string, unknown> {
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
         </nav>
-        <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">
-          {{ copy.switchLocale }}
+        <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale"  :aria-label="copy.switchLocale" :title="copy.switchLocale" @click="emit('switch-locale')">
+          {{ locale.toUpperCase() }}
         </button>
-        <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
-          {{ copy.switchLocale }}
+        <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="copy.switchLocale" :title="copy.switchLocale">
+          {{ locale.toUpperCase() }}
         </RouterLink>
       </div>
     </div>
