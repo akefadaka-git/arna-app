@@ -145,72 +145,26 @@
  *   PortalLayout) bound AppShell's `#brand` slot to nothing, so the
  *   header's brand region rendered empty in both builds.
  *
- *   The approved corporate identity, confirmed by the brand owner
- *   for this CR, is:
+ *   The canonical application identity is Maale Arna Smart System
+ *   (Amharic: ማሌ ዓርና ስማርት ሲስተም). The active locale controls
+ *   every visible brand string. The Amharic lockup uses ዓርና; the
+ *   English lockup uses ARNA. The legal company name is displayed in
+ *   the matching language only when the shell has room for it.
  *
- *       ማሌ ዓርና ስማርት ሲስተም
- *       ("Maale Arna Smart System (ARNA)")
+ * After (v2.0.0):
+ *   `aranaBrandLabels` provides the company name, full application
+ *   name, short application name and tagline in Amharic and English.
+ *   AranaBrand.vue selects one locale and does not render both
+ *   language variants in the same brand lockup.
  *
- *   The header's brand region cannot render this in full at any
- *   realistic width — the full string exceeds the mobile budget. A
- *   derived short form is used (see After).
+ *   The full application display name is Maale Arna Smart System.
+ *   The Amharic display form is ማሌ ዓርና ስማርት ሲስተም.
  *
- * After (v1.9.0):
- *   A new exported const `aranaBrandLabels` is added:
- *
- *       aranaBrandLabels = {
- *         corporateName:         'ማሌ ዓርና',
- *         productName:           'ዓርና',
- *         applicationNameEn: 'Maale Arna Smart System',
-   applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
- *       } as const;
- *
- *   The header renders the two-line short form:
- *
- *       corporateName   ← line 1
- *       productName     ← line 2
- *
- *   The full approved string is exported alongside, for surfaces
- *   with more room (page titles, document.title, About panels,
- *   future legal/attribution chrome). Exporting it here keeps the
- *   full identity in one file; a consumer that needs the entire
- *   string does not have to reassemble it from parts.
- *
- *   The strings are CORPORATE-APPROVED. They are NOT added to this
- *   file's §"Native-speaker review needed" list — that list holds
- *   strings awaiting native review, and these have already received
- *   it. They are also not translatable: they are proper nouns. There
- *   is no English locale for them.
+ *   These values are canonical display labels. They are not alternate
+ *   product identities, and they are not inferred from environment
+ *   variables or API-provided application metadata.
  *
  * -----------------------------------------------------------------------------
- * Why the header short form is ማሌ ዓርና + ARNA (not the descriptive form)
- * -----------------------------------------------------------------------------
- * Three short forms were considered:
- *
- *   (1)  ማሌ ዓርና           ← line 1
- *        ARNA              ← line 2
- *
- *   (2)  ማሌ ዓርና           ← line 1
- *        ስማርት ሲስተም        ← line 2
- *
- *   (3)  ARNA              (single line — product only)
- *
- * Option (1) is chosen because:
- *   · ARNA is the parenthetical abbreviation in the approved corporate
- *     string, so it is the officially sanctioned short form;
- *   · it fits comfortably in the header's brand region at every
- *     supported viewport (the mobile budget was measured against
- *     both lines and clears by a healthy margin);
- *   · it matches the convention that most enterprise shells follow
- *     — organization name on line 1, product code on line 2.
- *
- * Option (2) was rejected: ስማርት ሲስተም is a descriptive phrase, not a
- * product mark, and it renders ~30% wider than ARNA at the same
- * point size — closing the mobile budget to near zero.
- *
- * Option (3) was rejected: it drops the corporate identity, which is
- * exactly what the header is meant to establish.
- *
  * -----------------------------------------------------------------------------
  * Why this file, not the component
  * -----------------------------------------------------------------------------
@@ -990,8 +944,9 @@
  * Seven constants, in six groups:
  *
  *   1. Brand identity — shared by both builds.
- *          aranaBrandLabels: { corporateName, productName,
- *                              applicationNameEn }
+ *          aranaBrandLabels: { companyNameEn, companyNameAm,
+ *            applicationNameEn, applicationNameAm,
+ *            applicationShortNameEn, applicationShortNameAm, tagline }
  *
  *   2. Footer content — shared by both builds.
  *          aranaFooterLabels: { copyrightTemplate, legalLinkLabel,
@@ -1153,12 +1108,9 @@
  *     'ዓርና'                          — the application name
  *     'ማሌ ዓርና ስማርት ሲስተም' — the full application name
  *
- * These are PROPER NOUNS, not translatable strings. There is no
- * English locale for them — the "English" form of 'ማሌ ዓርና' is not a
- * translation, it is a Latin-script transliteration used only when
- * the surrounding interface language requires it (e.g. an English
- * email). The Amharic form is the canonical form and is what this
- * file exports.
+ * The application and company names have Amharic and English
+ * display forms. The shell selects the matching form using the active
+ * locale and renders only that language.
  *
  * The application and corporate identity strings are owner-directed and are not part of the
  * native-speaker review queue. A reviewer who believes one of them is
@@ -1367,10 +1319,9 @@ import type {
  *     ማሌ ዓርና ስማርት ሲስተም
  *     ("Maale Arna Smart System (ARNA)")
  *
- * `corporateName` and `productName` are the header's short form — the
- * organization name on line 1, the parenthetical abbreviation on
- * line 2. See the CR-BRAND1 block at the top of this file for why the
- * header uses the short form rather than the full string.
+ * `applicationShortNameEn` and `applicationShortNameAm` are the
+ * locale-specific short application marks. `companyNameEn` and
+ * `companyNameAm` provide the legal company name when needed.
  *
  * `applicationNameEn` and `applicationNameAm` provide the full
  * application display name in the active interface language.
