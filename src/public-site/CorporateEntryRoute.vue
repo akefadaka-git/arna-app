@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 const route = useRoute();
+const router = useRouter();
 const entry = ref<CorporatePublicEntry | null>(null);
 const locale = ref<CorporateLocale>('am');
 const loading = ref(true);
 const failed = ref(false);
+
+async function switchLocale(): Promise<void> {
+  const nextLocale: CorporateLocale = locale.value === 'am' ? 'en' : 'am';
+  const nextSlug = entry.value?.alternate_slug ?? String(route.params.slug);
+  await router.push(`/${nextLocale}/content/${String(route.params.type)}/${nextSlug}`);
+}
 
 async function load(): Promise<void> {
   const lang = route.params.locale;
@@ -46,11 +53,10 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <PublicSiteLayout :locale="locale" corporate>
+  <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
     <template #navigation>
       <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
-        <RouterLink :to="`/${locale === 'am' ? 'en' : 'am'}/content/${String(route.params.type)}/${entry?.alternate_slug ?? String(route.params.slug)}`">{{ locale === 'am' ? 'English' : 'አማርኛ' }}</RouterLink>
       </nav>
     </template>
     <div class="corporate-entry-route">
