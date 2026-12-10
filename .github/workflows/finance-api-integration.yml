@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "src/features/finance/**"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/portal/**"
       - "tests/finance-api-integration.spec.mjs"
       - "tests/integration/finance-api-seed.php"
       - "tests/fixtures/finance-api-integration.html"
@@ -18,6 +21,9 @@ on:
     branches: ["a3/**"]
     paths:
       - "src/features/finance/**"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/portal/**"
       - "tests/finance-api-integration.spec.mjs"
       - "tests/integration/finance-api-seed.php"
       - "tests/fixtures/finance-api-integration.html"
@@ -42,7 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 5cf8b6d141940acfd045cb5acd6adcba058c0948
+      API_SHA: b05f565100275460fdc00dad54ab8b769f829130
       APP_SHA: ${{ inputs.target_app_sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
@@ -86,7 +92,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 5cf8b6d141940acfd045cb5acd6adcba058c0948
+          ref: b05f565100275460fdc00dad54ab8b769f829130
           path: api
           persist-credentials: false
 
