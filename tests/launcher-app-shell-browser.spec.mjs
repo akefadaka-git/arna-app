@@ -1,0 +1,101 @@
+import { mkdirSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const baseUrl = process.env.APP_SHELLS_URL ?? 'http://127.0.0.1:4175/tests/fixtures/app-shells.html';
+const locales = [
+  { code: 'am', workspace: 'ወርክስፔስ', portal: 'ባለአክሲዮን ፖርታል', administration: 'አድሚንስትሬሽን' },
+  { code: 'en', workspace: 'Workspace', portal: 'Shareholder Portal', administration: 'Administration' },
+];
+const viewports = [
+  { width: 320, height: 740 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 640, height: 900 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 900 },
+  { width: 1440, height: 960 },
+];
+
+for (const locale of locales) {
+  test(`AppShell-mounted launcher: ${locale.code}, real shell width, responsive layout and complete Axe scan`, async ({ page }) => {
+    const runtimeErrors = [];
+    page.on('pageerror', (error) => runtimeErrors.push(error.stack || error.message));
+    page.on('console', (message) => { if (message.type() === 'error') runtimeErrors.push(message.text()); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}?surface=launcher`);
+    await page.evaluate((code) => {
+      localStorage.setItem('arna.locale', code);
+      document.documentElement.lang = code;
+    }, locale.code);
+    await page.reload();
+
+    await expect(page.getByTestId('app-shell-root')).toBeVisible();
+    await expect(page.getByTestId('app-shell-main')).toBeVisible();
+    await expect(page.getByTestId('app-shell-content')).toBeVisible();
+    await expect(page.getByTestId('app-shell-launcher-page')).toBeVisible();
+    await expect(page.getByTestId('launcher-grid-root')).toBeVisible();
+    await expect(page.getByTestId('launcher-tile-root')).toHaveCount(5);
+    await expect(page.getByRole('link', { name: new RegExp(locale.workspace) })).toHaveAttribute('href', 'https://app.maalearna.com.et');
+    await expect(page.getByRole('link', { name: new RegExp(locale.portal) })).toHaveAttribute('href', 'https://portal.maalearna.com.et');
+    await expect(page.locator('[data-testid="launcher-tile-identity"]')).toHaveCount(4);
+    await expect(page.locator('[data-identity="public-website"]')).toHaveCount(0);
+    await expect(page.locator('[data-identity="unbranded"]')).toHaveCount(1);
+
+    const screenshotDirectory = 'artifacts/visual-review/launcher-app-shell';
+    mkdirSync(screenshotDirectory, { recursive: true });
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport);
+      const dimensions = await page.evaluate(() => {
+        const main = document.querySelector('[data-testid="app-shell-main"]');
+        const content = document.querySelector('[data-testid="app-shell-content"]');
+        const grid = document.querySelector('[data-testid="launcher-grid-grid"]');
+        const rect = (element) => {
+          const box = element?.getBoundingClientRect();
+          return box ? { x: Math.round(box.x), width: Math.round(box.width), right: Math.round(box.right) } : null;
+        };
+        return {
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+          main: rect(main),
+          content: rect(content),
+          grid: rect(grid),
+        };
+      });
+      expect(dimensions.document, `horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(dimensions.grid?.width ?? 0).toBeGreaterThan(0);
+      expect(dimensions.grid.x).toBeGreaterThanOrEqual(0);
+      expect(dimensions.grid.right).toBeLessThanOrEqual(viewport.width + 1);
+      if (viewport.width === 1440) {
+        expect(dimensions.content.width, 'AppShell content should use the real desktop column, not the isolated fixture width').toBeGreaterThan(900);
+        expect(dimensions.grid.width, 'launcher grid should occupy the available desktop content width').toBeGreaterThan(850);
+      }
+      if ([390, 768, 1440].includes(viewport.width)) {
+        await page.screenshot({
+          path: `${screenshotDirectory}/launcher-${locale.code}-${viewport.width}.png`,
+          fullPage: true,
+        });
+      }
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const search = page.getByRole('searchbox', { name: 'አፕሊኬሽን ፈልግ' });
+    await expect(search).toBeVisible();
+    const searchRect = await search.boundingBox();
+    expect(searchRect.height).toBeGreaterThanOrEqual(48);
+    const categoryGroup = page.getByRole('group', { name: 'በምድብ ይምረጡ' });
+    await expect(categoryGroup).toBeVisible();
+    const categoryButtons = categoryGroup.getByRole('button');
+    for (let index = 0; index < await categoryButtons.count(); index += 1) {
+      const rect = await categoryButtons.nth(index).boundingBox();
+      expect(rect.height).toBeGreaterThanOrEqual(44);
+    }
+
+    const axe = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
+
+    expect(runtimeErrors, runtimeErrors.join('\\n')).toEqual([]);
+  });
+}
