@@ -21,6 +21,11 @@ export const routesFinance: RouteRecordRaw[] = [
         props: { labels: financeWorkspaceLabels },
         meta: { permission: 'finance.entity.view' },
       },
+      {
+        path: 'account',
+        name: 'finance-account-center',
+        component: () => import('@/features/account/AccountCenterView.vue'),
+      },
     ],
   },
 ];
