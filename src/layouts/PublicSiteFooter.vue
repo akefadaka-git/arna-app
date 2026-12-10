@@ -28,7 +28,7 @@ function isInternal(href: string): boolean {
   <footer class="public-site-layout__footer" data-testid="public-site-footer">
     <div v-if="columns.length" class="public-site-layout__footer-columns">
       <section v-for="column in columns" :key="column.id">
-        <h2 v-if="column.title">{{ label(column.title) }}</h2>
+        <h2 v-if="label(column.title)">{{ label(column.title) }}</h2>
         <template v-for="item in column.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)))" :key="item.id">
           <RouterLink v-if="isInternal(item.href)" :to="item.href">{{ label(item.label) }}</RouterLink>
           <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
