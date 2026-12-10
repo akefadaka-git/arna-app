@@ -37,7 +37,7 @@ function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
     )
     : [];
   const projects = Array.isArray(content(section).projects)
-    ? content(section).projects!.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item) && item.public_approved === true)
+    ? content(section).projects!.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item) && item.public_approved === true && ['title', 'body', 'description', 'summary', 'image_url', 'value', 'url', 'location'].some((key) => text(item[key]).trim() !== ''))
     : [];
   return [...cards, ...projects];
 }
