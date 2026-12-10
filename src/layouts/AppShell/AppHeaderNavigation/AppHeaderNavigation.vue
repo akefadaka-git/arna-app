@@ -216,7 +216,7 @@ function navigate(item: SearchNavItem): void {
 <template>
   <div ref="navigationRoot" class="app-header-navigation" data-testid="app-header-navigation">
     <nav
-      v-if="mode !== 'search' && breadcrumbs.length"
+      v-if="props.mode !== 'search' && breadcrumbs.length"
       :aria-label="labels.breadcrumb"
       class="app-header-navigation__breadcrumbs"
       data-testid="app-header-breadcrumbs"
@@ -229,7 +229,7 @@ function navigate(item: SearchNavItem): void {
       </ol>
     </nav>
 
-    <div v-if="mode !== 'breadcrumbs'" class="app-header-navigation__search-control">
+    <div v-if="props.mode !== 'breadcrumbs'" class="app-header-navigation__search-control">
       <BaseButton
         type="button"
         variant="ghost"
@@ -247,7 +247,7 @@ function navigate(item: SearchNavItem): void {
     </div>
 
     <dialog
-      v-if="mode !== 'breadcrumbs'"
+      v-if="props.mode !== 'breadcrumbs'"
       ref="dialog"
       class="app-header-navigation__dialog"
       aria-labelledby="app-header-search-title"
