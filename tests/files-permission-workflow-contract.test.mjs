@@ -111,8 +111,8 @@ test('folder, tag, favorite and secure-share APIs remain typed and tenant worksp
     'moveFileToFolder', 'listTags', 'createTag', 'assignFileTags',
     'listFavorites', 'toggleFavorite', 'createFileShare', 'revokeFileShare',
   ]) {
-    assert.match(api, new RegExp(`export function ${operation}\\b`));
-    assert.match(service, new RegExp(`export const ${operation}\\b`));
+    assert.ok(api.includes(`export function ${operation}(`), `Missing API function: ${operation}`);
+    assert.ok(service.includes(`export const ${operation} =`), `Missing service adapter: ${operation}`);
   }
   assert.match(api, /token: string/);
   assert.match(api, /scope: 'view' \| 'download'/);
