@@ -177,8 +177,9 @@ function proxyScopeLabel(value: string): string {
   return labels.value[value as keyof typeof labels.value] ?? value;
 }
 function proxyActivities(value: ProxyAuthorization['permitted_activities']): string {
+  if (typeof value === 'string') return value;
   if (Array.isArray(value)) return value.map((item) => labels.value[item as keyof typeof labels.value] ?? item).join(' · ');
-  return value ?? '—';
+  return '—';
 }
 function electionClaimStatuses(proxy: ProxyAuthorization): string {
   return proxy.entitlement_claims?.map((claim) => labels.value[claim.status as keyof typeof labels.value] ?? claim.status).join(' · ') || '—';
