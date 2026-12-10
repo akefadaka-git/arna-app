@@ -133,6 +133,8 @@ async function copyToken(): Promise<void> {
             <option value="file.download">ማውረድ</option>
             <option value="file.update">ማዘመን</option>
             <option value="file.delete">መሰረዝ</option>
+            <option value="file.force_delete">በቋሚነት መሰረዝ</option>
+            <option value="file.restore">መልሶ ማግኘት</option>
             <option value="file.share">ማጋራት</option>
           </select>
           <button type="button" :disabled="busy || selectedFolderId === null || !folderAccessUserId" @click="updateFolderAccess(true)">ፈቃድ ስጥ</button>
