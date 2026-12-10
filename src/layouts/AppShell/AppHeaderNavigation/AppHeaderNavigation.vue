@@ -61,14 +61,14 @@ const AMHARIC_DESTINATION_LABELS: Readonly<Record<string, string>> = {
 };
 
 function titleFromRouteId(id: string): string {
-  return id.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return id.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function displayLabel(item: SearchNavItem): string {
   const label = localeStore.locale === 'en'
     ? (ENGLISH_DESTINATION_LABELS[item.id] ?? item.label)
     : (AMHARIC_DESTINATION_LABELS[item.id] ?? item.label);
-  const containsEthiopic = /[\\u1200-\\u137F]/.test(label);
+  const containsEthiopic = /[\u1200-\u137F]/.test(label);
   if (localeStore.locale === 'en' && containsEthiopic) return titleFromRouteId(item.id);
   if (localeStore.locale === 'am' && !containsEthiopic) return AMHARIC_DESTINATION_LABELS[item.id] ?? 'ገጽ';
   return label;
@@ -174,7 +174,7 @@ const breadcrumbs = computed(() => {
         ? (meta.breadcrumbAm ?? meta.titleAm ?? meta.breadcrumb ?? meta.title)
         : (meta.breadcrumbEn ?? meta.titleEn ?? meta.breadcrumb ?? meta.title);
       if (typeof localized !== 'string') return null;
-      const containsEthiopic = /[\\u1200-\\u137F]/.test(localized);
+      const containsEthiopic = /[\u1200-\u137F]/.test(localized);
       if ((localeStore.locale === 'am' && !containsEthiopic) || (localeStore.locale === 'en' && containsEthiopic)) return null;
       return { label: localized, path: record.path };
     })
