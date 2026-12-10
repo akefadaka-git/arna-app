@@ -79,12 +79,16 @@
  -----------------------------------------------------------------------------
  Purpose
  -----------------------------------------------------------------------------
- The ARNA AppShell header bar. Renders a sticky chrome frame with
- three horizontal regions:
+ The ARNA AppShell header bar. Renders a normal-flow, non-sticky
+ four-row composition:
 
-   [brand]   [nav]   [actions]
+   1. Application identity and compact actions
+   2. Company identity with the ARNA geometric accent
+   3. Active-locale motto and icon-only search
+   4. Route-derived breadcrumb trail
 
- plus an optional mobile-menu toggle that is visible only at <640px.
+ The mobile-menu toggle shares the first row and remains available
+ below the desktop breakpoint.
 
  This is a FRAME. Every visible control in the header — the brand
  mark, the breadcrumbs, the notifications bell, the tenant switcher,
