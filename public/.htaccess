@@ -149,9 +149,12 @@
     #                           — 'unsafe-inline' supports Vue's
     #                             dynamic style bindings; see the
     #                             file header for the trade-off
-    #   img-src 'self' data: blob:
-    #                           — data: for inline SVG;
-    #                             blob: for FilePreview (Unit 10.11)
+    #   img-src 'self' data: blob: https://api.maalearna.com.et
+    #                           — data: for inline SVG; API origin for approved CMS media.
+    #   media-src 'self' blob: https://api.maalearna.com.et
+    #                           — approved video/audio assets served by the CMS API.
+    #   frame-src 'self' https://api.maalearna.com.et https://www.openstreetmap.org
+    #                           — PDF previews and the optional location map widget.
     #   font-src 'self'         — fonts are self-hosted (no CDN)
     #   connect-src 'self' https://api.maalearna.com.et
     #                           — approved API origin only
@@ -160,7 +163,7 @@
     #   form-action 'self'      — forms submit same-origin only
     #   frame-ancestors 'none'  — no embedding (also declared above)
     #
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.maalearna.com.et; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.maalearna.com.et; media-src 'self' blob: https://api.maalearna.com.et; frame-src 'self' https://api.maalearna.com.et https://www.openstreetmap.org; font-src 'self'; connect-src 'self' https://api.maalearna.com.et; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 </IfModule>
 
