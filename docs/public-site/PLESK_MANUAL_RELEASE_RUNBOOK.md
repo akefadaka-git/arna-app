@@ -40,7 +40,7 @@ The public website consumes the existing bilingual Corporate Site CMS API. The A
 
 If an approved API runtime release is part of this deployment:
 
-1. Deploy the reviewed `arna-api-plesk-<api-source-sha>` archive through the supported Plesk deployment facility. It contains the Laravel application source, production-only `vendor/`, Laravel package manifests and release checksums. The standalone `arna-vendor-php83-<api-source-sha>` artifact is available if the host requires a separate vendor upload. Do not install development dependencies.
+1. Deploy the reviewed `arna-api-plesk-<api-source-sha>` archive through the supported Plesk deployment facility. Extract it into the Laravel **project root** — the directory containing `artisan`, `app/`, `arna_core/` and `public/` — not into the public document root. Keep the Plesk document root pointed at the Laravel `public/` directory. The archive contains Laravel source, production-only `vendor/`, generated package manifests, deployment notes and release checksums. The standalone `arna-vendor-php83-<api-source-sha>` artifact is available if the host requires a separate vendor upload. Do not install development dependencies.
 2. Preserve `.env`, `storage`, uploads, logs and other environment-specific data.
 3. Confirm the database connection points to the intended production database.
 4. Run only the reviewed migrations through the Plesk PHP 8.3 command interface:
