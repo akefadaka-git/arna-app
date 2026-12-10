@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const [routes, detail, list, api] = await Promise.all([
+  readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/FileDetailView/FileDetailView.vue', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/FilesListView/FilesListView.vue', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/api.ts', import.meta.url), 'utf8'),
+]);
+
+test('files listing route requires both list and view capabilities', () => {
+  assert.match(
+    routes,
+    /path:\s*'files'[\s\S]*?meta:\s*\{\s*permission:\s*\['file\.list',\s*'file\.view'\],\s*permissionMode:\s*'all'\s*\}/,
+  );
+});
+
+test('file metadata loading is independent of optional version history', () => {
+  assert.match(detail, /const resource = await getFile\(routeId\.value\);[\s\S]*?file\.value = resource;[\s\S]*?if \(canViewVersions\.value\)[\s\S]*?await listVersions\(routeId\.value\)/);
+  assert.match(detail, /catch \{\s*\/\/ Version history is an optional capability; metadata remains usable\./);
+  assert.match(detail, /<PermissionGate permission="file\.view_versions">[\s\S]*?file-detail-view-versions/);
+});
+
+test('download and preview affordances require file.download', () => {
+  assert.match(detail, /<PermissionGate permission="file\.download">[\s\S]*?<DownloadButton/);
+  assert.match(detail, /if \(resource === null \|\| !canDownload\.value\) return;/);
+  assert.match(detail, /v-if="canDownload && previewBlobUrl !== null"/);
+  assert.match(detail, /labels\.downloadPermissionDenied/);
+});
+
+test('delete actions are filtered by their distinct permissions', () => {
+  assert.match(detail, /authStore\.permissions\.includes\('file\.delete'\)/);
+  assert.match(detail, /authStore\.permissions\.includes\('file\.force_delete'\)/);
+  assert.match(detail, /<PermissionGate permission="file\.delete">/);
+  assert.match(detail, /<PermissionGate permission="file\.force_delete">/);
+});
+
+test('files-list row download and delete actions are permission-aware', () => {
+  assert.match(list, /authStore\.permissions\.includes\('file\.download'\)/);
+  assert.match(list, /authStore\.permissions\.includes\('file\.delete'\)/);
+});
+
+test('force-delete documentation matches the backend permission contract', () => {
+  assert.match(api, /backend authorizes this operation with file\.force_delete/i);
+  assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
+});
