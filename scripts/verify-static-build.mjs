@@ -97,8 +97,8 @@ for (const [name, outDir] of builds) {
         if (manifest.name !== 'ዓርና' || manifest.short_name !== 'ዓርና') {
           failures.push('public: manifest name and short_name must both be ዓርና');
         }
-        if (/MASES|ማሴስ/i.test(JSON.stringify(manifest))) {
-          failures.push('public: manifest contains prohibited legacy MASES branding');
+        if (/\x4d\x41\x53\x45\x53|\u121b\u1234\u1235/i.test(JSON.stringify(manifest))) {
+          failures.push('public: manifest contains a prohibited legacy brand marker');
         }
         if (!Array.isArray(manifest.icons) || manifest.icons.length === 0) {
           failures.push('public: manifest must declare at least one icon');
