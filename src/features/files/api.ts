@@ -153,7 +153,10 @@ export interface FileResource {
   /** The user-facing filename. This is what the UI displays. */
   readonly original_name: string;
   /** The STORED slug name. Internal; do not display. */
-  readonly name: string;
+  readonly name?: string;
+  readonly file_name?: string;
+  readonly display_name_am?: string | null;
+  readonly display_name_en?: string | null;
   readonly mime_type?: string;
   readonly extension?: string;
   /** File size, in bytes. */
@@ -201,6 +204,14 @@ export interface ListFilesQuery {
   readonly page?: number;
   readonly per_page?: number;
   readonly search?: string;
+  readonly status?: string;
+  readonly is_public?: boolean;
+  readonly extension?: string;
+  readonly order_by?: string;
+  readonly order_direction?: 'asc' | 'desc';
+  readonly per_page?: number;
+  readonly date_from?: string;
+  readonly date_to?: string;
   readonly [key: string]: string | number | boolean | undefined;
 }
 
@@ -216,7 +227,12 @@ export interface UploadFileRequest {
  * The payload for updating a file's metadata or replacing its content.
  */
 export interface UpdateFileRequest {
-  readonly name?: string;
+  readonly original_name?: string;
+  readonly display_name_am?: string;
+  readonly display_name_en?: string;
+  readonly status?: 'draft' | 'published' | 'archived';
+  readonly is_public?: boolean;
+  readonly metadata?: Record<string, unknown>;
   readonly file?: File;
 }
 
@@ -251,6 +267,11 @@ export async function listFiles(
 /**
  * GET /api/files/{id} — metadata for a single file.
  */
+export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
+  const response = api.getWithMeta<readonly FileResource[]>('/api/files/trash', { params: query });
+  return response.then((result) => ({ items: result.data, meta: (result.meta ?? {}) as PaginationMeta }));
+}
+
 export function getFile(id: number): Promise<FileResource> {
   return api.get<FileResource>(`/api/files/${id}`);
 }
@@ -298,12 +319,19 @@ export function updateFile(
   if (payload.file !== undefined) {
     const formData = new FormData();
     formData.append('file', payload.file);
-    if (payload.name !== undefined) {
-      formData.append('name', payload.name);
-    }
+    if (payload.original_name !== undefined) formData.append('original_name', payload.original_name);
+    if (payload.display_name_am !== undefined) formData.append('display_name_am', payload.display_name_am);
+    if (payload.display_name_en !== undefined) formData.append('display_name_en', payload.display_name_en);
     return api.put<FileResource>(`/api/files/${id}`, formData);
   }
-  return api.put<FileResource>(`/api/files/${id}`, { name: payload.name });
+  return api.put<FileResource>(`/api/files/${id}`, {
+    original_name: payload.original_name,
+    display_name_am: payload.display_name_am,
+    display_name_en: payload.display_name_en,
+    status: payload.status,
+    is_public: payload.is_public,
+    metadata: payload.metadata,
+  });
 }
 
 /**
