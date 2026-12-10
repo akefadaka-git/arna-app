@@ -157,7 +157,7 @@ test('folder move and delete actions are exposed with permission gates and safe 
   assert.match(sharePanel, /await moveFolder\(folderActionId\.value, folderMoveParentId\.value\)/);
   assert.match(sharePanel, /async function removeSelectedFolder\(/);
   assert.match(sharePanel, /window\.confirm\(/);
-  assert.match(sharePanel, /await deleteFolder\(folderActionId\.value\)/);
+  assert.match(sharePanel, /const deletedFolderId = folderActionId\.value;[\s\S]*?await deleteFolder\(deletedFolderId\)/);
   assert.match(sharePanel, /can\('file\.folder\.manage'\)[\s\S]*?folderActionId/);
   assert.match(sharePanel, /አቃፊ አንቀሳቅስ/);
   assert.match(sharePanel, /አቃፊ ሰርዝ/);
