@@ -6,6 +6,8 @@ import AuthenticatedLayout from '../../src/layouts/AuthenticatedLayout/Authentic
 import PortalLayout from '../../src/features/portal/PortalLayout.vue';
 import AdminLayout from '../../src/layouts/AdminLayout/AdminLayout.vue';
 import FinanceLayout from '../../src/layouts/FinanceLayout.vue';
+import LauncherGrid from '../../src/layouts/AppShell/LauncherGrid/LauncherGrid.vue';
+import { launcherGridLabels } from '../../src/router/launcher-labels.ts';
 import '../../src/styles/reset.css';
 import '../../src/styles/themes.css';
 
@@ -15,11 +17,18 @@ const child = (surface) => ({
     h('p', `Mounted child content for the ${surface} surface.`),
   ]),
 });
+const launcherPage = {
+  render: () => h('section', { class: 'launcher-review-page', 'data-testid': 'app-shell-launcher-page' }, [
+    h('h1', { class: 'launcher-review-page__title' }, 'Application launcher'),
+    h(LauncherGrid, { labels: launcherGridLabels }),
+  ]),
+};
 
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
     { path: '/workspace', component: AuthenticatedLayout, children: [{ path: '', component: child('Workspace') }] },
+    { path: '/launcher', component: AuthenticatedLayout, children: [{ path: '', component: launcherPage }] },
     { path: '/portal', component: PortalLayout, children: [{ path: '', component: child('Shareholder Portal') }] },
     { path: '/admin', component: AdminLayout, children: [{ path: '', component: child('Administration') }] },
     { path: '/finance', component: FinanceLayout, children: [{ path: '', component: child('Finance') }] },
@@ -35,15 +44,16 @@ const pinia = createPinia();
 app.use(pinia);
 const launcherStore = useLauncherStore(pinia);
 launcherStore.setApplications([
-  { slug: 'workspace', name_am: 'ወርክስፔስ', name_en: 'Workspace', domain: 'app.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 1 },
-  { slug: 'portal', name_am: 'ባለአክሲዮን ፖርታል', name_en: 'Shareholder Portal', domain: 'portal.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 2 },
-  { slug: 'admin', name_am: 'አድሚንስትሬሽን', name_en: 'Administration', domain: 'admin.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 3 },
-  { slug: 'finance', name_am: 'ፋይናንስ', name_en: 'Finance', domain: 'finance.maalearna.com.et', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 4 },
+  { slug: 'app', name_am: 'ወርክስፔስ', name_en: 'Workspace', domain: 'app.maalearna.com.et', description_am: 'የሥራ ቦታዎችንና የዕለት ተግባራትን ያስተዳድሩ።', description_en: 'Manage workspaces and daily operations.', is_active: true, is_frontend_ready: true, icon_key: null, category: 'operational', display_order: 1 },
+  { slug: 'portal', name_am: 'ባለአክሲዮን ፖርታል', name_en: 'Shareholder Portal', domain: 'portal.maalearna.com.et', description_am: 'የአክሲዮን ባለቤትነትንና ተሳትፎን ይከታተሉ።', description_en: 'Review shareholding and participation.', is_active: true, is_frontend_ready: true, icon_key: null, category: 'governance', display_order: 2 },
+  { slug: 'admin', name_am: 'አድሚንስትሬሽን', name_en: 'Administration', domain: 'admin.maalearna.com.et', description_am: 'የመድረኩን አስተዳደር ይቆጣጠሩ።', description_en: 'Administer and govern the platform.', is_active: true, is_frontend_ready: true, icon_key: null, category: 'governance', display_order: 3 },
+  { slug: 'finance', name_am: 'ፋይናንስ', name_en: 'Finance', domain: 'finance.maalearna.com.et', description_am: 'የፋይናንስ ሥራዎችን ያስተዳድሩ።', description_en: 'Manage finance operations.', is_active: true, is_frontend_ready: true, icon_key: null, category: 'financial', display_order: 4 },
+  { slug: 'hr', name_am: 'የሰው ኃይል', name_en: 'Human Resources', domain: 'hr.maalearna.com.et', description_am: 'የሰው ኃይል ሥራዎች።', description_en: 'Human resources operations.', is_active: true, is_frontend_ready: true, icon_key: 'users', category: 'operational', display_order: 5 },
 ]);
 app.use(router);
 
 const requested = new URLSearchParams(window.location.search).get('surface') || 'workspace';
-const surface = ['workspace', 'portal', 'admin', 'finance'].includes(requested) ? requested : 'workspace';
+const surface = ['workspace', 'launcher', 'portal', 'admin', 'finance'].includes(requested) ? requested : 'workspace';
 await router.replace(`/${surface}`);
 await router.isReady();
 app.mount('#app');
