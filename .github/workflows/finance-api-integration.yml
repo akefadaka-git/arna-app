@@ -8,6 +8,7 @@ on:
       - "src/features/shareholders/**"
       - "src/features/governance/**"
       - "src/features/portal/**"
+      - ".github/workflows/finance-api-integration.yml"
       - "tests/finance-api-integration.spec.mjs"
       - "tests/integration/finance-api-seed.php"
       - "tests/fixtures/finance-api-integration.html"
