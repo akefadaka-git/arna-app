@@ -114,12 +114,13 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    // Open the real user menu so aria-controls references a rendered target during Axe.
-    const userMenuTrigger = page.getByTestId('user-menu-trigger');
-    await expect(userMenuTrigger).toBeVisible();
-    await userMenuTrigger.click();
-    const controlledMenuId = await userMenuTrigger.getAttribute('aria-controls');
-    expect(controlledMenuId, 'user-menu trigger must expose aria-controls').toBeTruthy();
+    // Open the actual language menu: its closed-state aria-controls target is
+    // intentionally mounted only while open, so Axe needs the live panel.
+    const languageSelectorTrigger = page.getByTestId('language-selector-trigger');
+    await expect(languageSelectorTrigger).toBeVisible();
+    await languageSelectorTrigger.click();
+    const controlledMenuId = await languageSelectorTrigger.getAttribute('aria-controls');
+    expect(controlledMenuId, 'language selector trigger must expose aria-controls').toBeTruthy();
     await expect(page.locator('#' + controlledMenuId), 'aria-controls must reference the rendered menu').toHaveCount(1);
 
     // Axe cannot calculate contrast over gradient surfaces; manually test each
@@ -159,7 +160,7 @@ for (const locale of locales) {
         nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
       })),
       manualContrastAudit: contrastAudit,
-      userMenuAriaControls: { id: controlledMenuId, targetCount: 1 },
+      languageMenuAriaControls: { id: controlledMenuId, targetCount: 1 },
       inapplicable: axe.inapplicable.map(({ id, description }) => ({ id, description })),
     };
     console.log(`AppShell launcher complete Axe report [${locale.code}]`, JSON.stringify(axeReport, null, 2));
