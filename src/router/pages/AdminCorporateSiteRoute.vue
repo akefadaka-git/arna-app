@@ -767,7 +767,7 @@ onMounted(() => void refresh());
   gap: var(--arna-space-2);
   margin-block: var(--arna-space-4);
   padding: var(--arna-space-4);
-  border: 1px solid var(--arna-color-border);
+  border: 1px solid var(--arna-color-border-default);
   border-inline-start: 4px solid var(--arna-color-action-blue);
   border-radius: var(--arna-radius-md);
   background: var(--arna-color-surface-subtle);
