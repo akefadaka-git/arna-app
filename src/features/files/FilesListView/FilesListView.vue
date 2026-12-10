@@ -335,6 +335,7 @@ export interface FilesListViewLabels {
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -379,6 +380,7 @@ const props = defineProps<Props>();
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+const authStore = useAuthStore();
 
 // -----------------------------------------------------------------------------
 // Page title suffix
@@ -589,11 +591,14 @@ function formatDate(iso: string | undefined): string {
  * without a signature change at the call site.
  */
 function rowActionsFor(_file: FileResource) {
-  return [
-    { key: 'view', label: props.labels.actionView, icon: 'eye' },
-    { key: 'download', label: props.labels.actionDownload, icon: 'download' },
-    { key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const },
-  ];
+  const actions = [{ key: 'view', label: props.labels.actionView, icon: 'eye' }];
+  if (authStore.permissions.includes('file.download')) {
+    actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
+  }
+  if (authStore.permissions.includes('file.delete')) {
+    actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
+  }
+  return actions;
 }
 
 // -----------------------------------------------------------------------------
