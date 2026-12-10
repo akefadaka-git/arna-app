@@ -3,7 +3,6 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { fetchCurrentUser } from '@/features/auth/api';
-import { logout } from '@/features/auth/service';
 import {
   fetchAccountPreferences,
   fetchAccountProfile,
