@@ -53,7 +53,7 @@ const summaryAm = ref('');
 const summaryEn = ref('');
 const bodyAm = ref('');
 const bodyEn = ref('');
-type EditableItem = { title: string; body: string; label?: string; value?: string; location?: string; latitude?: string; longitude?: string; url?: string; image_url?: string; image_alt?: string; date?: string; status?: string; partner?: string; budget?: string; outcome?: string; [key: string]: unknown };
+type EditableItem = { title: string; body: string; label?: string; value?: string; location?: string; latitude?: string | number; longitude?: string | number; url?: string; image_url?: string; image_alt?: string; date?: string; status?: string; partner?: string; budget?: string; outcome?: string; [key: string]: unknown };
 type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; media_url: string; media_mime: string; media_caption: string; [key: string]: unknown };
 type EditableSection = {
   id: string;
