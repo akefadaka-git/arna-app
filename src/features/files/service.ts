@@ -352,6 +352,6 @@ export const revokeFileShare = (shareId: number) => filesApi.revokeFileShare(sha
 export const listFileShares = (id: number) => filesApi.listFileShares(id);
 export const setFolderPermission = (
   id: number,
-  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'; enabled: boolean },
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.force_delete' | 'file.restore' | 'file.share'; enabled: boolean },
 ) => filesApi.setFolderPermission(id, payload);
 export const accessPublicShare = (token: string, password?: string) => filesApi.accessPublicShare(token, password);
