@@ -274,6 +274,11 @@ export const filesListViewLabels: FilesListViewLabels = {
   statusFilterPublished: 'የታተመ',
   statusFilterArchived: 'በማህደር የተቀመጠ',
   statusFilterDeleted: 'የተሰረዙ ሰነዶች',
+  storageTitle: 'የማከማቻ አጠቃቀም',
+  storageActiveFiles: 'ንቁ ሰነዶች',
+  storageActiveBytes: 'ጥቅም ላይ ያለ ማከማቻ',
+  storageTrashedFiles: 'የተሰረዙ ሰነዶች',
+  storageTrashedBytes: 'የተሰረዙ ሰነዶች መጠን',
 
   columnName: 'ስም',
   columnType: 'ዓይነት',
