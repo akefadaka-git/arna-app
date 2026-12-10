@@ -11,6 +11,7 @@ test('account menu exposes locale-specific profile, preferences, security and si
     assert.match(labels, new RegExp("id: '" + id + "'"));
   }
   assert.match(labels, /locale === 'am'/);
+  assert.match(labels, /getArnaShellLabels\(locale: 'am' \| 'en'\)/);
 });
 
 test('all four authenticated shells route account menu actions to the shared account center', () => {
@@ -23,6 +24,7 @@ test('all four authenticated shells route account menu actions to the shared acc
   for (const path of layouts) {
     const source = read(path);
     assert.match(source, /getArnaUserMenuItems\(localeStore\.locale\)/, path);
+    assert.match(source, /getArnaShellLabels\(localeStore\.locale\)/, path);
     assert.match(source, /path: '\/account', query: \{ tab: payload\.id \}/, path);
     assert.match(source, /payload\.id === 'logout'/, path);
   }
