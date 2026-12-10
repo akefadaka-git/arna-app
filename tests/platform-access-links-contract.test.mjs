@@ -74,6 +74,6 @@ test('public language control exposes locale-aware accessible action and flag', 
   assert.match(header, /:title="copy\.switchLocale"/);
   assert.match(header, /locale === 'am' \? '🇺🇸' : '🇪🇹'/);
   assert.match(header, /Switch language to Amharic/);
-  assert.match(header, /Switch language to English/);
+  assert.match(header, /ወደ እንግሊዝኛ ቀይር/);
   assert.doesNotMatch(header, /\{\{ copy\.switchLocale \}\}/);
 });
