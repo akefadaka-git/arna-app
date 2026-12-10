@@ -282,6 +282,18 @@ export interface FilesListViewLabels {
   readonly storageActiveBytes: string;
   readonly storageTrashedFiles: string;
   readonly storageTrashedBytes: string;
+  readonly typeFilterLabel: string;
+  readonly typeFilterAll: string;
+  readonly typeFilterPdf: string;
+  readonly typeFilterImage: string;
+  readonly sortLabel: string;
+  readonly sortName: string;
+  readonly sortSize: string;
+  readonly sortUploaded: string;
+  readonly sortType: string;
+  readonly sortDirectionLabel: string;
+  readonly sortAscending: string;
+  readonly sortDescending: string;
 
   /* Table */
   readonly columnName: string;
@@ -433,6 +445,9 @@ const loadError = ref<unknown | null>(null);
 
 const search = ref<string>('');
 const statusFilter = ref<string>('published');
+const extensionFilter = ref<string>('all');
+const sortBy = ref<string>('created_at');
+const sortDirection = ref<'asc' | 'desc'>('desc');
 const currentPage = ref<number>(1);
 
 // -----------------------------------------------------------------------------
@@ -491,6 +506,9 @@ async function load(): Promise<void> {
       per_page: 20,
       search: search.value !== '' ? search.value : undefined,
       status: statusFilter.value !== 'all' && statusFilter.value !== 'deleted' ? statusFilter.value : undefined,
+      extension: extensionFilter.value !== 'all' ? extensionFilter.value : undefined,
+      order_by: sortBy.value,
+      order_direction: sortDirection.value,
     };
     const result = statusFilter.value === 'deleted'
       ? await listTrashedFiles(query)
@@ -524,7 +542,7 @@ function scheduleLoad(): void {
  * When the search term or status filter changes, reset to page 1 and
  * reload (debounced). Page changes load immediately.
  */
-watch([search, statusFilter], () => {
+watch([search, statusFilter, extensionFilter, sortBy, sortDirection], () => {
   currentPage.value = 1;
   scheduleLoad();
 });
@@ -848,6 +866,37 @@ async function onUploadCompleted(): Promise<void> {
           { value: 'all', label: labels.statusFilterAll },
         ]"
         data-testid="files-list-view-status"
+      />
+      <BaseSelect
+        v-model="extensionFilter"
+        :aria-label="labels.typeFilterLabel"
+        :options="[
+          { value: 'all', label: labels.typeFilterAll },
+          { value: 'pdf', label: labels.typeFilterPdf },
+          { value: 'jpg', label: labels.typeFilterImage },
+          { value: 'png', label: labels.typeFilterImage },
+        ]"
+        data-testid="files-list-view-type"
+      />
+      <BaseSelect
+        v-model="sortBy"
+        :aria-label="labels.sortLabel"
+        :options="[
+          { value: 'created_at', label: labels.sortUploaded },
+          { value: 'original_name', label: labels.sortName },
+          { value: 'size', label: labels.sortSize },
+          { value: 'mime_type', label: labels.sortType },
+        ]"
+        data-testid="files-list-view-sort"
+      />
+      <BaseSelect
+        v-model="sortDirection"
+        :aria-label="labels.sortDirectionLabel"
+        :options="[
+          { value: 'desc', label: labels.sortDescending },
+          { value: 'asc', label: labels.sortAscending },
+        ]"
+        data-testid="files-list-view-sort-direction"
       />
     </div>
 
