@@ -40,8 +40,8 @@ test('Finance uses the shared shell and permission-filtered navigation', () => {
   assert.match(layout, /<AppShell/);
   assert.match(layout, /financeNavItems/);
   assert.match(layout, /getArnaUserMenuItems/);
-  assert.match(layout, /getArnaUserMenuItems\\(localeStore\\.locale\\)/);
-  assert.match(labels, /permission: 'finance\\.entity\\.view'/);
+  assert.match(layout, /getArnaUserMenuItems\(localeStore\.locale\)/);
+  assert.match(labels, /permission: 'finance\.entity\.view'/);
   const accountMenu = labels.split('export function getArnaUserMenuItems')[1]?.split('export const arnaUserMenuItems')[0] ?? '';
   assert.match(accountMenu, /profile/);
   assert.match(accountMenu, /preferences/);
