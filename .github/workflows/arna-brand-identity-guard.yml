@@ -13,12 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install locked dependencies
-        run: npm ci
       - name: Reject retired identity references in tracked files
         shell: bash
         run: |
@@ -40,6 +34,12 @@ jobs:
             exit "$result"
           fi
           echo "Tracked repository content passed the brand identity guard."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
       - name: Verify brand identity contracts
         run: |
           npm run test:brand-identity-contract
