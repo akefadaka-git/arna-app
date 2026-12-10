@@ -197,6 +197,18 @@ export interface ListFilesResult {
   readonly meta: PaginationMeta;
 }
 
+export interface FileStorageSummary {
+  readonly active_files: number;
+  readonly active_bytes: number;
+  readonly trashed_files: number;
+  readonly trashed_bytes: number;
+  readonly by_mime_type: readonly {
+    readonly mime_type: string;
+    readonly file_count: number;
+    readonly bytes: number;
+  }[];
+}
+
 /**
  * Query parameters accepted by the list endpoint.
  */
@@ -269,6 +281,10 @@ export async function listFiles(
 export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
   const response = api.getWithMeta<readonly FileResource[]>('/api/files/trash', { params: query });
   return response.then((result) => ({ items: result.data, meta: (result.meta ?? {}) as PaginationMeta }));
+}
+
+export function getStorageSummary(): Promise<FileStorageSummary> {
+  return api.get<FileStorageSummary>('/api/files/storage');
 }
 
 export function getFile(id: number): Promise<FileResource> {
