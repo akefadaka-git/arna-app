@@ -44,6 +44,7 @@ $fixture = DB::transaction(function (): array {
         'finance.period.view', 'finance.journal.view', 'finance.journal.create',
         'finance.journal.post', 'finance.report.view', 'finance.dimension.view',
         'finance.dimension.manage', 'finance.document.view',
+        'shareholder.view', 'governance.meeting.view', 'governance.proxy.view', 'governance.election.view',
     ];
     $permissions = [];
     foreach ($slugs as $slug) {
