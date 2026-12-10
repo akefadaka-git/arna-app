@@ -276,6 +276,7 @@ export interface FilesListViewLabels {
   readonly statusFilterAll: string;
   readonly statusFilterPublished: string;
   readonly statusFilterArchived: string;
+  readonly statusFilterDeleted: string;
 
   /* Table */
   readonly columnName: string;
