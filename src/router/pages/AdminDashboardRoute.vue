@@ -391,7 +391,7 @@ onMounted(() => {
       </div>
       <Card v-else data-testid="admin-dashboard-no-permissions">
         <p class="admin-dashboard-route__welcome-body">
-          {{ locale === 'am' ? 'ለዚህ መለያ የተመደበ የአስተዳደር ፈቃድ አልተገኘም። የሚናና የፈቃድ ምደባዎን ከስርዓት አስተዳዳሪ ጋር ያረጋግጡ።' : 'No administrative permissions are assigned to this account. Ask a system administrator to verify your role and permission grants.' }}
+          {{ locale === 'am' ? 'ለዚህ መለያ የድርጅታዊ ድረ-ገጽና ይፋዊ ይዘት ግምገማ ፈቃድ public-content.review አልተመደበለትም። መለያው platform_admin ከሆነ፣ በPlesk Scheduled Tasks የPHP 8.3 CLI ይህን ትእዛዝ ያስኪዱ፦ php artisan db:seed --class=CorporateSiteAdminRolePermissionSeeder --force። ከዚያ ዳግም ይግቡ። ይህ ፈቃድ ለplatform_admin ብቻ ይጨምራል፤ ይዘት አያትምም።' : 'No administrative permissions are assigned to this account for Corporate Website or Public Content. The required permission is public-content.review. If this account is assigned platform_admin, run php artisan db:seed --class=CorporateSiteAdminRolePermissionSeeder --force through Plesk Scheduled Tasks using PHP 8.3, then sign out and back in. This grants the permission only to the platform_admin role and does not publish content.' }}
         </p>
       </Card>
     </section>
