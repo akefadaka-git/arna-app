@@ -128,12 +128,11 @@
      [EMBLEM]  ማሌ ዓርና      ← corporate name (organization)
                ARNA         ← product name (parenthetical abbreviation)
 
- The full approved corporate identity is
- `ማሌ ዓርና ስማርት ሲስተም (ARNA)` ("Maale Arna Smart System (ARNA)"). It
- is exported from @/router/shell-labels as
- `aranaBrandLabels.fullCorporateIdentity` for surfaces with more room
- (page titles, document.title, About panels). The header's brand
- region renders the short form.
+ The full application display name is `Maale Arna Smart System`
+ in English and `ማሌ ዓርና ስማርት ሲስተም` in Amharic. The active
+ locale selects one language for the short name, full application
+ name, corporate name and tagline; the brand lockup does not mix
+ Amharic and English.
 
  The two strings are proper nouns, not translatable labels. They are
  imported from shell-labels.ts rather than declared inline, in
@@ -459,6 +458,15 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
   locale: 'am',
 });
+const applicationShortName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationShortNameEn
+  : aranaBrandLabels.applicationShortNameAm);
+const applicationName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationNameEn
+  : aranaBrandLabels.applicationNameAm);
+const companyName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.companyNameEn
+  : aranaBrandLabels.companyNameAm);
 const tagline = computed(() => props.locale === 'en'
   ? aranaBrandLabels.tagline.en
   : aranaBrandLabels.tagline.am);
@@ -516,14 +524,11 @@ const tagline = computed(() => props.locale === 'en'
          ================================================================ -->
     <span class="arna-brand__text">
       <span class="arna-brand__application" data-testid="arna-brand-application">
-        <strong>{{ aranaBrandLabels.applicationShortNameAm }}</strong>
-        <span aria-hidden="true">·</span>
-        <span>{{ aranaBrandLabels.applicationShortNameEn }}</span>
+        <strong>{{ applicationShortName }}</strong>
       </span>
-      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ aranaBrandLabels.applicationNameEn }}</span>
-      <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
-      <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
-      <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
+      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ applicationName }}</span>
+      <span class="arna-brand__company" :lang="props.locale" data-testid="arna-brand-company">{{ companyName }}</span>
+      <span class="arna-brand__tagline" :title="tagline">
         {{ tagline }}
       </span>
     </span>
@@ -592,7 +597,7 @@ const tagline = computed(() => props.locale === 'en'
   font-weight: var(--arna-font-weight-bold, 700);
 }
 
-.arna-brand__company-en {
+.arna-brand__company {
   color: var(--arna-color-text-primary);
   font-size: var(--arna-font-size-caption);
   font-weight: var(--arna-font-weight-semibold);
@@ -602,7 +607,8 @@ const tagline = computed(() => props.locale === 'en'
   white-space: nowrap;
 }
 
-.arna-brand__company-am {
+/* The same company line is localized through the active locale. */
+.arna-brand__company--am {
   color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
   font-weight: var(--arna-font-weight-medium);
@@ -634,7 +640,7 @@ const tagline = computed(() => props.locale === 'en'
   .arna-brand__text {
     max-width: min(58vw, 18rem);
   }
-  .arna-brand__company-am {
+  .arna-brand__company {
     font-size: 10px;
   }
   .arna-brand__tagline {
