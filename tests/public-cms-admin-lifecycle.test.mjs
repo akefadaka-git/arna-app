@@ -31,6 +31,7 @@ const featureCard = readFileSync(new URL('../src/public-site/components/Corporat
 const metricGrid = readFileSync(new URL('../src/public-site/components/CorporateMetricGrid.vue', import.meta.url), 'utf8');
 const mapWidget = readFileSync(new URL('../src/public-site/components/CorporateMapWidget.vue', import.meta.url), 'utf8');
 const homeStatus = readFileSync(new URL('../src/public-site/components/CorporateHomeStatus.vue', import.meta.url), 'utf8');
+const publicHtaccess = readFileSync(new URL('../public/.htaccess', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -269,4 +270,13 @@ test('public corporate navigation and footer never fall back to mixed-language l
   assert.match(header, /aria-expanded="menuOpen"/);
   assert.match(footer, /return value\?\.\[props\.locale\] \|\| ''/);
   assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
+});
+
+
+test('public CSP allows only the approved API media origin and OpenStreetMap map frame', () => {
+  assert.match(publicHtaccess, /img-src 'self' data: blob: https:\/\/api\.maalearna\.com\.et/);
+  assert.match(publicHtaccess, /media-src 'self' blob: https:\/\/api\.maalearna\.com\.et/);
+  assert.match(publicHtaccess, /frame-src 'self' https:\/\/api\.maalearna\.com\.et https:\/\/www\.openstreetmap\.org/);
+  assert.match(publicHtaccess, /frame-ancestors 'none'/);
+  assert.doesNotMatch(publicHtaccess, /https:\/\/\*/);
 });
