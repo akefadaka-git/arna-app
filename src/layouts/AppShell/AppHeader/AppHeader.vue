@@ -793,7 +793,7 @@ function onToggleClick(): void {
 }
 .app-header__nav { grid-area: nav; order: initial; flex: initial; min-width: 0; width: 100%; }
 @media (min-width: 900px) {
-  .app-header { grid-template-columns: auto minmax(0, 1fr) auto; flex-wrap: initial; }
+  .app-header { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand actions" "identity identity" "tagline tagline" "nav nav"; flex-wrap: initial; }
   .app-header__mobile-toggle { display: none; }
   .app-header__actions { flex: initial; max-width: 100%; overflow: visible; }
 }
