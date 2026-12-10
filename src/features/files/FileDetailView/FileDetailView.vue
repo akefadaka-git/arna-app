@@ -270,6 +270,7 @@ export interface FileDetailViewLabels {
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
@@ -303,6 +304,9 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const authStore = useAuthStore();
+const canDownload = computed(() => authStore.permissions.includes('file.download'));
+const canViewVersions = computed(() => authStore.permissions.includes('file.view_versions'));
 
 const emit = defineEmits<{
   /**
@@ -372,12 +376,17 @@ async function load(): Promise<void> {
   loadError.value = null;
 
   try {
-    const [resource, history] = await Promise.all([
-      getFile(routeId.value),
-      listVersions(routeId.value),
-    ]);
+    const resource = await getFile(routeId.value);
     file.value = resource;
-    versions.value = history;
+    versions.value = [];
+    if (canViewVersions.value) {
+      try {
+        versions.value = await listVersions(routeId.value);
+      } catch {
+        // Version history is an optional capability; metadata remains usable.
+        versions.value = [];
+      }
+    }
   } catch (err) {
     loadError.value = err;
     file.value = null;
@@ -423,7 +432,7 @@ function isPreviewable(resource: FileResource): boolean {
 async function loadPreviewBlob(): Promise<void> {
   revokePreviewBlobUrl();
   const resource = file.value;
-  if (resource === null) return;
+  if (resource === null || !canDownload.value) return;
   if (!isPreviewable(resource)) return;
 
   try {
@@ -551,20 +560,14 @@ const actionsOpen = ref<boolean>(false);
  * matching DropdownMenu's MenuItem contract.
  */
 function actionsFor() {
-  return [
-    {
-      key: 'delete',
-      label: props.labels.actionDelete,
-      icon: 'close',
-      variant: 'danger' as const,
-    },
-    {
-      key: 'force-delete',
-      label: props.labels.actionForceDelete,
-      icon: 'close',
-      variant: 'danger' as const,
-    },
-  ];
+  const actions = [];
+  if (authStore.permissions.includes('file.delete')) {
+    actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
+  }
+  if (authStore.permissions.includes('file.force_delete')) {
+    actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'close', variant: 'danger' as const });
+  }
+  return actions;
 }
 
 const deleteDialogOpen = ref<boolean>(false);
@@ -702,12 +705,17 @@ const pageTitle = computed<string>(
         :description="labels.pageDescription"
       >
         <div class="file-detail-view__header-actions">
-          <DownloadButton
-            :download="onDownload"
-            :labels="downloadLabels"
-            variant="primary"
-            data-testid="file-detail-view-download"
-          />
+          <PermissionGate permission="file.download">
+            <DownloadButton
+              :download="onDownload"
+              :labels="downloadLabels"
+              variant="primary"
+              data-testid="file-detail-view-download"
+            />
+          </PermissionGate>
+          <p v-if="!canDownload" role="status" class="file-detail-view__preview-fallback-text">
+            {{ labels.downloadPermissionDenied }}
+          </p>
 
           <!--
             Header actions menu.
@@ -764,7 +772,7 @@ const pageTitle = computed<string>(
           data-testid="file-detail-view-preview"
         >
           <FilePreview
-            v-if="previewBlobUrl !== null"
+            v-if="canDownload && previewBlobUrl !== null"
             :src="previewBlobUrl"
             :name="file.original_name"
             :mime-type="file.mime_type"
@@ -782,7 +790,7 @@ const pageTitle = computed<string>(
             role="status"
           >
             <p class="file-detail-view__preview-fallback-text">
-              {{ labels.previewUnsupported }}
+              {{ canDownload ? labels.previewUnsupported : labels.previewPermissionDenied }}
             </p>
           </div>
         </div>
@@ -832,6 +840,7 @@ const pageTitle = computed<string>(
       </div>
 
       <!-- Version history -->
+      <PermissionGate permission="file.view_versions">
       <Card data-testid="file-detail-view-versions">
         <template #header>
           <h2 class="file-detail-view__section-title">
@@ -870,6 +879,7 @@ const pageTitle = computed<string>(
           class="file-detail-view__versions-empty"
         >{{ labels.versionsEmptyMessage }}</p>
       </Card>
+      </PermissionGate>
     </template>
 
     <!-- ============================================================
