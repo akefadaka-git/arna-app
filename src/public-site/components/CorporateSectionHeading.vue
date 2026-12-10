@@ -5,13 +5,14 @@ withDefaults(defineProps<{
   accent?: string;
   description?: string;
   compact?: boolean;
-}>(), { eyebrow: '', accent: '', description: '', compact: false });
+  titleId?: string;
+}>(), { eyebrow: '', accent: '', description: '', compact: false, titleId: '' });
 </script>
 
 <template>
   <header class="corporate-section-heading" :class="{ 'corporate-section-heading--compact': compact }">
     <p v-if="eyebrow" class="corporate-section-heading__eyebrow">{{ eyebrow }}</p>
-    <h2>{{ title }}<span v-if="accent">{{ accent }}</span></h2>
+    <h2 :id="titleId || undefined">{{ title }}<span v-if="accent">{{ accent }}</span></h2>
     <p v-if="description" class="corporate-section-heading__description">{{ description }}</p>
   </header>
 </template>
