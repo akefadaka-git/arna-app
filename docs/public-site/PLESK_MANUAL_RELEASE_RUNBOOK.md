@@ -75,7 +75,7 @@ Keep `RELEASE_SOURCE.txt` and `SHA256SUMS` outside the public document root as r
 
 ### At api.maalearna.com.et
 
-Install the same `index.html`, `assets/`, logo, favicon and other public static assets alongside Laravel's existing files. Keep the release manifest and checksums outside the document root.
+Install the same `index.html`, `assets/`, logo, favicon and other public static assets into Laravel's `public/` document-root directory alongside Laravel's existing `index.php` and `.htaccess`. Keep the release manifest and checksums outside the document root.
 
 **Do not copy the static site's `.htaccess` over Laravel's `.htaccess`. Do not overwrite Laravel's `public/index.php`.** Preserve the Laravel API routing and environment-specific files. The `/api/*` routes must continue to resolve to Laravel.
 
