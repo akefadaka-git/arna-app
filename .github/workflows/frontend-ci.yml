@@ -56,6 +56,8 @@ jobs:
         run: npm ci
       - name: Verify canonical ARNA brand identity and favicon contract
         run: npm run test:brand-identity-contract
+      - name: Verify five application identity assets
+        run: npm run test:brand-app-identities
       - name: Report dependency vulnerability inventory
         shell: bash
         run: |
