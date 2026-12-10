@@ -1098,6 +1098,23 @@ async function download(
 }
 
 /**
+ * POST request that returns a Blob. Used by capability-protected public
+ * downloads because password material must be submitted in the request body,
+ * never in a URL or browser query string.
+ */
+async function postDownload(
+  path: string,
+  body?: unknown,
+  options?: ApiRequestOptions,
+): Promise<Blob> {
+  const response = await instance.post<Blob>(path, body, {
+    ...toAxiosConfig(options),
+    responseType: 'blob',
+  });
+  return response.data;
+}
+
+/**
  * GET /sanctum/csrf-cookie — prime the CSRF cookie for the current
  * session.
  *
@@ -1202,6 +1219,7 @@ export const api = {
   delete: deleteMethod,
   getWithMeta,
   download,
+  postDownload,
   csrfCookie,
 } as const;
 
