@@ -19,6 +19,7 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(source, /export const arnaShellLabels/);
   assert.match(source, /export const arnaUserMenuItems/);
   assert.match(source, /applicationNameEn: 'Maale Arna Smart System'/);
+  assert.match(source, /applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም'/);
   assert.match(source, /applicationShortNameEn: 'ARNA'/);
   assert.match(source, /companyNameEn: 'Maale Arna Share Company'/);
   assert.match(source, /companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
@@ -30,6 +31,13 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
   assert.match(brand, /aranaBrandLabels\.companyNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameAm/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameAm/);
+  assert.match(brand, /const applicationShortName = computed/);
+  assert.match(brand, /const applicationName = computed/);
+  assert.match(brand, /const companyName = computed/);
+  assert.match(brand, /:lang="props\.locale"/);
+  assert.match(brand, /:title="tagline"/);
+  assert.doesNotMatch(brand, /<span aria-hidden="true">·<\/span>/);
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
   assert.match(brand, /aranaBrandLabels\.applicationShortNameEn/);
   assert.match(brand, /aranaBrandLabels\.tagline\.en/);
@@ -135,6 +143,18 @@ test('locale storage uses only the canonical ARNA key', async () => {
   assert.match(source, /setItem\(STORAGE_KEY, value\)/);
 });
 
+
+test('public application directory uses canonical identity and locale-specific copy', async () => {
+  const directory = await read('../src/public-site/ApplicationDirectory.vue');
+  assert.match(directory, /brandName: 'ዓርና'/);
+  assert.match(directory, /brandName: 'Maale Arna Smart System'/);
+  assert.match(directory, /companyName: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
+  assert.match(directory, /companyName: 'Maale Arna Share Company'/);
+  assert.match(directory, /applicationTags/);
+  assert.match(directory, /copy\.applicationsEyebrow/);
+  assert.match(directory, /copy\.brandName/);
+  assert.doesNotMatch(directory, /ARNA ENTERPRISE SYSTEM|ARNA APPLICATION DIRECTORY|ARNA digital services|integrated smart enterprise system/i);
+});
 
 async function collectFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
