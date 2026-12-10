@@ -51,6 +51,7 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-tagline')).toBeVisible();
     await expect(page.getByTestId('app-header-breadcrumbs')).toBeVisible();
     await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\S/);
+    await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
     await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
     await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
     await expect(page.getByTestId('language-selector-am')).toBeVisible();
