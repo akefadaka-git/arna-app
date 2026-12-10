@@ -319,6 +319,11 @@ export const routesPortal: RouteRecordRaw[] = [
         component: () => import('@/features/portal/MyLoanDetailPage.vue'),
         props: { labels: myLoanDetailPageLabels },
       },
+      {
+        path: 'account',
+        name: 'portal-account-center',
+        component: () => import('@/features/account/AccountCenterView.vue'),
+      },
     ],
   },
 ];
