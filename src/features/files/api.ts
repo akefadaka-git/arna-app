@@ -470,3 +470,25 @@ export function createFileShare(id: number, payload: FileShareRequest): Promise<
 export function revokeFileShare(shareId: number): Promise<unknown> {
   return api.delete<unknown>(`/api/files/shares/${shareId}`);
 }
+
+export interface FileShareRecord {
+  readonly id: number;
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+  readonly revoked_at: string | null;
+  readonly max_accesses: number | null;
+  readonly access_count: number;
+  readonly created_at: string;
+}
+export function listFileShares(id: number): Promise<readonly FileShareRecord[]> {
+  return api.get<readonly FileShareRecord[]>(`/api/files/${id}/shares`);
+}
+export function setFolderPermission(
+  id: number,
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'; enabled: boolean },
+): Promise<unknown> {
+  return api.put<unknown>(`/api/files/folders/${id}/permissions`, payload);
+}
+export function accessPublicShare(token: string, password?: string): Promise<unknown> {
+  return api.post<unknown>(`/api/public/file-shares/${token}`, password ? { password } : {});
+}
