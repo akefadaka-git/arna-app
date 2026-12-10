@@ -149,3 +149,16 @@ test('public share links use a public App route and submit passwords via POST fo
   assert.match(apiClient, /  postDownload,/);
   assert.doesNotMatch(sharePanel, /\/api\/public\/file-shares/);
 });
+
+
+test('folder move and delete actions are exposed with permission gates and safe feedback', () => {
+  assert.match(sharePanel, /moveFolder, deleteFolder/);
+  assert.match(sharePanel, /async function moveSelectedFolder\(/);
+  assert.match(sharePanel, /await moveFolder\(folderActionId\.value, folderMoveParentId\.value\)/);
+  assert.match(sharePanel, /async function removeSelectedFolder\(/);
+  assert.match(sharePanel, /window\.confirm\(/);
+  assert.match(sharePanel, /await deleteFolder\(folderActionId\.value\)/);
+  assert.match(sharePanel, /can\('file\.folder\.manage'\)[\s\S]*?folderActionId/);
+  assert.match(sharePanel, /አቃፊ አንቀሳቅስ/);
+  assert.match(sharePanel, /አቃፊ ሰርዝ/);
+});
