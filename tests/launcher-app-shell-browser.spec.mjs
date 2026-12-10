@@ -91,9 +91,7 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    const axe = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+    const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
 
     expect(runtimeErrors, runtimeErrors.join('\\n')).toEqual([]);
