@@ -51,7 +51,7 @@ test('public brand lockup is independent of authenticated Pinia stores', () => {
 });
 
 
-test('shared header uses four identity rows and selected locale code', () => {
+test('shared header uses four identity rows and locale-aware language controls', () => {
   const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
   const shellLayout = read('src/layouts/AppShell/AppShell.vue');
   const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
@@ -61,16 +61,18 @@ test('shared header uses four identity rows and selected locale code', () => {
   assert.match(shellLayout, /aranaBrandLabels\.companyNameAm/);
   assert.match(shellLayout, /aranaBrandLabels\.companyNameEn/);
   assert.match(shellLayout, /aranaBrandLabels\.tagline\[localeStore\.locale\]/);
-  assert.match(language, /locale\.locale\.toUpperCase\(\)/);
-  assert.match(language, /aria-label=.*locale\.locale\.toUpperCase\(\).*triggerAriaLabel/s);
-  assert.doesNotMatch(shellLayout, /PlatformAccessLinks variant="header"/);
+  assert.match(language, /:aria-label="labels\.triggerAriaLabel\[locale\.locale\]"/);
+  assert.match(language, /:aria-pressed="locale\.locale === 'am'"/);
+  assert.match(language, /:aria-pressed="locale\.locale === 'en'"/);
   assert.match(shellLayout, /PlatformAccessLinks variant="sidebar"/);
   assert.match(shellLayout, /PlatformAccessLinks variant="footer"/);
 });
 
-test('public language control displays the selected AM or EN code', () => {
+test('public language control exposes locale-aware accessible action and flag', () => {
   const header = read('src/layouts/PublicSiteHeader.vue');
-  assert.match(header, /locale\.toUpperCase\(\)/);
+  assert.match(header, /:aria-label="copy\.switchLocale"/);
+  assert.match(header, /:title="copy\.switchLocale"/);
+  assert.match(header, /locale === 'am' \? '🇺🇸' : '🇪🇹'/);
   assert.match(header, /Switch language to Amharic/);
   assert.match(header, /Switch language to English/);
   assert.doesNotMatch(header, /\{\{ copy\.switchLocale \}\}/);
