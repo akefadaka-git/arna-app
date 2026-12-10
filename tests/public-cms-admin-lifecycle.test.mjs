@@ -299,4 +299,6 @@ test('public A4 builds and uploads an immutable package from the exact PR head S
   assert.match(publicWorkflow, /dist-public\/RELEASE_SOURCE\.txt|dist-public\/SHA256SUMS/);
   assert.match(publicWorkflow, /arna-public-site-plesk-\$\{\{ steps\.source\.outputs\.sha \}\}/);
   assert.match(publicWorkflow, /actions\/upload-artifact/);
+  assert.match(publicWorkflow, /SHA256SUMS\.website/);
+  assert.match(publicWorkflow, /SHA256SUMS\.api-public/);
 });
