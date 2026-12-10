@@ -24,7 +24,7 @@ const folderAccessPermission = ref<'file.view' | 'file.download' | 'file.update'
 const shareScope = ref<'view' | 'download'>('view');
 const shareExpiry = ref(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16));
 const sharePassword = ref('');
-const shareToken = ref('');
+const shareUrl = ref('');
 const busy = ref(false);
 const error = ref('');
 
@@ -94,21 +94,22 @@ async function favorite(fileId: number): Promise<void> {
 }
 async function createShare(): Promise<void> {
   if (selectedFileId.value === null) return;
-  busy.value = true; error.value = ''; shareToken.value = '';
+  busy.value = true; error.value = ''; shareUrl.value = '';
   try {
     const share = await createFileShare(selectedFileId.value, {
       scope: shareScope.value,
       expires_at: new Date(shareExpiry.value).toISOString(),
       ...(sharePassword.value ? { password: sharePassword.value } : {}),
     });
-    shareToken.value = share.token;
+    const sharePath = `/api/public/file-shares/${encodeURIComponent(share.token)}${shareScope.value === 'download' ? '/download' : ''}`;
+    shareUrl.value = new URL(sharePath, import.meta.env.VITE_API_BASE_URL).toString();
     sharePassword.value = '';
     await loadShares();
   } catch { error.value = 'የደህንነት ማጋራት ማዘጋጀት አልተቻለም።'; }
   finally { busy.value = false; }
 }
-async function copyToken(): Promise<void> {
-  if (shareToken.value) await navigator.clipboard.writeText(shareToken.value);
+async function copyShareLink(): Promise<void> {
+  if (shareUrl.value) await navigator.clipboard.writeText(shareUrl.value);
 }
 </script>
 
@@ -183,9 +184,9 @@ async function copyToken(): Promise<void> {
           {{ share.scope }} · {{ share.expires_at }} · {{ share.revoked_at ? 'ተሽሯል' : 'ንቁ' }}
           <button v-if="!share.revoked_at" type="button" :disabled="busy" @click="revokeShare(share.id)">ሻር</button>
         </li></ul>
-        <div v-if="shareToken" role="status">
-          <p>ቶከኑ አንድ ጊዜ ብቻ ይታያል፦ {{ shareToken }}</p>
-          <button type="button" @click="copyToken">ቶከኑን ቅዳ</button>
+        <div v-if="shareUrl" role="status">
+          <p>የማጋራት አገናኝ፦ <a :href="shareUrl" target="_blank" rel="noopener noreferrer">{{ shareUrl }}</a></p>
+          <button type="button" @click="copyShareLink">የማጋራት አገናኙን ቅዳ</button>
         </div>
       </section>
     </div>
