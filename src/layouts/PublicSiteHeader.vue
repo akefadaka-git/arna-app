@@ -82,13 +82,13 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
         </nav>
-        <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">
-          {{ copy.switchLocale }}
-        </button>
-        <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
-          {{ copy.switchLocale }}
-        </RouterLink>
       </div>
+      <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">
+        {{ copy.switchLocale }}
+      </button>
+      <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
+        {{ copy.switchLocale }}
+      </RouterLink>
     </div>
   </header>
 </template>
@@ -96,7 +96,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 <style scoped>
 .public-site-layout__header{position:relative;z-index:20;width:100%;padding:1rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface)}
 .public-site-layout__header--sticky{position:sticky;top:0}
-.public-site-layout__nav{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(1rem,3vw,2.5rem);width:100%;max-width:1440px;margin-inline:auto}
+.public-site-layout__nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(1rem,3vw,2.5rem);width:100%;max-width:1440px;margin-inline:auto}
 .public-site-layout__brand{display:inline-flex;align-items:center;gap:var(--arna-space-3);min-width:0;color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
 .public-site-layout__links{display:flex;align-items:center;justify-content:flex-end;gap:clamp(1rem,2vw,2rem);min-width:0}
 .public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:flex-end;gap:clamp(.8rem,1.8vw,1.5rem);flex-wrap:wrap;min-width:0}
@@ -107,7 +107,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 .public-site-layout__locale{flex:0 0 auto;min-height:2.65rem;padding:.55rem 1rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:var(--arna-public-surface);color:var(--arna-public-text-primary);font:inherit;font-weight:700;cursor:pointer}
 .public-site-layout__menu-toggle{display:none;justify-self:end;place-items:center;width:2.8rem;height:2.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.8rem;background:var(--arna-public-surface);color:var(--arna-public-text-primary);font-size:1.35rem;cursor:pointer}
 @media(max-width:980px){
- .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto}
+ .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto auto}
  .public-site-layout__header--corporate .public-site-layout__menu-toggle{display:grid}
  .public-site-layout__header--corporate .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:1rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
  .public-site-layout__header--corporate .public-site-layout__links--open{display:flex}
