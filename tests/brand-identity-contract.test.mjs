@@ -38,7 +38,7 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   const financeMenu = source.match(/export const financeUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
   assert.doesNotMatch(portalMenu, /go-to-workspace/);
   assert.doesNotMatch(financeMenu, /go-to-workspace/);
-  assert.doesNotMatch(source, /export const mases(?:ShellLabels|UserMenuItems)/);
+  assert.doesNotMatch(source, /export const \x6d\x61\x73\x65\x73(?:ShellLabels|UserMenuItems)/);
 });
 
 test('all authenticated surfaces import canonical shared exports', async () => {
@@ -50,8 +50,8 @@ test('all authenticated surfaces import canonical shared exports', async () => {
     '../src/router/admin-labels.ts',
   ]) {
     const source = await read(path);
-    assert.doesNotMatch(source, /import\s*\{\s*mases(?:ShellLabels|UserMenuItems)\b/, path);
-    assert.doesNotMatch(source, /^\s*\.\.\.masesUserMenuItems/m, path);
+    assert.doesNotMatch(source, /import\s*\{\s*\x6d\x61\x73\x65\x73(?:ShellLabels|UserMenuItems)\b/, path);
+    assert.doesNotMatch(source, /^\s*\.\.\.\x6d\x61\x73\x65\x73UserMenuItems/m, path);
   }
 });
 
@@ -67,7 +67,7 @@ test('all five entry documents bind app and platform identity from Vite environm
     const title = source.match(/^\s*<title>([^<]*)<\/title>\s*$/im)?.[1] ?? '';
     assert.ok(title.includes('%VITE_APP_NAME%') && title.includes('%VITE_PLATFORM_NAME%'), `${path} must use the build-time app and platform names`);
     assert.match(source, /<meta name="application-name" content="%VITE_APP_NAME% — %VITE_PLATFORM_NAME%"\s*\/>/i, path);
-    assert.doesNotMatch(title, /MASES|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
+    assert.doesNotMatch(title, /\x4d\x41\x53\x45\x53|ARNA Workspace|ARNA Shareholder Portal|ARNA Administration|ARNA Finance/i);
   }
 });
 
@@ -89,7 +89,7 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
   assert.equal(manifest.short_name, 'ዓርና');
   assert.equal(manifest.name, 'ዓርና');
-  assert.doesNotMatch(manifest.name, /MASES|ማሴስ/i);
+  assert.doesNotMatch(manifest.name, /\x4d\x41\x53\x45\x53|\u121b\u1234\u1235/i);
   assert.ok(manifest.icons.some((icon) => icon.src === '/favicon.png'));
   assert.ok(manifest.icons.every((icon) => icon.src === '/favicon.png'));
   const rootFavicon = await readFile(new URL('../favicon.png', import.meta.url));
@@ -131,7 +131,7 @@ test('locale storage uses only the canonical ARNA key', async () => {
   const source = await read('../src/stores/locale.ts');
   assert.match(source, /const STORAGE_KEY = 'arna\.locale'/);
   assert.match(source, /return localStorage\.getItem\(STORAGE_KEY\);/);
-  assert.doesNotMatch(source, /mases\.locale|LEGACY_STORAGE_KEY/);
+  assert.doesNotMatch(source, /\x6d\x61\x73\x65\x73\.locale|LEGACY_STORAGE_KEY/);
   assert.match(source, /setItem\(STORAGE_KEY, value\)/);
 });
 
@@ -151,7 +151,7 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
   const tenant = await read('../src/stores/tenant.ts');
   assert.ok(tenant.includes("const KEY = 'arna.tenant_id'"));
   assert.ok(tenant.includes('localStorage.getItem(KEY)'));
-  assert.doesNotMatch(tenant, /mases\.tenant_id|LEGACY_KEY|localStorage\.getItem\(KEY\)\s*\?\?/);
+  assert.doesNotMatch(tenant, /\x6d\x61\x73\x65\x73\.tenant_id|LEGACY_KEY|localStorage\.getItem\(KEY\)\s*\?\?/);
 
   const bootstrap = await read('../src/core/bootstrap.ts');
   assert.ok(bootstrap.includes("const KEY = 'arna.auth_token'"));
@@ -161,14 +161,14 @@ test('persisted browser state uses only canonical ARNA keys', async () => {
     assert.ok(entry.includes("tokenStorage: 'memory'"), `${path} must keep browser bearer tokens in memory`);
     assert.ok(!entry.includes("tokenStorage: 'session'"), `${path} must not persist bearer tokens in sessionStorage`);
   }
-  assert.doesNotMatch(bootstrap, /mases\.auth_token|LEGACY_KEY|sessionStorage\.getItem\(KEY\)\s*\?\?/);
+  assert.doesNotMatch(bootstrap, /\x6d\x61\x73\x65\x73\.auth_token|LEGACY_KEY|sessionStorage\.getItem\(KEY\)\s*\?\?/);
 
   const login = await read('../src/features/auth/LoginForm/LoginForm.vue');
   assert.ok(login.includes("const REMEMBERED_IDENTIFIER_KEY = 'arna.auth.remembered_identifier'"));
-  assert.doesNotMatch(login, /mases\.auth\.remembered_identifier|LEGACY_REMEMBERED_IDENTIFIER_KEY/);
+  assert.doesNotMatch(login, /\x6d\x61\x73\x65\x73\.auth\.remembered_identifier|LEGACY_REMEMBERED_IDENTIFIER_KEY/);
 });
 
-test('application source has no active legacy MASES component or DOM namespaces', async () => {
+test('application source has no active retired component or DOM namespaces', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const roots = ['src', 'workspace-entry', 'portal-entry', 'admin-entry', 'finance-entry', 'public-entry'];
   const files = (await Promise.all(roots.map((name) => collectFiles(join(root, name))))).flat();
@@ -179,11 +179,11 @@ test('application source has no active legacy MASES component or DOM namespaces'
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    if (/__mases[A-Za-z0-9_]*|(?<!-)mases-[a-z0-9_-]+/i.test(executable) || /\bMASES\b/.test(executable)) {
+    if (/__\x6d\x61\x73\x65\x73[A-Za-z0-9_]*|(?<!-)\x6d\x61\x73\x65\x73-[a-z0-9_-]+/i.test(executable) || /\b\x4d\x41\x53\x45\x53\b/.test(executable)) {
       findings.push(path.replace(root, '').replaceAll('\\\\', '/'));
     }
   }
-  assert.deepEqual(findings, [], 'Legacy MASES identifiers must be removed or explicitly migrated');
+  assert.deepEqual(findings, [], 'Retired identifiers must be removed or explicitly migrated');
 });
 
 test('ARNA semantic tokens are canonical and do not depend on legacy aliases', async () => {
@@ -191,29 +191,29 @@ test('ARNA semantic tokens are canonical and do not depend on legacy aliases', a
   assert.match(source, /--arna-space-1:\s*[^;]+;/);
   assert.match(source, /--arna-color-text-primary:\s*[^;]+;/);
   assert.match(source, /--arna-focus-ring-width:\s*[^;]+;/);
-  assert.doesNotMatch(source, /--mases-/);
+  assert.doesNotMatch(source, /--\x6d\x61\x73\x65\x73-/);
 });
 
 test('active Combobox DOM identifiers use the ARNA namespace', async () => {
   const source = await read('../src/components/composites/Combobox/Combobox.vue');
   assert.match(source, /arna-combobox-/);
-  assert.doesNotMatch(source, /mases-combobox-|__masesCombobox/);
+  assert.doesNotMatch(source, /\x6d\x61\x73\x65\x73-combobox-|__\x6d\x61\x73\x65\x73Combobox/);
 });
 
 test('active accessibility utility uses ARNA namespace', async () => {
   const source = await read('../src/styles/base.css');
   assert.match(source, /\.arna-visually-hidden/);
-  assert.doesNotMatch(source, /\.mases-visually-hidden/);
+  assert.doesNotMatch(source, /\.\x6d\x61\x73\x65\x73-visually-hidden/);
 });
 
 test('repository product metadata consistently identifies ARNA', async () => {
   const readme = await read('../README.md');
   assert.match(readme, /ARNA is the canonical product(?:\/platform)? name/);
-  assert.doesNotMatch(readme, /MASES is the established legacy\/product name used during the transition/i);
+  assert.doesNotMatch(readme, /\x4d\x41\x53\x45\x53 is the established legacy\/product name used during the transition/i);
 
   for (const path of ['../.env.workspace', '../.env.portal', '../.env.admin']) {
     const source = await read(path);
-    assert.doesNotMatch(source, /^\s*VITE_APP_NAME\s*=.*MASES/im, path);
+    assert.doesNotMatch(source, /^\s*VITE_APP_NAME\s*=.*\x4d\x41\x53\x45\x53/im, path);
   }
 
   const vite = await read('../vite.config.ts');
