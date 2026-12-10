@@ -877,21 +877,26 @@ function onToggleClick(): void {
 }
 @media (max-width: 899px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
     grid-template-areas:
-      "toggle brand"
-      "actions actions"
-      "identity identity"
-      "tagline tagline"
-      "nav nav";
+      "toggle brand actions"
+      "identity identity identity"
+      "tagline tagline tagline"
+      "nav nav nav";
+    column-gap: var(--arna-space-2);
+  }
+  .app-header__brand {
+    grid-area: brand;
+    max-width: 100%;
+    overflow: hidden;
   }
   .app-header__actions {
     grid-area: actions;
     justify-content: flex-end;
-    max-width: 100%;
-    padding-block: var(--arna-space-1);
+    max-width: min(48vw, 21rem);
+    overflow-x: auto;
+    padding-block: 0;
   }
-  .app-header__brand { grid-area: brand; }
 }
 @media (max-width: 639px) {
   .app-header__tagline {
