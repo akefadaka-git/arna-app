@@ -245,7 +245,7 @@ test('empty corporate page register explains the safe baseline draft bootstrap',
   for (const requirement of [
     'corporate-cms-empty-state',
     'No corporate pages have been loaded',
-    'php artisan db:seed --class=CorporateSiteBaselineSeeder',
+    'php artisan db:seed --class=CorporateSiteBaselineSeeder --force',
     'inserts only missing pages',
     'does not approve or publish anything',
     'independent review before publication',
