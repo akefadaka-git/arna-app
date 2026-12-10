@@ -86,6 +86,6 @@ export async function fetchAccountSessions(): Promise<AccountSession[]> {
 
 export async function revokeAccountSession(sessionId: string): Promise<void> {
   await api.delete<{ revoked: boolean }>(
-    \`/api/auth/sessions/\${encodeURIComponent(sessionId)}\`,
+    '/api/auth/sessions/' + encodeURIComponent(sessionId),
   );
 }
