@@ -695,13 +695,6 @@ function onMaintenanceDismiss(): void {
         <slot name="header-actions" />
         <span
           class="app-shell__header-tooltip"
-          :data-tooltip="localeStore.locale === 'am' ? 'የቀን አቆጣጠር ቅንብር' : 'Calendar preferences'"
-        >
-          <CalendarPreferenceControl />
-        </span>
-
-        <span
-          class="app-shell__header-tooltip"
           :data-tooltip="localeStore.locale === 'am' ? 'ማሳወቂያዎች' : 'Notifications'"
         >
           <NotificationsBell
@@ -731,6 +724,7 @@ function onMaintenanceDismiss(): void {
         >
           <TenantSwitcher
             :labels="labels.tenantSwitcher"
+            :compact="true"
             @select="onTenantSelect"
           />
         </span>
@@ -742,6 +736,7 @@ function onMaintenanceDismiss(): void {
           <UserMenu
             :items="userMenuItems"
             :labels="labels.userMenu"
+            :compact="true"
             @select="onUserMenuSelect"
           />
         </span>
@@ -774,6 +769,7 @@ function onMaintenanceDismiss(): void {
           class="app-shell__aside-calendar"
           data-testid="app-shell-aside-calendar"
         >
+          <CalendarPreferenceControl />
           <CalendarContext />
         </div>
       </aside>
@@ -824,6 +820,7 @@ function onMaintenanceDismiss(): void {
       :sidebar-labels="labels.sidebar"
       :labels="labels.drawer"
     >
+      <CalendarPreferenceControl />
       <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
     </AppMobileDrawer>
   </div>
@@ -1013,7 +1010,10 @@ function onMaintenanceDismiss(): void {
   }
 }
 
-.app-shell__aside-calendar {
+ .app-shell__aside-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-2);
   flex-shrink: 0;
   padding-block: var(--arna-space-3);
   padding-inline: var(--arna-space-3);
