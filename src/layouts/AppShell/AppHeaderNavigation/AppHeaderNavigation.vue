@@ -25,7 +25,6 @@ const localeStore = useLocaleStore();
 
 const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   dashboard: 'Dashboard',
-  
   launcher: 'Home',
   files: 'Documents',
   shareholders: 'Shareholders',
@@ -42,10 +41,37 @@ const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   'my-wallet': 'My wallet',
   'my-loans': 'My loans',
 };
+const AMHARIC_DESTINATION_LABELS: Readonly<Record<string, string>> = {
+  dashboard: 'ዳሽቦርድ',
+  launcher: 'መነሻ',
+  files: 'ሰነዶች',
+  shareholders: 'አክሲዮኖች',
+  'share-classes': 'የአክሲዮን ዓይነቶች',
+  wallets: 'የኪስ ቦርሳዎች',
+  loans: 'ብድሮች',
+  tasks: 'ተግባራት',
+  appointments: 'ቀጠሮዎች',
+  'loan-products': 'የብድር ምርቶች',
+  governance: 'አስተዳደር',
+  'portal-home': 'መነሻ',
+  'my-holdings': 'የእኔ ድርሻዎች',
+  'my-certificates': 'የእኔ ሰርተፍኬቶች',
+  'my-wallet': 'የእኔ የኪስ ቦርሳ',
+  'my-loans': 'የእኔ ብድሮች',
+};
+
+function titleFromRouteId(id: string): string {
+  return id.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+}
 
 function displayLabel(item: SearchNavItem): string {
-  if (localeStore.locale !== 'en') return item.label;
-  return ENGLISH_DESTINATION_LABELS[item.id] ?? item.label;
+  const label = localeStore.locale === 'en'
+    ? (ENGLISH_DESTINATION_LABELS[item.id] ?? item.label)
+    : (AMHARIC_DESTINATION_LABELS[item.id] ?? item.label);
+  const containsEthiopic = /[\\u1200-\\u137F]/.test(label);
+  if (localeStore.locale === 'en' && containsEthiopic) return titleFromRouteId(item.id);
+  if (localeStore.locale === 'am' && !containsEthiopic) return AMHARIC_DESTINATION_LABELS[item.id] ?? 'ገጽ';
+  return label;
 }
 
 const labels = computed(() => localeStore.locale === 'en'
@@ -62,8 +88,8 @@ const labels = computed(() => localeStore.locale === 'en'
     }
   : {
       breadcrumb: 'የገጽ አቅጣጫ',
-      triggerText: 'ARNA ይፈልጉ',
-      title: 'ARNA ይፈልጉ',
+      triggerText: 'ዓርና ይፈልጉ',
+      title: 'ዓርና ይፈልጉ',
       description: 'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
       close: 'ፍለጋን ዝጋ',
       input: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
@@ -142,11 +168,17 @@ const breadcrumbs = computed(() => {
   if (fromNavigation.length) return fromNavigation;
 
   const fromMeta = route.matched
-    .filter((record) => typeof record.meta.breadcrumb === 'string' || typeof record.meta.title === 'string')
-    .map((record) => ({
-      label: String(record.meta.breadcrumb ?? record.meta.title),
-      path: record.path,
-    }));
+    .map((record) => {
+      const meta = record.meta as Record<string, unknown>;
+      const localized = localeStore.locale === 'am'
+        ? (meta.breadcrumbAm ?? meta.titleAm ?? meta.breadcrumb ?? meta.title)
+        : (meta.breadcrumbEn ?? meta.titleEn ?? meta.breadcrumb ?? meta.title);
+      if (typeof localized !== 'string') return null;
+      const containsEthiopic = /[\\u1200-\\u137F]/.test(localized);
+      if ((localeStore.locale === 'am' && !containsEthiopic) || (localeStore.locale === 'en' && containsEthiopic)) return null;
+      return { label: localized, path: record.path };
+    })
+    .filter((item): item is { label: string; path: string } => item !== null);
   if (fromMeta.length) return fromMeta;
 
   const segments = route.path.split('/').filter(Boolean);
@@ -165,7 +197,7 @@ const breadcrumbs = computed(() => {
   };
   return segments.map((segment, index) => ({
     label: localeStore.locale === 'am'
-      ? (amharicLabels[segment] ?? segment.replace(/[-_]/g, ' '))
+      ? (amharicLabels[segment] ?? 'ገጽ')
       : displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) }),
     path: '/' + segments.slice(0, index + 1).join('/'),
   }));
