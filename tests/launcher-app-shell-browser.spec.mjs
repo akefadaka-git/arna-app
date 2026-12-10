@@ -17,6 +17,23 @@ const viewports = [
   { width: 1440, height: 960 },
 ];
 
+function contrastRatio(foreground, background) {
+  const channels = (value) => {
+    const match = value.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+    if (!match || match.length !== 3) throw new Error('Unsupported color value: ' + value);
+    return match.map((channel) => {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+  };
+  const luminance = (value) => {
+    const [r, g, b] = channels(value);
+    return (0.2126 * r) + (0.7152 * g) + (0.0722 * b);
+  };
+  const first = luminance(foreground);
+  const second = luminance(background);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
 for (const locale of locales) {
   test(`AppShell-mounted launcher: ${locale.code}, real shell width, responsive layout and complete Axe scan`, async ({ page }) => {
     const runtimeErrors = [];
@@ -97,6 +114,40 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
+    // Open the real user menu so aria-controls references a rendered target during Axe.
+    const userMenuTrigger = page.getByTestId('user-menu-trigger');
+    await expect(userMenuTrigger).toBeVisible();
+    await userMenuTrigger.click();
+    const controlledMenuId = await userMenuTrigger.getAttribute('aria-controls');
+    expect(controlledMenuId, 'user-menu trigger must expose aria-controls').toBeTruthy();
+    await expect(page.locator('#' + controlledMenuId), 'aria-controls must reference the rendered menu').toHaveCount(1);
+
+    // Axe cannot calculate contrast over gradient surfaces; manually test each
+    // affected text family against both surface-gradient endpoints and badge surface.
+    const manualContrast = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      const token = (name) => root.getPropertyValue(name).trim();
+      const samples = [
+        { selector: '.arana-copyright', label: 'footer copyright', backgrounds: [token('--arna-color-surface-raised'), token('--arna-color-surface-page')] },
+        { selector: '.arana-footer-content__link', label: 'footer legal/support links', backgrounds: [token('--arna-color-surface-raised'), token('--arna-color-surface-page')] },
+        { selector: '.platform-access--footer a', label: 'footer platform links', backgrounds: [token('--arna-color-surface-raised'), token('--arna-color-surface-page')] },
+        { selector: '.app-footer__version', label: 'footer version', backgrounds: [token('--arna-color-surface-raised'), token('--arna-color-surface-page')] },
+        { selector: '.platform-access__count', label: 'platform count badge', backgrounds: [token('--arna-color-surface-accent')] },
+      ];
+      return samples.flatMap((sample) => [...document.querySelectorAll(sample.selector)].map((element) => ({
+        label: sample.label, foreground: getComputedStyle(element).color, backgrounds: sample.backgrounds,
+      })));
+    });
+    const contrastAudit = manualContrast.map((sample) => ({
+      ...sample, ratios: sample.backgrounds.map((background) => contrastRatio(sample.foreground, background)),
+    }));
+    expect(contrastAudit.length, 'all Axe-incomplete text families must be represented').toBeGreaterThanOrEqual(5);
+    for (const sample of contrastAudit) {
+      for (const ratio of sample.ratios) {
+        expect(ratio, sample.label + ' contrast must meet WCAG AA (4.5:1): ' + JSON.stringify(sample)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
     const axe = await new AxeBuilder({ page }).analyze();
     const axeReport = {
       passes: axe.passes.map(({ id, impact, description, help, nodes }) => ({
@@ -107,6 +158,8 @@ for (const locale of locales) {
         id, impact, description, help,
         nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
       })),
+      manualContrastAudit: contrastAudit,
+      userMenuAriaControls: { id: controlledMenuId, targetCount: 1 },
       inapplicable: axe.inapplicable.map(({ id, description }) => ({ id, description })),
     };
     console.log(`AppShell launcher complete Axe report [${locale.code}]`, JSON.stringify(axeReport, null, 2));
