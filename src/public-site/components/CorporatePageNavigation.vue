@@ -5,8 +5,6 @@ import type { CorporateLocale, CorporateSitePage } from '@/features/public-site/
 defineProps<{
   locale: CorporateLocale;
   pages: readonly CorporateSitePage[];
-  currentSlug: string;
-  alternateSlug: string | null;
 }>();
 </script>
 
