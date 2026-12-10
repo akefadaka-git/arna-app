@@ -36,7 +36,6 @@ const notice = ref('');
 const profile = ref<AccountProfile | null>(null);
 const sessions = ref<readonly AccountSession[]>([]);
 const preferences = reactive<AccountPreferences>({
-  theme: 'system',
   density: 'comfortable',
   notifications: { email: true, push: true },
   dashboard: { default_view: 'overview' },
@@ -58,10 +57,6 @@ const copy = computed(() => isAm.value ? {
   address: 'አድራሻ',
   email: 'ኢሜይል',
   save: 'ለውጦችን አስቀምጥ',
-  theme: 'የመልክ ገጽታ',
-  light: 'ብርሃን',
-  dark: 'ጨለማ',
-  system: 'የመሣሪያ ምርጫ',
   density: 'የይዘት ክፍተት',
   comfortable: 'ሰፊ',
   compact: 'ጠባብ',
@@ -94,10 +89,6 @@ const copy = computed(() => isAm.value ? {
   address: 'Address',
   email: 'Email',
   save: 'Save changes',
-  theme: 'Appearance',
-  light: 'Light',
-  dark: 'Dark',
-  system: 'System',
   density: 'Content density',
   comfortable: 'Comfortable',
   compact: 'Compact',
@@ -179,7 +170,6 @@ async function savePreferences(): Promise<void> {
   notice.value = '';
   try {
     const saved = await updateAccountPreferences({
-      theme: preferences.theme,
       density: preferences.density,
       notifications: { ...preferences.notifications },
       dashboard: { ...preferences.dashboard },
@@ -234,7 +224,7 @@ onMounted(load);
 <template>
   <main class="account-center" :lang="isAm ? 'am' : 'en'">
     <header class="account-center__hero">
-      <div class="account-center__eyebrow">{{ isAm ? 'ARNA · መለያ' : 'ARNA · ACCOUNT' }}</div>
+      <div class="account-center__eyebrow">{{ isAm ? 'ዓርና · መለያ' : 'ARNA · ACCOUNT' }}</div>
       <h1>{{ copy.title }}</h1>
       <p>{{ copy.subtitle }}</p>
       <div class="account-center__identity" v-if="profile">
@@ -274,11 +264,6 @@ onMounted(load);
     <section v-if="!loading && tab === 'preferences'" class="account-center__panel">
       <div class="account-center__section-heading"><h2>{{ copy.preferences }}</h2></div>
       <div class="account-center__fields">
-        <label>{{ copy.theme }}
-          <select v-model="preferences.theme">
-            <option value="light">{{ copy.light }}</option><option value="dark">{{ copy.dark }}</option><option value="system">{{ copy.system }}</option>
-          </select>
-        </label>
         <label>{{ copy.density }}
           <select v-model="preferences.density">
             <option value="comfortable">{{ copy.comfortable }}</option><option value="compact">{{ copy.compact }}</option>
