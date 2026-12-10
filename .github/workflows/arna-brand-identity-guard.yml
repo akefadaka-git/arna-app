@@ -1,0 +1,31 @@
+name: ARNA brand identity and build guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify brand identity contracts
+        run: |
+          npm run test:brand-identity-contract
+          npm run test:finance-host-contract
+      - name: Build all five applications
+        run: npm run build:all
+      - name: Verify prepared static outputs
+        run: |
+          npm run verify:build
+          npm run test:public-build-smoke
