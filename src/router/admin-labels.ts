@@ -289,6 +289,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     icon: 'globe',
     permission: 'public-content.review',
   },
+  {
+    id: 'dividend-engine',
+    label: 'የዲቪደንድ አስተዳደር',
+    to: '/admin/dividend-engine',
+    icon: 'landmark',
+    permission: 'finance.entity.view',
+  },
 ];
 
 /**

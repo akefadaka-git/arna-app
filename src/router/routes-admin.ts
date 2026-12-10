@@ -316,6 +316,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: ['audit.view', 'security-event.view'], permissionMode: 'any' },
       },
       {
+        path: 'admin/dividend-engine',
+        name: 'admin-dividend-engine',
+        component: () => import('@/features/finance/DividendEngineAdminView.vue'),
+        meta: { permission: 'finance.entity.view' },
+      },
+      {
         path: 'launcher',
         redirect: '/admin',
       },

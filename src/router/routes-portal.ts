@@ -210,6 +210,7 @@ import {
   myWalletPageLabels,
   myLoansPageLabels,
   myLoanDetailPageLabels,
+  myDividendsPageLabels,
 } from '@/features/portal/labels';
 
 /**
@@ -269,6 +270,14 @@ export const routesPortal: RouteRecordRaw[] = [
         component: () => import('@/features/portal/MyWalletPage.vue'),
         props: { labels: myWalletPageLabels },
       },
+      // My annual dividends — shareholder self-service statement.
+      {
+        path: 'my/dividends',
+        name: 'portal-my-dividends',
+        component: () => import('@/features/portal/MyDividendsPage.vue'),
+        props: { labels: myDividendsPageLabels },
+      },
+
 
       // -----------------------------------------------------------------------
       // My loans — the list  (CR-L3)
