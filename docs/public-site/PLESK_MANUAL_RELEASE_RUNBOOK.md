@@ -19,7 +19,7 @@
 Before production work, record:
 
 - App PR and exact source SHA used to build the public artifact.
-- API release SHA and PHP 8.3 production Composer artifact, if an API code release is required.
+- API release SHA and exact-SHA PHP 8.3 vendor artifact `arna-vendor-php83-<api-source-sha>`, if an API code release is required. Verify `RELEASE_SOURCE.txt` and `COMPOSER_LOCK_SHA256.txt` inside that artifact.
 - GitHub Actions run IDs and successful exact-SHA checks.
 - The public artifact name `arna-public-site-plesk-<source-sha>`, `RELEASE_SOURCE.txt` and `SHA256SUMS`.
 - Database backup timestamp, file backup location and verified rollback procedure.
@@ -40,7 +40,7 @@ The public website consumes the existing bilingual Corporate Site CMS API. The A
 
 If an approved API runtime release is part of this deployment:
 
-1. Deploy the reviewed API source and PHP 8.3 production Composer dependencies through the supported Plesk deployment facility.
+1. Deploy the reviewed API source and the exact-SHA PHP 8.3 production vendor artifact through the supported Plesk deployment facility. The vendor artifact contains `vendor/` at its root plus source-SHA and Composer-lock checksum manifests; do not install development dependencies.
 2. Preserve `.env`, `storage`, uploads, logs and other environment-specific data.
 3. Confirm the database connection points to the intended production database.
 4. Run only the reviewed migrations through the Plesk PHP 8.3 command interface:
