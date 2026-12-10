@@ -131,13 +131,10 @@ jobs:
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
       - name: Verify five-domain Finance host, shared shell and application-access contracts
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:finance-host-contract
       - name: Verify authenticated platform links and public navigation boundary
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:platform-access-links-contract
       - name: Verify launcher search, category filtering and empty states
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:launcher-grid-enhancement
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
@@ -150,7 +147,6 @@ jobs:
       - name: Install Chromium for public browser contracts
         run: npx playwright install --with-deps chromium
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
