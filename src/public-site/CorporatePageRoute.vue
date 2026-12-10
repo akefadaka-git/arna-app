@@ -87,8 +87,6 @@ onMounted(() => void loadPage());
       <CorporatePageNavigation
         :locale="locale"
         :pages="pages"
-        :current-slug="String(route.params.slug)"
-        :alternate-slug="page?.alternate_slug ?? null"
       />
     </template>
     <div class="corporate-page-route">
