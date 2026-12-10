@@ -362,6 +362,7 @@ export const fileDetailViewLabels: FileDetailViewLabels = {
   actionForceDelete: 'በቋሚነት አጥፋ',
 
   versionsTitle: 'የቅጂ ታሪክ',
+  versionsLoadingMessage: 'የቅጂ ታሪክን በመጫን ላይ…',
   versionsEmptyMessage: 'ቀደም ያሉ ቅጂዎች የሉም።',
   versionLabel: 'ቅጂ',
   versionCurrentLabel: 'የአሁኑ',
