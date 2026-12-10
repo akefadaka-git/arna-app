@@ -56,6 +56,7 @@
     "test:brand-identity-contract": "node --test tests/brand-identity-contract.test.mjs",
     "test:brand-app-identities": "node --test tests/brand-app-identities.test.mjs",
     "test:app-shells-browser": "playwright test tests/app-shells-browser.spec.mjs",
+    "test:launcher-app-shell-browser": "playwright test tests/launcher-app-shell-browser.spec.mjs",
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
