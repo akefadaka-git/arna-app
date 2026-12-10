@@ -273,6 +273,7 @@ export const filesListViewLabels: FilesListViewLabels = {
   statusFilterAll: 'ሁሉም ሁኔታዎች',
   statusFilterPublished: 'የታተመ',
   statusFilterArchived: 'በማህደር የተቀመጠ',
+  statusFilterDeleted: 'የተሰረዙ ሰነዶች',
 
   columnName: 'ስም',
   columnType: 'ዓይነት',
@@ -284,6 +285,15 @@ export const filesListViewLabels: FilesListViewLabels = {
   actionView: 'ይመልከቱ',
   actionDownload: 'አውርድ',
   actionDelete: 'አጥፋ',
+  actionRestore: 'መልስ',
+  actionForceDelete: 'በቋሚነት አጥፋ',
+  forceDialogTitle: 'ሰነዱን በቋሚነት ያጥፉ?',
+  forceDialogMessage: 'ይህ መመለስ አይቻልም። ሰነዱ ከማኅደሩና ከማከማቻው በቋሚነት ይወገዳል።',
+  forceConfirmLabel: 'በቋሚነት አጥፋ',
+  forceCancelLabel: 'ተወው',
+  forceDialogEntityLabel: 'ሰነድ',
+  forceDialogConfirmationPrompt: 'በቋሚነት ለማጥፋት {confirmationText} ያስገቡ',
+  forceDialogConfirmationMismatch: 'የተጻፈው ጽሑፍ አይመሳሰልም።',
 
   loadingMessage: 'ሰነዶችን በመጫን ላይ…',
   errorMessage: 'የሰነዶች ዝርዝሩን ማምጣት አልቻልንም።',
