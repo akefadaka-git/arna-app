@@ -13,8 +13,8 @@ const viewports = [
   { width: 1440, height: 960 },
 ];
 const locales = [
-  { code: 'am', workspace: 'ወርክስፔስ', portal: 'ባለአክሲዮን ፖርታል' },
-  { code: 'en', workspace: 'Workspace', portal: 'Shareholder Portal' },
+  { code: 'am', workspace: 'ወርክስፔስ', portal: 'ባለአክሲዮን ፖርታል', administration: 'አድሚንስትሬሽን' },
+  { code: 'en', workspace: 'Workspace', portal: 'Shareholder Portal', administration: 'Administration' },
 ];
 
 for (const locale of locales) {
@@ -83,7 +83,7 @@ for (const locale of locales) {
 
     await categoryGroup.getByRole('button', { name: 'አስተዳደር' }).click();
     await expect(page.getByTestId('launcher-tile-root')).toHaveCount(2);
-    await expect(page.getByRole('link', { name: /Administration/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(locale.administration) })).toBeVisible();
     await search.fill('does-not-exist');
     await expect(page.getByTestId('launcher-grid-root')).toHaveAttribute('data-state', 'no-results');
     await expect(page.getByText('የሚዛመዱ አፕሊኬሽኖች የሉም')).toBeVisible();
@@ -98,11 +98,20 @@ for (const locale of locales) {
     expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const transitionDuration = await page.locator('[data-testid="launcher-tile-root"]').first().evaluate((node) => getComputedStyle(node).transitionDuration);
-    expect(transitionDuration.split(',').every((duration) => ['0s', '0.01ms'].includes(duration.trim()))).toBeTruthy();
+    const motionStyles = await page.locator('[data-testid="launcher-tile-root"]').first().evaluate((node) => ({
+      reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      transitionProperty: getComputedStyle(node).transitionProperty,
+    }));
+    expect(motionStyles.reducedMotion).toBe(true);
+    expect(motionStyles.transitionProperty).toBe('none');
 
     await page.emulateMedia({ forcedColors: 'active' });
+    await search.focus();
     await page.keyboard.press('Tab');
+    for (let index = 0; index < await categoryButtons.count(); index += 1) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(page.locator('[data-testid="launcher-tile-root"]').first()).toBeFocused();
     const focusStyle = await page.locator('[data-testid="launcher-tile-root"]').first().evaluate((node) => getComputedStyle(node).outlineStyle);
     expect(focusStyle).not.toBe('none');
   });
