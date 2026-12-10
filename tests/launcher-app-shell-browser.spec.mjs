@@ -22,6 +22,11 @@ for (const locale of locales) {
     const runtimeErrors = [];
     page.on('pageerror', (error) => runtimeErrors.push(error.stack || error.message));
     page.on('console', (message) => { if (message.type() === 'error') runtimeErrors.push(message.text()); });
+    await page.route('**/api/notifications/unread-count', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: { count: 0, unread_count: 0 }, count: 0, unread_count: 0 }),
+    }));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${baseUrl}?surface=launcher`);
     await page.evaluate((code) => {
