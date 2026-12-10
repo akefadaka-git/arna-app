@@ -237,6 +237,7 @@ export interface FileDetailViewLabels {
 
   /* Version history */
   readonly versionsTitle: string;
+  readonly versionsLoadingMessage: string;
   readonly versionsEmptyMessage: string;
   readonly versionLabel: string;
   readonly versionCurrentLabel: string;
@@ -348,6 +349,7 @@ type ViewState = 'loading' | 'error' | 'empty' | 'ready';
 
 const file = ref<FileResource | null>(null);
 const versions = ref<readonly FileResource[]>([]);
+const isLoadingVersions = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
 
@@ -378,16 +380,23 @@ async function load(): Promise<void> {
   loadError.value = null;
 
   try {
-    const resource = await getFile(routeId.value);
+    const resourceId = routeId.value;
+    const resource = await getFile(resourceId);
     file.value = resource;
     versions.value = [];
     if (canViewVersions.value) {
-      try {
-        versions.value = await listVersions(routeId.value);
-      } catch {
-        // Version history is an optional capability; metadata remains usable.
-        versions.value = [];
-      }
+      isLoadingVersions.value = true;
+      void listVersions(resourceId)
+        .then((history) => {
+          if (file.value?.id === resource.id) versions.value = history;
+        })
+        .catch(() => {
+          // Version history is optional; metadata remains usable.
+          versions.value = [];
+        })
+        .finally(() => {
+          if (file.value?.id === resource.id) isLoadingVersions.value = false;
+        });
     }
   } catch (err) {
     loadError.value = err;
@@ -735,6 +744,7 @@ const pageTitle = computed<string>(
             menu.
           -->
           <DropdownMenu
+            v-if="actionsFor().length > 0"
             v-model:open="actionsOpen"
             :items="actionsFor()"
             @select="onActionSelect"
@@ -850,8 +860,11 @@ const pageTitle = computed<string>(
           </h2>
         </template>
 
+        <p v-if="isLoadingVersions" class="file-detail-view__versions-empty" role="status">
+          {{ labels.versionsLoadingMessage }}
+        </p>
         <ul
-          v-if="versions.length > 0"
+          v-else-if="versions.length > 0"
           class="file-detail-view__versions"
           data-testid="file-detail-view-versions-list"
         >
