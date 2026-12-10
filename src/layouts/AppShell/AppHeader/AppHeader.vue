@@ -311,7 +311,7 @@ import BaseIcon from '@/components/primitives/BaseIcon';
 interface Props {
   /**
    * Whether the header sticks to the top of the viewport when the page
-   * scrolls. Defaults to true.
+   * scrolls. Defaults to false.
    *
    * When false, the header is position: relative and scrolls with the
    * content. Useful for shells that place the header inside a
@@ -339,7 +339,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  sticky: true,
+  sticky: false,
   mobileMenuLabel: undefined,
 });
 
@@ -804,6 +804,102 @@ function onToggleClick(): void {
 }
 @media (forced-colors: active) {
   .app-header__identity, .app-header__tagline { color: CanvasText; }
+}
+
+/* Approved ARNA visual composition: four calm rows, never a sticky bar. */
+.app-header {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border-block-start-width: 2px;
+  background:
+    radial-gradient(ellipse at 92% 42%, color-mix(in srgb, var(--arna-color-gold) 13%, transparent) 0, transparent 30%),
+    linear-gradient(112deg, var(--arna-color-surface-raised) 0%, var(--arna-color-surface-raised) 68%, color-mix(in srgb, var(--arna-color-gold) 5%, var(--arna-color-surface-raised)) 100%);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--arna-color-text-primary) 5%, transparent);
+}
+.app-header__identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-block: var(--arna-space-2);
+  padding-inline: var(--arna-space-3);
+  overflow: hidden;
+  border-inline-start: 3px solid var(--arna-color-gold);
+  border-radius: var(--arna-radius-md);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--arna-color-gold) 8%, transparent), transparent 72%);
+}
+.app-header__identity::before,
+.app-header__identity::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset-block: 50%;
+  inset-inline-end: 3%;
+  width: clamp(5rem, 12vw, 10rem);
+  aspect-ratio: 2.6 / 1;
+  border: 1px solid color-mix(in srgb, var(--arna-color-gold) 38%, transparent);
+  border-radius: 50%;
+  transform: translateY(-50%) rotate(-18deg);
+}
+.app-header__identity::after {
+  inset-inline-end: 5%;
+  width: clamp(3.5rem, 8vw, 7rem);
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--arna-color-text-brand) 24%, transparent);
+  transform: translateY(-50%) rotate(28deg);
+}
+.app-header__identity > * {
+  position: relative;
+  z-index: 1;
+}
+.app-header__tagline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--arna-space-3);
+  min-width: 0;
+}
+.app-header__nav {
+  width: 100%;
+  min-height: 2rem;
+  padding-block-start: var(--arna-space-1);
+  border-block-start: 1px solid var(--arna-color-border-subtle);
+}
+.app-header__actions {
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--arna-space-2);
+  max-width: none;
+  overflow: visible;
+}
+@media (max-width: 899px) {
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "toggle brand"
+      "actions actions"
+      "identity identity"
+      "tagline tagline"
+      "nav nav";
+  }
+  .app-header__actions {
+    grid-area: actions;
+    justify-content: flex-end;
+    max-width: 100%;
+    padding-block: var(--arna-space-1);
+  }
+  .app-header__brand { grid-area: brand; }
+}
+@media (max-width: 639px) {
+  .app-header__tagline {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .app-header__identity::before,
+  .app-header__identity::after { opacity: .55; }
 }
 
 </style>
