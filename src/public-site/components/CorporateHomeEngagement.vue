@@ -9,19 +9,19 @@ defineProps<{ locale: CorporateLocale }>();
 
 <template>
   <div class="corporate-home-engagement" data-testid="corporate-home-engagement">
-    <section class="content-section" aria-labelledby="opportunity-form-title">
+    <section id="corporate-opportunities" class="content-section" aria-labelledby="opportunity-form-title">
       <div class="content-section__inner">
         <h2 id="opportunity-form-title" class="section-title">{{ locale === 'am' ? 'የሥራና የትብብር እድሎች' : 'Careers & opportunity submissions' }}</h2>
         <CorporateOpportunityForm :locale="locale" />
       </div>
     </section>
-    <section class="content-section" aria-labelledby="contact-form-title">
+    <section id="corporate-contact" class="content-section" aria-labelledby="contact-form-title">
       <div class="content-section__inner">
         <h2 id="contact-form-title" class="section-title">{{ locale === 'am' ? 'ያግኙን' : 'Contact us' }}</h2>
         <CorporateInquiryForm :locale="locale" />
       </div>
     </section>
-    <section class="content-section" aria-labelledby="certificate-verification-title">
+    <section id="corporate-verification" class="content-section" aria-labelledby="certificate-verification-title">
       <div class="content-section__inner">
         <h2 id="certificate-verification-title" class="section-title">{{ locale === 'am' ? 'የአክሲዮን ሰነድ ማረጋገጫ' : 'Share certificate verification' }}</h2>
         <p class="section-copy">{{ locale === 'am' ? 'የአክሲዮን ሰነድዎን በይፋዊ የማረጋገጫ ገጽ ያረጋግጡ።' : 'Verify a share certificate through the official verification page.' }}</p>
