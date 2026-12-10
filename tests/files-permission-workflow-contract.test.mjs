@@ -67,6 +67,15 @@ test('file rename uses the canonical metadata update endpoint and permission gat
   assert.match(api, /original_name\?: string/);
 });
 
+
+test('new file versions upload through the dedicated API and reload the selected version', () => {
+  assert.match(detail, /uploadNewVersionViaApi\(current\.id\)/);
+  assert.match(detail, /watch\(routeId, \(\) => \{/);
+  assert.match(detail, /<PermissionGate permission="file\.update">[\s\S]*?file-detail-view-new-version/);
+  assert.match(detail, /file-detail-view-version-uploader/);
+  assert.match(api, /\/api\/files\/\$\{id\}\/versions/);
+});
+
 test('force-delete documentation matches the backend permission contract', () => {
   assert.match(api, /backend authorizes this operation with file\.force_delete/i);
   assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
