@@ -73,6 +73,7 @@ import * as filesApi from './api';
 import type {
   ApiRequestOptions,
   FileResource,
+  FileStorageSummary,
   ListFilesQuery,
   ListFilesResult,
   UpdateFileRequest,
@@ -260,6 +261,10 @@ export function listFiles(
  */
 export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
   return filesApi.listTrashedFiles(query);
+}
+
+export function getStorageSummary(): Promise<FileStorageSummary> {
+  return filesApi.getStorageSummary();
 }
 
 export function getFile(id: number): Promise<FileResource> {
