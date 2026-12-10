@@ -222,10 +222,12 @@ export interface FileDetailViewLabels {
   readonly previewLoading: string;
   readonly previewError: string;
   readonly previewUnsupported: string;
+  readonly previewPermissionDenied: string;
   readonly previewPdfFallback: string;
 
   /* Actions */
   readonly downloadLabel: string;
+  readonly downloadPermissionDenied: string;
   readonly downloadSuccessLabel: string;
   readonly downloadErrorLabel: string;
   readonly downloadRetryLabel: string;
