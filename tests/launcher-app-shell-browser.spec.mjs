@@ -67,6 +67,7 @@ for (const locale of locales) {
       expect(dimensions.grid.x).toBeGreaterThanOrEqual(0);
       expect(dimensions.grid.right).toBeLessThanOrEqual(viewport.width + 1);
       if (viewport.width === 1440) {
+        console.log('AppShell launcher desktop geometry', JSON.stringify(dimensions));
         expect(dimensions.content.width, 'AppShell content should use the real desktop column, not the isolated fixture width').toBeGreaterThan(900);
         expect(dimensions.grid.width, 'launcher grid should occupy the available desktop content width').toBeGreaterThan(850);
       }
@@ -92,6 +93,18 @@ for (const locale of locales) {
     }
 
     const axe = await new AxeBuilder({ page }).analyze();
+    const axeReport = {
+      passes: axe.passes.map(({ id, impact, description, help, nodes }) => ({
+        id, impact, description, help, nodes: nodes.length,
+      })),
+      violations: axe.violations,
+      incomplete: axe.incomplete.map(({ id, impact, description, help, nodes }) => ({
+        id, impact, description, help,
+        nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
+      })),
+      inapplicable: axe.inapplicable.map(({ id, description }) => ({ id, description })),
+    };
+    console.log(`AppShell launcher complete Axe report [${locale.code}]`, JSON.stringify(axeReport, null, 2));
     expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
 
     expect(runtimeErrors, runtimeErrors.join('\\n')).toEqual([]);
