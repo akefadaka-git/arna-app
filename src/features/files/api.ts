@@ -276,6 +276,19 @@ export function getFile(id: number): Promise<FileResource> {
 }
 
 /**
+ * POST /api/files/{id}/versions — upload a new immutable content version.
+ */
+export function createFileVersion(
+  id: number,
+  file: File,
+  options?: ApiRequestOptions,
+): Promise<FileResource> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return api.post<FileResource>(`/api/files/${id}/versions`, formData, options);
+}
+
+/**
  * GET /api/files/{id}/download — file content as a Blob.
  *
  * The response is a plain (non-streamed) Response with
