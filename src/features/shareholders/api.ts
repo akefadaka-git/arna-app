@@ -582,7 +582,7 @@ export function listShareHoldings(
   shareholderId: number,
 ): Promise<readonly ShareHolding[]> {
   return api.get<readonly ShareHolding[]>('/api/shareholders/holdings', {
-    params: { shareholder_id: shareholderId },
+    params: { shareholder_id: shareholderId, include_entries: true },
   });
 }
 
@@ -669,6 +669,15 @@ export interface MyDividendStatement {
 }
 
 /** GET /api/shareholders/me/dividends — server-resolved self-service history. */
+/** GET /api/shareholders/{id}/dividends — administrative, tenant-scoped history. */
+export async function listShareholderDividendStatements(shareholderId: number): Promise<readonly MyDividendStatement[]> {
+  const response = await api.getWithMeta<readonly MyDividendStatement[]>(
+    '/api/shareholders/' + shareholderId + '/dividends',
+    { params: { per_page: 100 } },
+  );
+  return response.data;
+}
+
 export async function getMyDividendStatements(): Promise<readonly MyDividendStatement[]> {
   const response = await api.getWithMeta<readonly MyDividendStatement[]>(
     '/api/shareholders/me/dividends',
