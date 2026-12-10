@@ -104,6 +104,7 @@ for (const surface of surfaces) {
             const footer = document.querySelector('[data-testid="app-footer-root"]');
             const slot = footer?.querySelector('[data-testid="app-footer-slot"]');
             const legal = slot?.querySelector('.arana-footer-content');
+            const copyright = slot?.querySelector('.arana-footer-content__copyright');
             const platformLinks = slot?.querySelector('.platform-access--footer');
             const measure = (element) => {
               if (!element) return null;
@@ -125,6 +126,7 @@ for (const surface of surfaces) {
               footer: measure(footer),
               slot: measure(slot),
               legal: measure(legal),
+              copyright: measure(copyright),
               platformLinks: measure(platformLinks),
               slotChildCount: slot?.children.length ?? 0,
             };
@@ -136,6 +138,7 @@ for (const surface of surfaces) {
           expect(footerLayout.slot.flex).toBe('1 1 0px');
           expect(footerLayout.slot.width).toBeGreaterThan(600);
           expect(footerLayout.legal.width).toBeGreaterThan(800);
+          expect(footerLayout.copyright.width, 'desktop copyright must receive a real text column instead of collapsing to one glyph').toBeGreaterThan(250);
           expect(footerLayout.platformLinks.width).toBeGreaterThan(0);
         }
 
