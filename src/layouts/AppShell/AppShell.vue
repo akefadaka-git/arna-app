@@ -674,47 +674,77 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #identity>
-        {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
+        <span class="app-shell__company-name">
+          {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
+        </span>
       </template>
 
       <template #tagline>
-        {{ aranaBrandLabels.tagline[localeStore.locale] }}
+        <div class="app-shell__tagline-row">
+          <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
+          <AppHeaderNavigation :items="navItems" mode="search" />
+        </div>
       </template>
 
       <template #nav>
-        <AppHeaderNavigation :items="navItems" />
+        <AppHeaderNavigation :items="navItems" mode="breadcrumbs" />
         <slot name="breadcrumbs" />
       </template>
 
       <template #actions>
         <slot name="header-actions" />
-        <CalendarPreferenceControl />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'የቀን አቆጣጠር ቅንብር' : 'Calendar preferences'"
+        >
+          <CalendarPreferenceControl />
+        </span>
 
-        <NotificationsBell
-          :disabled="false"
-          :labels="labels.notificationsBell"
-          @open="onNotificationsOpen"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'ማሳወቂያዎች' : 'Notifications'"
+        >
+          <NotificationsBell
+            :disabled="false"
+            :labels="labels.notificationsBell"
+            @open="onNotificationsOpen"
+          />
+        </span>
 
-        <LanguageSelector
-          :labels="labels.languageSelector"
-          :disabled="isLocaleSaving"
-          @select="onLanguageSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'ቋንቋ' : 'Language'"
+        >
+          <LanguageSelector
+            :labels="labels.languageSelector"
+            :disabled="isLocaleSaving"
+            @select="onLanguageSelect"
+          />
+        </span>
         <span v-if="localeSaveFailed" class="app-shell__language-error" role="alert">
           {{ labels.languageSaveError[localeStore.locale] }}
         </span>
 
-        <TenantSwitcher
-          :labels="labels.tenantSwitcher"
-          @select="onTenantSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'አክሲዮን ማኅበር ይቀይሩ' : 'Switch company'"
+        >
+          <TenantSwitcher
+            :labels="labels.tenantSwitcher"
+            @select="onTenantSelect"
+          />
+        </span>
 
-        <UserMenu
-          :items="userMenuItems"
-          :labels="labels.userMenu"
-          @select="onUserMenuSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'የተጠቃሚ መለያ' : 'User account'"
+        >
+          <UserMenu
+            :items="userMenuItems"
+            :labels="labels.userMenu"
+            @select="onUserMenuSelect"
+          />
+        </span>
       </template>
     </AppHeader>
 
@@ -810,6 +840,71 @@ function onMaintenanceDismiss(): void {
   color: var(--arna-color-text-secondary);
   font-size: 0.75rem;
   line-height: 1.25;
+}
+
+.app-shell__company-name {
+  display: block;
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 48rem);
+  overflow: hidden;
+  color: var(--arna-color-text-brand);
+  font-size: clamp(.9rem, 1.2vw, 1.08rem);
+  font-weight: var(--arna-font-weight-semibold);
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell__tagline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--arna-space-3);
+  width: 100%;
+  min-width: 0;
+}
+.app-shell__motto {
+  min-width: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+  letter-spacing: .025em;
+}
+.app-shell__tagline-row :deep(.app-header-navigation) {
+  width: auto;
+  flex: 0 0 auto;
+}
+.app-shell__header-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.app-shell__header-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: min(16rem, 80vw);
+  padding: .4rem .6rem;
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-sm);
+  background: var(--arna-color-surface-inverse, var(--arna-color-text-primary));
+  color: var(--arna-color-text-inverse, var(--arna-color-surface-raised));
+  font-size: var(--arna-font-size-caption);
+  line-height: 1.35;
+  white-space: normal;
+  box-shadow: var(--arna-shadow-elevation-2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -2px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.app-shell__header-tooltip:hover::after,
+.app-shell__header-tooltip:focus-within::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .app-shell {
