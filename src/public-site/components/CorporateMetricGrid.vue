@@ -6,13 +6,14 @@ function value(item: MetricItem, key: string): string {
   const candidate = item[key];
   return typeof candidate === 'string' || typeof candidate === 'number' ? String(candidate) : '';
 }
-const visibleItems = computed(() => props.items.filter((item) => Boolean(value(item, 'value').trim()) && Boolean((value(item, 'label') || value(item, 'title')).trim())));
+function label(item: MetricItem): string { return value(item, 'label').trim() || value(item, 'title').trim(); }
+const visibleItems = computed(() => props.items.filter((item) => Boolean(value(item, 'value').trim()) && Boolean(label(item))));
 </script>
 
 <template>
   <div v-if="visibleItems.length" class="corporate-metric-grid" :aria-label="locale === 'am' ? 'ዋና መለኪያዎች' : 'Key metrics'">
     <article v-for="(item, index) in visibleItems" :key="value(item, 'id') || index" class="corporate-metric-grid__item">
-      <p class="corporate-metric-grid__label">{{ value(item, 'label') || value(item, 'title') }}</p>
+      <p class="corporate-metric-grid__label">{{ label(item) }}</p>
       <strong class="corporate-metric-grid__value">{{ value(item, 'value') }}</strong>
       <p v-if="value(item, 'description') || value(item, 'body')" class="corporate-metric-grid__description">{{ value(item, 'description') || value(item, 'body') }}</p>
     </article>
