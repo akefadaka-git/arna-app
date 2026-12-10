@@ -27,7 +27,6 @@ function content(section: CorporateSiteSection): LocalizedBlock {
 }
 function text(value: unknown): string { return typeof value === 'string' || typeof value === 'number' ? String(value) : ''; }
 function safeHref(value: unknown): string { return resolveCorporateMediaUrl(value); }
-function external(value: unknown): boolean { return safeHref(value).toLowerCase().startsWith('https://'); }
 function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
   const value = content(section).items;
   const cards = Array.isArray(value)
