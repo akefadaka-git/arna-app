@@ -755,7 +755,7 @@ onMounted(() => void refresh());
 .corporate-admin__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border: 1px solid var(--border-subtle); border-radius: .5rem; padding: .8rem; }
 .corporate-admin__list small { display: block; color: var(--text-muted); margin-top: .2rem; }
 .corporate-admin__inquiry p { max-width: 70ch; white-space: pre-wrap; }
-.corporate-admin__widget-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-block:.75rem;padding:.85rem;border:1px solid var(--arna-color-border);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-subtle)}
+.corporate-admin__widget-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-block:.75rem;padding:.85rem;border:1px solid var(--arna-color-border-default);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-subtle)}
 .corporate-admin__widget-fields summary{grid-column:1/-1;cursor:pointer;font-weight:700}
 .corporate-admin__widget-fields label{min-width:0}
 .corporate-admin__preview-body{max-width:70ch;margin:1.5rem auto;line-height:1.7}
