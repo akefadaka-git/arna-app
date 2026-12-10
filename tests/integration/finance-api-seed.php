@@ -142,6 +142,12 @@ $fixture = DB::transaction(function (): array {
         'created_at' => now(), 'updated_at' => now(),
     ]);
 
+    $foreignShareholderId = (int) DB::table('shareholders')->insertGetId([
+        'tenant_id' => $otherTenant->id, 'shareholder_type' => 'individual',
+        'first_name_en' => 'Foreign Finance Integration Shareholder', 'is_active' => true,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
     $unitId = (int) DB::table('organization_units')->insertGetId([
         'tenant_id' => $tenant->id,
         'legal_entity_id' => $main->id,
@@ -243,6 +249,7 @@ $fixture = DB::transaction(function (): array {
         'main_cash_id' => (int) $mainCash->id, 'main_equity_id' => (int) $mainEquity->id,
         'branch_cash_id' => (int) $branchCash->id, 'branch_equity_id' => (int) $branchEquity->id,
         'foreign_cash_id' => (int) $foreignCash->id, 'shareholder_id' => (string) $shareholderId,
+        'foreign_shareholder_id' => (string) $foreignShareholderId,
         'document_id' => (int) $documentId, 'document_number' => $documentNumber,
         'effective_date_ec' => $adapter->toEthiopianDate('2026-10-15'),
         'report_date_gregorian' => '2026-11-29',
