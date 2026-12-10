@@ -71,7 +71,7 @@
  *     here would produce two sources of truth for the same strings.
  *
  *   · Brand identity labels. `aranaBrandLabels` (in `shell-labels.ts`)
- *     carries `ማሌ ዓርና` / `ማሴስ` / the full approved identity. The admin
+ *     carries the short ARNA mark / the full approved identity. The admin
  *     build consumes those unchanged. Note that the admin build's
  *     *application name* — `ARNA አስተዳደር` — is NOT
  *     `aranaBrandLabels.productName`; it is supplied by `VITE_APP_NAME`
@@ -288,6 +288,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     to: '/admin/public-site-layout',
     icon: 'globe',
     permission: 'public-content.review',
+  },
+  {
+    id: 'dividend-engine',
+    label: 'የዲቪደንድ አስተዳደር',
+    to: '/admin/dividend-engine',
+    icon: 'landmark',
+    permission: 'finance.entity.view',
   },
 ];
 

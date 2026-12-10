@@ -8,7 +8,7 @@
  Version:   1.0.0
  Status:    FROZEN
  Authority: G1 — Admin Application Architecture (approved, §7.4, Q4)
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §9.1 (Amharic-first)
 
  -----------------------------------------------------------------------------
  Revision history

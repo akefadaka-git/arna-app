@@ -79,6 +79,12 @@ jobs:
         run: npm run test:owner-governed-lifecycle-workflow-contract
       - name: Verify shareholder proxy authorization API and UI contract
         run: npm run test:proxy-authorization-contract
+      - name: Verify Board Election shareholder source snapshot contract
+        run: node --test tests/governance-election-source-snapshot-contract.test.mjs
+      - name: Verify shareholder related activity integration contract
+        run: node --test tests/shareholder-related-activity-contract.test.mjs
+      - name: Verify Files public-share and permission workflow contract
+        run: npm run test:files-permission-workflow-contract
       - name: Verify Governance meeting lifecycle API and UI contract
         run: npm run test:governance-meeting-lifecycle-contract
       - name: Verify Files permission and workflow contracts

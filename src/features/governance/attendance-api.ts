@@ -30,6 +30,21 @@ export interface GovernanceMeeting {
   readonly disputes?: readonly PenaltyDisputeRecord[];
 }
 
+export interface ShareholderMeetingAttendance {
+  readonly meeting_id: number;
+  readonly meeting_code: string;
+  readonly title_am: string | null;
+  readonly title_en: string | null;
+  readonly meeting_kind: MeetingKind;
+  readonly starts_at: string;
+  readonly ends_at: string | null;
+  readonly meeting_status: GovernanceMeetingStatus;
+  readonly attendance_id: number;
+  readonly attendance_status: AttendanceStatus;
+  readonly arrived_at: string | null;
+  readonly notes: string | null;
+}
+
 export interface AttendanceRecord {
   readonly id: number;
   readonly subject_type: 'shareholder' | 'director';
@@ -77,6 +92,15 @@ export interface CreateMeetingInput {
   meeting_kind: MeetingKind;
   starts_at: string;
   ends_at?: string;
+}
+
+/** Tenant-scoped GA attendance history for a shareholder detail view. */
+export async function listShareholderMeetingAttendance(
+  shareholderId: number,
+): Promise<readonly ShareholderMeetingAttendance[]> {
+  return api.get<readonly ShareholderMeetingAttendance[]>(
+    `/api/governance/shareholders/${shareholderId}/meeting-attendance`,
+  );
 }
 
 export async function listGovernanceMeetings(): Promise<readonly GovernanceMeeting[]> {

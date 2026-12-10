@@ -74,7 +74,10 @@ export async function listMyProxyAuthorizations(): Promise<readonly ProxyAuthori
   return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations/mine');
 }
 
-export async function listProxyAuthorizations(): Promise<readonly ProxyAuthorization[]> {
+export async function listProxyAuthorizations(shareholderId?: number): Promise<readonly ProxyAuthorization[]> {
+  if (shareholderId !== undefined) {
+    return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations', { params: { shareholder_id: shareholderId } });
+  }
   return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations');
 }
 
@@ -149,6 +152,9 @@ export interface ProxyElectionEligibility {
   readonly proxy_authorization_id: number;
   readonly source_snapshot_id: number | null;
   readonly reasons: readonly string[];
+  readonly activation_eligible?: boolean;
+  readonly activation_status?: 'ready' | 'blocked';
+  readonly activation_reasons?: readonly string[];
   readonly conflict?: boolean;
   readonly existing_claim?: {
     readonly claim_id: number;

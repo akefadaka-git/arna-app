@@ -44,6 +44,7 @@ $fixture = DB::transaction(function (): array {
         'finance.period.view', 'finance.journal.view', 'finance.journal.create',
         'finance.journal.post', 'finance.report.view', 'finance.dimension.view',
         'finance.dimension.manage', 'finance.document.view',
+        'shareholder.view', 'governance.meeting.view', 'governance.proxy.view', 'governance.election.view',
     ];
     $permissions = [];
     foreach ($slugs as $slug) {
@@ -99,6 +100,8 @@ $fixture = DB::transaction(function (): array {
         'finance.dimension.manage', 'finance.document.view',
     ]));
     [, $limitedToken] = $makeUser('Finance Limited', $limited);
+    $withoutEntityView = array_values(array_diff($full, ['finance.entity.view']));
+    [, $noFinanceEntityViewToken] = $makeUser('Finance Without Entity View', $withoutEntityView);
 
     $main = LegalEntity::query()->create([
         'tenant_id' => $tenant->id, 'code' => 'A-MAIN',
@@ -139,6 +142,12 @@ $fixture = DB::transaction(function (): array {
     $shareholderId = (int) DB::table('shareholders')->insertGetId([
         'tenant_id' => $tenant->id, 'shareholder_type' => 'individual',
         'first_name_en' => 'Finance API Integration Source', 'is_active' => true,
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $foreignShareholderId = (int) DB::table('shareholders')->insertGetId([
+        'tenant_id' => $otherTenant->id, 'shareholder_type' => 'individual',
+        'first_name_en' => 'Foreign Finance Integration Shareholder', 'is_active' => true,
         'created_at' => now(), 'updated_at' => now(),
     ]);
 
@@ -238,11 +247,13 @@ $fixture = DB::transaction(function (): array {
     return [
         'tenant_id' => (int) $tenant->id, 'owner_id' => (int) $owner->id,
         'owner_token' => $ownerToken, 'approver_token' => $approverToken,
-        'limited_token' => $limitedToken, 'main_entity_id' => (int) $main->id,
+        'limited_token' => $limitedToken, 'no_finance_entity_view_token' => $noFinanceEntityViewToken,
+        'main_entity_id' => (int) $main->id,
         'branch_entity_id' => (int) $branch->id, 'foreign_entity_id' => (int) $foreign->id,
         'main_cash_id' => (int) $mainCash->id, 'main_equity_id' => (int) $mainEquity->id,
         'branch_cash_id' => (int) $branchCash->id, 'branch_equity_id' => (int) $branchEquity->id,
         'foreign_cash_id' => (int) $foreignCash->id, 'shareholder_id' => (string) $shareholderId,
+        'foreign_shareholder_id' => (string) $foreignShareholderId,
         'document_id' => (int) $documentId, 'document_number' => $documentNumber,
         'effective_date_ec' => $adapter->toEthiopianDate('2026-10-15'),
         'report_date_gregorian' => '2026-11-29',

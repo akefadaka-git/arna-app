@@ -107,10 +107,15 @@ test('election proxy entitlement API is separate from ballot casting', () => {
 
 test('review workspace exposes election proxy eligibility without exposing ballot casting', () => {
   assert.ok(view.includes('evaluateProxyElectionEligibility'));
+  assert.ok(view.includes('technical entitlement reservation are managed here'));
+  assert.ok(view.includes('legal/electorate activation remains a separate gate'));
+  assert.ok(view.includes('Technical eligibility:'));
+  assert.ok(view.includes('Legal/electorate activation:'));
+  assert.ok(view.includes('electionEligibility.activation_reasons'));
   assert.ok(view.includes('reserveProxyElectionEntitlement'));
   assert.ok(view.includes('Check election voting eligibility'));
   assert.ok(view.includes('Reserve single-channel proxy entitlement'));
-  assert.ok(view.includes('The ballot subsystem remains disabled'));
+  assert.ok(view.includes('It does not activate a ballot or permit vote casting'));
   assert.doesNotMatch(view, /Cast vote|Submit ballot|Mark candidate choice/);
 });
 
@@ -533,7 +538,7 @@ test('governance operations dashboard is reviewer-only and reconciles status and
   assert.match(view, /@click="setReviewerStatusFilter\('correction_requested'\)"/);
   assert.match(view, /@click="setReviewerStatusFilter\('reviewed'\)"/);
   assert.match(view, /rows\.value = props\.reviewMode \? await listProxyAuthorizations\(\) : await listMyProxyAuthorizations\(\)/);
-  assert.match(api, /listProxyAuthorizations\(\): Promise<readonly ProxyAuthorization\[\]>/);
+  assert.match(api, /listProxyAuthorizations\(shareholderId\?: number\): Promise<readonly ProxyAuthorization\[\]>/);
   assert.match(workspaceRoutes, /governance\/proxies/);
   assert.match(workspaceRoutes, /governance\.proxy\.view/);
 });

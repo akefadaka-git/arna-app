@@ -7,10 +7,10 @@ const apiBaseUrl = process.env.FINANCE_API_BASE_URL ?? 'http://127.0.0.1:8000';
 
 function fixture() {
   const keys = [
-    'TENANT_ID', 'OWNER_ID', 'OWNER_TOKEN', 'APPROVER_TOKEN', 'LIMITED_TOKEN',
+    'TENANT_ID', 'OWNER_ID', 'OWNER_TOKEN', 'APPROVER_TOKEN', 'LIMITED_TOKEN', 'NO_FINANCE_ENTITY_VIEW_TOKEN',
     'MAIN_ENTITY_ID', 'BRANCH_ENTITY_ID', 'FOREIGN_ENTITY_ID',
     'MAIN_CASH_ID', 'MAIN_EQUITY_ID', 'BRANCH_CASH_ID', 'BRANCH_EQUITY_ID',
-    'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
+    'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'FOREIGN_SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
     'REPORT_DATE_GREGORIAN', 'REPORT_DATE_EC', 'DOCUMENT_ID', 'DOCUMENT_NUMBER',
   ];
   const fixturePath = process.env.FINANCE_FIXTURE_FILE;
@@ -35,6 +35,7 @@ function fixture() {
     ownerToken: values.OWNER_TOKEN,
     approverToken: values.APPROVER_TOKEN,
     limitedToken: values.LIMITED_TOKEN,
+    noFinanceEntityViewToken: values.NO_FINANCE_ENTITY_VIEW_TOKEN,
     mainEntityId: Number(values.MAIN_ENTITY_ID),
     branchEntityId: Number(values.BRANCH_ENTITY_ID),
     foreignEntityId: Number(values.FOREIGN_ENTITY_ID),
@@ -44,6 +45,7 @@ function fixture() {
     branchEquityId: Number(values.BRANCH_EQUITY_ID),
     foreignCashId: Number(values.FOREIGN_CASH_ID),
     shareholderId: values.SHAREHOLDER_ID,
+    foreignShareholderId: values.FOREIGN_SHAREHOLDER_ID,
     effectiveDateEc: values.EFFECTIVE_DATE_EC,
     reportDateGregorian: values.REPORT_DATE_GREGORIAN,
     reportDateEc: values.REPORT_DATE_EC,
@@ -338,4 +340,58 @@ test('App Finance workspace interoperates with the pinned API over real authenti
     },
   );
   expect(deniedMappingRequest.status).toBe(403);
+
+  const dividendHistory = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
+  );
+  expect(dividendHistory.status).toBe(200);
+  expect(dividendHistory.body?.success).toBe(true);
+  expect(Array.isArray(dividendHistory.body?.data)).toBe(true);
+
+  const limitedDividendHistory = await requestApi(
+    page, fixtureConfig.limitedToken,
+    '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
+  );
+  expect(limitedDividendHistory.status).toBe(200);
+  expect(limitedDividendHistory.body?.success).toBe(true);
+
+  const deniedDividendHistory = await requestApi(
+    page, fixtureConfig.noFinanceEntityViewToken,
+    '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
+  );
+  expect(deniedDividendHistory.status).toBe(403);
+
+  const foreignDividendHistory = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/shareholders/' + fixtureConfig.foreignShareholderId + '/dividends',
+  );
+  expect(foreignDividendHistory.status).toBe(404);
+
+  const shareholderAttendance = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/shareholders/' + fixtureConfig.shareholderId + '/meeting-attendance',
+  );
+  expect(shareholderAttendance.status).toBe(200);
+  expect(Array.isArray(shareholderAttendance.body?.data)).toBe(true);
+
+  const foreignAttendance = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/shareholders/' + fixtureConfig.foreignShareholderId + '/meeting-attendance',
+  );
+  expect(foreignAttendance.status).toBe(404);
+
+  const shareholderProxies = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/governance/proxy-authorizations?shareholder_id=' + fixtureConfig.shareholderId,
+  );
+  expect(shareholderProxies.status).toBe(200);
+  expect(Array.isArray(shareholderProxies.body?.data)).toBe(true);
+
+  const holdingLedger = await requestApi(
+    page, fixtureConfig.ownerToken,
+    '/api/shareholders/holdings?shareholder_id=' + fixtureConfig.shareholderId + '&include_entries=true',
+  );
+  expect(holdingLedger.status).toBe(200);
+  expect(Array.isArray(holdingLedger.body?.data)).toBe(true);
 });

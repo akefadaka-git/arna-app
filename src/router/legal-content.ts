@@ -441,7 +441,7 @@ export const legalDocuments: ReadonlyArray<LegalDocument> = [
         id: 'intro',
         heading: '1. መግቢያ',
         paragraphs: [
-          'እነዚህ የአጠቃቀም ውሎች የማሌ ዓርና አክሲዮን ማኅበር የሚያስተዳድረውን ARNA – Maale Arna Smart Enterprise Ecosystem የመረጃ፣ የአስተዳደር፣ የውስጥ አገልግሎትና የዲጂታል መድረክ አጠቃቀም ይመለከታሉ።',
+          'እነዚህ የአጠቃቀም ውሎች የማሌ ዓርና አክሲዮን ማኅበር የሚያስተዳድረውን ARNA – Maale Arna Smart System የመረጃ፣ የአስተዳደር፣ የውስጥ አገልግሎትና የዲጂታል መድረክ አጠቃቀም ይመለከታሉ።',
           'ARNA የኩባንያውን የተፈቀዱ የውስጥና የውጭ ዲጂታል አገልግሎቶች ለተፈቀዱ ተጠቃሚዎች ለማቅረብ የተዘጋጀ የቴክኖሎጂ መድረክ ነው።',
         ],
       },

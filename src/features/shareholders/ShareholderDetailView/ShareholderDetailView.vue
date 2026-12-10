@@ -7,10 +7,10 @@
  Layer:     Features (Stage 15 — Shareholder Portal)
  Version:   1.1.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.1,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.1,
               §11.3, §11.6
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
               §11.4, §13.3, §22 STAGE 15
             ShareholderController.php / ShareholderResource.php /
               ShareHoldingResource.php / ShareCertificateResource.php
@@ -227,6 +227,7 @@ import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
 import ErrorState from '@/components/composites/ErrorState';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
+import ShareholderRelatedActivityPanel from '@/features/shareholders/ShareholderRelatedActivityPanel.vue';
 
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -636,7 +637,7 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
       <!-- ============================================================
            Holdings
            ============================================================ -->
-      <Card data-testid="shareholder-detail-view-holdings">
+      <Card id="shareholder-detail-view-holdings" data-testid="shareholder-detail-view-holdings">
         <template #header>
           <div class="shareholder-detail-view__section-header">
             <h2 class="shareholder-detail-view__section-title">
@@ -781,6 +782,7 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
           data-testid="shareholder-detail-view-certificates-empty"
         >{{ labels.certificatesEmpty }}</p>
       </Card>
+      <ShareholderRelatedActivityPanel :shareholder-id="shareholder.id" :holdings="holdings" />
     </template>
   </div>
 </template>

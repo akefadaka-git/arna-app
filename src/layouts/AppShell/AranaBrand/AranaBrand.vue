@@ -123,22 +123,18 @@
  Purpose
  -----------------------------------------------------------------------------
  The shell's corporate brand mark. Renders the Maale Arna corporate
- emblem beside two lines of Amharic text:
+ emblem beside a locale-specific brand lockup. Amharic and English
+names are rendered independently according to the active locale.
 
-     [EMBLEM]  ማሌ ዓርና      ← corporate name (organization)
-               ARNA         ← product name (parenthetical abbreviation)
+ The full application display name is `Maale Arna Smart System`
+ in English and `ማሌ ዓርና ስማርት ሲስተም` in Amharic. The active
+ locale selects one language for the short name, full application
+ name, corporate name and tagline; the brand lockup does not mix
+ Amharic and English.
 
- The full approved corporate identity is
- `ማሌ ዓርና ስማርት ሲስተም (ARNA)` ("Maale Arna Smart System (ARNA)"). It
- is exported from @/router/shell-labels as
- `aranaBrandLabels.fullCorporateIdentity` for surfaces with more room
- (page titles, document.title, About panels). The header's brand
- region renders the short form.
-
- The two strings are proper nouns, not translatable labels. They are
- imported from shell-labels.ts rather than declared inline, in
- compliance with the project's "no hardcoded user-facing string"
- policy.
+ The short name, full application name, corporate name and tagline
+ are imported from shell-labels.ts. The active locale selects the
+ matching language for every visible brand string.
 
  -----------------------------------------------------------------------------
  The emblem — what it is
@@ -314,9 +310,9 @@
  -----------------------------------------------------------------------------
  No hardcoded user-facing string
  -----------------------------------------------------------------------------
- Both rendered strings come from @/router/shell-labels. This file
- contributes no user-facing text of its own. The emblem is
- decorative — its alt attribute is the empty string.
+ All rendered brand strings come from @/router/shell-labels. This file
+ contributes no user-facing text of its own. The emblem is decorative
+ and its alt attribute is the empty string.
 
  -----------------------------------------------------------------------------
  Token discipline
@@ -394,9 +390,9 @@
      the empty-alt convention, which is correct for a decorative
      image whose adjacent text carries the meaning.
 
-   · The corporate name and product name are read in document order
-     by screen readers: "ማሌ ዓርና ARNA". No new announcement is
-     introduced.
+   · The active-locale corporate and application names are read in
+     document order by screen readers. No duplicate bilingual
+     announcement is introduced.
 
    · No aria-label is set on the container. Setting one would require
      a container role (role="img" or similar), which would announce
@@ -404,8 +400,8 @@
      text. For text-plus-decorative-image content, the natural
      reading is correct.
 
-   · No lang override. The page's <html lang="am"> attribute (set by
-     the shell) provides the language context for both strings.
+   · The company line binds its `lang` attribute to the active locale.
+     The page shell remains responsible for the document-level language.
 
    · The mark is inside the role="banner" landmark supplied by
      AppHeader.vue. Screen-reader users navigating by landmark reach
@@ -432,14 +428,11 @@
     sequence. This item remains open until the compact mark is
     delivered and approved.
 
- 3. alt text — a reviewer's note. An alternative to alt="" would be
-    alt="Maale Arna", which would make the emblem independently
-    meaningful. The current choice is alt="" (decorative), because
-    the corporate name is already rendered as text immediately
-    adjacent. Setting both would produce the reading
-    "Maale Arna Maale Arna ARNA" — the brand name twice. The
-    decision is deliberate; a future CR that reorders the mark
-    (icon-only, no text) must revisit it.
+ 3. alt text — a reviewer's note. The emblem remains decorative
+    (alt="") because the adjacent company and application names provide
+    its accessible meaning in the active locale. Adding a separate
+    emblem label would duplicate that identity. A future icon-only
+    variant must revisit the accessible-name contract.
 
  4. Emblem at mobile — deferred, not rejected. The current CSS hides
     the emblem below 640px because the mobile header budget cannot
@@ -459,6 +452,15 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
   locale: 'am',
 });
+const applicationShortName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationShortNameEn
+  : aranaBrandLabels.applicationShortNameAm);
+const applicationName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationNameEn
+  : aranaBrandLabels.applicationNameAm);
+const companyName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.companyNameEn
+  : aranaBrandLabels.companyNameAm);
 const tagline = computed(() => props.locale === 'en'
   ? aranaBrandLabels.tagline.en
   : aranaBrandLabels.tagline.am);
@@ -516,14 +518,11 @@ const tagline = computed(() => props.locale === 'en'
          ================================================================ -->
     <span class="arna-brand__text">
       <span class="arna-brand__application" data-testid="arna-brand-application">
-        <strong>{{ aranaBrandLabels.applicationShortNameAm }}</strong>
-        <span aria-hidden="true">·</span>
-        <span>{{ aranaBrandLabels.applicationShortNameEn }}</span>
+        <strong>{{ applicationShortName }}</strong>
       </span>
-      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ aranaBrandLabels.applicationNameEn }}</span>
-      <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
-      <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
-      <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
+      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ applicationName }}</span>
+      <span class="arna-brand__company" :lang="props.locale" data-testid="arna-brand-company">{{ companyName }}</span>
+      <span class="arna-brand__tagline" :title="tagline">
         {{ tagline }}
       </span>
     </span>
@@ -592,20 +591,10 @@ const tagline = computed(() => props.locale === 'en'
   font-weight: var(--arna-font-weight-bold, 700);
 }
 
-.arna-brand__company-en {
+.arna-brand__company {
   color: var(--arna-color-text-primary);
   font-size: var(--arna-font-size-caption);
   font-weight: var(--arna-font-weight-semibold);
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.arna-brand__company-am {
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-  font-weight: var(--arna-font-weight-medium);
   overflow: hidden;
   max-width: 100%;
   text-overflow: ellipsis;
@@ -634,7 +623,7 @@ const tagline = computed(() => props.locale === 'en'
   .arna-brand__text {
     max-width: min(58vw, 18rem);
   }
-  .arna-brand__company-am {
+  .arna-brand__company {
     font-size: 10px;
   }
   .arna-brand__tagline {
