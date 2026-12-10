@@ -7,7 +7,7 @@ const apiBaseUrl = process.env.FINANCE_API_BASE_URL ?? 'http://127.0.0.1:8000';
 
 function fixture() {
   const keys = [
-    'TENANT_ID', 'OWNER_ID', 'OWNER_TOKEN', 'APPROVER_TOKEN', 'LIMITED_TOKEN',
+    'TENANT_ID', 'OWNER_ID', 'OWNER_TOKEN', 'APPROVER_TOKEN', 'LIMITED_TOKEN', 'NO_FINANCE_ENTITY_VIEW_TOKEN',
     'MAIN_ENTITY_ID', 'BRANCH_ENTITY_ID', 'FOREIGN_ENTITY_ID',
     'MAIN_CASH_ID', 'MAIN_EQUITY_ID', 'BRANCH_CASH_ID', 'BRANCH_EQUITY_ID',
     'FOREIGN_CASH_ID', 'SHAREHOLDER_ID', 'FOREIGN_SHAREHOLDER_ID', 'EFFECTIVE_DATE_EC',
@@ -35,6 +35,7 @@ function fixture() {
     ownerToken: values.OWNER_TOKEN,
     approverToken: values.APPROVER_TOKEN,
     limitedToken: values.LIMITED_TOKEN,
+    noFinanceEntityViewToken: values.NO_FINANCE_ENTITY_VIEW_TOKEN,
     mainEntityId: Number(values.MAIN_ENTITY_ID),
     branchEntityId: Number(values.BRANCH_ENTITY_ID),
     foreignEntityId: Number(values.FOREIGN_ENTITY_ID),
@@ -348,8 +349,15 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   expect(dividendHistory.body?.success).toBe(true);
   expect(Array.isArray(dividendHistory.body?.data)).toBe(true);
 
-  const deniedDividendHistory = await requestApi(
+  const limitedDividendHistory = await requestApi(
     page, fixtureConfig.limitedToken,
+    '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
+  );
+  expect(limitedDividendHistory.status).toBe(200);
+  expect(limitedDividendHistory.body?.success).toBe(true);
+
+  const deniedDividendHistory = await requestApi(
+    page, fixtureConfig.noFinanceEntityViewToken,
     '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
   );
   expect(deniedDividendHistory.status).toBe(403);
