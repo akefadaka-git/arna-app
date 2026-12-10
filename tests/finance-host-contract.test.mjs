@@ -39,12 +39,17 @@ test('Finance router scope requires application access and Finance entity permis
 test('Finance uses the shared shell and permission-filtered navigation', () => {
   assert.match(layout, /<AppShell/);
   assert.match(layout, /financeNavItems/);
-  assert.match(layout, /financeUserMenuItems/);
-  assert.match(labels, /permission: 'finance\.entity\.view'/);
-  const financeMenu = labels.split('export const financeUserMenuItems:')[1] ?? '';
-  assert.doesNotMatch(financeMenu, /go-to-workspace|WORKSPACE_LAUNCHER_URL/);
+  assert.match(layout, /getArnaUserMenuItems/);
+  assert.match(layout, /getArnaUserMenuItems\\(localeStore\\.locale\\)/);
+  assert.match(labels, /permission: 'finance\\.entity\\.view'/);
+  const accountMenu = labels.split('export function getArnaUserMenuItems')[1]?.split('export const arnaUserMenuItems')[0] ?? '';
+  assert.match(accountMenu, /profile/);
+  assert.match(accountMenu, /preferences/);
+  assert.match(accountMenu, /security/);
+  assert.match(accountMenu, /logout/);
+  assert.doesNotMatch(accountMenu, /go-to-workspace|WORKSPACE_LAUNCHER_URL/);
   assert.ok(layout.includes("import AppShell from '@/layouts/AppShell'"));
-  assert.ok(layout.includes('financeUserMenuItems'));
+  assert.ok(layout.includes('getArnaUserMenuItems(localeStore.locale)'));
 });
 
 test('Finance restores the existing first-party SSO identity before router installation', () => {
