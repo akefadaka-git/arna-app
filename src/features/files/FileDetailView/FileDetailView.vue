@@ -562,7 +562,7 @@ const actionsOpen = ref<boolean>(false);
  * matching DropdownMenu's MenuItem contract.
  */
 function actionsFor() {
-  const actions = [];
+  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [];
   if (authStore.permissions.includes('file.delete')) {
     actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
   }
