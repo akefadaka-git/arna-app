@@ -39,6 +39,8 @@ const labels = computed(() => locale.locale === 'am' ? {
   proxyEmpty: 'ለዚህ ባለአክሲዮን የውክልና ፈቃድ የለም።',
   representative: 'ተወካይ', proxyScope: 'የውክልና ወሰን', proxyPeriod: 'የተፈጻሚነት ጊዜ', proxyActivities: 'የተፈቀዱ እንቅስቃሴዎች',
   general: 'አጠቃላይ', limited: 'የተገደበ',
+  scheduled: 'ታቅዷል', in_progress: 'በሂደት ላይ', adjourned: 'ተራዝሟል', completed: 'ተጠናቋል', cancelled: 'ተሰርዟል',
+  attend_meeting: 'በጉባኤ መገኘት', vote: 'ድምፅ መስጠት', reserved: 'ተይዟል', consumed: 'ተጠቅሟል',
   approved: 'ጸድቋል', rejected: 'ውድቅ ተደርጓል', submitted: 'ቀርቧል', reviewed: 'ተገምግሟል',
   correction_requested: 'ማስተካከያ ተጠይቋል', suspended: 'ታግዷል', revoked: 'ተሽሯል', expired: 'ጊዜው አልፏል', draft: 'ረቂቅ',
 } : {
@@ -69,6 +71,8 @@ const labels = computed(() => locale.locale === 'am' ? {
   proxyEmpty: 'No proxy authorizations exist for this shareholder.',
   representative: 'Representative', proxyScope: 'Authority scope', proxyPeriod: 'Effective period', proxyActivities: 'Permitted activities',
   general: 'General', limited: 'Limited',
+  scheduled: 'Scheduled', in_progress: 'In progress', adjourned: 'Adjourned', completed: 'Completed', cancelled: 'Cancelled',
+  attend_meeting: 'Attend meeting', vote: 'Vote', reserved: 'Reserved', consumed: 'Consumed',
   approved: 'Approved', rejected: 'Rejected', submitted: 'Submitted', reviewed: 'Reviewed',
   correction_requested: 'Correction requested', suspended: 'Suspended', revoked: 'Revoked', expired: 'Expired', draft: 'Draft',
 });
@@ -173,8 +177,11 @@ function proxyScopeLabel(value: string): string {
   return labels.value[value as keyof typeof labels.value] ?? value;
 }
 function proxyActivities(value: ProxyAuthorization['permitted_activities']): string {
-  if (Array.isArray(value)) return value.join(' · ');
+  if (Array.isArray(value)) return value.map((item) => labels.value[item as keyof typeof labels.value] ?? item).join(' · ');
   return value ?? '—';
+}
+function electionClaimStatuses(proxy: ProxyAuthorization): string {
+  return proxy.entitlement_claims?.map((claim) => labels.value[claim.status as keyof typeof labels.value] ?? claim.status).join(' · ') || '—';
 }
 </script>
 
@@ -225,7 +232,7 @@ function proxyActivities(value: ProxyAuthorization['permitted_activities']): str
             <tr v-for="meeting in meetings" :key="meeting.attendance_id">
               <td>{{ displayDateTime(meeting.starts_at) }}</td>
               <td>{{ locale.locale === 'am' ? (meeting.title_am || meeting.meeting_code) : (meeting.title_en || meeting.meeting_code) }}</td>
-              <td>{{ meeting.meeting_status }}</td>
+              <td>{{ attendanceLabel(meeting.meeting_status) }}</td>
               <td>{{ attendanceLabel(meeting.attendance_status) }}</td>
             </tr>
           </tbody>
@@ -239,7 +246,7 @@ function proxyActivities(value: ProxyAuthorization['permitted_activities']): str
       <p v-else-if="proxies.length === 0" class="shareholder-related__muted">{{ labels.proxyEmpty }}</p>
       <div v-else class="shareholder-related__table-wrap">
         <table>
-          <thead><tr><th>{{ labels.reference }}</th><th>{{ labels.representative }}</th><th>{{ labels.proxyScope }}</th><th>{{ labels.status }}</th><th>{{ labels.proxyPeriod }}</th><th>{{ labels.proxyActivities }}</th></tr></thead>
+          <thead><tr><th>{{ labels.reference }}</th><th>{{ labels.representative }}</th><th>{{ labels.proxyScope }}</th><th>{{ labels.status }}</th><th>{{ labels.proxyPeriod }}</th><th>{{ labels.proxyActivities }}</th><th>{{ labels.elections }}</th></tr></thead>
           <tbody>
             <tr v-for="proxy in proxies" :key="proxy.id">
               <td>{{ proxy.reference_code }}</td>
@@ -247,7 +254,7 @@ function proxyActivities(value: ProxyAuthorization['permitted_activities']): str
               <td>{{ proxyScopeLabel(proxy.authority_scope) }}</td>
               <td>{{ proxyStatusLabel(proxy.status) }}</td>
               <td>{{ displayDateTime(proxy.effective_from) }} – {{ displayDateTime(proxy.effective_until) }}</td>
-              <td>{{ proxyActivities(proxy.permitted_activities) }}</td>
+              <td>{{ proxyActivities(proxy.permitted_activities) }}</td><td>{{ electionClaimStatuses(proxy) }}</td>
             </tr>
           </tbody>
         </table>
