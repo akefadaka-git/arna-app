@@ -249,7 +249,7 @@ function onSelect(key: string): void {
         :aria-haspopup="ariaHaspopup"
         :aria-expanded="ariaExpanded"
         :aria-controls="ariaControls"
-        :aria-label="labels.triggerAriaLabel[locale.locale]"
+        :aria-label="`${locale.locale.toUpperCase()} ${labels.triggerAriaLabel[locale.locale]}`"
         :disabled="disabled"
         :aria-busy="disabled ? 'true' : undefined"
         data-testid="language-selector-trigger"
