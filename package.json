@@ -77,7 +77,8 @@
     "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs",
     "test:launcher-grid-enhancement": "node --test tests/launcher-grid-enhancement.test.mjs",
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
-    "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs"
+    "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
+    "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
