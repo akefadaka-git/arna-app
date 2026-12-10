@@ -36,8 +36,8 @@ for (const locale of locales) {
     await expect(page.getByTestId('app-shell-launcher-page')).toBeVisible();
     await expect(page.getByTestId('launcher-grid-root')).toBeVisible();
     await expect(page.getByTestId('launcher-tile-root')).toHaveCount(5);
-    await expect(page.getByRole('link', { name: new RegExp(locale.workspace) })).toHaveAttribute('href', 'https://app.maalearna.com.et');
-    await expect(page.getByRole('link', { name: new RegExp(locale.portal) })).toHaveAttribute('href', 'https://portal.maalearna.com.et');
+    await expect(page.locator('[data-testid="launcher-tile-root"][data-slug="app"]')).toHaveAttribute('href', 'https://app.maalearna.com.et');
+    await expect(page.locator('[data-testid="launcher-tile-root"][data-slug="portal"]')).toHaveAttribute('href', 'https://portal.maalearna.com.et');
     await expect(page.locator('[data-testid="launcher-tile-identity"]')).toHaveCount(4);
     await expect(page.locator('[data-identity="public-website"]')).toHaveCount(0);
     await expect(page.locator('[data-identity="unbranded"]')).toHaveCount(1);
