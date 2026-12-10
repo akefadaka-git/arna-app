@@ -27,7 +27,6 @@ export type AccountProfileUpdate = Partial<Pick<
 >>;
 
 export interface AccountPreferences {
-  theme: 'light' | 'dark' | 'system';
   density: 'comfortable' | 'compact';
   notifications: {
     email: boolean;
@@ -77,7 +76,7 @@ export async function updateAccountPassword(payload: {
   password: string;
   password_confirmation: string;
 }): Promise<{ password_updated: boolean; login_required: boolean }> {
-  return api.patch('/api/auth/password/update', payload);
+  return api.patch<{ readonly password_updated: boolean; readonly login_required: boolean }>('/api/auth/password/update', payload);
 }
 
 export async function fetchAccountSessions(): Promise<AccountSession[]> {
