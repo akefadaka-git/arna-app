@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 import type { FileResource, FileShareRecord } from '@/features/files/api';
 import { useAuthStore } from '@/stores/auth';
 import {
-  listFolders, createFolder, moveFileToFolder, listTags, createTag,
+  listFolders, createFolder, moveFolder, deleteFolder, moveFileToFolder, listTags, createTag,
   listFavorites, toggleFavorite, createFileShare, assignFileTags, listFileShares, revokeFileShare, setFolderPermission,
 } from '@/features/files/service';
 
@@ -19,6 +19,8 @@ const folderName = ref('');
 const tagName = ref('');
 const selectedFileId = ref<number | null>(null);
 const selectedFolderId = ref<number | null>(null);
+const folderActionId = ref<number | null>(null);
+const folderMoveParentId = ref<number | null>(null);
 const folderAccessUserId = ref<number | null>(null);
 const folderAccessPermission = ref<'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'>('file.view');
 const shareScope = ref<'view' | 'download'>('view');
@@ -47,6 +49,32 @@ async function addFolder(): Promise<void> {
   catch { error.value = 'አቃፊውን መፍጠር አልተቻለም።'; }
   finally { busy.value = false; }
 }
+
+async function moveSelectedFolder(): Promise<void> {
+  if (folderActionId.value === null) return;
+  busy.value = true; error.value = '';
+  try {
+    await moveFolder(folderActionId.value, folderMoveParentId.value);
+    await refresh();
+  } catch { error.value = 'አቃፊውን ማንቀሳቀስ አልተቻለም።'; }
+  finally { busy.value = false; }
+}
+async function removeSelectedFolder(): Promise<void> {
+  if (folderActionId.value === null) return;
+  if (!window.confirm('ይህን ባዶ አቃፊ መሰረዝ ይፈልጋሉ?')) return;
+  busy.value = true; error.value = '';
+  try {
+    await deleteFolder(folderActionId.value);
+    folderActionId.value = null;
+    folderMoveParentId.value = null;
+    if (selectedFolderId.value !== null && !folders.value.some(folder => folder.id === selectedFolderId.value)) {
+      selectedFolderId.value = null;
+    }
+    await refresh();
+  } catch { error.value = 'አቃፊው ባዶ ካልሆነ ወይም መሰረዝ ካልተፈቀደ ሊሰረዝ አይችልም።'; }
+  finally { busy.value = false; }
+}
+
 async function updateFolderAccess(enabled: boolean): Promise<void> {
   if (selectedFolderId.value === null || folderAccessUserId.value === null) return;
   busy.value = true; error.value = '';
@@ -125,6 +153,19 @@ async function copyShareLink(): Promise<void> {
           <button type="submit" :disabled="busy || !folderName.trim()">አቃፊ ፍጠር</button>
         </form>
         <ul><li v-for="folder in folders" :key="folder.id">{{ folder.parent_id ? '↳ ' : '' }}{{ folder.name }}</li></ul>
+        <div v-if="can('file.folder.manage')" class="file-workspace-panel__folder-actions">
+          <h3>አቃፊ አንቀሳቅስ ወይም ሰርዝ</h3>
+          <select v-model.number="folderActionId" aria-label="የሚንቀሳቀስ ወይም የሚሰረዝ አቃፊ">
+            <option :value="null">አቃፊ ይምረጡ</option>
+            <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+          </select>
+          <select v-model="folderMoveParentId" aria-label="አዲስ የወላጅ አቃፊ">
+            <option :value="null">ዋና አቃፊ</option>
+            <option v-for="folder in folders.filter(item => item.id !== folderActionId)" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+          </select>
+          <button type="button" :disabled="busy || folderActionId === null || folderActionId === folderMoveParentId" @click="moveSelectedFolder">አቃፊ አንቀሳቅስ</button>
+          <button type="button" class="file-workspace-panel__danger" :disabled="busy || folderActionId === null" @click="removeSelectedFolder">አቃፊ ሰርዝ</button>
+        </div>
         <div v-if="can('file.folder.manage')">
           <select v-model="selectedFolderId" aria-label="የአቃፊ ፈቃድ የሚተገበርበት አቃፊ">
             <option :value="null">አቃፊ ይምረጡ</option>
@@ -209,6 +250,8 @@ async function copyShareLink(): Promise<void> {
 .file-workspace-panel form, .file-workspace-panel section { display: grid; gap: .5rem; align-content: start; }
 .file-workspace-panel input, .file-workspace-panel select { width: 100%; min-height: 2.5rem; padding: .5rem; }
 .file-workspace-panel button { min-height: 2.5rem; padding: .5rem .75rem; }
+.file-workspace-panel__folder-actions { display: grid; gap: .5rem; }
+.file-workspace-panel__danger { border-color: var(--border-danger, #b42318); color: var(--text-danger, #b42318); }
 .file-workspace-panel ul { margin: 0; padding-inline-start: 1.25rem; }
 .file-workspace-panel__favorites { margin-top: 1rem; }
 @media (max-width: 640px) { .file-workspace-panel { padding: .75rem; } }
