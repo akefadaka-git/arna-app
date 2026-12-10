@@ -144,7 +144,6 @@ import { computed, ref } from 'vue';
 import { useLocaleStore, isSupportedLocale } from '@/stores/locale';
 import type { SupportedLocale } from '@/stores/locale';
 import BaseButton from '@/components/primitives/BaseButton';
-import BaseIcon from '@/components/primitives/BaseIcon';
 import DropdownMenu from '@/components/composites/DropdownMenu';
 
 interface Props {
