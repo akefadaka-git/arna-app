@@ -74,10 +74,10 @@ function switchLocaleRoute(): Record<string, unknown> {
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
         </nav>
-        <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale"  :aria-label="copy.switchLocale" :title="copy.switchLocale" @click="emit('switch-locale')">
+        <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale"  :aria-label="`${locale.toUpperCase()} ${locale === 'en' ? 'English' : 'Amharic'} — ${copy.switchLocale}`" :title="copy.switchLocale" @click="emit('switch-locale')">
           {{ locale.toUpperCase() }}
         </button>
-        <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="copy.switchLocale" :title="copy.switchLocale">
+        <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="`${locale.toUpperCase()} ${locale === 'en' ? 'English' : 'Amharic'} — ${copy.switchLocale}`" :title="copy.switchLocale">
           {{ locale.toUpperCase() }}
         </RouterLink>
       </div>
