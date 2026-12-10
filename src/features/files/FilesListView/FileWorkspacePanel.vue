@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import type { FileResource } from '@/features/files/api';
+import type { FileResource, FileShareRecord } from '@/features/files/api';
 import { useAuthStore } from '@/stores/auth';
 import {
   listFolders, createFolder, moveFileToFolder, listTags, createTag,
-  listFavorites, toggleFavorite, createFileShare,
+  listFavorites, toggleFavorite, createFileShare, assignFileTags, listFileShares, revokeFileShare,
 } from '@/features/files/service';
 
 const props = defineProps<{ files: readonly FileResource[] }>();
@@ -13,6 +13,8 @@ const can = (permission: string) => authStore.permissions.includes(permission);
 const folders = ref<readonly { id: number; name: string; parent_id: number | null }[]>([]);
 const tags = ref<readonly { id: number; name: string; color?: string | null }[]>([]);
 const favorites = ref<readonly FileResource[]>([]);
+const shares = ref<readonly FileShareRecord[]>([]);
+const selectedTagIds = ref<number[]>([]);
 const folderName = ref('');
 const tagName = ref('');
 const selectedFileId = ref<number | null>(null);
@@ -50,6 +52,24 @@ async function addTag(): Promise<void> {
   catch { error.value = 'መለያውን መፍጠር አልተቻለም።'; }
   finally { busy.value = false; }
 }
+async function applyTags(): Promise<void> {
+  if (selectedFileId.value === null) return;
+  busy.value = true; error.value = '';
+  try { await assignFileTags(selectedFileId.value, selectedTagIds.value); }
+  catch { error.value = 'የፋይል መለያዎችን ማዘመን አልተቻለም።'; }
+  finally { busy.value = false; }
+}
+async function loadShares(): Promise<void> {
+  if (selectedFileId.value === null) return;
+  try { shares.value = await listFileShares(selectedFileId.value); }
+  catch { error.value = 'የማጋራት ዝርዝር መጫን አልተቻለም።'; }
+}
+async function revokeShare(shareId: number): Promise<void> {
+  busy.value = true; error.value = '';
+  try { await revokeFileShare(shareId); await loadShares(); }
+  catch { error.value = 'ማጋራቱን መሻር አልተቻለም።'; }
+  finally { busy.value = false; }
+}
 async function moveSelectedFile(): Promise<void> {
   if (selectedFileId.value === null) return;
   busy.value = true; error.value = '';
@@ -74,6 +94,7 @@ async function createShare(): Promise<void> {
     });
     shareToken.value = share.token;
     sharePassword.value = '';
+    await loadShares();
   } catch { error.value = 'የደህንነት ማጋራት ማዘጋጀት አልተቻለም።'; }
   finally { busy.value = false; }
 }
@@ -100,6 +121,10 @@ async function copyToken(): Promise<void> {
           <button type="submit" :disabled="busy || !tagName.trim()">መለያ ፍጠር</button>
         </form>
         <ul><li v-for="tag in tags" :key="tag.id">{{ tag.name }}</li></ul>
+        <select v-model="selectedTagIds" multiple aria-label="የፋይል መለያዎች">
+          <option v-for="tag in tags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
+        </select>
+        <button type="button" :disabled="busy || selectedFileId === null" @click="applyTags">መለያዎችን መድብ</button>
       </section>
       <section v-if="can('file.update') && can('file.folder.view')">
         <h2>የፋይል አደረጃጀት</h2>
@@ -126,6 +151,11 @@ async function copyToken(): Promise<void> {
         <input v-model="shareExpiry" type="datetime-local" aria-label="የማጋራት ማብቂያ" />
         <input v-model="sharePassword" type="password" minlength="10" maxlength="200" aria-label="አማራጭ የይለፍ ቃል" placeholder="አማራጭ የይለፍ ቃል (10+)" />
         <button type="button" :disabled="busy || selectedFileId === null" @click="createShare">የማጋራት ቶከን ፍጠር</button>
+        <button type="button" :disabled="selectedFileId === null" @click="loadShares">ማጋራቶችን አሳይ</button>
+        <ul><li v-for="share in shares" :key="share.id">
+          {{ share.scope }} · {{ share.expires_at }} · {{ share.revoked_at ? 'ተሽሯል' : 'ንቁ' }}
+          <button v-if="!share.revoked_at" type="button" :disabled="busy" @click="revokeShare(share.id)">ሻር</button>
+        </li></ul>
         <div v-if="shareToken" role="status">
           <p>ቶከኑ አንድ ጊዜ ብቻ ይታያል፦ {{ shareToken }}</p>
           <button type="button" @click="copyToken">ቶከኑን ቅዳ</button>
