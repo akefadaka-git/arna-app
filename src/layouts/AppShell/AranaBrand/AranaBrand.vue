@@ -123,10 +123,8 @@
  Purpose
  -----------------------------------------------------------------------------
  The shell's corporate brand mark. Renders the Maale Arna corporate
- emblem beside two lines of Amharic text:
-
-     [EMBLEM]  ማሌ ዓርና      ← corporate name (organization)
-               ARNA         ← product name (parenthetical abbreviation)
+ emblem beside a locale-specific brand lockup. Amharic and English
+names are rendered independently according to the active locale.
 
  The full application display name is `Maale Arna Smart System`
  in English and `ማሌ ዓርና ስማርት ሲስተም` in Amharic. The active
@@ -134,10 +132,9 @@
  name, corporate name and tagline; the brand lockup does not mix
  Amharic and English.
 
- The two strings are proper nouns, not translatable labels. They are
- imported from shell-labels.ts rather than declared inline, in
- compliance with the project's "no hardcoded user-facing string"
- policy.
+ The short name, full application name, corporate name and tagline
+ are imported from shell-labels.ts. The active locale selects the
+ matching language for every visible brand string.
 
  -----------------------------------------------------------------------------
  The emblem — what it is
@@ -313,9 +310,9 @@
  -----------------------------------------------------------------------------
  No hardcoded user-facing string
  -----------------------------------------------------------------------------
- Both rendered strings come from @/router/shell-labels. This file
- contributes no user-facing text of its own. The emblem is
- decorative — its alt attribute is the empty string.
+ All rendered brand strings come from @/router/shell-labels. This file
+ contributes no user-facing text of its own. The emblem is decorative
+ and its alt attribute is the empty string.
 
  -----------------------------------------------------------------------------
  Token discipline
@@ -403,8 +400,8 @@
      text. For text-plus-decorative-image content, the natural
      reading is correct.
 
-   · No lang override. The page's <html lang="am"> attribute (set by
-     the shell) provides the language context for both strings.
+   · The company line binds its `lang` attribute to the active locale.
+     The page shell remains responsible for the document-level language.
 
    · The mark is inside the role="banner" landmark supplied by
      AppHeader.vue. Screen-reader users navigating by landmark reach
