@@ -4,7 +4,7 @@ import type { FileResource, FileShareRecord } from '@/features/files/api';
 import { useAuthStore } from '@/stores/auth';
 import {
   listFolders, createFolder, moveFileToFolder, listTags, createTag,
-  listFavorites, toggleFavorite, createFileShare, assignFileTags, listFileShares, revokeFileShare,
+  listFavorites, toggleFavorite, createFileShare, assignFileTags, listFileShares, revokeFileShare, setFolderPermission,
 } from '@/features/files/service';
 
 const props = defineProps<{ files: readonly FileResource[] }>();
@@ -19,6 +19,8 @@ const folderName = ref('');
 const tagName = ref('');
 const selectedFileId = ref<number | null>(null);
 const selectedFolderId = ref<number | null>(null);
+const folderAccessUserId = ref<number | null>(null);
+const folderAccessPermission = ref<'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.share'>('file.view');
 const shareScope = ref<'view' | 'download'>('view');
 const shareExpiry = ref(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16));
 const sharePassword = ref('');
@@ -43,6 +45,13 @@ async function addFolder(): Promise<void> {
   busy.value = true; error.value = '';
   try { await createFolder(folderName.value.trim()); folderName.value = ''; await refresh(); }
   catch { error.value = 'አቃፊውን መፍጠር አልተቻለም።'; }
+  finally { busy.value = false; }
+}
+async function updateFolderAccess(enabled: boolean): Promise<void> {
+  if (selectedFolderId.value === null || folderAccessUserId.value === null) return;
+  busy.value = true; error.value = '';
+  try { await setFolderPermission(selectedFolderId.value, { user_id: folderAccessUserId.value, permission_slug: folderAccessPermission.value, enabled }); }
+  catch { error.value = 'የአቃፊ ፈቃድ ማዘመን አልተቻለም።'; }
   finally { busy.value = false; }
 }
 async function addTag(): Promise<void> {
@@ -113,6 +122,22 @@ async function copyToken(): Promise<void> {
           <button type="submit" :disabled="busy || !folderName.trim()">አቃፊ ፍጠር</button>
         </form>
         <ul><li v-for="folder in folders" :key="folder.id">{{ folder.name }}</li></ul>
+        <div v-if="can('file.folder.manage')">
+          <select v-model="selectedFolderId" aria-label="የአቃፊ ፈቃድ የሚተገበርበት አቃፊ">
+            <option :value="null">አቃፊ ይምረጡ</option>
+            <option v-for="folder in folders" :key="folder.id" :value="folder.id">{{ folder.name }}</option>
+          </select>
+          <input v-model.number="folderAccessUserId" type="number" min="1" aria-label="የተጠቃሚ መለያ" placeholder="የተጠቃሚ መለያ" />
+          <select v-model="folderAccessPermission" aria-label="የአቃፊ ፈቃድ">
+            <option value="file.view">ማየት</option>
+            <option value="file.download">ማውረድ</option>
+            <option value="file.update">ማዘመን</option>
+            <option value="file.delete">መሰረዝ</option>
+            <option value="file.share">ማጋራት</option>
+          </select>
+          <button type="button" :disabled="busy || selectedFolderId === null || !folderAccessUserId" @click="updateFolderAccess(true)">ፈቃድ ስጥ</button>
+          <button type="button" :disabled="busy || selectedFolderId === null || !folderAccessUserId" @click="updateFolderAccess(false)">ፈቃድ አንሳ</button>
+        </div>
       </section>
       <section v-if="can('file.tag.view')">
         <h2>መለያዎች</h2>
