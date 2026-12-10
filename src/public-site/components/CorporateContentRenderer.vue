@@ -78,6 +78,7 @@ function isFeatureGrid(type: string): boolean { return ['feature_grid', 'busines
             v-if="!isMap(section.type) && (text(content(section).title) || (index === 0 && props.pageTitle))"
             :eyebrow="text(content(section).eyebrow)"
             :title="text(content(section).title) || props.pageTitle || ''"
+            :title-id="`${sectionId(section, index)}-title`"
             :accent="text(content(section).accent)"
             :description="text(content(section).intro) || text(content(section).body)"
           />
