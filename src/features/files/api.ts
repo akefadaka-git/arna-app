@@ -202,6 +202,7 @@ export interface ListFilesResult {
  */
 export interface ListFilesQuery {
   readonly page?: number;
+  readonly per_page?: number;
   readonly search?: string;
   readonly status?: string;
   readonly is_public?: boolean;
