@@ -125,7 +125,7 @@ const navigationBreadcrumbs = computed(() => {
     for (const item of items) {
       const path = targetPath(item);
       const chain = path ? [...parents, { label: displayLabel(item), path }] : parents;
-      const normalized = path.replace(/\\/$/, '');
+      const normalized = path === '/' ? '' : path.replace(/\/$/, '');
       if (path && (route.path === normalized || route.path.startsWith(normalized + '/'))) {
         matches.push({ depth: normalized.length, chain });
       }
@@ -150,8 +150,23 @@ const breadcrumbs = computed(() => {
   if (fromMeta.length) return fromMeta;
 
   const segments = route.path.split('/').filter(Boolean);
+  if (!segments.length) {
+    return [{ label: localeStore.locale === 'am' ? 'ዋና ገጽ' : 'Home', path: '/' }];
+  }
+  const amharicLabels: Readonly<Record<string, string>> = {
+    dashboard: 'ዳሽቦርድ',
+    shareholders: 'አክሲዮኖች',
+    wallets: 'የኪስ ቦርሳዎች',
+    loans: 'ብድሮች',
+    files: 'ሰነዶች',
+    tasks: 'ተግባራት',
+    appointments: 'ቀጠሮዎች',
+    governance: 'አስተዳደር',
+  };
   return segments.map((segment, index) => ({
-    label: displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase()) }),
+    label: localeStore.locale === 'am'
+      ? (amharicLabels[segment] ?? segment.replace(/[-_]/g, ' '))
+      : displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) }),
     path: '/' + segments.slice(0, index + 1).join('/'),
   }));
 });
