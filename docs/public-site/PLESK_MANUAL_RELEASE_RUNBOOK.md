@@ -19,7 +19,7 @@
 Before production work, record:
 
 - App PR and exact source SHA used to build the public artifact.
-- API release SHA and exact-SHA Plesk archive `arna-api-plesk-<api-source-sha>` plus the standalone PHP 8.3 vendor artifact `arna-vendor-php83-<api-source-sha>`. Verify `RELEASE_SOURCE.txt`, `COMPOSER_LOCK_SHA256.txt` and `SHA256SUMS` inside the artifacts.
+- API release SHA and exact-SHA Plesk archive `arna-api-plesk-<api-source-sha>` plus the standalone PHP 8.3 vendor artifact `arna-vendor-php83-<api-source-sha>`. Verify `RELEASE_SOURCE.txt`, `COMPOSER_LOCK_SHA256.txt`, `SHA256SUMS` and the origin-specific `SHA256SUMS.website` / `SHA256SUMS.api-public` manifests inside the artifacts.
 - GitHub Actions run IDs and successful exact-SHA checks.
 - The public artifact name `arna-public-site-plesk-<source-sha>`, `RELEASE_SOURCE.txt` and `SHA256SUMS`.
 - Database backup timestamp, file backup location and verified rollback procedure.
@@ -64,7 +64,7 @@ The API origin continues to serve Laravel for `/api/*`. Install the public Vue s
 
 ### At www.maalearna.com.et
 
-Verify `RELEASE_SOURCE.txt` and `SHA256SUMS` in the downloaded artifact, then upload the **website files only** from `dist-public/` to the `httpdocs` document root:
+Verify `RELEASE_SOURCE.txt`, `SHA256SUMS` and `SHA256SUMS.website` in the downloaded artifact, then upload the **website files only** from `dist-public/` to the `httpdocs` document root:
 
 - `index.html`
 - `assets/`
@@ -79,7 +79,7 @@ Install the same `index.html`, `assets/`, logo, favicon and other public static 
 
 **Do not copy the static site's `.htaccess` over Laravel's `.htaccess`. Do not overwrite Laravel's `public/index.php`.** Preserve the Laravel API routing and environment-specific files. The `/api/*` routes must continue to resolve to Laravel.
 
-Verify the package's `RELEASE_SOURCE.txt` against the approved source SHA and check `SHA256SUMS` before upload. After copying, verify the deployed static assets against the manifest from the owner-controlled release folder. Do not upload the repository, `node_modules`, development files or another app's build output.
+Verify the package's `RELEASE_SOURCE.txt` against the approved source SHA and check `SHA256SUMS.website` before and after copying to the www document root. For the API host, use `SHA256SUMS.api-public`, which excludes the API-owned `.htaccess`; verify the API static overlay without replacing Laravel's rewrite/security file. Keep all manifests outside both public document roots. Do not upload the repository, `node_modules`, development files or another app's build output.
 
 Do not replace the workspace, shareholder portal, Admin or Finance document roots as part of this release.
 
