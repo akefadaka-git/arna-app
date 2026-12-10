@@ -37,6 +37,12 @@ test('brand lockup uses the corporate emblem, canonical identity and explicit lo
   assert.match(brand, /width="56"[\s\S]*height="56"/);
   assert.match(brand, /border-radius:\s*50%/);
   assert.match(brand, /aranaBrandLabels\.applicationShortNameAm/);
+  assert.match(brand, /const applicationShortName = computed/);
+  assert.match(brand, /const applicationName = computed/);
+  assert.match(brand, /const companyName = computed/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameAm/);
+  assert.match(brand, /:lang="props\.locale"/);
+  assert.doesNotMatch(brand, /<span aria-hidden="true">·<\/span>/);
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameAm/);
@@ -46,6 +52,7 @@ test('brand lockup uses the corporate emblem, canonical identity and explicit lo
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform/);
   assert.match(labels, /companyNameEn: 'Maale Arna Share Company'/);
   assert.match(labels, /applicationNameEn: 'Maale Arna Smart System'/);
+  assert.match(labels, /applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም'/);
   assert.match(labels, /companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር'/);
   assert.match(labels, /One platform · One design language · All experiences/);
 });

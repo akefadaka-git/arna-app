@@ -7,8 +7,8 @@
  Layer:     1 (Primitives)
  Version:   1.1.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §2.11
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §2.11
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
 
  -----------------------------------------------------------------------------
  Purpose

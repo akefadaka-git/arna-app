@@ -7,10 +7,10 @@
  Layer:     Features (Stage 14 — File Management vertical)
  Version:   1.0.1
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.3,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.3,
               §11.8, §16.3, §16.4, §16.7
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.1, §7.4.1,
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.1, §7.4.1,
               §11.5, §13.3, §22 STAGE 14
 
  -----------------------------------------------------------------------------
@@ -222,31 +222,10 @@ export interface FileDetailViewLabels {
   readonly previewLoading: string;
   readonly previewError: string;
   readonly previewUnsupported: string;
-  readonly previewPermissionDenied: string;
   readonly previewPdfFallback: string;
 
   /* Actions */
   readonly downloadLabel: string;
-  readonly downloadPermissionDenied: string;
-  readonly renameActionLabel: string;
-  readonly renameModalTitle: string;
-  readonly renameInputLabel: string;
-  readonly renamePlaceholder: string;
-  readonly renameSaveLabel: string;
-  readonly renameCancelLabel: string;
-  readonly renameErrorMessage: string;
-  readonly newVersionActionLabel: string;
-  readonly versionUploadModalTitle: string;
-  readonly uploadDropLabel: string;
-  readonly uploadBrowseLabel: string;
-  readonly uploadRetryLabel: string;
-  readonly uploadRemoveLabel: string;
-  readonly uploadCancelLabel: string;
-  readonly uploadStatusPending: string;
-  readonly uploadStatusUploading: string;
-  readonly uploadStatusSuccess: string;
-  readonly uploadStatusError: string;
-  readonly uploadStatusCancelled: string;
   readonly downloadSuccessLabel: string;
   readonly downloadErrorLabel: string;
   readonly downloadRetryLabel: string;
@@ -256,7 +235,6 @@ export interface FileDetailViewLabels {
 
   /* Version history */
   readonly versionsTitle: string;
-  readonly versionsLoadingMessage: string;
   readonly versionsEmptyMessage: string;
   readonly versionLabel: string;
   readonly versionCurrentLabel: string;
@@ -292,7 +270,6 @@ export interface FileDetailViewLabels {
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
@@ -303,11 +280,6 @@ import ConfirmDeleteDialog from '@/components/patterns/ConfirmDeleteDialog';
 import type { ConfirmDeleteDialogLabels } from '@/components/patterns/ConfirmDeleteDialog';
 import FilePreview from '@/components/patterns/FilePreview';
 import DownloadButton from '@/components/patterns/DownloadButton';
-import BaseInput from '@/components/primitives/BaseInput';
-import BaseButton from '@/components/primitives/BaseButton';
-import Modal from '@/components/composites/Modal';
-import FileUploader from '@/components/patterns/FileUploader';
-import type { UploadContext, UploadedFile } from '@/components/patterns/FileUploader';
 import DropdownMenu from '@/components/composites/DropdownMenu';
 import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
@@ -318,8 +290,6 @@ import {
   listVersions,
   removeFile,
   forceRemoveFile,
-  updateFile,
-  uploadNewVersionViaApi,
   downloadToDisk,
 } from '@/features/files/service';
 import { downloadFile as downloadBlob } from '@/features/files/api';
@@ -333,10 +303,6 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const authStore = useAuthStore();
-const canDownload = computed(() => authStore.permissions.includes('file.download'));
-const canViewVersions = computed(() => authStore.permissions.includes('file.view_versions'));
-const canUpdate = computed(() => authStore.permissions.includes('file.update'));
 
 const emit = defineEmits<{
   /**
@@ -376,14 +342,8 @@ type ViewState = 'loading' | 'error' | 'empty' | 'ready';
 
 const file = ref<FileResource | null>(null);
 const versions = ref<readonly FileResource[]>([]);
-const isLoadingVersions = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
-const renameOpen = ref(false);
-const renameDraft = ref('');
-const isSavingRename = ref(false);
-const renameError = ref(false);
-const versionUploadModalOpen = ref(false);
 
 const state = computed<ViewState>(() => {
   if (isLoading.value) return 'loading';
@@ -412,24 +372,12 @@ async function load(): Promise<void> {
   loadError.value = null;
 
   try {
-    const resourceId = routeId.value;
-    const resource = await getFile(resourceId);
+    const [resource, history] = await Promise.all([
+      getFile(routeId.value),
+      listVersions(routeId.value),
+    ]);
     file.value = resource;
-    versions.value = [];
-    if (canViewVersions.value) {
-      isLoadingVersions.value = true;
-      void listVersions(resourceId)
-        .then((history) => {
-          if (file.value?.id === resource.id) versions.value = history;
-        })
-        .catch(() => {
-          // Version history is optional; metadata remains usable.
-          versions.value = [];
-        })
-        .finally(() => {
-          if (file.value?.id === resource.id) isLoadingVersions.value = false;
-        });
-    }
+    versions.value = history;
   } catch (err) {
     loadError.value = err;
     file.value = null;
@@ -440,10 +388,6 @@ async function load(): Promise<void> {
 }
 
 onMounted(() => {
-  void load();
-});
-
-watch(routeId, () => {
   void load();
 });
 
@@ -479,7 +423,7 @@ function isPreviewable(resource: FileResource): boolean {
 async function loadPreviewBlob(): Promise<void> {
   revokePreviewBlobUrl();
   const resource = file.value;
-  if (resource === null || !canDownload.value) return;
+  if (resource === null) return;
   if (!isPreviewable(resource)) return;
 
   try {
@@ -564,51 +508,6 @@ function statusLabel(status: string | undefined): string {
 }
 
 // -----------------------------------------------------------------------------
- // Rename metadata (does not rename or move the stored binary object)
- // -----------------------------------------------------------------------------
-function openVersionUpload(): void {
-  versionUploadModalOpen.value = true;
-}
-
-async function uploadNewVersion(uploadedFile: File, context: UploadContext): Promise<UploadedFile> {
-  const current = file.value;
-  if (current === null) throw new Error('File detail is not loaded.');
-  return uploadNewVersionViaApi(current.id)(uploadedFile, context);
-}
-
-async function onVersionUploadCompleted(payload: { uploaded: UploadedFile[] }): Promise<void> {
-  versionUploadModalOpen.value = false;
-  const latest = payload.uploaded[0];
-  const latestId = latest ? Number.parseInt(latest.id, 10) : Number.NaN;
-  if (Number.isFinite(latestId) && latestId > 0) {
-    await router.replace(`/files/${latestId}`);
-  }
-}
-
-function openRename(): void {
-  renameDraft.value = file.value?.original_name ?? '';
-  renameError.value = false;
-  renameOpen.value = true;
-}
-
-async function saveRename(): Promise<void> {
-  const current = file.value;
-  const nextName = renameDraft.value.trim();
-  if (current === null || nextName === '' || !canUpdate.value) return;
-
-  isSavingRename.value = true;
-  renameError.value = false;
-  try {
-    file.value = await updateFile(current.id, { original_name: nextName });
-    renameOpen.value = false;
-  } catch {
-    renameError.value = true;
-  } finally {
-    isSavingRename.value = false;
-  }
-}
-
-// -----------------------------------------------------------------------------
 // Download
 // -----------------------------------------------------------------------------
 async function onDownload(): Promise<void> {
@@ -652,14 +551,20 @@ const actionsOpen = ref<boolean>(false);
  * matching DropdownMenu's MenuItem contract.
  */
 function actionsFor() {
-  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [];
-  if (authStore.permissions.includes('file.delete')) {
-    actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
-  }
-  if (file.value?.deleted_at != null && authStore.permissions.includes('file.force_delete')) {
-    actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'close', variant: 'danger' as const });
-  }
-  return actions;
+  return [
+    {
+      key: 'delete',
+      label: props.labels.actionDelete,
+      icon: 'close',
+      variant: 'danger' as const,
+    },
+    {
+      key: 'force-delete',
+      label: props.labels.actionForceDelete,
+      icon: 'close',
+      variant: 'danger' as const,
+    },
+  ];
 }
 
 const deleteDialogOpen = ref<boolean>(false);
@@ -797,33 +702,12 @@ const pageTitle = computed<string>(
         :description="labels.pageDescription"
       >
         <div class="file-detail-view__header-actions">
-          <PermissionGate permission="file.update">
-            <BaseButton
-              variant="secondary"
-              type="button"
-              data-testid="file-detail-view-rename"
-              @click="openRename"
-            >{{ labels.renameActionLabel }}</BaseButton>
-          </PermissionGate>
-          <PermissionGate permission="file.update">
-            <BaseButton
-              variant="secondary"
-              type="button"
-              data-testid="file-detail-view-new-version"
-              @click="openVersionUpload"
-            >{{ labels.newVersionActionLabel }}</BaseButton>
-          </PermissionGate>
-          <PermissionGate permission="file.download">
-            <DownloadButton
-              :download="onDownload"
-              :labels="downloadLabels"
-              variant="primary"
-              data-testid="file-detail-view-download"
-            />
-          </PermissionGate>
-          <p v-if="!canDownload" role="status" class="file-detail-view__preview-fallback-text">
-            {{ labels.downloadPermissionDenied }}
-          </p>
+          <DownloadButton
+            :download="onDownload"
+            :labels="downloadLabels"
+            variant="primary"
+            data-testid="file-detail-view-download"
+          />
 
           <!--
             Header actions menu.
@@ -841,7 +725,6 @@ const pageTitle = computed<string>(
             menu.
           -->
           <DropdownMenu
-            v-if="actionsFor().length > 0"
             v-model:open="actionsOpen"
             :items="actionsFor()"
             @select="onActionSelect"
@@ -881,7 +764,7 @@ const pageTitle = computed<string>(
           data-testid="file-detail-view-preview"
         >
           <FilePreview
-            v-if="canDownload && previewBlobUrl !== null"
+            v-if="previewBlobUrl !== null"
             :src="previewBlobUrl"
             :name="file.original_name"
             :mime-type="file.mime_type"
@@ -899,7 +782,7 @@ const pageTitle = computed<string>(
             role="status"
           >
             <p class="file-detail-view__preview-fallback-text">
-              {{ canDownload ? labels.previewUnsupported : labels.previewPermissionDenied }}
+              {{ labels.previewUnsupported }}
             </p>
           </div>
         </div>
@@ -949,7 +832,6 @@ const pageTitle = computed<string>(
       </div>
 
       <!-- Version history -->
-      <PermissionGate permission="file.view_versions">
       <Card data-testid="file-detail-view-versions">
         <template #header>
           <h2 class="file-detail-view__section-title">
@@ -957,11 +839,8 @@ const pageTitle = computed<string>(
           </h2>
         </template>
 
-        <p v-if="isLoadingVersions" class="file-detail-view__versions-empty" role="status">
-          {{ labels.versionsLoadingMessage }}
-        </p>
         <ul
-          v-else-if="versions.length > 0"
+          v-if="versions.length > 0"
           class="file-detail-view__versions"
           data-testid="file-detail-view-versions-list"
         >
@@ -991,7 +870,6 @@ const pageTitle = computed<string>(
           class="file-detail-view__versions-empty"
         >{{ labels.versionsEmptyMessage }}</p>
       </Card>
-      </PermissionGate>
     </template>
 
     <!-- ============================================================
@@ -1025,67 +903,6 @@ const pageTitle = computed<string>(
         @confirm="onForceConfirm"
       />
     </PermissionGate>
-
-
-    <Modal
-      v-model:open="versionUploadModalOpen"
-      :title="labels.versionUploadModalTitle"
-      :close-label="labels.renameCancelLabel"
-      size="md"
-      data-testid="file-detail-view-version-upload-modal"
-    >
-      <FileUploader
-        :upload="uploadNewVersion"
-        :max-files="1"
-        :labels="{
-          drop: labels.uploadDropLabel,
-          browse: labels.uploadBrowseLabel,
-          retry: labels.uploadRetryLabel,
-          remove: labels.uploadRemoveLabel,
-          cancel: labels.uploadCancelLabel,
-          statusPending: labels.uploadStatusPending,
-          statusUploading: labels.uploadStatusUploading,
-          statusSuccess: labels.uploadStatusSuccess,
-          statusError: labels.uploadStatusError,
-          statusCancelled: labels.uploadStatusCancelled,
-        }"
-        data-testid="file-detail-view-version-uploader"
-        @completed="onVersionUploadCompleted"
-      />
-    </Modal>
-
-    <Modal
-      v-model:open="renameOpen"
-      :title="labels.renameModalTitle"
-      :close-label="labels.renameCancelLabel"
-      size="sm"
-      data-testid="file-detail-view-rename-modal"
-    >
-      <label for="file-rename-input">{{ labels.renameInputLabel }}</label>
-      <BaseInput
-        id="file-rename-input"
-        v-model="renameDraft"
-        :aria-label="labels.renameInputLabel"
-        :placeholder="labels.renamePlaceholder"
-        :maxlength="255"
-        :disabled="isSavingRename"
-      />
-      <p v-if="renameError" role="alert">{{ labels.renameErrorMessage }}</p>
-      <template #footer>
-        <BaseButton
-          variant="ghost"
-          type="button"
-          :disabled="isSavingRename"
-          @click="renameOpen = false"
-        >{{ labels.renameCancelLabel }}</BaseButton>
-        <BaseButton
-          type="button"
-          :loading="isSavingRename"
-          :disabled="renameDraft.trim() === ''"
-          @click="saveRename"
-        >{{ labels.renameSaveLabel }}</BaseButton>
-      </template>
-    </Modal>
   </div>
 </template>
 
