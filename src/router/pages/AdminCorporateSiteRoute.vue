@@ -618,6 +618,13 @@ onMounted(() => void refresh());
           <button v-if="selectedPage" type="button" :disabled="saving" @click="clearPageEditor">Cancel edit</button>
         </form>
         <h2>Page register</h2>
+        <aside v-if="!loading && pages.length === 0" class="corporate-admin__empty-state" role="status" data-testid="corporate-cms-empty-state">
+          <h3>No corporate pages have been loaded</h3>
+          <p>The bilingual baseline page set is included in the API repository, but it is not inserted automatically. Load it as private drafts from the Plesk task interface after confirming that the corporate page lifecycle migration is applied.</p>
+          <p><strong>Initial page set:</strong> Home, About, Vision/Mission/Values, Business Areas, Governance and Leadership, Community Responsibility, Public Disclosures, and Contact.</p>
+          <p><strong>Targeted command:</strong> <code>php artisan db:seed --class=CorporateSiteBaselineSeeder</code></p>
+          <p>This idempotent seeder inserts only missing pages. Every page remains a draft; it does not approve or publish anything. Each page requires independent review before publication.</p>
+        </aside>
         <label>Reviewer note (required for rejection or requested changes) <input v-model="pageReviewNote" maxlength="1000" /></label>
         <label class="corporate-admin__visibility"><input v-model="showDeleted" type="checkbox" @change="refresh" /> Show archived and deleted records</label>
         <ul class="corporate-admin__list">
@@ -739,6 +746,33 @@ onMounted(() => void refresh());
 .corporate-admin__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border: 1px solid var(--border-subtle); border-radius: .5rem; padding: .8rem; }
 .corporate-admin__list small { display: block; color: var(--text-muted); margin-top: .2rem; }
 .corporate-admin__inquiry p { max-width: 70ch; white-space: pre-wrap; }
+.corporate-admin__empty-state {
+  display: grid;
+  gap: var(--arna-space-2);
+  margin-block: var(--arna-space-4);
+  padding: var(--arna-space-4);
+  border: 1px solid var(--arna-color-border);
+  border-inline-start: 4px solid var(--arna-color-action-blue);
+  border-radius: var(--arna-radius-md);
+  background: var(--arna-color-surface-subtle);
+}
+
+.corporate-admin__empty-state h3,
+.corporate-admin__empty-state p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.corporate-admin__empty-state p {
+  color: var(--arna-color-text-secondary);
+  line-height: var(--arna-line-height-body);
+}
+
+.corporate-admin__empty-state code {
+  overflow-wrap: anywhere;
+  color: var(--arna-color-text-primary);
+}
+
 .corporate-admin__error { color: var(--status-danger-text); }
 .corporate-admin__notice { color: var(--status-success-text); }
 @media (max-width: 680px) { .corporate-admin__form, .corporate-admin__section-languages { grid-template-columns: 1fr; } .corporate-admin__list li { align-items: stretch; } }
