@@ -382,6 +382,8 @@ function navigate(item: SearchNavItem): void {
 .app-header-navigation__breadcrumbs [aria-current="page"] {
   color: var(--arna-color-text-primary);
   font-weight: var(--arna-font-weight-semibold);
+  padding-block-end: 2px;
+  border-block-end: 2px solid color-mix(in srgb, var(--arna-color-gold) 62%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
 }
