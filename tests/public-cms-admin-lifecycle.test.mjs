@@ -212,8 +212,8 @@ test('public website shell composes independently reusable header, sidebar, foot
   assert.match(publicLinks, /AUTHENTICATED_PLATFORM_HOSTS/);
   assert.match(publicLinks, /resolveCorporateMediaUrl/);
   assert.match(publicLinks, /api\.maalearna\.com\.et/);
-  assert.match(publicLinks, /A-Za-z0-9_:\\.\\.-/);
-  assert.match(header, /href\\.startsWith\\('#'\\)/);
+  assert.ok(publicLinks.includes('A-Za-z0-9_:.-'));
+  assert.ok(header.includes("href.startsWith('#')"));
   assert.match(header, /navigation\?: readonly PublicLayoutLink\[\]/);
   assert.match(header, /showBrand\?: boolean/);
   assert.match(sidebar, /groups\?: readonly SidebarGroup\[\]/);
