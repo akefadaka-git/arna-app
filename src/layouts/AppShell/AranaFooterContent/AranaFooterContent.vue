@@ -294,6 +294,18 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
   }
 }
 
+@media (min-width: 900px) {
+  /*
+   * Allocate the remaining row width to the copyright before the
+   * non-shrinking link list. An auto flex basis plus min-width: 0
+   * can shrink long Amharic attribution text to a single glyph.
+   */
+  .arana-footer-content__copyright {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
 /* ============================================================================
    Copyright
    ---------------------------------------------------------------------------
