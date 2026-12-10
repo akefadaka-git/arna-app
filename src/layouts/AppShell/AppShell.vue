@@ -896,7 +896,6 @@ function onMaintenanceDismiss(): void {
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -2px);
-  transition: opacity 120ms ease, transform 120ms ease;
 }
 .app-shell__header-tooltip:hover::after,
 .app-shell__header-tooltip:focus-within::after {
