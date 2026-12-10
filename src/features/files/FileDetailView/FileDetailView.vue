@@ -228,6 +228,13 @@ export interface FileDetailViewLabels {
   /* Actions */
   readonly downloadLabel: string;
   readonly downloadPermissionDenied: string;
+  readonly renameActionLabel: string;
+  readonly renameModalTitle: string;
+  readonly renameInputLabel: string;
+  readonly renamePlaceholder: string;
+  readonly renameSaveLabel: string;
+  readonly renameCancelLabel: string;
+  readonly renameErrorMessage: string;
   readonly downloadSuccessLabel: string;
   readonly downloadErrorLabel: string;
   readonly downloadRetryLabel: string;
@@ -284,6 +291,9 @@ import ConfirmDeleteDialog from '@/components/patterns/ConfirmDeleteDialog';
 import type { ConfirmDeleteDialogLabels } from '@/components/patterns/ConfirmDeleteDialog';
 import FilePreview from '@/components/patterns/FilePreview';
 import DownloadButton from '@/components/patterns/DownloadButton';
+import BaseInput from '@/components/primitives/BaseInput';
+import BaseButton from '@/components/primitives/BaseButton';
+import Modal from '@/components/composites/Modal';
 import DropdownMenu from '@/components/composites/DropdownMenu';
 import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
@@ -294,6 +304,7 @@ import {
   listVersions,
   removeFile,
   forceRemoveFile,
+  updateFile,
   downloadToDisk,
 } from '@/features/files/service';
 import { downloadFile as downloadBlob } from '@/features/files/api';
@@ -310,6 +321,7 @@ const props = defineProps<Props>();
 const authStore = useAuthStore();
 const canDownload = computed(() => authStore.permissions.includes('file.download'));
 const canViewVersions = computed(() => authStore.permissions.includes('file.view_versions'));
+const canUpdate = computed(() => authStore.permissions.includes('file.update'));
 
 const emit = defineEmits<{
   /**
@@ -352,6 +364,10 @@ const versions = ref<readonly FileResource[]>([]);
 const isLoadingVersions = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
+const renameOpen = ref(false);
+const renameDraft = ref('');
+const isSavingRename = ref(false);
+const renameError = ref(false);
 
 const state = computed<ViewState>(() => {
   if (isLoading.value) return 'loading';
@@ -525,6 +541,32 @@ function statusLabel(status: string | undefined): string {
   if (status === 'published') return props.labels.statusPublished;
   if (status === 'archived') return props.labels.statusArchived;
   return props.labels.statusDeleted;
+}
+
+// -----------------------------------------------------------------------------
+ // Rename metadata (does not rename or move the stored binary object)
+ // -----------------------------------------------------------------------------
+function openRename(): void {
+  renameDraft.value = file.value?.original_name ?? '';
+  renameError.value = false;
+  renameOpen.value = true;
+}
+
+async function saveRename(): Promise<void> {
+  const current = file.value;
+  const nextName = renameDraft.value.trim();
+  if (current === null || nextName === '' || !canUpdate.value) return;
+
+  isSavingRename.value = true;
+  renameError.value = false;
+  try {
+    file.value = await updateFile(current.id, { original_name: nextName });
+    renameOpen.value = false;
+  } catch {
+    renameError.value = true;
+  } finally {
+    isSavingRename.value = false;
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -716,6 +758,14 @@ const pageTitle = computed<string>(
         :description="labels.pageDescription"
       >
         <div class="file-detail-view__header-actions">
+          <PermissionGate permission="file.update">
+            <BaseButton
+              variant="secondary"
+              type="button"
+              data-testid="file-detail-view-rename"
+              @click="openRename"
+            >{{ labels.renameActionLabel }}</BaseButton>
+          </PermissionGate>
           <PermissionGate permission="file.download">
             <DownloadButton
               :download="onDownload"
@@ -928,6 +978,39 @@ const pageTitle = computed<string>(
         @confirm="onForceConfirm"
       />
     </PermissionGate>
+
+    <Modal
+      v-model:open="renameOpen"
+      :title="labels.renameModalTitle"
+      :close-label="labels.renameCancelLabel"
+      size="sm"
+      data-testid="file-detail-view-rename-modal"
+    >
+      <label for="file-rename-input">{{ labels.renameInputLabel }}</label>
+      <BaseInput
+        id="file-rename-input"
+        v-model="renameDraft"
+        :aria-label="labels.renameInputLabel"
+        :placeholder="labels.renamePlaceholder"
+        :maxlength="255"
+        :disabled="isSavingRename"
+      />
+      <p v-if="renameError" role="alert">{{ labels.renameErrorMessage }}</p>
+      <template #footer>
+        <BaseButton
+          variant="ghost"
+          type="button"
+          :disabled="isSavingRename"
+          @click="renameOpen = false"
+        >{{ labels.renameCancelLabel }}</BaseButton>
+        <BaseButton
+          type="button"
+          :loading="isSavingRename"
+          :disabled="renameDraft.trim() === ''"
+          @click="saveRename"
+        >{{ labels.renameSaveLabel }}</BaseButton>
+      </template>
+    </Modal>
   </div>
 </template>
 
