@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
+import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
 const props = withDefaults(defineProps<{
   locale: CorporateLocale;
@@ -23,7 +24,6 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
 const menuOpen = ref(false);
-const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
   verification: 'Document verification',
@@ -39,18 +39,13 @@ const copy = computed(() => props.locale === 'en' ? {
   openMenu: 'የአሰሳ ምናሌ ክፈት',
   closeMenu: 'የአሰሳ ምናሌ ዝጋ',
 });
-function isAuthenticatedPlatformLink(href: string): boolean {
-  try {
-    const url = new URL(href, 'https://www.maalearna.com.et');
-    return AUTHENTICATED_PLATFORM_HOSTS.has(url.hostname.toLowerCase());
-  } catch { return true; }
-}
 function label(value: Partial<Record<CorporateLocale, string>>): string {
   return value[props.locale] || '';
 }
 const visibleLinks = computed(() => props.navigation.filter(
-  (item) => item.visible !== false && !isAuthenticatedPlatformLink(item.href) && Boolean(label(item.label)),
+  (item) => item.visible !== false && Boolean(label(item.label)) && Boolean(resolvePublicNavigationHref(item.href)),
 ));
+function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean { return href.startsWith('/') && !href.startsWith('//'); }
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
@@ -78,8 +73,8 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
       <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="menuOpen = false">
         <nav v-if="visibleLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <RouterLink v-if="isInternal(item.href)" :to="item.href">{{ label(item.label) }}</RouterLink>
-            <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+            <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
+            <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
           </template>
         </nav>
         <slot name="navigation" />
