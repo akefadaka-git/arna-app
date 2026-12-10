@@ -378,6 +378,8 @@ const emit = defineEmits<{
  */
 defineSlots<{
   brand?(): unknown;
+  identity?(): unknown;
+  tagline?(): unknown;
   nav?(): unknown;
   actions?(): unknown;
   'mobile-menu-trigger'?(): unknown;
@@ -511,6 +513,14 @@ function onToggleClick(): void {
          actions region off the trailing edge — see the scoped style
          block below for the specific properties and their reasoning.
          ============================================================ -->
+    <div class="app-header__identity" data-testid="app-header-identity">
+      <slot name="identity" />
+    </div>
+
+    <div class="app-header__tagline" data-testid="app-header-tagline">
+      <slot name="tagline" />
+    </div>
+
     <div
       class="app-header__nav"
       data-testid="app-header-nav"
@@ -755,6 +765,45 @@ function onToggleClick(): void {
     border-block-start-color: Highlight;
     border-block-end-color: CanvasText;
   }
+}
+
+
+/* ARNA four-row identity layout. */
+.app-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "toggle brand actions" "identity identity identity" "tagline tagline tagline" "nav nav nav";
+  align-items: center;
+  gap: var(--arna-space-2) var(--arna-space-3);
+  padding-block: var(--arna-space-3);
+}
+.app-header__mobile-toggle { grid-area: toggle; }
+.app-header__brand { grid-area: brand; min-width: 0; }
+.app-header__actions {
+  grid-area: actions; display: flex; flex: initial; min-width: 0;
+  max-width: min(52vw, 34rem); justify-content: flex-end; overflow-x: auto;
+}
+.app-header__identity {
+  grid-area: identity; min-width: 0; color: var(--arna-color-text-brand);
+  font-weight: var(--arna-font-weight-semibold); font-size: var(--arna-font-size-body);
+}
+.app-header__tagline {
+  grid-area: tagline; min-width: 0; color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+.app-header__nav { grid-area: nav; order: initial; flex: initial; min-width: 0; width: 100%; }
+@media (min-width: 900px) {
+  .app-header { grid-template-columns: auto minmax(0, 1fr) auto; flex-wrap: initial; }
+  .app-header__mobile-toggle { display: none; }
+  .app-header__actions { flex: initial; max-width: 100%; overflow: visible; }
+}
+@media (max-width: 639px) {
+  .app-header__actions { max-width: 48vw; }
+  .app-header__brand { overflow: hidden; }
+  .app-header__identity, .app-header__tagline { overflow-wrap: anywhere; }
+}
+@media (forced-colors: active) {
+  .app-header__identity, .app-header__tagline { color: CanvasText; }
 }
 
 </style>
