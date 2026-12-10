@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [routes, detail, list, api, service] = await Promise.all([
+const [routes, detail, list, api, service, publicRoutes, publicShare, apiClient, sharePanel] = await Promise.all([
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/FileDetailView/FileDetailView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/FilesListView/FilesListView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/api.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/service.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/router/routes-base.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/PublicFileShareView.vue', import.meta.url), 'utf8'),
+  readFile(new URL('../src/core/api/client.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/FilesListView/FileWorkspacePanel.vue', import.meta.url), 'utf8'),
 ]);
 
 test('files listing route requires both list and view capabilities', () => {
@@ -131,4 +135,17 @@ test('Files workspace UI gates folders, tags, favorites and sharing by permissio
   assert.match(panel, /can\('file\.share'\)/);
   assert.match(panel, /revokeFileShare\(shareId\)/);
   assert.match(panel, /setFolderPermission\(/);
+});
+
+
+test('public share links use a public App route and submit passwords via POST for both scopes', () => {
+  assert.match(publicRoutes, /path:\s*'\/file-share\/:token\/:scope'[\s\S]*?PublicFileShareView\.vue/);
+  assert.match(sharePanel, /\/file-share\/\$\{encodeURIComponent\(share\.token\)\}\/\$\{shareScope\.value\}/);
+  assert.match(publicShare, /downloadPublicShare\(token\.value, password\.value \|\| undefined\)/);
+  assert.match(publicShare, /accessPublicShare\(token\.value, password\.value \|\| undefined\)/);
+  assert.match(api, /api\.postDownload\([\s\S]*?\/download/);
+  assert.match(api, /api\.post<PublicFileShareMetadata>\(/);
+  assert.match(apiClient, /async function postDownload\([\s\S]*?instance\.post<Blob>/);
+  assert.match(apiClient, /  postDownload,/);
+  assert.doesNotMatch(sharePanel, /\/api\/public\/file-shares/);
 });
