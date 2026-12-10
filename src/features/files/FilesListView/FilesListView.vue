@@ -382,6 +382,7 @@ import BaseSelect from '@/components/primitives/BaseSelect';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
 import FileUploader from '@/components/patterns/FileUploader';
 import PageTitle from '@/layouts/AppShell/PageTitle';
+import FileWorkspacePanel from './FileWorkspacePanel.vue';
 
 import {
   listFiles,
@@ -904,6 +905,8 @@ async function onUploadCompleted(): Promise<void> {
         data-testid="files-list-view-sort-direction"
       />
     </div>
+
+    <FileWorkspacePanel :files="files" />
 
     <Card
       v-if="storageSummary !== null"
