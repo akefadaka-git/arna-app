@@ -107,17 +107,14 @@ function isFeatureGrid(type: string): boolean { return ['feature_grid', 'busines
               :eyebrow="text(item.label)"
               :title="text(item.title) || (props.locale === 'am' ? 'ዝርዝር' : 'Details')"
               :description="text(item.body) || text(item.description) || text(item.summary)"
+              :value="text(item.value)"
               :image-url="text(item.image_url)"
               :image-alt="text(item.image_alt) || text(item.title)"
               :href="safeHref(item.url)"
               :cta-label="safeHref(item.url) ? (props.locale === 'am' ? 'ተጨማሪ ይወቁ' : 'Learn more') : ''"
               :details="cardDetails(item)"
               :status="text(item.status)"
-            >
-              <template v-if="text(item.value)" #default>
-                <strong>{{ text(item.value) }}</strong>
-              </template>
-            </CorporateFeatureCard>
+            />
           </div>
           <p v-if="text(content(section).note)" class="corporate-content-block__note">{{ content(section).note }}</p>
           <CorporateActionButton
