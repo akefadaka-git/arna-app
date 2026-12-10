@@ -277,6 +277,11 @@ export interface FilesListViewLabels {
   readonly statusFilterPublished: string;
   readonly statusFilterArchived: string;
   readonly statusFilterDeleted: string;
+  readonly storageTitle: string;
+  readonly storageActiveFiles: string;
+  readonly storageActiveBytes: string;
+  readonly storageTrashedFiles: string;
+  readonly storageTrashedBytes: string;
 
   /* Table */
   readonly columnName: string;
@@ -369,6 +374,7 @@ import PageTitle from '@/layouts/AppShell/PageTitle';
 import {
   listFiles,
   listTrashedFiles,
+  getStorageSummary,
   removeFile,
   forceRemoveFile,
   restoreFile,
@@ -377,6 +383,7 @@ import {
 } from '@/features/files/service';
 import type {
   FileResource,
+  FileStorageSummary,
   PaginationMeta,
 } from '@/features/files/api';
 
@@ -420,6 +427,7 @@ type ListState = 'loading' | 'error' | 'empty' | 'ready';
 
 const files = ref<readonly FileResource[]>([]);
 const meta = ref<PaginationMeta>({});
+const storageSummary = ref<FileStorageSummary | null>(null);
 const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
 
@@ -464,6 +472,15 @@ const showPagination = computed<boolean>(
 // -----------------------------------------------------------------------------
 // Load
 // -----------------------------------------------------------------------------
+async function loadStorageSummary(): Promise<void> {
+  try {
+    storageSummary.value = await getStorageSummary();
+  } catch {
+    // Analytics are supplemental; the file list remains usable.
+    storageSummary.value = null;
+  }
+}
+
 async function load(): Promise<void> {
   isLoading.value = true;
   loadError.value = null;
@@ -518,6 +535,7 @@ watch(currentPage, () => {
 
 onMounted(() => {
   void load();
+  void loadStorageSummary();
 });
 
 // -----------------------------------------------------------------------------
@@ -670,7 +688,7 @@ async function onRowAction(file: FileResource, actionKey: string): Promise<void>
     return;
   }
   if (actionKey === 'restore') {
-    try { await restoreFile(file.id); await load(); } catch { loadError.value = new Error('restore_failed'); }
+    try { await restoreFile(file.id); await load(); await loadStorageSummary(); } catch { loadError.value = new Error('restore_failed'); }
     return;
   }
   if (actionKey === 'force-delete') {
@@ -703,6 +721,7 @@ async function onForceDeleteConfirm(): Promise<void> {
   try {
     await forceRemoveFile(target.id);
     await load();
+    await loadStorageSummary();
   } catch {
     loadError.value = new Error('force_delete_failed');
   }
@@ -737,6 +756,7 @@ async function onDeleteConfirm(): Promise<void> {
   try {
     await removeFile(target.id);
     await load();
+    await loadStorageSummary();
   } catch {
     // Failure is a presentation concern (toast / banner); this unit
     // does not surface it directly.
@@ -769,6 +789,7 @@ function openUploadModal(): void {
 async function onUploadCompleted(): Promise<void> {
   uploadModalOpen.value = false;
   await load();
+  await loadStorageSummary();
 }
 </script>
 
@@ -829,6 +850,33 @@ async function onUploadCompleted(): Promise<void> {
         data-testid="files-list-view-status"
       />
     </div>
+
+    <Card
+      v-if="storageSummary !== null"
+      data-testid="files-list-view-storage-summary"
+    >
+      <template #header>
+        <h2 class="files-list-view__storage-title">{{ labels.storageTitle }}</h2>
+      </template>
+      <dl class="files-list-view__storage-grid">
+        <div>
+          <dt>{{ labels.storageActiveFiles }}</dt>
+          <dd>{{ storageSummary.active_files }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageActiveBytes }}</dt>
+          <dd>{{ formatSize(storageSummary.active_bytes) }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageTrashedFiles }}</dt>
+          <dd>{{ storageSummary.trashed_files }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageTrashedBytes }}</dt>
+          <dd>{{ formatSize(storageSummary.trashed_bytes) }}</dd>
+        </div>
+      </dl>
+    </Card>
 
     <!-- ============================================================
          Content (four states)
@@ -1034,6 +1082,43 @@ async function onUploadCompleted(): Promise<void> {
    at its natural width. On mobile the row stacks so neither control is
    cramped.
    ============================================================================ */
+.files-list-view__storage-title {
+  margin: 0;
+  font-size: var(--arna-font-size-heading-sm);
+  font-weight: var(--arna-font-weight-semibold);
+  color: var(--arna-color-text-primary);
+}
+
+.files-list-view__storage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--arna-space-4);
+  margin: 0;
+}
+
+.files-list-view__storage-grid > div {
+  min-width: 0;
+}
+
+.files-list-view__storage-grid dt {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+
+.files-list-view__storage-grid dd {
+  margin: var(--arna-space-1) 0 0;
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-heading-md);
+  font-weight: var(--arna-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .files-list-view__storage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .files-list-view__controls {
   display: flex;
   flex-wrap: wrap;
