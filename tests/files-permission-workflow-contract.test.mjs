@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [routes, detail, list, api] = await Promise.all([
+const [routes, detail, list, api, service] = await Promise.all([
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/FileDetailView/FileDetailView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/FilesListView/FilesListView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/files/api.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/files/service.ts', import.meta.url), 'utf8'),
 ]);
 
 test('files listing route requires both list and view capabilities', () => {
@@ -42,6 +43,19 @@ test('delete actions are filtered by their distinct permissions', () => {
 test('files-list row download and delete actions are permission-aware', () => {
   assert.match(list, /authStore\.permissions\.includes\('file\.download'\)/);
   assert.match(list, /authStore\.permissions\.includes\('file\.delete'\)/);
+});
+
+
+test('Files list uses server-side pagination, search and tenant recycle-bin APIs', () => {
+  assert.match(list, /per_page:\s*20/);
+  assert.match(list, /search:\s*search\.value/);
+  assert.match(list, /statusFilter\.value === 'deleted'[\s\S]*?listTrashedFiles\(query\)/);
+  assert.match(list, /authStore\.permissions\.includes\('file\.restore'\)/);
+  assert.match(list, /authStore\.permissions\.includes\('file\.force_delete'\)/);
+  assert.match(list, /await restoreFile\(file\.id\)/);
+  assert.match(list, /await forceRemoveFile\(target\.id\)/);
+  assert.match(api, /'\/api\/files\/trash'/);
+  assert.match(service, /filesApi\.listTrashedFiles\(query\)/);
 });
 
 test('force-delete documentation matches the backend permission contract', () => {
