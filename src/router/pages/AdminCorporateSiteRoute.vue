@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
-import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
 import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
 import { corporateMediaAssetUrl, resolveCorporateMediaUrl } from '@/features/public-site/api';
 import Card from '@/components/patterns/Card';
@@ -100,6 +99,11 @@ function parseJsonObject(value: string, label: string): Record<string, unknown> 
 function safePreviewUrl(value: string): string {
   return resolveCorporateMediaUrl(value);
 }
+
+const previewHeroImage = computed(() => {
+  const hero = sectionsDraft.value.find((section) => section.type === 'hero');
+  return hero ? safePreviewUrl(hero.content[pagePreviewLocale.value].image_url) : '';
+});
 
 function isCommunitySection(section: Pick<EditableSection, 'type'>): boolean {
   return ['community_responsibility', 'community-responsibility', 'responsibility'].includes(section.type.toLowerCase());
@@ -620,6 +624,7 @@ onMounted(() => void refresh());
                 <button type="button" :aria-pressed="pagePreviewLocale === 'en'" @click="pagePreviewLocale = 'en'">English</button>
               </div>
               <p class="eyebrow">{{ pageKey || 'corporate-page' }}</p>
+              <img v-if="previewHeroImage" class="corporate-admin__preview-image" :src="previewHeroImage" :alt="pagePreviewLocale === 'am' ? titleAm : titleEn" />
               <CorporateContentRenderer
                 :sections="sectionsDraft"
                 :locale="pagePreviewLocale"
@@ -762,6 +767,7 @@ onMounted(() => void refresh());
 .corporate-admin__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border: 1px solid var(--border-subtle); border-radius: .5rem; padding: .8rem; }
 .corporate-admin__list small { display: block; color: var(--text-muted); margin-top: .2rem; }
 .corporate-admin__inquiry p { max-width: 70ch; white-space: pre-wrap; }
+.corporate-admin__preview-image { display: block; width: 100%; max-height: 20rem; object-fit: cover; border-radius: .6rem; }
 .corporate-admin__empty-state {
   display: grid;
   gap: var(--arna-space-2);
