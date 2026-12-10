@@ -286,23 +286,27 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
 }
 
 @media (min-width: 900px) {
+  /*
+   * Use an explicit two-column grid for the attribution and link group.
+   * Flex sizing allowed the nested component root to collapse to zero
+   * width even when the outer footer slot had ample room. The minmax
+   * track guarantees a real text column; the links retain intrinsic width.
+   */
   .arana-footer-content {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--arna-space-4);
   }
-}
 
-@media (min-width: 900px) {
-  /*
-   * Allocate the remaining row width to the copyright before the
-   * non-shrinking link list. An auto flex basis plus min-width: 0
-   * can shrink long Amharic attribution text to a single glyph.
-   */
   .arana-footer-content :deep(.arana-footer-content__copyright) {
-    flex: 1 1 0;
+    display: block;
+    width: auto;
     min-width: 0;
+  }
+
+  .arana-footer-content__links {
+    width: auto;
   }
 }
 
