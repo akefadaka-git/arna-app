@@ -65,7 +65,7 @@ test('Finance uses the canonical ARNA platform labels in the shared authenticate
   const shell = await readFile(new URL('../src/layouts/AppShell/AppShell.vue', import.meta.url), 'utf8');
   assert.match(platformLabels, /Your platforms/);
   assert.match(platformLabels, /መድረኮች/);
-  assert.match(shell, /PlatformAccessLinks variant="header"/);
+  assert.doesNotMatch(shell, /PlatformAccessLinks variant="header"/);
   assert.match(shell, /PlatformAccessLinks variant="sidebar"/);
   assert.match(shell, /PlatformAccessLinks variant="footer"/);
   assert.doesNotMatch(labels, /ማሴስ|MASES/i);
