@@ -203,7 +203,7 @@ test.describe('ARNA public site browser contract', () => {
     await page.goto(baseUrl);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page).toHaveURL(/locale=en/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
@@ -222,7 +222,7 @@ test.describe('ARNA public site browser contract', () => {
 
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
     await page.goto(baseUrl);
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Community contributions' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Community note' })).toBeVisible();
@@ -408,7 +408,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByTestId('corporate-home-unpublished')).toHaveCount(0);
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት');
     await expect(page.getByRole('heading', { name: 'Careers & opportunity submissions' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
     await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
