@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
 import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
+import CorporateContentRenderer from '@/public-site/components/CorporateContentRenderer.vue';
 import { corporateMediaAssetUrl, resolveCorporateMediaUrl } from '@/features/public-site/api';
 import Card from '@/components/patterns/Card';
 import {
@@ -52,7 +53,7 @@ const summaryAm = ref('');
 const summaryEn = ref('');
 const bodyAm = ref('');
 const bodyEn = ref('');
-type EditableItem = { title: string; body: string; [key: string]: unknown };
+type EditableItem = { title: string; body: string; label?: string; value?: string; location?: string; latitude?: string; longitude?: string; url?: string; image_url?: string; image_alt?: string; date?: string; status?: string; partner?: string; budget?: string; outcome?: string; [key: string]: unknown };
 type EditableLocaleContent = { title: string; body: string; items: EditableItem[]; cta_label: string; cta_url: string; image_url: string; image_alt: string; media_url: string; media_mime: string; media_caption: string; [key: string]: unknown };
 type EditableSection = {
   id: string;
@@ -534,7 +535,7 @@ onMounted(() => void refresh());
               <div class="corporate-admin__section-toolbar">
                 <label>Section type
                   <select v-model="section.type" :disabled="isCommunitySection(section)">
-                    <option value="hero">Hero</option><option value="text">Text</option><option value="feature_grid">Feature grid</option><option value="business_areas">Business areas</option><option value="media">Media</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
+                    <option value="hero">Hero / visual banner</option><option value="text">Editorial text</option><option value="feature_grid">Feature cards</option><option value="business_areas">Business areas</option><option value="metric_grid">Metric widgets</option><option value="location_map">Interactive location map</option><option value="timeline">Timeline</option><option value="gallery">Gallery</option><option value="quote">Quote / statement</option><option value="call_to_action">Call to action</option><option value="media">Media</option><option value="news">News</option><option value="community_responsibility">Community Responsibility</option><option value="contact">Contact</option>
                   </select>
                 </label>
                 <label class="corporate-admin__visibility"><input v-model="section.content.visible" type="checkbox" :disabled="isCommunitySection(section)" /> Visible on public site</label>
@@ -558,6 +559,18 @@ onMounted(() => void refresh());
                     <div v-for="(item, itemIndex) in section.content.am.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>ርዕስ <input v-model="item.title" maxlength="180" /></label>
                       <label>መግለጫ <textarea v-model="item.body" rows="2" maxlength="2000" /></label>
+                      <details class="corporate-admin__widget-fields"><summary>የካርድ፣ መለኪያና ካርታ ተጨማሪ መረጃ</summary>
+                        <label>መለያ / ርዕስ <input v-model="item.label" maxlength="120" /></label>
+                        <label>የመለኪያ ዋጋ <input v-model="item.value" maxlength="80" /></label>
+                        <label>ቦታ <input v-model="item.location" maxlength="180" /></label>
+                        <label>Latitude <input v-model="item.latitude" type="number" step="any" min="-90" max="90" /></label>
+                        <label>Longitude <input v-model="item.longitude" type="number" step="any" min="-180" max="180" /></label>
+                        <label>አገናኝ URL <input v-model="item.url" maxlength="1000" /></label>
+                        <label>የምስል URL <input v-model="item.image_url" maxlength="1000" /></label>
+                        <label>የምስል መግለጫ <input v-model="item.image_alt" maxlength="300" /></label>
+                        <label>ቀን / ወቅት <input v-model="item.date" maxlength="100" /></label>
+                        <label>ሁኔታ <input v-model="item.status" maxlength="100" /></label>
+                      </details>
                       <button type="button" :disabled="saving" @click="removeSectionItem(section, 'am', itemIndex)">አስወግድ</button>
                     </div>
                     <button type="button" :disabled="saving" @click="addSectionItem(section, 'am')">ንጥል ጨምር</button>
@@ -576,6 +589,18 @@ onMounted(() => void refresh());
                     <div v-for="(item, itemIndex) in section.content.en.items" :key="itemIndex" class="corporate-admin__item-editor">
                       <label>Title <input v-model="item.title" maxlength="180" /></label>
                       <label>Description <textarea v-model="item.body" rows="2" maxlength="2000" /></label>
+                      <details class="corporate-admin__widget-fields"><summary>Card, metric and map data</summary>
+                        <label>Eyebrow / metric label <input v-model="item.label" maxlength="120" /></label>
+                        <label>Metric value <input v-model="item.value" maxlength="80" /></label>
+                        <label>Location <input v-model="item.location" maxlength="180" /></label>
+                        <label>Latitude <input v-model="item.latitude" type="number" step="any" min="-90" max="90" /></label>
+                        <label>Longitude <input v-model="item.longitude" type="number" step="any" min="-180" max="180" /></label>
+                        <label>Link URL <input v-model="item.url" maxlength="1000" /></label>
+                        <label>Image URL <input v-model="item.image_url" maxlength="1000" /></label>
+                        <label>Image alternative text <input v-model="item.image_alt" maxlength="300" /></label>
+                        <label>Date / period <input v-model="item.date" maxlength="100" /></label>
+                        <label>Status <input v-model="item.status" maxlength="100" /></label>
+                      </details>
                       <button type="button" :disabled="saving" @click="removeSectionItem(section, 'en', itemIndex)">Remove</button>
                     </div>
                     <button type="button" :disabled="saving" @click="addSectionItem(section, 'en')">Add item</button>
@@ -595,21 +620,12 @@ onMounted(() => void refresh());
                 <button type="button" :aria-pressed="pagePreviewLocale === 'en'" @click="pagePreviewLocale = 'en'">English</button>
               </div>
               <p class="eyebrow">{{ pageKey || 'corporate-page' }}</p>
-              <h2>{{ pagePreviewLocale === 'am' ? titleAm : titleEn }}</h2>
-              <p v-if="pagePreviewLocale === 'am' ? summaryAm : summaryEn">{{ pagePreviewLocale === 'am' ? summaryAm : summaryEn }}</p>
-              <p v-if="pagePreviewLocale === 'am' ? bodyAm : bodyEn">{{ pagePreviewLocale === 'am' ? bodyAm : bodyEn }}</p>
-              <section v-for="(section, index) in sectionsDraft.filter((item) => item.content.visible !== false)" :key="section.id || index" class="corporate-admin__preview-section">
-                <h3 v-if="section.content[pagePreviewLocale].title">{{ section.content[pagePreviewLocale].title }}</h3>
-                <p v-if="section.content[pagePreviewLocale].body">{{ section.content[pagePreviewLocale].body }}</p>
-                <img v-if="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :src="safePreviewUrl(section.content[pagePreviewLocale].image_url)" :alt="section.content[pagePreviewLocale].image_alt || section.content[pagePreviewLocale].title" loading="lazy">
-                <CorporateMediaAsset v-if="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :url="safePreviewUrl(section.content[pagePreviewLocale].media_url)" :mime="section.content[pagePreviewLocale].media_mime" :caption="section.content[pagePreviewLocale].media_caption" :locale="pagePreviewLocale" />
-                <ul v-if="section.content[pagePreviewLocale].items.length">
-                  <li v-for="(item, itemIndex) in section.content[pagePreviewLocale].items" :key="itemIndex">
-                    <strong>{{ item.title }}</strong><p>{{ item.body }}</p>
-                  </li>
-                </ul>
-                <a v-if="section.content[pagePreviewLocale].cta_label && safePreviewUrl(section.content[pagePreviewLocale].cta_url)" :href="safePreviewUrl(section.content[pagePreviewLocale].cta_url)">{{ section.content[pagePreviewLocale].cta_label }}</a>
-              </section>
+              <CorporateContentRenderer
+                :sections="sectionsDraft"
+                :locale="pagePreviewLocale"
+                :page-title="pagePreviewLocale === 'am' ? titleAm : titleEn"
+              />
+              <p v-if="pagePreviewLocale === 'am' ? bodyAm : bodyEn" class="corporate-admin__preview-body">{{ pagePreviewLocale === 'am' ? bodyAm : bodyEn }}</p>
             </div>
           </section>
           <label>Amharic SEO metadata — JSON <textarea v-model="pageSeoAmJson" rows="5" spellcheck="false" /></label>
@@ -739,6 +755,12 @@ onMounted(() => void refresh());
 .corporate-admin__list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; border: 1px solid var(--border-subtle); border-radius: .5rem; padding: .8rem; }
 .corporate-admin__list small { display: block; color: var(--text-muted); margin-top: .2rem; }
 .corporate-admin__inquiry p { max-width: 70ch; white-space: pre-wrap; }
+.corporate-admin__widget-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-block:.75rem;padding:.85rem;border:1px solid var(--arna-color-border);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-subtle)}
+.corporate-admin__widget-fields summary{grid-column:1/-1;cursor:pointer;font-weight:700}
+.corporate-admin__widget-fields label{min-width:0}
+.corporate-admin__preview-body{max-width:70ch;margin:1.5rem auto;line-height:1.7}
+@media(max-width:760px){.corporate-admin__widget-fields{grid-template-columns:1fr}}
+
 .corporate-admin__error { color: var(--status-danger-text); }
 .corporate-admin__notice { color: var(--status-success-text); }
 @media (max-width: 680px) { .corporate-admin__form, .corporate-admin__section-languages { grid-template-columns: 1fr; } .corporate-admin__list li { align-items: stretch; } }
