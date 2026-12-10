@@ -46,7 +46,8 @@ const visibleLinks = computed(() => props.navigation.filter(
   (item) => item.visible !== false && !isAuthenticatedPlatformLink(item.href),
 ));
 function label(value: Partial<Record<CorporateLocale, string>>): string {
-  return value[props.locale] || value[props.locale === 'am' ? 'en' : 'am'] || '';
+  // Never fall back to the opposite language: an untranslated item stays hidden.
+  return value[props.locale] || '';
 }
 function isInternal(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//');
