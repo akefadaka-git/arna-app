@@ -222,6 +222,7 @@ export interface FileDetailViewLabels {
   readonly previewLoading: string;
   readonly previewError: string;
   readonly previewUnsupported: string;
+  readonly previewPermissionDenied: string;
   readonly previewPdfFallback: string;
 
   /* Actions */
