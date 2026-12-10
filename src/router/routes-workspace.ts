@@ -575,7 +575,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'files',
         component: () => import('@/features/files/FilesListView'),
         props: { labels: filesListViewLabels },
-        meta: { permission: 'file.view' },
+        meta: { permission: ['file.list', 'file.view'], permissionMode: 'all' },
       },
       {
         path: 'files/:id',
