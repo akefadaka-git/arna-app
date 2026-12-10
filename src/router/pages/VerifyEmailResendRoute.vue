@@ -74,8 +74,8 @@
  Version:   1.3.0
  Status:    FROZEN
  Authority: Stage 12 · Unit 12.11 §"Consumed by"
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             L-4.6 (this revision)
 
  -----------------------------------------------------------------------------
