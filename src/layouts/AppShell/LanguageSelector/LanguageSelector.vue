@@ -247,7 +247,6 @@ function onSelect(key: string): void {
         type="button"
         variant="ghost"
         size="md"
-        icon-only
         :aria-haspopup="ariaHaspopup"
         :aria-expanded="ariaExpanded"
         :aria-controls="ariaControls"
@@ -257,14 +256,17 @@ function onSelect(key: string): void {
         data-testid="language-selector-trigger"
         @click="toggle"
       >
-        <BaseIcon name="globe" size="md" />
+        <span class="language-selector__code" aria-hidden="true">{{ locale.locale.toUpperCase() }}</span>
       </BaseButton>
     </template>
   </DropdownMenu>
 </template>
 
+<style scoped>
+.language-selector__code { min-width: 2.25rem; font-size: var(--arna-font-size-body-sm); font-weight: var(--arna-font-weight-semibold); letter-spacing: 0.04em; }
+</style>
+
 <!--
-  No <style> block.
 
   Every visual value in this component is owned by the composed
   primitives:
