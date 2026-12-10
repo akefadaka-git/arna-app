@@ -75,6 +75,7 @@ import type {
   FileResource,
   ListFilesQuery,
   ListFilesResult,
+  UpdateFileRequest,
 } from './api';
 
 /*
@@ -263,6 +264,10 @@ export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesR
 
 export function getFile(id: number): Promise<FileResource> {
   return filesApi.getFile(id);
+}
+
+export function updateFile(id: number, payload: UpdateFileRequest): Promise<FileResource> {
+  return filesApi.updateFile(id, payload);
 }
 
 /**
