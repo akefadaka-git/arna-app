@@ -25,7 +25,7 @@ function label(value: Partial<Record<CorporateLocale, string>> | undefined): str
 }
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean {
-  return href.startsWith('/') && !href.startsWith('//');
+  return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#');
 }
 </script>
 
