@@ -390,7 +390,7 @@ test('App Finance workspace interoperates with the pinned API over real authenti
 
   const holdingLedger = await requestApi(
     page, fixtureConfig.ownerToken,
-    '/api/share-holdings?shareholder_id=' + fixtureConfig.shareholderId + '&include_entries=true',
+    '/api/shareholders/holdings?shareholder_id=' + fixtureConfig.shareholderId + '&include_entries=true',
   );
   expect(holdingLedger.status).toBe(200);
   expect(Array.isArray(holdingLedger.body?.data)).toBe(true);
