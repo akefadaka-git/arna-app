@@ -4,16 +4,16 @@ import test from 'node:test';
 
 const registrySource = await readFile(new URL('../src/brand/application-identities.ts', import.meta.url), 'utf8');
 const identities = [
-  ['workspace', 'app', 'authenticated'],
-  ['portal', 'portal', 'authenticated'],
-  ['admin', 'admin', 'authenticated'],
-  ['finance', 'finance', 'authenticated'],
-  ['public', 'public', 'public'],
+  ['workspace', 'app', 'authenticated', 'ወርክስፔስ', 'Workspace'],
+  ['portal', 'portal', 'authenticated', 'ባለአክሲዮን ፖርታል', 'Shareholder Portal'],
+  ['admin', 'admin', 'authenticated', 'አድሚንስትሬሽን', 'Administration'],
+  ['finance', 'finance', 'authenticated', 'ፋይናንስ', 'Finance'],
+  ['public', 'public', 'public', 'የድርጅት ድረ-ገጽ', 'Public Website'],
 ];
 
 test('five application identities have unique SVG assets and bilingual names', async () => {
   const assets = new Set();
-  for (const [file, slug] of identities) {
+  for (const [file, slug, access, nameAm, nameEn] of identities) {
     const assetPath = `../public/brand/apps/${file}.svg`;
     const svg = await readFile(new URL(assetPath, import.meta.url), 'utf8');
     assert.match(svg, /<svg[^>]+viewBox="0 0 128 128"/, file);
@@ -23,6 +23,8 @@ test('five application identities have unique SVG assets and bilingual names', a
     assert.ok(!assets.has(svg), `${file} must not reuse another app's artwork`);
     assets.add(svg);
     assert.ok(registrySource.includes(`${slug}:`), `missing registry key ${slug}`);
+    assert.ok(registrySource.includes(`name: { am: '${nameAm}', en: '${nameEn}' }`), `missing bilingual identity for ${slug}`);
+    assert.ok(registrySource.includes(`access: '${access}'`), `wrong access classification for ${slug}`);
     assert.ok(registrySource.includes(`/brand/apps/${file}.svg`), `missing asset mapping ${file}`);
   }
   assert.equal(assets.size, 5);
