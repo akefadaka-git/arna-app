@@ -323,6 +323,11 @@ test('empty corporate page register explains the safe baseline draft bootstrap',
 });
 
 
+test('corporate admin UI excludes legacy MASES identity', () => {
+  assert.doesNotMatch(dashboard, /MASES|ማሴስ/i);
+  assert.doesNotMatch(adminLabels, /MASES|ማሴስ/i);
+});
+
 test('Admin Console dashboard exposes bilingual, permission-gated corporate CMS launchers', () => {
   assert.match(dashboard, /useAuthStore/);
   assert.match(dashboard, /useLocaleStore/);
