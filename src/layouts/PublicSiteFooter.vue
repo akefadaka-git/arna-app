@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   copyright: () => ({}),
 });
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
-  return value?.[props.locale] || value?.[props.locale === 'am' ? 'en' : 'am'] || '';
+  return value?.[props.locale] || '';
 }
 function isInternal(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//');
@@ -29,7 +29,7 @@ function isInternal(href: string): boolean {
     <div v-if="columns.length" class="public-site-layout__footer-columns">
       <section v-for="column in columns" :key="column.id">
         <h2 v-if="column.title">{{ label(column.title) }}</h2>
-        <template v-for="item in column.links.filter((entry) => entry.visible !== false)" :key="item.id">
+        <template v-for="item in column.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)))" :key="item.id">
           <RouterLink v-if="isInternal(item.href)" :to="item.href">{{ label(item.label) }}</RouterLink>
           <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
         </template>
