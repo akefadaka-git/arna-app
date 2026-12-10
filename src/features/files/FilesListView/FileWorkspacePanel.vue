@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import type { FileResource } from '@/features/files/api';
+import { useAuthStore } from '@/stores/auth';
 import {
   listFolders, createFolder, moveFileToFolder, listTags, createTag,
   listFavorites, toggleFavorite, createFileShare,
 } from '@/features/files/service';
 
 const props = defineProps<{ files: readonly FileResource[] }>();
+const authStore = useAuthStore();
+const can = (permission: string) => authStore.permissions.includes(permission);
 const folders = ref<readonly { id: number; name: string; parent_id: number | null }[]>([]);
 const tags = ref<readonly { id: number; name: string; color?: string | null }[]>([]);
 const favorites = ref<readonly FileResource[]>([]);
@@ -22,7 +25,11 @@ const busy = ref(false);
 const error = ref('');
 
 async function refresh(): Promise<void> {
-  const [folderRows, tagRows, favoriteRows] = await Promise.all([listFolders(), listTags(), listFavorites()]);
+  const [folderRows, tagRows, favoriteRows] = await Promise.all([
+    can('file.folder.view') ? listFolders() : Promise.resolve([]),
+    can('file.tag.view') ? listTags() : Promise.resolve([]),
+    can('file.favorite') ? listFavorites() : Promise.resolve([]),
+  ]);
   folders.value = folderRows;
   tags.value = tagRows;
   favorites.value = favoriteRows;
@@ -78,23 +85,23 @@ async function copyToken(): Promise<void> {
 <template>
   <section class="file-workspace-panel" aria-label="የፋይል ወርክስፔስ መሳሪያዎች">
     <div class="file-workspace-panel__grid">
-      <section>
+      <section v-if="can('file.folder.view')">
         <h2>አቃፊዎች</h2>
-        <form @submit.prevent="addFolder">
+        <form v-if="can('file.folder.manage')" @submit.prevent="addFolder">
           <input v-model="folderName" maxlength="160" aria-label="የአቃፊ ስም" placeholder="የአቃፊ ስም" />
           <button type="submit" :disabled="busy || !folderName.trim()">አቃፊ ፍጠር</button>
         </form>
         <ul><li v-for="folder in folders" :key="folder.id">{{ folder.name }}</li></ul>
       </section>
-      <section>
+      <section v-if="can('file.tag.view')">
         <h2>መለያዎች</h2>
-        <form @submit.prevent="addTag">
+        <form v-if="can('file.tag.manage')" @submit.prevent="addTag">
           <input v-model="tagName" maxlength="80" aria-label="የመለያ ስም" placeholder="የመለያ ስም" />
           <button type="submit" :disabled="busy || !tagName.trim()">መለያ ፍጠር</button>
         </form>
         <ul><li v-for="tag in tags" :key="tag.id">{{ tag.name }}</li></ul>
       </section>
-      <section>
+      <section v-if="can('file.update') && can('file.folder.view')">
         <h2>የፋይል አደረጃጀት</h2>
         <select v-model.number="selectedFileId" aria-label="ፋይል ይምረጡ">
           <option :value="null">ፋይል ይምረጡ</option>
@@ -106,7 +113,7 @@ async function copyToken(): Promise<void> {
         </select>
         <button type="button" :disabled="busy || selectedFileId === null" @click="moveSelectedFile">ፋይል አንቀሳቅስ</button>
       </section>
-      <section>
+      <section v-if="can('file.share')">
         <h2>ደህንነቱ የተጠበቀ ማጋራት</h2>
         <select v-model.number="selectedFileId" aria-label="የሚጋራ ፋይል">
           <option :value="null">ፋይል ይምረጡ</option>
@@ -125,7 +132,7 @@ async function copyToken(): Promise<void> {
         </div>
       </section>
     </div>
-    <section class="file-workspace-panel__favorites">
+    <section v-if="can('file.favorite')" class="file-workspace-panel__favorites">
       <h2>ተወዳጅ ፋይሎች</h2>
       <ul><li v-for="file in favorites" :key="file.id">{{ file.original_name }}</li></ul>
       <h3>ፋይሎችን ወደ ተወዳጆች ያክሉ</h3>
