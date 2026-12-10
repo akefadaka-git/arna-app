@@ -30,7 +30,12 @@ function safeHref(value: unknown): string { return resolveCorporateMediaUrl(valu
 function external(value: unknown): boolean { return safeHref(value).toLowerCase().startsWith('https://'); }
 function items(section: CorporateSiteSection): Array<Record<string, unknown>> {
   const value = content(section).items;
-  const cards = Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item)) : [];
+  const cards = Array.isArray(value)
+    ? value.filter((item): item is Record<string, unknown> =>
+      Boolean(item) && typeof item === 'object' && !Array.isArray(item) &&
+      ['title', 'body', 'description', 'summary', 'image_url', 'value', 'url', 'location', 'date', 'partner', 'budget', 'outcome'].some((key) => text(item[key]).trim() !== '')
+    )
+    : [];
   const projects = Array.isArray(content(section).projects)
     ? content(section).projects!.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object' && !Array.isArray(item) && item.public_approved === true)
     : [];
