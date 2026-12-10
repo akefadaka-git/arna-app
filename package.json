@@ -54,6 +54,7 @@
     "test:a4-file-uploader-browser": "playwright test tests/a4-file-uploader-browser.spec.mjs",
     "analyze:imports": "node scripts/build-application-import-graph.mjs",
     "test:brand-identity-contract": "node --test tests/brand-identity-contract.test.mjs",
+    "test:brand-app-identities": "node --test tests/brand-app-identities.test.mjs",
     "test:app-shells-browser": "playwright test tests/app-shells-browser.spec.mjs",
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
