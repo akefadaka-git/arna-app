@@ -515,6 +515,11 @@ async function load(): Promise<void> {
       : await listFiles(query);
     files.value = result.items;
     meta.value = result.meta;
+    const lastPage = typeof result.meta.last_page === 'number' && result.meta.last_page > 0 ? result.meta.last_page : 1;
+    if (currentPage.value > lastPage) {
+      currentPage.value = lastPage;
+      return;
+    }
   } catch (err) {
     loadError.value = err;
   } finally {
