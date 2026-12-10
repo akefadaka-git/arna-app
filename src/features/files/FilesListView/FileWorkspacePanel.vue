@@ -101,8 +101,10 @@ async function createShare(): Promise<void> {
       expires_at: new Date(shareExpiry.value).toISOString(),
       ...(sharePassword.value ? { password: sharePassword.value } : {}),
     });
-    const sharePath = `/api/public/file-shares/${encodeURIComponent(share.token)}${shareScope.value === 'download' ? '/download' : ''}`;
-    shareUrl.value = new URL(sharePath, import.meta.env.VITE_API_BASE_URL).toString();
+    const sharePath = `/file-share/${encodeURIComponent(share.token)}/${shareScope.value}`;
+    // Share recipients land on the public App route, which submits optional
+    // passwords via POST to the correct view or download API endpoint.
+    shareUrl.value = new URL(sharePath, window.location.origin).toString();
     sharePassword.value = '';
     await loadShares();
   } catch { error.value = 'የደህንነት ማጋራት ማዘጋጀት አልተቻለም።'; }
