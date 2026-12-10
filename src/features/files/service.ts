@@ -257,6 +257,10 @@ export function listFiles(
 /**
  * Fetch a single file's metadata.
  */
+export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
+  return filesApi.listTrashedFiles(query);
+}
+
 export function getFile(id: number): Promise<FileResource> {
   return filesApi.getFile(id);
 }
