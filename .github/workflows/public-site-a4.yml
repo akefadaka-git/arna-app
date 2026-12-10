@@ -98,7 +98,12 @@ jobs:
           grep -Fq "img-src 'self' data: blob: https://api.maalearna.com.et" dist-public/.htaccess
           grep -Fq "frame-src 'self' https://api.maalearna.com.et https://www.openstreetmap.org" dist-public/.htaccess
           printf 'source_sha=%s\n' "$SOURCE_SHA" > dist-public/RELEASE_SOURCE.txt
-          (cd dist-public && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          (
+            cd dist-public
+            find . -type f ! -name 'SHA256SUMS*' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+            find . -type f ! -name 'SHA256SUMS*' ! -name RELEASE_SOURCE.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.website
+            find . -type f ! -name 'SHA256SUMS*' ! -name RELEASE_SOURCE.txt ! -name .htaccess -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.api-public
+          )
 
       - name: Upload verified public-site release artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
