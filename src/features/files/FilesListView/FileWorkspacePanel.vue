@@ -43,7 +43,7 @@ onMounted(() => { void refresh().catch(() => { error.value = 'የወርክስፔ
 async function addFolder(): Promise<void> {
   if (!folderName.value.trim()) return;
   busy.value = true; error.value = '';
-  try { await createFolder(folderName.value.trim()); folderName.value = ''; await refresh(); }
+  try { await createFolder(folderName.value.trim(), selectedFolderId.value); folderName.value = ''; await refresh(); }
   catch { error.value = 'አቃፊውን መፍጠር አልተቻለም።'; }
   finally { busy.value = false; }
 }
@@ -121,7 +121,7 @@ async function copyToken(): Promise<void> {
           <input v-model="folderName" maxlength="160" aria-label="የአቃፊ ስም" placeholder="የአቃፊ ስም" />
           <button type="submit" :disabled="busy || !folderName.trim()">አቃፊ ፍጠር</button>
         </form>
-        <ul><li v-for="folder in folders" :key="folder.id">{{ folder.name }}</li></ul>
+        <ul><li v-for="folder in folders" :key="folder.id">{{ folder.parent_id ? '↳ ' : '' }}{{ folder.name }}</li></ul>
         <div v-if="can('file.folder.manage')">
           <select v-model="selectedFolderId" aria-label="የአቃፊ ፈቃድ የሚተገበርበት አቃፊ">
             <option :value="null">አቃፊ ይምረጡ</option>
@@ -149,7 +149,7 @@ async function copyToken(): Promise<void> {
         <select v-model="selectedTagIds" multiple aria-label="የፋይል መለያዎች">
           <option v-for="tag in tags" :key="tag.id" :value="tag.id">{{ tag.name }}</option>
         </select>
-        <button type="button" :disabled="busy || selectedFileId === null" @click="applyTags">መለያዎችን መድብ</button>
+        <button v-if="can('file.tag.assign')" type="button" :disabled="busy || selectedFileId === null" @click="applyTags">መለያዎችን መድብ</button>
       </section>
       <section v-if="can('file.update') && can('file.folder.view')">
         <h2>የፋይል አደረጃጀት</h2>
