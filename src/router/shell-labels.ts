@@ -1518,6 +1518,30 @@ export const arnaShellLabels: AppShellLabels = {
   },
 };
 
+/** Return shell accessibility labels in the active UI language. */
+export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
+  if (locale === 'am') return arnaShellLabels;
+
+  return {
+    skipToContent: 'Skip to main content',
+    mobileMenu: 'Open navigation menu',
+    userMenu: { triggerAriaLabel: 'User menu' },
+    notificationsBell: {
+      triggerAriaLabel: 'Notifications',
+      triggerAriaLabelWithUnread: (count: number) => `Notifications, ${count} unread`,
+      disabledReason: 'Notifications are coming soon',
+    },
+    languageSelector: arnaShellLabels.languageSelector,
+    languageSaveError: arnaShellLabels.languageSaveError,
+    tenantSwitcher: { triggerAriaLabel: 'Select company' },
+    sidebar: { navigationAriaLabel: 'Main navigation' },
+    drawer: {
+      dialogAriaLabel: 'Navigation menu',
+      closeButtonLabel: 'Close navigation menu',
+    },
+  };
+}
+
 /**
  * The user-menu items, shared by the workspace and the portal.
  *
