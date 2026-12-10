@@ -98,3 +98,7 @@ This is a source-level read-only audit of the repository and API registry. No au
 ## 8. A2 disposition
 
 **Source audit: COMPLETE.** Defect register and implementation sequence are recorded above. The design baseline is frozen to Light Fusion and the active brand contract. Proceed with A3.1 identity/icon foundation only; launcher behavior and production UI remain unchanged in this tranche.
+
+## 9. API evidence baseline
+
+The API registry reconciliation was checked against `akefadaka-git/arna-api` main at `9228cf0d9ac94ff7054b2c7524300c060fa778e9` (2026-12-10). Relevant source files: `database/seeders/ApplicationSeeder.php`, `database/seeders/Data/ApplicationRegistry.php`, and `arna_core/src/Authorization/Models/PlatformApplication.php`. The registry's `icon_key` is documented as a Lucide icon name; it is metadata, not a branded artwork URL.
