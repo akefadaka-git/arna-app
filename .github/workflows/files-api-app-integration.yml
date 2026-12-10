@@ -10,6 +10,7 @@ on:
       - "src/features/shareholders/**"
       - "src/features/governance/**"
       - "src/features/portal/**"
+      - ".github/workflows/files-api-app-integration.yml"
       - "tests/files-permission-workflow-contract.test.mjs"
       - ".github/workflows/files-api-app-integration.yml"
   push:
