@@ -73,8 +73,10 @@ import * as filesApi from './api';
 import type {
   ApiRequestOptions,
   FileResource,
+  FileStorageSummary,
   ListFilesQuery,
   ListFilesResult,
+  UpdateFileRequest,
 } from './api';
 
 /*
@@ -257,8 +259,35 @@ export function listFiles(
 /**
  * Fetch a single file's metadata.
  */
+export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
+  return filesApi.listTrashedFiles(query);
+}
+
+export function getStorageSummary(): Promise<FileStorageSummary> {
+  return filesApi.getStorageSummary();
+}
+
 export function getFile(id: number): Promise<FileResource> {
   return filesApi.getFile(id);
+}
+
+export function updateFile(id: number, payload: UpdateFileRequest): Promise<FileResource> {
+  return filesApi.updateFile(id, payload);
+}
+
+export function uploadNewVersionViaApi(id: number) {
+  return async (file: File, context: UploadContext): Promise<UploadedFile> => {
+    const options: ApiRequestOptions = {};
+    (options as { signal?: AbortSignal }).signal = context.signal;
+    (options as {
+      onUploadProgress?: (progress: { loaded: number; total?: number }) => void;
+    }).onUploadProgress = (progress) => {
+      if (!progress.total) return;
+      context.onProgress(Math.min(100, Math.round((progress.loaded / progress.total) * 100)));
+    };
+    const resource = await filesApi.createFileVersion(id, file, options);
+    return toUploaderFile(resource);
+  };
 }
 
 /**
@@ -291,10 +320,9 @@ export function removeFile(id: number): Promise<void> {
 /**
  * Permanently delete a file. Irreversible.
  *
- * See Unit 14.1's docblock on forceDeleteFile: the backend checks the
- * file.delete permission, not file.force_delete. The UI should gate on
- * file.force_delete per §7.3.1 and accept the possibility of a 403 if
- * the user lacks file.delete.
+ * The backend authorizes this operation with file.force_delete; the
+ * UI gates the action on the same permission. The API remains the
+ * final authorization authority.
  */
 export function forceRemoveFile(id: number): Promise<void> {
   return filesApi.forceDeleteFile(id).then(() => undefined);
@@ -306,3 +334,24 @@ export function forceRemoveFile(id: number): Promise<void> {
 export function restoreFile(id: number): Promise<FileResource> {
   return filesApi.restoreFile(id);
 }
+
+// Tenant workspace operations. The API remains the authorization boundary.
+export const listFolders = () => filesApi.listFolders();
+export const createFolder = (name: string, parent_id?: number | null) => filesApi.createFolder({ name, parent_id });
+export const moveFolder = (id: number, parent_id: number | null) => filesApi.moveFolder(id, parent_id);
+export const deleteFolder = (id: number) => filesApi.deleteFolder(id);
+export const moveFileToFolder = (id: number, folder_id: number | null) => filesApi.moveFileToFolder(id, folder_id);
+export const listTags = () => filesApi.listTags();
+export const createTag = (name: string, color?: string) => filesApi.createTag({ name, color });
+export const assignFileTags = (id: number, tag_ids: readonly number[]) => filesApi.assignFileTags(id, tag_ids);
+export const listFavorites = () => filesApi.listFavorites();
+export const toggleFavorite = (id: number) => filesApi.toggleFavorite(id);
+export const createFileShare = (id: number, payload: filesApi.FileShareRequest) => filesApi.createFileShare(id, payload);
+export const revokeFileShare = (shareId: number) => filesApi.revokeFileShare(shareId);
+
+export const listFileShares = (id: number) => filesApi.listFileShares(id);
+export const setFolderPermission = (
+  id: number,
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.force_delete' | 'file.restore' | 'file.share'; enabled: boolean },
+) => filesApi.setFolderPermission(id, payload);
+export const accessPublicShare = (token: string, password?: string) => filesApi.accessPublicShare(token, password);

@@ -276,6 +276,24 @@ export interface FilesListViewLabels {
   readonly statusFilterAll: string;
   readonly statusFilterPublished: string;
   readonly statusFilterArchived: string;
+  readonly statusFilterDeleted: string;
+  readonly storageTitle: string;
+  readonly storageActiveFiles: string;
+  readonly storageActiveBytes: string;
+  readonly storageTrashedFiles: string;
+  readonly storageTrashedBytes: string;
+  readonly typeFilterLabel: string;
+  readonly typeFilterAll: string;
+  readonly typeFilterPdf: string;
+  readonly typeFilterImage: string;
+  readonly sortLabel: string;
+  readonly sortName: string;
+  readonly sortSize: string;
+  readonly sortUploaded: string;
+  readonly sortType: string;
+  readonly sortDirectionLabel: string;
+  readonly sortAscending: string;
+  readonly sortDescending: string;
 
   /* Table */
   readonly columnName: string;
@@ -289,6 +307,15 @@ export interface FilesListViewLabels {
   readonly actionView: string;
   readonly actionDownload: string;
   readonly actionDelete: string;
+  readonly actionRestore: string;
+  readonly actionForceDelete: string;
+  readonly forceDialogTitle: string;
+  readonly forceDialogMessage: string;
+  readonly forceConfirmLabel: string;
+  readonly forceCancelLabel: string;
+  readonly forceDialogEntityLabel: string;
+  readonly forceDialogConfirmationPrompt: string;
+  readonly forceDialogConfirmationMismatch: string;
 
   /* States */
   readonly loadingMessage: string;
@@ -335,6 +362,7 @@ export interface FilesListViewLabels {
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -354,15 +382,21 @@ import BaseSelect from '@/components/primitives/BaseSelect';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
 import FileUploader from '@/components/patterns/FileUploader';
 import PageTitle from '@/layouts/AppShell/PageTitle';
+import FileWorkspacePanel from './FileWorkspacePanel.vue';
 
 import {
   listFiles,
+  listTrashedFiles,
+  getStorageSummary,
   removeFile,
+  forceRemoveFile,
+  restoreFile,
   downloadToDisk,
   uploadViaApi,
 } from '@/features/files/service';
 import type {
   FileResource,
+  FileStorageSummary,
   PaginationMeta,
 } from '@/features/files/api';
 
@@ -379,6 +413,7 @@ const props = defineProps<Props>();
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+const authStore = useAuthStore();
 
 // -----------------------------------------------------------------------------
 // Page title suffix
@@ -405,11 +440,15 @@ type ListState = 'loading' | 'error' | 'empty' | 'ready';
 
 const files = ref<readonly FileResource[]>([]);
 const meta = ref<PaginationMeta>({});
+const storageSummary = ref<FileStorageSummary | null>(null);
 const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
 
 const search = ref<string>('');
 const statusFilter = ref<string>('published');
+const extensionFilter = ref<string>('all');
+const sortBy = ref<string>('created_at');
+const sortDirection = ref<'asc' | 'desc'>('desc');
 const currentPage = ref<number>(1);
 
 // -----------------------------------------------------------------------------
@@ -449,18 +488,39 @@ const showPagination = computed<boolean>(
 // -----------------------------------------------------------------------------
 // Load
 // -----------------------------------------------------------------------------
+async function loadStorageSummary(): Promise<void> {
+  try {
+    storageSummary.value = await getStorageSummary();
+  } catch {
+    // Analytics are supplemental; the file list remains usable.
+    storageSummary.value = null;
+  }
+}
+
 async function load(): Promise<void> {
   isLoading.value = true;
   loadError.value = null;
 
   try {
-    const result = await listFiles({
+    const query = {
       page: currentPage.value,
+      per_page: 20,
       search: search.value !== '' ? search.value : undefined,
-      status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
-    });
+      status: statusFilter.value !== 'all' && statusFilter.value !== 'deleted' ? statusFilter.value : undefined,
+      extension: extensionFilter.value !== 'all' ? extensionFilter.value : undefined,
+      order_by: sortBy.value,
+      order_direction: sortDirection.value,
+    };
+    const result = statusFilter.value === 'deleted'
+      ? await listTrashedFiles(query)
+      : await listFiles(query);
     files.value = result.items;
     meta.value = result.meta;
+    const lastPage = typeof result.meta.last_page === 'number' && result.meta.last_page > 0 ? result.meta.last_page : 1;
+    if (currentPage.value > lastPage) {
+      currentPage.value = lastPage;
+      return;
+    }
   } catch (err) {
     loadError.value = err;
   } finally {
@@ -488,7 +548,7 @@ function scheduleLoad(): void {
  * When the search term or status filter changes, reset to page 1 and
  * reload (debounced). Page changes load immediately.
  */
-watch([search, statusFilter], () => {
+watch([search, statusFilter, extensionFilter, sortBy, sortDirection], () => {
   currentPage.value = 1;
   scheduleLoad();
 });
@@ -499,6 +559,7 @@ watch(currentPage, () => {
 
 onMounted(() => {
   void load();
+  void loadStorageSummary();
 });
 
 // -----------------------------------------------------------------------------
@@ -589,11 +650,24 @@ function formatDate(iso: string | undefined): string {
  * without a signature change at the call site.
  */
 function rowActionsFor(_file: FileResource) {
-  return [
-    { key: 'view', label: props.labels.actionView, icon: 'eye' },
-    { key: 'download', label: props.labels.actionDownload, icon: 'download' },
-    { key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const },
-  ];
+  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [];
+  if (statusFilter.value === 'deleted') {
+    if (authStore.permissions.includes('file.restore')) {
+      actions.push({ key: 'restore', label: props.labels.actionRestore, icon: 'rotate-ccw' });
+    }
+    if (authStore.permissions.includes('file.force_delete')) {
+      actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'trash-2', variant: 'danger' });
+    }
+  } else {
+    actions.push({ key: 'view', label: props.labels.actionView, icon: 'eye' });
+    if (authStore.permissions.includes('file.download')) {
+      actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
+    }
+    if (authStore.permissions.includes('file.delete')) {
+      actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'trash', variant: 'danger' });
+    }
+  }
+  return actions;
 }
 
 // -----------------------------------------------------------------------------
@@ -635,6 +709,15 @@ async function onRowAction(file: FileResource, actionKey: string): Promise<void>
   if (actionKey === 'delete') {
     pendingDelete.value = file;
     deleteDialogOpen.value = true;
+    return;
+  }
+  if (actionKey === 'restore') {
+    try { await restoreFile(file.id); await load(); await loadStorageSummary(); } catch { loadError.value = new Error('restore_failed'); }
+    return;
+  }
+  if (actionKey === 'force-delete') {
+    pendingForceDelete.value = file;
+    forceDialogOpen.value = true;
   }
 }
 
@@ -643,6 +726,31 @@ async function onRowAction(file: FileResource, actionKey: string): Promise<void>
 // -----------------------------------------------------------------------------
 const pendingDelete = ref<FileResource | null>(null);
 const deleteDialogOpen = ref<boolean>(false);
+const pendingForceDelete = ref<FileResource | null>(null);
+const forceDialogOpen = ref<boolean>(false);
+const forceDialogLabels = computed<ConfirmDeleteDialogLabels>(() => ({
+  title: props.labels.forceDialogTitle,
+  message: props.labels.forceDialogMessage,
+  confirmLabel: props.labels.forceConfirmLabel,
+  cancelLabel: props.labels.forceCancelLabel,
+  confirmationPrompt: props.labels.forceDialogConfirmationPrompt,
+  confirmationMismatch: props.labels.forceDialogConfirmationMismatch,
+}));
+
+async function onForceDeleteConfirm(): Promise<void> {
+  const target = pendingForceDelete.value;
+  if (target === null) return;
+  forceDialogOpen.value = false;
+  pendingForceDelete.value = null;
+  try {
+    await forceRemoveFile(target.id);
+    await load();
+    await loadStorageSummary();
+  } catch {
+    loadError.value = new Error('force_delete_failed');
+  }
+}
+
 
 /*
  * The composed labels object ConfirmDeleteDialog expects. Built from
@@ -672,6 +780,7 @@ async function onDeleteConfirm(): Promise<void> {
   try {
     await removeFile(target.id);
     await load();
+    await loadStorageSummary();
   } catch {
     // Failure is a presentation concern (toast / banner); this unit
     // does not surface it directly.
@@ -704,6 +813,7 @@ function openUploadModal(): void {
 async function onUploadCompleted(): Promise<void> {
   uploadModalOpen.value = false;
   await load();
+  await loadStorageSummary();
 }
 </script>
 
@@ -758,11 +868,72 @@ async function onUploadCompleted(): Promise<void> {
         :options="[
           { value: 'published', label: labels.statusFilterPublished },
           { value: 'archived', label: labels.statusFilterArchived },
+          { value: 'deleted', label: labels.statusFilterDeleted },
           { value: 'all', label: labels.statusFilterAll },
         ]"
         data-testid="files-list-view-status"
       />
+      <BaseSelect
+        v-model="extensionFilter"
+        :aria-label="labels.typeFilterLabel"
+        :options="[
+          { value: 'all', label: labels.typeFilterAll },
+          { value: 'pdf', label: labels.typeFilterPdf },
+          { value: 'jpg', label: labels.typeFilterImage },
+          { value: 'png', label: labels.typeFilterImage },
+        ]"
+        data-testid="files-list-view-type"
+      />
+      <BaseSelect
+        v-model="sortBy"
+        :aria-label="labels.sortLabel"
+        :options="[
+          { value: 'created_at', label: labels.sortUploaded },
+          { value: 'original_name', label: labels.sortName },
+          { value: 'size', label: labels.sortSize },
+          { value: 'mime_type', label: labels.sortType },
+        ]"
+        data-testid="files-list-view-sort"
+      />
+      <BaseSelect
+        v-model="sortDirection"
+        :aria-label="labels.sortDirectionLabel"
+        :options="[
+          { value: 'desc', label: labels.sortDescending },
+          { value: 'asc', label: labels.sortAscending },
+        ]"
+        data-testid="files-list-view-sort-direction"
+      />
     </div>
+
+    <FileWorkspacePanel :files="files" />
+
+    <Card
+      v-if="storageSummary !== null"
+      data-testid="files-list-view-storage-summary"
+    >
+      <template #header>
+        <h2 class="files-list-view__storage-title">{{ labels.storageTitle }}</h2>
+      </template>
+      <dl class="files-list-view__storage-grid">
+        <div>
+          <dt>{{ labels.storageActiveFiles }}</dt>
+          <dd>{{ storageSummary.active_files }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageActiveBytes }}</dt>
+          <dd>{{ formatSize(storageSummary.active_bytes) }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageTrashedFiles }}</dt>
+          <dd>{{ storageSummary.trashed_files }}</dd>
+        </div>
+        <div>
+          <dt>{{ labels.storageTrashedBytes }}</dt>
+          <dd>{{ formatSize(storageSummary.trashed_bytes) }}</dd>
+        </div>
+      </dl>
+    </Card>
 
     <!-- ============================================================
          Content (four states)
@@ -802,7 +973,9 @@ async function onUploadCompleted(): Promise<void> {
         >
           <!-- Name -->
           <template #cell:name="{ row }">
+            <span v-if="statusFilter === 'deleted'">{{ asFile(row).original_name }}</span>
             <RouterLink
+              v-else
               class="files-list-view__name-link"
               :to="`/files/${asFile(row).id}`"
             >{{ asFile(row).original_name }}</RouterLink>
@@ -935,6 +1108,16 @@ async function onUploadCompleted(): Promise<void> {
       @update:open="onDeleteDialogClose"
       @confirm="onDeleteConfirm"
     />
+
+    <ConfirmDeleteDialog
+      v-model:open="forceDialogOpen"
+      :entity-label="labels.forceDialogEntityLabel"
+      :entity-name="pendingForceDelete?.original_name ?? ''"
+      :confirmation-text="pendingForceDelete?.original_name ?? ''"
+      :labels="forceDialogLabels"
+      data-testid="files-list-view-force-delete-dialog"
+      @confirm="onForceDeleteConfirm"
+    />
   </div>
 </template>
 
@@ -956,6 +1139,43 @@ async function onUploadCompleted(): Promise<void> {
    at its natural width. On mobile the row stacks so neither control is
    cramped.
    ============================================================================ */
+.files-list-view__storage-title {
+  margin: 0;
+  font-size: var(--arna-font-size-heading-sm);
+  font-weight: var(--arna-font-weight-semibold);
+  color: var(--arna-color-text-primary);
+}
+
+.files-list-view__storage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--arna-space-4);
+  margin: 0;
+}
+
+.files-list-view__storage-grid > div {
+  min-width: 0;
+}
+
+.files-list-view__storage-grid dt {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+
+.files-list-view__storage-grid dd {
+  margin: var(--arna-space-1) 0 0;
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-heading-md);
+  font-weight: var(--arna-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+  .files-list-view__storage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .files-list-view__controls {
   display: flex;
   flex-wrap: wrap;

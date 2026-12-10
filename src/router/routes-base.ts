@@ -475,6 +475,15 @@ export const routesBase: RouteRecordRaw[] = [
     component: () => import('./pages/VerifyEmailRoute.vue'),
   },
 
+  // Public capability link for tenant file shares. This route is intentionally
+  // unauthenticated; the API validates the opaque token, scope, expiry, and
+  // optional password on every access.
+  {
+    path: '/file-share/:token/:scope',
+    name: 'public-file-share',
+    component: () => import('@/features/files/PublicFileShareView.vue'),
+  },
+
   // ===========================================================================
   // Public informational routes — Legal Center (1.2.0)
   // ===========================================================================

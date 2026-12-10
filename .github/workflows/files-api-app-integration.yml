@@ -1,0 +1,140 @@
+name: Files API-to-App exact-SHA integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/features/files/**"
+      - "src/router/routes-base.ts"
+      - "src/core/api/client.ts"
+      - "tests/files-permission-workflow-contract.test.mjs"
+      - ".github/workflows/files-api-app-integration.yml"
+  push:
+    branches: ["fix/files-permission-workflow-a3.1"]
+    paths:
+      - "src/features/files/**"
+      - "src/router/routes-base.ts"
+      - "src/core/api/client.ts"
+      - "tests/files-permission-workflow-contract.test.mjs"
+      - ".github/workflows/files-api-app-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  files-api-app-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      API_SHA: 8b524492790188e1972e1a6cf5ec673b98129d6e
+      APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_DATABASE: arna_files_integration
+      DB_USERNAME: arna
+      DB_PASSWORD: arna_files_integration_password
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: arna_files_integration
+          MYSQL_USER: arna
+          MYSQL_PASSWORD: arna_files_integration_password
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - name: Check out exact App target
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: app
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check out pinned API source
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_SHA }}
+          path: api
+          persist-credentials: false
+
+      - name: Assert both repository SHAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_app="$(git -C app rev-parse HEAD)"
+          actual_api="$(git -C api rev-parse HEAD)"
+          echo "Expected App SHA: $APP_SHA"
+          echo "Actual App SHA:   $actual_app"
+          echo "Expected API SHA: $API_SHA"
+          echo "Actual API SHA:   $actual_api"
+          test "$actual_app" = "$APP_SHA"
+          test "$actual_api" = "$API_SHA"
+
+      - name: Set up PHP 8.3 and MySQL extensions
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Install locked API dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Configure isolated API environment
+        working-directory: api
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          php artisan key:generate --force
+          php artisan config:clear
+          # Laravel migrations create append-only triggers; MySQL 8 binary logging
+          # requires this disposable CI instance setting for trigger creators.
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
+          php artisan test --filter=FileSecurityTest
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install locked App dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Verify public share password flow and Files permission contracts
+        working-directory: app
+        run: npm run test:files-permission-workflow-contract
+
+      - name: Verify App types and workspace production build
+        working-directory: app
+        run: npm run build:workspace
+
+      - name: Upload exact-SHA integration diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-files-api-app-integration-${{ github.sha }}
+          path: |
+            api/storage/logs/laravel.log
+            app/test-results/
+          if-no-files-found: warn
+          retention-days: 7

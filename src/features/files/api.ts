@@ -81,14 +81,11 @@
  * file-hint when code === 'FILE_ACCESS_DENIED'.
  *
  * -----------------------------------------------------------------------------
- * force_delete permission defect (backend CR candidate)
+ * Force-delete authorization
  * -----------------------------------------------------------------------------
- * FileService::forceDelete() calls authorizeAction('file.delete', ...)
- * — NOT 'file.force_delete'. The frontend gates the force-delete UI on
- * file.force_delete; a user with that permission but without
- * file.delete will pass the UI gate and receive a 403 from the backend.
- * This is a backend defect, not a frontend one; the frontend has no way
- * to compensate. Recorded for the CR list.
+ * The backend's force-delete endpoint requires file.force_delete. The
+ * frontend gates the action on the same permission and leaves the
+ * backend as the final authorization authority.
  *
  * -----------------------------------------------------------------------------
  * Pagination
@@ -156,7 +153,10 @@ export interface FileResource {
   /** The user-facing filename. This is what the UI displays. */
   readonly original_name: string;
   /** The STORED slug name. Internal; do not display. */
-  readonly name: string;
+  readonly name?: string;
+  readonly file_name?: string;
+  readonly display_name_am?: string | null;
+  readonly display_name_en?: string | null;
   readonly mime_type?: string;
   readonly extension?: string;
   /** File size, in bytes. */
@@ -197,6 +197,18 @@ export interface ListFilesResult {
   readonly meta: PaginationMeta;
 }
 
+export interface FileStorageSummary {
+  readonly active_files: number;
+  readonly active_bytes: number;
+  readonly trashed_files: number;
+  readonly trashed_bytes: number;
+  readonly by_mime_type: readonly {
+    readonly mime_type: string;
+    readonly file_count: number;
+    readonly bytes: number;
+  }[];
+}
+
 /**
  * Query parameters accepted by the list endpoint.
  */
@@ -204,6 +216,13 @@ export interface ListFilesQuery {
   readonly page?: number;
   readonly per_page?: number;
   readonly search?: string;
+  readonly status?: string;
+  readonly is_public?: boolean;
+  readonly extension?: string;
+  readonly order_by?: string;
+  readonly order_direction?: 'asc' | 'desc';
+  readonly date_from?: string;
+  readonly date_to?: string;
   readonly [key: string]: string | number | boolean | undefined;
 }
 
@@ -219,7 +238,12 @@ export interface UploadFileRequest {
  * The payload for updating a file's metadata or replacing its content.
  */
 export interface UpdateFileRequest {
-  readonly name?: string;
+  readonly original_name?: string;
+  readonly display_name_am?: string;
+  readonly display_name_en?: string;
+  readonly status?: 'draft' | 'published' | 'archived';
+  readonly is_public?: boolean;
+  readonly metadata?: Record<string, unknown>;
   readonly file?: File;
 }
 
@@ -254,8 +278,30 @@ export async function listFiles(
 /**
  * GET /api/files/{id} — metadata for a single file.
  */
+export function listTrashedFiles(query: ListFilesQuery = {}): Promise<ListFilesResult> {
+  const response = api.getWithMeta<readonly FileResource[]>('/api/files/trash', { params: query });
+  return response.then((result) => ({ items: result.data, meta: (result.meta ?? {}) as PaginationMeta }));
+}
+
+export function getStorageSummary(): Promise<FileStorageSummary> {
+  return api.get<FileStorageSummary>('/api/files/storage');
+}
+
 export function getFile(id: number): Promise<FileResource> {
   return api.get<FileResource>(`/api/files/${id}`);
+}
+
+/**
+ * POST /api/files/{id}/versions — upload a new immutable content version.
+ */
+export function createFileVersion(
+  id: number,
+  file: File,
+  options?: ApiRequestOptions,
+): Promise<FileResource> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return api.post<FileResource>(`/api/files/${id}/versions`, formData, options);
 }
 
 /**
@@ -301,12 +347,19 @@ export function updateFile(
   if (payload.file !== undefined) {
     const formData = new FormData();
     formData.append('file', payload.file);
-    if (payload.name !== undefined) {
-      formData.append('name', payload.name);
-    }
+    if (payload.original_name !== undefined) formData.append('original_name', payload.original_name);
+    if (payload.display_name_am !== undefined) formData.append('display_name_am', payload.display_name_am);
+    if (payload.display_name_en !== undefined) formData.append('display_name_en', payload.display_name_en);
     return api.put<FileResource>(`/api/files/${id}`, formData);
   }
-  return api.put<FileResource>(`/api/files/${id}`, { name: payload.name });
+  return api.put<FileResource>(`/api/files/${id}`, {
+    original_name: payload.original_name,
+    display_name_am: payload.display_name_am,
+    display_name_en: payload.display_name_en,
+    status: payload.status,
+    is_public: payload.is_public,
+    metadata: payload.metadata,
+  });
 }
 
 /**
@@ -319,11 +372,9 @@ export function deleteFile(id: number): Promise<unknown> {
 /**
  * DELETE /api/files/{id}/force — permanent delete.
  *
- * BACKEND DEFECT (recorded, not compensable): FileService::forceDelete()
- * checks the file.delete permission, not file.force_delete. The UI
- * should still gate on file.force_delete per §7.3.1; a user who holds
- * file.force_delete but not file.delete will pass the UI gate and
- * receive a 403. This is a CR candidate for the backend.
+ * The backend authorizes this operation with file.force_delete. The
+ * UI uses the same permission for affordance gating; the API remains
+ * the final authorization authority.
  */
 export function forceDeleteFile(id: number): Promise<unknown> {
   return api.delete<unknown>(`/api/files/${id}/force`);
@@ -332,8 +383,7 @@ export function forceDeleteFile(id: number): Promise<unknown> {
 /**
  * POST /api/files/{id}/restore — restore a soft-deleted file.
  *
- * The backend checks the file.delete permission for this action (per
- * FileService::restore()).
+ * The backend requires the dedicated file.restore permission.
  */
 export function restoreFile(id: number): Promise<FileResource> {
   return api.post<FileResource>(`/api/files/${id}/restore`, {});
@@ -357,4 +407,107 @@ export function listVersions(
  */
 export function getLatestVersion(id: number): Promise<FileResource> {
   return api.get<FileResource>(`/api/files/${id}/latest`);
+}
+
+// Tenant workspace organization and personal file tools.
+export interface FileFolderResource {
+  readonly id: number;
+  readonly tenant_id: number;
+  readonly parent_id: number | null;
+  readonly name: string;
+}
+export interface FileTagResource {
+  readonly id: number;
+  readonly tenant_id: number;
+  readonly name: string;
+  readonly color?: string | null;
+}
+export interface FileShareRequest {
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+  readonly password?: string;
+  readonly max_accesses?: number;
+}
+export interface FileShareResource {
+  readonly id: number;
+  readonly token: string;
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+}
+export function listFolders(): Promise<readonly FileFolderResource[]> {
+  return api.get<readonly FileFolderResource[]>('/api/files/folders');
+}
+export function createFolder(payload: { name: string; parent_id?: number | null }): Promise<FileFolderResource> {
+  return api.post<FileFolderResource>('/api/files/folders', payload);
+}
+export function moveFolder(id: number, parent_id: number | null): Promise<unknown> {
+  return api.put<unknown>(`/api/files/folders/${id}/move`, { parent_id });
+}
+export function deleteFolder(id: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/files/folders/${id}`);
+}
+export function moveFileToFolder(id: number, folder_id: number | null): Promise<unknown> {
+  return api.put<unknown>(`/api/files/${id}/folder`, { folder_id });
+}
+export function listTags(): Promise<readonly FileTagResource[]> {
+  return api.get<readonly FileTagResource[]>('/api/files/tags');
+}
+export function createTag(payload: { name: string; color?: string }): Promise<FileTagResource> {
+  return api.post<FileTagResource>('/api/files/tags', payload);
+}
+export function assignFileTags(id: number, tag_ids: readonly number[]): Promise<unknown> {
+  return api.put<unknown>(`/api/files/${id}/tags`, { tag_ids });
+}
+export function listFavorites(): Promise<readonly FileResource[]> {
+  return api.get<readonly FileResource[]>('/api/files/favorites');
+}
+export function toggleFavorite(id: number): Promise<{ favorite: boolean }> {
+  return api.put<{ favorite: boolean }>(`/api/files/${id}/favorite`, {});
+}
+export function createFileShare(id: number, payload: FileShareRequest): Promise<FileShareResource> {
+  return api.post<FileShareResource>(`/api/files/${id}/shares`, payload);
+}
+export function revokeFileShare(shareId: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/files/shares/${shareId}`);
+}
+
+export interface FileShareRecord {
+  readonly id: number;
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+  readonly revoked_at: string | null;
+  readonly max_accesses: number | null;
+  readonly access_count: number;
+  readonly created_at: string;
+}
+export function listFileShares(id: number): Promise<readonly FileShareRecord[]> {
+  return api.get<readonly FileShareRecord[]>(`/api/files/${id}/shares`);
+}
+export function setFolderPermission(
+  id: number,
+  payload: { user_id: number; permission_slug: 'file.view' | 'file.download' | 'file.update' | 'file.delete' | 'file.force_delete' | 'file.restore' | 'file.share'; enabled: boolean },
+): Promise<unknown> {
+  return api.put<unknown>(`/api/files/folders/${id}/permissions`, payload);
+}
+export interface PublicFileShareMetadata {
+  readonly id: number;
+  readonly name: string;
+  readonly mime_type: string;
+  readonly size: number;
+  readonly created_at: string | null;
+}
+
+export function accessPublicShare(token: string, password?: string): Promise<PublicFileShareMetadata> {
+  return api.post<PublicFileShareMetadata>(
+    `/api/public/file-shares/${encodeURIComponent(token)}`,
+    password ? { password } : {},
+  );
+}
+
+/** Password-protected downloads must use POST; credentials never enter the URL. */
+export function downloadPublicShare(token: string, password?: string): Promise<Blob> {
+  return api.postDownload(
+    `/api/public/file-shares/${encodeURIComponent(token)}/download`,
+    password ? { password } : {},
+  );
 }
