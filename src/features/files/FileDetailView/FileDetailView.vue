@@ -235,6 +235,18 @@ export interface FileDetailViewLabels {
   readonly renameSaveLabel: string;
   readonly renameCancelLabel: string;
   readonly renameErrorMessage: string;
+  readonly newVersionActionLabel: string;
+  readonly versionUploadModalTitle: string;
+  readonly uploadDropLabel: string;
+  readonly uploadBrowseLabel: string;
+  readonly uploadRetryLabel: string;
+  readonly uploadRemoveLabel: string;
+  readonly uploadCancelLabel: string;
+  readonly uploadStatusPending: string;
+  readonly uploadStatusUploading: string;
+  readonly uploadStatusSuccess: string;
+  readonly uploadStatusError: string;
+  readonly uploadStatusCancelled: string;
   readonly downloadSuccessLabel: string;
   readonly downloadErrorLabel: string;
   readonly downloadRetryLabel: string;
@@ -294,6 +306,8 @@ import DownloadButton from '@/components/patterns/DownloadButton';
 import BaseInput from '@/components/primitives/BaseInput';
 import BaseButton from '@/components/primitives/BaseButton';
 import Modal from '@/components/composites/Modal';
+import FileUploader from '@/components/patterns/FileUploader';
+import type { UploadContext, UploadedFile } from '@/components/patterns/FileUploader';
 import DropdownMenu from '@/components/composites/DropdownMenu';
 import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
@@ -305,6 +319,7 @@ import {
   removeFile,
   forceRemoveFile,
   updateFile,
+  uploadNewVersionViaApi,
   downloadToDisk,
 } from '@/features/files/service';
 import { downloadFile as downloadBlob } from '@/features/files/api';
@@ -368,6 +383,7 @@ const renameOpen = ref(false);
 const renameDraft = ref('');
 const isSavingRename = ref(false);
 const renameError = ref(false);
+const versionUploadModalOpen = ref(false);
 
 const state = computed<ViewState>(() => {
   if (isLoading.value) return 'loading';
@@ -424,6 +440,10 @@ async function load(): Promise<void> {
 }
 
 onMounted(() => {
+  void load();
+});
+
+watch(routeId, () => {
   void load();
 });
 
@@ -546,6 +566,25 @@ function statusLabel(status: string | undefined): string {
 // -----------------------------------------------------------------------------
  // Rename metadata (does not rename or move the stored binary object)
  // -----------------------------------------------------------------------------
+function openVersionUpload(): void {
+  versionUploadModalOpen.value = true;
+}
+
+async function uploadNewVersion(uploadedFile: File, context: UploadContext): Promise<UploadedFile> {
+  const current = file.value;
+  if (current === null) throw new Error('File detail is not loaded.');
+  return uploadNewVersionViaApi(current.id)(uploadedFile, context);
+}
+
+async function onVersionUploadCompleted(payload: { uploaded: UploadedFile[] }): Promise<void> {
+  versionUploadModalOpen.value = false;
+  const latest = payload.uploaded[0];
+  const latestId = latest ? Number.parseInt(latest.id, 10) : Number.NaN;
+  if (Number.isFinite(latestId) && latestId > 0) {
+    await router.replace(`/files/${latestId}`);
+  }
+}
+
 function openRename(): void {
   renameDraft.value = file.value?.original_name ?? '';
   renameError.value = false;
@@ -766,6 +805,14 @@ const pageTitle = computed<string>(
               @click="openRename"
             >{{ labels.renameActionLabel }}</BaseButton>
           </PermissionGate>
+          <PermissionGate permission="file.update">
+            <BaseButton
+              variant="secondary"
+              type="button"
+              data-testid="file-detail-view-new-version"
+              @click="openVersionUpload"
+            >{{ labels.newVersionActionLabel }}</BaseButton>
+          </PermissionGate>
           <PermissionGate permission="file.download">
             <DownloadButton
               :download="onDownload"
@@ -978,6 +1025,34 @@ const pageTitle = computed<string>(
         @confirm="onForceConfirm"
       />
     </PermissionGate>
+
+
+    <Modal
+      v-model:open="versionUploadModalOpen"
+      :title="labels.versionUploadModalTitle"
+      :close-label="labels.renameCancelLabel"
+      size="md"
+      data-testid="file-detail-view-version-upload-modal"
+    >
+      <FileUploader
+        :upload="uploadNewVersion"
+        :max-files="1"
+        :labels="{
+          drop: labels.uploadDropLabel,
+          browse: labels.uploadBrowseLabel,
+          retry: labels.uploadRetryLabel,
+          remove: labels.uploadRemoveLabel,
+          cancel: labels.uploadCancelLabel,
+          statusPending: labels.uploadStatusPending,
+          statusUploading: labels.uploadStatusUploading,
+          statusSuccess: labels.uploadStatusSuccess,
+          statusError: labels.uploadStatusError,
+          statusCancelled: labels.uploadStatusCancelled,
+        }"
+        data-testid="file-detail-view-version-uploader"
+        @completed="onVersionUploadCompleted"
+      />
+    </Modal>
 
     <Modal
       v-model:open="renameOpen"
