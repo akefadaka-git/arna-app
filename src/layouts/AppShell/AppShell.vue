@@ -674,7 +674,7 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #identity>
-        <span class="app-shell__company-name">
+        <span class="app-shell__company-name" data-testid="app-header-company-name">
           {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
         </span>
       </template>
