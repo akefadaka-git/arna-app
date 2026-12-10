@@ -45,6 +45,7 @@ for (const surface of surfaces) {
     // Header acceptance is visual and behavioral, not merely a shell-mount check.
     const header = page.getByTestId('app-header-root');
     await expect(header).not.toHaveAttribute('data-sticky', 'true');
+    await expect(header).not.toHaveCSS('position', 'sticky');
     await expect(page.getByTestId('app-header-identity')).toBeVisible();
     await expect(page.getByTestId('app-header-tagline')).toBeVisible();
     await expect(page.getByTestId('app-header-breadcrumbs')).toBeVisible();
@@ -54,7 +55,12 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('language-selector-am')).toBeVisible();
     await expect(page.getByTestId('language-selector-en')).toBeVisible();
     await expect(page.getByTestId('language-selector').locator('[aria-pressed="true"]')).toHaveCount(1);
-    await expect(page.locator('.app-shell__header-tooltip').first()).toHaveAttribute('data-tooltip', /\S/);
+    const tooltip = page.locator('.app-shell__header-tooltip').first();
+    await expect(tooltip).toHaveAttribute('data-tooltip', /\S/);
+    await tooltip.hover();
+    const tooltipContent = await tooltip.evaluate((element) => getComputedStyle(element, '::after').content);
+    expect(tooltipContent).not.toBe('none');
+    expect(tooltipContent).not.toBe('""');
 
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
     const brand = page.getByTestId('arna-brand-root');
