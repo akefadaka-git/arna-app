@@ -5,8 +5,11 @@ import CorporateSectionHeading from './CorporateSectionHeading.vue';
 type MapPoint = Record<string, unknown>;
 const props = defineProps<{ items: readonly MapPoint[]; locale: 'am' | 'en'; title?: string; description?: string }>();
 const points = computed(() => props.items.flatMap((item, index) => {
-  const latitude = Number(item.latitude ?? item.lat);
-  const longitude = Number(item.longitude ?? item.lng ?? item.lon);
+  const rawLatitude = item.latitude ?? item.lat;
+  const rawLongitude = item.longitude ?? item.lng ?? item.lon;
+  if (rawLatitude === null || rawLatitude === undefined || String(rawLatitude).trim() === '' || rawLongitude === null || rawLongitude === undefined || String(rawLongitude).trim() === '') return [];
+  const latitude = Number(rawLatitude);
+  const longitude = Number(rawLongitude);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return [];
   return [{ id: String(item.id ?? index), title: String(item.title ?? item.location ?? (props.locale === 'am' ? 'ቦታ' : 'Location')), description: String(item.body ?? item.description ?? ''), latitude, longitude }];
 }));
