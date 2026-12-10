@@ -81,14 +81,11 @@
  * file-hint when code === 'FILE_ACCESS_DENIED'.
  *
  * -----------------------------------------------------------------------------
- * force_delete permission defect (backend CR candidate)
+ * Force-delete authorization
  * -----------------------------------------------------------------------------
- * FileService::forceDelete() calls authorizeAction('file.delete', ...)
- * — NOT 'file.force_delete'. The frontend gates the force-delete UI on
- * file.force_delete; a user with that permission but without
- * file.delete will pass the UI gate and receive a 403 from the backend.
- * This is a backend defect, not a frontend one; the frontend has no way
- * to compensate. Recorded for the CR list.
+ * The backend's force-delete endpoint requires file.force_delete. The
+ * frontend gates the action on the same permission and leaves the
+ * backend as the final authorization authority.
  *
  * -----------------------------------------------------------------------------
  * Pagination
@@ -319,11 +316,9 @@ export function deleteFile(id: number): Promise<unknown> {
 /**
  * DELETE /api/files/{id}/force — permanent delete.
  *
- * BACKEND DEFECT (recorded, not compensable): FileService::forceDelete()
- * checks the file.delete permission, not file.force_delete. The UI
- * should still gate on file.force_delete per §7.3.1; a user who holds
- * file.force_delete but not file.delete will pass the UI gate and
- * receive a 403. This is a CR candidate for the backend.
+ * The backend authorizes this operation with file.force_delete. The
+ * UI uses the same permission for affordance gating; the API remains
+ * the final authorization authority.
  */
 export function forceDeleteFile(id: number): Promise<unknown> {
   return api.delete<unknown>(`/api/files/${id}/force`);
