@@ -69,12 +69,12 @@ No other role grant or domain permission is widened.
 ## 6. Files changed
 
 API:
-- mases_core/src/Authorization/ExecutiveOverviewAccessPolicy.php
+- arna_core/src/Authorization/ExecutiveOverviewAccessPolicy.php
 - database/seeders/Data/PermissionCatalogue.php
 - database/seeders/Data/RolePermissionGrants.php
 - database/seeders/RolePermissionSeeder.php
 - database/seeders/PermissionSeeder.php (catalogue count documentation)
-- database/seeders/MasesCoreSeeder.php (catalogue count documentation)
+- database/seeders/ArnaCoreSeeder.php (catalogue count documentation)
 - app/Http/Controllers/ExecutiveOverviewController.php
 - routes/api.php
 - tests/Feature/ExecutiveOverviewAuthorizationTest.php
