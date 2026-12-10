@@ -20,7 +20,7 @@ test('file metadata loading is independent of optional version history', () => {
   assert.match(detail, /const resource = await getFile\(resourceId\);[\s\S]*?file\.value = resource;[\s\S]*?void listVersions\(resourceId\)/);
   assert.match(detail, /isLoadingVersions\.value = true/);
   assert.match(detail, /\.finally\(\(\) => \{/);
-  assert.match(detail, /catch \{\s*\/\/ Version history is an optional capability; metadata remains usable\./);
+  assert.match(detail, /\.catch\(\(\) => \{\s*\/\/ Version history is optional; metadata remains usable\./);
   assert.match(detail, /<PermissionGate permission="file\.view_versions">[\s\S]*?file-detail-view-versions/);
   assert.match(detail, /labels\.versionsLoadingMessage/);
 });
