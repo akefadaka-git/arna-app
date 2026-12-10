@@ -13,7 +13,7 @@ const artworkId = useId();
           <stop offset="1" stop-color="var(--arna-public-action)"/>
         </linearGradient>
         <radialGradient  :id="`${artworkId}-core`" cx="0" cy="0" r="1" gradientTransform="matrix(220 180 -180 220 380 260)" gradientUnits="userSpaceOnUse">
-          <stop stop-color="#F1D99E" stop-opacity=".9"/>
+          <stop stop-color="var(--arna-public-accent)" stop-opacity=".9"/>
           <stop offset="1" stop-color="var(--arna-public-accent)" stop-opacity="0"/>
         </radialGradient>
       </defs>
