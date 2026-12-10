@@ -62,9 +62,13 @@ for (const surface of surfaces) {
     if (amharicSelected) {
       await expect(brand).toContainText('ዓርና');
       await expect(brand).not.toContainText('Maale Arna Smart System');
+      await expect(page.getByTestId('app-header-identity')).not.toContainText('Maale Arna Share Company');
+      await expect(page.getByTestId('app-header-tagline')).not.toContainText('One platform');
     } else {
       await expect(brand).toContainText('ARNA');
       await expect(brand).not.toContainText('ማሌ ዓርና');
+      await expect(page.getByTestId('app-header-identity')).not.toContainText('ማሌ ዓርና');
+      await expect(page.getByTestId('app-header-tagline')).not.toContainText('አንድ መድረክ');
     }
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
