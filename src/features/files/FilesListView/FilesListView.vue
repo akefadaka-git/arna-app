@@ -276,6 +276,7 @@ export interface FilesListViewLabels {
   readonly statusFilterAll: string;
   readonly statusFilterPublished: string;
   readonly statusFilterArchived: string;
+  readonly statusFilterDeleted: string;
 
   /* Table */
   readonly columnName: string;
@@ -289,6 +290,15 @@ export interface FilesListViewLabels {
   readonly actionView: string;
   readonly actionDownload: string;
   readonly actionDelete: string;
+  readonly actionRestore: string;
+  readonly actionForceDelete: string;
+  readonly forceDialogTitle: string;
+  readonly forceDialogMessage: string;
+  readonly forceConfirmLabel: string;
+  readonly forceCancelLabel: string;
+  readonly forceDialogEntityLabel: string;
+  readonly forceDialogConfirmationPrompt: string;
+  readonly forceDialogConfirmationMismatch: string;
 
   /* States */
   readonly loadingMessage: string;
@@ -358,7 +368,10 @@ import PageTitle from '@/layouts/AppShell/PageTitle';
 
 import {
   listFiles,
+  listTrashedFiles,
   removeFile,
+  forceRemoveFile,
+  restoreFile,
   downloadToDisk,
   uploadViaApi,
 } from '@/features/files/service';
@@ -456,11 +469,15 @@ async function load(): Promise<void> {
   loadError.value = null;
 
   try {
-    const result = await listFiles({
+    const query = {
       page: currentPage.value,
+      per_page: 20,
       search: search.value !== '' ? search.value : undefined,
-      status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
-    });
+      status: statusFilter.value !== 'all' && statusFilter.value !== 'deleted' ? statusFilter.value : undefined,
+    };
+    const result = statusFilter.value === 'deleted'
+      ? await listTrashedFiles(query)
+      : await listFiles(query);
     files.value = result.items;
     meta.value = result.meta;
   } catch (err) {
@@ -594,11 +611,20 @@ function rowActionsFor(_file: FileResource) {
   const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [
     { key: 'view', label: props.labels.actionView, icon: 'eye' },
   ];
-  if (authStore.permissions.includes('file.download')) {
-    actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
-  }
-  if (authStore.permissions.includes('file.delete')) {
-    actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
+  if (statusFilter.value === 'deleted') {
+    if (authStore.permissions.includes('file.restore')) {
+      actions.push({ key: 'restore', label: props.labels.actionRestore, icon: 'rotate-ccw' });
+    }
+    if (authStore.permissions.includes('file.force_delete')) {
+      actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'trash-2', variant: 'danger' });
+    }
+  } else {
+    if (authStore.permissions.includes('file.download')) {
+      actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
+    }
+    if (authStore.permissions.includes('file.delete')) {
+      actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'trash', variant: 'danger' });
+    }
   }
   return actions;
 }
@@ -642,6 +668,15 @@ async function onRowAction(file: FileResource, actionKey: string): Promise<void>
   if (actionKey === 'delete') {
     pendingDelete.value = file;
     deleteDialogOpen.value = true;
+    return;
+  }
+  if (actionKey === 'restore') {
+    try { await restoreFile(file.id); await load(); } catch { loadError.value = new Error('restore_failed'); }
+    return;
+  }
+  if (actionKey === 'force-delete') {
+    pendingForceDelete.value = file;
+    forceDialogOpen.value = true;
   }
 }
 
@@ -650,6 +685,30 @@ async function onRowAction(file: FileResource, actionKey: string): Promise<void>
 // -----------------------------------------------------------------------------
 const pendingDelete = ref<FileResource | null>(null);
 const deleteDialogOpen = ref<boolean>(false);
+const pendingForceDelete = ref<FileResource | null>(null);
+const forceDialogOpen = ref<boolean>(false);
+const forceDialogLabels = computed<ConfirmDeleteDialogLabels>(() => ({
+  title: props.labels.forceDialogTitle,
+  message: props.labels.forceDialogMessage,
+  confirmLabel: props.labels.forceConfirmLabel,
+  cancelLabel: props.labels.forceCancelLabel,
+  confirmationPrompt: props.labels.forceDialogConfirmationPrompt,
+  confirmationMismatch: props.labels.forceDialogConfirmationMismatch,
+}));
+
+async function onForceDeleteConfirm(): Promise<void> {
+  const target = pendingForceDelete.value;
+  if (target === null) return;
+  forceDialogOpen.value = false;
+  pendingForceDelete.value = null;
+  try {
+    await forceRemoveFile(target.id);
+    await load();
+  } catch {
+    loadError.value = new Error('force_delete_failed');
+  }
+}
+
 
 /*
  * The composed labels object ConfirmDeleteDialog expects. Built from
@@ -765,6 +824,7 @@ async function onUploadCompleted(): Promise<void> {
         :options="[
           { value: 'published', label: labels.statusFilterPublished },
           { value: 'archived', label: labels.statusFilterArchived },
+          { value: 'deleted', label: labels.statusFilterDeleted },
           { value: 'all', label: labels.statusFilterAll },
         ]"
         data-testid="files-list-view-status"
@@ -941,6 +1001,16 @@ async function onUploadCompleted(): Promise<void> {
       data-testid="files-list-view-delete-dialog"
       @update:open="onDeleteDialogClose"
       @confirm="onDeleteConfirm"
+    />
+
+    <ConfirmDeleteDialog
+      v-model:open="forceDialogOpen"
+      :entity-label="labels.forceDialogEntityLabel"
+      :entity-name="pendingForceDelete?.original_name ?? ''"
+      :confirmation-text="pendingForceDelete?.original_name ?? ''"
+      :labels="forceDialogLabels"
+      data-testid="files-list-view-force-delete-dialog"
+      @confirm="onForceDeleteConfirm"
     />
   </div>
 </template>
