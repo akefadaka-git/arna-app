@@ -920,4 +920,16 @@ function onToggleClick(): void {
   .app-header__identity::after { opacity: .55; }
 }
 
+/* Desktop action controls must stay inside the header's allocated grid column. */
+@media (min-width: 900px) {
+  .app-header__actions {
+    min-width: 0;
+    max-width: min(42vw, 34rem);
+    flex: 0 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+  }
+}
+
 </style>
