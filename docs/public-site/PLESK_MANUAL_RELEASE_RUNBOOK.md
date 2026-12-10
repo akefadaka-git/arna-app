@@ -43,14 +43,14 @@ If an approved API runtime release is part of this deployment:
 1. Deploy the reviewed `arna-api-plesk-<api-source-sha>` archive through the supported Plesk deployment facility. Extract it into the Laravel **project root** — the directory containing `artisan`, `app/`, `arna_core/` and `public/` — not into the public document root. Keep the Plesk document root pointed at the Laravel `public/` directory. The archive contains Laravel source, production-only `vendor/`, generated package manifests, deployment notes and release checksums. The standalone `arna-vendor-php83-<api-source-sha>` artifact is available if the host requires a separate vendor upload. Do not install development dependencies.
 2. Preserve `.env`, `storage`, uploads, logs and other environment-specific data.
 3. Confirm the database connection points to the intended production database.
-4. Run only the reviewed migrations through the Plesk PHP 8.3 command interface:
+4. Run only the reviewed migrations through the Plesk PHP 8.3 command interface, with the Scheduled Task working directory set to the Laravel project root:
 
 ```sh
 php artisan migrate --force
 ```
 
 5. Verify migration status.
-6. Through Plesk Scheduled Tasks with PHP 8.3, apply the narrow platform-admin CMS permission grant:
+6. Through Plesk Scheduled Tasks with PHP 8.3, set the working directory to the Laravel project root and apply the narrow platform-admin CMS permission grant:
 
 ```sh
 php artisan db:seed --class=CorporateSiteAdminRolePermissionSeeder --force
@@ -107,7 +107,7 @@ The baseline set is:
 
 The seeder is idempotent and inserts only missing `page_key` records. It does not overwrite existing pages and leaves every inserted record in `draft` status.
 
-After confirming the corporate page lifecycle migration is applied and after the Owner explicitly authorizes initial draft creation, use Plesk **Scheduled Tasks** with the site's PHP 8.3 CLI runtime to run:
+After confirming the corporate page lifecycle migration is applied and after the Owner explicitly authorizes initial draft creation, use Plesk **Scheduled Tasks** with the site's PHP 8.3 CLI runtime and the Laravel project root as the working directory to run:
 
 ```sh
 php artisan db:seed --class=CorporateSiteBaselineSeeder --force
