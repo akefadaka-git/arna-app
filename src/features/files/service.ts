@@ -334,3 +334,17 @@ export function forceRemoveFile(id: number): Promise<void> {
 export function restoreFile(id: number): Promise<FileResource> {
   return filesApi.restoreFile(id);
 }
+
+// Tenant workspace operations. The API remains the authorization boundary.
+export const listFolders = () => filesApi.listFolders();
+export const createFolder = (name: string, parent_id?: number | null) => filesApi.createFolder({ name, parent_id });
+export const moveFolder = (id: number, parent_id: number | null) => filesApi.moveFolder(id, parent_id);
+export const deleteFolder = (id: number) => filesApi.deleteFolder(id);
+export const moveFileToFolder = (id: number, folder_id: number | null) => filesApi.moveFileToFolder(id, folder_id);
+export const listTags = () => filesApi.listTags();
+export const createTag = (name: string, color?: string) => filesApi.createTag({ name, color });
+export const assignFileTags = (id: number, tag_ids: readonly number[]) => filesApi.assignFileTags(id, tag_ids);
+export const listFavorites = () => filesApi.listFavorites();
+export const toggleFavorite = (id: number) => filesApi.toggleFavorite(id);
+export const createFileShare = (id: number, payload: filesApi.FileShareRequest) => filesApi.createFileShare(id, payload);
+export const revokeFileShare = (shareId: number) => filesApi.revokeFileShare(shareId);
