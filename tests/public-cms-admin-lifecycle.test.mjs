@@ -334,7 +334,7 @@ test('Admin Console dashboard exposes bilingual, permission-gated corporate CMS 
   }
   assert.match(dashboard, /locale\.value === 'am'/);
   assert.match(dashboard, /No administrative permissions are assigned/);
-  assert.match(dashboard, /public-content\\.review/);
+  assert.match(dashboard, /public-content\.review/);
   assert.match(dashboard, /CorporateSiteAdminRolePermissionSeeder/);
   assert.match(adminLabels, /public-content\.review/);
   assert.match(authStore, /function hasPermission\(/);
