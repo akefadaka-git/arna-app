@@ -348,10 +348,12 @@ export const fileDetailViewLabels: FileDetailViewLabels = {
   previewLoading: 'ቅድመ እይታን በመጫን ላይ…',
   previewError: 'ቅድመ እይታ አይገኝም',
   previewUnsupported: 'ለዚህ የሰነድ ዓይነት ቅድመ እይታ አይገኝም።',
+  previewPermissionDenied: 'ይህን ሰነድ ለማውረድ ወይም ቅድመ እይታ ለማየት ፈቃድ የለዎትም።',
   previewPdfFallback:
     'አሳሽዎ ይህን PDF ማሳየት አይችልም። ለመመልከት ያውርዱት።',
 
   downloadLabel: 'አውርድ',
+  downloadPermissionDenied: 'ሰነዱን ለማውረድ ፈቃድ የለዎትም።',
   downloadSuccessLabel: 'ተወርዷል',
   downloadErrorLabel: 'ማውረድ አልተሳካም',
   downloadRetryLabel: 'እንደገና ይሞክሩ',
