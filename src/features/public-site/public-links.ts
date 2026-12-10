@@ -13,7 +13,9 @@ const AUTHENTICATED_PLATFORM_HOSTS = new Set([
  * or accepting unsafe URL schemes.
  */
 export function resolvePublicNavigationHref(value: unknown): string {
-  const href = resolveCorporateMediaUrl(value);
+  const candidate = typeof value === 'string' ? value.trim() : '';
+  if (/^#[A-Za-z][A-Za-z0-9_:.-]*$/.test(candidate)) return candidate;
+  const href = resolveCorporateMediaUrl(candidate);
   if (!href) return '';
 
   try {
