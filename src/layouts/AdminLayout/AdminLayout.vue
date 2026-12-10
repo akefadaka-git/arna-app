@@ -253,7 +253,7 @@ import AppShell from '@/layouts/AppShell';
 import { logout } from '@/features/auth/service';
 import { useLocaleStore } from '@/stores/locale';
 
-import { arnaShellLabels as arnaShellLabels, getArnaUserMenuItems } from '@/router/shell-labels';
+import { getArnaShellLabels, getArnaUserMenuItems } from '@/router/shell-labels';
 import {
   adminNavItems,
 } from '@/router/admin-labels';
@@ -261,6 +261,7 @@ import {
 const router = useRouter();
 const localeStore = useLocaleStore();
 const userMenuItems = computed(() => getArnaUserMenuItems(localeStore.locale));
+const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
 
 // -----------------------------------------------------------------------------
 // Constants
@@ -348,7 +349,7 @@ async function onUserMenuSelect(payload: { id: string }): Promise<void> {
   <AppShell
     :nav-items="adminNavItems"
     :user-menu-items="userMenuItems"
-    :labels="arnaShellLabels"
+    :labels="shellLabels"
     :footer-version="footerVersion"
     @user-menu-select="onUserMenuSelect"
   >
