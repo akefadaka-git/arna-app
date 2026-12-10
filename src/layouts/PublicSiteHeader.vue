@@ -59,7 +59,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 </script>
 
 <template>
-  <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky }" data-testid="public-site-header">
+  <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
       <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="menuOpen = false">
         <AranaBrand :locale="locale" />
@@ -112,13 +112,13 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 .public-site-layout__locale{flex:0 0 auto;min-height:2.65rem;padding:.55rem 1rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:var(--arna-public-surface);color:var(--arna-public-text-primary);font:inherit;font-weight:700;cursor:pointer}
 .public-site-layout__menu-toggle{display:none;justify-self:end;place-items:center;width:2.8rem;height:2.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.8rem;background:var(--arna-public-surface);color:var(--arna-public-text-primary);font-size:1.35rem;cursor:pointer}
 @media(max-width:980px){
- .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto}
- .public-site-layout__menu-toggle{display:grid}
- .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:1rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
- .public-site-layout__links--open{display:flex}
- .public-site-layout__configured-navigation{align-items:stretch;flex-direction:column;gap:0}
- .public-site-layout__configured-navigation a,.public-site-layout__utility-navigation a{padding:.8rem .25rem;border-bottom:1px solid var(--arna-public-border-subtle)}
- .public-site-layout__locale{align-self:flex-start}
+ .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto}
+ .public-site-layout__header--corporate .public-site-layout__menu-toggle{display:grid}
+ .public-site-layout__header--corporate .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:1rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
+ .public-site-layout__header--corporate .public-site-layout__links--open{display:flex}
+ .public-site-layout__header--corporate .public-site-layout__configured-navigation{align-items:stretch;flex-direction:column;gap:0}
+ .public-site-layout__header--corporate .public-site-layout__configured-navigation a{padding:.8rem .25rem;border-bottom:1px solid var(--arna-public-border-subtle)}
+ .public-site-layout__header--corporate .public-site-layout__locale{align-self:flex-start}
 }
 @media(forced-colors:active){.public-site-layout__header{border-color:CanvasText}.public-site-layout__header a{color:LinkText}.public-site-layout__header a:focus-visible,.public-site-layout__menu-toggle:focus-visible,.public-site-layout__locale:focus-visible{outline-color:Highlight}}
 </style>
