@@ -57,7 +57,15 @@ for (const surface of surfaces) {
     await expect(page.locator('.app-shell__header-tooltip').first()).toHaveAttribute('data-tooltip', /\S/);
 
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
-    await expect(page.getByTestId('arna-brand-application')).toContainText('ዓርና');
+    const brand = page.getByTestId('arna-brand-root');
+    const amharicSelected = await page.getByTestId('language-selector-am').getAttribute('aria-pressed') === 'true';
+    if (amharicSelected) {
+      await expect(brand).toContainText('ዓርና');
+      await expect(brand).not.toContainText('Maale Arna Smart System');
+    } else {
+      await expect(brand).toContainText('ARNA');
+      await expect(brand).not.toContainText('ማሌ ዓርና');
+    }
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
     await expect(page.getByTestId('platform-access-header')).toHaveCount(0);
