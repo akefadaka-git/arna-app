@@ -74,7 +74,10 @@ export async function listMyProxyAuthorizations(): Promise<readonly ProxyAuthori
   return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations/mine');
 }
 
-export async function listProxyAuthorizations(): Promise<readonly ProxyAuthorization[]> {
+export async function listProxyAuthorizations(shareholderId?: number): Promise<readonly ProxyAuthorization[]> {
+  if (shareholderId !== undefined) {
+    return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations', { params: { shareholder_id: shareholderId } });
+  }
   return api.get<readonly ProxyAuthorization[]>('/api/governance/proxy-authorizations');
 }
 
