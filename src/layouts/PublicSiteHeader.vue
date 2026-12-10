@@ -28,11 +28,13 @@ const copy = computed(() => props.locale === 'en' ? {
   verification: 'Document verification',
   legal: 'Legal information',
   switchLocale: 'አማርኛ',
+  siteLabel: 'OFFICIAL CORPORATE WEBSITE',
 } : {
   navigation: 'ዋና አሰሳ',
   verification: 'ሰነድ ማረጋገጫ',
   legal: 'ሕጋዊ መረጃ',
   switchLocale: 'English',
+  siteLabel: 'የማኅበሩ ይፋዊ ድረ-ገጽ',
 });
 function isAuthenticatedPlatformLink(href: string): boolean {
   try {
@@ -59,9 +61,12 @@ function switchLocaleRoute(): Record<string, unknown> {
 <template>
   <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
-      <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }">
-        <AranaBrand :locale="locale" />
-      </RouterLink>
+      <div class="public-site-layout__identity">
+        <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" :aria-label="locale === 'am' ? 'ዓርና መነሻ ገጽ' : 'ARNA home'">
+          <AranaBrand :locale="locale" />
+        </RouterLink>
+        <span v-if="corporate" class="public-site-layout__site-label">{{ copy.siteLabel }}</span>
+      </div>
       <div class="public-site-layout__links">
         <nav v-if="visibleLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
@@ -77,7 +82,7 @@ function switchLocaleRoute(): Record<string, unknown> {
         <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">
           {{ copy.switchLocale }}
         </button>
-        <RouterLink v-else-if="showLocaleSwitcher && !corporate" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
+        <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
           {{ copy.switchLocale }}
         </RouterLink>
       </div>
@@ -86,14 +91,22 @@ function switchLocaleRoute(): Record<string, unknown> {
 </template>
 
 <style scoped>
-.public-site-layout__header{width:100%;border-color:var(--arna-public-border-subtle);border-style:solid;border-width:0 0 1px;padding:var(--arna-space-4) clamp(1rem,4vw,3rem)}
-.public-site-layout__header--sticky{position:sticky;top:0;z-index:50;background:var(--arna-public-page-surface)}
-.public-site-layout__nav,.public-site-layout__links,.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.public-site-layout__header{position:relative;isolation:isolate;width:100%;padding:clamp(.85rem,2vw,1.35rem) clamp(1rem,4vw,3rem);background:linear-gradient(112deg,color-mix(in srgb,var(--arna-public-brand-anchor) 7%,var(--arna-public-page-surface)),var(--arna-public-page-surface) 58%,color-mix(in srgb,var(--arna-public-accent) 9%,var(--arna-public-page-surface)));border-bottom:1px solid var(--arna-public-border-subtle);box-shadow:0 8px 28px var(--arna-public-card-shadow)}
+.public-site-layout__header::before{position:absolute;z-index:-1;inset-inline:0;inset-block-start:0;height:2px;content:"";background:linear-gradient(90deg,var(--arna-public-brand-anchor),var(--arna-public-action),var(--arna-public-accent));opacity:.9}
+.public-site-layout__header--sticky{position:sticky;top:0;z-index:50;background:var(--arna-public-surface-overlay);backdrop-filter:blur(18px) saturate(145%)}
+.public-site-layout__nav{display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,2.5vw,2.5rem);max-width:var(--arna-container-page-wide);min-height:4.25rem;margin-inline:auto}
+.public-site-layout__identity{display:flex;align-items:center;gap:1rem;min-width:max-content}
 .public-site-layout__brand{display:inline-flex;align-items:center;gap:var(--arna-space-3);color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
+.public-site-layout__site-label{display:inline-flex;align-items:center;min-height:1.9rem;padding:.3rem .7rem;border-inline-start:1px solid var(--arna-public-border-strong);color:var(--arna-public-text-secondary);font-size:.68rem;font-weight:var(--arna-font-weight-semibold);letter-spacing:var(--arna-letter-spacing-caption);line-height:1.3}
+.public-site-layout__links,.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:flex-end;gap:.45rem;flex-wrap:wrap}
 .public-site-layout__header a{color:var(--arna-public-text-primary);text-underline-offset:.2em}
-.public-site-layout__header a:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
-.public-site-layout__locale{min-height:2.5rem;padding:.5rem .85rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
-.public-site-layout__locale:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
-@media(max-width:760px){.public-site-layout__nav{align-items:flex-start;flex-direction:column}.public-site-layout__links{justify-content:flex-start}}
-@media(forced-colors:active){.public-site-layout__header{border-color:CanvasText}.public-site-layout__header a{color:LinkText}.public-site-layout__header a:focus-visible{outline-color:Highlight}}
+.public-site-layout__configured-navigation a,.public-site-layout__links nav a{display:inline-flex;align-items:center;min-height:2.65rem;padding:.55rem .85rem;border:1px solid transparent;border-radius:999px;text-decoration:none;font-size:.9rem;font-weight:var(--arna-font-weight-medium);transition:background-color var(--arna-duration-fast),border-color var(--arna-duration-fast),transform var(--arna-duration-fast)}
+.public-site-layout__configured-navigation a:hover,.public-site-layout__links nav a:hover{background:var(--arna-public-action-wash);border-color:var(--arna-public-brand-border);transform:translateY(-1px)}
+.public-site-layout__locale{display:inline-flex;align-items:center;justify-content:center;min-height:2.65rem;padding:.55rem 1rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:var(--arna-public-surface);color:var(--arna-public-brand-anchor);font:inherit;font-size:.88rem;font-weight:var(--arna-font-weight-semibold);text-decoration:none;cursor:pointer;box-shadow:0 5px 16px var(--arna-public-card-shadow)}
+.public-site-layout__locale:hover{background:var(--arna-public-accent-wash);border-color:var(--arna-public-accent)}
+.public-site-layout__header a:focus-visible,.public-site-layout__locale:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
+@media(max-width:900px){.public-site-layout__nav{align-items:flex-start;flex-direction:column;gap:.85rem}.public-site-layout__links{width:100%;justify-content:flex-start}.public-site-layout__identity{flex-wrap:wrap}}
+@media(max-width:520px){.public-site-layout__site-label{font-size:.62rem}.public-site-layout__configured-navigation a,.public-site-layout__links nav a{min-height:2.4rem;padding:.45rem .65rem;font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){.public-site-layout__configured-navigation a,.public-site-layout__links nav a{transition:none}.public-site-layout__configured-navigation a:hover,.public-site-layout__links nav a:hover{transform:none}}
+@media(forced-colors:active){.public-site-layout__header{background:Canvas;border-color:CanvasText}.public-site-layout__header::before{background:Highlight}.public-site-layout__header a{color:LinkText}.public-site-layout__configured-navigation a,.public-site-layout__links nav a,.public-site-layout__locale{border-color:ButtonText}.public-site-layout__header a:focus-visible,.public-site-layout__locale:focus-visible{outline-color:Highlight}}
 </style>
