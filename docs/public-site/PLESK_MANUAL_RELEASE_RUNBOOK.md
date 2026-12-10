@@ -60,7 +60,7 @@ This idempotent seeder grants only `public-content.review` to the existing `plat
 
 7. Verify API health and authenticated Admin Console access before restoring normal traffic. Confirm the Corporate Website and Public Content launchers appear for the platform administrator.
 
-If the API code and schema are already current, do not redeploy or rerun migrations solely because the frontend widget library changed. The targeted permission seeder is still required once if the existing `platform_admin` role lacks `public-content.review`.
+If the API runtime code and schema are already current, do not redeploy or rerun migrations solely because the frontend widget library changed. However, the new `CorporateSiteAdminRolePermissionSeeder` must exist in the deployed API source before the command can run. If production does not contain this class yet, deploy the reviewed API package that includes it; the targeted permission seeder is still required once if the existing `platform_admin` role lacks `public-content.review`.
 
 ## 3. Install the verified public-site artifact
 
