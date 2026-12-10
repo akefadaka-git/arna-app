@@ -71,13 +71,13 @@ function isFeatureGrid(type: string): boolean { return ['feature_grid', 'busines
         <CorporateAbstractArtwork v-if="isHero(section.type)" />
         <div class="corporate-content-block__inner">
           <CorporateSectionHeading
-            v-if="text(content(section).title) || (index === 0 && props.pageTitle)"
+            v-if="!isMap(section.type) && (text(content(section).title) || (index === 0 && props.pageTitle))
             :eyebrow="text(content(section).eyebrow)"
             :title="text(content(section).title) || props.pageTitle || ''"
             :accent="text(content(section).accent)"
             :description="text(content(section).intro) || text(content(section).body)"
           />
-          <p v-else-if="text(content(section).intro) || text(content(section).body)" class="corporate-content-block__copy">
+          <p v-else-if="!isMap(section.type) && (text(content(section).intro) || text(content(section).body)) class="corporate-content-block__copy">
             {{ text(content(section).intro) || text(content(section).body) }}
           </p>
           <figure v-if="safeHref(content(section).image_url)" class="corporate-content-block__figure">
