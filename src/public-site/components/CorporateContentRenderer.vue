@@ -137,11 +137,11 @@ function isFeatureGrid(type: string): boolean { return ['feature_grid', 'busines
 .corporate-content-renderer{display:grid;gap:clamp(1.5rem,4vw,3.5rem)}
 .corporate-content-block{position:relative;min-width:0;overflow:hidden}
 .corporate-content-block__inner{position:relative;z-index:1}
-.corporate-content-block--hero{isolation:isolate;min-height:clamp(24rem,52vw,37rem);display:flex;align-items:center;padding:clamp(2rem,7vw,6rem) clamp(1.25rem,5vw,4rem);color:#fff;background:radial-gradient(circle at 78% 48%,rgb(201 161 86 / 30%),transparent 32%),linear-gradient(120deg,#102a3c 0%,#173d50 58%,#254e60 100%);border:1px solid rgb(255 255 255 / 10%);border-radius:1.5rem;box-shadow:0 24px 70px rgb(16 42 60 / 16%)}
+.corporate-content-block--hero{isolation:isolate;min-height:clamp(24rem,52vw,37rem);display:flex;align-items:center;padding:clamp(2rem,7vw,6rem) clamp(1.25rem,5vw,4rem);color:#fff;background:radial-gradient(circle at 78% 48%,color-mix(in srgb,var(--arna-public-accent) 30%,transparent),transparent 32%),linear-gradient(120deg,var(--arna-public-brand-anchor) 0%,color-mix(in srgb,var(--arna-public-brand-anchor) 82%,white) 58%,color-mix(in srgb,var(--arna-public-brand-anchor) 68%,var(--arna-public-action)) 100%);border:1px solid rgb(255 255 255 / 10%);border-radius:1.5rem;box-shadow:0 24px 70px rgb(16 42 60 / 16%)}
 .corporate-content-block--hero .corporate-section-heading{max-width:44rem}
-.corporate-content-block--hero :deep(.corporate-section-heading__eyebrow){color:#e8c77a}
+.corporate-content-block--hero :deep(.corporate-section-heading__eyebrow){color:var(--arna-public-accent)}
 .corporate-content-block--hero :deep(.corporate-section-heading h2){max-width:16ch;font-size:clamp(2.5rem,6vw,5.25rem);color:#fff}
-.corporate-content-block--hero :deep(.corporate-section-heading h2 span){color:#e8c77a}
+.corporate-content-block--hero :deep(.corporate-section-heading h2 span){color:var(--arna-public-accent)}
 .corporate-content-block--hero :deep(.corporate-section-heading__description){max-width:58ch;color:rgb(255 255 255 / 82%);font-size:clamp(1.05rem,1.6vw,1.25rem)}
 .corporate-content-block--responsibility{padding:clamp(1.5rem,4vw,3rem);background:linear-gradient(145deg,var(--arna-public-surface-soft),var(--arna-public-surface));border:1px solid var(--arna-public-border-subtle);border-radius:1.4rem}
 .corporate-content-block--feature-grid{padding-block:clamp(.5rem,2vw,1.5rem)}
