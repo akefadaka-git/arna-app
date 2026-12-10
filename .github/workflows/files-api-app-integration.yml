@@ -104,6 +104,9 @@ jobs:
           cp .env.example .env
           php artisan key:generate --force
           php artisan config:clear
+          # Laravel migrations create append-only triggers; MySQL 8 binary logging
+          # requires this disposable CI instance setting for trigger creators.
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
           php artisan test --filter=FileSecurityTest
 
       - name: Set up Node.js 22
