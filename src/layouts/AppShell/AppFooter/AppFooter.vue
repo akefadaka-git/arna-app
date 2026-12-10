@@ -557,4 +557,24 @@ const regionCount = computed<number>(() => {
   .app-footer::before { background: CanvasText; }
 }
 
+/*
+ * The composite footer slot contains the copyright/legal group and the
+ * platform-access links as two grid children. Give the outer flex item a
+ * zero basis so its available desktop width is allocated by the footer
+ * row, not by the nested grid's min-content contribution. This prevents
+ * long Ethiopic text from collapsing into a one-character column.
+ */
+@media (min-width: 900px) {
+  .app-footer__slot {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .app-footer__slot > * {
+    min-width: 0;
+  }
+}
+
 </style>
