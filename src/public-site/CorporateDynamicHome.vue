@@ -123,9 +123,19 @@ async function load(): Promise<void> {
       return;
     }
 
+    const contributorRequest = api.get<PublishedContributorContent[]>('/api/public/content', {
+      params: { per_page: 3 },
+    }).then((items) => {
+      contributorContent.value = items;
+      contributorContentFailed.value = false;
+    }).catch(() => {
+      contributorContent.value = [];
+      contributorContentFailed.value = true;
+    });
     const [publishedPages, results] = await Promise.all([
       fetchCorporatePages(locale.value).catch(() => []),
       Promise.allSettled(feedTypes.map((type) => fetchCorporateEntries(type, locale.value))),
+      contributorRequest,
     ]);
     pages.value = publishedPages.filter((item) => item.page_key !== 'home');
     entryCollections.value = Object.fromEntries(feedTypes.map((type, index) => [
@@ -136,16 +146,6 @@ async function load(): Promise<void> {
       type,
       results[index].status === 'rejected',
     ]));
-
-    try {
-      contributorContent.value = await api.get<PublishedContributorContent[]>('/api/public/content', {
-        params: { per_page: 3 },
-      });
-      contributorContentFailed.value = false;
-    } catch {
-      contributorContent.value = [];
-      contributorContentFailed.value = true;
-    }
     applyHomepageSeo(home);
   } catch {
     error.value = true;
