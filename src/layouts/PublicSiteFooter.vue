@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
+import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
 type FooterColumn = {
   readonly id: string;
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<{
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
   return value?.[props.locale] || '';
 }
+function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//');
 }
@@ -29,9 +31,9 @@ function isInternal(href: string): boolean {
     <div v-if="columns.length" class="public-site-layout__footer-columns">
       <section v-for="column in columns" :key="column.id">
         <h2 v-if="label(column.title)">{{ label(column.title) }}</h2>
-        <template v-for="item in column.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)))" :key="item.id">
-          <RouterLink v-if="isInternal(item.href)" :to="item.href">{{ label(item.label) }}</RouterLink>
-          <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+        <template v-for="item in column.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)) && Boolean(publicHref(entry)))" :key="item.id">
+          <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
+          <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
         </template>
       </section>
     </div>
