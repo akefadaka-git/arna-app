@@ -591,7 +591,9 @@ function formatDate(iso: string | undefined): string {
  * without a signature change at the call site.
  */
 function rowActionsFor(_file: FileResource) {
-  const actions = [{ key: 'view', label: props.labels.actionView, icon: 'eye' }];
+  const actions: Array<{ key: string; label: string; icon?: string; variant?: 'danger' }> = [
+    { key: 'view', label: props.labels.actionView, icon: 'eye' },
+  ];
   if (authStore.permissions.includes('file.download')) {
     actions.push({ key: 'download', label: props.labels.actionDownload, icon: 'download' });
   }
