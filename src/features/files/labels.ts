@@ -364,6 +364,13 @@ export const fileDetailViewLabels: FileDetailViewLabels = {
 
   downloadLabel: 'አውርድ',
   downloadPermissionDenied: 'ሰነዱን ለማውረድ ፈቃድ የለዎትም።',
+  renameActionLabel: 'ስም ቀይር',
+  renameModalTitle: 'የሰነድ ስም ቀይር',
+  renameInputLabel: 'አዲስ ስም',
+  renamePlaceholder: 'የሰነዱን ስም ያስገቡ',
+  renameSaveLabel: 'አስቀምጥ',
+  renameCancelLabel: 'ተወው',
+  renameErrorMessage: 'የሰነዱን ስም ማዘመን አልተሳካም። እንደገና ይሞክሩ።',
   downloadSuccessLabel: 'ተወርዷል',
   downloadErrorLabel: 'ማውረድ አልተሳካም',
   downloadRetryLabel: 'እንደገና ይሞክሩ',
