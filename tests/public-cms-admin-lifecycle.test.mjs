@@ -302,3 +302,16 @@ test('public A4 builds and uploads an immutable package from the exact PR head S
   assert.match(publicWorkflow, /SHA256SUMS\.website/);
   assert.match(publicWorkflow, /SHA256SUMS\.api-public/);
 });
+
+
+test('empty corporate page register explains the safe baseline draft bootstrap', () => {
+  for (const requirement of [
+    'corporate-cms-empty-state',
+    'No corporate pages have been loaded',
+    'php artisan db:seed --class=CorporateSiteBaselineSeeder --force',
+    'inserts only missing pages',
+    'does not approve or publish anything',
+    'independent review before publication',
+    'Plesk Scheduled Tasks',
+  ]) assert.ok(admin.includes(requirement), 'CMS empty state is missing ' + requirement);
+});
