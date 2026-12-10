@@ -88,7 +88,9 @@ test('corporate page authoring provides a safe bilingual preview of unsaved draf
     assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
   }
   assert.doesNotMatch(admin, /v-html=/, 'draft preview must render untrusted content as text');
-  assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
+  assert.match(admin, /<CorporateContentRenderer/);
+  assert.match(admin, /:sections="sectionsDraft"/);
+  assert.match(admin, /:locale="pagePreviewLocale"/);
 });
 
 test('corporate page review offers reasoned rejection and request-changes decisions', () => {
