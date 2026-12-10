@@ -148,7 +148,7 @@
  *   The approved corporate identity, confirmed by the brand owner
  *   for this CR, is:
  *
- *       ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
+ *       ማሌ ዓርና ስማርት ሲስተም
  *       ("Maale Arna Smart System (ARNA)")
  *
  *   The header's brand region cannot render this in full at any
@@ -161,7 +161,8 @@
  *       aranaBrandLabels = {
  *         corporateName:         'ማሌ ዓርና',
  *         productName:           'ዓርና',
- *         fullCorporateIdentity: 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም',
+ *         applicationNameEn: 'Maale Arna Smart System',
+   applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
  *       } as const;
  *
  *   The header renders the two-line short form:
@@ -792,7 +793,7 @@
  * 1.9.0  — corporate brand identity (CR-BRAND1). One new exported
  *          const `aranaBrandLabels`, carrying the corporate name
  *          'ማሌ ዓርና', the application name 'ዓርና', and the full approved
- *          corporate identity 'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም'. Consumed by
+ *          corporate identity 'ማሌ ዓርና ስማርት ሲስተም'. Consumed by
  *          AranaBrand.vue (a companion change in the same CR) via the
  *          AppShell `#brand` slot. See the CR-BRAND1 block at the top
  *          of this file for the rationale and for why
@@ -990,7 +991,7 @@
  *
  *   1. Brand identity — shared by both builds.
  *          aranaBrandLabels: { corporateName, productName,
- *                              fullCorporateIdentity }
+ *                              applicationNameEn }
  *
  *   2. Footer content — shared by both builds.
  *          aranaFooterLabels: { copyrightTemplate, legalLinkLabel,
@@ -1150,7 +1151,7 @@
  *
  *     'ማሌ ዓርና'                        — the organization name
  *     'ዓርና'                          — the application name
- *     'ዓርና ኢንተርፕራይዝ ስማርት ሲስተም' — the full application name
+ *     'ማሌ ዓርና ስማርት ሲስተም' — the full application name
  *
  * These are PROPER NOUNS, not translatable strings. There is no
  * English locale for them — the "English" form of 'ማሌ ዓርና' is not a
@@ -1357,15 +1358,13 @@ import type {
 /**
  * Corporate / product brand identity.
  *
- * Values are proper nouns. They are not translatable strings in the
- * usual sense — there is no English counterpart that would be shown
- * in an English locale. But they ARE user-facing strings, so per the
- * project's "no hardcoded user-facing string" policy they live here
- * rather than inside AranaBrand.vue.
+ * Values are canonical, locale-specific display strings. Components
+ * select the matching company and application name from the active
+ * locale rather than mixing Amharic and English in one brand lockup.
  *
  * The current application display identity is:
  *
- *     ዓርና ኢንተርፕራይዝ ስማርት ሲስተም
+ *     ማሌ ዓርና ስማርት ሲስተም
  *     ("Maale Arna Smart System (ARNA)")
  *
  * `corporateName` and `productName` are the header's short form — the
@@ -1373,10 +1372,8 @@ import type {
  * line 2. See the CR-BRAND1 block at the top of this file for why the
  * header uses the short form rather than the full string.
  *
- * `fullCorporateIdentity` is exported for surfaces with more room
- * (page titles, document.title, About panels, attribution chrome).
- * A consumer that needs the entire string does not have to
- * reassemble it from parts.
+ * `applicationNameEn` and `applicationNameAm` provide the full
+ * application display name in the active interface language.
  *
  * These strings are corporate-approved and are NOT part of this
  * file's §"Native-speaker review needed" list — the list holds
