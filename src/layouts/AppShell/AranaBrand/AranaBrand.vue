@@ -428,14 +428,11 @@ names are rendered independently according to the active locale.
     sequence. This item remains open until the compact mark is
     delivered and approved.
 
- 3. alt text — a reviewer's note. An alternative to alt="" would be
-    alt="Maale Arna", which would make the emblem independently
-    meaningful. The current choice is alt="" (decorative), because
-    the corporate name is already rendered as text immediately
-    adjacent. Setting both would produce the reading
-    "Maale Arna Maale Arna ARNA" — the brand name twice. The
-    decision is deliberate; a future CR that reorders the mark
-    (icon-only, no text) must revisit it.
+ 3. alt text — a reviewer's note. The emblem remains decorative
+    (alt="") because the adjacent company and application names provide
+    its accessible meaning in the active locale. Adding a separate
+    emblem label would duplicate that identity. A future icon-only
+    variant must revisit the accessible-name contract.
 
  4. Emblem at mobile — deferred, not rejected. The current CSS hides
     the emblem below 640px because the mobile header budget cannot
