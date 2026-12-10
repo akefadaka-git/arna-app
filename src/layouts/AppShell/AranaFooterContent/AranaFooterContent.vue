@@ -300,7 +300,7 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
    * non-shrinking link list. An auto flex basis plus min-width: 0
    * can shrink long Amharic attribution text to a single glyph.
    */
-  .arana-footer-content__copyright {
+  .arana-footer-content :deep(.arana-footer-content__copyright) {
     flex: 1 1 0;
     min-width: 0;
   }
