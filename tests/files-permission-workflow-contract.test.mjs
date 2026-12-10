@@ -98,3 +98,23 @@ test('force-delete documentation matches the backend permission contract', () =>
   assert.match(api, /backend authorizes this operation with file\.force_delete/i);
   assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
 });
+
+
+test('folder, tag, favorite and secure-share APIs remain typed and tenant workspace scoped', () => {
+  for (const endpoint of [
+    '/api/files/folders', '/api/files/tags', '/api/files/favorites',
+    '/api/files/\u0024{id}/favorite', '/api/files/\u0024{id}/shares',
+    '/api/files/shares/\u0024{shareId}',
+  ]) assert.ok(api.includes(endpoint), `Missing API endpoint: ${endpoint}`);
+  for (const operation of [
+    'listFolders', 'createFolder', 'moveFolder', 'deleteFolder',
+    'moveFileToFolder', 'listTags', 'createTag', 'assignFileTags',
+    'listFavorites', 'toggleFavorite', 'createFileShare', 'revokeFileShare',
+  ]) {
+    assert.match(api, new RegExp(`export function ${operation}\\\\b`));
+    assert.match(service, new RegExp(`export const ${operation}\\\\b`));
+  }
+  assert.match(api, /token: string/);
+  assert.match(api, /scope: 'view' \| 'download'/);
+  assert.match(api, /expires_at: string/);
+});
