@@ -77,7 +77,7 @@ async function capture(): Promise<void> {
     recordDateTime.value = '';
     await load();
   } catch (error) {
-    actionError.value = error instanceof Error ? error.message : labels.value.loadError;
+    actionError.value = labels.value.loadError;
   } finally {
     busyAction.value = null;
   }
@@ -116,7 +116,7 @@ async function reconcile(snapshot: GovernanceElectionSourceSnapshot): Promise<vo
 
   busyAction.value = `reconcile-${snapshot.id}`;
   try {
-    const result = await reconcileElectionSourceSnapshot(electionId.value, snapshot.id, reason);
+    await reconcileElectionSourceSnapshot(electionId.value, snapshot.id, reason);
     actionMessage.value = labels.value.actionSuccess;
     reasons[snapshot.id] = '';
     await load();
