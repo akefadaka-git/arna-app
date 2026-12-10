@@ -1531,14 +1531,21 @@ export const arnaShellLabels: AppShellLabels = {
  * directly — a workspace user does not see a "back to workspace" entry
  * (they are already there).
  */
-export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  {
-    id: 'logout',
-    label: 'ውጣ',
-    icon: 'log-out',
-    variant: 'danger',
-  },
-];
+export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
+  const labels = locale === 'am'
+    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', logout: 'ውጣ' }
+    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', logout: 'Sign out' };
+
+  return [
+    { id: 'profile', label: labels.profile, icon: 'user-round' },
+    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal' },
+    { id: 'security', label: labels.security, icon: 'shield-check' },
+    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger' },
+  ];
+}
+
+/** Amharic defaults retained for consumers that have not adopted locale-aware items. */
+export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = getArnaUserMenuItems('am');
 
 /**
  * The portal shares the standard logout-only user menu. Cross-platform
