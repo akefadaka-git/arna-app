@@ -33,6 +33,7 @@ const mapWidget = readFileSync(new URL('../src/public-site/components/CorporateM
 const homeStatus = readFileSync(new URL('../src/public-site/components/CorporateHomeStatus.vue', import.meta.url), 'utf8');
 const publicHtaccess = readFileSync(new URL('../public/.htaccess', import.meta.url), 'utf8');
 const publicWorkflow = readFileSync(new URL('../.github/workflows/public-site-a4.yml', import.meta.url), 'utf8');
+const publicLinks = readFileSync(new URL('../src/features/public-site/public-links.ts', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -203,8 +204,10 @@ test('public website shell composes independently reusable header, sidebar, foot
     assert.ok(layout.includes(`<${component}`), `layout does not render ${component}`);
   }
   assert.doesNotMatch(header, /CorporateApplicationLinks|ThemePreferenceControl/);
-  assert.match(header, /AUTHENTICATED_PLATFORM_HOSTS/);
-  assert.match(header, /!isAuthenticatedPlatformLink\(item\.href\)/);
+  assert.match(header, /resolvePublicNavigationHref/);
+  assert.match(publicLinks, /AUTHENTICATED_PLATFORM_HOSTS/);
+  assert.match(publicLinks, /resolveCorporateMediaUrl/);
+  assert.match(publicLinks, /api\.maalearna\.com\.et/);
   assert.match(header, /navigation\?: readonly PublicLayoutLink\[\]/);
   assert.match(header, /showBrand\?: boolean/);
   assert.match(sidebar, /groups\?: readonly SidebarGroup\[\]/);
@@ -275,6 +278,8 @@ test('public corporate navigation and footer never fall back to mixed-language l
   assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
   assert.match(sidebar, /return value\?\.\[props\.locale\] \|\| ''/);
   assert.match(sidebar, /Boolean\(label\(entry\.label\)\)/);
+  assert.match(footer, /resolvePublicNavigationHref/);
+  assert.match(sidebar, /resolvePublicNavigationHref/);
 });
 
 
