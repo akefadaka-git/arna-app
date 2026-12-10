@@ -261,7 +261,10 @@ function navigate(item: SearchNavItem): void {
     >
       <ol>
         <li v-for="(crumb, index) in breadcrumbs" :key="`${crumb.path}-${index}`">
-          <span :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined">{{ crumb.label }}</span>
+          <span
+            :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
+            :data-testid="index === breadcrumbs.length - 1 ? 'app-header-breadcrumb-current' : undefined"
+          >{{ crumb.label }}</span>
           <BaseIcon v-if="index < breadcrumbs.length - 1" name="chevron-right" size="xs" aria-hidden="true" />
         </li>
       </ol>
