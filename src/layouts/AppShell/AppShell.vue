@@ -1009,7 +1009,7 @@ function onMaintenanceDismiss(): void {
   }
 }
 
- .app-shell__aside-calendar {
+.app-shell__aside-calendar {
   display: flex;
   flex-direction: column;
   gap: var(--arna-space-2);
