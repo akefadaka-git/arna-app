@@ -85,6 +85,15 @@ test('file workspace renders tenant-scoped storage usage analytics', () => {
   assert.match(list, /loadStorageSummary\(\)/);
 });
 
+
+test('file list sorting and file-type filters are sent to the API', () => {
+  assert.match(list, /order_by:\s*sortBy\.value/);
+  assert.match(list, /order_direction:\s*sortDirection\.value/);
+  assert.match(list, /extension:\s*extensionFilter\.value/);
+  assert.match(list, /data-testid="files-list-view-type"/);
+  assert.match(list, /data-testid="files-list-view-sort-direction"/);
+});
+
 test('force-delete documentation matches the backend permission contract', () => {
   assert.match(api, /backend authorizes this operation with file\.force_delete/i);
   assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
