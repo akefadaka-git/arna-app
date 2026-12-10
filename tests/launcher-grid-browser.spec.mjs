@@ -68,7 +68,7 @@ for (const locale of locales) {
     const searchBox = await search.boundingBox();
     expect(searchBox.height).toBeGreaterThanOrEqual(48);
 
-    const categoryGroup = page.getByRole('group', { name: 'የመድብ ምድብ' });
+    const categoryGroup = page.getByRole('group', { name: 'በምድብ ይምረጡ' });
     await expect(categoryGroup).toBeVisible();
     const categoryButtons = categoryGroup.getByRole('button');
     for (let index = 0; index < await categoryButtons.count(); index += 1) {
@@ -81,12 +81,12 @@ for (const locale of locales) {
     await page.keyboard.press('Tab');
     await expect(categoryButtons.first()).toBeFocused();
 
-    await categoryGroup.getByRole('button', { name: 'Governance' }).click();
+    await categoryGroup.getByRole('button', { name: 'አስተዳደር' }).click();
     await expect(page.getByTestId('launcher-tile-root')).toHaveCount(2);
     await expect(page.getByRole('link', { name: /Administration/ })).toBeVisible();
     await search.fill('does-not-exist');
     await expect(page.getByTestId('launcher-grid-root')).toHaveAttribute('data-state', 'no-results');
-    await expect(page.getByText('ምንም ውጤት አልተገኘም')).toBeVisible();
+    await expect(page.getByText('የሚዛመዱ አፕሊኬሽኖች የሉም')).toBeVisible();
     await categoryGroup.getByRole('button', { name: 'ሁሉም' }).click();
     await search.clear();
     await expect(page.getByTestId('launcher-tile-root')).toHaveCount(5);
@@ -102,7 +102,7 @@ for (const locale of locales) {
     expect(transitionDuration.split(',').every((duration) => ['0s', '0.01ms'].includes(duration.trim()))).toBeTruthy();
 
     await page.emulateMedia({ forcedColors: 'active' });
-    await page.locator('[data-testid="launcher-tile-root"]').first().focus();
+    await page.keyboard.press('Tab');
     const focusStyle = await page.locator('[data-testid="launcher-tile-root"]').first().evaluate((node) => getComputedStyle(node).outlineStyle);
     expect(focusStyle).not.toBe('none');
   });
