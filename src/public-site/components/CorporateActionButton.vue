@@ -9,7 +9,7 @@ const props = withDefaults(defineProps<{
   variant?: 'primary' | 'secondary' | 'quiet';
   external?: boolean;
 }>(), { variant: 'primary', external: false });
-const safeHref = computed(() => resolveCorporateMediaUrl(props.href));
+const safeHref = computed(() => /^#[A-Za-z][A-Za-z0-9_-]*$/.test(props.href.trim()) ? props.href.trim() : resolveCorporateMediaUrl(props.href));
 const isInternal = computed(() => safeHref.value.startsWith('/') && !safeHref.value.startsWith('//'));
 </script>
 
