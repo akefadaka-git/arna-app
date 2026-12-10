@@ -48,13 +48,13 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-identity')).toBeVisible();
     await expect(page.getByTestId('app-header-tagline')).toBeVisible();
     await expect(page.getByTestId('app-header-breadcrumbs')).toBeVisible();
-    await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\\S/);
-    await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\\S/);
+    await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\S/);
+    await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
     await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
     await expect(page.getByTestId('language-selector-am')).toBeVisible();
     await expect(page.getByTestId('language-selector-en')).toBeVisible();
     await expect(page.getByTestId('language-selector').locator('[aria-pressed="true"]')).toHaveCount(1);
-    await expect(page.locator('.app-shell__header-tooltip').first()).toHaveAttribute('data-tooltip', /\\S/);
+    await expect(page.locator('.app-shell__header-tooltip').first()).toHaveAttribute('data-tooltip', /\S/);
 
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
     await expect(page.getByTestId('arna-brand-application')).toContainText('ዓርና');
