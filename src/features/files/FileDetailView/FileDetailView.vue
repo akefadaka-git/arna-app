@@ -656,7 +656,7 @@ function actionsFor() {
   if (authStore.permissions.includes('file.delete')) {
     actions.push({ key: 'delete', label: props.labels.actionDelete, icon: 'close', variant: 'danger' as const });
   }
-  if (authStore.permissions.includes('file.force_delete')) {
+  if (file.value?.deleted_at != null && authStore.permissions.includes('file.force_delete')) {
     actions.push({ key: 'force-delete', label: props.labels.actionForceDelete, icon: 'close', variant: 'danger' as const });
   }
   return actions;
