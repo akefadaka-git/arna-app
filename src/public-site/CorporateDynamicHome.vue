@@ -110,16 +110,24 @@ async function load(): Promise<void> {
   error.value = false;
   document.documentElement.lang = locale.value;
   try {
-    const [home, publishedPages] = await Promise.all([
-      fetchCorporateHome(locale.value),
-      fetchCorporatePages(locale.value),
-    ]);
+    const home = await fetchCorporateHome(locale.value);
     page.value = home;
-    pages.value = publishedPages.filter((item) => item.page_key !== 'home');
 
-    const results = await Promise.allSettled(
-      feedTypes.map((type) => fetchCorporateEntries(type, locale.value)),
-    );
+    if (!home) {
+      pages.value = [];
+      entryCollections.value = {};
+      feedFailures.value = {};
+      contributorContent.value = [];
+      contributorContentFailed.value = false;
+      applyHomepageSeo(home);
+      return;
+    }
+
+    const [publishedPages, results] = await Promise.all([
+      fetchCorporatePages(locale.value).catch(() => []),
+      Promise.allSettled(feedTypes.map((type) => fetchCorporateEntries(type, locale.value))),
+    ]);
+    pages.value = publishedPages.filter((item) => item.page_key !== 'home');
     entryCollections.value = Object.fromEntries(feedTypes.map((type, index) => [
       type,
       results[index].status === 'fulfilled' ? results[index].value : [],
