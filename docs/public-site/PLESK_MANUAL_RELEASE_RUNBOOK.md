@@ -115,7 +115,7 @@ php artisan db:seed --class=CorporateSiteBaselineSeeder --force
 
 Do not run this from an HTTP request, a temporary public script, SSH or an unapproved command runner. If Plesk cannot safely invoke the PHP 8.3 Artisan command, stop and use an approved hosting-provider method.
 
-Verify the eight records in Admin Console. Existing page keys are intentionally preserved; if a page already exists, inspect it rather than expecting the seeder to replace it.
+Verify the eight records in Admin Console. Existing page keys are intentionally preserved; if a page already exists, inspect it rather than expecting the seeder to replace it. The baseline seeder leaves `created_by` unset, so an authorized platform administrator can review and approve these system-seeded pages. For later user-authored drafts, the API prevents the author from approving their own version; use a different authorized reviewer.
 
 ## 5. Review, approve and publish
 
