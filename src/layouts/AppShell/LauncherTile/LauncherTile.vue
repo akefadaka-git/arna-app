@@ -22,7 +22,10 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const locale = useLocaleStore();
 
-const identity = computed(() => {\n  const candidate = getApplicationIdentity(props.application.slug);\n  return isAuthenticatedApplicationIdentity(candidate) ? candidate : undefined;\n});
+const identity = computed(() => {
+  const candidate = getApplicationIdentity(props.application.slug);
+  return isAuthenticatedApplicationIdentity(candidate) ? candidate : undefined;
+});
 const displayName = computed<string>(() => {
   const am = props.application.name_am;
   const en = props.application.name_en;
