@@ -20,6 +20,10 @@ test('shareholder detail client requests dividend history and ledger entries', (
   assert.match(api, /include_entries: true/);
   assert.match(panel, /holding\.entries\?\.length/);
   assert.match(panel, /finance\.entity\.view/);
+  assert.match(panel, /listShareholderMeetingAttendance/);
+  assert.match(panel, /listProxyAuthorizations\(props\.shareholderId\)/);
+  assert.match(panel, /meeting\.attendance_status/);
+  assert.match(panel, /proxy\.reference_code/);
 });
 
 test('related activity links GA, proxies, elections and dividends with legal voting guard', () => {
