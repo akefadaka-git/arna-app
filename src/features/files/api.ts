@@ -408,3 +408,65 @@ export function listVersions(
 export function getLatestVersion(id: number): Promise<FileResource> {
   return api.get<FileResource>(`/api/files/${id}/latest`);
 }
+
+// Tenant workspace organization and personal file tools.
+export interface FileFolderResource {
+  readonly id: number;
+  readonly tenant_id: number;
+  readonly parent_id: number | null;
+  readonly name: string;
+}
+export interface FileTagResource {
+  readonly id: number;
+  readonly tenant_id: number;
+  readonly name: string;
+  readonly color?: string | null;
+}
+export interface FileShareRequest {
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+  readonly password?: string;
+  readonly max_accesses?: number;
+}
+export interface FileShareResource {
+  readonly id: number;
+  readonly token: string;
+  readonly scope: 'view' | 'download';
+  readonly expires_at: string;
+}
+export function listFolders(): Promise<readonly FileFolderResource[]> {
+  return api.get<readonly FileFolderResource[]>('/api/files/folders');
+}
+export function createFolder(payload: { name: string; parent_id?: number | null }): Promise<FileFolderResource> {
+  return api.post<FileFolderResource>('/api/files/folders', payload);
+}
+export function moveFolder(id: number, parent_id: number | null): Promise<unknown> {
+  return api.put<unknown>(`/api/files/folders/${id}/move`, { parent_id });
+}
+export function deleteFolder(id: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/files/folders/${id}`);
+}
+export function moveFileToFolder(id: number, folder_id: number | null): Promise<unknown> {
+  return api.put<unknown>(`/api/files/${id}/folder`, { folder_id });
+}
+export function listTags(): Promise<readonly FileTagResource[]> {
+  return api.get<readonly FileTagResource[]>('/api/files/tags');
+}
+export function createTag(payload: { name: string; color?: string }): Promise<FileTagResource> {
+  return api.post<FileTagResource>('/api/files/tags', payload);
+}
+export function assignFileTags(id: number, tag_ids: readonly number[]): Promise<unknown> {
+  return api.put<unknown>(`/api/files/${id}/tags`, { tag_ids });
+}
+export function listFavorites(): Promise<readonly FileResource[]> {
+  return api.get<readonly FileResource[]>('/api/files/favorites');
+}
+export function toggleFavorite(id: number): Promise<{ favorite: boolean }> {
+  return api.put<{ favorite: boolean }>(`/api/files/${id}/favorite`, {});
+}
+export function createFileShare(id: number, payload: FileShareRequest): Promise<FileShareResource> {
+  return api.post<FileShareResource>(`/api/files/${id}/shares`, payload);
+}
+export function revokeFileShare(shareId: number): Promise<unknown> {
+  return api.delete<unknown>(`/api/files/shares/${shareId}`);
+}
