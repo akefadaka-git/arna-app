@@ -19,7 +19,7 @@ const viewports = [
 
 function contrastRatio(foreground, background) {
   const channels = (value) => {
-    const match = value.match(/[\\d.]+/g)?.slice(0, 3).map(Number);
+    const match = value.match(/[\d.]+/g)?.slice(0, 3).map(Number);
     if (!match || match.length !== 3) throw new Error('Unsupported color value: ' + value);
     return match.map((channel) => {
       const normalized = channel / 255;
