@@ -287,7 +287,7 @@ import { useLocaleStore } from '@/stores/locale';
 import { provideMyShareholder } from './useMyShareholder';
 
 import {
-  arnaShellLabels as arnaShellLabels,
+  getArnaShellLabels,
   getArnaUserMenuItems,
   portalNavItems,
 } from '@/router/shell-labels';
@@ -295,6 +295,7 @@ import {
 const router = useRouter();
 const localeStore = useLocaleStore();
 const userMenuItems = computed(() => getArnaUserMenuItems(localeStore.locale));
+const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
 
 /*
  * Provide the identity state once for every portal page. Auto-loads on
@@ -386,7 +387,7 @@ async function onUserMenuSelect(payload: { id: string }): Promise<void> {
   <AppShell
     :nav-items="portalNavItems"
     :user-menu-items="userMenuItems"
-    :labels="arnaShellLabels"
+    :labels="shellLabels"
     :footer-version="footerVersion"
     @user-menu-select="onUserMenuSelect"
   >
