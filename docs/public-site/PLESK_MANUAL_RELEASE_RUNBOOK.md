@@ -49,9 +49,18 @@ If an approved API runtime release is part of this deployment:
 php artisan migrate --force
 ```
 
-5. Verify migration status and API health before restoring normal traffic.
+5. Verify migration status.
+6. Through Plesk Scheduled Tasks with PHP 8.3, apply the narrow platform-admin CMS permission grant:
 
-If the API code and schema are already current, do not redeploy or rerun migrations solely because the frontend widget library changed.
+```sh
+php artisan db:seed --class=CorporateSiteAdminRolePermissionSeeder --force
+```
+
+This idempotent seeder grants only `public-content.review` to the existing `platform_admin` role. It does not assign roles to users, grant the permission to `tenant_admin`, alter other role grants, or publish content. The existing administrator account must retain its `platform_admin` assignment and active tenant membership. Sign out and back in after the grant so the session refreshes its permission snapshot.
+
+7. Verify API health and authenticated Admin Console access before restoring normal traffic. Confirm the Corporate Website and Public Content launchers appear for the platform administrator.
+
+If the API code and schema are already current, do not redeploy or rerun migrations solely because the frontend widget library changed. The targeted permission seeder is still required once if the existing `platform_admin` role lacks `public-content.review`.
 
 ## 3. Install the verified public-site artifact
 
