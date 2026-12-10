@@ -41,6 +41,9 @@ const preferences = reactive<AccountPreferences>({
   dashboard: { default_view: 'overview' },
 });
 const password = reactive({ current_password: '', password: '', password_confirmation: '' });
+const showCurrentPassword = ref(false);
+const showNewPassword = ref(false);
+const showConfirmedPassword = ref(false);
 
 const copy = computed(() => isAm.value ? {
   title: 'መለያ ማዕከል',
@@ -74,6 +77,8 @@ const copy = computed(() => isAm.value ? {
   revoke: 'ክፍለ ጊዜውን ዝጋ',
   noSessions: 'የተመዘገቡ የመሣሪያ ክፍለ ጊዜዎች የሉም።',
   loading: 'በመጫን ላይ…',
+  showPassword: 'የይለፍ ቃሉን አሳይ',
+  hidePassword: 'የይለፍ ቃሉን ደብቅ',
 } : {
   title: 'Account center',
   subtitle: 'Manage your personal information, preferences and security settings.',
@@ -106,6 +111,8 @@ const copy = computed(() => isAm.value ? {
   revoke: 'Revoke session',
   noSessions: 'No recognized device sessions.',
   loading: 'Loading…',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
 });
 
 function setTab(value: AccountTab): void {
@@ -283,9 +290,12 @@ onMounted(load);
     <section v-if="!loading && tab === 'security'" class="account-center__panel">
       <div class="account-center__section-heading"><h2>{{ copy.security }}</h2></div>
       <form class="account-center__fields" @submit.prevent="changePassword">
-        <label class="account-center__field--wide">{{ copy.currentPassword }}<input v-model="password.current_password" type="password" autocomplete="current-password" required /></label>
-        <label>{{ copy.newPassword }}<input v-model="password.password" type="password" minlength="6" autocomplete="new-password" required /></label>
-        <label>{{ copy.confirmPassword }}<input v-model="password.password_confirmation" type="password" minlength="6" autocomplete="new-password" required /></label>
+        <label class="account-center__field--wide">{{ copy.currentPassword }}<input v-model="password.current_password" :type="showCurrentPassword ? 'text' : 'password'" autocomplete="current-password" required /></label>
+        <button class="account-center__reveal" type="button" :aria-pressed="showCurrentPassword" @click="showCurrentPassword = !showCurrentPassword">{{ showCurrentPassword ? copy.hidePassword : copy.showPassword }}</button>
+        <label>{{ copy.newPassword }}<input v-model="password.password" :type="showNewPassword ? 'text' : 'password'" minlength="6" autocomplete="new-password" required /></label>
+        <button class="account-center__reveal" type="button" :aria-pressed="showNewPassword" @click="showNewPassword = !showNewPassword">{{ showNewPassword ? copy.hidePassword : copy.showPassword }}</button>
+        <label>{{ copy.confirmPassword }}<input v-model="password.password_confirmation" :type="showConfirmedPassword ? 'text' : 'password'" minlength="6" autocomplete="new-password" required /></label>
+        <button class="account-center__reveal" type="button" :aria-pressed="showConfirmedPassword" @click="showConfirmedPassword = !showConfirmedPassword">{{ showConfirmedPassword ? copy.hidePassword : copy.showPassword }}</button>
         <div class="account-center__field--wide"><button class="account-center__primary" type="submit" :disabled="saving">{{ copy.changePassword }}</button></div>
       </form>
 
@@ -331,6 +341,7 @@ onMounted(load);
 .account-center__primary{margin-top:var(--arna-space-5);border:0;border-radius:var(--arna-radius-md);background:var(--arna-color-action-primary);color:var(--arna-color-text-inverse);padding:var(--arna-space-3) var(--arna-space-5);font:inherit;font-weight:800;cursor:pointer;box-shadow:var(--arna-shadow-elevation-1)}
 .account-center__primary:hover{background:var(--arna-color-action-primary-hover)}
 .account-center__primary:disabled,.account-center__session button:disabled{opacity:.55;cursor:wait}
+.account-center__reveal{justify-self:start;border:0;background:transparent;color:var(--arna-color-action-link);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
 .account-center__message{padding:var(--arna-space-3) var(--arna-space-4);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-info);color:var(--arna-color-text-info)}
 .account-center__message--error{background:var(--arna-color-surface-danger);color:var(--arna-color-text-danger)}
 .account-center__message--success{background:var(--arna-color-surface-success);color:var(--arna-color-text-success)}
