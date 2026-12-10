@@ -32,6 +32,7 @@ const metricGrid = readFileSync(new URL('../src/public-site/components/Corporate
 const mapWidget = readFileSync(new URL('../src/public-site/components/CorporateMapWidget.vue', import.meta.url), 'utf8');
 const homeStatus = readFileSync(new URL('../src/public-site/components/CorporateHomeStatus.vue', import.meta.url), 'utf8');
 const publicHtaccess = readFileSync(new URL('../public/.htaccess', import.meta.url), 'utf8');
+const publicWorkflow = readFileSync(new URL('../.github/workflows/public-site-a4.yml', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -281,4 +282,14 @@ test('public CSP allows only the approved API media origin and OpenStreetMap map
   assert.match(publicHtaccess, /frame-src 'self' https:\/\/api\.maalearna\.com\.et https:\/\/www\.openstreetmap\.org/);
   assert.match(publicHtaccess, /frame-ancestors 'none'/);
   assert.doesNotMatch(publicHtaccess, /https:\/\/\*/);
+});
+
+
+test('public A4 builds and uploads an immutable package from the exact PR head SHA', () => {
+  assert.match(publicWorkflow, /github\.event\.pull_request\.head\.sha/);
+  assert.match(publicWorkflow, /ref: \$\{\{ steps\.source\.outputs\.sha \}\}/);
+  assert.match(publicWorkflow, /test "\$actual" = "\$EXPECTED_SHA"/);
+  assert.match(publicWorkflow, /dist-public\/RELEASE_SOURCE\.txt|dist-public\/SHA256SUMS/);
+  assert.match(publicWorkflow, /arna-public-site-plesk-\$\{\{ steps\.source\.outputs\.sha \}\}/);
+  assert.match(publicWorkflow, /actions\/upload-artifact/);
 });
