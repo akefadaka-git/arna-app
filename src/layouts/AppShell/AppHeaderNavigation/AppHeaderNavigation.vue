@@ -214,7 +214,7 @@ function navigate(item: SearchNavItem): void {
 </script>
 
 <template>
-  <div ref="navigationRoot" class="app-header-navigation" data-testid="app-header-navigation">
+  <div ref="navigationRoot" class="app-header-navigation" :class="`app-header-navigation--${props.mode}`" data-testid="app-header-navigation">
     <nav
       v-if="props.mode !== 'search' && breadcrumbs.length"
       :aria-label="labels.breadcrumb"
@@ -308,7 +308,13 @@ function navigate(item: SearchNavItem): void {
   gap: var(--arna-space-3);
   min-width: 0;
   width: 100%;
+  justify-content: space-between;
+}
+.app-header-navigation--search {
   justify-content: flex-end;
+}
+.app-header-navigation--breadcrumbs {
+  justify-content: flex-start;
 }
 .app-header-navigation__breadcrumbs {
   min-width: 0;
