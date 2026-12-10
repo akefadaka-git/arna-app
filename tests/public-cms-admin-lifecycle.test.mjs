@@ -239,3 +239,15 @@ test('Admin Console dashboard exposes bilingual, permission-gated corporate CMS 
   assert.match(adminLabels, /public-content\.review/);
   assert.match(authStore, /function hasPermission\(/);
 });
+
+
+test('empty corporate page register explains the safe baseline draft bootstrap', () => {
+  for (const requirement of [
+    'corporate-cms-empty-state',
+    'No corporate pages have been loaded',
+    'php artisan db:seed --class=CorporateSiteBaselineSeeder',
+    'inserts only missing pages',
+    'does not approve or publish anything',
+    'independent review before publication',
+  ]) assert.ok(admin.includes(requirement), 'CMS empty state is missing ' + requirement);
+});
