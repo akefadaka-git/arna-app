@@ -286,11 +286,27 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
 }
 
 @media (min-width: 900px) {
+  /*
+   * Use an explicit two-column grid for the attribution and link group.
+   * Flex sizing allowed the nested component root to collapse to zero
+   * width even when the outer footer slot had ample room. The minmax
+   * track guarantees a real text column; the links retain intrinsic width.
+   */
   .arana-footer-content {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
     gap: var(--arna-space-4);
+  }
+
+  .arana-footer-content :deep(.arana-footer-content__copyright) {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+
+  .arana-footer-content__links {
+    width: auto;
   }
 }
 

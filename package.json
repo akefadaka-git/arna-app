@@ -54,7 +54,9 @@
     "test:a4-file-uploader-browser": "playwright test tests/a4-file-uploader-browser.spec.mjs",
     "analyze:imports": "node scripts/build-application-import-graph.mjs",
     "test:brand-identity-contract": "node --test tests/brand-identity-contract.test.mjs",
+    "test:brand-app-identities": "node --test tests/brand-app-identities.test.mjs",
     "test:app-shells-browser": "playwright test tests/app-shells-browser.spec.mjs",
+    "test:launcher-app-shell-browser": "playwright test tests/launcher-app-shell-browser.spec.mjs",
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
@@ -76,6 +78,7 @@
     "build:finance": "npm run type-check && vite build --mode finance && node scripts/prepare-static-build.mjs finance",
     "test:finance-host-contract": "node --test tests/finance-host-contract.test.mjs",
     "test:launcher-grid-enhancement": "node --test tests/launcher-grid-enhancement.test.mjs",
+    "test:launcher-grid-browser": "playwright test tests/launcher-grid-browser.spec.mjs",
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs"
