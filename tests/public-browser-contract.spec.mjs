@@ -218,6 +218,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveURL(/locale=am/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'am');
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት።');
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await expect(page.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
   });
 
@@ -290,6 +291,8 @@ test.describe('ARNA public site browser contract', () => {
         for (const host of ['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et']) {
           await expect(publicHeader.locator('a[href*="' + host + '"]')).toHaveCount(0);
         }
+        const menuToggle = publicHeader.getByRole('button', { name: 'Open navigation menu' });
+        if (await menuToggle.isVisible()) await menuToggle.click();
         await expect(publicHeader.getByRole('navigation')).toBeVisible();
       }
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -323,7 +326,7 @@ test.describe('ARNA public site browser contract', () => {
         await expect(page.locator('h1')).toContainText('ስለ ድርጅቱ');
       } else if (routePath === '/en/content/news/story') {
         await expect(page.locator('h1')).toContainText('ARNA News Story');
-        await page.getByRole('link', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'አማርኛ' }).click();
         await expect(page).toHaveURL(/\/am\/content\/news\/story-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('የARNA ዜና');
