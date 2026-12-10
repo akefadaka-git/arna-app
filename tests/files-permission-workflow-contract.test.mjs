@@ -76,6 +76,15 @@ test('new file versions upload through the dedicated API and reload the selected
   assert.match(api, /\/api\/files\/\$\{id\}\/versions/);
 });
 
+
+test('file workspace renders tenant-scoped storage usage analytics', () => {
+  assert.match(api, /\/api\/files\/storage/);
+  assert.match(service, /filesApi\.getStorageSummary\(\)/);
+  assert.match(list, /storageSummary\.active_files/);
+  assert.match(list, /storageSummary\.trashed_files/);
+  assert.match(list, /loadStorageSummary\(\)/);
+});
+
 test('force-delete documentation matches the backend permission contract', () => {
   assert.match(api, /backend authorizes this operation with file\.force_delete/i);
   assert.doesNotMatch(api, /FileService::forceDelete\(\)[\s\S]{0,180}checks the file\.delete permission/i);
