@@ -291,10 +291,9 @@ export function removeFile(id: number): Promise<void> {
 /**
  * Permanently delete a file. Irreversible.
  *
- * See Unit 14.1's docblock on forceDeleteFile: the backend checks the
- * file.delete permission, not file.force_delete. The UI should gate on
- * file.force_delete per §7.3.1 and accept the possibility of a 403 if
- * the user lacks file.delete.
+ * The backend authorizes this operation with file.force_delete; the
+ * UI gates the action on the same permission. The API remains the
+ * final authorization authority.
  */
 export function forceRemoveFile(id: number): Promise<void> {
   return filesApi.forceDeleteFile(id).then(() => undefined);
