@@ -64,12 +64,11 @@ async function removeSelectedFolder(): Promise<void> {
   if (!window.confirm('ይህን ባዶ አቃፊ መሰረዝ ይፈልጋሉ?')) return;
   busy.value = true; error.value = '';
   try {
-    await deleteFolder(folderActionId.value);
+    const deletedFolderId = folderActionId.value;
+    await deleteFolder(deletedFolderId);
+    if (selectedFolderId.value === deletedFolderId) selectedFolderId.value = null;
+    if (folderMoveParentId.value === deletedFolderId) folderMoveParentId.value = null;
     folderActionId.value = null;
-    folderMoveParentId.value = null;
-    if (selectedFolderId.value !== null && !folders.value.some(folder => folder.id === selectedFolderId.value)) {
-      selectedFolderId.value = null;
-    }
     await refresh();
   } catch { error.value = 'አቃፊው ባዶ ካልሆነ ወይም መሰረዝ ካልተፈቀደ ሊሰረዝ አይችልም።'; }
   finally { busy.value = false; }
