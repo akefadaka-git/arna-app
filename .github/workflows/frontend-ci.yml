@@ -194,7 +194,7 @@ jobs:
           echo "Launcher gate: rendered responsive grid, identity tiles and WCAG 2.2 AA"
           LAUNCHER_GRID_URL=http://127.0.0.1:4175/tests/fixtures/launcher-grid.html npm run test:launcher-grid-browser
           echo "AppShell-mounted launcher gate: real desktop content width and all WCAG 2.2 AA Axe findings"
-          LAUNCHER_APP_SHELL_URL=http://127.0.0.1:4175/tests/fixtures/launcher-app-shell.html npm run test:launcher-app-shell-browser
+          APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:launcher-app-shell-browser
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash
         run: |
