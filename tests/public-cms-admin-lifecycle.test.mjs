@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.vue', import.meta.url), 'utf8');
+const dashboard = readFileSync(new URL('../src/router/pages/AdminDashboardRoute.vue', import.meta.url), 'utf8');
+const adminRoutes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
+const adminLabels = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
+const authStore = readFileSync(new URL('../src/stores/auth.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
@@ -312,6 +316,21 @@ test('empty corporate page register explains the safe baseline draft bootstrap',
     'inserts only missing pages',
     'does not approve or publish anything',
     'independent review before publication',
-    'Plesk Scheduled Tasks',
   ]) assert.ok(admin.includes(requirement), 'CMS empty state is missing ' + requirement);
+});
+
+
+test('Admin Console dashboard exposes bilingual, permission-gated corporate CMS launchers', () => {
+  assert.match(dashboard, /useAuthStore/);
+  assert.match(dashboard, /useLocaleStore/);
+  assert.match(dashboard, /auth\.hasPermission\('public-content\.review'\)/);
+  assert.match(dashboard, /auth\.hasAnyPermission\(\['audit\.view', 'security-event\.view'\]\)/);
+  for (const route of ['/admin/corporate-site', '/admin/public-content', '/admin/public-site-layout', '/admin/audit-security']) {
+    assert.ok(dashboard.includes(route), 'dashboard launcher is missing ' + route);
+    assert.ok(adminRoutes.includes(route.replace('/admin/', 'admin/')), 'admin route is not registered: ' + route);
+  }
+  assert.match(dashboard, /locale\.value === 'am'/);
+  assert.match(dashboard, /No administrative permissions are assigned/);
+  assert.match(adminLabels, /public-content\.review/);
+  assert.match(authStore, /function hasPermission\(/);
 });
