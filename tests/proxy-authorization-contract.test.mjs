@@ -538,7 +538,7 @@ test('governance operations dashboard is reviewer-only and reconciles status and
   assert.match(view, /@click="setReviewerStatusFilter\('correction_requested'\)"/);
   assert.match(view, /@click="setReviewerStatusFilter\('reviewed'\)"/);
   assert.match(view, /rows\.value = props\.reviewMode \? await listProxyAuthorizations\(\) : await listMyProxyAuthorizations\(\)/);
-  assert.match(api, /listProxyAuthorizations\(\): Promise<readonly ProxyAuthorization\[\]>/);
+  assert.match(api, /listProxyAuthorizations\(shareholderId\?: number\): Promise<readonly ProxyAuthorization\[\]>/);
   assert.match(workspaceRoutes, /governance\/proxies/);
   assert.match(workspaceRoutes, /governance\.proxy\.view/);
 });
