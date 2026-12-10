@@ -202,14 +202,12 @@ export interface ListFilesResult {
  */
 export interface ListFilesQuery {
   readonly page?: number;
-  readonly per_page?: number;
   readonly search?: string;
   readonly status?: string;
   readonly is_public?: boolean;
   readonly extension?: string;
   readonly order_by?: string;
   readonly order_direction?: 'asc' | 'desc';
-  readonly per_page?: number;
   readonly date_from?: string;
   readonly date_to?: string;
   readonly [key: string]: string | number | boolean | undefined;
@@ -355,8 +353,7 @@ export function forceDeleteFile(id: number): Promise<unknown> {
 /**
  * POST /api/files/{id}/restore — restore a soft-deleted file.
  *
- * The backend checks the file.delete permission for this action (per
- * FileService::restore()).
+ * The backend requires the dedicated file.restore permission.
  */
 export function restoreFile(id: number): Promise<FileResource> {
   return api.post<FileResource>(`/api/files/${id}/restore`, {});
