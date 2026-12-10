@@ -1386,6 +1386,7 @@ export const aranaBrandLabels = {
   companyNameEn: 'Maale Arna Share Company',
   companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር',
   applicationNameEn: 'Maale Arna Smart System',
+  applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
   applicationShortNameEn: 'ARNA',
   applicationShortNameAm: 'ዓርና',
   tagline: {
