@@ -260,10 +260,12 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
+import type { Component } from 'vue';
 import { RouterLink } from 'vue-router';
 import { composeDocumentTitle } from '@/core/document-title';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
+import { FileCheck, Globe, PanelsTopLeft, ShieldCheck } from 'lucide-vue-next';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -274,17 +276,17 @@ const locale = computed(() => localeStore.locale);
 
 const adminModules = computed(() => {
   const am = locale.value === 'am';
-  const items: Array<{ id: string; to: string; title: string; description: string; icon: string }> = [];
+  const items: Array<{ id: string; to: string; title: string; description: string; icon: Component }> = [];
 
   if (auth.hasPermission('public-content.review')) {
     items.push(
-      { id: 'corporate-site', to: '/admin/corporate-site', title: am ? 'የድርጅት ድረ-ገጽ' : 'Corporate website', description: am ? 'ገጾችን፣ የመነሻ ገጽ ክፍሎችን፣ ዜናዎችንና የሚዲያ ይዘቶችን ያስተዳድሩ።' : 'Manage corporate pages, homepage sections, news and media content.', icon: 'globe' },
-      { id: 'public-content', to: '/admin/public-content', title: am ? 'ይፋዊ ይዘት ግምገማ' : 'Public content review', description: am ? 'የህዝብ ግቤቶችንና የአርትዖት ጥያቄዎችን ይገምግሙ።' : 'Review public submissions and editorial moderation queues.', icon: 'file-check' },
-      { id: 'public-site-layout', to: '/admin/public-site-layout', title: am ? 'የድረ-ገጽ አቀማመጥ' : 'Website layout', description: am ? 'የህዝብ ድረ-ገጹን ራስጌ፣ አሰሳ፣ ጎን አሞሌና ግርጌ ያዋቅሩ።' : 'Configure the public website header, navigation, sidebar and footer.', icon: 'panels-top-left' },
+      { id: 'corporate-site', to: '/admin/corporate-site', title: am ? 'የድርጅት ድረ-ገጽ' : 'Corporate website', description: am ? 'ገጾችን፣ የመነሻ ገጽ ክፍሎችን፣ ዜናዎችንና የሚዲያ ይዘቶችን ያስተዳድሩ።' : 'Manage corporate pages, homepage sections, news and media content.', icon: Globe },
+      { id: 'public-content', to: '/admin/public-content', title: am ? 'ይፋዊ ይዘት ግምገማ' : 'Public content review', description: am ? 'የህዝብ ግቤቶችንና የአርትዖት ጥያቄዎችን ይገምግሙ።' : 'Review public submissions and editorial moderation queues.', icon: FileCheck },
+      { id: 'public-site-layout', to: '/admin/public-site-layout', title: am ? 'የድረ-ገጽ አቀማመጥ' : 'Website layout', description: am ? 'የህዝብ ድረ-ገጹን ራስጌ፣ አሰሳ፣ ጎን አሞሌና ግርጌ ያዋቅሩ።' : 'Configure the public website header, navigation, sidebar and footer.', icon: PanelsTopLeft },
     );
   }
   if (auth.hasAnyPermission(['audit.view', 'security-event.view'])) {
-    items.push({ id: 'audit-security', to: '/admin/audit-security', title: am ? 'ኦዲት እና ደህንነት' : 'Audit and security', description: am ? 'የኦዲት መዝገቦችንና የደህንነት ክስተቶችን ይመልከቱ።' : 'Inspect audit records and security events.', icon: 'shield-check' });
+    items.push({ id: 'audit-security', to: '/admin/audit-security', title: am ? 'ኦዲት እና ደህንነት' : 'Audit and security', description: am ? 'የኦዲት መዝገቦችንና የደህንነት ክስተቶችን ይመልከቱ።' : 'Inspect audit records and security events.', icon: ShieldCheck });
   }
   return items;
 });
@@ -379,7 +381,7 @@ onMounted(() => {
           class="admin-dashboard-route__module-link"
           :data-testid="'admin-module-' + module.id"
         >
-          <span class="admin-dashboard-route__module-icon" aria-hidden="true">{{ module.icon === 'globe' ? '◎' : module.icon === 'file-check' ? '✓' : module.icon === 'panels-top-left' ? '▤' : '◇' }}</span>
+          <component :is="module.icon" class="admin-dashboard-route__module-icon" :size="21" :stroke-width="1.8" aria-hidden="true" />
           <span class="admin-dashboard-route__module-copy">
             <strong>{{ module.title }}</strong>
             <span>{{ module.description }}</span>
@@ -499,7 +501,7 @@ onMounted(() => {
 }
 
 .admin-dashboard-route__module-link:focus-visible {
-  outline: 3px solid var(--arna-color-focus-ring);
+  outline: 3px solid var(--arna-color-state-focus-ring);
   outline-offset: 3px;
 }
 
