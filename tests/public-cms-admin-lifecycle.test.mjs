@@ -270,6 +270,8 @@ test('public corporate navigation and footer never fall back to mixed-language l
   assert.match(header, /aria-expanded="menuOpen"/);
   assert.match(footer, /return value\?\.\[props\.locale\] \|\| ''/);
   assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
+  assert.match(sidebar, /return value\?\.\[props\.locale\] \|\| ''/);
+  assert.match(sidebar, /Boolean\(label\(entry\.label\)\)/);
 });
 
 
