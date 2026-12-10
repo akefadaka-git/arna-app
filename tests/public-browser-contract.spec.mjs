@@ -207,6 +207,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveURL(/locale=en/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.locator('#about-title')).toContainText('About Maale Arna');
     await expect(page.locator('#community-responsibility-title')).toContainText('Community Responsibility');
@@ -316,7 +317,7 @@ test.describe('ARNA public site browser contract', () => {
 
       if (routePath === '/en/about') {
         await expect(page.locator('h1')).toContainText('About the Company');
-        await page.getByRole('link', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'አማርኛ' }).click();
         await expect(page).toHaveURL(/\/am\/about-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('ስለ ድርጅቱ');
