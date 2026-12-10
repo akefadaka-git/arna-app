@@ -348,6 +348,12 @@ test('App Finance workspace interoperates with the pinned API over real authenti
   expect(dividendHistory.body?.success).toBe(true);
   expect(Array.isArray(dividendHistory.body?.data)).toBe(true);
 
+  const deniedDividendHistory = await requestApi(
+    page, fixtureConfig.limitedToken,
+    '/api/shareholders/' + fixtureConfig.shareholderId + '/dividends',
+  );
+  expect(deniedDividendHistory.status).toBe(403);
+
   const foreignDividendHistory = await requestApi(
     page, fixtureConfig.ownerToken,
     '/api/shareholders/' + fixtureConfig.foreignShareholderId + '/dividends',
