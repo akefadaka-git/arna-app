@@ -165,8 +165,6 @@ const navigationBreadcrumbs = computed(() => {
 
 const breadcrumbs = computed(() => {
   const fromNavigation = navigationBreadcrumbs.value;
-  if (fromNavigation.length) return fromNavigation;
-
   const fromMeta = route.matched
     .map((record) => {
       const meta = record.meta as Record<string, unknown>;
@@ -179,6 +177,14 @@ const breadcrumbs = computed(() => {
       return { label: localized, path: record.path };
     })
     .filter((item): item is { label: string; path: string } => item !== null);
+
+  if (fromNavigation.length) {
+    const lastNavigationPath = fromNavigation[fromNavigation.length - 1]?.path;
+    const currentPage = fromMeta[fromMeta.length - 1];
+    return currentPage && currentPage.path !== lastNavigationPath
+      ? [...fromNavigation, currentPage]
+      : fromNavigation;
+  }
   if (fromMeta.length) return fromMeta;
 
   const segments = route.path.split('/').filter(Boolean);
