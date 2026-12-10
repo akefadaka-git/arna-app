@@ -479,6 +479,7 @@ function onToggleClick(): void {
           variant="ghost"
           size="sm"
           :aria-label="mobileMenuLabel"
+          :title="mobileMenuLabel"
           aria-haspopup="dialog"
           data-testid="app-header-mobile-toggle"
           @click="onToggleClick"
