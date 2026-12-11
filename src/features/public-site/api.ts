@@ -64,13 +64,15 @@ export interface CorporatePublicEntry {
   readonly summary: string;
   readonly body: string;
   readonly asset_url: string | null;
+  readonly asset_mime?: string | null;
+  readonly asset_size?: number | null;
   readonly seo?: { readonly title?: string; readonly description?: string; readonly canonical_url?: string; readonly robots?: string; readonly og_image?: string } | null;
   readonly published_at: string | null;
 }
 
-export async function fetchCorporateEntries(type: string, locale: CorporateLocale = 'am'): Promise<CorporatePublicEntry[]> {
+export async function fetchCorporateEntries(type: string, locale: CorporateLocale = 'am', perPage = 12): Promise<CorporatePublicEntry[]> {
   const result = await api.get<{ items: CorporatePublicEntry[] }>(`/api/public/site/content/${encodeURIComponent(type)}`, {
-    params: { locale, per_page: 12 },
+    params: { locale, per_page: Math.min(Math.max(perPage, 1), 50) },
   });
   return result.items;
 }
