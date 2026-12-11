@@ -31,7 +31,7 @@ const pageComponents = computed(() => {
     return component && component.visible !== false ? [component] : [];
   });
 });
-const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
+const headerSticky = false;
 const showLocaleSwitcher = computed(() => layoutConfig.value?.header.show_locale_switcher !== false);
 const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
 const sidebarEnabled = computed(() => layoutConfig.value?.sidebar.enabled === true && visibleSidebarGroups.value.length > 0);
