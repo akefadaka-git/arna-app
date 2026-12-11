@@ -54,6 +54,21 @@ const router = createRouter({
       component: LegalDocumentRoute,
     },
     {
+      path: '/:locale(am|en)/media/:collection(gallery|slides|videos)',
+      name: 'public-media-collection',
+      component: () => import('@/public-site/CorporateContentDirectoryRoute.vue'),
+    },
+    {
+      path: '/:locale(am|en)/media',
+      name: 'public-media-directory',
+      component: () => import('@/public-site/CorporateContentDirectoryRoute.vue'),
+    },
+    {
+      path: '/:locale(am|en)/:collection(news|announcements|blog)',
+      name: 'public-editorial-directory',
+      component: () => import('@/public-site/CorporateContentDirectoryRoute.vue'),
+    },
+    {
       path: '/:locale(am|en)/content/:type/:slug',
       name: 'public-corporate-entry',
       component: CorporateEntryRoute,
