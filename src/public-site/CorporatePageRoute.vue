@@ -5,7 +5,7 @@ import { fetchCorporatePage, fetchCorporatePages, type CorporateLocale, type Cor
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import CorporatePageArticle from '@/public-site/components/CorporatePageArticle.vue';
-import CorporatePageNavigation from '@/public-site/components/CorporatePageNavigation.vue';
+import CorporateHomeNavigation from '@/public-site/components/CorporateHomeNavigation.vue';
 import CorporatePageState from '@/public-site/components/CorporatePageState.vue';
 
 const route = useRoute();
@@ -84,10 +84,7 @@ onMounted(() => void loadPage());
 <template>
   <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
     <template #navigation>
-      <CorporatePageNavigation
-        :locale="locale"
-        :pages="pages"
-      />
+      <CorporateHomeNavigation :locale="locale" :sections="[]" :pages="pages" />
     </template>
     <div class="corporate-page-route">
       <div id="page-content" class="site-container" aria-live="polite" tabindex="-1">

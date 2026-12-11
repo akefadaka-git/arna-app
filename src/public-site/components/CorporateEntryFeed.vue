@@ -12,7 +12,8 @@ export interface CorporateFeedGroup {
 }
 
 const props = defineProps<{ groups: readonly CorporateFeedGroup[]; locale: CorporateLocale }>();
-const visibleGroups = computed(() => props.groups.filter((group) => group.entries.length > 0 || group.failed));
+const visibleGroups = computed(() => props.groups.filter((group) => ['news', 'announcement', 'blog'].includes(group.type) && (group.entries.length > 0 || group.failed)).slice(0, 3));
+const directoryPath = (type: string): string => type === 'announcement' ? `/${props.locale}/announcements` : `/${props.locale}/${type}`;
 </script>
 
 <template>
@@ -20,7 +21,7 @@ const visibleGroups = computed(() => props.groups.filter((group) => group.entrie
     <div class="content-section__inner">
       <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
       <div v-if="group.entries.length" class="content-grid">
-        <article v-for="entry in group.entries" :key="entry.public_id" class="content-card">
+        <article v-for="entry in group.entries.slice(0, 3)" :key="entry.public_id" class="content-card">
           <img v-if="entry.asset_url && group.type === 'media'" :src="entry.asset_url" :alt="entry.title" loading="lazy">
           <h3>{{ entry.title }}</h3>
           <p>{{ entry.summary || entry.body }}</p>
@@ -30,6 +31,7 @@ const visibleGroups = computed(() => props.groups.filter((group) => group.entrie
       </div>
       <p v-else-if="group.failed" class="section-note" role="status">{{ locale === 'am' ? 'ይዘቱን ለጊዜው ማምጣት አልተቻለም።' : 'This content feed is temporarily unavailable.' }}</p>
       <p v-else class="section-note">{{ locale === 'am' ? 'በአሁኑ ጊዜ የተጸደቀ ይዘት የለም።' : 'No approved content is currently published.' }}</p>
+      <RouterLink class="content-section__all" :to="directoryPath(group.type)">{{ locale === 'am' ? 'ሁሉንም ይመልከቱ' : 'View all' }} <span aria-hidden="true">↗</span></RouterLink>
     </div>
   </section>
 </template>
@@ -46,6 +48,6 @@ const visibleGroups = computed(() => props.groups.filter((group) => group.entrie
 .content-card img{width:100%;height:auto;object-fit:cover;border-radius:.7rem}
 .content-card a{color:inherit;text-decoration:none}
 .content-card a:hover{text-decoration:underline}
-.section-note{color:var(--arna-public-text-secondary);font-size:.9rem;line-height:1.6}
+.section-note{color:var(--arna-public-text-secondary);font-size:.9rem;line-height:1.6}\n.content-section__all{display:inline-flex;margin-top:1.2rem;padding:.7rem 1rem;border:1px solid var(--arna-public-border-subtle);border-radius:999px;text-decoration:none;font-weight:700}
 @media(max-width:760px){.content-section{padding-inline:1rem}}
 </style>

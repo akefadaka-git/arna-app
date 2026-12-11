@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -13,14 +14,19 @@ const props = withDefaults(defineProps<{
   locale: CorporateLocale;
   columns?: readonly FooterColumn[];
   copyright?: Partial<Record<CorporateLocale, string>>;
+  socialLinks?: readonly PublicLayoutLink[];
+  showSocial?: boolean;
 }>(), {
   columns: () => [],
   copyright: () => ({}),
+  socialLinks: () => [],
+  showSocial: false,
 });
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
   return value?.[props.locale] || '';
 }
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
+const visibleSocialLinks = computed(() => props.showSocial ? props.socialLinks.filter((item) => item.visible !== false && Boolean(label(item.label)) && /^https:\/\//i.test(publicHref(item))) : []);
 function isInternal(href: string): boolean {
   return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#');
 }
@@ -37,6 +43,9 @@ function isInternal(href: string): boolean {
         </template>
       </section>
     </div>
+    <nav v-if="visibleSocialLinks.length" class="public-site-layout__social" :aria-label="locale === 'am' ? 'ማኅበራዊ ሚዲያ' : 'Social media links'">
+      <a v-for="item in visibleSocialLinks" :key="item.id" :href="publicHref(item)" target="_blank" rel="noopener noreferrer" :aria-label="label(item.label)">{{ label(item.label) }}</a>
+    </nav>
     <nav :aria-label="locale === 'am' ? 'የግርጌ አሰሳ' : 'Footer navigation'">
       <RouterLink to="/legal">{{ locale === 'am' ? 'ሕጋዊ መረጃ' : 'Legal information' }}</RouterLink>
       <span aria-hidden="true">·</span>
@@ -49,6 +58,8 @@ function isInternal(href: string): boolean {
 <style scoped>
 .public-site-layout__footer{width:100%;margin-top:auto;border-color:var(--arna-public-border-subtle);border-style:solid;border-width:1px 0 0;padding:var(--arna-space-4) clamp(1rem,4vw,3rem);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .public-site-layout__footer nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.public-site-layout__footer nav:not(.public-site-layout__social) a{display:inline-flex;align-items:center;min-height:2rem;padding:.3rem .45rem;line-height:1.25}
+.public-site-layout__social{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.public-site-layout__social a{display:inline-flex;align-items:center;min-height:2.4rem;padding:.5rem .8rem;border:1px solid var(--arna-public-border-subtle);border-radius:999px;text-decoration:none;font-size:.85rem;font-weight:700}.public-site-layout__social a:hover{background:var(--arna-public-surface)}
 .public-site-layout__footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1.5rem;flex:1}
 .public-site-layout__footer-columns section{display:grid;align-content:start;gap:.35rem}
 .public-site-layout__footer-columns h2{font-size:.9rem;margin:0 0 .25rem}

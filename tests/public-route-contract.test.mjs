@@ -13,6 +13,9 @@ test('public entry registers the complete public route set', async () => {
     "path: '/verify'",
     "path: '/legal'",
     "path: '/legal/:slug'",
+    "path: '/:locale(am|en)/media/:collection(gallery|slides|videos)'",
+    "path: '/:locale(am|en)/media'",
+    "path: '/:locale(am|en)/:collection(news|announcements|blog)'",
     "path: '/:pathMatch(.*)*'",
     "redirect: '/'",
   ]) {
@@ -36,6 +39,30 @@ test('public entry does not import authenticated application bootstrapping', asy
   assert.match(source, /createWebHistory\(\s*import\.meta\.env\.BASE_URL\s*\)/);
   assert.ok(source.includes('.use(router)'), 'Public entry must install the independent router');
   assert.ok(source.includes(".mount('#app')"), 'Public entry must mount into the public root');
+});
+
+test('public editorial and media collections have dedicated directory routes', async () => {
+  const entry = await read('../public-entry/main.ts');
+  const directory = await read('../src/public-site/CorporateContentDirectoryRoute.vue');
+  for (const collection of ['news', 'announcements', 'blog', 'gallery', 'slides', 'videos']) {
+    assert.ok(entry.includes(collection), `Missing public collection route: ${collection}`);
+  }
+  assert.match(directory, /fetchCorporateEntries/);
+  assert.match(directory, /asset_mime/);
+  assert.match(directory, /gallery/);
+  assert.match(directory, /application\/pdf/);
+  assert.match(directory, /video\/mp4/);
+});
+
+test('official social links are configured in administration and rendered only from approved HTTPS layout data', async () => {
+  const footer = await read('../src/layouts/PublicSiteFooter.vue');
+  const layout = await read('../src/layouts/PublicSiteLayout.vue');
+  const manager = await read('../src/router/pages/AdminPublicLayoutManagerRoute.vue');
+  assert.match(footer, /visibleSocialLinks/);
+  assert.match(footer, /noopener noreferrer/);
+  assert.match(layout, /social-links/);
+  assert.match(manager, /social_links/);
+  assert.ok(manager.includes('https://'), 'social destinations must use HTTPS');
 });
 
 test('public corporate header reuses the canonical ARNA brand component', async () => {

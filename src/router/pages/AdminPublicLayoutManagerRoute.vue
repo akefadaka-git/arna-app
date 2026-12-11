@@ -26,7 +26,7 @@ type LayoutDraft = {
   schema_version: 1;
   header: { sticky: boolean; show_brand: boolean; show_locale_switcher: boolean; show_search: boolean; navigation: LinkDraft[] };
   sidebar: { enabled: boolean; position: 'start' | 'end'; width: 'narrow' | 'normal' | 'wide'; groups: { id: string; title: LocaleLabel; links: LinkDraft[] }[] };
-  footer: { columns: { id: string; title: LocaleLabel; links: LinkDraft[] }[]; show_contact: boolean; show_social: boolean; copyright: LocaleLabel };
+  footer: { columns: { id: string; title: LocaleLabel; links: LinkDraft[] }[]; show_contact: boolean; show_social: boolean; social_links: LinkDraft[]; copyright: LocaleLabel };
   theme: { content_width: 'narrow' | 'wide' | 'full'; density: 'compact' | 'comfortable' | 'spacious'; radius: 'small' | 'medium' | 'large' };
   components: { id: string; type: string; visible: boolean; content: { am: ComponentLocaleDraft; en: ComponentLocaleDraft } }[];
   page_templates: Record<string, string[]>;
@@ -47,13 +47,13 @@ const defaultLink = (id: string, am: string, en: string, href: string): LinkDraf
 function baseline(): LayoutDraft {
   return {
     schema_version: 1,
-    header: { sticky: true, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [
+    header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [
       defaultLink('home', 'መነሻ', 'Home', '/'),
       defaultLink('legal', 'ሕጋዊ መረጃ', 'Legal', '/legal'),
       defaultLink('verify', 'ማረጋገጫ', 'Verification', '/verify'),
     ] },
     sidebar: { enabled: false, position: 'start', width: 'normal', groups: [] },
-    footer: { columns: [], show_contact: false, show_social: false, copyright: { am: 'መብቱ በሕግ የተጠበቀ ነው', en: 'All rights reserved' } },
+    footer: { columns: [], show_contact: false, show_social: false, social_links: [], copyright: { am: 'መብቱ በሕግ የተጠበቀ ነው', en: 'All rights reserved' } },
     theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
     components: [],
     page_templates: {},
@@ -102,9 +102,11 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
     delete value.page_templates[path];
   }
   value.header.show_brand = true;
+  value.header.sticky = false;
   value.header.navigation = (value.header.navigation ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
   value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
+  value.footer.social_links = (value.footer.social_links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   const emptyComponentLocale = (): ComponentLocaleDraft => ({ title: '', body: '', image_url: '', image_alt: '', media_url: '', media_mime: '', media_caption: '', cta_label: '', cta_url: '' });
   value.components = (value.components ?? []).map((item) => ({ ...item, visible: item.visible ?? true, content: { am: { ...emptyComponentLocale(), ...(item.content?.am ?? {}) }, en: { ...emptyComponentLocale(), ...(item.content?.en ?? {}) } } }));
   return value;
@@ -161,6 +163,11 @@ function addSidebarGroup(): void {
   const id = `group-${Date.now()}`;
   draft.value.sidebar.groups.push({ id, title: { am: 'የአሰሳ ቡድን', en: 'Navigation group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
   draft.value.sidebar.enabled = true;
+}
+function addSocialLink(): void {
+  const id = `social-${Date.now()}`;
+  draft.value.footer.social_links.push(defaultLink(id, 'Facebook', 'Facebook', 'https://'));
+  draft.value.footer.show_social = true;
 }
 function addFooterColumn(): void {
   const id = `footer-${Date.now()}`;
@@ -335,7 +342,7 @@ watch([previewLocale, templateRoute], () => {
         <section class="layout-manager__editor" aria-label="Layout properties">
           <template v-if="activeRegion === 'header'">
             <h2>Header and navigation</h2>
-            <label><input v-model="draft.header.sticky" type="checkbox"> Sticky header</label>
+            <p class="layout-manager__locked" role="note">The public corporate header is intentionally non-sticky to preserve page context and avoid covering content while scrolling.</p>
             <p class="layout-manager__locked" role="note">Corporate brand is mandatory and uses the shared ARNA brand component on every public page.</p>
             <label><input v-model="draft.header.show_locale_switcher" type="checkbox"> Show language switcher</label>
             <p class="layout-manager__hint">Search controls remain disabled until a published public search service is available.</p>
@@ -359,8 +366,14 @@ watch([previewLocale, templateRoute], () => {
           </template>
           <template v-else-if="activeRegion === 'footer'">
             <h2>Footer configuration</h2>
-            <p>Contact and social destinations remain hidden until approved public contact details are supplied. Add verified HTTPS links as footer columns.</p>
-            <p class="layout-manager__hint">Add verified social destinations as HTTPS links in footer columns.</p>
+            <p>Configure the official public contact destinations and verified social channels. Only HTTPS social URLs are displayed on the public site.</p>
+            <label class="layout-manager__toggle"><input v-model="draft.footer.show_social" type="checkbox"> Show social media links in the public footer</label>
+            <div v-for="(item, index) in draft.footer.social_links" :key="item.id" class="layout-manager__item">
+              <div class="layout-manager__item-head"><strong>Social channel {{ index + 1 }}</strong><button type="button" @click="draft.footer.social_links.splice(index, 1)">Remove channel</button></div>
+              <div class="layout-manager__fields"><label>Channel / Amharic label<input v-model="item.label.am" placeholder="Facebook"></label><label>Channel / English label<input v-model="item.label.en" placeholder="Facebook"></label><label class="layout-manager__wide">Official HTTPS URL<input v-model="item.href" type="url" placeholder="https://www.facebook.com/official-page"></label></div>
+            </div>
+            <button type="button" @click="addSocialLink">Add social channel</button>
+            <p class="layout-manager__hint">Use only verified official organization accounts. Unverified or non-HTTPS destinations are not displayed.</p>
             <div class="layout-manager__fields"><label>Amharic copyright<input v-model="draft.footer.copyright.am"></label><label>English copyright<input v-model="draft.footer.copyright.en"></label></div>
             <div v-for="(column, index) in draft.footer.columns" :key="column.id" class="layout-manager__item">
               <div class="layout-manager__item-head"><strong>Footer column {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" :aria-label="`Move footer column ${index + 1} up`" @click="moveItem(draft.footer.columns, index, -1)">↑</button><button type="button" :disabled="index === draft.footer.columns.length - 1" :aria-label="`Move footer column ${index + 1} down`" @click="moveItem(draft.footer.columns, index, 1)">↓</button><button type="button" @click="draft.footer.columns.splice(index, 1)">Remove column</button></div></div>

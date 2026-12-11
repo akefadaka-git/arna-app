@@ -5,6 +5,7 @@ import { fetchCorporateEntry, type CorporateLocale, type CorporatePublicEntry } 
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import CorporateMediaAsset from '@/public-site/components/CorporateMediaAsset.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -65,7 +66,8 @@ onMounted(() => void load());
       <section v-else-if="failed || !entry" role="status"><h1>{{ locale === 'am' ? 'ይዘቱ አልተገኘም' : 'Content not found' }}</h1><RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'ወደ መነሻ ይመለሱ' : 'Return home' }}</RouterLink></section>
       <article v-else class="corporate-entry">
         <p class="eyebrow">{{ entry.type }}</p><h1>{{ entry.title }}</h1><p v-if="entry.summary">{{ entry.summary }}</p>
-        <img v-if="entry.asset_url && entry.type === 'media'" :src="entry.asset_url" :alt="entry.title" loading="lazy" />
+        <img v-if="entry.asset_url && entry.asset_mime?.startsWith('image/')" :src="entry.asset_url" :alt="entry.title" loading="lazy" />
+        <CorporateMediaAsset v-if="entry.asset_url && (entry.asset_mime === 'video/mp4' || entry.asset_mime === 'application/pdf')" :url="entry.asset_url" :mime="entry.asset_mime || ''" :alt="entry.title" :caption="entry.title" :locale="locale" />
         <div class="corporate-entry__body">{{ entry.body }}</div>
         <time v-if="entry.published_at" :datetime="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</time>
       </article>
