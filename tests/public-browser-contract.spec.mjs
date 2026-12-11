@@ -337,7 +337,7 @@ test.describe('ARNA public site browser contract', () => {
         await expect(page).toHaveURL(/\/contribute\?locale=en$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
         await expect(page.locator('h1')).toContainText('Submit content');
-        await page.getByRole('button', { name: 'አማርኛ' }).click();
+        await page.getByRole('link', { name: 'አማርኛ' }).click();
         await expect(page).toHaveURL(/\/contribute$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('ይዘት ያቅርቡ');
