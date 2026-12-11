@@ -62,7 +62,7 @@ test('official social links are configured in administration and rendered only f
   assert.match(footer, /noopener noreferrer/);
   assert.match(layout, /social-links/);
   assert.match(manager, /social_links/);
-  assert.match(manager, /https:\\/\\//);
+  assert.ok(manager.includes('https://'), 'social destinations must use HTTPS');
 });
 
 test('public corporate header reuses the canonical ARNA brand component', async () => {
