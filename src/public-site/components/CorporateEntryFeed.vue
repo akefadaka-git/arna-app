@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import type { CorporateLocale, CorporatePublicEntry } from '@/features/public-site/api';
 
