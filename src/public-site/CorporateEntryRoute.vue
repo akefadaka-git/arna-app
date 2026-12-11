@@ -67,7 +67,7 @@ onMounted(() => void load());
       <article v-else class="corporate-entry">
         <p class="eyebrow">{{ entry.type }}</p><h1>{{ entry.title }}</h1><p v-if="entry.summary">{{ entry.summary }}</p>
         <img v-if="entry.asset_url && entry.asset_mime?.startsWith('image/')" :src="entry.asset_url" :alt="entry.title" loading="lazy" />
-        <CorporateMediaAsset v-if="entry.asset_url && (entry.asset_mime === 'video/mp4' || entry.asset_mime === 'application/pdf')" :url="entry.asset_url" :mime="entry.asset_mime" :alt="entry.title" :caption="entry.title" :locale="locale" />
+        <CorporateMediaAsset v-if="entry.asset_url && (entry.asset_mime === 'video/mp4' || entry.asset_mime === 'application/pdf')" :url="entry.asset_url" :mime="entry.asset_mime || ''" :alt="entry.title" :caption="entry.title" :locale="locale" />
         <div class="corporate-entry__body">{{ entry.body }}</div>
         <time v-if="entry.published_at" :datetime="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</time>
       </article>
