@@ -102,6 +102,7 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
     delete value.page_templates[path];
   }
   value.header.show_brand = true;
+  value.header.sticky = false;
   value.header.navigation = (value.header.navigation ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
   value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
@@ -341,7 +342,7 @@ watch([previewLocale, templateRoute], () => {
         <section class="layout-manager__editor" aria-label="Layout properties">
           <template v-if="activeRegion === 'header'">
             <h2>Header and navigation</h2>
-            <label><input v-model="draft.header.sticky" type="checkbox"> Sticky header</label>
+            <p class="layout-manager__locked" role="note">The public corporate header is intentionally non-sticky to preserve page context and avoid covering content while scrolling.</p>
             <p class="layout-manager__locked" role="note">Corporate brand is mandatory and uses the shared ARNA brand component on every public page.</p>
             <label><input v-model="draft.header.show_locale_switcher" type="checkbox"> Show language switcher</label>
             <p class="layout-manager__hint">Search controls remain disabled until a published public search service is available.</p>
