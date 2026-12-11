@@ -47,7 +47,7 @@ const defaultLink = (id: string, am: string, en: string, href: string): LinkDraf
 function baseline(): LayoutDraft {
   return {
     schema_version: 1,
-    header: { sticky: true, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [
+    header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [
       defaultLink('home', 'መነሻ', 'Home', '/'),
       defaultLink('legal', 'ሕጋዊ መረጃ', 'Legal', '/legal'),
       defaultLink('verify', 'ማረጋገጫ', 'Verification', '/verify'),
