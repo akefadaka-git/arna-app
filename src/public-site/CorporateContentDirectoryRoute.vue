@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { composeDocumentTitle } from '@/core/document-title';
 import { fetchCorporateEntries, type CorporateLocale, type CorporatePublicEntry } from '@/features/public-site/api';
@@ -8,6 +8,7 @@ import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 
 type Collection = 'news' | 'announcements' | 'blog' | 'media' | 'gallery' | 'slides' | 'videos';
 const route = useRoute();
+const router = useRouter();
 const locale = ref<CorporateLocale>('am');
 const entries = ref<CorporatePublicEntry[]>([]);
 const loading = ref(true);
@@ -45,6 +46,10 @@ const visibleEntries = computed(() => {
   if (collection.value === 'videos') return entries.value.filter((entry) => mime(entry) === 'video/mp4');
   return entries.value;
 });
+async function switchLocale(): Promise<void> {
+  const nextLocale: CorporateLocale = locale.value === 'am' ? 'en' : 'am';
+  await router.push({ path: route.path.replace(/^\/(am|en)/, `/${nextLocale}`) });
+}
 async function load(): Promise<void> {
   const lang = route.params.locale;
   if (lang !== 'am' && lang !== 'en') { failed.value = true; loading.value = false; return; }
