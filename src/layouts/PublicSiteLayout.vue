@@ -86,6 +86,8 @@ onMounted(async () => {
       :locale="locale"
       :columns="layoutConfig?.footer.columns ?? []"
       :copyright="layoutConfig?.footer.copyright ?? {}"
+      :social-links="layoutConfig?.footer.social_links ?? []"
+      :show-social="layoutConfig?.footer.show_social === true"
     />
   </div>
 </template>
