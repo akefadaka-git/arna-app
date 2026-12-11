@@ -37,10 +37,12 @@ test('homepage is an orchestrator composed from independently testable public mo
   assert.doesNotMatch(home, /<article v-for="item in contributorContent"/);
 });
 
-test('homepage modules preserve CMS visibility rules, Amharic/English navigation and empty states', () => {
-  assert.match(navigation, /community_responsibility/);
-  assert.match(navigation, /section\.content\.visible !== false/);
-  assert.match(navigation, /sectionContent\(section\)\.nav_label/);
+test('homepage navigation uses concise page and editorial routes instead of section anchors', () => {
+  assert.match(navigation, /RouterLink/);
+  assert.match(navigation, /announcements/);
+  assert.match(navigation, /blog/);
+  assert.match(navigation, /media/);
+  assert.doesNotMatch(navigation, /href="\`#/);
   assert.match(navigation, /locale === 'am'/);
   assert.match(pageContent, /CorporateContentRenderer/);
   assert.match(pageContent, /community-responsibility/);
