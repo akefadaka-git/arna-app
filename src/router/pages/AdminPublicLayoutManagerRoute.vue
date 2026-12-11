@@ -163,7 +163,11 @@ function addSidebarGroup(): void {
   draft.value.sidebar.groups.push({ id, title: { am: 'የአሰሳ ቡድን', en: 'Navigation group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
   draft.value.sidebar.enabled = true;
 }
-function addSocialLink(): void {\n  const id = `social-${Date.now()}`;\n  draft.value.footer.social_links.push(defaultLink(id, 'Facebook', 'Facebook', 'https://'));\n  draft.value.footer.show_social = true;\n}\nfunction addFooterColumn(): void {
+function addSocialLink(): void {
+  const id = `social-${Date.now()}`;
+  draft.value.footer.social_links.push(defaultLink(id, 'Facebook', 'Facebook', 'https://'));
+  draft.value.footer.show_social = true;
+}\nfunction addFooterColumn(): void {
   const id = `footer-${Date.now()}`;
   draft.value.footer.columns.push({ id, title: { am: 'የአገናኝ ቡድን', en: 'Link group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
 }
