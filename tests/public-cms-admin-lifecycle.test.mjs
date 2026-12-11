@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const admin = readFileSync(new URL('../src/router/pages/AdminCorporateSiteRoute.vue', import.meta.url), 'utf8');
+const dashboard = readFileSync(new URL('../src/router/pages/AdminDashboardRoute.vue', import.meta.url), 'utf8');
+const adminRoutes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
+const adminLabels = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
+const authStore = readFileSync(new URL('../src/stores/auth.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/public-site/admin-api.ts', import.meta.url), 'utf8');
 const publicApi = readFileSync(new URL('../src/features/public-site/api.ts', import.meta.url), 'utf8');
 const pageRoute = readFileSync(new URL('../src/public-site/CorporatePageRoute.vue', import.meta.url), 'utf8');
@@ -24,6 +28,16 @@ const publicEntry = readFileSync(new URL('../public-entry/index.html', import.me
 const feed = readFileSync(new URL('../src/public-site/components/CorporateEntryFeed.vue', import.meta.url), 'utf8');
 const inquiryForm = readFileSync(new URL('../src/public-site/components/CorporateInquiryForm.vue', import.meta.url), 'utf8');
 const opportunityForm = readFileSync(new URL('../src/public-site/components/CorporateOpportunityForm.vue', import.meta.url), 'utf8');
+const abstractArtwork = readFileSync(new URL('../src/public-site/components/CorporateAbstractArtwork.vue', import.meta.url), 'utf8');
+const sectionHeading = readFileSync(new URL('../src/public-site/components/CorporateSectionHeading.vue', import.meta.url), 'utf8');
+const actionButton = readFileSync(new URL('../src/public-site/components/CorporateActionButton.vue', import.meta.url), 'utf8');
+const featureCard = readFileSync(new URL('../src/public-site/components/CorporateFeatureCard.vue', import.meta.url), 'utf8');
+const metricGrid = readFileSync(new URL('../src/public-site/components/CorporateMetricGrid.vue', import.meta.url), 'utf8');
+const mapWidget = readFileSync(new URL('../src/public-site/components/CorporateMapWidget.vue', import.meta.url), 'utf8');
+const homeStatus = readFileSync(new URL('../src/public-site/components/CorporateHomeStatus.vue', import.meta.url), 'utf8');
+const publicHtaccess = readFileSync(new URL('../public/.htaccess', import.meta.url), 'utf8');
+const publicWorkflow = readFileSync(new URL('../.github/workflows/public-site-a4.yml', import.meta.url), 'utf8');
+const publicLinks = readFileSync(new URL('../src/features/public-site/public-links.ts', import.meta.url), 'utf8');
 
 test('corporate CMS provides a structured bilingual section composer', () => {
   for (const contract of [
@@ -74,7 +88,9 @@ test('corporate page authoring provides a safe bilingual preview of unsaved draf
     assert.ok(admin.includes(contract), `missing draft preview contract: ${contract}`);
   }
   assert.doesNotMatch(admin, /v-html=/, 'draft preview must render untrusted content as text');
-  assert.match(admin, /section\.content\[pagePreviewLocale\]\.items/);
+  assert.match(admin, /<CorporateContentRenderer/);
+  assert.match(admin, /:sections="sectionsDraft"/);
+  assert.match(admin, /:locale="pagePreviewLocale"/);
 });
 
 test('corporate page review offers reasoned rejection and request-changes decisions', () => {
@@ -194,8 +210,12 @@ test('public website shell composes independently reusable header, sidebar, foot
     assert.ok(layout.includes(`<${component}`), `layout does not render ${component}`);
   }
   assert.doesNotMatch(header, /CorporateApplicationLinks|ThemePreferenceControl/);
-  assert.match(header, /AUTHENTICATED_PLATFORM_HOSTS/);
-  assert.match(header, /!isAuthenticatedPlatformLink\(item\.href\)/);
+  assert.match(header, /resolvePublicNavigationHref/);
+  assert.match(publicLinks, /AUTHENTICATED_PLATFORM_HOSTS/);
+  assert.match(publicLinks, /resolveCorporateMediaUrl/);
+  assert.match(publicLinks, /api\.maalearna\.com\.et/);
+  assert.ok(publicLinks.includes('A-Za-z0-9_:.-'));
+  assert.ok(header.includes("href.startsWith('#')"));
   assert.match(header, /navigation\?: readonly PublicLayoutLink\[\]/);
   assert.match(header, /showBrand\?: boolean/);
   assert.match(sidebar, /groups\?: readonly SidebarGroup\[\]/);
@@ -218,4 +238,111 @@ test('public layout consumes the published CMS layout config for header brand, s
     'config.page_template_assignments?.[route.path]',
     'config.template_library?.[assignedTemplate]',
   ]) assert.ok(layout.includes(contract), `public layout does not consume ${contract}`);
+});
+
+
+test('public corporate experience composes reusable branded visual primitives and data-driven widgets', () => {
+  assert.match(renderer, /<CorporateAbstractArtwork/);
+  assert.match(renderer, /<CorporateSectionHeading/);
+  assert.match(renderer, /<CorporateFeatureCard/);
+  assert.match(renderer, /<CorporateMetricGrid/);
+  assert.match(renderer, /<CorporateMapWidget/);
+  assert.match(renderer, /'latitude', 'longitude', 'lat', 'lng', 'lon'/);
+  assert.match(renderer, /<CorporateActionButton/);
+  assert.match(abstractArtwork, /prefers-reduced-motion/);
+  assert.match(sectionHeading, /corporate-section-heading/);
+  assert.match(actionButton, /resolveCorporateMediaUrl/);
+  assert.match(actionButton, /noopener noreferrer/);
+  assert.match(featureCard, /loading="lazy"/);
+  assert.match(metricGrid, /value\(item, 'value'\)/);
+  assert.match(metricGrid, /visibleItems = computed/);
+  assert.ok(home.indexOf('if (!home)') < home.indexOf('feedTypes.map'), 'homepage feeds must not load before a published homepage exists');
+  assert.match(mapWidget, /openstreetmap\.org\/export\/embed\.html/);
+  assert.match(mapWidget, /latitude < -90 \|\| latitude > 90/);
+  assert.match(mapWidget, /longitude < -180 \|\| longitude > 180/);
+  assert.match(mapWidget, /loading="lazy"/);
+  assert.match(homePageContent, /!hasHero/);
+  assert.match(homePageContent, /corporate-home-fallback-hero/);
+  assert.match(homeStatus, /corporate-home-unpublished/);
+  assert.match(feed, /group\.entries\.length > 0 \|\| group\.failed/);
+});
+
+test('Admin CMS edits structured widget data and previews the exact shared public renderer', () => {
+  for (const type of ['metric_grid', 'location_map', 'timeline', 'gallery', 'call_to_action']) {
+    assert.ok(admin.includes(`value="${type}"`), `Admin CMS is missing the ${type} section type`);
+  }
+  for (const field of ['item.value', 'item.label', 'item.latitude', 'item.longitude', 'item.location', 'item.image_url', 'item.url']) {
+    assert.ok(admin.includes(field), `Admin CMS is missing structured widget field ${field}`);
+  }
+  assert.match(admin, /<CorporateContentRenderer/);
+  assert.match(admin, /:sections="sectionsDraft"/);
+  assert.match(admin, /:locale="pagePreviewLocale"/);
+});
+
+test('public corporate navigation and footer never fall back to mixed-language labels', () => {
+  assert.match(header, /return value\[props\.locale\] \|\| ''/);
+  assert.match(header, /menuOpen/);
+  assert.match(header, /aria-expanded="menuOpen"/);
+  assert.match(footer, /return value\?\.\[props\.locale\] \|\| ''/);
+  assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
+  assert.match(sidebar, /return value\?\.\[props\.locale\] \|\| ''/);
+  assert.match(sidebar, /Boolean\(label\(entry\.label\)\)/);
+  assert.match(footer, /resolvePublicNavigationHref/);
+  assert.match(sidebar, /resolvePublicNavigationHref/);
+});
+
+
+test('public CSP allows only the approved API media origin and OpenStreetMap map frame', () => {
+  assert.match(publicHtaccess, /img-src 'self' data: blob: https:\/\/api\.maalearna\.com\.et/);
+  assert.match(publicHtaccess, /media-src 'self' blob: https:\/\/api\.maalearna\.com\.et/);
+  assert.match(publicHtaccess, /frame-src 'self' https:\/\/api\.maalearna\.com\.et https:\/\/www\.openstreetmap\.org/);
+  assert.match(publicHtaccess, /frame-ancestors 'none'/);
+  assert.doesNotMatch(publicHtaccess, /https:\/\/\*/);
+});
+
+
+test('public A4 builds and uploads an immutable package from the exact PR head SHA', () => {
+  assert.match(publicWorkflow, /github\.event\.pull_request\.head\.sha/);
+  assert.match(publicWorkflow, /ref: \$\{\{ steps\.source\.outputs\.sha \}\}/);
+  assert.match(publicWorkflow, /test "\$actual" = "\$EXPECTED_SHA"/);
+  assert.match(publicWorkflow, /dist-public\/RELEASE_SOURCE\.txt|dist-public\/SHA256SUMS/);
+  assert.match(publicWorkflow, /arna-public-site-plesk-\$\{\{ steps\.source\.outputs\.sha \}\}/);
+  assert.match(publicWorkflow, /actions\/upload-artifact/);
+  assert.match(publicWorkflow, /SHA256SUMS\.website/);
+  assert.match(publicWorkflow, /SHA256SUMS\.api-public/);
+});
+
+
+test('empty corporate page register explains the safe baseline draft bootstrap', () => {
+  for (const requirement of [
+    'corporate-cms-empty-state',
+    'No corporate pages have been loaded',
+    'php artisan db:seed --class=CorporateSiteBaselineSeeder --force',
+    'inserts only missing pages',
+    'does not approve or publish anything',
+    'independent review before publication',
+  ]) assert.ok(admin.includes(requirement), 'CMS empty state is missing ' + requirement);
+});
+
+
+test('corporate admin UI excludes legacy MASES identity', () => {
+  assert.doesNotMatch(dashboard, /MASES|ማሴስ/i);
+  assert.doesNotMatch(adminLabels, /MASES|ማሴስ/i);
+});
+
+test('Admin Console dashboard exposes bilingual, permission-gated corporate CMS launchers', () => {
+  assert.match(dashboard, /useAuthStore/);
+  assert.match(dashboard, /useLocaleStore/);
+  assert.match(dashboard, /auth\.hasPermission\('public-content\.review'\)/);
+  assert.match(dashboard, /auth\.hasAnyPermission\(\['audit\.view', 'security-event\.view'\]\)/);
+  for (const route of ['/admin/corporate-site', '/admin/public-content', '/admin/public-site-layout', '/admin/audit-security']) {
+    assert.ok(dashboard.includes(route), 'dashboard launcher is missing ' + route);
+    assert.ok(adminRoutes.includes(route.replace('/admin/', 'admin/')), 'admin route is not registered: ' + route);
+  }
+  assert.match(dashboard, /locale\.value === 'am'/);
+  assert.match(dashboard, /No administrative permissions are assigned/);
+  assert.match(dashboard, /public-content\.review/);
+  assert.match(dashboard, /CorporateSiteAdminRolePermissionSeeder/);
+  assert.match(adminLabels, /public-content\.review/);
+  assert.match(authStore, /function hasPermission\(/);
 });

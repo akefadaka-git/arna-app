@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { fetchCorporatePage, fetchCorporatePages, type CorporateLocale, type CorporateSitePage } from '@/features/public-site/api';
 import { composeDocumentTitle } from '@/core/document-title';
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
@@ -9,11 +9,18 @@ import CorporatePageNavigation from '@/public-site/components/CorporatePageNavig
 import CorporatePageState from '@/public-site/components/CorporatePageState.vue';
 
 const route = useRoute();
+const router = useRouter();
 const page = ref<CorporateSitePage | null>(null);
 const pages = ref<CorporateSitePage[]>([]);
 const loading = ref(true);
 const failed = ref(false);
 const locale = ref<CorporateLocale>('am');
+
+async function switchLocale(): Promise<void> {
+  const nextLocale: CorporateLocale = locale.value === 'am' ? 'en' : 'am';
+  const nextSlug = page.value?.alternate_slug || String(route.params.slug);
+  await router.push(`/${nextLocale}/${nextSlug}`);
+}
 
 async function loadPage(): Promise<void> {
   const routeLocale = route.params.locale;
@@ -75,13 +82,11 @@ onMounted(() => void loadPage());
 </script>
 
 <template>
-  <PublicSiteLayout :locale="locale" corporate>
+  <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
     <template #navigation>
       <CorporatePageNavigation
         :locale="locale"
         :pages="pages"
-        :current-slug="String(route.params.slug)"
-        :alternate-slug="page?.alternate_slug ?? null"
       />
     </template>
     <div class="corporate-page-route">

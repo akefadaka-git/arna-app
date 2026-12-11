@@ -94,7 +94,7 @@ test.describe('ARNA public site browser contract', () => {
     });
 
     await page.goto(baseUrl);
-    await expect(page.getByRole('status')).toContainText('ገና የታተመ ዋና ገጽ የለም');
+    await expect(page.getByRole('status')).toContainText('ይፋዊ ድረ-ገጻችን በመዘጋጀት ላይ ነው');
     await expect(page.getByRole('heading', { name: 'Community Responsibility' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Shared progress.' })).toHaveCount(0);
   });
@@ -207,6 +207,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveURL(/locale=en/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.locator('#about-title')).toContainText('About Maale Arna');
     await expect(page.locator('#community-responsibility-title')).toContainText('Community Responsibility');
@@ -217,6 +218,10 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveURL(/locale=am/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'am');
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት።');
+    const amharicMenuToggle = page.locator('.public-site-layout__menu-toggle');
+    if (await amharicMenuToggle.isVisible() && await amharicMenuToggle.getAttribute('aria-expanded') !== 'true') {
+      await amharicMenuToggle.click();
+    }
     await expect(page.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
   });
 
@@ -280,6 +285,7 @@ test.describe('ARNA public site browser contract', () => {
       { width: 1440, height: 960 },
     ];
     for (const routePath of ['/en/about', '/en/content/news/story', '/contribute']) {
+      await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(new URL(routePath, baseUrl).toString());
       if (routePath !== '/contribute') {
         await expect(page.getByTestId('public-site-layout')).toBeVisible();
@@ -316,13 +322,13 @@ test.describe('ARNA public site browser contract', () => {
 
       if (routePath === '/en/about') {
         await expect(page.locator('h1')).toContainText('About the Company');
-        await page.getByRole('link', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'አማርኛ' }).click();
         await expect(page).toHaveURL(/\/am\/about-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('ስለ ድርጅቱ');
       } else if (routePath === '/en/content/news/story') {
         await expect(page.locator('h1')).toContainText('ARNA News Story');
-        await page.getByRole('link', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'አማርኛ' }).click();
         await expect(page).toHaveURL(/\/am\/content\/news\/story-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('የARNA ዜና');

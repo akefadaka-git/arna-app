@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
+import { computed } from 'vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import type { CorporateLocale, CorporatePublicEntry } from '@/features/public-site/api';
 
@@ -10,11 +11,12 @@ export interface CorporateFeedGroup {
   readonly failed: boolean;
 }
 
-defineProps<{ groups: readonly CorporateFeedGroup[]; locale: CorporateLocale }>();
+const props = defineProps<{ groups: readonly CorporateFeedGroup[]; locale: CorporateLocale }>();
+const visibleGroups = computed(() => props.groups.filter((group) => group.entries.length > 0 || group.failed));
 </script>
 
 <template>
-  <section v-for="group in groups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
+  <section v-for="group in visibleGroups" :key="group.type" class="content-section" :aria-labelledby="`feed-${group.type}`">
     <div class="content-section__inner">
       <h2 :id="`feed-${group.type}`" class="section-title">{{ group.title }}</h2>
       <div v-if="group.entries.length" class="content-grid">

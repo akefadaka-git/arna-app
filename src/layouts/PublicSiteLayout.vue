@@ -65,7 +65,7 @@ onMounted(async () => {
       :navigation="layoutConfig?.header.navigation ?? []"
       @switch-locale="emit('switch-locale')"
     >
-      <template #navigation>
+      <template v-if="$slots.navigation" #navigation>
         <slot name="navigation" />
       </template>
     </PublicSiteHeader>

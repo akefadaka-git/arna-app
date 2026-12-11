@@ -5,6 +5,7 @@ const read = p => readFileSync(p, 'utf8');
 const shell = read('src/layouts/AppShell/AppShell.vue');
 const links = read('src/layouts/AppShell/PlatformAccessLinks.vue');
 const publicHeader = read('src/layouts/PublicSiteHeader.vue');
+const publicLinks = read('src/features/public-site/public-links.ts');
 const launcherService = read('src/features/launcher/service.ts');
 
 test('all authenticated applications receive platform links in the shared shell', () => {
@@ -30,8 +31,9 @@ test('platform destinations come only from active, ready, authorized launcher re
 });
 
 test('public header blocks authenticated platform hosts from CMS navigation', () => {
-  for (const host of ['app.maalearna.com.et','portal.maalearna.com.et','admin.maalearna.com.et','finance.maalearna.com.et','api.maalearna.com.et']) assert.ok(publicHeader.includes(host));
-  assert.ok(publicHeader.includes('!isAuthenticatedPlatformLink(item.href)'));
+  for (const host of ['app.maalearna.com.et','portal.maalearna.com.et','admin.maalearna.com.et','finance.maalearna.com.et','api.maalearna.com.et']) assert.ok(publicLinks.includes(host));
+  assert.ok(publicLinks.includes('AUTHENTICATED_PLATFORM_HOSTS'));
+  assert.ok(publicHeader.includes('resolvePublicNavigationHref(item.href)'));
   assert.doesNotMatch(publicHeader, /CorporateApplicationLinks|PlatformAccessLinks/);
 });
 

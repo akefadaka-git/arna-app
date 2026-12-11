@@ -44,9 +44,12 @@ test('homepage modules preserve CMS visibility rules, Amharic/English navigation
   assert.match(navigation, /locale === 'am'/);
   assert.match(pageContent, /CorporateContentRenderer/);
   assert.match(pageContent, /community-responsibility/);
-  assert.match(pageContent, /No published page sections are available/);
-  assert.match(states, /No corporate homepage has been published yet/);
-  assert.match(states, /role="alert"/);
+  assert.match(pageContent, /corporate-home-fallback-hero/);
+  assert.match(pageContent, /CorporateAbstractArtwork/);
+  assert.match(pageContent, /CorporateActionButton/);
+  assert.match(states, /Our corporate experience is being prepared/);
+  assert.match(states, /Verified company information will appear here after it has been reviewed and officially published/);
+  assert.match(states, /:role="error \? 'alert' : 'status'"/);
 });
 
 test('published feeds, community content, contact and opportunity forms remain independent modules', () => {

@@ -596,7 +596,7 @@ function iconName(value: string): IconName {
          Menu panel
          ============================================================ -->
     <div
-      v-if="open"
+      v-show="open"
       :id="menuId"
       ref="menuRef"
       role="menu"

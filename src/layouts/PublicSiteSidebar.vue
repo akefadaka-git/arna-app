@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
+import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
 type SidebarGroup = {
   readonly id: string;
@@ -20,10 +21,11 @@ const props = withDefaults(defineProps<{
   groups: () => [],
 });
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
-  return value?.[props.locale] || value?.[props.locale === 'am' ? 'en' : 'am'] || '';
+  return value?.[props.locale] || '';
 }
+function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean {
-  return href.startsWith('/') && !href.startsWith('//');
+  return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#');
 }
 </script>
 
@@ -36,10 +38,10 @@ function isInternal(href: string): boolean {
   >
     <nav :aria-label="locale === 'am' ? 'የገጽ አሰሳ' : 'Section navigation'">
       <section v-for="group in groups" :key="group.id">
-        <h2 v-if="group.title">{{ label(group.title) }}</h2>
-        <template v-for="item in group.links.filter((entry) => entry.visible !== false)" :key="item.id">
-          <RouterLink v-if="isInternal(item.href)" :to="item.href">{{ label(item.label) }}</RouterLink>
-          <a v-else :href="item.href" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+        <h2 v-if="label(group.title)">{{ label(group.title) }}</h2>
+        <template v-for="item in group.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)) && Boolean(publicHref(entry)))" :key="item.id">
+          <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
+          <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
         </template>
       </section>
     </nav>
