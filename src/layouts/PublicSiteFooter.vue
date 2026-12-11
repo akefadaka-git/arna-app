@@ -58,6 +58,7 @@ function isInternal(href: string): boolean {
 <style scoped>
 .public-site-layout__footer{width:100%;margin-top:auto;border-color:var(--arna-public-border-subtle);border-style:solid;border-width:1px 0 0;padding:var(--arna-space-4) clamp(1rem,4vw,3rem);display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
 .public-site-layout__footer nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.public-site-layout__footer nav:not(.public-site-layout__social) a{display:inline-flex;align-items:center;min-height:2rem;padding:.3rem .45rem;line-height:1.25}
 .public-site-layout__social{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.public-site-layout__social a{display:inline-flex;align-items:center;min-height:2.4rem;padding:.5rem .8rem;border:1px solid var(--arna-public-border-subtle);border-radius:999px;text-decoration:none;font-size:.85rem;font-weight:700}.public-site-layout__social a:hover{background:var(--arna-public-surface)}
 .public-site-layout__footer-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1.5rem;flex:1}
 .public-site-layout__footer-columns section{display:grid;align-content:start;gap:.35rem}
