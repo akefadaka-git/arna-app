@@ -142,7 +142,7 @@ onMounted(() => void load());
 .corporate-directory__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1.25rem}
 .corporate-directory__card{min-width:0;overflow:hidden;border:1px solid var(--arna-public-border-subtle);border-radius:1.1rem;background:var(--arna-public-surface);display:flex;flex-direction:column}
 .corporate-directory__card-link{display:flex;flex:1;flex-direction:column;gap:.75rem;padding:1rem;color:inherit;text-decoration:none}
-.corporate-directory__card img,.corporate-directory__card video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.75rem;background:var(--arna-public-page-surface)}\n.corporate-directory__card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.75rem;background:var(--arna-public-page-surface)}
+.corporate-directory__card img,.corporate-directory__card video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:.75rem;background:var(--arna-public-page-surface)}
 .corporate-directory__card h2{font-size:1.2rem;line-height:1.35;margin:0}
 .corporate-directory__card p{margin:0;line-height:1.65;color:var(--arna-public-text-secondary)}
 .corporate-directory__read{margin-top:auto;padding-top:.5rem;font-weight:750}
