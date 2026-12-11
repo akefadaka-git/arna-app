@@ -11,7 +11,7 @@ const engagement = read('../src/public-site/components/CorporateHomeEngagement.v
 const states = read('../src/public-site/components/CorporateHomeStatus.vue');
 const pageRoute = read('../src/public-site/CorporatePageRoute.vue');
 const pageArticle = read('../src/public-site/components/CorporatePageArticle.vue');
-const pageNavigation = read('../src/public-site/components/CorporatePageNavigation.vue');
+const pageNavigation = read('../src/public-site/components/CorporateHomeNavigation.vue');
 const pageState = read('../src/public-site/components/CorporatePageState.vue');
 const vite = read('../vite.config.ts');
 const prepare = read('../scripts/prepare-static-build.mjs');
@@ -61,7 +61,7 @@ test('published feeds, community content, contact and opportunity forms remain i
   assert.match(engagement, /CorporateInquiryForm/);
   assert.match(engagement, /RouterLink to="\/verify"/);
   assert.match(pageRoute, /CorporatePageArticle/);
-  assert.match(pageRoute, /CorporatePageNavigation/);
+  assert.match(pageRoute, /CorporateHomeNavigation/);
   assert.match(pageRoute, /CorporatePageState/);
   assert.match(pageArticle, /CorporateContentRenderer/);
   assert.match(pageNavigation, /v-for="item in pages"/);
