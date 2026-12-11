@@ -50,8 +50,8 @@ test('public editorial and media collections have dedicated directory routes', a
   assert.match(directory, /fetchCorporateEntries/);
   assert.match(directory, /asset_mime/);
   assert.match(directory, /gallery/);
-  assert.match(directory, /application\\/pdf/);
-  assert.match(directory, /video\\/mp4/);
+  assert.match(directory, /application\/pdf/);
+  assert.match(directory, /video\/mp4/);
 });
 
 test('public corporate header reuses the canonical ARNA brand component', async () => {
