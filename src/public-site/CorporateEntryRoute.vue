@@ -55,7 +55,7 @@ onMounted(() => void load());
 <template>
   <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
     <template #navigation>
-      <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
+      <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'" data-testid="corporate-entry-navigation">
         <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
       </nav>
     </template>
