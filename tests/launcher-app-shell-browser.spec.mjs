@@ -117,14 +117,25 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    // Open the actual language menu: its closed-state aria-controls target is
-    // intentionally mounted only while open, so Axe needs the live panel.
+    // Every closed menu trigger must keep a real, hidden aria-controls target
+    // mounted; opening a menu must reveal that same target.
+    const menuTriggers = page.locator('[aria-haspopup="menu"][aria-controls]');
+    const menuTriggerCount = await menuTriggers.count();
+    expect(menuTriggerCount, 'the mounted shell must expose menu triggers').toBeGreaterThan(0);
+    for (let index = 0; index < menuTriggerCount; index += 1) {
+      const trigger = menuTriggers.nth(index);
+      const targetId = await trigger.getAttribute('aria-controls');
+      expect(targetId, 'menu trigger must expose aria-controls').toBeTruthy();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      const target = page.locator('#' + targetId);
+      await expect(target, 'closed aria-controls target must remain in the DOM').toHaveCount(1);
+      await expect(target, 'closed menu target must be hidden').toBeHidden();
+    }
     const languageSelectorTrigger = page.getByTestId('language-selector-trigger');
     await expect(languageSelectorTrigger).toBeVisible();
     await languageSelectorTrigger.click();
     const controlledMenuId = await languageSelectorTrigger.getAttribute('aria-controls');
-    expect(controlledMenuId, 'language selector trigger must expose aria-controls').toBeTruthy();
-    await expect(page.locator('#' + controlledMenuId), 'aria-controls must reference the rendered menu').toHaveCount(1);
+    await expect(page.locator('#' + controlledMenuId), 'aria-controls must reference the visible menu').toBeVisible();
 
     // Axe cannot calculate contrast over gradient surfaces; manually test each
     // affected text family against both surface-gradient endpoints and badge surface.
