@@ -105,7 +105,7 @@ onMounted(() => void load());
             <img v-if="entry.asset_url && String(entry.asset_mime).startsWith('image/')" :src="entry.asset_url" :alt="entry.title" loading="lazy" decoding="async">
             <div v-else-if="entry.asset_mime === 'video/mp4'" class="corporate-directory__media-placeholder" aria-hidden="true">▶</div>
             <div v-else-if="entry.asset_mime === 'application/pdf'" class="corporate-directory__media-placeholder" aria-hidden="true">PDF</div>
-            <span class="corporate-directory__card-type">{{ entry.type === 'announcement' ? (locale === 'am' ? 'ማስታወቂያ' : 'Announcement') : entry.type === 'blog' ? (locale === 'am' ? 'ጽሑፍ' : 'Article') : entry.type === 'media' ? 'MEDIA' : entry.type.toUpperCase() }}</span>
+            <span class="corporate-directory__card-type">{{ entry.type === 'announcement' ? (locale === 'am' ? 'ማስታወቂያ' : 'Announcement') : entry.type === 'blog' ? (locale === 'am' ? 'ጽሑፍ' : 'Article') : entry.type === 'news' ? (locale === 'am' ? 'ዜና' : 'News') : entry.type === 'media' ? (locale === 'am' ? 'ሚዲያ' : 'Media') : (locale === 'am' ? 'ይዘት' : entry.type.toUpperCase()) }}</span>
             <h2>{{ entry.title }}</h2>
             <p>{{ entry.summary || entry.body }}</p>
             <span class="corporate-directory__read">{{ copy.read }} <span aria-hidden="true">↗</span></span>
