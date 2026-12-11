@@ -138,7 +138,7 @@ async function load(): Promise<void> {
       Promise.allSettled(feedTypes.map((type) => fetchCorporateEntries(type, locale.value))),
       contributorRequest,
     ]);
-    pages.value = publishedPages.filter((item) => item.page_key !== 'home');
+    pages.value = publishedPages.filter((item) => item.page_key !== 'home' && Boolean(item.slug));
     entryCollections.value = Object.fromEntries(feedTypes.map((type, index) => [
       type,
       results[index].status === 'fulfilled' ? results[index].value : [],
