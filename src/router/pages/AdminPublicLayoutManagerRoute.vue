@@ -167,7 +167,8 @@ function addSocialLink(): void {
   const id = `social-${Date.now()}`;
   draft.value.footer.social_links.push(defaultLink(id, 'Facebook', 'Facebook', 'https://'));
   draft.value.footer.show_social = true;
-}\nfunction addFooterColumn(): void {
+}
+function addFooterColumn(): void {
   const id = `footer-${Date.now()}`;
   draft.value.footer.columns.push({ id, title: { am: 'የአገናኝ ቡድን', en: 'Link group' }, links: [defaultLink(`${id}-link`, 'አገናኝ', 'Link', '/')] });
 }
