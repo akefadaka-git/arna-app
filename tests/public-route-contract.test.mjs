@@ -54,6 +54,17 @@ test('public editorial and media collections have dedicated directory routes', a
   assert.match(directory, /video\/mp4/);
 });
 
+test('official social links are configured in administration and rendered only from approved HTTPS layout data', async () => {
+  const footer = await read('../src/layouts/PublicSiteFooter.vue');
+  const layout = await read('../src/layouts/PublicSiteLayout.vue');
+  const manager = await read('../src/router/pages/AdminPublicLayoutManagerRoute.vue');
+  assert.match(footer, /visibleSocialLinks/);
+  assert.match(footer, /noopener noreferrer/);
+  assert.match(layout, /social-links/);
+  assert.match(manager, /social_links/);
+  assert.match(manager, /https:\\/\\//);
+});
+
 test('public corporate header reuses the canonical ARNA brand component', async () => {
   const source = await read('../src/layouts/PublicSiteLayout.vue');
   assert.ok(source.includes("import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue'"), 'Public website must import the shared brand lockup');
