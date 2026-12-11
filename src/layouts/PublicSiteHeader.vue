@@ -71,7 +71,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="menuOpen = false">
+      <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
