@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -23,6 +23,7 @@ const props = withDefaults(defineProps<{
 });
 const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
+const slots = useSlots();
 const menuOpen = ref(false);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
@@ -71,13 +72,13 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
       <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="menuOpen = false">
-        <nav v-if="corporate || visibleLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
+        <nav v-if="visibleLinks.length || (corporate && !slots.navigation)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
             <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
           </template>
         </nav>
-        <slot name="navigation" />
+        <slot v-else name="navigation" />
         <nav v-if="!corporate && !visibleLinks.length" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
