@@ -75,7 +75,7 @@ onMounted(() => void load());
 </script>
 
 <template>
-  <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="$router.push({ path: route.path.replace(/^\\/(am|en)/, locale === 'am' ? '/en' : '/am') })">
+  <PublicSiteLayout :locale="locale" corporate locale-control @switch-locale="switchLocale">
     <template #navigation>
       <nav class="corporate-directory-nav" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <RouterLink :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }">{{ copy.home }}</RouterLink>
@@ -110,10 +110,14 @@ onMounted(() => void load());
             <p>{{ entry.summary || entry.body }}</p>
             <span class="corporate-directory__read">{{ copy.read }} <span aria-hidden="true">↗</span></span>
           </RouterLink>
-          <div v-else class="corporate-directory__card-link">
-            <img v-if="entry.asset_url && String(entry.asset_mime).startsWith('image/')" :src="entry.asset_url" :alt="entry.title" loading="lazy" decoding="async">
+          <a v-else-if="entry.asset_url" class="corporate-directory__card-link" :href="entry.asset_url" target="_blank" rel="noopener noreferrer">
+            <img v-if="String(entry.asset_mime).startsWith('image/')" :src="entry.asset_url" :alt="entry.title" loading="lazy" decoding="async">
+            <div v-else-if="entry.asset_mime === 'video/mp4'" class="corporate-directory__media-placeholder" aria-hidden="true">▶</div>
+            <div v-else-if="entry.asset_mime === 'application/pdf'" class="corporate-directory__media-placeholder" aria-hidden="true">PDF</div>
             <h2>{{ entry.title }}</h2><p>{{ entry.summary || entry.body }}</p>
-          </div>
+            <span class="corporate-directory__read">{{ entry.asset_mime === 'application/pdf' ? (locale === 'am' ? 'PDF ይክፈቱ' : 'Open PDF') : (locale === 'am' ? 'ሚዲያ ይመልከቱ' : 'Open media') }} ↗</span>
+          </a>
+          <div v-else class="corporate-directory__card-link"><h2>{{ entry.title }}</h2><p>{{ entry.summary || entry.body }}</p></div>
           <time v-if="entry.published_at" :datetime="entry.published_at">{{ formatCalendarDate(entry.published_at, { dateStyle: 'medium' }, locale) }}</time>
         </article>
       </div>
