@@ -135,6 +135,7 @@ export interface PublicLayoutConfig {
     readonly columns: readonly { readonly id: string; readonly title?: Partial<Record<CorporateLocale, string>>; readonly links: readonly PublicLayoutLink[] }[];
     readonly show_contact: boolean;
     readonly show_social: boolean;
+    readonly social_links?: readonly PublicLayoutLink[];
     readonly copyright: Partial<Record<CorporateLocale, string>>;
   };
   readonly theme: {
