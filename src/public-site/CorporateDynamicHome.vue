@@ -41,11 +41,12 @@ const feedFailures = ref<Record<string, boolean>>({});
 
 const feedTypes = [
   'news', 'announcement', 'publication', 'media', 'business',
-  'service', 'career', 'opportunity', 'marketplace', 'advertisement',
+  'service', 'career', 'opportunity', 'marketplace', 'advertisement', 'blog',
 ] as const;
 
 const feedGroups = computed<CorporateFeedGroup[]>(() => [
   { type: 'news', title: locale.value === 'am' ? 'ዜና' : 'News', entries: entryCollections.value.news ?? [], failed: feedFailures.value.news ?? false },
+  { type: 'blog', title: locale.value === 'am' ? 'ብሎግ' : 'Insights & blog', entries: entryCollections.value.blog ?? [], failed: feedFailures.value.blog ?? false },
   { type: 'announcement', title: locale.value === 'am' ? 'ማስታወቂያዎች' : 'Announcements', entries: entryCollections.value.announcement ?? [], failed: feedFailures.value.announcement ?? false },
   { type: 'publication', title: locale.value === 'am' ? 'ህትመቶች' : 'Publications', entries: entryCollections.value.publication ?? [], failed: feedFailures.value.publication ?? false },
   { type: 'media', title: locale.value === 'am' ? 'ሚዲያ' : 'Media', entries: entryCollections.value.media ?? [], failed: feedFailures.value.media ?? false },
