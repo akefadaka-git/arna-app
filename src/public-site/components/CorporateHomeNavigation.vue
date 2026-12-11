@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import type { CorporateLocale, CorporateSitePage, CorporateSiteSection } from '@/features/public-site/api';
 
-defineProps<{
+const props = defineProps<{
   locale: CorporateLocale;
   sections: readonly CorporateSiteSection[];
   pages: readonly CorporateSitePage[];
 }>();
+const contactPage = computed(() => props.pages.find((item) => item.page_key === 'contact' || item.slug === 'contact'));
 </script>
 
 <template>
@@ -22,6 +24,7 @@ defineProps<{
     <RouterLink :to="`/${locale}/announcements`">{{ locale === 'am' ? 'ማስታወቂያ' : 'Announcements' }}</RouterLink>
     <RouterLink :to="`/${locale}/blog`">{{ locale === 'am' ? 'ብሎግ' : 'Insights' }}</RouterLink>
     <RouterLink :to="`/${locale}/media`">{{ locale === 'am' ? 'ሚዲያ' : 'Media' }}</RouterLink>
+    <RouterLink v-if="contactPage" class="corporate-home-navigation__contact" :to="`/${locale}/${contactPage.slug}`">{{ locale === 'am' ? 'ያግኙን' : 'Contact' }}</RouterLink>
   </nav>
 </template>
 
@@ -29,6 +32,7 @@ defineProps<{
 .corporate-home-navigation{display:flex;flex:1;align-items:center;justify-content:center;gap:clamp(.7rem,1.5vw,1.35rem);min-width:0}
 .corporate-home-navigation>a,.corporate-home-navigation summary{display:inline-flex;align-items:center;min-height:2.65rem;padding:.45rem .7rem;border-radius:999px;color:var(--arna-public-text-primary);font-size:.9rem;font-weight:650;text-decoration:none;white-space:nowrap;cursor:pointer}
 .corporate-home-navigation>a:hover,.corporate-home-navigation summary:hover{background:var(--arna-public-surface)}
+.corporate-home-navigation__contact{background:var(--arna-public-action);color:var(--arna-public-page-surface)!important;font-weight:800!important}.corporate-home-navigation__contact:hover{filter:brightness(.94)}
 .corporate-home-navigation a.router-link-active{color:var(--arna-public-action);background:var(--arna-public-surface)}
 .corporate-home-navigation__pages{position:relative}
 .corporate-home-navigation__pages summary{list-style:none}
