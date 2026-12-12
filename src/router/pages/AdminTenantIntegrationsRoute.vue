@@ -208,6 +208,7 @@ onMounted(() => { void loadAll(); });
       </nav>
       <p v-if="error" class="integration-error" role="alert">{{ error }}</p>
       <p v-if="notice" class="integration-notice" role="status">{{ notice }}</p>
+      <label class="suspension-reason"><span>Suspension reason (minimum 10 characters; used for connection/webhook suspension)</span><input v-model="suspensionReason" maxlength="1000" /></label>
 
       <section v-if="activeTab === 'connections'" class="integration-section">
         <h2>Tenant connections</h2>
@@ -282,6 +283,8 @@ td small { display: block; margin-top: .2rem; color: var(--arna-color-text-terti
 .actions { display: flex; flex-wrap: wrap; gap: .35rem; }
 .integration-notice { padding: .7rem; background: var(--arna-color-surface-info); color: var(--arna-color-text-secondary); border-inline-start: 3px solid var(--arna-color-border-info); }
 .integration-error { color: var(--arna-color-text-danger); }
+.suspension-reason { display: grid; gap: .3rem; max-width: 40rem; color: var(--arna-color-text-secondary); font-size: .875rem; }
+.suspension-reason input { min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 .delivery-detail { padding: 1rem; border: 1px solid var(--arna-color-border-subtle); border-radius: .65rem; }
 .delivery-detail code { overflow-wrap: anywhere; }
 </style>
