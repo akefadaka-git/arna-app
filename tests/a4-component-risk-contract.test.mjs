@@ -191,3 +191,43 @@ test('checkbox and Combobox pointer targets meet the compact-control minimum', (
   const combobox = read('src/components/composites/Combobox/Combobox.vue');
   assert.match(combobox, /\.combobox__option\s*\{[^}]*min-height:\s*32px/s);
 });
+
+
+test('all inventoried DataTable consumers bind rows, columns and stable row keys', () => {
+  const consumers = [
+    'src/features/files/FilesListView/FilesListView.vue',
+    'src/features/shareholders/ShareholderListView/ShareholderListView.vue',
+    'src/features/shareholders/ShareholderDetailView/ShareholderDetailView.vue',
+    'src/features/portal/MyCertificatesPage.vue',
+    'src/features/portal/MyLoansPage.vue',
+    'src/features/portal/MyShareholdingsPage.vue',
+    'src/features/loans/LoanListView.vue',
+    'src/features/wallet/WalletListView.vue',
+    'src/features/shareholders/ShareClassListView/ShareClassListView.vue',
+    'src/features/governance/GovernanceBodyListView.vue',
+    'src/features/portal/MyLoanDetailPage.vue',
+    'src/features/loans/LoanScheduleView.vue',
+    'src/features/loans/LoanStatementView.vue',
+    'src/features/wallet/WalletStatementView.vue',
+    'src/features/wallet/WalletDetailView.vue',
+    'src/features/loans/LoanDetailView.vue',
+    'src/features/governance/GovernanceBodyDetailView.vue',
+  ];
+  for (const path of consumers) {
+    const source = read(path);
+    const tables = source.match(/<DataTable\\b/g) ?? [];
+    const rowKeys = source.match(/:row-key=/g) ?? [];
+    const rows = source.match(/:rows=/g) ?? [];
+    const columns = source.match(/:columns=/g) ?? [];
+    assert.ok(tables.length > 0, `${path} must contain an inventoried DataTable consumer`);
+    assert.equal(rowKeys.length, tables.length, `${path} must provide one stable row key per DataTable`);
+    assert.equal(rows.length, tables.length, `${path} must bind rows per DataTable`);
+    assert.equal(columns.length, tables.length, `${path} must bind columns per DataTable`);
+    if (/\\bselectable(?:\\s|=)/.test(source)) {
+      assert.match(source, /:selection-labels=/, `${path} must localize selection controls`);
+    }
+    if (/:pagination=/.test(source)) {
+      assert.match(source, /:pagination-labels=/, `${path} must localize pagination controls`);
+    }
+  }
+});
