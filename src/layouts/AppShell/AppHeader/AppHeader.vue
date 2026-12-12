@@ -907,7 +907,7 @@ function onToggleClick(): void {
     align-content: center;
     justify-content: flex-end;
     min-width: 0;
-    max-width: min(58vw, 22rem);
+    max-width: min(48vw, 18rem);
     overflow: visible;
     row-gap: var(--arna-space-1);
     padding-block: 0;
