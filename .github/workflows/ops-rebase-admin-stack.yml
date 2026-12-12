@@ -77,8 +77,7 @@ jobs:
                 printf '%s\n' "$unresolved"
                 echo "UNRESOLVED_PATHS_END"
 
-                if [[ "$branch" == "feat/admin-overview-application-registry-2026-12-12" &&
-                      "$unresolved" == "src/router/admin-labels.ts" ]] &&
+                if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
                    grep -q "platform.overview.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
                    grep -q "platform.applications.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
                    grep -q "platform.domains.read" <(git show "$new_parent:src/router/admin-labels.ts"); then
@@ -100,12 +99,37 @@ jobs:
                 fi
               fi
             else
-              if ! git rebase --onto "$new_parent" "$old_parent"; then
+              rebase_base="$old_parent"
+              if [[ "$old_parent" == "MERGE_BASE" ]]; then
+                rebase_base="$(git merge-base "origin/$branch" origin/main)"
+                echo "REPLAY_BASE=$rebase_base"
+              fi
+              if ! git rebase --onto "$new_parent" "$rebase_base"; then
+                unresolved="$(git diff --name-only --diff-filter=U)"
                 echo "CONFLICT_BRANCH=$branch"
-                git status --short
-                git diff --name-only --diff-filter=U
-                git rebase --abort || true
-                exit 22
+                echo "UNRESOLVED_PATHS_BEGIN"
+                printf '%s\\n' "$unresolved"
+                echo "UNRESOLVED_PATHS_END"
+                if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
+                   grep -q "platform.overview.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
+                   grep -q "platform.applications.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
+                   grep -q "platform.domains.read" <(git show "$new_parent:src/router/admin-labels.ts"); then
+                  echo "RESOLUTION=retain-target-parent-admin-navigation"
+                  git checkout --ours -- src/router/admin-labels.ts
+                  git add src/router/admin-labels.ts
+                  if git diff --cached --quiet; then
+                    echo "RESOLUTION_ACTION=skip-already-upstream-change"
+                    GIT_EDITOR=true git rebase --skip
+                  else
+                    echo "RESOLUTION_ACTION=continue-with-retained-target-navigation"
+                    GIT_EDITOR=true git rebase --continue
+                  fi
+                else
+                  git status --short
+                  git diff --name-only --diff-filter=U
+                  git rebase --abort || true
+                  exit 22
+                fi
               fi
             fi
 
@@ -121,11 +145,11 @@ jobs:
           NEW191="$REBASED_HEAD"
           rebase_and_push "feat/admin-domain-inventory-ui-2026-12-12" "$B192" "$B191" "$NEW191"
           NEW192="$REBASED_HEAD"
-          rebase_and_push "feat/admin-integration-center-ui-2026-12-12" "$B195" "$B192" "$NEW192"
+          rebase_and_push "feat/admin-integration-center-ui-2026-12-12" "$B195" MERGE_BASE "$NEW192"
           NEW195="$REBASED_HEAD"
-          rebase_and_push "feat/admin-integration-lifecycle-ui-2026-12-12" "$B196" "$B195" "$NEW195"
+          rebase_and_push "feat/admin-integration-lifecycle-ui-2026-12-12" "$B196" MERGE_BASE "$NEW195"
           NEW196="$REBASED_HEAD"
-          rebase_and_push "feat/admin-tenant-webhooks-deliveries-ui-2026-12-12" "$B204" "$B196" "$NEW196"
+          rebase_and_push "feat/admin-tenant-webhooks-deliveries-ui-2026-12-12" "$B204" MERGE_BASE "$NEW196"
           NEW204="$REBASED_HEAD"
 
           echo "STACK_REBASE_COMPLETE"
