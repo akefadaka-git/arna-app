@@ -130,7 +130,15 @@ if (import.meta.env.DEV && props.iconOnly && !props.ariaLabel && !props.ariaLabe
   );
 }
 
-const isDisabled = computed<boolean>(() => props.disabled || props.loading);
+const hasAccessibleName = computed<boolean>(() =>
+  Boolean(props.ariaLabel?.trim() || props.ariaLabelledBy?.trim()),
+);
+
+// Fail closed in every build: an icon-only control without a declared
+// accessible name must never remain an unnamed, operable button.
+const isDisabled = computed<boolean>(
+  () => props.disabled || props.loading || (props.iconOnly && !hasAccessibleName.value),
+);
 
 const classes = computed<Array<string | Record<string, boolean>>>(() => [
   'arna-button',
@@ -166,6 +174,7 @@ function handleClick(event: MouseEvent): void {
     :aria-busy="loading ? 'true' : undefined"
     :aria-label="resolvedAriaLabel"
     :aria-labelledby="ariaLabelledBy"
+    :data-accessibility-error="iconOnly && !hasAccessibleName ? 'missing-name' : undefined"
     data-testid="base-button-root"
     @click="handleClick"
   >
