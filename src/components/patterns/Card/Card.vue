@@ -20,9 +20,9 @@
  -----------------------------------------------------------------------------
  The clickable mode — see the response preamble
  -----------------------------------------------------------------------------
- When clickable=true, the card is a <div role="button" tabindex="0">
- with Enter/Space activation. Nested interactive elements are exempt
- from the click delegation.
+ When clickable=true, the card is a semantic group containing a dedicated
+ native action button. Other interactive slot content remains independent
+ and correctly exposed in the accessibility tree.
 
  When clickable=false (default), the card is a plain <div> with no
  role, no tabindex, and no click handler.
@@ -82,8 +82,8 @@
  -----------------------------------------------------------------------------
  Test hooks
  -----------------------------------------------------------------------------
- data-testid="card-root"      on the outer element (a <div>, with
-                              role="button" when clickable)
+ data-testid="card-root"      on the outer <div> (role="group" when clickable)
+ data-testid="card-action"    on the dedicated native action button
  data-testid="card-header"    on the header region <div> (rendered
                               only when the header slot is supplied)
  data-testid="card-body"      on the body <div>
@@ -104,16 +104,15 @@
    - Any interactive content inside the slots carries its own
      semantics.
 
- INTERACTIVE (clickable mode):
+ ACTIONABLE (clickable mode):
 
-   - role="button" on the root, tabindex="0" for keyboard reach.
-   - Enter and Space activate, matching native <button> behavior.
-   - :focus-visible receives the standard design-system focus ring.
-   - The click delegation skips nested interactive elements (button,
-     a, input, select, textarea, [role=button], [role=link],
-     [data-no-card-click]).
-   - No aria-disabled is set; the consumer controls disabled state by
-     rendering clickable=false and applying their own treatment.
+   - The root is a role=group; it is never exposed as a button.
+   - A dedicated native button is rendered only with a non-empty,
+     consumer-supplied actionLabel.
+   - Enter and Space use native button activation and emit the existing
+     click event.
+   - Interactive slot content remains independent and correctly exposed.
+   - Missing actionLabel fails closed: no action button is rendered.
 =============================================================================
 -->
 
@@ -189,12 +188,16 @@ interface Props {
    * See the response preamble.
    */
   clickable?: boolean;
+
+  /** Accessible, consumer-localized name for the native action button. */
+  actionLabel?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'default',
   padding: 'md',
   clickable: false,
+  actionLabel: undefined,
 });
 
 const emit = defineEmits<{
@@ -207,6 +210,7 @@ const emit = defineEmits<{
  * header   — the card header (optional).
  * default  — the card body (always rendered).
  * footer   — the card footer (optional).
+ * Action activation uses clickable + actionLabel props.
  */
 defineSlots<{
   header(): unknown;
@@ -226,82 +230,16 @@ const hasFooterSlot = computed<boolean>(() => slots.footer !== undefined);
 // Development-time guards
 // -----------------------------------------------------------------------------
 
-/*
- * Guard: clickable=false is the safe default; clickable=true is a
- * deliberate choice. No warning is needed for either. This comment
- * exists as a placeholder should a future CR add a warning for a
- * specific combination of props (e.g. clickable=true + padding='none'
- * + no header/footer).
- */
-
-// -----------------------------------------------------------------------------
-// Click handler with nested-interactive delegation
-// -----------------------------------------------------------------------------
-/**
- * Emit `click` only when the click's target is not inside an
- * interactive descendant.
- *
- * See the response preamble §"Design note — why not a native <button>
- * when clickable".
- */
-function onRootClick(event: MouseEvent): void {
-  if (!props.clickable) return;
-
-  const target = event.target as HTMLElement | null;
-  if (target === null) return;
-
-  if (
-    target.closest(
-      'button, a, input, select, textarea, ' +
-        '[role="button"], [role="link"], [role="checkbox"], [role="menuitem"], ' +
-        '[data-no-card-click]',
-    ) !== null
-  ) {
-    return;
-  }
-
-  emit('click', event);
+if (import.meta.env.DEV && props.clickable && !props.actionLabel?.trim()) {
+  // eslint-disable-next-line no-console
+  console.warn('[Card] clickable=true requires a non-empty actionLabel; no action button will render.');
 }
 
 // -----------------------------------------------------------------------------
-// Keyboard handler for clickable mode
+// Native action button
 // -----------------------------------------------------------------------------
-/**
- * Enter and Space activate the card, mirroring native <button>
- * behavior. preventDefault on Space prevents the page from scrolling.
- */
-function onRootKeydown(event: KeyboardEvent): void {
-  if (!props.clickable) return;
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-
-  const target = event.target as HTMLElement | null;
-  if (target === null) return;
-  if (
-    target !== event.currentTarget &&
-    target.closest(
-      'button, a, input, select, textarea, ' +
-        '[role="button"], [role="link"], [role="checkbox"], [role="menuitem"], ' +
-        '[data-no-card-click]',
-    ) !== null
-  ) {
-    return;
-  }
-
-  event.preventDefault();
-
-  /*
-   * Synthesize a click event so the emit payload type is consistent
-   * across mouse and keyboard activation. `currentTarget` is the
-   * card's root element.
-   */
-  const rootElement = event.currentTarget as HTMLElement | null;
-  if (rootElement === null) return;
-
-  emit('click', new MouseEvent('click', {
-    bubbles: true,
-    cancelable: true,
-    view: window,
-  }));
+function onActionClick(event: MouseEvent): void {
+  emit('click', event);
 }
 
 // -----------------------------------------------------------------------------
@@ -312,7 +250,7 @@ const classes = computed<Array<string | Record<string, boolean>>>(() => [
   `card--${props.variant}`,
   `card--padding-${props.padding}`,
   {
-    'card--clickable': props.clickable,
+    'card--clickable': props.clickable && Boolean(props.actionLabel?.trim()),
   },
 ]);
 
@@ -322,15 +260,12 @@ void ___arnaCardWarnOnce;
 <template>
   <div
     :class="classes"
-    :role="clickable ? 'button' : undefined"
-    :tabindex="clickable ? 0 : undefined"
+    :role="clickable ? 'group' : undefined"
     :data-variant="variant"
     :data-padding="padding"
     :data-clickable="clickable ? 'true' : undefined"
     data-testid="card-root"
-    @click="onRootClick"
-    @keydown="onRootKeydown"
-  >
+   >
     <!-- ==================================================================
          Header
          ================================================================== -->
@@ -362,6 +297,16 @@ void ___arnaCardWarnOnce;
     >
       <slot name="footer" />
     </div>
+
+    <button
+      v-if="clickable && actionLabel?.trim()"
+      type="button"
+      class="card__action"
+      data-testid="card-action"
+      @click="onActionClick"
+    >
+      {{ actionLabel }}
+    </button>
   </div>
 </template>
 
@@ -414,12 +359,10 @@ void ___arnaCardWarnOnce;
 }
 
 /* ============================================================================
-   Clickable
+   Dedicated native action
    ============================================================================ */
 .card--clickable {
-  cursor: pointer;
   transition:
-    background-color var(--arna-duration-fast) var(--arna-easing-standard),
     border-color var(--arna-duration-fast) var(--arna-easing-standard),
     box-shadow var(--arna-duration-fast) var(--arna-easing-standard);
 }
@@ -432,7 +375,19 @@ void ___arnaCardWarnOnce;
   box-shadow: var(--arna-shadow-elevation-2);
 }
 
-.card--clickable:focus-visible {
+.card__action {
+  align-self: flex-start;
+  margin: 0 var(--arna-space-4) var(--arna-space-4);
+  padding: var(--arna-space-2) var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-default);
+  border-radius: var(--arna-radius-sm);
+  background: var(--arna-color-surface-page);
+  color: var(--arna-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.card__action:focus-visible {
   outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
   outline-offset: var(--arna-focus-ring-offset);
 }
