@@ -5,7 +5,7 @@ Date: 2026-12-12
 ## Exact repository pair
 
 - App candidate: the exact pull-request head SHA selected by the workflow.
-- API candidate: `53e7ec011e6f5ca1042acd53389e01157b499366` (PR #317; multipart visibility boolean fix).
+- API candidate: `e8fa312e6105a9bedffe1de6c8f126dc0ace2907` (PR #317; multipart visibility boolean fix).
 - The workflow checks both checked-out SHAs before installing or running the integration environment.
 - MySQL is a disposable GitHub Actions service. No production endpoint, database, credential, or Plesk environment is used.
 
