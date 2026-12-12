@@ -12,8 +12,9 @@ test('all authenticated applications receive platform links in the shared shell'
   for (const path of ['src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue','src/features/portal/PortalLayout.vue','src/layouts/AdminLayout/AdminLayout.vue','src/layouts/FinanceLayout.vue']) {
     assert.ok(read(path).includes('AppShell'), path + ' must use the shared authenticated shell');
   }
-  for (const variant of ['header','sidebar','footer']) assert.ok(shell.includes('variant="' + variant + '"'));
+  for (const variant of ['sidebar','footer']) assert.ok(shell.includes('variant="' + variant + '"'));
   assert.ok(shell.includes('useLauncherFetchState'));
+  assert.doesNotMatch(shell, /PlatformAccessLinks variant="header"/);
   assert.ok(shell.includes('ensurePlatformApplicationsLoaded'));
   assert.ok(shell.includes('tenantStore.effectiveTenantId'));
   assert.ok(shell.includes(':applications="launcherStore.applications"'));
@@ -50,3 +51,31 @@ test('public brand lockup is independent of authenticated Pinia stores', () => {
   assert.doesNotMatch(brand, /useLocaleStore|from ['"]@\/stores\//);
   assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
 });
+
+test('shared header uses four identity rows and locale-aware language controls', () => {
+  const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
+  const shellLayout = read('src/layouts/AppShell/AppShell.vue');
+  const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
+  assert.match(header, /grid-template-areas:[^;]*identity[^;]*tagline[^;]*nav/s);
+  assert.match(header, /data-testid="app-header-identity"/);
+  assert.match(header, /data-testid="app-header-tagline"/);
+  assert.match(shellLayout, /aranaBrandLabels\\.companyNameAm/);
+  assert.match(shellLayout, /aranaBrandLabels\\.companyNameEn/);
+  assert.match(shellLayout, /aranaBrandLabels\\.tagline\\[localeStore\\.locale\\]/);
+  assert.match(language, /:aria-label="labels\\.triggerAriaLabel\\[locale\\.locale\\]"/);
+  assert.match(language, /:aria-pressed="locale\\.locale === 'am'"/);
+  assert.match(language, /:aria-pressed="locale\\.locale === 'en'"/);
+  assert.match(shellLayout, /PlatformAccessLinks variant="sidebar"/);
+  assert.match(shellLayout, /PlatformAccessLinks variant="footer"/);
+});
+
+test('public language control exposes locale-aware accessible action and flag', () => {
+  const header = read('src/layouts/PublicSiteHeader.vue');
+  assert.match(header, /:aria-label="copy\\.switchLocale"/);
+  assert.match(header, /:title="copy\\.switchLocale"/);
+  assert.match(header, /locale === 'am' \\? '🇺🇸' : '🇪🇹'/);
+  assert.match(header, /Switch language to Amharic/);
+  assert.match(header, /ወደ እንግሊዝኛ ቀይር/);
+  assert.doesNotMatch(header, /\\{\\{ copy\\.switchLocale \\}\\}/);
+});
+

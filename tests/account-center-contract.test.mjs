@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('account menu exposes locale-specific profile, preferences, security and sign-out actions', () => {
+  const labels = read('src/router/shell-labels.ts');
+  assert.match(labels, /getArnaUserMenuItems\(locale: 'am' \| 'en'\)/);
+  for (const id of ['profile', 'preferences', 'security', 'logout']) {
+    assert.match(labels, new RegExp("id: '" + id + "'"));
+  }
+  assert.match(labels, /locale === 'am'/);
+  assert.match(labels, /getArnaShellLabels\(locale: 'am' \| 'en'\)/);
+});
+
+test('all four authenticated shells route account menu actions to the shared account center', () => {
+  const layouts = [
+    'src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue',
+    'src/features/portal/PortalLayout.vue',
+    'src/layouts/AdminLayout/AdminLayout.vue',
+    'src/layouts/FinanceLayout.vue',
+  ];
+  for (const path of layouts) {
+    const source = read(path);
+    assert.match(source, /getArnaUserMenuItems\(localeStore\.locale\)/, path);
+    assert.match(source, /getArnaShellLabels\(localeStore\.locale\)/, path);
+    assert.match(source, /path: '\/account', query: \{ tab: payload\.id \}/, path);
+    assert.match(source, /payload\.id === 'logout'/, path);
+  }
+});
+
+test('every authenticated application registers the shared account center route', () => {
+  const routes = [
+    'src/router/routes-workspace.ts',
+    'src/router/routes-portal.ts',
+    'src/router/routes-admin.ts',
+    'src/router/routes-finance.ts',
+  ];
+  for (const path of routes) {
+    const source = read(path);
+    assert.match(source, /path: 'account'/, path);
+    assert.match(source, /@\/features\/account\/AccountCenterView\.vue/, path);
+  }
+});
+
+test('account client uses the authenticated profile, preference, password and session APIs', () => {
+  const api = read('src/features/account/api.ts');
+  for (const endpoint of [
+    '/api/profile',
+    '/api/preferences',
+    '/api/auth/password/update',
+    '/api/auth/sessions',
+  ]) assert.ok(api.includes(endpoint), endpoint);
+  assert.match(api, /encodeURIComponent\(sessionId\)/);
+});
+
+test('account center has real save, password-change and session-revocation handlers', () => {
+  const view = read('src/features/account/AccountCenterView.vue');
+  for (const handler of ['saveProfile', 'savePreferences', 'changePassword', 'revokeSession']) {
+    assert.ok(view.includes(handler), handler);
+  }
+  assert.match(view, /minlength="6"/);
+  assert.match(view, /locale\.locale === 'am'/);
+});

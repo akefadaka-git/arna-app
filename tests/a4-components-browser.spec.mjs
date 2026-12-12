@@ -247,11 +247,11 @@ test.describe('Mounted DataTable behavior', () => {
 test.describe('Mounted localized shell navigation search', () => {
   test('switches Amharic and English search labels and navigates to an available destination', async ({ page }) => {
     const trigger = page.getByTestId('app-header-search-trigger');
-    await expect(trigger).toHaveAccessibleName('ARNA ይፈልጉ');
+    await expect(trigger).toHaveAccessibleName('ዓርና ይፈልጉ');
 
     await trigger.focus();
     await page.keyboard.press('Control+k');
-    const amharicDialog = page.getByRole('dialog', { name: 'ARNA ይፈልጉ' });
+    const amharicDialog = page.getByRole('dialog', { name: 'ዓርና ይፈልጉ' });
     await expect(amharicDialog).toBeVisible();
     await expect(amharicDialog.getByRole('combobox', { name: 'ሞጁሎችን እና ገጾችን ይፈልጉ…' })).toHaveAttribute('placeholder', 'ሞጁሎችን እና ገጾችን ይፈልጉ…');
     await amharicDialog.getByRole('button', { name: 'ፍለጋን ዝጋ' }).click();
@@ -292,7 +292,7 @@ test.describe('Mounted localized shell navigation search', () => {
     await expect(trigger).toBeFocused();
 
     await page.getByTestId('set-locale-am').click();
-    await expect(trigger).toHaveAccessibleName('ARNA ይፈልጉ');
+    await expect(trigger).toHaveAccessibleName('ዓርና ይፈልጉ');
   });
 });
 
@@ -480,7 +480,7 @@ test.describe('PR #87 regression repairs', () => {
     await expect(searchInput).toHaveAttribute('aria-expanded', 'false');
 
     await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'ARNA ይፈልጉ' });
+    const dialog = page.getByRole('dialog', { name: 'ዓርና ይፈልጉ' });
     await expect(dialog).toBeVisible();
     await expect(searchInput).toHaveAttribute('aria-expanded', 'true');
 
