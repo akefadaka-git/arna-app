@@ -12,6 +12,9 @@ export interface GovernanceElection {
   readonly timezone: string;
   readonly created_at: string;
   readonly updated_at: string;
+  readonly rule_set_version?: string | null;
+  readonly rule_set_digest?: string | null;
+  readonly authority_reference?: string | null;
 }
 
 export interface ElectionPage {
@@ -204,4 +207,127 @@ export function listElectionProxyEntitlements(electionId: number): Promise<reado
 
 export function listElectionManualBallots(electionId: number): Promise<ElectionManualBallotInventory> {
   return api.get<ElectionManualBallotInventory>(`/api/governance/elections/${electionId}/manual-ballots`);
+}
+
+
+export interface ElectionNominationWindow {
+  readonly id: number;
+  readonly election_id: number;
+  readonly status: 'draft' | 'open' | 'closed' | string;
+  readonly opens_at: string;
+  readonly closes_at: string;
+  readonly rule_set_version: string;
+  readonly rule_set_digest: string;
+  readonly authority_reference: string;
+  readonly version: number;
+  readonly opened_at: string | null;
+  readonly closed_at: string | null;
+  readonly closure_reason: string | null;
+}
+
+export interface ElectionNominationReceipt {
+  readonly id: number;
+  readonly candidate_id: number;
+  readonly nominated_by_shareholder_id: number;
+  readonly status: string;
+  readonly self_nomination: boolean;
+  readonly submission_channel: string;
+  readonly source_reference: string;
+  readonly submitted_at: string;
+}
+
+export interface ElectionCandidate {
+  readonly id: number;
+  readonly person_id: number;
+  readonly status: string;
+  readonly consent_status: string | null;
+  readonly declarations: Readonly<Record<string, unknown>> | null;
+  readonly version: number;
+  readonly person?: {
+    readonly public_id?: string | null;
+    readonly first_name_am?: string | null;
+    readonly father_name_am?: string | null;
+    readonly grandfather_name_am?: string | null;
+    readonly first_name_en?: string | null;
+    readonly father_name_en?: string | null;
+    readonly grandfather_name_en?: string | null;
+  } | null;
+  readonly nominations: readonly {
+    readonly id: number;
+    readonly status: string;
+    readonly self_nomination: boolean;
+    readonly statement?: string | null;
+    readonly submitted_at: string | null;
+  }[];
+  readonly evidence: readonly { readonly id: number; readonly evidence_type: string; readonly attached_at: string }[];
+  readonly decisions: readonly {
+    readonly id: number;
+    readonly outcome: string;
+    readonly rationale?: string;
+    readonly evidence_references?: readonly number[];
+    readonly decided_at: string;
+  }[];
+}
+
+export function listElectionCandidates(electionId: number): Promise<readonly ElectionCandidate[]> {
+  return api.get<readonly ElectionCandidate[]>(`/api/governance/elections/${electionId}/candidates`);
+}
+
+export function getElectionNominationWindow(electionId: number): Promise<ElectionNominationWindow | null> {
+  return api.get<ElectionNominationWindow | null>(`/api/governance/elections/${electionId}/nomination-window`);
+}
+
+export function configureElectionNominationWindow(
+  electionId: number,
+  payload: { opens_at: string; closes_at: string; rule_set_version: string; rule_set_digest: string; authority_reference: string },
+): Promise<ElectionNominationWindow> {
+  return api.post<ElectionNominationWindow>(`/api/governance/elections/${electionId}/nomination-window`, payload);
+}
+
+export function openElectionNominationWindow(electionId: number, expectedVersion: number): Promise<ElectionNominationWindow> {
+  return api.post<ElectionNominationWindow>(`/api/governance/elections/${electionId}/nomination-window/open`, { expected_version: expectedVersion });
+}
+
+export function closeElectionNominationWindow(electionId: number, expectedVersion: number, reason: string): Promise<ElectionNominationWindow> {
+  return api.post<ElectionNominationWindow>(`/api/governance/elections/${electionId}/nomination-window/close`, { expected_version: expectedVersion, reason });
+}
+
+export function submitElectionNomination(
+  electionId: number,
+  payload: { candidate_person_id: number; idempotency_key: string; statement?: string },
+): Promise<ElectionNominationReceipt> {
+  return api.post<ElectionNominationReceipt>(`/api/governance/elections/${electionId}/nominations`, payload);
+}
+
+export function correctElectionNomination(
+  electionId: number, submissionId: number, statement: string, reason: string,
+): Promise<{ id: number; candidate_id: number; status: string }> {
+  return api.patch(`/api/governance/elections/${electionId}/nominations/${submissionId}`, { statement, reason });
+}
+
+export function withdrawElectionNomination(electionId: number, submissionId: number, reason: string): Promise<{ id: number; status: string }> {
+  return api.post(`/api/governance/elections/${electionId}/nominations/${submissionId}/withdraw`, { reason });
+}
+
+export function recordElectionCandidateConsent(electionId: number, candidateId: number, evidenceFileIds: readonly number[]): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/consent`, { method: 'documented', evidence_file_ids: evidenceFileIds });
+}
+
+export function recordElectionCandidateDeclarations(
+  electionId: number, candidateId: number, declarations: Readonly<Record<string, unknown>>, evidenceFileIds: readonly number[],
+): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/declarations`, { method: 'documented', declarations, evidence_file_ids: evidenceFileIds });
+}
+
+export function attachElectionCandidateEvidence(
+  electionId: number, candidateId: number, fileId: number, evidenceType: 'identity' | 'qualification' | 'declaration' | 'consent' | 'other',
+): Promise<{ id: number; evidence_type: string; attached_at: string }> {
+  return api.post(`/api/governance/elections/${electionId}/candidates/${candidateId}/evidence`, { file_id: fileId, evidence_type: evidenceType });
+}
+
+export function decideElectionCandidateEligibility(
+  electionId: number, candidateId: number,
+  payload: { expected_version: number; outcome: 'eligible' | 'ineligible' | 'deferred_unresolved'; rationale: string; evidence_ids: number[] },
+): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/eligibility-decision`, payload);
 }

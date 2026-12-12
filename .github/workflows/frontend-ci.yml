@@ -148,7 +148,17 @@ jobs:
       - name: Verify Executive Overview route and audience contract
         run: npm run test:executive-overview-route-contract
       - name: Install Chromium for public browser contracts
-        run: npx playwright install --with-deps chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The hosted runner image may contain a Microsoft apt source that
+          # returns HTTP 403 for its current Ubuntu codename. Chromium's
+          # Playwright dependencies come from Ubuntu repositories; remove
+          # only the unrelated Microsoft source from this disposable runner.
+          if [ -d /etc/apt/sources.list.d ]; then
+            sudo grep -rl "packages.microsoft.com" /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+          fi
+          npx playwright install --with-deps chromium
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash

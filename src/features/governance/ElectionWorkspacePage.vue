@@ -338,6 +338,7 @@ onMounted(loadElections);
               <p class="detail-subtitle">{{ pretty(selected.election_scope) }} · {{ pretty(selected.election_type) }} · v{{ selected.version }}</p>
             </div>
             <button class="button button-quiet" type="button" @click="backToRegister">← {{ t.register }}</button>
+            <RouterLink class="button button-quiet" :to="`/admin/elections/${selected.id}/candidates`">Candidates / ዕጩዎች</RouterLink>
           </header>
 
           <div v-if="error && selected" class="inline-error" role="alert">{{ error }}</div>

@@ -6,6 +6,7 @@ const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta
 const nav = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
+const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 
 test('admin election workspace is routed and navigation is guarded by the API-owned view permission', () => {
   assert.match(routes, /path: 'admin\/elections'/);
@@ -16,7 +17,7 @@ test('admin election workspace is routed and navigation is guarded by the API-ow
   assert.match(nav, /permission: 'governance\.election\.view'/);
 });
 
-test('read client calls only current-main election GET endpoints', () => {
+test('election client binds reads and writes to verified governance API routes', () => {
   for (const endpoint of [
     '/api/governance/elections',
     '/authority-evidence',
@@ -24,10 +25,25 @@ test('read client calls only current-main election GET endpoints', () => {
     '/shareholder-source-snapshots',
     '/proxy-entitlements',
     '/manual-ballots',
-  ]) assert.ok(api.includes(endpoint), `Missing read endpoint: ${endpoint}`);
-  assert.match(api, /api\.getWithMeta<GovernanceElection>/);
-  assert.doesNotMatch(api, /api\.(post|patch|put|delete)\s*\(/);
-  assert.doesNotMatch(api, /online-voting|testing\/governance/);
+    '/nomination-window',
+    '/nominations',
+    '/candidates',
+  ]) assert.ok(api.includes(endpoint), `Missing API endpoint binding: ${endpoint}`);
+  for (const operation of [
+    'getElectionNominationWindow',
+    'configureElectionNominationWindow',
+    'openElectionNominationWindow',
+    'closeElectionNominationWindow',
+    'submitElectionNomination',
+    'correctElectionNomination',
+    'withdrawElectionNomination',
+    'recordElectionCandidateConsent',
+    'recordElectionCandidateDeclarations',
+    'attachElectionCandidateEvidence',
+    'decideElectionCandidateEligibility',
+  ]) assert.ok(api.includes(operation), `Missing workflow client: ${operation}`);
+  assert.ok(!api.includes('online-voting'));
+  assert.ok(!api.includes('testing/governance'));
 });
 
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
@@ -36,4 +52,39 @@ test('workspace keeps source snapshots blocked and voting/certification out of s
   assert.match(page, /Physical blank-ballot inventory and custody only/);
   assert.doesNotMatch(page, /castVote|submitBallot|OnlineVotingTestPanel|SyntheticOnlineVotingPanel/);
   assert.doesNotMatch(page, /api\.(post|patch|put|delete)\s*\(/);
+});
+
+
+test('candidate register route is authenticated by the API-owned election view permission', () => {
+  assert.ok(routes.includes("path: 'admin/elections/:electionId/candidates'"));
+  assert.ok(routes.includes("name: 'admin-election-candidates'"));
+  assert.ok(routes.includes("permission: 'governance.election.view'"));
+});
+
+test('candidate operations screen uses persisted API workflows and excludes synthetic voting', () => {
+  for (const operation of [
+    'getElectionNominationWindow',
+    'configureElectionNominationWindow',
+    'openElectionNominationWindow',
+    'closeElectionNominationWindow',
+    'submitElectionNomination',
+    'correctElectionNomination',
+    'withdrawElectionNomination',
+    'recordElectionCandidateConsent',
+    'recordElectionCandidateDeclarations',
+    'attachElectionCandidateEvidence',
+    'decideElectionCandidateEligibility',
+  ]) assert.ok(candidatePage.includes(operation), `Candidate UI is missing ${operation}`);
+  assert.match(candidatePage, /await load\(\)/);
+  assert.match(candidatePage, /expected_version: candidate.version/);
+  assert.match(candidatePage, /crypto.randomUUID\(\)/);
+  assert.match(candidatePage, /uploadFile\(file\)/);
+  assert.match(candidatePage, /uploadConsentEvidence/);
+  assert.match(candidatePage, /uploadDeclarationEvidence/);
+  assert.match(api, /method: 'documented'/);
+  assert.match(api, /evidence_file_ids: evidenceFileIds/);
+  assert.match(candidatePage, /attachElectionCandidateEvidence/);
+  assert.ok(!candidatePage.includes('online-voting'));
+  assert.ok(!candidatePage.includes('testing/governance'));
+  assert.ok(!candidatePage.includes('mockCandidate'));
 });

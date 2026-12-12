@@ -298,6 +298,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: 'governance.election.view' },
       },
       {
+        path: 'admin/elections/:electionId/candidates',
+        name: 'admin-election-candidates',
+        component: () => import('@/features/governance/ElectionCandidatesPage.vue'),
+        meta: { permission: 'governance.election.view' },
+      },
+      {
         path: 'admin/public-content',
         name: 'admin-public-content',
         component: () => import('./pages/AdminPublicContentRoute.vue'),
