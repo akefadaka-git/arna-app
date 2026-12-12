@@ -36,3 +36,4 @@ test('Integration Center exposes the persistent registration and guarded lifecyc
   assert.match(page, /platform\.integrations\.manage/);
   assert.doesNotMatch(page, /credential_reference:\s*['"](?:secret|password|token)/i);
 });
+\ntest('Integration Center exposes the retirement transition', () => {\n  assert.match(page, /\\/retire/);\n});\n
