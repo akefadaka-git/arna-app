@@ -72,6 +72,13 @@ function displayName(candidate: ElectionCandidate): string {
   return (language.value === 'am' ? am || en : en || am) || person?.public_id || `Candidate #${candidate.id}`;
 }
 
+function latestDecision(candidate: ElectionCandidate): string {
+  const latest = [...candidate.decisions].sort((left, right) =>
+    Date.parse(right.decided_at) - Date.parse(left.decided_at),
+  )[0];
+  return pretty(latest?.outcome);
+}
+
 function pretty(value: string | null | undefined): string {
   return value ? value.replaceAll('_', ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : '—';
 }
@@ -146,7 +153,7 @@ onMounted(load);
           <dl class="candidate-metadata">
             <div><dt>{{ labels.consent }}</dt><dd>{{ pretty(candidate.consent_status) }}</dd></div>
             <div><dt>{{ labels.nomination }}</dt><dd>{{ candidate.nominations.length }}</dd></div>
-            <div><dt>{{ labels.decision }}</dt><dd>{{ pretty(candidate.decisions[candidate.decisions.length - 1]?.outcome) }}</dd></div>
+            <div><dt>{{ labels.decision }}</dt><dd>{{ latestDecision(candidate) }}</dd></div>
             <div><dt>{{ labels.evidence }}</dt><dd>{{ candidate.evidence.length }}</dd></div>
           </dl>
         </article>
