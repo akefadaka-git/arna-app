@@ -184,6 +184,37 @@ const app = createApp({
         h('button', { type: 'button', 'data-testid': 'open-missing-label-drawer', onClick: () => { missingDrawerOpen.value = true; } }, 'Open unnamed drawer'),
         h(Drawer, { open: missingDrawerOpen.value, title: 'Missing close label drawer', 'onUpdate:open': (value) => { missingDrawerOpen.value = value; } }, { default: () => h('p', 'Drawer content') }),
       ]),
+      h('section', { 'aria-label': 'DataTable typed-key and pagination test', 'data-testid': 'typed-table-fixture' }, [
+        h(DataTable, {
+          columns: [{ key: 'name', label: 'Record', sortable: true, priority: 'high' }],
+          rows: [{ id: 1, name: 'Numeric key' }, { id: '1', name: 'String key' }],
+          rowKey: (row) => row.id,
+          selectable: true,
+          selectedKeys: typedSelectedKeys.value,
+          selectionLabels: { selectAll: 'Select all typed keys', selectRow: (row) => `Select ${row.name}` },
+          pagination: { page: paginationPage.value, perPage: 10, total: 21 },
+          paginationLabels: {
+            ariaLabel: 'Typed-key pagination',
+            perPageLabel: 'Rows per page',
+            previousLabel: 'Previous page',
+            nextLabel: 'Next page',
+            totalLabel: ({ from, to, totalItems }) => `Showing ${from}-${to} of ${totalItems}`,
+          },
+          'onUpdate:selectedKeys': (keys) => { typedSelectedKeys.value = keys; },
+          'onUpdate:page': (page) => { paginationPage.value = page; },
+        }),
+        h('output', { 'data-testid': 'typed-table-selected' }, typedSelectedKeys.value.map((key) => `${typeof key}:${key}`).join(',')),
+        h('output', { 'data-testid': 'typed-table-page' }, String(paginationPage.value)),
+      ]),
+      h('section', { 'aria-label': 'BaseButton accessible-name enforcement test' }, [
+        h(BaseButton, { iconOnly: true, 'data-testid': 'unnamed-icon-button' }, { default: () => h('span', '●') }),
+      ]),
+      h('section', { 'aria-label': 'Missing dialog close-label fail-closed test' }, [
+        h('button', { type: 'button', 'data-testid': 'open-missing-label-modal', onClick: () => { missingModalOpen.value = true; } }, 'Open unnamed modal'),
+        h(Modal, { open: missingModalOpen.value, title: 'Missing close label modal', 'onUpdate:open': (value) => { missingModalOpen.value = value; } }, { default: () => h('p', 'Modal content') }),
+        h('button', { type: 'button', 'data-testid': 'open-missing-label-drawer', onClick: () => { missingDrawerOpen.value = true; } }, 'Open unnamed drawer'),
+        h(Drawer, { open: missingDrawerOpen.value, title: 'Missing close label drawer', 'onUpdate:open': (value) => { missingDrawerOpen.value = value; } }, { default: () => h('p', 'Drawer content') }),
+      ]),
       h('section', { 'aria-label': 'Modal test' }, [
         h('button', { type: 'button', 'data-testid': 'open-modal', onClick: () => { modalOpen.value = true; } }, 'Open modal'),
         h(Modal, {
