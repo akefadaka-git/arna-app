@@ -61,12 +61,13 @@ A pass is valid only for the exact candidate SHA. A later commit invalidates the
 - Package test command: `npm run test:dashboard-family-manifest-contract`.
 - Frontend CI runs this contract test on every candidate commit.
 - Frozen App W0 candidate SHA: `8da519128a6fa045f217a12b8c9cabdb697f6b51`.
-- Current branch head after workflow hardening and evidence closure: `d9a6c4a22ca55a91717ccd48e2246944039ba77f`; the workflow/evidence commits do not change the frozen W0 candidate under test.
+- Current branch head after workflow hardening and evidence closure: `241ba2b7121294531e58c4f8da1d73c0dbc0b054`; the workflow/evidence commits do not change the frozen W0 candidate under test.
 - Draft PR: https://github.com/akefadaka-git/arna-app/pull/214.
 - Exact paired MySQL browser SSO run: https://github.com/akefadaka-git/arna-app/actions/runs/49040918296 (run 49040918296).
 - Actual checkout verified in job logs and exact-SHA assertions: App `8da519128a6fa045f217a12b8c9cabdb697f6b51`; API `4b6e8595ea2c118a8cf3bd7fbc1f70eaa9d4178d`.
 - Job conclusion: success. All 43 reported steps, including checkout, exact-SHA assertion, isolated MySQL provisioning, five production builds/preview hosts, browser verification, cleanup and artifact upload, completed successfully; no skipped steps.
 - Browser acceptance: Playwright reported `2 passed` (8.8s), zero failed. Gate covers browser login, five-host builds, cross-platform SSO, authorization and revocation.
+- API paired-candidate PHPUnit residual skips: **38 total** (27 MySQL concurrency/locking, 8 MySQL schema/trigger/constraint, 2 seeder/bootstrap prerequisite, 1 tenant-subdomain test). These are not browser-run skips and remain visible coverage debt; see the API evidence record and run 49037288015.
 - Diagnostic artifact: [arna-auth-sso-browser-d9a6c4a22ca55a91717ccd48e2246944039ba77f](https://github.com/akefadaka-git/arna-app/actions/runs/49040918296/artifacts/16645570461); SHA-256 `cbe53f5cae5a33010e6b483e15f0a057a1710aae7a288a13af2e6997d4b4afcb`; retained by GitHub through 2026-12-19.
 - An earlier PR-event run tested App `25fc59e...`; it is not used as evidence for the frozen candidate. The push-event run above closes that SHA discrepancy.
 - **W0 App acceptance: PASS for the frozen App/API pair above.** W1 remains unstarted and depends on API W0 acceptance plus the API W1 endpoint contract.
