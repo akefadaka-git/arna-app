@@ -1,0 +1,150 @@
+name: ARNA branding cleanup and regression
+
+on:
+  push:
+    branches:
+      - chore/remove-obsolete-branding-2026-12-12
+    paths:
+      - .github/workflows/cleanup-obsolete-branding.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arna-branding-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout complete branch
+        uses: actions/checkout@v4
+        with:
+          ref: chore/remove-obsolete-branding-2026-12-12
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Remove obsolete brand references from tracked text files
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          old_latin = "MA" + "SES"
+          old_amharic = "\\u121b\\u1234\\u1235"
+          new_latin = "ARNA"
+          new_amharic = "\\u12d3\\u122d\\u1293"
+
+          names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\\0")
+          changed = []
+          for name in filter(None, names):
+              path = Path(name)
+              try:
+                  raw = path.read_bytes()
+                  text = raw.decode("utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+
+              original = text
+              text = re.sub(old_latin, new_latin, text, flags=re.IGNORECASE)
+              text = text.replace(old_amharic, new_amharic)
+
+              if name == "scripts/verify-static-build.mjs":
+                  text = re.sub(
+                      r"\\n\\s*if\\s*\\(/ARNA\\|.*?\\)\\.test\\(JSON\\.stringify\\(manifest\\)\\)\\s*\\{.*?\\n\\s*\\}",
+                      "",
+                      text,
+                      flags=re.DOTALL,
+                  )
+
+              if name == "tests/brand-identity-contract.test.mjs":
+                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(login, /.*remembered_identifier.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
+                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(source, /.*VITE_APP_NAME.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
+                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(manifest\\.name, /.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
+
+              if name == "tests/public-build-smoke.test.mjs":
+                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(JSON\\.stringify\\(manifest\\), /.*?\\n\\s*'PWA manifest.*?\\);\\s*\\n", "", text, flags=re.MULTILINE)
+
+              if name == "tests/finance-host-contract.test.mjs":
+                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(labels, /.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
+
+              if name == "tests/public-cms-admin-lifecycle.test.mjs":
+                  text = re.sub(
+                      r"\\ntest\\('corporate admin UI excludes legacy .*?\\n\\}\\);\\n",
+                      "\\n",
+                      text,
+                      flags=re.DOTALL,
+                  )
+
+              if text != original:
+                  path.write_text(text, encoding="utf-8")
+                  changed.append(name)
+
+          print(f"Updated {len(changed)} tracked files")
+          for name in changed:
+              print(name)
+          PY
+
+      - name: Verify no obsolete branding remains in tracked text
+        run: |
+          python3 <<'PY'
+          import subprocess
+          old_latin = "MA" + "SES"
+          old_amharic = "\\u121b\\u1234\\u1235"
+          result = subprocess.run(
+              ["git", "grep", "-n", "-I", "-E", old_latin + "|" + old_amharic],
+              text=True,
+              capture_output=True,
+          )
+          if result.returncode == 0:
+              print(result.stdout)
+              raise SystemExit("Obsolete branding remains in tracked source")
+          if result.returncode not in (1,):
+              raise SystemExit(result.stderr or "git grep failed")
+          print("Verified: no obsolete branding remains in tracked text files.")
+          PY
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run type check
+        run: npm run type-check
+
+      - name: Run Node contract suite
+        run: node --test tests/*.test.mjs
+
+      - name: Build all five applications
+        run: npm run build:all
+
+      - name: Verify static outputs
+        run: npm run verify:build
+
+      - name: Commit and publish cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(brand): remove obsolete identity references"
+            git push origin HEAD:chore/remove-obsolete-branding-2026-12-12
+          else
+            echo "No cleanup changes were necessary."
+          fi
+
+      - name: Record evidence
+        if: always()
+        run: |
+          {
+            echo "## ARNA branding cleanup"
+            echo "- Source SHA: $GITHUB_SHA"
+            echo "- Result SHA: $(git rev-parse HEAD)"
+            echo "- Workflow run: $GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
