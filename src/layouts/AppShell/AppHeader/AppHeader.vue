@@ -888,13 +888,15 @@ function onToggleClick(): void {
 }
 @media (max-width: 899px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "toggle brand actions"
+      "toggle brand brand"
+      "actions actions actions"
       "identity identity identity"
       "tagline tagline tagline"
       "nav nav nav";
     column-gap: var(--arna-space-2);
+    row-gap: var(--arna-space-2);
   }
   .app-header__brand {
     grid-area: brand;
@@ -903,11 +905,12 @@ function onToggleClick(): void {
   }
   .app-header__actions {
     grid-area: actions;
-    justify-content: flex-end;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
     min-width: 0;
-    max-width: min(48vw, 18rem);
-    overflow-x: auto;
-    overflow-y: hidden;
+    max-width: 100%;
+    overflow: visible;
     padding-block: 0;
   }
 }
