@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 60
     env:
       SOURCE_BRANCH: feat/admin-domain-inventory-ui-2026-12-12
-      TARGET_BRANCH: main
+      TARGET_BRANCH: feat/admin-overview-application-registry-2026-12-12
       EXPECTED_SOURCE_SHA: 6b295e95924a0ace5b145879b776c3003759378f
       EXPECTED_TARGET_SHA: 8355cf5d521c759f39488dc01ab0440bf41d8557
     steps:
