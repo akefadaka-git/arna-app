@@ -22,3 +22,17 @@ test('Integration Center communicates evidence limits and does not expose provid
   assert.match(page, /ቀጥታ የአቅራቢ ጤና ምርመራ/);
   assert.doesNotMatch(page, /rotateCredential|executeWebhook|mutateProvider|saveIntegrationConfig/);
 });
+
+
+test('Integration Center exposes the persistent registration and guarded lifecycle API contract', () => {
+  assert.match(page, /api\.get<RegistryPage>\('\/api\/admin\/platform\/integrations\/registry'/);
+  assert.match(page, /api\.post<Registration>\('\/api\/admin\/platform\/integrations\/registry'/);
+  assert.match(page, /\/approve/);
+  assert.match(page, /\/suspend/);
+  assert.match(page, /credential_reference_present/);
+  assert.match(page, /lifecycle_state/);
+  assert.match(page, /health_state/);
+  assert.match(page, /platform\.integrations\.approve/);
+  assert.match(page, /platform\.integrations\.manage/);
+  assert.doesNotMatch(page, /credential_reference:\s*['"](?:secret|password|token)/i);
+});
