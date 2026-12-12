@@ -79,7 +79,7 @@ jobs:
           const { execFileSync } = require('child_process');
           const source = execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:src/router/routes-admin.ts`], { encoding: 'utf8' });
           const file = 'src/router/routes-admin.ts';
-          let target = fs.readFileSync(file, 'utf8');
+          let target = execFileSync('git', ['show', 'HEAD:src/router/routes-admin.ts'], { encoding: 'utf8' });
           const match = source.match(/^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},/ms);
           if (!match) throw new Error('Integration Center route block missing from pinned source branch');
           if (!target.includes("name: 'admin-platform-integrations'")) {
