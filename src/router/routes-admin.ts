@@ -271,7 +271,8 @@ export const routesAdmin: RouteRecordRaw[] = [
       {
         path: 'admin',
         name: 'admin-home',
-        component: () => import('./pages/AdminDashboardRoute.vue'),
+        component: () => import('./pages/AdminOverviewRoute.vue'),
+        meta: { permission: 'platform.overview.read' },
       },
 
       // -----------------------------------------------------------------------
@@ -332,6 +333,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         name: 'admin-audit-security',
         component: () => import('./pages/AdminAuditSecurityRoute.vue'),
         meta: { permission: ['audit.view', 'security-event.view'], permissionMode: 'any' },
+      },
+      {
+        path: 'admin/platforms',
+        name: 'admin-platform-applications',
+        component: () => import('./pages/AdminApplicationsRoute.vue'),
+        meta: { permission: 'platform.applications.read' },
       },
       {
         path: 'launcher',
