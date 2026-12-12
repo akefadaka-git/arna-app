@@ -6,6 +6,8 @@ on:
       - main
       - ops/rebase-admin-stack-2026-12-12
   workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
@@ -31,6 +33,11 @@ jobs:
           GH_TOKEN: ${{ secrets.ARNA_REBASE_TOKEN }}
         run: |
           set -Eeuo pipefail
+          completed="$(gh run list --workflow .github/workflows/ops-rebase-admin-stack.yml --branch main --status success --limit 20 --json headSha --jq "any(.[]; .headSha == \\\"$GITHUB_SHA\\\")")"
+          if [[ "$completed" == "true" ]]; then
+            echo "STACK_REBASE_ALREADY_COMPLETED_FOR_WORKFLOW_SHA=$GITHUB_SHA"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config core.editor true
