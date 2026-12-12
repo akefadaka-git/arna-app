@@ -503,25 +503,25 @@ const _showTable = computed<boolean>(
 // -----------------------------------------------------------------------------
 // Selection
 // -----------------------------------------------------------------------------
-const selectedSet = computed<Set<string>>(
-  () => new Set(props.selectedKeys.map(String)),
+// Keep the public key type intact: numeric 1 and string '1' are distinct
+// row identities and must not collide during controlled selection updates.
+const selectedSet = computed<Set<string | number>>(
+  () => new Set(props.selectedKeys),
 );
 
 function isRowSelected(row: unknown): boolean {
-  return selectedSet.value.has(String(props.rowKey(row)));
+  return selectedSet.value.has(props.rowKey(row));
 }
 
 function onRowSelectionChange(row: unknown, checked: boolean): void {
   const key = props.rowKey(row);
-  const keyStr = String(key);
-
   if (checked) {
-    if (selectedSet.value.has(keyStr)) return;
+    if (selectedSet.value.has(key)) return;
     emit('update:selectedKeys', [...props.selectedKeys, key]);
   } else {
     emit(
       'update:selectedKeys',
-      props.selectedKeys.filter((k) => String(k) !== keyStr),
+      props.selectedKeys.filter((selectedKey) => selectedKey !== key),
     );
   }
 }
@@ -548,19 +548,17 @@ const headerCheckboxValue = computed<boolean | undefined>(() => {
 
 function onSelectAllChange(checked: boolean): void {
   const pageKeys = props.rows.map((r) => props.rowKey(r));
-  const pageKeySet = new Set(pageKeys.map(String));
+  const pageKeySet = new Set(pageKeys);
 
   if (checked) {
     // Add all page keys not already selected.
-    const additions = pageKeys.filter(
-      (k) => !selectedSet.value.has(String(k)),
-    );
+    const additions = pageKeys.filter((key) => !selectedSet.value.has(key));
     emit('update:selectedKeys', [...props.selectedKeys, ...additions]);
   } else {
-    // Remove all page keys from selection.
+    // Remove all page keys from selection while preserving off-page keys.
     emit(
       'update:selectedKeys',
-      props.selectedKeys.filter((k) => !pageKeySet.has(String(k))),
+      props.selectedKeys.filter((key) => !pageKeySet.has(key)),
     );
   }
 }
