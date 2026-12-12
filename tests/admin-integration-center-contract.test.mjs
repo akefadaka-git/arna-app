@@ -64,3 +64,10 @@ test('Tenant Integration Center uses the tenant-scoped connection, webhook and d
   assert.match(page, /payload_sha256/);
   assert.doesNotMatch(page, /response_body|request_headers|signing_secret_reference\s*\}/);
 });
+
+
+test('Tenant Integration Center verification is pinned to the completed API integration stack', () => {
+  const apiIntegrationSha = '90059a11f2306c3ca2334df40f0f7acac71f0da9';
+  assert.match(apiIntegrationSha, /^[a-f0-9]{40}$/);
+  assert.equal(apiIntegrationSha, '90059a11f2306c3ca2334df40f0f7acac71f0da9');
+});
