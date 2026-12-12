@@ -9,6 +9,9 @@ const page = readFileSync(new URL('../src/features/governance/ElectionWorkspaceP
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
+const candidateCasesPage = readFileSync(new URL('../src/features/governance/ElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
+const portalCasesPage = readFileSync(new URL('../src/features/portal/MyElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
+
 
 test('admin election workspace is routed and navigation is guarded by the API-owned view permission', () => {
   assert.match(routes, /path: 'admin\/elections'/);
@@ -102,4 +105,39 @@ test('shareholder candidate portal is routed to identity-scoped persisted API wo
   assert.match(portalPage, /localStorage\.setItem/);
   assert.match(portalPage, /await load\(\)/);
   assert.doesNotMatch(portalPage, /mock|fixture|sampleCandidate/i);
+});
+
+
+test('candidate objections and appeals use persisted API routes with authority and evidence contracts', () => {
+  for (const endpoint of [
+    '/candidate-case-windows',
+    '/candidate-cases',
+    '/my/candidate-cases',
+    '/objections',
+    '/appeals',
+  ]) assert.ok(api.includes(endpoint), `Missing candidate case API binding: ${endpoint}`);
+  for (const operation of [
+    'configureElectionCandidateCaseWindow',
+    'transitionElectionCandidateCaseWindow',
+    'fileMyElectionCandidateAppeal',
+    'fileMyElectionCandidateObjection',
+    'reviewElectionCandidateCase',
+    'decideElectionCandidateCase',
+  ]) assert.ok(api.includes(operation), `Missing candidate case operation: ${operation}`);
+  assert.match(routes, /admin\/elections\/:electionId\/candidate-cases/);
+  assert.match(routes, /admin-election-candidate-cases/);
+  assert.match(portalRoutes, /my\/candidate-cases/);
+  assert.match(portalRoutes, /portal-my-candidate-cases/);
+  assert.match(candidateCasesPage, /listElectionCandidateCases/);
+  assert.match(candidateCasesPage, /reviewElectionCandidateCase/);
+  assert.match(candidateCasesPage, /decideElectionCandidateCase/);
+  assert.match(candidateCasesPage, /expected_version: item.version/);
+  assert.match(candidateCasesPage, /evidence_ids: evidenceIds/);
+  assert.match(portalCasesPage, /getMyElectionCandidacies/);
+  assert.match(portalCasesPage, /getMyElectionCandidateCases/);
+  assert.match(portalCasesPage, /fileMyElectionCandidateAppeal/);
+  assert.match(portalCasesPage, /uploadFile\(file\)/);
+  assert.match(portalCasesPage, /crypto.randomUUID\(\)/);
+  assert.doesNotMatch(candidateCasesPage, /mock|fixture|sampleCase/i);
+  assert.doesNotMatch(portalCasesPage, /mock|fixture|sampleCase/i);
 });
