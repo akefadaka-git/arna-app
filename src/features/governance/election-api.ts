@@ -372,3 +372,122 @@ export function recordMyElectionDeclarations(
     declarations,
   });
 }
+
+
+export interface ElectionCandidateCaseWindow {
+  readonly id: number;
+  readonly election_id: number;
+  readonly case_type: 'objection' | 'appeal';
+  readonly status: 'draft' | 'open' | 'closed' | string;
+  readonly opens_at: string;
+  readonly closes_at: string;
+  readonly rule_set_version: string;
+  readonly rule_set_digest: string;
+  readonly authority_reference: string;
+  readonly version: number;
+}
+
+export interface ElectionCandidateCaseEvidence {
+  readonly id: number;
+  readonly file_id: number;
+  readonly evidence_type: string;
+  readonly metadata_digest: string;
+  readonly attached_at: string;
+}
+
+export interface ElectionCandidateCaseDecision {
+  readonly id: number;
+  readonly outcome: 'upheld' | 'dismissed' | string;
+  readonly rationale: string;
+  readonly evidence_references: readonly number[] | string;
+  readonly decided_by_user_id: number;
+  readonly decided_at: string;
+}
+
+export interface ElectionCandidateCase {
+  readonly id: number;
+  readonly election_id: number;
+  readonly candidate_id: number;
+  readonly filer_person_id: number;
+  readonly case_type: 'objection' | 'appeal';
+  readonly status: string;
+  readonly grounds: string;
+  readonly filed_at: string;
+  readonly version: number;
+  readonly election_code?: string;
+  readonly election_title_en?: string | null;
+  readonly election_title_am?: string | null;
+  readonly candidate_person_id?: number;
+  readonly candidate_status?: string;
+  readonly evidence?: readonly ElectionCandidateCaseEvidence[];
+  readonly decisions?: readonly ElectionCandidateCaseDecision[];
+}
+
+export interface ElectionCandidateCasesResponse {
+  readonly windows: readonly ElectionCandidateCaseWindow[];
+  readonly cases: readonly ElectionCandidateCase[];
+}
+
+export function getMyElectionCandidateCases(): Promise<readonly ElectionCandidateCase[]> {
+  return api.get<readonly ElectionCandidateCase[]>('/api/governance/elections/my/candidate-cases');
+}
+
+export function getMyElectionCandidateCaseWindows(electionId: number): Promise<readonly ElectionCandidateCaseWindow[]> {
+  return api.get<readonly ElectionCandidateCaseWindow[]>(`/api/governance/elections/${electionId}/candidate-case-windows`);
+}
+
+export function listElectionCandidateCases(electionId: number): Promise<ElectionCandidateCasesResponse> {
+  return api.get<ElectionCandidateCasesResponse>(`/api/governance/elections/${electionId}/candidate-cases`);
+}
+
+export function configureElectionCandidateCaseWindow(
+  electionId: number,
+  payload: { case_type: 'objection' | 'appeal'; opens_at: string; closes_at: string; rule_set_version: string; rule_set_digest: string; authority_reference: string },
+): Promise<ElectionCandidateCaseWindow> {
+  return api.post<ElectionCandidateCaseWindow>(`/api/governance/elections/${electionId}/candidate-case-windows`, payload);
+}
+
+export function transitionElectionCandidateCaseWindow(
+  electionId: number, caseType: 'objection' | 'appeal', action: 'open' | 'close', expectedVersion: number, reason?: string,
+): Promise<ElectionCandidateCaseWindow> {
+  return api.post<ElectionCandidateCaseWindow>(
+    `/api/governance/elections/${electionId}/candidate-case-windows/${caseType}/${action}`,
+    { expected_version: expectedVersion, ...(reason ? { reason } : {}) },
+  );
+}
+
+export function fileMyElectionCandidateAppeal(
+  electionId: number, candidateId: number, idempotencyKey: string, grounds: string, evidenceFileIds: readonly number[],
+): Promise<ElectionCandidateCase> {
+  return api.post<ElectionCandidateCase>(
+    `/api/governance/elections/${electionId}/candidates/${candidateId}/appeals`,
+    { idempotency_key: idempotencyKey, grounds, evidence_file_ids: evidenceFileIds },
+  );
+}
+
+export function fileMyElectionCandidateObjection(
+  electionId: number, candidateId: number, idempotencyKey: string, grounds: string, evidenceFileIds: readonly number[],
+): Promise<ElectionCandidateCase> {
+  return api.post<ElectionCandidateCase>(
+    `/api/governance/elections/${electionId}/candidates/${candidateId}/objections`,
+    { idempotency_key: idempotencyKey, grounds, evidence_file_ids: evidenceFileIds },
+  );
+}
+
+export function reviewElectionCandidateCase(
+  electionId: number, caseId: number, expectedVersion: number,
+): Promise<ElectionCandidateCase> {
+  return api.post<ElectionCandidateCase>(
+    `/api/governance/elections/${electionId}/candidate-cases/${caseId}/review`,
+    { expected_version: expectedVersion },
+  );
+}
+
+export function decideElectionCandidateCase(
+  electionId: number, caseId: number,
+  payload: { expected_version: number; outcome: 'upheld' | 'dismissed'; rationale: string; evidence_ids: number[] },
+): Promise<ElectionCandidateCase> {
+  return api.post<ElectionCandidateCase>(
+    `/api/governance/elections/${electionId}/candidate-cases/${caseId}/decision`, payload,
+  );
+}
