@@ -432,6 +432,18 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
         </RouterLink>
 
         <RouterLink
+          to="/my/candidacy"
+          class="portal-home-page__link"
+        >
+          <span class="portal-home-page__link-title">
+            {{ labels.candidacyLinkLabel }}
+          </span>
+          <span class="portal-home-page__link-description">
+            {{ labels.candidacyLinkDescription }}
+          </span>
+        </RouterLink>
+
+        <RouterLink
           to="/my/proxies"
           class="portal-home-page__link"
         >
