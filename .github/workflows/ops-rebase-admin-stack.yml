@@ -162,3 +162,5 @@ jobs:
           echo "PR204_SHA=$NEW204"
 
 # Trigger verified rebase retry after ARNA_REBASE_TOKEN was saved.
+
+# Re-trigger after registering this workflow on the default branch.
