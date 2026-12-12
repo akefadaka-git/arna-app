@@ -100,7 +100,7 @@ jobs:
           const fs = require('fs');
           const { execFileSync } = require('child_process');
           const source = JSON.parse(execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:package.json`], { encoding: 'utf8' }));
-          const target = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const target = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { encoding: 'utf8' }));
           const key = 'test:admin-integration-center-contract';
           if (!source.scripts || !source.scripts[key]) throw new Error('Integration Center contract test script missing from pinned source branch');
           target.scripts = target.scripts || {};
