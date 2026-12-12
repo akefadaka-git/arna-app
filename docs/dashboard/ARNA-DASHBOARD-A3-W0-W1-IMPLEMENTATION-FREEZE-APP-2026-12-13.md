@@ -1,6 +1,6 @@
 # ARNA Dashboard A3-W0/W1 Implementation Freeze — App
 
-**Status:** FROZEN PLAN / IMPLEMENTATION NOT STARTED  
+**Status:** A3-W0 client contract implemented / exact-SHA verification in progress / A3-W1 not started  
 **Lifecycle:** A2 closed for repository/source audit. App A3 work is prepared only.  
 **Base:** `main` at `229e397e8a82814d8198c9226108b90e66b159ab`  
 **Branch:** `feat/dashboard-a3-w0-w1-app-2026-12-13`  
@@ -52,3 +52,14 @@ A pass is valid only for the exact candidate SHA. A later commit invalidates the
 - App main base used for this isolated branch: `229e397e8a82814d8198c9226108b90e66b159ab`.
 - API W0/W1 contract dependency: `feat/dashboard-a3-w0-w1-api-2026-12-13`.
 - Baseline API runs `49016327731`, `49016327678`, `49016327705`, `49016327718` passed on API SHA `367f7f63c7ce9af049cc546f4901dacb74c46a2c`; they are not App A3 test evidence.
+
+
+## 6. W0 implementation checkpoint
+- Type contract: `src/features/dashboard-runtime/contracts.ts`.
+- Runtime metadata validator: `src/features/dashboard-runtime/manifest-validator.mjs`.
+- Focused Node tests: `tests/dashboard-family-manifest-contract.test.mjs`.
+- Package test command: `npm run test:dashboard-family-manifest-contract`.
+- Frontend CI runs this contract test on every candidate commit.
+- Candidate head: `5ef30ee6fd514ce1602e2884a94de1946955b83b`.
+- Draft PR: https://github.com/akefadaka-git/arna-app/pull/214.
+- W0 acceptance is pending exact-SHA workflow completion and inspection. W1 remains blocked on API W0 acceptance and the API W1 endpoint contract.
