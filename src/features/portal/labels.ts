@@ -1024,8 +1024,6 @@ export const portalHomePageLabels: PortalHomePageLabels = {
   loansLinkDescription: 'የያዙት ብድሮች።',
   candidacyLinkLabel: 'የእኔ ዕጩነት',
   candidacyLinkDescription: 'የቦርድ ዕጩነት ማመልከቻዎን ያስተዳድሩ።',
-  candidacyLinkLabel: 'My candidacy',
-  candidacyLinkDescription: 'Submit and manage your board candidacy.',
   proxiesLinkLabel: 'ውክልናዎቼ',
   proxiesLinkDescription: 'የተመዘገቡ ውክልናዎችን ማስተዳደር።',
 };
