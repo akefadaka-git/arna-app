@@ -39,7 +39,7 @@ async function api(page, token, tenantId, path, options = {}) {
       body = new FormData();
       body.append('file', new Blob([upload.content], { type: upload.mime }), upload.filename);
       body.append('name', upload.name);
-      body.append('is_public', '0');
+      body.append('is_public', upload.isPublic ?? '0');
     } else if (payload !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(payload);
@@ -78,6 +78,23 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
   expect(uploaded.body?.success).toBe(true);
   const fileId = uploaded.body?.data?.id;
   assert.ok(fileId, 'Live upload response must return the persisted file identifier.');
+
+  expect(uploaded.body?.data?.is_public).toBe(false);
+
+  const publicUpload = await api(page, config.ownerToken, config.tenantId, '/api/files/upload', {
+    method: 'POST',
+    upload: {
+      filename: 'browser-public.pdf',
+      name: 'Browser public file',
+      mime: 'application/pdf',
+      content: 'ARNA public visibility contract',
+      isPublic: '1',
+    },
+  });
+  expect(publicUpload.status).toBe(201);
+  expect(publicUpload.body?.data?.is_public).toBe(true);
+  const publicFileId = publicUpload.body?.data?.id;
+  assert.ok(publicFileId, 'Public upload response must return the persisted file identifier.');
 
   const listed = await api(page, config.ownerToken, config.tenantId, '/api/files?search=browser-contract&per_page=20');
   expect(listed.status).toBe(200);
@@ -128,6 +145,7 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
   const ownerListAfterForeignUpload = await api(page, config.ownerToken, config.tenantId, '/api/files?per_page=100');
   expect(ownerListAfterForeignUpload.status).toBe(200);
   expect(ownerListAfterForeignUpload.body?.data?.some((item) => Number(item.id) === Number(foreignFileId))).toBe(false);
+  expect(ownerListAfterForeignUpload.body?.data?.some((item) => Number(item.id) === Number(publicFileId))).toBe(true);
 
   const foreignUserAgainstOwnerTenant = await api(
     page, config.foreignToken, config.tenantId, '/api/files',
