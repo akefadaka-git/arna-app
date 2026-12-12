@@ -57,8 +57,10 @@ jobs:
           while [[ "$rebase_status" -ne 0 ]]; do
             conflict_commit="$(git rev-parse REBASE_HEAD)"
             unmerged_paths="$(git diff --name-only --diff-filter=U)"
-            duplicate=false
-            if [[ "$unmerged_paths" == *"admin-labels.ts"* ]] && [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
+            if [[ -z "$unmerged_paths" ]] && [[ -z "$(git status --porcelain)" ]]; then
+              echo "Skipping empty already-upstream commit $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"admin-labels.ts"* ]] && [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
                git grep -Fq "platform-applications" HEAD &&
                git grep -Fq "platform-domains" HEAD; then
               echo "Verified overview/applications navigation already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
