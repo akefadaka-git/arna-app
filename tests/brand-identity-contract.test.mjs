@@ -28,8 +28,8 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(publicLayout, /<AranaBrand\s+:locale="locale"\s*\/>/);
   assert.doesNotMatch(publicLayout, /public-site-layout__emblem/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
-  assert.match(brand, /<img[^>]+src="\\/logo\\.png"/, 'shared brand lockup must render the authoritative PNG logo');
-  assert.doesNotMatch(brand, /\\.svg/, 'corporate logo must not be replaced by SVG');
+  assert.match(brand, /<img[^>]+src="\/logo\.png"/, 'shared brand lockup must render the authoritative PNG logo');
+  assert.doesNotMatch(brand, /\.svg/, 'corporate logo must not be replaced by SVG');
   assert.match(brand, /aranaBrandLabels\.companyNameEn/);
   assert.match(brand, /aranaBrandLabels\.companyNameAm/);
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
@@ -84,9 +84,9 @@ test('all platform entry points use the canonical ARNA PNG favicon and manifest 
   ]) {
     const source = await read(path);
     assert.match(source, /rel="icon" type="image\/png" href="[^"]*favicon\.png"/, path);
-    assert.doesNotMatch(source, /(?:rel="icon"[^>]*href="[^"]*\\.svg"|href="[^"]*favicon\\.svg")/i, path);
+    assert.doesNotMatch(source, /(?:rel="icon"[^>]*href="[^"]*\.svg"|href="[^"]*favicon\.svg")/i, path);
     assert.match(source, /logo\.png/, `${path} must identify the shared corporate PNG logo`);
-    assert.doesNotMatch(source, /(?:rel="icon"[^>]*href="[^"]*logo\\.png"|href="[^"]*logo\\.svg")/i, path);
+    assert.doesNotMatch(source, /(?:rel="icon"[^>]*href="[^"]*logo\.png"|href="[^"]*logo\.svg")/i, path);
   }
 
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
