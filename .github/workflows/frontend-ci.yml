@@ -54,6 +54,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify versioned dashboard-family manifest contract
+        run: npm run test:dashboard-family-manifest-contract
       - name: Verify canonical ARNA brand identity and favicon contract
         run: npm run test:brand-identity-contract
       - name: Verify five application identity assets
