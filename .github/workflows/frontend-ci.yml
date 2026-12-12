@@ -364,3 +364,5 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html >/dev/null
           A4_FILE_UPLOADER_URL=http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html npm run test:a4-file-uploader-browser
+
+# Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.

@@ -274,6 +274,19 @@ function onRootKeydown(event: KeyboardEvent): void {
   if (!props.clickable) return;
   if (event.key !== 'Enter' && event.key !== ' ') return;
 
+  const target = event.target as HTMLElement | null;
+  if (target === null) return;
+  if (
+    target !== event.currentTarget &&
+    target.closest(
+      'button, a, input, select, textarea, ' +
+        '[role="button"], [role="link"], [role="checkbox"], [role="menuitem"], ' +
+        '[data-no-card-click]',
+    ) !== null
+  ) {
+    return;
+  }
+
   event.preventDefault();
 
   /*
@@ -281,8 +294,8 @@ function onRootKeydown(event: KeyboardEvent): void {
    * across mouse and keyboard activation. `currentTarget` is the
    * card's root element.
    */
-  const target = event.currentTarget as HTMLElement | null;
-  if (target === null) return;
+  const rootElement = event.currentTarget as HTMLElement | null;
+  if (rootElement === null) return;
 
   emit('click', new MouseEvent('click', {
     bubbles: true,

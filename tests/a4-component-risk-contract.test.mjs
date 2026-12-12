@@ -1,8 +1,19 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 
 const read = (path) => readFileSync(path, 'utf8');
+
+function listVueFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return listVueFiles(path);
+    return entry.isFile() && entry.name.endsWith('.vue') ? [path] : [];
+  });
+}
+
+const vueSources = () => listVueFiles('src');
 
 test('Combobox declares and wires the keyboard and ARIA contract', () => {
   const source = read('src/components/composites/Combobox/Combobox.vue');
@@ -60,6 +71,102 @@ test('Modal and Drawer expose the optional close-label risk explicitly', () => {
     assert.match(source, /update:open/);
     assert.match(source, /event: 'close'/);
   }
+});
+
+test('icon-only buttons fail closed in production when the accessible name is absent', () => {
+  const source = read('src/components/primitives/BaseButton/BaseButton.vue');
+  assert.match(source, /const hasAccessibleName = computed<boolean>/);
+  assert.match(source, /props\.iconOnly && !hasAccessibleName\.value/);
+  assert.match(source, /:data-accessibility-error="iconOnly && !hasAccessibleName \? 'missing-name' : undefined"/);
+});
+
+test('current Card consumers keep the interactive role opt-in and its keyboard contract intact', () => {
+  const cardSource = read('src/components/patterns/Card/Card.vue');
+  assert.match(cardSource, /:role="clickable \? 'button' : undefined"/);
+  assert.match(cardSource, /:tabindex="clickable \? 0 : undefined"/);
+  assert.match(cardSource, /@keydown="onRootKeydown"/);
+  assert.match(cardSource, /event\.key !== 'Enter' && event\.key !== ' '/);
+  assert.match(cardSource, /event\.preventDefault\(\)/);
+  assert.match(cardSource, /target\.closest\([\s\S]*?\[data-no-card-click\]/,
+    'nested interactive descendants must not trigger the Card keyboard action');
+
+  const tagPattern = /<Card\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  for (const path of vueSources().filter((path) => path !== 'src/components/patterns/Card/Card.vue')) {
+    const tags = read(path).match(tagPattern) ?? [];
+    for (const tag of tags) {
+      assert.doesNotMatch(tag, /(?:^|\s):?clickable(?:\s|=|>)/,
+        path + ' must not opt into interactive Card mode without a dedicated accessibility review');
+    }
+  }
+});
+
+test('all shared button wrappers forward the icon-only accessible-name contract', () => {
+  const wrappers = [
+    ['src/components/primitives/PrimaryButton/PrimaryButton.vue', 'primary'],
+    ['src/components/primitives/SecondaryButton/SecondaryButton.vue', 'secondary'],
+    ['src/components/primitives/DangerButton/DangerButton.vue', 'danger'],
+    ['src/components/primitives/GhostButton/GhostButton.vue', 'ghost'],
+    ['src/components/primitives/LinkButton/LinkButton.vue', 'link'],
+  ];
+  for (const [path, variant] of wrappers) {
+    const source = read(path);
+    assert.match(source, /iconOnly\?: boolean/, path + ' must expose iconOnly');
+    assert.match(source, /ariaLabel\?: string/, path + ' must expose ariaLabel');
+    assert.match(source, /:icon-only="iconOnly"/, path + ' must forward iconOnly');
+    assert.match(source, /:aria-label="ariaLabel"/, path + ' must forward the accessible name');
+    assert.match(source, new RegExp('variant="' + variant + '"'));
+  }
+
+  const iconButton = read('src/components/primitives/IconButton/IconButton.vue');
+  assert.match(iconButton, /ariaLabel: string/, 'IconButton must require an accessible name');
+  assert.match(iconButton, /:icon-only="true"/);
+  assert.match(iconButton, /:aria-label="ariaLabel"/);
+
+  const tagPattern = /<BaseButton\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  for (const path of vueSources().filter((path) => path !== 'src/components/primitives/BaseButton/BaseButton.vue')) {
+    const tags = read(path).match(tagPattern) ?? [];
+    for (const tag of tags) {
+      if (/(?:^|\s):?icon-only(?:\s|=|>)/.test(tag)) {
+        assert.match(tag, /(?::aria-label|aria-label|:aria-labelledby|aria-labelledby)\s*=/,
+          path + ' icon-only BaseButton must bind an accessible name');
+      }
+    }
+  }
+});
+
+test('Modal and Drawer use deterministic focus entry and never render an unnamed close button', () => {
+  for (const [path, prefix] of [
+    ['src/components/composites/Modal/Modal.vue', 'modal'],
+    ['src/components/composites/Drawer/Drawer.vue', 'drawer'],
+  ]) {
+    const source = read(path);
+    assert.match(source, /function focusInitialElement\(\): void/);
+    assert.match(source, /dialog\.showModal\(\);\s*focusInitialElement\(\);\s*observeDynamicAutofocus\(\);/);
+    assert.match(source, /new MutationObserver\(/);
+    assert.match(source, /document\.activeElement !== dialog/);
+    assert.match(source, /stopObservingDynamicAutofocus\(\)/);
+    assert.match(source, /captureReturnFocus\(\)/);
+    assert.match(source, /restoreReturnFocus\(\)/);
+    assert.match(source, /DOCUMENT_POSITION_FOLLOWING/);
+    assert.match(source, /returnFocusFallback/);
+    assert.match(source, /hasCloseLabel = computed<boolean>/);
+    assert.match(source, /v-if="dismissible && hasCloseLabel"/);
+    assert.match(source, new RegExp(`data-close-control-unavailable="dismissible && !hasCloseLabel \\? 'missing-label' : undefined"`));
+    assert.match(source, new RegExp(`data-testid="${prefix}-root"`));
+  }
+});
+
+test('DataTable preserves typed keys and detects invalid, duplicate and unstable row identities', () => {
+  const source = read('src/components/patterns/DataTable/DataTable.vue');
+  assert.match(source, /computed<Set<string \| number>>\(/);
+  assert.match(source, /rowIdentitySnapshot = computed<RowIdentitySnapshot>/);
+  assert.match(source, /duplicateIndices\.add\(firstIndex\)/);
+  assert.match(source, /previousObjectKeys\.has\(objectRow\)/);
+  assert.match(source, /Number\.isFinite\(key\)/);
+  assert.match(source, /function isRowSelected\(key: string \| number, index: number\)/);
+  assert.match(source, /rowIdentityError\(index\) !== undefined/);
+  assert.match(source, /const pageKeySet = new Set\(pageKeys\)/);
+  assert.match(source, /data-row-key-type/);
 });
 
 test('inspected Modal consumers pass dedicated close labels', () => {
@@ -160,4 +267,77 @@ test('checkbox and Combobox pointer targets meet the compact-control minimum', (
   assert.match(checkbox, /min-height:\s*24px/);
   const combobox = read('src/components/composites/Combobox/Combobox.vue');
   assert.match(combobox, /\.combobox__option\s*\{[^}]*min-height:\s*32px/s);
+});
+
+
+test('every DataTable consumer instance binds a stable key, rows, columns and localized controls', () => {
+  const paths = vueSources().filter((path) => path !== 'src/components/patterns/DataTable/DataTable.vue');
+  const tagPattern = /<DataTable\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  let instanceCount = 0;
+  let consumerCount = 0;
+
+  for (const path of paths) {
+    const source = read(path);
+    const tags = source.match(tagPattern) ?? [];
+    if (tags.length === 0) continue;
+    consumerCount += 1;
+
+    for (const [index, tag] of tags.entries()) {
+      instanceCount += 1;
+      const label = path + ' DataTable instance ' + (index + 1);
+      assert.match(tag, /:row-key\s*=/, label + ' must bind row-key');
+      assert.match(tag, /:rows\s*=/, label + ' must bind rows');
+      assert.match(tag, /:columns\s*=/, label + ' must bind columns');
+
+      const rowKeyBinding = tag.match(/:row-key\s*=\s*["']([^"']+)["']/);
+      assert.ok(rowKeyBinding, label + ' must use an explicit row-key binding');
+      const expression = rowKeyBinding[1].trim();
+      assert.doesNotMatch(expression, /Math\.random|Date\.now|randomUUID|performance\.now|index/i,
+        label + ' must not derive identity from randomness, time, or array position');
+
+      if (/^[A-Za-z_$][\w$]*$/.test(expression)) {
+        assert.match(
+          source,
+          new RegExp('(?:function\\s+' + expression + '\\s*\\(|(?:const|let)\\s+' + expression + '\\s*=)'),
+          label + ' must resolve to a declared row-key function or binding',
+        );
+      }
+
+      if (/(?:^|\s)(?::?selectable)(?:\s|=|>)/.test(tag)) {
+        assert.match(tag, /:selection-labels\s*=/, label + ' must localize selection controls');
+      }
+      if (/(?:^|\s):pagination\s*=/.test(tag)) {
+        assert.match(tag, /:pagination-labels\s*=/, label + ' must localize pagination controls');
+      }
+    }
+  }
+
+  assert.ok(consumerCount >= 17, 'expected repository-wide DataTable consumer coverage, found ' + consumerCount + ' files');
+  assert.ok(instanceCount >= 25, 'expected repository-wide DataTable instance coverage, found ' + instanceCount + ' instances');
+});
+
+test('all generic Modal consumers provide a translated close label and generic Drawer has no unreviewed consumers', () => {
+  const paths = vueSources();
+  let modalConsumerCount = 0;
+  let genericDrawerCount = 0;
+  const modalTagPattern = /<Modal\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  const drawerTagPattern = /<Drawer\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+
+  for (const path of paths) {
+    if (path === 'src/components/composites/Modal/Modal.vue') continue;
+    const source = read(path);
+    const modalTags = source.match(modalTagPattern) ?? [];
+    for (const [index, tag] of modalTags.entries()) {
+      modalConsumerCount += 1;
+      assert.match(tag, /:close-label\s*=/,
+        path + ' Modal instance ' + (index + 1) + ' must bind a translated close label');
+    }
+
+    if (path === 'src/components/composites/Drawer/Drawer.vue') continue;
+    genericDrawerCount += (source.match(drawerTagPattern) ?? []).length;
+  }
+
+  assert.ok(modalConsumerCount >= 20, 'expected full Modal consumer census, found ' + modalConsumerCount);
+  assert.equal(genericDrawerCount, 0,
+    'generic Drawer must remain consumer-free until a feature integration is explicitly audited; AppMobileDrawer is a separate shell component');
 });

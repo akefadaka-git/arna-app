@@ -165,6 +165,7 @@ let __arnaModalIdCounter = 0;
 
 <script setup lang="ts">
 import {
+  computed,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -261,6 +262,112 @@ const titleId = `arna-modal-title-${++__arnaModalIdCounter}`;
 // Refs
 // -----------------------------------------------------------------------------
 const dialogRef = ref<HTMLDialogElement | null>(null);
+const hasCloseLabel = computed<boolean>(() => Boolean(props.closeLabel?.trim()));
+let dynamicFocusObserver: MutationObserver | null = null;
+let returnFocusOpener: HTMLElement | null = null;
+let returnFocusFallback: HTMLElement | null = null;
+
+const focusableSelector =
+  'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+  'select:not([disabled]), textarea:not([disabled]), iframe, object, embed, ' +
+  '[contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+function isVisibleFocusable(element: HTMLElement): boolean {
+  if (
+    !element.matches(focusableSelector) ||
+    element.getClientRects().length === 0 ||
+    element.matches(':disabled, [aria-disabled="true"]') ||
+    element.closest('[hidden], [inert], [aria-hidden="true"]') !== null
+  ) return false;
+  const style = window.getComputedStyle(element);
+  return style.display !== 'none' && style.visibility !== 'hidden';
+}
+
+function visibleFocusableElements(container: ParentNode): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(focusableSelector)).filter(isVisibleFocusable);
+}
+
+/** Capture a stable return target and the next logical control before opening. */
+function captureReturnFocus(): void {
+  const dialog = dialogRef.value;
+  if (dialog === null) return;
+
+  const active = document.activeElement;
+  returnFocusOpener = active instanceof HTMLElement && !dialog.contains(active) ? active : null;
+
+  const candidates = visibleFocusableElements(document).filter((element) => !dialog.contains(element));
+  if (returnFocusOpener !== null) {
+    returnFocusFallback =
+      candidates.find((element) =>
+        Boolean(returnFocusOpener!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
+      ) ??
+      candidates.find((element) => element !== returnFocusOpener) ??
+      null;
+  } else {
+    returnFocusFallback = candidates[0] ?? null;
+  }
+}
+
+/**
+ * Native dialog focus restoration works while the opener remains mounted.
+ * If it was removed during the modal session, explicitly move focus to the
+ * captured next control (or the first remaining visible control).
+ */
+function restoreReturnFocus(): void {
+  const dialog = dialogRef.value;
+  const opener = returnFocusOpener;
+  const fallback = returnFocusFallback;
+  returnFocusOpener = null;
+  returnFocusFallback = null;
+  if (opener === null && fallback === null) return;
+
+  if (opener !== null && opener.isConnected && isVisibleFocusable(opener) && !dialog?.contains(opener)) {
+    opener.focus({ preventScroll: true });
+    return;
+  }
+  if (fallback !== null && fallback.isConnected && isVisibleFocusable(fallback) && !dialog?.contains(fallback)) {
+    fallback.focus({ preventScroll: true });
+    return;
+  }
+
+  visibleFocusableElements(document).find((element) => !dialog?.contains(element))?.focus({ preventScroll: true });
+}
+
+/** Honour consumer autofocus, otherwise focus the first visible control. */
+function focusInitialElement(): void {
+  const dialog = dialogRef.value;
+  if (dialog === null) return;
+  const candidates = visibleFocusableElements(dialog);
+  const initial = candidates.find((element) => element.hasAttribute('autofocus')) ?? candidates[0] ?? dialog;
+  initial.focus({ preventScroll: true });
+}
+
+/**
+ * Slot content may arrive after showModal() (for example after an API
+ * response). If the dialog itself still owns focus, honour a newly
+ * inserted autofocus target without stealing focus from the user.
+ */
+function observeDynamicAutofocus(): void {
+  const dialog = dialogRef.value;
+  if (dialog === null || typeof MutationObserver === 'undefined') return;
+  dynamicFocusObserver?.disconnect();
+  dynamicFocusObserver = new MutationObserver(() => {
+    if (!dialog.open || document.activeElement !== dialog) return;
+    const target = visibleFocusableElements(dialog).find((element) => element.hasAttribute('autofocus'));
+    target?.focus({ preventScroll: true });
+  });
+  dynamicFocusObserver.observe(dialog, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['autofocus', 'disabled', 'hidden', 'inert', 'style', 'class', 'aria-hidden'],
+  });
+}
+
+function stopObservingDynamicAutofocus(): void {
+  dynamicFocusObserver?.disconnect();
+  dynamicFocusObserver = null;
+}
 
 // -----------------------------------------------------------------------------
 // Development-time guard
@@ -281,11 +388,15 @@ if (import.meta.env.DEV && props.dismissible && !props.closeLabel) {
 function openDialog(): void {
   const dialog = dialogRef.value;
   if (dialog === null) return;
-  if (dialog.open) return; // already open
+  if (dialog.open) return;
+  captureReturnFocus();
   dialog.showModal();
+  focusInitialElement();
+  observeDynamicAutofocus();
 }
 
 function closeDialog(): void {
+  stopObservingDynamicAutofocus();
   const dialog = dialogRef.value;
   if (dialog === null) return;
   if (!dialog.open) return; // already closed
@@ -317,6 +428,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  stopObservingDynamicAutofocus();
   /*
    * Ensure the dialog is closed if the component unmounts while open.
    * Without this, the top-layer entry would remain on the browser's
@@ -326,6 +438,7 @@ onBeforeUnmount(() => {
   if (dialog !== null && dialog.open) {
     dialog.close();
   }
+  restoreReturnFocus();
 });
 
 // -----------------------------------------------------------------------------
@@ -351,6 +464,8 @@ function onCancel(event: Event): void {
  * do with the state change.
  */
 function onClose(): void {
+  stopObservingDynamicAutofocus();
+  restoreReturnFocus();
   emit('update:open', false);
   emit('close');
 }
@@ -392,6 +507,8 @@ function onCloseButtonClick(): void {
     :class="`modal--${size}`"
     :data-size="size"
     :data-dismissible="dismissible ? 'true' : undefined"
+    :data-close-control-unavailable="dismissible && !hasCloseLabel ? 'missing-label' : undefined"
+    tabindex="-1"
     data-testid="modal-root"
     @cancel="onCancel"
     @close="onClose"
@@ -425,7 +542,7 @@ function onCloseButtonClick(): void {
         </div>
 
         <button
-          v-if="dismissible"
+          v-if="dismissible && hasCloseLabel"
           type="button"
           class="modal__close"
           :aria-label="closeLabel ?? ''"
