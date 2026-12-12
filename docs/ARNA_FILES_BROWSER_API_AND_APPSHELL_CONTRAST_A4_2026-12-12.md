@@ -5,7 +5,7 @@ Date: 2026-12-12
 ## Exact repository pair
 
 - App candidate: the exact pull-request head SHA selected by the workflow.
-- API candidate: `5feb1cea267bc10e6c1a4004a19b566fcc70803e`.
+- API candidate: `53e7ec011e6f5ca1042acd53389e01157b499366` (PR #317; multipart visibility boolean fix).
 - The workflow checks both checked-out SHAs before installing or running the integration environment.
 - MySQL is a disposable GitHub Actions service. No production endpoint, database, credential, or Plesk environment is used.
 
@@ -27,7 +27,7 @@ The existing Laravel `FileSecurityTest` suite and App permission-workflow contra
 
 ### Coverage boundary
 
-This is live browser-to-API HTTP integration coverage with real CORS, Sanctum bearer authentication, MySQL persistence, tenant selection and API authorization. The fixture page is a browser harness, not the production Files list/detail UI. It therefore does not certify every Files UI interaction, preview renderer, public share lifecycle, folder/tag/favorite workflow, or every file format. Those remain separate UI/API coverage candidates.
+This is live browser-to-API HTTP integration coverage with real CORS, Sanctum bearer authentication, MySQL persistence, tenant selection and API authorization. The API candidate also normalizes multipart `is_public=0|1` to a PHP boolean, with dedicated API regression coverage. The fixture page is a browser harness, not the production Files list/detail UI. It therefore does not certify every Files UI interaction, preview renderer, public share lifecycle, folder/tag/favorite workflow, or every file format. Those remain separate UI/API coverage candidates.
 
 ## AppShell contrast findings
 
