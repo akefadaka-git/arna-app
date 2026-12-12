@@ -162,3 +162,28 @@ No implementation PR is created or merged by this document. A3 begins only after
 The App recursive Git tree was fetched from exact current main `229e397e8a82814d8198c9226108b90e66b159ab`; GitHub reports `truncated=false`, 803 entries and 630 blob objects. The complete path/object-SHA manifest is committed at `docs/dashboard/manifests/arna-app-main-229e397e8a82814d8198c9226108b90e66b159ab.tsv`.
 
 The route/page source is concentrated in `src/router/routes-*.ts`, `src/router/pages/`, and feature-specific directories. This confirms the path manifest but does not yet constitute a complete route-guard, page-to-API, widget, and domain ownership crosswalk. A2 remains OPEN/PARTIAL until the API and App source evidence is reconciled together.
+
+
+## 11. App route/page/API ownership crosswalk
+
+Baseline: App 229e397e8a82814d8198c9226108b90e66b159ab.
+
+| Scope | Route/page | API owner | Authorization | Dashboard status |
+|---|---|---|---|---|
+| Workspace landing | /dashboard -> DashboardView; /launcher -> LauncherRoute | Application launcher, not metrics API | app.app.access; feature permissions | Launcher only, not DB04 metrics or DB01. |
+| Executive | /executive-overview -> ExecutiveOverviewView | executive-overview/api.ts -> GET /api/dashboard/v1/overview -> ExecutiveOverviewController | dashboard.executive.view, frozen audience, widget-level Finance/People checks | DB02 partial. |
+| Task | /tasks -> TaskWorkspaceView; Admin /admin/tasks -> AdminTaskOperationsRoute | tasks/api.ts -> /api/tasks | task.view plus API write permissions, tenant membership | D08 partial. |
+| Calendar | /calendar -> CalendarWorkspaceView; /appointments -> AppointmentWorkspaceView | calendar/api.ts and appointments/api.ts -> /api/calendar/* | calendar.view/create/update/reserve, tenant membership | DB30 partial. |
+| Governance | governance bodies, meetings, attendance, proxies, elections and candidate cases | governance/api.ts plus attendance/election/proxy/settlement adapters | governance.*; Finance permissions for settlement; API authority checks | DB03/05/21/22 feature pages, no unified Board dashboard. |
+| Shareholder workspace | shareholder list/detail/create/edit/classes | shareholders/api.ts -> /api/shareholders/* | shareholder.*, share_class.view and object policy | D10 pages; DB20 dashboard absent. |
+| Shareholder portal | holdings, certificates, wallet, loans, candidacy, proxies | Shareholder, Wallet, Loan and Governance self-service APIs | app.portal.access; backend own/representative policies; route permission omitted where API uses OR policy | Cross-domain self-service, not Global dashboard. |
+| Finance | independent Finance host, dashboard and workspace | finance/api.ts -> /api/finance/*; settlement adapter | app.finance.access, finance.* and entity policy | DB14/15 partial. |
+| People | /people and /people/:publicId | people/api.ts -> /api/people/* | tenant membership; people.manage on protected mutations | D09 directory/profile only. |
+| Files/Documents | /files, detail, public file share | files/api.ts -> /api/files/* and public share endpoints | file permissions, tenant/object policy, share-token validation | File UI; no Documents workflow UI/API. |
+| Communications | announcements and notifications | communications/api.ts, notifications/api.ts | tenant member; distinct announcement manage/approve/publish checks | D21 partial. |
+| Admin platform | /admin, /admin/platforms, /admin/domains, /admin/audit-security | platform overview, app registry, domain inventory, audit/security endpoints | app.admin.access and page-level platform/audit/security permissions; platform overview platform-scoped | DB08/09 partial. |
+| Public corporate site | public-site/public-content routes | public content/layout APIs | public reads; Admin CMS writes require public-content.review | Public publishing, not private dashboard. |
+
+Route composition uses routes-base.ts, one authenticated scope tree (workspace/portal/Admin/Finance), then catch-all. Scope roots enforce application access; child routes add confirmed page permissions. Vue guards are UX only; API middleware/policies/tenant/entity/object checks remain authoritative. No /dashboards route exists. Organization & Structure has API/model evidence but no App management route and remains unassigned.
+
+Exact App source owners: src/router/routes-workspace.ts, routes-admin.ts, routes-finance.ts, routes-portal.ts, routes-base.ts, guards.ts; feature API modules under src/features for executive-overview, tasks, calendar, appointments, governance, shareholders, wallet, loans, people, files, communications, notifications and finance.
