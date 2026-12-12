@@ -101,7 +101,7 @@ for (const surface of surfaces) {
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
       }));
-      expect(dimensions.document, `${surface.label} horizontal overflow at `${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(dimensions.document, surface.label + ' horizontal overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
       const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
@@ -115,7 +115,7 @@ for (const surface of surfaces) {
           headerRight: headerRect.right,
         };
       });
-      expect(actionLayout.flexWrap, `${surface.label} header actions should wrap at `${viewport.width}px`).toBe('wrap');
+      expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
       expect(actionLayout.overflowX, `${surface.label} header actions should not hide controls in a horizontal scroller`).toBe('visible');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
