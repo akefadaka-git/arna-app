@@ -72,11 +72,21 @@ async function submitAppeal(row: MyElectionCandidacy): Promise<void> {
   if ((grounds.value[candidate.id] ?? '').trim().length < 20) { error.value = 'Provide reasoned grounds of at least 20 characters.'; return; }
   busy.value = true; error.value = ''; success.value = '';
   try {
-    const uploaded = await uploadFile(file);
-    const key = idempotencyKeys.value[candidate.id] ?? (idempotencyKeys.value[candidate.id] = crypto.randomUUID());
+    const storageKey = `arna:election-case:appeal:${row.election.id}:${candidate.id}`;
+    const key = localStorage.getItem(`${storageKey}:idempotency`)
+      ?? (idempotencyKeys.value[candidate.id] ?? (idempotencyKeys.value[candidate.id] = crypto.randomUUID()));
+    localStorage.setItem(`${storageKey}:idempotency`, key);
+    let evidenceFileId = Number(localStorage.getItem(`${storageKey}:evidence-file-id`));
+    if (!Number.isSafeInteger(evidenceFileId) || evidenceFileId < 1) {
+      const uploaded = await uploadFile(file);
+      evidenceFileId = uploaded.id;
+      localStorage.setItem(`${storageKey}:evidence-file-id`, String(evidenceFileId));
+    }
     await fileMyElectionCandidateAppeal(
-      row.election.id, candidate.id, key, grounds.value[candidate.id], [uploaded.id],
+      row.election.id, candidate.id, key, grounds.value[candidate.id], [evidenceFileId],
     );
+    localStorage.removeItem(`${storageKey}:idempotency`);
+    localStorage.removeItem(`${storageKey}:evidence-file-id`);
     delete idempotencyKeys.value[candidate.id];
     grounds.value[candidate.id] = '';
     selectedFiles.value[candidate.id] = null;
