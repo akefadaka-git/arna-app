@@ -159,7 +159,7 @@ function displayName(candidate: ElectionCandidate): string {
   return (language.value === 'am' ? am || en : en || am) || p?.public_id || `Candidate #${candidate.id}`;
 }
 function pretty(value: string | null | undefined): string {
-  return value ? value.replaceAll('_', ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : '—';
+  return value ? value.split('_').map((part) => part ? part[0].toUpperCase() + part.slice(1) : part).join(' ') : '—';
 }
 function errorMessage(reason: unknown): string {
   return reason instanceof Error ? reason.message : labels.value.reloadError;
