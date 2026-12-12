@@ -7,9 +7,9 @@
  Layer:     Features (Stage 15 — Shareholder Portal)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §8.x, §10.1, §10.2
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §8.x, §10.1, §10.2
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
               §11.5, §13.3, §22 STAGE 15
             CertificateController.php (cancel method)
             ShareCertificateResource.php (verified against source)

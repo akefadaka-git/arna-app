@@ -7,9 +7,9 @@
  Layer:     Features (Wallet domain)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §8.x, §10.1, §10.2
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §8.x, §10.1, §10.2
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
               §11.5, §13.3, §22 STAGE WF
             Wallet domain Step 7 v1.1.0 §C.1 (Route surface)
             Wallet domain Step 7 v1.1.0 §A.1.2 (Frozen RBAC matrix)
