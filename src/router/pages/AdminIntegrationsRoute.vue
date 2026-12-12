@@ -162,6 +162,19 @@ async function approveIntegration(id: number): Promise<void> {
     registryError.value = 'ውህደቱን ማጽደቅ አልተቻለም። የplatform.integrations.approve ፈቃድን ያረጋግጡ።';
   }
 }
+async function retireIntegration(id: number): Promise<void> {
+  if (suspensionReason.value.trim().length < 10) {
+    registryError.value = 'ለማቋረጥ ቢያንስ 10 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    return;
+  }
+  try {
+    await api.post<Registration>(`/api/admin/platform/integrations/registry/${id}/retire`, { reason: suspensionReason.value });
+    suspensionReason.value = '';
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ውህደቱን ማቋረጥ አልተቻለም።';
+  }
+}
 async function suspendIntegration(id: number): Promise<void> {
   if (suspensionReason.value.trim().length < 10) {
     registryError.value = 'ለማገድ ቢያንስ 10 ቁምፊ ያለው ምክንያት ያስገቡ።';
@@ -293,6 +306,7 @@ onMounted(() => { void load(); void loadRegistry(); });
                 <td class="integration-actions">
                   <button v-if="item.lifecycle_state === 'draft'" type="button" @click="approveIntegration(item.id)">አጽድቅ</button>
                   <button v-if="item.lifecycle_state === 'active'" type="button" @click="suspendIntegration(item.id)">አግድ</button>
+                  <button v-if="item.lifecycle_state === 'suspended'" type="button" @click="retireIntegration(item.id)">አቋርጥ</button>
                 </td>
               </tr>
               <tr v-if="registrations.length === 0"><td colspan="6">ምንም የተመዘገበ ውህደት የለም።</td></tr>
