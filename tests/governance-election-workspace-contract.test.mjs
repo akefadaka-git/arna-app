@@ -131,7 +131,7 @@ test('candidate objections and appeals use persisted API routes with authority a
   assert.match(candidateCasesPage, /listElectionCandidateCases/);
   assert.match(candidateCasesPage, /reviewElectionCandidateCase/);
   assert.match(candidateCasesPage, /decideElectionCandidateCase/);
-  assert.match(candidateCasesPage, /downloadFile\\(fileId\\)/);
+  assert.ok(candidateCasesPage.includes('downloadFile(fileId, evidenceId)'));
   assert.match(candidateCasesPage, /expected_version: item.version/);
   assert.match(candidateCasesPage, /evidence_ids: evidenceIds/);
   assert.match(portalCasesPage, /getMyElectionCandidacies/);
