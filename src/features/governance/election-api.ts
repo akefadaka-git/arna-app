@@ -309,14 +309,14 @@ export function withdrawElectionNomination(electionId: number, submissionId: num
   return api.post(`/api/governance/elections/${electionId}/nominations/${submissionId}/withdraw`, { reason });
 }
 
-export function recordElectionCandidateConsent(electionId: number, candidateId: number): Promise<ElectionCandidate> {
-  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/consent`, { method: 'direct' });
+export function recordElectionCandidateConsent(electionId: number, candidateId: number, evidenceFileIds: readonly number[]): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/consent`, { method: 'documented', evidence_file_ids: evidenceFileIds });
 }
 
 export function recordElectionCandidateDeclarations(
-  electionId: number, candidateId: number, declarations: Readonly<Record<string, unknown>>,
+  electionId: number, candidateId: number, declarations: Readonly<Record<string, unknown>>, evidenceFileIds: readonly number[],
 ): Promise<ElectionCandidate> {
-  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/declarations`, { method: 'direct', declarations });
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/declarations`, { method: 'documented', declarations, evidence_file_ids: evidenceFileIds });
 }
 
 export function attachElectionCandidateEvidence(
