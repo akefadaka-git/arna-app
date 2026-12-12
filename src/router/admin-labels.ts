@@ -256,9 +256,17 @@ import { arnaUserMenuItems } from '@/router/shell-labels';
 export const adminNavItems: ReadonlyArray<NavItem> = [
   {
     id: 'dashboard',
-    label: 'ዳሽቦርድ',
+    label: 'የመድረክ አጠቃላይ እይታ',
     to: '/admin',
     icon: 'layout-grid',
+    permission: 'platform.overview.read',
+  },
+  {
+    id: 'platform-applications',
+    label: 'የመድረክ መተግበሪያዎች',
+    to: '/admin/platforms',
+    icon: 'layout-grid',
+    permission: 'platform.applications.read',
   },
   {
     id: 'governance-elections',
