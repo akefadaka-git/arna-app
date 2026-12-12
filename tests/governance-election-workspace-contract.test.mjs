@@ -141,6 +141,8 @@ test('candidate objections and appeals use persisted API routes with authority a
   assert.match(portalCasesPage, /localStorage\.getItem/);
   assert.match(portalCasesPage, /localStorage\.setItem/);
   assert.match(portalCasesPage, /localStorage\.removeItem/);
+  assert.match(portalCasesPage, /submittedGrounds/);
+  assert.match(portalCasesPage, /storageKey}:grounds/);
   assert.doesNotMatch(candidateCasesPage, /mock|fixture|sampleCase/i);
   assert.doesNotMatch(portalCasesPage, /mock|fixture|sampleCase/i);
 });
