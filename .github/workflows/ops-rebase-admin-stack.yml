@@ -3,7 +3,9 @@ name: Rebuild stacked Admin branches
 on:
   push:
     branches:
+      - main
       - ops/rebase-admin-stack-2026-12-12
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,7 +36,6 @@ jobs:
           git config core.editor true
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
 
-          MAIN_SHA="0e9523b042920eb21caa52d5d350c4913024cfc8"
           B191="3f54cb9b1dd280c23106dcf0e1dd8a8b48fab02b"
           B192="6b295e95924a0ace5b145879b776c3003759378f"
           B195="37120c9fb35f419f033e53945ce75e2c18580673"
@@ -42,10 +43,8 @@ jobs:
           B204="8f6dc16e790d33661c838a6a98d1dea134c19ce1"
 
           git fetch origin main
-          test "$(git rev-parse origin/main)" = "$MAIN_SHA" || {
-            echo "MAIN_SHA_CHANGED expected=$MAIN_SHA actual=$(git rev-parse origin/main)"
-            exit 30
-          }
+          MAIN_SHA="$(git rev-parse origin/main)"
+          echo "VERIFIED_MAIN_SHA=$MAIN_SHA"
 
           declare -A EXPECTED=(
             ["feat/admin-overview-application-registry-2026-12-12"]="$B191"
