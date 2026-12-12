@@ -18,6 +18,7 @@ import type {
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
+const caseTypes = ['objection', 'appeal'] as const;
 const election = ref<GovernanceElection | null>(null);
 const data = ref<ElectionCandidateCasesResponse>({ windows: [], cases: [] });
 const opensAt = ref<Record<string, string>>({ objection: '', appeal: '' });
@@ -116,7 +117,7 @@ onMounted(load);
     <p v-if="loading" class="text-sm text-slate-500">Loading persisted case data…</p>
 
     <section class="grid gap-4 lg:grid-cols-2">
-      <article v-for="type in (['objection', 'appeal'] as const)" :key="type" class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+      <article v-for="type in caseTypes" :key="type" class="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
         <div class="flex items-center justify-between">
           <h2 class="font-semibold capitalize">{{ type }} filing period</h2>
           <span class="rounded-full bg-slate-100 px-3 py-1 text-xs dark:bg-slate-800">{{ windows[type]?.status ?? 'not configured' }}</span>
@@ -125,6 +126,7 @@ onMounted(load);
           <label class="block text-sm">Opens at<input v-model="opensAt[type]" type="datetime-local" class="mt-1 w-full rounded-lg border p-2" /></label>
           <label class="block text-sm">Closes at<input v-model="closesAt[type]" type="datetime-local" class="mt-1 w-full rounded-lg border p-2" /></label>
           <button type="button" class="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-white dark:text-slate-900" :disabled="busy" @click="saveWindow(type)">Save authority-backed period</button>
+          <button v-if="windows[type]?.status === 'draft'" type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" :disabled="busy" @click="transitionWindow(windows[type]!, 'open')">Open period</button>
         </template>
         <template v-else>
           <p class="text-sm text-slate-500">{{ new Date(windows[type]!.opens_at).toLocaleString() }} — {{ new Date(windows[type]!.closes_at).toLocaleString() }}</p>
