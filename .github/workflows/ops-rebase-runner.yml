@@ -62,8 +62,8 @@ jobs:
                git grep -Fq "platform-domains" HEAD; then
               duplicate_nav=true
             fi
-            if [[ "$conflict_commit" == "39c99ed43318796e8db30a53769e09a9b6ef275f" ]] &&
-               [[ "$unmerged_paths" == "src/router/routes-admin.ts" ]]; then
+            if [[ "$conflict_commit" == 39c99ed4* ]] &&
+               [[ "$unmerged_paths" == *"routes-admin.ts"* ]]; then
               duplicate_integrations_route=true
             fi
             if [[ "$duplicate_nav" == true || "$duplicate_integrations_route" == true ]]; then
