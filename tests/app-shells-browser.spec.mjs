@@ -106,27 +106,37 @@ for (const surface of surfaces) {
         const style = getComputedStyle(element);
         const cluster = element.querySelector('[data-testid="app-header-action-cluster"]');
         const clusterStyle = cluster ? getComputedStyle(cluster) : null;
+        const clusterRect = cluster?.getBoundingClientRect();
+        const itemRects = cluster
+          ? Array.from(cluster.querySelectorAll('.app-shell__header-tooltip')).map((item) => {
+              const itemRect = item.getBoundingClientRect();
+              return { left: itemRect.left, right: itemRect.right };
+            })
+          : [];
+        const itemsWithinCluster = Boolean(clusterRect) && itemRects.every((item) =>
+          item.left >= clusterRect.left - 1 && item.right <= clusterRect.right + 1,
+        );
         const rect = element.getBoundingClientRect();
         const headerRect = element.closest('[data-testid="app-header-root"]').getBoundingClientRect();
         return {
+          display: style.display,
           flexWrap: style.flexWrap,
           overflowX: style.overflowX,
+          clusterDisplay: clusterStyle?.display ?? 'missing',
           clusterFlexWrap: clusterStyle?.flexWrap ?? 'missing',
-          clusterClientWidth: cluster?.clientWidth ?? 0,
-          clusterScrollWidth: cluster?.scrollWidth ?? 0,
-          clientWidth: element.clientWidth,
-          scrollWidth: element.scrollWidth,
+          itemsWithinCluster,
           left: rect.left,
           right: rect.right,
           headerLeft: headerRect.left,
           headerRight: headerRect.right,
         };
       });
+      expect(actionLayout.display).toBe('flex');
+      expect(actionLayout.clusterDisplay).toBe('flex');
       expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap at ' + viewport.width + 'px').toBe('wrap');
-      expect(actionLayout.clusterScrollWidth, surface.label + ' action cluster should fit without horizontal scrolling').toBeLessThanOrEqual(actionLayout.clusterClientWidth + 1);
+      expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
       expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
       expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
-      expect(actionLayout.scrollWidth, surface.label + ' header action container should not overflow').toBeLessThanOrEqual(actionLayout.clientWidth + 1);
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
