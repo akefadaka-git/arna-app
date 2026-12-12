@@ -348,17 +348,23 @@ test.describe('Mounted DataTable behavior', () => {
     await expect(row.getByRole('checkbox')).toBeDisabled();
   });
 
-  test('interactive Card supports Enter and Space without hijacking nested controls', async ({ page }) => {
+  test('interactive Card exposes a group and a dedicated native action without nested interactive semantics', async ({ page }) => {
     const card = page.getByTestId('keyboard-card');
-    await expect(card).toHaveAttribute('role', 'button');
-    await expect(card).toHaveAttribute('tabindex', '0');
-    await card.focus();
+    await expect(card).toHaveAttribute('role', 'group');
+    await expect(card).not.toHaveAttribute('tabindex', /.+/);
+    await expect(card).not.toHaveAttribute('role', 'button');
+
+    const action = card.getByTestId('card-action');
+    await expect(action).toHaveRole('button');
+    await expect(action).toHaveAccessibleName('Open record details');
+    await action.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('1');
     await page.keyboard.press('Space');
     await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
 
     const nested = page.getByTestId('nested-card-button');
+    await expect(nested).toHaveRole('button');
     await nested.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('nested-card-clicks')).toHaveText('1');
@@ -369,6 +375,13 @@ test.describe('Mounted DataTable behavior', () => {
     await nested.click();
     await expect(page.getByTestId('nested-card-clicks')).toHaveText('3');
     await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="keyboard-card"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+    expect(serious.map((item) => item.id), JSON.stringify(serious, null, 2)).toEqual([]);
   });
 
   test('fails closed on an icon-only button without an accessible name', async ({ page }) => {
