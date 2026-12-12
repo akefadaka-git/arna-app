@@ -312,6 +312,7 @@ export const routesPortal: RouteRecordRaw[] = [
         name: 'portal-my-candidacy',
         component: () => import('@/features/portal/MyElectionCandidacyPage.vue'),
       },
+      // API dependency: arna-api PR #304 merged at 7e5c6a2d8f0c846908cf30bb93a57abc7dfa80ad.
       {
         path: 'my/candidate-cases',
         name: 'portal-my-candidate-cases',
