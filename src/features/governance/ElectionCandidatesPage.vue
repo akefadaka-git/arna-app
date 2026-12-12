@@ -17,6 +17,7 @@ import {
   withdrawElectionNomination,
 } from './election-api';
 import type { ElectionCandidate, ElectionNominationWindow, GovernanceElection } from './election-api';
+import { uploadFile } from '@/features/files/service';
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
@@ -43,6 +44,7 @@ const correctionReasons = ref<Record<number, string>>({});
 const withdrawalReasons = ref<Record<number, string>>({});
 const declarationsJson = ref<Record<number, string>>({});
 const evidenceFileIds = ref<Record<number, string>>({});
+const selectedEvidenceFiles = ref<Record<number, File | null>>({});
 const evidenceTypes = ref<Record<number, 'identity' | 'qualification' | 'declaration' | 'consent' | 'other'>>({});
 const decisionOutcomes = ref<Record<number, 'eligible' | 'ineligible' | 'deferred_unresolved'>>({});
 const decisionRationales = ref<Record<number, string>>({});
@@ -117,6 +119,8 @@ const labels = computed(() => language.value === 'am' ? {
   declarations: 'Candidate declarations (JSON)',
   saveDeclarations: 'Save declarations',
   evidence: 'Evidence',
+  uploadAndAttach: 'Upload and attach evidence',
+  chooseFile: 'Choose evidence file',
   fileId: 'Published tenant file ID',
   evidenceType: 'Evidence type',
   attach: 'Attach evidence',
@@ -283,6 +287,25 @@ async function saveDeclarations(candidateId: number): Promise<void> {
   }
   await perform(() => recordElectionCandidateDeclarations(electionId, candidateId, declarations), 'Declaration snapshot persisted.');
 }
+async function uploadAndAttachEvidence(candidateId: number): Promise<void> {
+  const file = selectedEvidenceFiles.value[candidateId];
+  if (!file) {
+    error.value = 'Select a candidate evidence file to upload.';
+    return;
+  }
+  await perform(async () => {
+    const uploaded = await uploadFile(file);
+    evidenceFileIds.value[candidateId] = String(uploaded.id);
+    return attachElectionCandidateEvidence(
+      electionId, candidateId, uploaded.id, evidenceTypes.value[candidateId] ?? 'qualification',
+    );
+  }, 'Evidence file uploaded, published and attached to the candidate.');
+  selectedEvidenceFiles.value[candidateId] = null;
+}
+function onEvidenceFileChange(candidateId: number, event: Event): void {
+  const input = event.target as HTMLInputElement;
+  selectedEvidenceFiles.value[candidateId] = input.files?.[0] ?? null;
+}
 async function attachEvidence(candidateId: number): Promise<void> {
   const fileId = Number(evidenceFileIds.value[candidateId]);
   if (!Number.isSafeInteger(fileId) || fileId < 1) {
@@ -401,9 +424,11 @@ onMounted(load);
             <section class="operation-panel">
               <h3>{{ labels.evidence }}</h3>
               <div class="form-grid">
-                <label>{{ labels.fileId }}<input v-model="evidenceFileIds[candidate.id]" class="field" type="number" min="1" step="1"></label>
+                <label>{{ labels.chooseFile }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="onEvidenceFileChange(candidate.id, $event)"></label>
                 <label>{{ labels.evidenceType }}<select v-model="evidenceTypes[candidate.id]" class="field"><option value="identity">Identity</option><option value="qualification">Qualification</option><option value="declaration">Declaration</option><option value="consent">Consent</option><option value="other">Other</option></select></label>
-                <button class="button button-primary" :disabled="busy" @click="attachEvidence(candidate.id)">{{ labels.attach }}</button>
+                <button class="button button-primary" :disabled="busy || !selectedEvidenceFiles[candidate.id]" @click="uploadAndAttachEvidence(candidate.id)">{{ labels.uploadAndAttach }}</button>
+                <label>{{ labels.fileId }}<input v-model="evidenceFileIds[candidate.id]" class="field" type="number" min="1" step="1"></label>
+                <button class="button button-quiet" :disabled="busy || !evidenceFileIds[candidate.id]" @click="attachEvidence(candidate.id)">{{ labels.attach }}</button>
               </div>
               <ul><li v-for="item in candidate.evidence" :key="item.id">#{{ item.id }} · {{ pretty(item.evidence_type) }} · {{ item.attached_at }}</li></ul>
             </section>
