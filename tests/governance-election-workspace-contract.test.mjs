@@ -42,8 +42,8 @@ test('election client binds reads and writes to verified governance API routes',
     'attachElectionCandidateEvidence',
     'decideElectionCandidateEligibility',
   ]) assert.ok(api.includes(operation), `Missing workflow client: ${operation}`);
-  assert.doesNotMatch(api, /online-voting|testing\\/governance/);
-});
+  assert.ok(!api.includes('online-voting'));
+  assert.ok(!api.includes('testing/governance'));});
 
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
   assert.match(page, /blocked_unverified|not an approved statutory electorate/);
@@ -77,5 +77,6 @@ test('candidate operations screen uses persisted API workflows and excludes synt
   assert.match(candidatePage, /await load\(\)/);
   assert.match(candidatePage, /expected_version: candidate.version/);
   assert.match(candidatePage, /crypto.randomUUID\(\)/);
-  assert.doesNotMatch(candidatePage, /online-voting|testing\\/governance|mockCandidate/);
-});
+  assert.ok(!candidatePage.includes('online-voting'));
+  assert.ok(!candidatePage.includes('testing/governance'));
+  assert.ok(!candidatePage.includes('mockCandidate'));});
