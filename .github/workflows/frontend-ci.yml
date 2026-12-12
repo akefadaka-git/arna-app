@@ -89,6 +89,8 @@ jobs:
         run: npm run test:files-permission-workflow-contract
       - name: Build all five current ARNA platforms from their dedicated entry points
         run: npm run build:all
+      - name: Verify self-hosted font assets, licences, hashes and all five build outputs
+        run: npm run test:design-system-font-assets
       - name: Verify root entry points, local assets, and deployment policy
         run: npm run verify:build
       - name: Upload versioned five-platform build outputs before downstream test gates
@@ -161,6 +163,19 @@ jobs:
             sudo grep -rl "packages.microsoft.com" /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
           fi
           npx playwright install --with-deps chromium
+      - name: Verify self-hosted bilingual fonts in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx vite --mode workspace --host 127.0.0.1 --port 4176 --strictPort > "$RUNNER_TEMP/design-system-fonts-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4176/tests/fixtures/design-system-fonts.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4176/tests/fixtures/design-system-fonts.html >/dev/null
+          ARNA_FONT_TEST_URL=http://127.0.0.1:4176 npm run test:design-system-fonts-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash
