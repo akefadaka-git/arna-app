@@ -22,6 +22,7 @@
 - The action cluster remains constrained to the header's allocated column at mobile, tablet and desktop widths.
 - The change preserves the existing slot composition, labels, controls, events, navigation, brand lockup, and API contracts.
 - Wrapping is responsive and may increase header height rather than hiding controls behind a scrollport.
+- AppShell groups its notification, locale, tenant and account controls in a bounded responsive action cluster. The cluster itself wraps; the outer header action region retains a contained overflow fallback, and browser acceptance requires the cluster to fit without horizontal scrolling at the tested widths.
 
 ## 3. Verification
 
