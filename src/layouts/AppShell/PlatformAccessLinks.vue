@@ -12,7 +12,8 @@ const props = defineProps<{
 const copy = computed(() => ({
   heading: platformAccessLabels.heading[props.locale],
   trigger: platformAccessLabels.trigger[props.locale],
-  navigation: platformAccessLabels.navigation[props.locale],
+  navigationSidebar: platformAccessLabels.navigationSidebar[props.locale],
+  navigationFooter: platformAccessLabels.navigationFooter[props.locale],
 }));
 
 function destination(application: LauncherApplication): string | null {
@@ -42,11 +43,11 @@ function displayName(application: LauncherApplication): string {
     </summary>
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
   </details>
-  <nav v-else-if="variant === 'sidebar' && accessibleApplications.length" class="platform-access platform-access--sidebar" :aria-label="copy.navigation" data-testid="platform-access-sidebar">
+  <nav v-else-if="variant === 'sidebar' && accessibleApplications.length" class="platform-access platform-access--sidebar" :aria-label="copy.navigationSidebar" data-testid="platform-access-sidebar">
     <h2>{{ copy.heading }}</h2>
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
   </nav>
-  <nav v-else-if="variant === 'footer' && accessibleApplications.length" class="platform-access platform-access--footer" :aria-label="copy.navigation" data-testid="platform-access-footer">
+  <nav v-else-if="variant === 'footer' && accessibleApplications.length" class="platform-access platform-access--footer" :aria-label="copy.navigationFooter" data-testid="platform-access-footer">
     <ul><li v-for="application in accessibleApplications" :key="application.slug"><a :href="destination(application) ?? undefined">{{ displayName(application) }}</a></li></ul>
   </nav>
 </template>
