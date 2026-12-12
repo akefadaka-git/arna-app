@@ -41,6 +41,9 @@ for (const locale of locales) {
     const contrast = axe.incomplete.find((item) => item.id === 'color-contrast');
     if (!contrast) return;
     expect(contrast.nodes.length).toBeGreaterThan(0);
+    for (const node of contrast.nodes) {
+      expect(node.failureSummary ?? '', JSON.stringify(node.target)).toContain('background gradient');
+    }
 
     const results = await page.evaluate((nodes) => nodes.map((node) => {
       const target = node.target.find((selector) => {
