@@ -50,7 +50,7 @@ test('candidate register reads the current production candidate endpoint without
   assert.match(api, /listElectionCandidates/);
   assert.match(api, /\\/api\\/governance\\/elections\\/\\$\\{electionId\\}\\/candidates/);
   assert.doesNotMatch(api, /api\\.(post|patch|put|delete)\\s*\\(/);
-  assert.match(candidatePage, /listElectionCandidates/);
-  assert.match(candidatePage, /does not make eligibility decisions/);
+  assert.ok(candidatePage.includes('listElectionCandidates'));
+  assert.ok(candidatePage.includes('does not make eligibility decisions'));
   assert.doesNotMatch(candidatePage, /online-voting|test\\/elections/);
 });
