@@ -74,22 +74,21 @@ jobs:
                 rebase_status=$?
               fi
             elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git diff --cc -- src/router/routes-admin.ts | grep -Fq "admin-platform-integrations"; then
-              python3 - <<'PY'
-          import os, re, subprocess
-          from pathlib import Path
-          source = subprocess.check_output(["git", "show", f"origin/{os.environ['SOURCE_BRANCH']}:src/router/routes-admin.ts"], text=True)
-          target_path = Path("src/router/routes-admin.ts")
-          target = target_path.read_text()
-          match = re.search(r"(?ms)^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},", source)
-          if not match:
-              raise SystemExit("Expected Integration Center route block missing from conflict commit")
-          if "name: 'admin-platform-integrations'" not in target:
-              needle = "        meta: { permission: 'platform.domains.read' },\n      },"
-              if needle not in target:
-                  raise SystemExit("Cannot locate Admin domains route insertion point")
-              target = target.replace(needle, needle + "\n" + match.group(0), 1)
-              target_path.write_text(target)
-          PY
+              node <<'NODE'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const source = execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:src/router/routes-admin.ts`], { encoding: 'utf8' });
+          const file = 'src/router/routes-admin.ts';
+          let target = fs.readFileSync(file, 'utf8');
+          const match = source.match(/^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},/ms);
+          if (!match) throw new Error('Integration Center route block missing from pinned source branch');
+          if (!target.includes("name: 'admin-platform-integrations'")) {
+            const needle = "        meta: { permission: 'platform.domains.read' },\n      },";
+            if (!target.includes(needle)) throw new Error('Admin domains route insertion point missing');
+            target = target.replace(needle, needle + '\n' + match[0]);
+            fs.writeFileSync(file, target);
+          }
+          NODE
               git add src/router/routes-admin.ts
               if git rebase --continue; then
                 rebase_status=0
@@ -97,19 +96,17 @@ jobs:
                 rebase_status=$?
               fi
             elif [[ "$unmerged_paths" == *"package.json"* ]] && git diff --cc -- package.json | grep -Fq "test:admin-integration-center-contract"; then
-              python3 - <<'PY'
-          import json, os, subprocess
-          from pathlib import Path
-          source = json.loads(subprocess.check_output(["git", "show", f"origin/{os.environ['SOURCE_BRANCH']}:package.json"], text=True))
-          path = Path("package.json")
-          target = json.loads(path.read_text())
-          key = "test:admin-integration-center-contract"
-          value = source.get("scripts", {}).get(key)
-          if not value:
-              raise SystemExit("Integration Center contract test script missing from source commit")
-          target.setdefault("scripts", {})[key] = value
-          path.write_text(json.dumps(target, ensure_ascii=False, indent=2) + "\n")
-          PY
+              node <<'NODE'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const source = JSON.parse(execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:package.json`], { encoding: 'utf8' }));
+          const target = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const key = 'test:admin-integration-center-contract';
+          if (!source.scripts || !source.scripts[key]) throw new Error('Integration Center contract test script missing from pinned source branch');
+          target.scripts = target.scripts || {};
+          target.scripts[key] = source.scripts[key];
+          fs.writeFileSync('package.json', JSON.stringify(target, null, 2) + '\n');
+          NODE
               git add package.json
               if git rebase --continue; then
                 rebase_status=0
