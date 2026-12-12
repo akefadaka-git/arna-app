@@ -249,6 +249,13 @@ test.describe('ARNA public site browser contract', () => {
     await expect(panel).toBeHidden();
     await expect(outsideTarget).toBeFocused();
     await expect(toggle).not.toBeFocused();
+
+    await toggle.click();
+    const navigationLink = panel.getByRole('link').first();
+    await expect(navigationLink).toBeVisible();
+    await navigationLink.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
   });
 
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
