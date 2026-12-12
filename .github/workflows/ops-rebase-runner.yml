@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ops-safe-rebase-runner-v2
+  group: ops-safe-rebase-runner-v3
   cancel-in-progress: false
 jobs:
   rebase:
@@ -73,12 +73,12 @@ jobs:
               else
                 rebase_status=$?
               fi
-            elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git show "$conflict_commit:src/router/routes-admin.ts" 2>/dev/null | grep -Fq "name: 'admin-platform-integrations'"; then
-              python3 - "$conflict_commit" <<'PY'
+            elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git diff --cc -- src/router/routes-admin.ts | grep -Fq "admin-platform-integrations"; then
+              python3 - "$conflict_commit" "$SOURCE_SHA" <<'PY'
           import re, subprocess, sys
           from pathlib import Path
           commit = sys.argv[1]
-          source = subprocess.check_output(["git", "show", f"{commit}:src/router/routes-admin.ts"], text=True)
+          source = subprocess.check_output(["git", "show", f"{sys.argv[2]}:src/router/routes-admin.ts"], text=True)
           target_path = Path("src/router/routes-admin.ts")
           target = target_path.read_text()
           match = re.search(r"(?ms)^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},", source)
@@ -97,12 +97,12 @@ jobs:
               else
                 rebase_status=$?
               fi
-            elif [[ "$unmerged_paths" == *"package.json"* ]] && git show "$conflict_commit:package.json" 2>/dev/null | grep -Fq "test:admin-integration-center-contract"; then
+            elif [[ "$unmerged_paths" == *"package.json"* ]] && git diff --cc -- package.json | grep -Fq "test:admin-integration-center-contract"; then
               python3 - "$conflict_commit" <<'PY'
           import json, subprocess, sys
           from pathlib import Path
           commit = sys.argv[1]
-          source = json.loads(subprocess.check_output(["git", "show", f"{commit}:package.json"], text=True))
+          source = json.loads(subprocess.check_output(["git", "show", f"{sys.argv[2]}:package.json"], text=True))
           path = Path("package.json")
           target = json.loads(path.read_text())
           key = "test:admin-integration-center-contract"
