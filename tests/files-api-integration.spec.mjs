@@ -39,7 +39,7 @@ async function api(page, token, tenantId, path, options = {}) {
       body = new FormData();
       body.append('file', new Blob([upload.content], { type: upload.mime }), upload.filename);
       body.append('name', upload.name);
-      body.append('is_public', 'false');
+      body.append('is_public', '0');
     } else if (payload !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(payload);
