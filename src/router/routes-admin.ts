@@ -307,7 +307,7 @@ export const routesAdmin: RouteRecordRaw[] = [
         path: 'admin/elections/:electionId/candidate-cases',
         name: 'admin-election-candidate-cases',
         component: () => import('@/features/governance/ElectionCandidateCasesPage.vue'),
-        meta: { permission: 'governance.election.view' },
+        meta: { permission: 'governance.election.committee.decide' },
       },
       {
         path: 'admin/public-content',
