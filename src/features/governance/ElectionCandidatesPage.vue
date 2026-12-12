@@ -146,7 +146,7 @@ onMounted(load);
           <dl class="candidate-metadata">
             <div><dt>{{ labels.consent }}</dt><dd>{{ pretty(candidate.consent_status) }}</dd></div>
             <div><dt>{{ labels.nomination }}</dt><dd>{{ candidate.nominations.length }}</dd></div>
-            <div><dt>{{ labels.decision }}</dt><dd>{{ pretty(candidate.decisions.at(-1)?.outcome) }}</dd></div>
+            <div><dt>{{ labels.decision }}</dt><dd>{{ pretty(candidate.decisions[candidate.decisions.length - 1]?.outcome) }}</dd></div>
             <div><dt>{{ labels.evidence }}</dt><dd>{{ candidate.evidence.length }}</dd></div>
           </dl>
         </article>
