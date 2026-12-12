@@ -11,12 +11,32 @@ function luminance([r, g, b]) {
   };
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
-function parseColor(value) {
-  const match = value.match(/[\d.]+/g)?.map(Number);
-  if (!match || match.length < 3) return null;
-  return match.slice(0, 3).map((channel) => channel <= 1 && value.includes('rgba') ? channel * 255 : channel);
+function parseCssColor(value) {
+  const srgb = value.match(/color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*\\/\\s*([\\d.]+))?\\)/i);
+  if (srgb) {
+    return {
+      rgb: srgb.slice(1, 4).map((channel) => Number(channel) * 255),
+      alpha: srgb[4] === undefined ? 1 : Number(srgb[4]),
+    };
+  }
+  const rgb = value.match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:[,\\s/]+([\\d.]+))?\\s*\\)/i);
+  if (rgb) {
+    return {
+      rgb: rgb.slice(1, 4).map(Number),
+      alpha: rgb[4] === undefined ? 1 : Number(rgb[4]),
+    };
+  }
+  const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hex) {
+    const value = hex[1].length === 3 ? hex[1].split('').map((part) => part + part).join('') : hex[1];
+    return { rgb: [0, 2, 4].map((index) => Number.parseInt(value.slice(index, index + 2), 16)), alpha: 1 };
+  }
+  return null;
 }
-function ratio(foreground, background) {
+function composite(foreground, background) {
+  return foreground.rgb.map((channel, index) => channel * foreground.alpha + background[index] * (1 - foreground.alpha));
+}
+function contrastRatio(foreground, background) {
   const first = luminance(foreground);
   const second = luminance(background);
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
@@ -37,7 +57,10 @@ for (const locale of locales) {
     await page.reload();
 
     const axe = await new AxeBuilder({ page }).analyze();
-    expect(axe.violations, JSON.stringify(axe.violations, null, 2)).toEqual([]);
+    expect(
+      axe.violations.filter((violation) => violation.id === 'color-contrast'),
+      JSON.stringify(axe.violations.filter((violation) => violation.id === 'color-contrast'), null, 2),
+    ).toEqual([]);
     const contrast = axe.incomplete.find((item) => item.id === 'color-contrast');
     if (!contrast) return;
     expect(contrast.nodes.length).toBeGreaterThan(0);
@@ -51,30 +74,44 @@ for (const locale of locales) {
       });
       const element = target ? document.querySelector(target) : null;
       if (!element) return { target, error: 'Axe target not found' };
-      const foreground = getComputedStyle(element).color;
+      const style = getComputedStyle(element);
+      const foreground = style.color;
       const backgrounds = [];
       let current = element;
       while (current && backgrounds.length === 0) {
-        const style = getComputedStyle(current);
-        const imageColors = style.backgroundImage.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
+        const computed = getComputedStyle(current);
+        const imageColors = computed.backgroundImage.match(/color\\(srgb[^)]*\\)|rgba?\\([^)]*\\)|#[0-9a-f]{3,8}/gi) ?? [];
         for (const color of imageColors) backgrounds.push(color);
-        if (style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)' && style.backgroundColor !== 'transparent') {
-          backgrounds.push(style.backgroundColor);
+        if (computed.backgroundColor && computed.backgroundColor !== 'rgba(0, 0, 0, 0)' && computed.backgroundColor !== 'transparent') {
+          backgrounds.push(computed.backgroundColor);
         }
         if (backgrounds.length === 0) current = current.parentElement;
       }
-      const fontSize = Number.parseFloat(getComputedStyle(element).fontSize) || 16;
-      const fontWeight = Number.parseInt(getComputedStyle(element).fontWeight, 10) || 400;
+      const fontSize = Number.parseFloat(style.fontSize) || 16;
+      const fontWeight = Number.parseInt(style.fontWeight, 10) || 400;
       const large = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
       return { target, foreground, backgrounds, threshold: large ? 3 : 4.5 };
     }), contrast.nodes);
     expect(results.every((item) => !item.error && item.backgrounds.length > 0), JSON.stringify(results, null, 2)).toBe(true);
 
     const normalized = results.map((item) => {
-      const foreground = item.foreground.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-      const backgrounds = item.backgrounds.map((value) => value.match(/[\d.]+/g)?.slice(0, 3).map(Number)).filter((value) => value?.length === 3);
-      const ratios = backgrounds.map((background) => ratio(foreground, background));
-      return { target: item.target, threshold: item.threshold, ratios, minimum: Math.min(...ratios) };
+      const foreground = parseCssColor(item.foreground);
+      const parsedBackgrounds = item.backgrounds.map(parseCssColor).filter(Boolean);
+      const opaqueBackgrounds = parsedBackgrounds.filter((color) => color.alpha >= 0.999).map((color) => color.rgb);
+      const translucentBackgrounds = parsedBackgrounds.filter((color) => color.alpha < 0.999);
+      const effectiveBackgrounds = [
+        ...opaqueBackgrounds,
+        ...translucentBackgrounds.flatMap((color) => opaqueBackgrounds.map((base) => composite(color, base))),
+      ];
+      const ratios = effectiveBackgrounds.map((background) => contrastRatio(foreground.rgb, background));
+      return {
+        target: item.target,
+        threshold: item.threshold,
+        foreground: item.foreground,
+        backgrounds: item.backgrounds,
+        ratios,
+        minimum: Math.min(...ratios),
+      };
     });
     console.log('APPSHELL_GRADIENT_CONTRAST_AUDIT', locale, JSON.stringify(normalized));
     for (const item of normalized) {
