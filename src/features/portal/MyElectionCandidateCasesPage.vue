@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
 import { uploadFile } from '@/features/files/service';
 import {
   fileMyElectionCandidateAppeal,
@@ -14,7 +13,6 @@ import type {
   MyElectionCandidacy,
 } from '@/features/governance/election-api';
 
-const route = useRoute();
 const language = ref<'en' | 'am'>('en');
 const candidacies = ref<readonly MyElectionCandidacy[]>([]);
 const cases = ref<readonly ElectionCandidateCase[]>([]);
