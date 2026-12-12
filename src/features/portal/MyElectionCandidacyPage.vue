@@ -11,6 +11,7 @@ import type { MyElectionCandidacy } from '@/features/governance/election-api';
 const language = ref<'en' | 'am'>('en');
 const rows = ref<readonly MyElectionCandidacy[]>([]);
 const declarationsJson = ref<Record<number, string>>({});
+const idempotencyKeys = ref<Record<string, string>>({});
 const statements = ref<Record<number, string>>({});
 const loading = ref(true);
 const busy = ref(false);
@@ -61,14 +62,18 @@ const labels = computed(() => language.value === 'am' ? {
 
 function idempotencyKey(electionId: number, personId: number): string {
   const storageKey = `arna:election:self-nomination:${electionId}:${personId}`;
+  if (idempotencyKeys.value[storageKey]) return idempotencyKeys.value[storageKey];
   try {
     const existing = localStorage.getItem(storageKey);
-    if (existing) return existing;
+    if (existing) { idempotencyKeys.value[storageKey] = existing; return existing; }
     const created = crypto.randomUUID();
+    idempotencyKeys.value[storageKey] = created;
     localStorage.setItem(storageKey, created);
     return created;
   } catch {
-    return crypto.randomUUID();
+    const created = crypto.randomUUID();
+    idempotencyKeys.value[storageKey] = created;
+    return created;
   }
 }
 async function load(): Promise<void> {
@@ -111,7 +116,9 @@ async function nominate(row: MyElectionCandidacy): Promise<void> {
       key,
       statements.value[row.election.id]?.trim() || undefined,
     );
-    try { localStorage.removeItem(`arna:election:self-nomination:${row.election.id}:${row.person_id}`); } catch { /* optional browser persistence */ }
+    const storageKey = `arna:election:self-nomination:${row.election.id}:${row.person_id}`;
+    delete idempotencyKeys.value[storageKey];
+    try { localStorage.removeItem(storageKey); } catch { /* optional browser persistence */ }
   }, 'Your nomination was submitted and saved.');
 }
 async function consent(row: MyElectionCandidacy): Promise<void> {
