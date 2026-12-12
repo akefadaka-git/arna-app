@@ -741,6 +741,7 @@ function onMaintenanceDismiss(): void {
             @select="onUserMenuSelect"
           />
         </span>
+              </div>
       </template>
     </AppHeader>
 
