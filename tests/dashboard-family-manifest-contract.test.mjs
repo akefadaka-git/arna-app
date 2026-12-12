@@ -22,7 +22,8 @@ function manifest() {
 }
 
 test('accepts the versioned dashboard-family contract', () => {
-  assert.equal(validateDashboardFamilyManifest(manifest()), manifest().schema_version === '1.0.0' ? manifest().schema_version : '');
+  const candidate = manifest();
+  assert.equal(validateDashboardFamilyManifest(candidate), candidate);
 });
 
 test('rejects unsupported schema versions and unknown fields', () => {
