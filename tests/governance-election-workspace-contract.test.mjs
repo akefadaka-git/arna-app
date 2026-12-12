@@ -17,7 +17,7 @@ test('admin election workspace is routed and navigation is guarded by the API-ow
   assert.match(nav, /permission: 'governance\.election\.view'/);
 });
 
-test('read client calls only current-main election GET endpoints', () => {
+test('election client binds reads and writes to verified governance API routes', () => {
   for (const endpoint of [
     '/api/governance/elections',
     '/authority-evidence',
@@ -25,10 +25,24 @@ test('read client calls only current-main election GET endpoints', () => {
     '/shareholder-source-snapshots',
     '/proxy-entitlements',
     '/manual-ballots',
-  ]) assert.ok(api.includes(endpoint), `Missing read endpoint: ${endpoint}`);
-  assert.match(api, /api\.getWithMeta<GovernanceElection>/);
-  assert.doesNotMatch(api, /api\.(post|patch|put|delete)\s*\(/);
-  assert.doesNotMatch(api, /online-voting|testing\/governance/);
+    '/nomination-window',
+    '/nominations',
+    '/candidates',
+  ]) assert.ok(api.includes(endpoint), `Missing API endpoint binding: ${endpoint}`);
+  for (const operation of [
+    'getElectionNominationWindow',
+    'configureElectionNominationWindow',
+    'openElectionNominationWindow',
+    'closeElectionNominationWindow',
+    'submitElectionNomination',
+    'correctElectionNomination',
+    'withdrawElectionNomination',
+    'recordElectionCandidateConsent',
+    'recordElectionCandidateDeclarations',
+    'attachElectionCandidateEvidence',
+    'decideElectionCandidateEligibility',
+  ]) assert.ok(api.includes(operation), `Missing workflow client: ${operation}`);
+  assert.doesNotMatch(api, /online-voting|testing\\/governance/);
 });
 
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
@@ -46,12 +60,22 @@ test('candidate register route is authenticated by the API-owned election view p
   assert.ok(routes.includes("permission: 'governance.election.view'"));
 });
 
-test('candidate register reads the current production candidate endpoint without synthetic voting calls', () => {
-  assert.ok(api.includes('listElectionCandidates'));
-  assert.ok(api.includes('/api/governance/elections/${electionId}/candidates'));
-  assert.doesNotMatch(api, /api\.(post|patch|put|delete)\s*\(/);
-  assert.ok(candidatePage.includes('listElectionCandidates'));
-  assert.ok(candidatePage.includes('does not make eligibility decisions'));
-  assert.ok(!candidatePage.includes('online-voting'));
-  assert.ok(!candidatePage.includes('test/elections'));
+test('candidate operations screen uses persisted API workflows and excludes synthetic voting', () => {
+  for (const operation of [
+    'getElectionNominationWindow',
+    'configureElectionNominationWindow',
+    'openElectionNominationWindow',
+    'closeElectionNominationWindow',
+    'submitElectionNomination',
+    'correctElectionNomination',
+    'withdrawElectionNomination',
+    'recordElectionCandidateConsent',
+    'recordElectionCandidateDeclarations',
+    'attachElectionCandidateEvidence',
+    'decideElectionCandidateEligibility',
+  ]) assert.ok(candidatePage.includes(operation), `Candidate UI is missing ${operation}`);
+  assert.match(candidatePage, /await load\(\)/);
+  assert.match(candidatePage, /expected_version: candidate.version/);
+  assert.match(candidatePage, /crypto.randomUUID\(\)/);
+  assert.doesNotMatch(candidatePage, /online-voting|testing\\/governance|mockCandidate/);
 });
