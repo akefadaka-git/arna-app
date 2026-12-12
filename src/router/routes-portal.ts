@@ -312,6 +312,11 @@ export const routesPortal: RouteRecordRaw[] = [
         name: 'portal-my-candidacy',
         component: () => import('@/features/portal/MyElectionCandidacyPage.vue'),
       },
+      {
+        path: 'my/candidate-cases',
+        name: 'portal-my-candidate-cases',
+        component: () => import('@/features/portal/MyElectionCandidateCasesPage.vue'),
+      },
 
       {
         path: 'my/proxies',
