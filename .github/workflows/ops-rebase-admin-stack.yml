@@ -124,6 +124,13 @@ jobs:
                     echo "RESOLUTION_ACTION=continue-with-retained-target-navigation"
                     GIT_EDITOR=true git rebase --continue
                   fi
+                elif [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" &&
+                        "$unresolved" == "package.json" ]]; then
+                  echo "RESOLUTION=merge-integration-center-test-script-into-target-package"
+                  git checkout --ours -- package.json
+                  node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
+                  git add package.json
+                  GIT_EDITOR=true git rebase --continue
                 else
                   git status --short
                   git diff --name-only --diff-filter=U
