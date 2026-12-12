@@ -97,6 +97,16 @@ for (const surface of surfaces) {
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
+      if (viewport.width < 900) {
+        const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => ({
+          width: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          flexWrap: getComputedStyle(element).flexWrap,
+        }));
+        expect(actionLayout.flexWrap, `${surface.label} mobile/tablet actions must wrap`).toBe('wrap');
+        expect(actionLayout.scrollWidth, `${surface.label} actions must not require horizontal scrolling at ${viewport.width}px`)
+          .toBeLessThanOrEqual(actionLayout.width + 1);
+      }
       const dimensions = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
