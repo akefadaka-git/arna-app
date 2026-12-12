@@ -414,6 +414,9 @@ export interface ElectionCandidateCase {
   readonly grounds: string;
   readonly filed_at: string;
   readonly version: number;
+  readonly rule_set_version: string;
+  readonly rule_set_digest: string;
+  readonly authority_reference: string;
   readonly election_code?: string;
   readonly election_title_en?: string | null;
   readonly election_title_am?: string | null;
