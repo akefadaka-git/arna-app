@@ -269,6 +269,14 @@ export interface ElectionCandidate {
   }[];
 }
 
+export interface MyElectionCandidacy {
+  readonly person_id: number;
+  readonly election: Pick<GovernanceElection, 'id' | 'code' | 'title_am' | 'title_en' | 'election_scope' | 'election_type' | 'status'>;
+  readonly nomination_window: ElectionNominationWindow | null;
+  readonly candidacy: ElectionCandidate | null;
+  readonly can_self_nominate: boolean;
+}
+
 export function listElectionCandidates(electionId: number): Promise<readonly ElectionCandidate[]> {
   return api.get<readonly ElectionCandidate[]>(`/api/governance/elections/${electionId}/candidates`);
 }
@@ -330,4 +338,37 @@ export function decideElectionCandidateEligibility(
   payload: { expected_version: number; outcome: 'eligible' | 'ineligible' | 'deferred_unresolved'; rationale: string; evidence_ids: number[] },
 ): Promise<ElectionCandidate> {
   return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/eligibility-decision`, payload);
+}
+
+/** Identity-scoped shareholder portal data; the API returns only the caller's own Person records. */
+export function getMyElectionCandidacies(): Promise<readonly MyElectionCandidacy[]> {
+  return api.get<readonly MyElectionCandidacy[]>('/api/governance/elections/my/candidacies');
+}
+
+export function submitMyElectionNomination(
+  electionId: number,
+  personId: number,
+  idempotencyKey: string,
+  statement?: string,
+): Promise<ElectionNominationReceipt> {
+  return api.post<ElectionNominationReceipt>(`/api/governance/elections/${electionId}/nominations`, {
+    candidate_person_id: personId,
+    idempotency_key: idempotencyKey,
+    ...(statement ? { statement } : {}),
+  });
+}
+
+export function recordMyElectionConsent(electionId: number, candidateId: number): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/consent`, { method: 'direct' });
+}
+
+export function recordMyElectionDeclarations(
+  electionId: number,
+  candidateId: number,
+  declarations: Readonly<Record<string, unknown>>,
+): Promise<ElectionCandidate> {
+  return api.post<ElectionCandidate>(`/api/governance/elections/${electionId}/candidates/${candidateId}/declarations`, {
+    method: 'direct',
+    declarations,
+  });
 }
