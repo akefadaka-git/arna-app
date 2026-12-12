@@ -1,0 +1,164 @@
+name: Rebuild stacked Admin branches
+
+on:
+  push:
+    branches:
+      - ops/rebase-admin-stack-2026-12-12
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arna-admin-stack-rebase
+  cancel-in-progress: false
+
+jobs:
+  rebase-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout complete repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.ARNA_REBASE_TOKEN }}
+
+      - name: Rebase the verified PR stack in dependency order
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.ARNA_REBASE_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.editor true
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          MAIN_SHA="0e9523b042920eb21caa52d5d350c4913024cfc8"
+          B191="3f54cb9b1dd280c23106dcf0e1dd8a8b48fab02b"
+          B192="6b295e95924a0ace5b145879b776c3003759378f"
+          B195="37120c9fb35f419f033e53945ce75e2c18580673"
+          B196="3c3e1660b53a344f16a71a3297403a87a4fafdfd"
+          B204="8f6dc16e790d33661c838a6a98d1dea134c19ce1"
+
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$MAIN_SHA" || {
+            echo "MAIN_SHA_CHANGED expected=$MAIN_SHA actual=$(git rev-parse origin/main)"
+            exit 30
+          }
+
+          declare -A EXPECTED=(
+            ["feat/admin-overview-application-registry-2026-12-12"]="$B191"
+            ["feat/admin-domain-inventory-ui-2026-12-12"]="$B192"
+            ["feat/admin-integration-center-ui-2026-12-12"]="$B195"
+            ["feat/admin-integration-lifecycle-ui-2026-12-12"]="$B196"
+            ["feat/admin-tenant-webhooks-deliveries-ui-2026-12-12"]="$B204"
+          )
+          git fetch origin "${!EXPECTED[@]}"
+          for branch in "${!EXPECTED[@]}"; do
+            actual="$(git rev-parse "origin/$branch")"
+            if [[ "$actual" != "${EXPECTED[$branch]}" ]]; then
+              echo "HEAD_MISMATCH branch=$branch expected=${EXPECTED[$branch]} actual=$actual"
+              exit 31
+            fi
+          done
+
+          REBASED_HEAD=""
+
+          resolve_rebase_conflicts() {
+            local branch="$1" target="$2" unresolved=""
+            while true; do
+              unresolved="$(git diff --name-only --diff-filter=U)"
+              if [[ -z "$unresolved" ]]; then
+                if git rev-parse --verify -q REBASE_HEAD >/dev/null; then
+                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                  continue
+                fi
+                return 0
+              fi
+              echo "CONFLICT_BRANCH=$branch"
+              echo "UNRESOLVED_PATHS_BEGIN"
+              printf '%s\n' "$unresolved"
+              echo "UNRESOLVED_PATHS_END"
+
+              if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
+                 grep -q "platform.overview.read" <(git show "$target:src/router/admin-labels.ts") &&
+                 grep -q "platform.applications.read" <(git show "$target:src/router/admin-labels.ts") &&
+                 grep -q "platform.domains.read" <(git show "$target:src/router/admin-labels.ts"); then
+                echo "RESOLUTION=retain-target-parent-admin-navigation"
+                git checkout --ours -- src/router/admin-labels.ts
+                git add src/router/admin-labels.ts
+                if git diff --cached --quiet; then
+                  echo "RESOLUTION_ACTION=skip-already-upstream-change"
+                  if GIT_EDITOR=true git rebase --skip; then return 0; fi
+                else
+                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                fi
+                continue
+              fi
+
+              if [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" &&
+                    "$unresolved" == "package.json" ]]; then
+                echo "RESOLUTION=preserve-target-manifest-and-add-integration-center-test-script"
+                git checkout --ours -- package.json
+                node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
+                git add package.json
+                if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                continue
+              fi
+
+              echo "UNHANDLED_CONFLICT branch=$branch"
+              git status --short
+              git rebase --abort || true
+              return 1
+            done
+          }
+
+          rebase_and_push() {
+            local branch="$1" old_head="$2" old_parent="$3" new_parent="$4"
+            echo "::group::Rebase $branch"
+            git checkout --detach "origin/$branch"
+
+            if [[ "$old_parent" == "ROOT" ]]; then
+              if ! git rebase "$new_parent"; then
+                resolve_rebase_conflicts "$branch" "$new_parent"
+              fi
+            else
+              rebase_base="$old_parent"
+              if [[ "$old_parent" == "MERGE_BASE" ]]; then
+                rebase_base="$(git merge-base "origin/$branch" origin/main)"
+                echo "REPLAY_BASE=$rebase_base"
+              fi
+              if ! git rebase --onto "$new_parent" "$rebase_base"; then
+                resolve_rebase_conflicts "$branch" "$new_parent"
+              fi
+            fi
+
+            REBASED_HEAD="$(git rev-parse HEAD)"
+            git push origin "HEAD:refs/heads/$branch" "--force-with-lease=refs/heads/$branch:$old_head"
+            echo "REBASED_BRANCH=$branch"
+            echo "OLD_HEAD=$old_head"
+            echo "NEW_HEAD=$REBASED_HEAD"
+            echo "::endgroup::"
+          }
+
+          rebase_and_push "feat/admin-overview-application-registry-2026-12-12" "$B191" ROOT origin/main
+          NEW191="$REBASED_HEAD"
+          rebase_and_push "feat/admin-domain-inventory-ui-2026-12-12" "$B192" "$B191" "$NEW191"
+          NEW192="$REBASED_HEAD"
+          rebase_and_push "feat/admin-integration-center-ui-2026-12-12" "$B195" MERGE_BASE "$NEW192"
+          NEW195="$REBASED_HEAD"
+          rebase_and_push "feat/admin-integration-lifecycle-ui-2026-12-12" "$B196" MERGE_BASE "$NEW195"
+          NEW196="$REBASED_HEAD"
+          rebase_and_push "feat/admin-tenant-webhooks-deliveries-ui-2026-12-12" "$B204" MERGE_BASE "$NEW196"
+          NEW204="$REBASED_HEAD"
+
+          echo "STACK_REBASE_COMPLETE"
+          echo "MAIN_SHA=$MAIN_SHA"
+          echo "PR191_SHA=$NEW191"
+          echo "PR192_SHA=$NEW192"
+          echo "PR195_SHA=$NEW195"
+          echo "PR196_SHA=$NEW196"
+          echo "PR204_SHA=$NEW204"
+
+# Trigger verified rebase retry after ARNA_REBASE_TOKEN was saved.
