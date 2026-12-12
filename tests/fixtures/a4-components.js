@@ -10,6 +10,8 @@ import Drawer from '../../src/components/composites/Drawer/Drawer.vue';
 import FormField from '../../src/components/composites/FormField/FormField.vue';
 import ErrorSupportPanel from '../../src/components/composites/ErrorSupportPanel/ErrorSupportPanel.vue';
 import DataTable from '../../src/components/patterns/DataTable/DataTable.vue';
+import BaseButton from '../../src/components/primitives/BaseButton/BaseButton.vue';
+import Card from '../../src/components/patterns/Card/Card.vue';
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -26,12 +28,43 @@ const app = createApp({
     const selected = ref(null);
     const modalOpen = ref(false);
     const drawerOpen = ref(false);
+    const modalTriggerVisible = ref(true);
+    const drawerTriggerVisible = ref(true);
+    const dynamicModalOpen = ref(false);
+    const dynamicModalContentReady = ref(false);
+    const dynamicDrawerOpen = ref(false);
+    const dynamicDrawerContentReady = ref(false);
+    const openDynamicModal = () => {
+      dynamicModalContentReady.value = false;
+      dynamicModalOpen.value = true;
+      window.setTimeout(() => { dynamicModalContentReady.value = true; }, 80);
+    };
+    const openDynamicDrawer = () => {
+      dynamicDrawerContentReady.value = false;
+      dynamicDrawerOpen.value = true;
+      window.setTimeout(() => { dynamicDrawerContentReady.value = true; }, 80);
+    };
     const notificationsOpen = ref(false);
     const modalCloseEvents = ref(0);
     const drawerCloseEvents = ref(0);
     const tableSelectedKeys = ref([]);
+    const typedSelectedKeys = ref([]);
+    const paginationPage = ref(1);
+    const missingModalOpen = ref(false);
+    const missingDrawerOpen = ref(false);
+    const namedIconButtonClicks = ref(0);
+    const cardClicks = ref(0);
+    const nestedCardClicks = ref(0);
     const tableSort = ref({ key: 'name', dir: 'asc' });
     const tableRowClicks = ref(0);
+    const tableActionClicks = ref(0);
+    const duplicateSelectedKeys = ref([]);
+    const duplicateRows = [
+      { id: 'duplicate-id', name: 'Duplicate one' },
+      { id: 'duplicate-id', name: 'Duplicate two' },
+      { id: 'unique-id', name: 'Unique row' },
+    ];
+    const unstableRows = ref([{ id: 'mutable-id', name: 'Mutable row' }]);
     const tableRows = [
       { id: 'row-1', name: 'Alpha account', status: 'Active' },
       { id: 'row-2', name: 'Beta account', status: 'Pending' },
@@ -142,33 +175,140 @@ const app = createApp({
           'onUpdate:sort': (sort) => { tableSort.value = sort; },
           onRowClick: () => { tableRowClicks.value += 1; },
         }, {
-          'row-actions': ({ row }) => h('button', { type: 'button', 'aria-label': `Open ${row.name}`, 'data-testid': `table-action-${row.id}` }, 'Open'),
+          'row-actions': ({ row }) => h('button', {
+            type: 'button',
+            'aria-label': `Open ${row.name}`,
+            'data-testid': `table-action-${row.id}`,
+            onClick: () => { tableActionClicks.value += 1; },
+          }, 'Open'),
         }),
         h('output', { 'data-testid': 'table-selected-keys' }, tableSelectedKeys.value.join(',')),
         h('output', { 'data-testid': 'table-sort' }, `${tableSort.value.key}:${tableSort.value.dir}`),
         h('output', { 'data-testid': 'table-row-clicks' }, String(tableRowClicks.value)),
+        h('output', { 'data-testid': 'table-action-clicks' }, String(tableActionClicks.value)),
+      ]),
+      h('section', { 'aria-label': 'DataTable duplicate identity test', 'data-testid': 'duplicate-table-fixture' }, [
+        h(DataTable, {
+          columns: [{ key: 'name', label: 'Record', priority: 'high' }],
+          rows: duplicateRows,
+          rowKey: (row) => row.id,
+          selectable: true,
+          selectedKeys: duplicateSelectedKeys.value,
+          selectionLabels: { selectAll: 'Select all records', selectRow: (row) => `Select ${row.name}` },
+          'onUpdate:selectedKeys': (keys) => { duplicateSelectedKeys.value = keys; },
+        }),
+        h('output', { 'data-testid': 'duplicate-table-selected' }, duplicateSelectedKeys.value.join(',')),
+      ]),
+      h('section', { 'aria-label': 'DataTable unstable identity test', 'data-testid': 'unstable-table-fixture' }, [
+        h('button', { type: 'button', 'data-testid': 'mutate-unstable-row-key', onClick: () => { unstableRows.value[0].id = 'mutated-id'; } }, 'Mutate row identity'),
+        h(DataTable, {
+          columns: [{ key: 'name', label: 'Record', priority: 'high' }],
+          rows: unstableRows.value,
+          rowKey: (row) => row.id,
+          selectable: true,
+          selectionLabels: { selectAll: 'Select mutable records', selectRow: (row) => `Select ${row.name}` },
+        }),
+      ]),
+      h('section', { 'aria-label': 'DataTable typed-key and pagination test', 'data-testid': 'typed-table-fixture' }, [
+        h(DataTable, {
+          columns: [{ key: 'name', label: 'Record', sortable: true, priority: 'high' }],
+          rows: [{ id: 1, name: 'Numeric key' }, { id: '1', name: 'String key' }],
+          rowKey: (row) => row.id,
+          selectable: true,
+          selectedKeys: typedSelectedKeys.value,
+          selectionLabels: { selectAll: 'Select all typed keys', selectRow: (row) => `Select ${row.name}` },
+          pagination: { page: paginationPage.value, perPage: 10, total: 21 },
+          paginationLabels: {
+            ariaLabel: 'Typed-key pagination',
+            perPageLabel: 'Rows per page',
+            previousLabel: 'Previous page',
+            nextLabel: 'Next page',
+            totalLabel: ({ from, to, totalItems }) => `Showing ${from}-${to} of ${totalItems}`,
+          },
+          'onUpdate:selectedKeys': (keys) => { typedSelectedKeys.value = keys; },
+          'onUpdate:page': (page) => { paginationPage.value = page; },
+        }),
+        h('output', { 'data-testid': 'typed-table-selected' }, typedSelectedKeys.value.map((key) => `${typeof key}:${key}`).join(',')),
+        h('output', { 'data-testid': 'typed-table-page' }, String(paginationPage.value)),
+      ]),
+      h('section', { 'aria-label': 'Interactive Card keyboard test' }, [
+        h(Card, {
+          clickable: true,
+          actionLabel: 'Open record details',
+          'data-testid': 'keyboard-card',
+          onClick: () => { cardClicks.value += 1; },
+        }, { default: () => h('div', [
+          h('span', 'Record summary'),
+          h('button', { type: 'button', 'data-testid': 'nested-card-button', onClick: () => { nestedCardClicks.value += 1; } }, 'Nested action'),
+        ]) }),
+        h('output', { 'data-testid': 'keyboard-card-clicks' }, String(cardClicks.value)),
+        h('output', { 'data-testid': 'nested-card-clicks' }, String(nestedCardClicks.value)),
+      ]),
+      h('section', { 'aria-label': 'BaseButton accessible-name enforcement test' }, [
+        h(BaseButton, { iconOnly: true, 'data-testid': 'unnamed-icon-button' }, { default: () => h('span', { 'aria-hidden': 'true' }, '●') }),
+        h(BaseButton, {
+          iconOnly: true,
+          ariaLabel: 'Open details',
+          'data-testid': 'named-icon-button',
+          onClick: () => { namedIconButtonClicks.value += 1; },
+        }, { default: () => h('span', { 'aria-hidden': 'true' }, '●') }),
+        h('output', { 'data-testid': 'named-icon-button-clicks' }, String(namedIconButtonClicks.value)),
+      ]),
+      h('section', { 'aria-label': 'Missing dialog close-label fail-closed test' }, [
+        h('button', { type: 'button', 'data-testid': 'open-missing-label-modal', onClick: () => { missingModalOpen.value = true; } }, 'Open unnamed modal'),
+        h(Modal, { open: missingModalOpen.value, title: 'Missing close label modal', 'onUpdate:open': (value) => { missingModalOpen.value = value; } }, { default: () => h('p', 'Modal content') }),
+        h('button', { type: 'button', 'data-testid': 'open-missing-label-drawer', onClick: () => { missingDrawerOpen.value = true; } }, 'Open unnamed drawer'),
+        h(Drawer, { open: missingDrawerOpen.value, title: 'Missing close label drawer', 'onUpdate:open': (value) => { missingDrawerOpen.value = value; } }, { default: () => h('p', 'Drawer content') }),
       ]),
       h('section', { 'aria-label': 'Modal test' }, [
-        h('button', { type: 'button', 'data-testid': 'open-modal', onClick: () => { modalOpen.value = true; } }, 'Open modal'),
+        modalTriggerVisible.value ? h('button', { type: 'button', 'data-testid': 'open-modal', onClick: () => { modalOpen.value = true; } }, 'Open modal') : null,
         h(Modal, {
           open: modalOpen.value,
           title: 'A4 modal title',
           closeLabel: 'Close modal',
           'onUpdate:open': (value) => { modalOpen.value = value; },
           onClose: () => { modalCloseEvents.value += 1; },
-        }, { default: () => h('button', { type: 'button', 'data-testid': 'modal-inside' }, 'Modal content') }),
+        }, { default: () => h('div', [
+          h('button', { type: 'button', autofocus: true, 'data-testid': 'modal-inside' }, 'Modal content'),
+          h('button', { type: 'button', 'data-testid': 'remove-modal-opener', onClick: () => { modalTriggerVisible.value = false; } }, 'Remove opener'),
+        ]) }),
         h('output', { 'data-testid': 'modal-close-events' }, String(modalCloseEvents.value)),
       ]),
       h('section', { 'aria-label': 'Drawer test' }, [
-        h('button', { type: 'button', 'data-testid': 'open-drawer', onClick: () => { drawerOpen.value = true; } }, 'Open drawer'),
+        drawerTriggerVisible.value ? h('button', { type: 'button', 'data-testid': 'open-drawer', onClick: () => { drawerOpen.value = true; } }, 'Open drawer') : null,
         h(Drawer, {
           open: drawerOpen.value,
           title: 'A4 drawer title',
           closeLabel: 'Close drawer',
           'onUpdate:open': (value) => { drawerOpen.value = value; },
           onClose: () => { drawerCloseEvents.value += 1; },
-        }, { default: () => h('button', { type: 'button', 'data-testid': 'drawer-inside' }, 'Drawer content') }),
+        }, { default: () => h('div', [
+          h('button', { type: 'button', autofocus: true, 'data-testid': 'drawer-inside' }, 'Drawer content'),
+          h('button', { type: 'button', 'data-testid': 'remove-drawer-opener', onClick: () => { drawerTriggerVisible.value = false; } }, 'Remove opener'),
+        ]) }),
         h('output', { 'data-testid': 'drawer-close-events' }, String(drawerCloseEvents.value)),
+      ]),
+      h('section', { 'aria-label': 'Dynamic Modal focus test' }, [
+        h('button', { type: 'button', 'data-testid': 'open-dynamic-modal', onClick: openDynamicModal }, 'Open dynamic modal'),
+        h(Modal, {
+          open: dynamicModalOpen.value,
+          title: 'Dynamic modal',
+          dismissible: false,
+          'onUpdate:open': (value) => { dynamicModalOpen.value = value; },
+        }, { default: () => dynamicModalContentReady.value
+          ? h('button', { type: 'button', autofocus: true, 'data-testid': 'dynamic-modal-control', onClick: () => { dynamicModalOpen.value = false; } }, 'Close dynamic modal')
+          : null }),
+      ]),
+      h('section', { 'aria-label': 'Dynamic Drawer focus test' }, [
+        h('button', { type: 'button', 'data-testid': 'open-dynamic-drawer', onClick: openDynamicDrawer }, 'Open dynamic drawer'),
+        h(Drawer, {
+          open: dynamicDrawerOpen.value,
+          title: 'Dynamic drawer',
+          dismissible: false,
+          'onUpdate:open': (value) => { dynamicDrawerOpen.value = value; },
+        }, { default: () => dynamicDrawerContentReady.value
+          ? h('button', { type: 'button', autofocus: true, 'data-testid': 'dynamic-drawer-control', onClick: () => { dynamicDrawerOpen.value = false; } }, 'Close dynamic drawer')
+          : null }),
       ]),
     ]);
   },

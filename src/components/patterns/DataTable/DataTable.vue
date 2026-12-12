@@ -431,6 +431,108 @@ defineSlots<{
 const slots = useSlots();
 
 // -----------------------------------------------------------------------------
+// Row identity integrity
+// -----------------------------------------------------------------------------
+// A DataTable row key is both Vue's render identity and the selection
+// identity. Keep its type intact and diagnose duplicate, invalid, or
+// unstable keys before they can silently alias different records.
+interface RowIdentitySnapshot {
+  keys: Array<string | number>;
+  duplicateIndices: Set<number>;
+  unstableIndices: Set<number>;
+  invalidIndices: Set<number>;
+}
+
+const previousObjectKeys = new WeakMap<object, string | number>();
+
+const rowIdentitySnapshot = computed<RowIdentitySnapshot>(() => {
+  const keys: Array<string | number> = [];
+  const firstIndexByKey = new Map<string | number, number>();
+  const duplicateIndices = new Set<number>();
+  const unstableIndices = new Set<number>();
+  const invalidIndices = new Set<number>();
+
+  props.rows.forEach((row, index) => {
+    const key = props.rowKey(row);
+    keys.push(key);
+
+    if (
+      (typeof key !== 'string' && typeof key !== 'number') ||
+      (typeof key === 'number' && !Number.isFinite(key)) ||
+      (typeof key === 'string' && key.trim().length === 0)
+    ) {
+      invalidIndices.add(index);
+    }
+
+    const firstIndex = firstIndexByKey.get(key);
+    if (firstIndex !== undefined) {
+      duplicateIndices.add(firstIndex);
+      duplicateIndices.add(index);
+    } else {
+      firstIndexByKey.set(key, index);
+    }
+
+    if (import.meta.env.DEV) {
+      // Detect stateful/random key functions and key changes on an existing
+      // reactive row object between renders.
+      const repeatedKey = props.rowKey(row);
+      if (!Object.is(key, repeatedKey)) unstableIndices.add(index);
+
+      if (row !== null && (typeof row === 'object' || typeof row === 'function')) {
+        const objectRow = row as object;
+        if (previousObjectKeys.has(objectRow) && !Object.is(previousObjectKeys.get(objectRow), key)) {
+          unstableIndices.add(index);
+        }
+        previousObjectKeys.set(objectRow, key);
+      }
+    }
+  });
+
+  if (duplicateIndices.size > 0) {
+    __arnaDataTableWarnOnce(
+      'data-table:duplicate-row-keys',
+      '[DataTable] rowKey returned duplicate identities. Duplicate rows are excluded from selection and use index-scoped fallback render keys until the consumer supplies unique stable keys.',
+    );
+  }
+  if (unstableIndices.size > 0) {
+    __arnaDataTableWarnOnce(
+      'data-table:unstable-row-keys',
+      '[DataTable] rowKey is not stable for the same row. Affected rows are excluded from selection until the consumer supplies a deterministic key.',
+    );
+  }
+  if (invalidIndices.size > 0) {
+    __arnaDataTableWarnOnce(
+      'data-table:invalid-row-keys',
+      '[DataTable] rowKey must return a non-empty string or a finite number.',
+    );
+  }
+
+  return { keys, duplicateIndices, unstableIndices, invalidIndices };
+});
+
+function rowIdentityError(index: number): 'duplicate' | 'unstable' | 'invalid' | undefined {
+  const snapshot = rowIdentitySnapshot.value;
+  if (snapshot.duplicateIndices.has(index)) return 'duplicate';
+  if (snapshot.unstableIndices.has(index)) return 'unstable';
+  if (snapshot.invalidIndices.has(index)) return 'invalid';
+  return undefined;
+}
+
+function renderRowKey(index: number): string {
+  const key = rowIdentitySnapshot.value.keys[index];
+  const error = rowIdentityError(index);
+  // Type-tag valid keys so numeric 1 and string "1" remain distinct.
+  // Invalid rows receive a local fallback to avoid duplicate Vue keys.
+  return error === undefined
+    ? JSON.stringify([typeof key, key])
+    : JSON.stringify(['invalid', error, typeof key, key, index]);
+}
+
+function rowKeyAt(index: number): string | number {
+  return rowIdentitySnapshot.value.keys[index];
+}
+
+// -----------------------------------------------------------------------------
 // Development-time guards
 // -----------------------------------------------------------------------------
 
@@ -503,25 +605,25 @@ const _showTable = computed<boolean>(
 // -----------------------------------------------------------------------------
 // Selection
 // -----------------------------------------------------------------------------
-const selectedSet = computed<Set<string>>(
-  () => new Set(props.selectedKeys.map(String)),
+// Keep the public key type intact: numeric 1 and string '1' are distinct
+// row identities and must not collide during controlled selection updates.
+const selectedSet = computed<Set<string | number>>(
+  () => new Set(props.selectedKeys),
 );
 
-function isRowSelected(row: unknown): boolean {
-  return selectedSet.value.has(String(props.rowKey(row)));
+function isRowSelected(key: string | number, index: number): boolean {
+  return rowIdentityError(index) === undefined && selectedSet.value.has(key);
 }
 
-function onRowSelectionChange(row: unknown, checked: boolean): void {
-  const key = props.rowKey(row);
-  const keyStr = String(key);
-
+function onRowSelectionChange(key: string | number, index: number, checked: boolean): void {
+  if (rowIdentityError(index) !== undefined) return;
   if (checked) {
-    if (selectedSet.value.has(keyStr)) return;
+    if (selectedSet.value.has(key)) return;
     emit('update:selectedKeys', [...props.selectedKeys, key]);
   } else {
     emit(
       'update:selectedKeys',
-      props.selectedKeys.filter((k) => String(k) !== keyStr),
+      props.selectedKeys.filter((selectedKey) => selectedKey !== key),
     );
   }
 }
@@ -531,14 +633,16 @@ function onRowSelectionChange(row: unknown, checked: boolean): void {
 // -----------------------------------------------------------------------------
 const rowsSelectedOnPageCount = computed<number>(() => {
   let n = 0;
-  for (const row of props.rows) {
-    if (isRowSelected(row)) n++;
-  }
+  rowIdentitySnapshot.value.keys.forEach((key, index) => {
+    if (rowIdentityError(index) === undefined && selectedSet.value.has(key)) n++;
+  });
   return n;
 });
 
 const headerCheckboxValue = computed<boolean | undefined>(() => {
-  const total = props.rows.length;
+  const total = rowIdentitySnapshot.value.keys.filter(
+    (_key, index) => rowIdentityError(index) === undefined,
+  ).length;
   if (total === 0) return false;
   const selected = rowsSelectedOnPageCount.value;
   if (selected === 0) return false;
@@ -547,20 +651,20 @@ const headerCheckboxValue = computed<boolean | undefined>(() => {
 });
 
 function onSelectAllChange(checked: boolean): void {
-  const pageKeys = props.rows.map((r) => props.rowKey(r));
-  const pageKeySet = new Set(pageKeys.map(String));
+  const pageKeys = rowIdentitySnapshot.value.keys.filter(
+    (_key, index) => rowIdentityError(index) === undefined,
+  );
+  const pageKeySet = new Set(pageKeys);
 
   if (checked) {
     // Add all page keys not already selected.
-    const additions = pageKeys.filter(
-      (k) => !selectedSet.value.has(String(k)),
-    );
+    const additions = pageKeys.filter((key) => !selectedSet.value.has(key));
     emit('update:selectedKeys', [...props.selectedKeys, ...additions]);
   } else {
-    // Remove all page keys from selection.
+    // Remove all page keys from selection while preserving off-page keys.
     emit(
       'update:selectedKeys',
-      props.selectedKeys.filter((k) => !pageKeySet.has(String(k))),
+      props.selectedKeys.filter((key) => !pageKeySet.has(key)),
     );
   }
 }
@@ -690,6 +794,7 @@ void _showTable;
     :data-loading="showLoading ? 'true' : undefined"
     :data-error="showError ? 'true' : undefined"
     :data-empty="showEmpty ? 'true' : undefined"
+    :data-row-identity-error="rowIdentitySnapshot.duplicateIndices.size || rowIdentitySnapshot.unstableIndices.size || rowIdentitySnapshot.invalidIndices.size ? 'true' : undefined"
     :data-density="density"
     :data-mobile-layout="mobileLayout"
     data-testid="data-table-root"
@@ -876,10 +981,12 @@ void _showTable;
             data-testid="data-table-tbody"
           >
             <tr
-              v-for="row in rows"
-              :key="rowKey(row)"
+              v-for="(row, rowIndex) in rows"
+              :key="renderRowKey(rowIndex)"
               class="data-table__row"
-              :data-row-key="String(rowKey(row))"
+              :data-row-key="String(rowKeyAt(rowIndex))"
+              :data-row-key-type="typeof rowKeyAt(rowIndex)"
+              :data-row-identity-error="rowIdentityError(rowIndex)"
               data-testid="data-table-row"
               @click="onRowClick(row, $event)"
             >
@@ -891,9 +998,10 @@ void _showTable;
               >
                 <div data-testid="data-table-cell-select">
                   <BaseCheckbox
-                    :model-value="isRowSelected(row)"
+                    :model-value="isRowSelected(rowKeyAt(rowIndex), rowIndex)"
                     :aria-label="selectionLabels?.selectRow(row) ?? ''"
-                    @update:model-value="(v: boolean) => onRowSelectionChange(row, v)"
+                    :disabled="rowIdentityError(rowIndex) !== undefined"
+                    @update:model-value="(v: boolean) => onRowSelectionChange(rowKeyAt(rowIndex), rowIndex, v)"
                   />
                 </div>
               </td>
@@ -940,10 +1048,12 @@ void _showTable;
         data-testid="data-table-cards-region"
       >
         <div
-          v-for="row in rows"
-          :key="rowKey(row)"
+          v-for="(row, rowIndex) in rows"
+          :key="renderRowKey(rowIndex)"
           class="data-table__card"
-          :data-row-key="String(rowKey(row))"
+          :data-row-key="String(rowKeyAt(rowIndex))"
+          :data-row-key-type="typeof rowKeyAt(rowIndex)"
+          :data-row-identity-error="rowIdentityError(rowIndex)"
           data-testid="data-table-card"
           @click="onRowClick(row, $event)"
         >
@@ -957,9 +1067,10 @@ void _showTable;
               class="data-table__card-select"
             >
               <BaseCheckbox
-                :model-value="isRowSelected(row)"
+                :model-value="isRowSelected(rowKeyAt(rowIndex), rowIndex)"
                 :aria-label="selectionLabels?.selectRow(row) ?? ''"
-                @update:model-value="(v: boolean) => onRowSelectionChange(row, v)"
+                :disabled="rowIdentityError(rowIndex) !== undefined"
+                @update:model-value="(v: boolean) => onRowSelectionChange(rowKeyAt(rowIndex), rowIndex, v)"
               />
             </div>
             <div

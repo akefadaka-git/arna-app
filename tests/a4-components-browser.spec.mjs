@@ -84,6 +84,47 @@ test.describe('Mounted Combobox browser behavior', () => {
 });
 
 test.describe('Mounted native Modal and Drawer behavior', () => {
+  test('Modal and Drawer tolerate opener removal while the dialog is open', async ({ page }) => {
+    const modalTrigger = page.getByTestId('open-modal');
+    await modalTrigger.click();
+    const modal = page.getByRole('dialog', { name: 'A4 modal title' });
+    await modal.getByTestId('remove-modal-opener').click();
+    await expect(modalTrigger).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.isConnected)).toBe(true);
+    const drawerTrigger = page.getByTestId('open-drawer');
+    await expect(drawerTrigger).toBeFocused();
+    await drawerTrigger.click();
+    const drawer = page.getByRole('dialog', { name: 'A4 drawer title' });
+    await drawer.getByTestId('remove-drawer-opener').click();
+    await expect(drawerTrigger).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.isConnected)).toBe(true);
+    await expect(page.getByTestId('open-dynamic-modal')).toBeFocused();
+  });
+
+  test('Modal and Drawer focus delayed autofocus content inserted after opening', async ({ page }) => {
+    await page.getByTestId('open-dynamic-modal').click();
+    const modal = page.getByRole('dialog', { name: 'Dynamic modal' });
+    await expect(modal).toBeVisible();
+    await expect(modal).toBeFocused();
+    const modalControl = page.getByTestId('dynamic-modal-control');
+    await expect(modalControl).toBeFocused();
+    await modalControl.click();
+    await expect(modal).toBeHidden();
+
+    await page.getByTestId('open-dynamic-drawer').click();
+    const drawer = page.getByRole('dialog', { name: 'Dynamic drawer' });
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toBeFocused();
+    const drawerControl = page.getByTestId('dynamic-drawer-control');
+    await expect(drawerControl).toBeFocused();
+    await drawerControl.click();
+    await expect(drawer).toBeHidden();
+  });
+
   test('Modal closes on Escape, emits close, and restores focus to its trigger', async ({ page }) => {
     const trigger = page.getByTestId('open-modal');
     await trigger.focus();
@@ -105,6 +146,27 @@ test.describe('Mounted native Modal and Drawer behavior', () => {
     await page.getByRole('button', { name: 'Close modal' }).click();
     await expect(page.getByRole('dialog', { name: 'A4 modal title' })).toHaveCount(0);
     await expect(trigger).toBeFocused();
+  });
+
+  test('Modal and Drawer keep keyboard focus inside the native modal layer', async ({ page }) => {
+    await page.getByTestId('open-modal').click();
+    const modal = page.getByRole('dialog', { name: 'A4 modal title' });
+    const modalInside = modal.getByTestId('modal-inside');
+    await expect(modalInside).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    expect(await modal.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await modal.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('open-drawer').click();
+    const drawer = page.getByRole('dialog', { name: 'A4 drawer title' });
+    const drawerInside = drawer.getByTestId('drawer-inside');
+    await expect(drawerInside).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    expect(await drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await drawer.evaluate((element) => element.contains(document.activeElement))).toBe(true);
   });
 
   test('Drawer closes on Escape, emits close, and restores focus to its trigger', async ({ page }) => {
@@ -194,7 +256,7 @@ test.describe('Mounted ErrorSupportPanel privacy and clipboard behavior', () => 
 
 test.describe('Mounted DataTable behavior', () => {
   test('emits the sort key and direction when a sortable header is activated', async ({ page }) => {
-    const tableRegion = page.getByTestId('data-table-table-region');
+    const tableRegion = page.getByTestId('data-table-table-region').first();
     await expect(tableRegion.getByRole('table')).toBeVisible();
     const header = tableRegion.getByRole('columnheader', { name: 'Account name' });
     await expect(header).toHaveAttribute('aria-sort', 'ascending');
@@ -204,7 +266,7 @@ test.describe('Mounted DataTable behavior', () => {
   });
 
   test('selects individual rows and all rows on the current page', async ({ page }) => {
-    const tableRegion = page.getByTestId('data-table-table-region');
+    const tableRegion = page.getByTestId('data-table-table-region').first();
     const alphaCheckbox = tableRegion.getByTestId('data-table-cell-select')
       .filter({ has: page.getByRole('checkbox', { name: 'Select Alpha account' }) })
       .getByTestId('base-checkbox-root');
@@ -219,8 +281,144 @@ test.describe('Mounted DataTable behavior', () => {
     await expect(page.getByTestId('table-selected-keys')).toHaveText('');
   });
 
+  test('preserves numeric and string row keys as distinct selection identities and wires pagination', async ({ page }) => {
+    const fixture = page.getByTestId('typed-table-fixture');
+    const typedTableRegion = fixture.getByTestId('data-table-table-region');
+    await typedTableRegion.getByRole('row').filter({ hasText: 'Numeric key' }).getByTestId('base-checkbox-root').click();
+    await typedTableRegion.getByRole('row').filter({ hasText: 'String key' }).getByTestId('base-checkbox-root').click();
+    await expect(fixture.getByTestId('typed-table-selected')).toHaveText('number:1,string:1');
+
+    await fixture.getByTestId('pagination-next').click();
+    await expect(fixture.getByTestId('typed-table-page')).toHaveText('2');
+    await expect(fixture.getByTestId('pagination-root').getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('preserves keyboard sorting, row selection, and row-action activation', async ({ page }) => {
+    const tableRegion = page.getByTestId('data-table-table-region').first();
+    const sortButton = tableRegion.getByRole('button', { name: 'Account name' });
+    await sortButton.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('table-sort')).toHaveText('name:desc');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('table-sort')).toHaveText('name:asc');
+
+    const betaCheckbox = tableRegion.getByRole('checkbox', { name: 'Select Beta account' });
+    await betaCheckbox.focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('table-selected-keys')).toHaveText('row-2');
+
+    const action = tableRegion.getByTestId('table-action-row-1');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('table-action-clicks')).toHaveText('1');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('table-action-clicks')).toHaveText('2');
+    await expect(page.getByTestId('table-row-clicks')).toHaveText('0');
+  });
+
+  test('detects duplicate row keys and excludes ambiguous rows from selection', async ({ page }) => {
+    const fixture = page.getByTestId('duplicate-table-fixture');
+    const root = fixture.getByTestId('data-table-root');
+    await expect(root).toHaveAttribute('data-row-identity-error', 'true');
+    const rows = fixture.getByTestId('data-table-row');
+    await expect(rows).toHaveCount(3);
+
+    const duplicateOne = rows.filter({ hasText: 'Duplicate one' });
+    const duplicateTwo = rows.filter({ hasText: 'Duplicate two' });
+    await expect(duplicateOne).toHaveAttribute('data-row-identity-error', 'duplicate');
+    await expect(duplicateTwo).toHaveAttribute('data-row-identity-error', 'duplicate');
+    await expect(duplicateOne.getByRole('checkbox')).toBeDisabled();
+    await expect(duplicateTwo.getByRole('checkbox')).toBeDisabled();
+
+    const unique = rows.filter({ hasText: 'Unique row' });
+    await expect(unique.getByRole('checkbox')).toBeEnabled();
+    const selectAll = fixture.getByTestId('data-table-header-select-all').getByTestId('base-checkbox-root');
+    await selectAll.click();
+    await expect(fixture.getByTestId('duplicate-table-selected')).toHaveText('unique-id');
+    await selectAll.click();
+    await expect(fixture.getByTestId('duplicate-table-selected')).toHaveText('');
+  });
+
+  test('detects a row object whose identity changes between reactive updates', async ({ page }) => {
+    const fixture = page.getByTestId('unstable-table-fixture');
+    const row = fixture.getByTestId('data-table-row');
+    await expect(row).not.toHaveAttribute('data-row-identity-error', /.+/);
+    await fixture.getByTestId('mutate-unstable-row-key').click();
+    await expect(row).toHaveAttribute('data-row-identity-error', 'unstable');
+    await expect(row.getByRole('checkbox')).toBeDisabled();
+  });
+
+  test('interactive Card exposes a group and a dedicated native action without nested interactive semantics', async ({ page }) => {
+    const card = page.getByTestId('keyboard-card');
+    await expect(card).toHaveAttribute('role', 'group');
+    await expect(card).not.toHaveAttribute('tabindex', /.+/);
+    await expect(card).not.toHaveAttribute('role', 'button');
+
+    const action = card.getByTestId('card-action');
+    await expect(action).toHaveRole('button');
+    await expect(action).toHaveAccessibleName('Open record details');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('1');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
+
+    const nested = page.getByTestId('nested-card-button');
+    await expect(nested).toHaveRole('button');
+    await nested.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('nested-card-clicks')).toHaveText('1');
+    await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('nested-card-clicks')).toHaveText('2');
+    await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
+    await nested.click();
+    await expect(page.getByTestId('nested-card-clicks')).toHaveText('3');
+    await expect(page.getByTestId('keyboard-card-clicks')).toHaveText('2');
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="keyboard-card"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));
+    expect(serious.map((item) => item.id), JSON.stringify(serious, null, 2)).toEqual([]);
+  });
+
+  test('fails closed on an icon-only button without an accessible name', async ({ page }) => {
+    const button = page.getByTestId('unnamed-icon-button');
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('data-accessibility-error', 'missing-name');
+    await expect(button).not.toHaveAccessibleName(/.+/);
+  });
+
+  test('named icon-only BaseButton remains keyboard operable', async ({ page }) => {
+    const button = page.getByTestId('named-icon-button');
+    await expect(button).toHaveAccessibleName('Open details');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('named-icon-button-clicks')).toHaveText('1');
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('named-icon-button-clicks')).toHaveText('2');
+  });
+
+  test('omits unnamed Modal and Drawer close controls while preserving Escape dismissal', async ({ page }) => {
+    await page.getByTestId('open-missing-label-modal').click();
+    const modal = page.getByRole('dialog', { name: 'Missing close label modal' });
+    await expect(modal).toHaveAttribute('data-close-control-unavailable', 'missing-label');
+    await expect(modal.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+
+    await page.getByTestId('open-missing-label-drawer').click();
+    const drawer = page.getByRole('dialog', { name: 'Missing close label drawer' });
+    await expect(drawer).toHaveAttribute('data-close-control-unavailable', 'missing-label');
+    await expect(drawer.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+  });
+
   test('does not treat row action buttons as row clicks', async ({ page }) => {
-    const tableRegion = page.getByTestId('data-table-table-region');
+    const tableRegion = page.getByTestId('data-table-table-region').first();
     await tableRegion.getByTestId('table-action-row-1').click();
     await expect(page.getByTestId('table-row-clicks')).toHaveText('0');
     await tableRegion.getByRole('row').filter({ hasText: 'Beta account' }).click();
@@ -229,13 +427,14 @@ test.describe('Mounted DataTable behavior', () => {
 
   test('provides accessible mobile-card field labels and excludes low-priority columns', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const cards = page.getByTestId('data-table-cards-region');
+    const cards = page.getByTestId('data-table-cards-region').first();
     await expect(cards.getByTestId('data-table-card')).toHaveCount(2);
     await expect(cards.getByText('Account name').first()).toBeVisible();
     await expect(cards.getByText('Status').first()).toBeVisible();
     await expect(cards.getByText('Alpha account')).toBeVisible();
 
     const results = await new AxeBuilder({ page })
+      .include('[data-testid="data-table-cards-region"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     const serious = results.violations.filter((item) => ['serious', 'critical'].includes(item.impact));

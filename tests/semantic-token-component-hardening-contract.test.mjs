@@ -85,7 +85,11 @@ test('FormField exposes deterministic help/error associations to the slotted con
 test('DataTable preserves native table semantics, stable row identity and localized labels', () => {
   const source = read('src/components/patterns/DataTable/DataTable.vue');
   assert.match(source, /rowKey:\s*\(row: unknown\) => string \| number/);
-  assert.match(source, /:key="rowKey\(/);
+  assert.match(source, /:key="renderRowKey\(rowIndex\)"/);
+  assert.match(source, /rowIdentitySnapshot = computed<RowIdentitySnapshot>/);
+  assert.match(source, /JSON\.stringify\(\[typeof key, key\]\)/);
+  assert.match(source, /duplicateIndices/);
+  assert.match(source, /unstableIndices/);
   assert.match(source, /<table/);
   assert.match(source, /scope="col"/);
   assert.match(source, /aria-sort/);
