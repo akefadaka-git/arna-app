@@ -286,7 +286,7 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'tenant-integrations',
     label: 'የtenant ውህደቶች',
     to: '/admin/integrations/tenant',
-    icon: 'network',
+    icon: 'link-2',
     permission: 'platform.integrations.read',
   },
   {
