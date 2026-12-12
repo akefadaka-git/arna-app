@@ -302,6 +302,9 @@ async function decide(candidate: ElectionCandidate): Promise<void> {
     evidence_ids: evidenceIds,
   }), 'Eligibility decision persisted with evidence.');
 }
+function onEvidenceToggle(candidateId: number, evidenceId: number, event: Event): void {
+  toggleEvidence(candidateId, evidenceId, (event.target as HTMLInputElement).checked);
+}
 function toggleEvidence(candidateId: number, evidenceId: number, checked: boolean): void {
   const current = decisionEvidence.value[candidateId] ?? [];
   decisionEvidence.value[candidateId] = checked
@@ -410,7 +413,7 @@ onMounted(load);
               <label>{{ labels.outcome }}<select v-model="decisionOutcomes[candidate.id]" class="field"><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="deferred_unresolved">Deferred / unresolved</option></select></label>
               <label>{{ labels.rationale }}<textarea v-model="decisionRationales[candidate.id]" class="field" rows="3" minlength="5" maxlength="2000"></textarea></label>
               <fieldset><legend>Select candidate evidence supporting this decision</legend>
-                <label v-for="item in candidate.evidence" :key="item.id" class="check-row"><input type="checkbox" :checked="(decisionEvidence[candidate.id] ?? []).includes(item.id)" @change="toggleEvidence(candidate.id, item.id, ($event.target as HTMLInputElement).checked)"> #{{ item.id }} · {{ pretty(item.evidence_type) }}</label>
+                <label v-for="item in candidate.evidence" :key="item.id" class="check-row"><input type="checkbox" :checked="(decisionEvidence[candidate.id] ?? []).includes(item.id)" @change="onEvidenceToggle(candidate.id, item.id, $event)"> #{{ item.id }} · {{ pretty(item.evidence_type) }}</label>
               </fieldset>
               <button class="button button-primary" :disabled="busy || candidate.consent_status !== 'accepted' || !decisionEvidence[candidate.id]?.length || ['eligible','ineligible'].includes(candidate.status)" @click="decide(candidate)">{{ labels.decide }}</button>
               <p class="help-text">The API verifies committee authority, conflict-of-interest restrictions, evidence ownership, rule-set integrity and candidate version before recording a decision.</p>
