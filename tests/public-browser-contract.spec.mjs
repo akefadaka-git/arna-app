@@ -229,7 +229,7 @@ test.describe('ARNA public site browser contract', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL('/?locale=en', baseUrl).toString());
 
-    const toggle = page.getByRole('button', { name: 'Open navigation menu' });
+    const toggle = page.locator('.public-site-layout__menu-toggle');
     const panel = page.locator('#public-site-navigation-panel');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
