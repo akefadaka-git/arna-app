@@ -98,7 +98,7 @@ jobs:
                 rebase_status=$?
               fi
             elif [[ "$unmerged_paths" == *"package.json"* ]] && git diff --cc -- package.json | grep -Fq "test:admin-integration-center-contract"; then
-              python3 - "$conflict_commit" <<'PY'
+              python3 - "$conflict_commit" "$SOURCE_SHA" <<'PY'
           import json, subprocess, sys
           from pathlib import Path
           commit = sys.argv[1]
