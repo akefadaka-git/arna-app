@@ -37,6 +37,7 @@ const closesAt = ref('');
 const closeReason = ref('');
 const candidatePersonId = ref('');
 const nominationStatement = ref('');
+const nominationIdempotencyKey = ref('');
 const correctionStatements = ref<Record<number, string>>({});
 const correctionReasons = ref<Record<number, string>>({});
 const withdrawalReasons = ref<Record<number, string>>({});
@@ -163,6 +164,12 @@ function pretty(value: string | null | undefined): string {
 function errorMessage(reason: unknown): string {
   return reason instanceof Error ? reason.message : labels.value.reloadError;
 }
+function toLocalInput(value: string): string {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
 async function load(): Promise<void> {
   if (!Number.isSafeInteger(electionId) || electionId < 1) {
     error.value = labels.value.reloadError;
@@ -179,6 +186,10 @@ async function load(): Promise<void> {
     ]);
     election.value = detail.election;
     nominationWindow.value = windowState;
+    if (windowState?.status === 'draft') {
+      opensAt.value = toLocalInput(windowState.opens_at);
+      closesAt.value = toLocalInput(windowState.closes_at);
+    }
     candidates.value = candidateRows;
     for (const candidate of candidateRows) {
       declarationsJson.value[candidate.id] = JSON.stringify(candidate.declarations ?? {}, null, 2);
@@ -192,7 +203,7 @@ async function load(): Promise<void> {
     loading.value = false;
   }
 }
-async function perform(action: () => Promise<unknown>, message: string): Promise<void> {
+async function perform(action: () => Promise<unknown>, message: string): Promise<boolean> {
   busy.value = true;
   error.value = '';
   success.value = '';
@@ -200,8 +211,10 @@ async function perform(action: () => Promise<unknown>, message: string): Promise
     await action();
     success.value = message;
     await load();
+    return true;
   } catch (reason) {
     error.value = errorMessage(reason);
+    return false;
   } finally {
     busy.value = false;
   }
@@ -236,11 +249,13 @@ async function submitNomination(): Promise<void> {
     error.value = 'Enter a valid canonical Person ID.';
     return;
   }
-  await perform(() => submitElectionNomination(electionId, {
+  const completed = await perform(() => submitElectionNomination(electionId, {
     candidate_person_id: personId,
-    idempotency_key: crypto.randomUUID(),
+    idempotency_key: nominationIdempotencyKey.value || (nominationIdempotencyKey.value = crypto.randomUUID()),
     statement: nominationStatement.value.trim() || undefined,
   }), 'Nomination submitted and receipt persisted.');
+  if (!completed) return;
+  nominationIdempotencyKey.value = '';
   candidatePersonId.value = '';
   nominationStatement.value = '';
 }
