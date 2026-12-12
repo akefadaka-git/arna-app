@@ -1,4 +1,4 @@
-name: Files API-to-App exact-SHA integration
+name: Files API-to-App exact-SHA browser integration
 
 on:
   pull_request:
@@ -8,14 +8,20 @@ on:
       - "src/router/routes-base.ts"
       - "src/core/api/client.ts"
       - "tests/files-permission-workflow-contract.test.mjs"
+      - "tests/files-api-integration.spec.mjs"
+      - "tests/integration/files-api-seed.php"
+      - "tests/fixtures/files-api-integration.html"
       - ".github/workflows/files-api-app-integration.yml"
   push:
-    branches: ["fix/files-permission-workflow-a3.1"]
+    branches: ["a3/**"]
     paths:
       - "src/features/files/**"
       - "src/router/routes-base.ts"
       - "src/core/api/client.ts"
       - "tests/files-permission-workflow-contract.test.mjs"
+      - "tests/files-api-integration.spec.mjs"
+      - "tests/integration/files-api-seed.php"
+      - "tests/fixtures/files-api-integration.html"
       - ".github/workflows/files-api-app-integration.yml"
 
 permissions:
@@ -24,12 +30,13 @@ permissions:
 jobs:
   files-api-app-integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     env:
       API_SHA: 5feb1cea267bc10e6c1a4004a19b566fcc70803e
       APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:8000
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: "3306"
@@ -40,6 +47,7 @@ jobs:
       SESSION_DRIVER: array
       QUEUE_CONNECTION: sync
       MAIL_MAILER: array
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4180
     services:
       mysql:
         image: mysql:8.0
@@ -72,7 +80,7 @@ jobs:
           path: api
           persist-credentials: false
 
-      - name: Assert both repository SHAs
+      - name: Assert exact App/API SHA pair
         shell: bash
         run: |
           set -euo pipefail
@@ -97,17 +105,42 @@ jobs:
         working-directory: api
         run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
-      - name: Configure isolated API environment
+      - name: Configure isolated MySQL API database
         working-directory: api
         run: |
           set -euo pipefail
           cp .env.example .env
           php artisan key:generate --force
           php artisan config:clear
-          # Laravel migrations create append-only triggers; MySQL 8 binary logging
-          # requires this disposable CI instance setting for trigger creators.
           php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
-          php artisan test --filter=FileSecurityTest
+          php artisan migrate:fresh --force
+          # Only the disposable CI database receives the reference baseline.
+          # The production database is never accessed by this workflow.
+          php artisan db:seed --class='Database\Seeders\ArnaBaselineSeeder' --force
+
+      - name: Run API Files authorization and isolation regression tests
+        working-directory: api
+        run: php artisan test --filter=FileSecurityTest
+
+      - name: Create isolated tenant, RBAC and bearer-token fixtures
+        working-directory: app
+        env:
+          ARNA_API_ROOT: ${{ github.workspace }}/api
+          FILES_FIXTURE_FILE: ${{ runner.temp }}/arna-files-fixture.env
+        run: php tests/integration/files-api-seed.php
+
+      - name: Start pinned Laravel API
+        working-directory: api
+        shell: bash
+        run: |
+          set -euo pipefail
+          php artisan serve --host=127.0.0.1 --port=8000 > "$RUNNER_TEMP/files-api.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/files-api.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8000/api/health >/dev/null
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -120,21 +153,56 @@ jobs:
         working-directory: app
         run: npm ci
 
-      - name: Verify public share password flow and Files permission contracts
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Start App Vite server against the pinned API
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- --host 127.0.0.1 --port 4180 --strictPort > "$RUNNER_TEMP/files-app-vite.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/files-app-vite.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4180/tests/fixtures/files-api-integration.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4180/tests/fixtures/files-api-integration.html >/dev/null
+
+      - name: Verify live browser Files API lifecycle and tenant authorization
+        working-directory: app
+        env:
+          FILES_FIXTURE_FILE: ${{ runner.temp }}/arna-files-fixture.env
+          FILES_API_BASE_URL: http://127.0.0.1:8000
+          FILES_API_INTEGRATION_APP_URL: http://127.0.0.1:4180/
+        run: npx playwright test tests/files-api-integration.spec.mjs
+
+      - name: Verify Files permission and workflow contracts
         working-directory: app
         run: npm run test:files-permission-workflow-contract
 
-      - name: Verify App types and workspace production build
+      - name: Verify App types and Workspace production build
         working-directory: app
         run: npm run build:workspace
 
-      - name: Upload exact-SHA integration diagnostics
+      - name: Stop isolated services
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/files-app-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/files-app-vite.pid")" 2>/dev/null || true; fi
+          if [ -f "$RUNNER_TEMP/files-api.pid" ]; then kill "$(cat "$RUNNER_TEMP/files-api.pid")" 2>/dev/null || true; fi
+
+      - name: Upload exact-SHA Files integration diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arna-files-api-app-integration-${{ github.sha }}
+          name: arna-files-api-app-browser-integration-${{ github.sha }}
           path: |
+            ${{ runner.temp }}/files-api.log
+            ${{ runner.temp }}/files-app-vite.log
             api/storage/logs/laravel.log
             app/test-results/
+            app/playwright-report/
           if-no-files-found: warn
           retention-days: 7
