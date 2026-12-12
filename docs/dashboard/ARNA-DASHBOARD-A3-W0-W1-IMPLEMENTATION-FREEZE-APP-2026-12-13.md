@@ -61,7 +61,7 @@ A pass is valid only for the exact candidate SHA. A later commit invalidates the
 - Package test command: `npm run test:dashboard-family-manifest-contract`.
 - Frontend CI runs this contract test on every candidate commit.
 - Frozen App W0 candidate SHA: `8da519128a6fa045f217a12b8c9cabdb697f6b51`.
-- Current branch head after workflow hardening and evidence closure: `241ba2b7121294531e58c4f8da1d73c0dbc0b054`; the workflow/evidence commits do not change the frozen W0 candidate under test.
+- Workflow-hardening and evidence-documentation commits remain separate from the frozen W0 candidate under test.
 - Draft PR: https://github.com/akefadaka-git/arna-app/pull/214.
 - Exact paired MySQL browser SSO run: https://github.com/akefadaka-git/arna-app/actions/runs/49040918296 (run 49040918296).
 - Actual checkout verified in job logs and exact-SHA assertions: App `8da519128a6fa045f217a12b8c9cabdb697f6b51`; API `4b6e8595ea2c118a8cf3bd7fbc1f70eaa9d4178d`.
