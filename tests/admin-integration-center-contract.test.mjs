@@ -53,3 +53,15 @@ test('Integration Center exposes provider adapter registration, approval, attach
   assert.match(page, /adapter_id/);
   assert.doesNotMatch(page, /response\.data\.secret|healthResponseBody/);
 });
+
+test('Integration Center exposes opt-in scheduled monitoring configuration and health history', () => {
+  assert.match(page, /monitoring_enabled/);
+  assert.match(page, /monitoring_interval_minutes/);
+  assert.match(page, /\/monitoring/);
+  assert.match(page, /health-state-history/);
+  assert.match(page, /health-alerts/);
+  assert.match(page, /last_health_check_at/);
+  assert.match(page, /next_health_check_at/);
+  assert.match(page, /STALE/);
+  assert.match(page, /Manual only/);
+});
