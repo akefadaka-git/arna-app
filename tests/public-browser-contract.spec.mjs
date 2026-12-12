@@ -225,6 +225,32 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
   });
 
+  test('public navigation closes on Escape and outside pointer interaction with correct focus behavior', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(baseUrl);
+
+    const toggle = page.getByRole('button', { name: 'Open navigation menu' });
+    const panel = page.locator('#public-site-navigation-panel');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(panel).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const outsideTarget = page.locator('#hero-title');
+    await outsideTarget.evaluate((element) => element.setAttribute('tabindex', '-1'));
+    await outsideTarget.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    await expect(outsideTarget).toBeFocused();
+    await expect(toggle).not.toBeFocused();
+  });
+
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
     await page.goto(baseUrl);
     await page.getByTestId('public-language-switcher').click();
