@@ -7,6 +7,8 @@ const nav = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.ur
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
+const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
+const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
 
 test('admin election workspace is routed and navigation is guarded by the API-owned view permission', () => {
   assert.match(routes, /path: 'admin\/elections'/);
@@ -87,4 +89,17 @@ test('candidate operations screen uses persisted API workflows and excludes synt
   assert.ok(!candidatePage.includes('online-voting'));
   assert.ok(!candidatePage.includes('testing/governance'));
   assert.ok(!candidatePage.includes('mockCandidate'));
+});
+
+test('shareholder candidate portal is routed to identity-scoped persisted API workflows', () => {
+  assert.match(portalRoutes, /path: 'my\/candidacy'/);
+  assert.match(portalRoutes, /portal-my-candidacy/);
+  assert.match(portalPage, /getMyElectionCandidacies/);
+  assert.match(portalPage, /submitMyElectionNomination/);
+  assert.match(portalPage, /recordMyElectionConsent/);
+  assert.match(portalPage, /recordMyElectionDeclarations/);
+  assert.match(portalPage, /localStorage\.getItem/);
+  assert.match(portalPage, /localStorage\.setItem/);
+  assert.match(portalPage, /await load\(\)/);
+  assert.doesNotMatch(portalPage, /mock|fixture|sampleCandidate/i);
 });
