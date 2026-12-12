@@ -45,6 +45,10 @@ const withdrawalReasons = ref<Record<number, string>>({});
 const declarationsJson = ref<Record<number, string>>({});
 const evidenceFileIds = ref<Record<number, string>>({});
 const selectedEvidenceFiles = ref<Record<number, File | null>>({});
+const consentFileIds = ref<Record<number, string>>({});
+const selectedConsentFiles = ref<Record<number, File | null>>({});
+const declarationFileIds = ref<Record<number, string>>({});
+const selectedDeclarationFiles = ref<Record<number, File | null>>({});
 const evidenceTypes = ref<Record<number, 'identity' | 'qualification' | 'declaration' | 'consent' | 'other'>>({});
 const decisionOutcomes = ref<Record<number, 'eligible' | 'ineligible' | 'deferred_unresolved'>>({});
 const decisionRationales = ref<Record<number, string>>({});
@@ -72,7 +76,9 @@ const labels = computed(() => language.value === 'am' ? {
   records: 'የእጩዎች መዝገብ',
   candidate: 'ዕጩ',
   consent: 'የዕጩ ፈቃድ',
-  accept: 'ፈቃድ አረጋግጥ',
+  accept: 'በፊርማ ማስረጃ ፈቃድ መዝግብ',
+  consentFile: 'የተፈረመ የፈቃድ ማስረጃ ምረጥ',
+  declarationFile: 'የተፈረመ የመግለጫ ማስረጃ ምረጥ',
   declarations: 'የእጩ መግለጫዎች (JSON)',
   saveDeclarations: 'መግለጫዎችን አስቀምጥ',
   evidence: 'ማስረጃ',
@@ -117,7 +123,9 @@ const labels = computed(() => language.value === 'am' ? {
   records: 'Candidate register',
   candidate: 'Candidate',
   consent: 'Candidate consent',
-  accept: 'Record direct consent',
+  accept: 'Record documented consent',
+  consentFile: 'Select signed consent evidence',
+  declarationFile: 'Select signed declaration evidence',
   declarations: 'Candidate declarations (JSON)',
   saveDeclarations: 'Save declarations',
   evidence: 'Evidence',
@@ -274,8 +282,36 @@ async function withdrawNomination(submissionId: number): Promise<void> {
   const reason = withdrawalReasons.value[submissionId] ?? '';
   await perform(() => withdrawElectionNomination(electionId, submissionId, reason), 'Withdrawal event recorded.');
 }
+function onConsentFileChange(candidateId: number, event: Event): void {
+  const input = event.target as HTMLInputElement;
+  selectedConsentFiles.value[candidateId] = input.files?.[0] ?? null;
+}
+async function uploadConsentEvidence(candidateId: number): Promise<void> {
+  const file = selectedConsentFiles.value[candidateId];
+  if (!file) { error.value = 'Select signed consent evidence.'; return; }
+  await perform(async () => {
+    const uploaded = await uploadFile(file);
+    consentFileIds.value[candidateId] = String(uploaded.id);
+  }, 'Consent evidence uploaded and published.');
+  selectedConsentFiles.value[candidateId] = null;
+}
 async function acceptConsent(candidateId: number): Promise<void> {
-  await perform(() => recordElectionCandidateConsent(electionId, candidateId), 'Candidate consent recorded.');
+  const fileId = Number(consentFileIds.value[candidateId]);
+  if (!Number.isSafeInteger(fileId) || fileId < 1) { error.value = 'Upload or enter a published consent evidence file ID.'; return; }
+  await perform(() => recordElectionCandidateConsent(electionId, candidateId, [fileId]), 'Documented candidate consent recorded with evidence.');
+}
+function onDeclarationFileChange(candidateId: number, event: Event): void {
+  const input = event.target as HTMLInputElement;
+  selectedDeclarationFiles.value[candidateId] = input.files?.[0] ?? null;
+}
+async function uploadDeclarationEvidence(candidateId: number): Promise<void> {
+  const file = selectedDeclarationFiles.value[candidateId];
+  if (!file) { error.value = 'Select signed declaration evidence.'; return; }
+  await perform(async () => {
+    const uploaded = await uploadFile(file);
+    declarationFileIds.value[candidateId] = String(uploaded.id);
+  }, 'Declaration evidence uploaded and published.');
+  selectedDeclarationFiles.value[candidateId] = null;
 }
 async function saveDeclarations(candidateId: number): Promise<void> {
   let declarations: Readonly<Record<string, unknown>>;
@@ -288,7 +324,12 @@ async function saveDeclarations(candidateId: number): Promise<void> {
     error.value = errorMessage(reason);
     return;
   }
-  await perform(() => recordElectionCandidateDeclarations(electionId, candidateId, declarations), 'Declaration snapshot persisted.');
+  const evidenceFileId = Number(declarationFileIds.value[candidateId]);
+  if (!Number.isSafeInteger(evidenceFileId) || evidenceFileId < 1) {
+    error.value = 'Upload or enter a published declaration evidence file ID.';
+    return;
+  }
+  await perform(() => recordElectionCandidateDeclarations(electionId, candidateId, declarations, [evidenceFileId]), 'Documented declaration snapshot persisted with evidence.');
 }
 async function uploadAndAttachEvidence(candidateId: number): Promise<void> {
   const file = selectedEvidenceFiles.value[candidateId];
@@ -414,14 +455,20 @@ onMounted(load);
           <div v-if="expandedCandidate === candidate.id" class="candidate-details">
             <section class="operation-panel">
               <h3>{{ labels.consent }}</h3>
-              <button class="button button-primary" :disabled="busy || candidate.consent_status !== 'pending' || !candidate.nominations.length" @click="acceptConsent(candidate.id)">{{ labels.accept }}</button>
-              <p class="help-text">Direct consent is accepted only from the authenticated account directly linked to this candidate's canonical Person record.</p>
+              <label>{{ labels.consentFile }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="onConsentFileChange(candidate.id, $event)"></label>
+              <button class="button button-quiet" :disabled="busy || !selectedConsentFiles[candidate.id]" @click="uploadConsentEvidence(candidate.id)">Upload consent evidence</button>
+              <label>Published consent file ID<input v-model="consentFileIds[candidate.id]" class="field" type="number" min="1" step="1"></label>
+              <button class="button button-primary" :disabled="busy || candidate.consent_status !== 'pending' || !candidate.nominations.length || !consentFileIds[candidate.id]" @click="acceptConsent(candidate.id)">{{ labels.accept }}</button>
+              <p class="help-text">This administration workflow records documented consent with a published, tenant-owned signed evidence file. Direct self-service consent requires the separate candidate portal.</p>
             </section>
 
             <section class="operation-panel">
               <h3>{{ labels.declarations }}</h3>
               <textarea v-model="declarationsJson[candidate.id]" class="field code-field" rows="6" spellcheck="false"></textarea>
-              <button class="button button-primary" :disabled="busy || !candidate.nominations.length" @click="saveDeclarations(candidate.id)">{{ labels.saveDeclarations }}</button>
+              <label>{{ labels.declarationFile }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="onDeclarationFileChange(candidate.id, $event)"></label>
+              <button class="button button-quiet" :disabled="busy || !selectedDeclarationFiles[candidate.id]" @click="uploadDeclarationEvidence(candidate.id)">Upload declaration evidence</button>
+              <label>Published declaration file ID<input v-model="declarationFileIds[candidate.id]" class="field" type="number" min="1" step="1"></label>
+              <button class="button button-primary" :disabled="busy || !candidate.nominations.length || !declarationFileIds[candidate.id]" @click="saveDeclarations(candidate.id)">{{ labels.saveDeclarations }}</button>
             </section>
 
             <section class="operation-panel">
