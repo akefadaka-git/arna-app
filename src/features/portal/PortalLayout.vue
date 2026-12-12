@@ -278,19 +278,24 @@
 -->
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 
 import AppShell from '@/layouts/AppShell';
 import { logout } from '@/features/auth/service';
+import { useLocaleStore } from '@/stores/locale';
 import { provideMyShareholder } from './useMyShareholder';
 
 import {
-  arnaShellLabels as arnaShellLabels,
-  portalUserMenuItems,
+  getArnaShellLabels,
+  getArnaUserMenuItems,
   portalNavItems,
 } from '@/router/shell-labels';
 
 const router = useRouter();
+const localeStore = useLocaleStore();
+const userMenuItems = computed(() => getArnaUserMenuItems(localeStore.locale));
+const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
 
 /*
  * Provide the identity state once for every portal page. Auto-loads on
@@ -334,6 +339,10 @@ const footerVersion = 'v0.1.0';
  * §"Defensive user-menu id handling".
  */
 async function onUserMenuSelect(payload: { id: string }): Promise<void> {
+  if (payload.id === 'profile' || payload.id === 'preferences' || payload.id === 'security') {
+    await router.push({ path: '/account', query: { tab: payload.id } });
+    return;
+  }
   // ---------------------------------------------------------------------------
   // logout — clear session, redirect to /login
   // ---------------------------------------------------------------------------
@@ -377,8 +386,8 @@ async function onUserMenuSelect(payload: { id: string }): Promise<void> {
 <template>
   <AppShell
     :nav-items="portalNavItems"
-    :user-menu-items="portalUserMenuItems"
-    :labels="arnaShellLabels"
+    :user-menu-items="userMenuItems"
+    :labels="shellLabels"
     :footer-version="footerVersion"
     @user-menu-select="onUserMenuSelect"
   >

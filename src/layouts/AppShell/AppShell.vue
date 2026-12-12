@@ -435,6 +435,7 @@ import AppFooter from '@/layouts/AppShell/AppFooter';
 import AranaFooterContent from '@/layouts/AppShell/AranaFooterContent';
 import AppMobileDrawer from '@/layouts/AppShell/AppMobileDrawer';
 import PlatformAccessLinks from '@/layouts/AppShell/PlatformAccessLinks.vue';
+import { aranaBrandLabels } from '@/router/shell-labels';
 
 interface Props {
   /**
@@ -672,42 +673,73 @@ function onMaintenanceDismiss(): void {
         </slot>
       </template>
 
+      <template #identity>
+        <span class="app-shell__company-name" data-testid="app-header-company-name">
+          {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
+        </span>
+      </template>
+
+      <template #tagline>
+        <div class="app-shell__tagline-row">
+          <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
+          <AppHeaderNavigation :items="navItems" mode="search" />
+        </div>
+      </template>
+
       <template #nav>
-        <AppHeaderNavigation :items="navItems" />
+        <AppHeaderNavigation :items="navItems" mode="breadcrumbs" />
         <slot name="breadcrumbs" />
       </template>
 
       <template #actions>
         <slot name="header-actions" />
-        <PlatformAccessLinks variant="header" :applications="launcherStore.applications" :locale="localeStore.locale" />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'ማሳወቂያዎች' : 'Notifications'"
+        >
+          <NotificationsBell
+            :disabled="false"
+            :labels="labels.notificationsBell"
+            @open="onNotificationsOpen"
+          />
+        </span>
 
-        <CalendarPreferenceControl />
-
-        <NotificationsBell
-          :disabled="false"
-          :labels="labels.notificationsBell"
-          @open="onNotificationsOpen"
-        />
-
-        <LanguageSelector
-          :labels="labels.languageSelector"
-          :disabled="isLocaleSaving"
-          @select="onLanguageSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'ቋንቋ' : 'Language'"
+        >
+          <LanguageSelector
+            :labels="labels.languageSelector"
+            :disabled="isLocaleSaving"
+            @select="onLanguageSelect"
+          />
+        </span>
         <span v-if="localeSaveFailed" class="app-shell__language-error" role="alert">
           {{ labels.languageSaveError[localeStore.locale] }}
         </span>
 
-        <TenantSwitcher
-          :labels="labels.tenantSwitcher"
-          @select="onTenantSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'አክሲዮን ማኅበር ይቀይሩ' : 'Switch company'"
+        >
+          <TenantSwitcher
+            :labels="labels.tenantSwitcher"
+            :compact="true"
+            @select="onTenantSelect"
+          />
+        </span>
 
-        <UserMenu
-          :items="userMenuItems"
-          :labels="labels.userMenu"
-          @select="onUserMenuSelect"
-        />
+        <span
+          class="app-shell__header-tooltip"
+          :data-tooltip="localeStore.locale === 'am' ? 'የተጠቃሚ መለያ' : 'User account'"
+        >
+          <UserMenu
+            :items="userMenuItems"
+            :labels="labels.userMenu"
+            :compact="true"
+            @select="onUserMenuSelect"
+          />
+        </span>
       </template>
     </AppHeader>
 
@@ -737,6 +769,7 @@ function onMaintenanceDismiss(): void {
           class="app-shell__aside-calendar"
           data-testid="app-shell-aside-calendar"
         >
+          <CalendarPreferenceControl />
           <CalendarContext />
         </div>
       </aside>
@@ -787,6 +820,7 @@ function onMaintenanceDismiss(): void {
       :sidebar-labels="labels.sidebar"
       :labels="labels.drawer"
     >
+      <CalendarPreferenceControl />
       <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
     </AppMobileDrawer>
   </div>
@@ -803,6 +837,70 @@ function onMaintenanceDismiss(): void {
   color: var(--arna-color-text-secondary);
   font-size: 0.75rem;
   line-height: 1.25;
+}
+
+.app-shell__company-name {
+  display: block;
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 48rem);
+  overflow: hidden;
+  color: var(--arna-color-text-brand);
+  font-size: clamp(.9rem, 1.2vw, 1.08rem);
+  font-weight: var(--arna-font-weight-semibold);
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-shell__tagline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--arna-space-3);
+  width: 100%;
+  min-width: 0;
+}
+.app-shell__motto {
+  min-width: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+  letter-spacing: .025em;
+}
+.app-shell__tagline-row :deep(.app-header-navigation) {
+  width: auto;
+  flex: 0 0 auto;
+}
+.app-shell__header-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.app-shell__header-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  width: max-content;
+  max-width: min(16rem, 80vw);
+  padding: .4rem .6rem;
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-sm);
+  background: var(--arna-color-surface-inverse, var(--arna-color-text-primary));
+  color: var(--arna-color-text-inverse, var(--arna-color-surface-raised));
+  font-size: var(--arna-font-size-caption);
+  line-height: 1.35;
+  white-space: normal;
+  box-shadow: var(--arna-shadow-elevation-2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -2px);
+}
+.app-shell__header-tooltip:hover::after,
+.app-shell__header-tooltip:focus-within::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .app-shell {
@@ -912,6 +1010,9 @@ function onMaintenanceDismiss(): void {
 }
 
 .app-shell__aside-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--arna-space-2);
   flex-shrink: 0;
   padding-block: var(--arna-space-3);
   padding-inline: var(--arna-space-3);

@@ -1,0 +1,91 @@
+import { api } from '@/core/api/client';
+
+export interface AccountProfile {
+  id: number;
+  name: string;
+  first_name_am: string | null;
+  first_name_en: string | null;
+  father_name_am: string | null;
+  father_name_en: string | null;
+  grandfather_name_am: string | null;
+  grandfather_name_en: string | null;
+  address: string | null;
+  email: string;
+  locale: string;
+  default_tenant_id: number | null;
+}
+
+export type AccountProfileUpdate = Partial<Pick<
+  AccountProfile,
+  | 'first_name_am'
+  | 'first_name_en'
+  | 'father_name_am'
+  | 'father_name_en'
+  | 'grandfather_name_am'
+  | 'grandfather_name_en'
+  | 'address'
+>>;
+
+export interface AccountPreferences {
+  density: 'comfortable' | 'compact';
+  notifications: {
+    email: boolean;
+    push: boolean;
+  };
+  dashboard: {
+    default_view: 'overview' | 'calendar';
+  };
+}
+
+export interface AccountSession {
+  session_id: string;
+  platform: string;
+  device_label: string | null;
+  app_version: string | null;
+  created_at: string | null;
+  last_seen_at: string | null;
+  expires_at: string | null;
+  revoked_at: string | null;
+  is_current: boolean;
+}
+
+export async function fetchAccountProfile(): Promise<AccountProfile> {
+  return api.get<AccountProfile>('/api/profile');
+}
+
+export async function updateAccountProfile(
+  payload: AccountProfileUpdate,
+): Promise<{ profile: AccountProfile }> {
+  return api.patch<{ profile: AccountProfile }>('/api/profile', payload);
+}
+
+export async function fetchAccountPreferences(): Promise<AccountPreferences> {
+  const result = await api.get<{ preferences: AccountPreferences }>('/api/preferences');
+  return result.preferences;
+}
+
+export async function updateAccountPreferences(
+  preferences: Partial<AccountPreferences>,
+): Promise<AccountPreferences> {
+  const result = await api.patch<{ preferences: AccountPreferences }>('/api/preferences', { preferences });
+  return result.preferences;
+}
+
+export async function updateAccountPassword(payload: {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}): Promise<{ password_updated: boolean; login_required: boolean }> {
+  return api.patch<{ readonly password_updated: boolean; readonly login_required: boolean }>('/api/auth/password/update', payload);
+}
+
+export async function fetchAccountSessions(): Promise<AccountSession[]> {
+  const result = await api.get<{ sessions: AccountSession[] }>('/api/auth/sessions');
+  return result.sessions;
+}
+
+export async function revokeAccountSession(sessionId: string): Promise<void> {
+  await api.delete<{ revoked: boolean }>(
+    '/api/auth/sessions/' + encodeURIComponent(sessionId),
+  );
+}

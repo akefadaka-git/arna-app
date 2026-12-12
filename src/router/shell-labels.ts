@@ -1388,6 +1388,7 @@ import type {
 export const aranaBrandLabels = {
   companyNameEn: 'Maale Arna Share Company',
   companyNameAm: 'ማሌ ዓርና አክሲዮን ማኅበር',
+  applicationNameAm: 'ማሌ ዓርና ስማርት ሲስተም',
   applicationNameEn: 'Maale Arna Smart System',
   applicationShortNameEn: 'ARNA',
   applicationShortNameAm: 'ዓርና',
@@ -1517,6 +1518,30 @@ export const arnaShellLabels: AppShellLabels = {
   },
 };
 
+/** Return shell accessibility labels in the active UI language. */
+export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
+  if (locale === 'am') return arnaShellLabels;
+
+  return {
+    skipToContent: 'Skip to main content',
+    mobileMenu: 'Open navigation menu',
+    userMenu: { triggerAriaLabel: 'User menu' },
+    notificationsBell: {
+      triggerAriaLabel: 'Notifications',
+      triggerAriaLabelWithUnread: (count: number) => `Notifications, ${count} unread`,
+      disabledReason: 'Notifications are coming soon',
+    },
+    languageSelector: arnaShellLabels.languageSelector,
+    languageSaveError: arnaShellLabels.languageSaveError,
+    tenantSwitcher: { triggerAriaLabel: 'Select company' },
+    sidebar: { navigationAriaLabel: 'Main navigation' },
+    drawer: {
+      dialogAriaLabel: 'Navigation menu',
+      closeButtonLabel: 'Close navigation menu',
+    },
+  };
+}
+
 /**
  * The user-menu items, shared by the workspace and the portal.
  *
@@ -1530,14 +1555,21 @@ export const arnaShellLabels: AppShellLabels = {
  * directly — a workspace user does not see a "back to workspace" entry
  * (they are already there).
  */
-export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = [
-  {
-    id: 'logout',
-    label: 'ውጣ',
-    icon: 'log-out',
-    variant: 'danger',
-  },
-];
+export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
+  const labels = locale === 'am'
+    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', logout: 'ውጣ' }
+    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', logout: 'Sign out' };
+
+  return [
+    { id: 'profile', label: labels.profile, icon: 'user-round' },
+    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal' },
+    { id: 'security', label: labels.security, icon: 'shield-check' },
+    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger' },
+  ];
+}
+
+/** Amharic defaults retained for consumers that have not adopted locale-aware items. */
+export const arnaUserMenuItems: ReadonlyArray<UserMenuItem> = getArnaUserMenuItems('am');
 
 /**
  * The portal shares the standard logout-only user menu. Cross-platform

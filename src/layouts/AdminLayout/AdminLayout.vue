@@ -246,18 +246,22 @@
 -->
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 
 import AppShell from '@/layouts/AppShell';
 import { logout } from '@/features/auth/service';
+import { useLocaleStore } from '@/stores/locale';
 
-import { arnaShellLabels as arnaShellLabels } from '@/router/shell-labels';
+import { getArnaShellLabels, getArnaUserMenuItems } from '@/router/shell-labels';
 import {
   adminNavItems,
-  adminUserMenuItems,
 } from '@/router/admin-labels';
 
 const router = useRouter();
+const localeStore = useLocaleStore();
+const userMenuItems = computed(() => getArnaUserMenuItems(localeStore.locale));
+const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
 
 // -----------------------------------------------------------------------------
 // Constants
@@ -295,6 +299,10 @@ const footerVersion = 'v0.1.0';
  * header §"Defensive user-menu id handling".
  */
 async function onUserMenuSelect(payload: { id: string }): Promise<void> {
+  if (payload.id === 'profile' || payload.id === 'preferences' || payload.id === 'security') {
+    await router.push({ path: '/account', query: { tab: payload.id } });
+    return;
+  }
   // ---------------------------------------------------------------------------
   // logout — clear session, redirect to /login
   // ---------------------------------------------------------------------------
@@ -340,8 +348,8 @@ async function onUserMenuSelect(payload: { id: string }): Promise<void> {
 <template>
   <AppShell
     :nav-items="adminNavItems"
-    :user-menu-items="adminUserMenuItems"
-    :labels="arnaShellLabels"
+    :user-menu-items="userMenuItems"
+    :labels="shellLabels"
     :footer-version="footerVersion"
     @user-menu-select="onUserMenuSelect"
   >

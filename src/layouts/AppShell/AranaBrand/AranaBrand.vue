@@ -459,9 +459,12 @@ import { aranaBrandLabels } from '@/router/shell-labels';
 const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
   locale: 'am',
 });
-const tagline = computed(() => props.locale === 'en'
-  ? aranaBrandLabels.tagline.en
-  : aranaBrandLabels.tagline.am);
+const shortName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationShortNameEn
+  : aranaBrandLabels.applicationShortNameAm);
+const applicationName = computed(() => props.locale === 'en'
+  ? aranaBrandLabels.applicationNameEn
+  : aranaBrandLabels.applicationNameAm);
 </script>
 
 <template>
@@ -512,19 +515,14 @@ const tagline = computed(() => props.locale === 'en'
     </span>
 
     <!-- ================================================================
-         Text column — company identity, application name and motto
+         Text column — one locale's application identity
          ================================================================ -->
     <span class="arna-brand__text">
       <span class="arna-brand__application" data-testid="arna-brand-application">
-        <strong>{{ aranaBrandLabels.applicationShortNameAm }}</strong>
-        <span aria-hidden="true">·</span>
-        <span>{{ aranaBrandLabels.applicationShortNameEn }}</span>
+        <strong>{{ shortName }}</strong>
       </span>
-      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">{{ aranaBrandLabels.applicationNameEn }}</span>
-      <span class="arna-brand__company-en" data-testid="arna-brand-company-en">{{ aranaBrandLabels.companyNameEn }}</span>
-      <span class="arna-brand__company-am" lang="am" data-testid="arna-brand-company-am">{{ aranaBrandLabels.companyNameAm }}</span>
-      <span class="arna-brand__tagline" :title="aranaBrandLabels.tagline.en">
-        {{ tagline }}
+      <span class="arna-brand__application-name" data-testid="arna-brand-application-name">
+        {{ applicationName }}
       </span>
     </span>
   </span>
@@ -592,37 +590,6 @@ const tagline = computed(() => props.locale === 'en'
   font-weight: var(--arna-font-weight-bold, 700);
 }
 
-.arna-brand__company-en {
-  color: var(--arna-color-text-primary);
-  font-size: var(--arna-font-size-caption);
-  font-weight: var(--arna-font-weight-semibold);
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.arna-brand__company-am {
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-  font-weight: var(--arna-font-weight-medium);
-  overflow: hidden;
-  max-width: 100%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.arna-brand__tagline {
-  color: var(--arna-color-text-muted);
-  font-size: 10px;
-  font-weight: var(--arna-font-weight-regular);
-  letter-spacing: 0.01em;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (max-width: 639px) {
   .arna-brand {
     gap: var(--arna-space-2);
@@ -633,12 +600,6 @@ const tagline = computed(() => props.locale === 'en'
   }
   .arna-brand__text {
     max-width: min(58vw, 18rem);
-  }
-  .arna-brand__company-am {
-    font-size: 10px;
-  }
-  .arna-brand__tagline {
-    display: none;
   }
 }
 

@@ -337,6 +337,11 @@ export const routesAdmin: RouteRecordRaw[] = [
         path: 'launcher',
         redirect: '/admin',
       },
+      {
+        path: 'account',
+        name: 'admin-account-center',
+        component: () => import('@/features/account/AccountCenterView.vue'),
+      },
     ],
   },
 ];

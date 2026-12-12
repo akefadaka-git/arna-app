@@ -28,11 +28,14 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.match(publicLayout, /<AranaBrand\s+:locale="locale"\s*\/>/);
   assert.doesNotMatch(publicLayout, /public-site-layout__emblem/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
-  assert.match(brand, /aranaBrandLabels\.companyNameEn/);
-  assert.match(brand, /aranaBrandLabels\.companyNameAm/);
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameAm/);
   assert.match(brand, /aranaBrandLabels\.applicationShortNameEn/);
-  assert.match(brand, /aranaBrandLabels\.tagline\.en/);
+  assert.match(brand, /aranaBrandLabels\.applicationShortNameAm/);
+  const shell = await read('../src/layouts/AppShell/AppShell.vue');
+  assert.match(shell, /aranaBrandLabels\.companyNameEn/);
+  assert.match(shell, /aranaBrandLabels\.companyNameAm/);
+  assert.match(shell, /aranaBrandLabels\.tagline\[localeStore\.locale\]/);
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform|arna-brand-platform/);
   const portalMenu = source.match(/export const portalUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
   const financeMenu = source.match(/export const financeUserMenuItems:[\\s\\S]*?\\];/)?.[0] ?? '';
@@ -116,7 +119,9 @@ test('all five build environments use the canonical app name and platform label'
   assert.match(layout, /<AranaBrand\s+:locale="locale"\s*\/>/);
   assert.doesNotMatch(layout, /VITE_APP_NAME\s*\|\|\s*['"]ARNA['"]/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
-  assert.match(brand, /aranaBrandLabels\.companyNameEn/);
+  assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
+  const shell = await read('../src/layouts/AppShell/AppShell.vue');
+  assert.match(shell, /aranaBrandLabels\.companyNameEn/);
   assert.doesNotMatch(brand, /VITE_PLATFORM_NAME|arna-brand__platform/);
   const title = await read('../src/core/document-title.ts');
   assert.match(title, /VITE_APP_NAME/);

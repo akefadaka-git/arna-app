@@ -16,15 +16,15 @@ interface SearchNavItem {
 
 interface Props {
   items: ReadonlyArray<SearchNavItem>;
+  mode?: 'all' | 'search' | 'breadcrumbs';
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { mode: 'all' });
 const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
 
 const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   dashboard: 'Dashboard',
-  
   launcher: 'Home',
   files: 'Documents',
   shareholders: 'Shareholders',
@@ -41,10 +41,37 @@ const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   'my-wallet': 'My wallet',
   'my-loans': 'My loans',
 };
+const AMHARIC_DESTINATION_LABELS: Readonly<Record<string, string>> = {
+  dashboard: 'ዳሽቦርድ',
+  launcher: 'መነሻ',
+  files: 'ሰነዶች',
+  shareholders: 'አክሲዮኖች',
+  'share-classes': 'የአክሲዮን ዓይነቶች',
+  wallets: 'የኪስ ቦርሳዎች',
+  loans: 'ብድሮች',
+  tasks: 'ተግባራት',
+  appointments: 'ቀጠሮዎች',
+  'loan-products': 'የብድር ምርቶች',
+  governance: 'አስተዳደር',
+  'portal-home': 'መነሻ',
+  'my-holdings': 'የእኔ ድርሻዎች',
+  'my-certificates': 'የእኔ ሰርተፍኬቶች',
+  'my-wallet': 'የእኔ የኪስ ቦርሳ',
+  'my-loans': 'የእኔ ብድሮች',
+};
+
+function titleFromRouteId(id: string): string {
+  return id.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
 
 function displayLabel(item: SearchNavItem): string {
-  if (localeStore.locale !== 'en') return item.label;
-  return ENGLISH_DESTINATION_LABELS[item.id] ?? item.label;
+  const label = localeStore.locale === 'en'
+    ? (ENGLISH_DESTINATION_LABELS[item.id] ?? item.label)
+    : (AMHARIC_DESTINATION_LABELS[item.id] ?? item.label);
+  const containsEthiopic = /[\u1200-\u137F]/.test(label);
+  if (localeStore.locale === 'en' && containsEthiopic) return titleFromRouteId(item.id);
+  if (localeStore.locale === 'am' && !containsEthiopic) return AMHARIC_DESTINATION_LABELS[item.id] ?? 'ገጽ';
+  return label;
 }
 
 const labels = computed(() => localeStore.locale === 'en'
@@ -61,8 +88,8 @@ const labels = computed(() => localeStore.locale === 'en'
     }
   : {
       breadcrumb: 'የገጽ አቅጣጫ',
-      triggerText: 'ARNA ይፈልጉ',
-      title: 'ARNA ይፈልጉ',
+      triggerText: 'ዓርና ይፈልጉ',
+      title: 'ዓርና ይፈልጉ',
       description: 'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
       close: 'ፍለጋን ዝጋ',
       input: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
@@ -111,13 +138,76 @@ function onSearchKeydown(event: KeyboardEvent): void {
   }
 }
 
-const breadcrumbs = computed(() => route.matched
-  .filter((record) => typeof record.meta.breadcrumb === 'string' || typeof record.meta.title === 'string')
-  .map((record) => ({
-    label: String(record.meta.breadcrumb ?? record.meta.title),
-    path: record.path,
-  }))
-  .filter((item, index, all) => index === 0 || item.path !== all[index - 1]?.path));
+function targetPath(item: SearchNavItem): string {
+  if (typeof item.to === 'string') return item.to;
+  if (item.to && typeof item.to === 'object' && 'path' in item.to && typeof item.to.path === 'string') return item.to.path;
+  if (item.to) return router.resolve(item.to).path;
+  return '';
+}
+
+const navigationBreadcrumbs = computed(() => {
+  const matches: Array<{ depth: number; chain: Array<{ label: string; path: string }> }> = [];
+  const visit = (items: ReadonlyArray<SearchNavItem>, parents: Array<{ label: string; path: string }>) => {
+    for (const item of items) {
+      const path = targetPath(item);
+      const chain = path ? [...parents, { label: displayLabel(item), path }] : parents;
+      const normalized = path === '/' ? '' : path.replace(/\/$/, '');
+      if (path && (route.path === normalized || route.path.startsWith(normalized + '/'))) {
+        matches.push({ depth: normalized.length, chain });
+      }
+      const children = item.visibleChildren ?? item.children ?? [];
+      if (children.length) visit(children, chain);
+    }
+  };
+  visit(props.items, []);
+  return matches.sort((a, b) => b.depth - a.depth)[0]?.chain ?? [];
+});
+
+const breadcrumbs = computed(() => {
+  const fromNavigation = navigationBreadcrumbs.value;
+  const fromMeta = route.matched
+    .map((record) => {
+      const meta = record.meta as Record<string, unknown>;
+      const localized = localeStore.locale === 'am'
+        ? (meta.breadcrumbAm ?? meta.titleAm ?? meta.breadcrumb ?? meta.title)
+        : (meta.breadcrumbEn ?? meta.titleEn ?? meta.breadcrumb ?? meta.title);
+      if (typeof localized !== 'string') return null;
+      const containsEthiopic = /[\u1200-\u137F]/.test(localized);
+      if ((localeStore.locale === 'am' && !containsEthiopic) || (localeStore.locale === 'en' && containsEthiopic)) return null;
+      return { label: localized, path: record.path };
+    })
+    .filter((item): item is { label: string; path: string } => item !== null);
+
+  if (fromNavigation.length) {
+    const lastNavigationPath = fromNavigation[fromNavigation.length - 1]?.path;
+    const currentPage = fromMeta[fromMeta.length - 1];
+    return currentPage && currentPage.path !== lastNavigationPath
+      ? [...fromNavigation, currentPage]
+      : fromNavigation;
+  }
+  if (fromMeta.length) return fromMeta;
+
+  const segments = route.path.split('/').filter(Boolean);
+  if (!segments.length) {
+    return [{ label: localeStore.locale === 'am' ? 'ዋና ገጽ' : 'Home', path: '/' }];
+  }
+  const amharicLabels: Readonly<Record<string, string>> = {
+    dashboard: 'ዳሽቦርድ',
+    shareholders: 'አክሲዮኖች',
+    wallets: 'የኪስ ቦርሳዎች',
+    loans: 'ብድሮች',
+    files: 'ሰነዶች',
+    tasks: 'ተግባራት',
+    appointments: 'ቀጠሮዎች',
+    governance: 'አስተዳደር',
+  };
+  return segments.map((segment, index) => ({
+    label: localeStore.locale === 'am'
+      ? (amharicLabels[segment] ?? 'ገጽ')
+      : displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) }),
+    path: '/' + segments.slice(0, index + 1).join('/'),
+  }));
+});
 
 function openSearch(): void {
   if (!dialog.value || dialog.value.open) return;
@@ -162,40 +252,54 @@ function navigate(item: SearchNavItem): void {
 </script>
 
 <template>
-  <div ref="navigationRoot" class="app-header-navigation" data-testid="app-header-navigation">
-    <nav v-if="breadcrumbs.length" :aria-label="labels.breadcrumb" class="app-header-navigation__breadcrumbs">
+  <div ref="navigationRoot" class="app-header-navigation" :class="`app-header-navigation--${props.mode}`" data-testid="app-header-navigation">
+    <nav
+      v-if="props.mode !== 'search' && breadcrumbs.length"
+      :aria-label="labels.breadcrumb"
+      class="app-header-navigation__breadcrumbs"
+      data-testid="app-header-breadcrumbs"
+    >
       <ol>
         <li v-for="(crumb, index) in breadcrumbs" :key="`${crumb.path}-${index}`">
-          <span :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined">{{ crumb.label }}</span>
+          <span
+            :aria-current="index === breadcrumbs.length - 1 ? 'page' : undefined"
+            :data-testid="index === breadcrumbs.length - 1 ? 'app-header-breadcrumb-current' : undefined"
+          >{{ crumb.label }}</span>
           <BaseIcon v-if="index < breadcrumbs.length - 1" name="chevron-right" size="xs" aria-hidden="true" />
         </li>
       </ol>
     </nav>
 
-    <div class="app-header-navigation__search-control">
+    <div v-if="props.mode !== 'breadcrumbs'" class="app-header-navigation__search-control">
       <BaseButton
         type="button"
         variant="ghost"
         size="sm"
         class="app-header-navigation__search-trigger"
-        aria-labelledby="app-header-search-trigger-label"
-        aria-haspopup="dialog"
+        :aria-label="labels.triggerText"
+        :title="labels.triggerText"
+        :data-tooltip="labels.triggerText"
         data-testid="app-header-search-trigger"
+        aria-haspopup="dialog"
         @click="openSearch"
       >
         <BaseIcon name="search" size="sm" />
-        <span id="app-header-search-trigger-label" class="app-header-navigation__search-label">{{ labels.triggerText }}</span>
       </BaseButton>
-      <kbd class="app-header-navigation__search-shortcut">Ctrl / ⌘ K</kbd>
     </div>
 
-    <dialog ref="dialog" class="app-header-navigation__dialog" aria-labelledby="app-header-search-title" @close="onSearchDialogClose">
+    <dialog
+      v-if="props.mode !== 'breadcrumbs'"
+      ref="dialog"
+      class="app-header-navigation__dialog"
+      aria-labelledby="app-header-search-title"
+      @close="onSearchDialogClose"
+    >
       <form method="dialog" class="app-header-navigation__dialog-head">
         <div>
           <h2 id="app-header-search-title">{{ labels.title }}</h2>
           <p>{{ labels.description }}</p>
         </div>
-        <BaseButton type="button" variant="ghost" size="sm" :aria-label="labels.close" @click="closeSearch">
+        <BaseButton type="button" variant="ghost" size="sm" :aria-label="labels.close" :title="labels.close" @click="closeSearch">
           <BaseIcon name="close" size="md" />
         </BaseButton>
       </form>
@@ -245,6 +349,13 @@ function navigate(item: SearchNavItem): void {
   gap: var(--arna-space-3);
   min-width: 0;
   width: 100%;
+  justify-content: space-between;
+}
+.app-header-navigation--search {
+  justify-content: flex-end;
+}
+.app-header-navigation--breadcrumbs {
+  justify-content: flex-start;
 }
 .app-header-navigation__breadcrumbs {
   min-width: 0;
@@ -271,6 +382,8 @@ function navigate(item: SearchNavItem): void {
 .app-header-navigation__breadcrumbs [aria-current="page"] {
   color: var(--arna-color-text-primary);
   font-weight: var(--arna-font-weight-semibold);
+  padding-block-end: 2px;
+  border-block-end: 2px solid color-mix(in srgb, var(--arna-color-gold) 62%, transparent);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -285,14 +398,7 @@ function navigate(item: SearchNavItem): void {
   flex-shrink: 0;
 }
 .app-header-navigation__search-label {
-  display: inline;
-}
-.app-header-navigation__search-shortcut {
-  padding: 1px var(--arna-space-1);
-  border: 1px solid var(--arna-color-border-subtle);
-  border-radius: var(--arna-radius-sm);
-  color: var(--arna-color-text-muted);
-  font-size: var(--arna-font-size-caption);
+  display: none;
 }
 .app-header-navigation__dialog {
   width: min(42rem, calc(100vw - 2rem));
@@ -376,12 +482,8 @@ function navigate(item: SearchNavItem): void {
   text-align: center;
 }
 @media (max-width: 767px) {
-  .app-header-navigation__search-label,
-  .app-header-navigation__search-trigger kbd {
-    display: none;
-  }
   .app-header-navigation__breadcrumbs {
-    display: none;
+    overflow-x: auto;
   }
 }
 @media (forced-colors: active) {

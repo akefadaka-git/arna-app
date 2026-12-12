@@ -322,9 +322,11 @@ interface Props {
    * Consumer-supplied, translated labels. Required.
    */
   labels: UserMenuLabels;
+  /** Hide the display name in compact shell chrome while retaining the accessible label. */
+  compact?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { compact: false });
 
 const emit = defineEmits<{
   /**
@@ -460,6 +462,7 @@ function onMenuSelect(key: string): void {
           :aria-expanded="ariaExpanded"
           :aria-controls="ariaControls"
           :aria-label="labels.triggerAriaLabel"
+          :title="labels.triggerAriaLabel"
           data-testid="user-menu-trigger"
           @click="toggle"
         >
@@ -470,6 +473,7 @@ function onMenuSelect(key: string): void {
               size="sm"
             />
             <span
+              v-if="!compact"
               class="user-menu__name"
               :title="displayName"
               data-testid="user-menu-name"
