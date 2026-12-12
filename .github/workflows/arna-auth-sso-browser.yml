@@ -1,8 +1,9 @@
 name: ARNA isolated MySQL browser SSO
 
 on:
-  # Free GitHub-hosted runner: a push to this dashboard branch starts the
-  # paired-candidate gate without a paid browser automation/dispatch service.
+  # Free GitHub-hosted runner: push events test the frozen App W0 candidate
+  # 8da519... against the pinned API SHA. PR events test the PR head instead.
+  # No paid browser automation or dispatch service is required.
   push:
     branches: [feat/dashboard-a3-w0-w1-app-2026-12-13]
     paths:
@@ -26,6 +27,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/arna-auth-sso-browser.yml"
+      - "docs/dashboard/ARNA-DASHBOARD-A3-W0-W1-IMPLEMENTATION-FREEZE-APP-2026-12-13.md"
   pull_request:
     branches: [main]
     paths:
