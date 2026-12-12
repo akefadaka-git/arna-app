@@ -104,11 +104,16 @@ for (const surface of surfaces) {
       expect(dimensions.document, surface.label + ' horizontal overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
       const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
         const style = getComputedStyle(element);
+        const cluster = element.querySelector('[data-testid="app-header-action-cluster"]');
+        const clusterStyle = cluster ? getComputedStyle(cluster) : null;
         const rect = element.getBoundingClientRect();
         const headerRect = element.closest('[data-testid="app-header-root"]').getBoundingClientRect();
         return {
           flexWrap: style.flexWrap,
           overflowX: style.overflowX,
+          clusterFlexWrap: clusterStyle?.flexWrap ?? 'missing',
+          clusterClientWidth: cluster?.clientWidth ?? 0,
+          clusterScrollWidth: cluster?.scrollWidth ?? 0,
           clientWidth: element.clientWidth,
           scrollWidth: element.scrollWidth,
           left: rect.left,
@@ -117,9 +122,11 @@ for (const surface of surfaces) {
           headerRight: headerRect.right,
         };
       });
+      expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap at ' + viewport.width + 'px').toBe('wrap');
+      expect(actionLayout.clusterScrollWidth, surface.label + ' action cluster should fit without horizontal scrolling').toBeLessThanOrEqual(actionLayout.clusterClientWidth + 1);
       expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
       expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
-      expect(actionLayout.scrollWidth, surface.label + ' header actions should wrap without requiring horizontal scrolling').toBeLessThanOrEqual(actionLayout.clientWidth + 1);
+      expect(actionLayout.scrollWidth, surface.label + ' header action container should not overflow').toBeLessThanOrEqual(actionLayout.clientWidth + 1);
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
