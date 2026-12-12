@@ -48,7 +48,7 @@ export type DashboardProviderErrorCode =
 
 export interface DashboardFamilyDiscoveryItem {
   readonly family_id: string;
-  readonly available_widget_count: number;
+  readonly visible_widget_count: number;
 }
 
 export interface DashboardFamilyDiscoveryData {
