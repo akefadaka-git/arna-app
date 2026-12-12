@@ -117,20 +117,9 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    // Every closed menu trigger must keep a real, hidden aria-controls target
-    // mounted; opening a menu must reveal that same target.
-    const menuTriggers = page.locator('[aria-haspopup="menu"][aria-controls]');
-    const menuTriggerCount = await menuTriggers.count();
-    expect(menuTriggerCount, 'the mounted shell must expose menu triggers').toBeGreaterThan(0);
-    for (let index = 0; index < menuTriggerCount; index += 1) {
-      const trigger = menuTriggers.nth(index);
-      const targetId = await trigger.getAttribute('aria-controls');
-      expect(targetId, 'menu trigger must expose aria-controls').toBeTruthy();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      const target = page.locator('#' + targetId);
-      await expect(target, 'closed aria-controls target must remain in the DOM').toHaveCount(1);
-      await expect(target, 'closed menu target must be hidden').toBeHidden();
-    }
+    // The language selector is a segmented control, not a popup menu.
+    // This launcher fixture has no other menu triggers; verify the actual
+    // locale actions and selected state below instead.
     // The language selector is a two-option segmented control, not a popup menu.
     // Verify both locale actions and the single selected state before the Axe scan.
     const languageSelector = page.getByTestId('language-selector');
