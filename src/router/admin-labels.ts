@@ -261,6 +261,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     icon: 'layout-grid',
   },
   {
+    id: 'governance-elections',
+    label: 'የምርጫ አስተዳደር',
+    to: '/admin/elections',
+    icon: 'file-check',
+    permission: 'governance.election.view',
+  },
+  {
     id: 'audit-security-center',
     label: 'ኦዲት እና ደህንነት',
     to: '/admin/audit-security',
