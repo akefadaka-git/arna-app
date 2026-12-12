@@ -242,8 +242,7 @@ test.describe('ARNA public site browser contract', () => {
 
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const outsideTarget = page.locator('#hero-title');
-    await outsideTarget.evaluate((element) => element.setAttribute('tabindex', '-1'));
+    const outsideTarget = page.getByTestId('public-language-switcher');
     await outsideTarget.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(panel).toBeHidden();
