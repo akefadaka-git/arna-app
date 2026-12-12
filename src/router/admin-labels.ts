@@ -283,6 +283,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     permission: 'platform.integrations.read',
   },
   {
+    id: 'tenant-integrations',
+    label: 'የtenant ውህደቶች',
+    to: '/admin/integrations/tenant',
+    icon: 'network',
+    permission: 'platform.integrations.read',
+  },
+  {
     id: 'governance-elections',
     label: 'የምርጫ አስተዳደር',
     to: '/admin/elections',
