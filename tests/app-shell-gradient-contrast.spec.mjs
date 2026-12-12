@@ -12,14 +12,14 @@ function luminance([r, g, b]) {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 function parseCssColor(value) {
-  const srgb = value.match(/color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)(?:\\s*\\/\\s*([\\d.]+))?\\)/i);
+  const srgb = value.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/i);
   if (srgb) {
     return {
       rgb: srgb.slice(1, 4).map((channel) => Number(channel) * 255),
       alpha: srgb[4] === undefined ? 1 : Number(srgb[4]),
     };
   }
-  const rgb = value.match(/rgba?\\(\\s*([\\d.]+)[,\\s]+([\\d.]+)[,\\s]+([\\d.]+)(?:[,\\s/]+([\\d.]+))?\\s*\\)/i);
+  const rgb = value.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i);
   if (rgb) {
     return {
       rgb: rgb.slice(1, 4).map(Number),
@@ -80,7 +80,7 @@ for (const locale of locales) {
       let current = element;
       while (current && backgrounds.length === 0) {
         const computed = getComputedStyle(current);
-        const imageColors = computed.backgroundImage.match(/color\\(srgb[^)]*\\)|rgba?\\([^)]*\\)|#[0-9a-f]{3,8}/gi) ?? [];
+        const imageColors = computed.backgroundImage.match(/color\(srgb[^)]*\)|rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
         for (const color of imageColors) backgrounds.push(color);
         if (computed.backgroundColor && computed.backgroundColor !== 'rgba(0, 0, 0, 0)' && computed.backgroundColor !== 'transparent') {
           backgrounds.push(computed.backgroundColor);
