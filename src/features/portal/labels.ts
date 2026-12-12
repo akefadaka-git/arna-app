@@ -608,6 +608,8 @@ export interface PortalHomePageLabels extends PortalSharedLabels {
   readonly candidacyLinkDescription: string;
   readonly proxiesLinkLabel: string;
   readonly proxiesLinkDescription: string;
+  readonly candidateCasesLinkLabel: string;
+  readonly candidateCasesLinkDescription: string;
 }
 
 // =============================================================================
@@ -1026,6 +1028,8 @@ export const portalHomePageLabels: PortalHomePageLabels = {
   candidacyLinkDescription: 'የቦርድ ዕጩነት ማመልከቻዎን ያስተዳድሩ።',
   proxiesLinkLabel: 'ውክልናዎቼ',
   proxiesLinkDescription: 'የተመዘገቡ ውክልናዎችን ማስተዳደር።',
+  candidateCasesLinkLabel: 'የእጩነት ጉዳዮቼ',
+  candidateCasesLinkDescription: 'የእጩነት ይግባኞችን እና ተቃውሞዎችን ይከታተሉ።',
 };
 
 // -----------------------------------------------------------------------------

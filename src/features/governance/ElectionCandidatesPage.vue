@@ -391,6 +391,7 @@ onMounted(load);
       </div>
       <div class="heading-actions">
         <RouterLink class="button button-quiet" to="/admin/elections">← {{ labels.back }}</RouterLink>
+        <RouterLink class="button button-quiet" :to="`/admin/elections/${electionId}/candidate-cases`">Objections &amp; appeals</RouterLink>
         <button class="button button-quiet" type="button" @click="language = language === 'en' ? 'am' : 'en'">{{ language === 'en' ? 'አማርኛ' : 'English' }}</button>
         <button class="button button-primary" type="button" :disabled="loading || busy" @click="load">{{ labels.refresh }}</button>
       </div>
