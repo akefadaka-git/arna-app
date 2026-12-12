@@ -40,3 +40,27 @@ test('Integration Center exposes the persistent registration and guarded lifecyc
 test('Integration Center exposes the retirement transition', () => {
   assert.ok(page.includes('/retire'));
 });
+
+
+test('Tenant Integration Center uses the tenant-scoped connection, webhook and delivery APIs', async () => {
+  const [page, routes, navigation, client] = await Promise.all([
+    readFile(new URL('../src/router/pages/AdminTenantIntegrationsRoute.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../src/core/api/client.ts', import.meta.url), 'utf8'),
+  ]);
+  assert.match(routes, /path: 'admin\/integrations\/tenant'[\s\S]*?permission: 'platform\.integrations\.read'/);
+  assert.match(navigation, /to: '\/admin\/integrations\/tenant'[\s\S]*?permission: 'platform\.integrations\.read'/);
+  for (const endpoint of [
+    '/api/tenant/integrations/connections',
+    '/api/tenant/integrations/webhooks',
+    '/api/tenant/integrations/deliveries',
+  ]) assert.ok(page.includes(endpoint), endpoint);
+  assert.match(page, /Idempotency-Key/);
+  assert.match(client, /readonly headers\?: Readonly<Record<string, string>>/);
+  assert.match(client, /config\.headers = \{ \.\.\.options\.headers \}/);
+  assert.match(page, /credential_reference_present/);
+  assert.match(page, /signing_secret_reference_present/);
+  assert.match(page, /payload_sha256/);
+  assert.doesNotMatch(page, /response_body|request_headers|signing_secret_reference\s*\}/);
+});
