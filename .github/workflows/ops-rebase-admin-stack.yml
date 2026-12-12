@@ -64,6 +64,56 @@ jobs:
           done
 
           REBASED_HEAD=""
+
+          resolve_rebase_conflicts() {
+            local branch="$1" target="$2" unresolved=""
+            while true; do
+              unresolved="$(git diff --name-only --diff-filter=U)"
+              if [[ -z "$unresolved" ]]; then
+                if git rev-parse --verify -q REBASE_HEAD >/dev/null; then
+                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                  continue
+                fi
+                return 0
+              fi
+              echo "CONFLICT_BRANCH=$branch"
+              echo "UNRESOLVED_PATHS_BEGIN"
+              printf '%s\n' "$unresolved"
+              echo "UNRESOLVED_PATHS_END"
+
+              if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
+                 grep -q "platform.overview.read" <(git show "$target:src/router/admin-labels.ts") &&
+                 grep -q "platform.applications.read" <(git show "$target:src/router/admin-labels.ts") &&
+                 grep -q "platform.domains.read" <(git show "$target:src/router/admin-labels.ts"); then
+                echo "RESOLUTION=retain-target-parent-admin-navigation"
+                git checkout --ours -- src/router/admin-labels.ts
+                git add src/router/admin-labels.ts
+                if git diff --cached --quiet; then
+                  echo "RESOLUTION_ACTION=skip-already-upstream-change"
+                  if GIT_EDITOR=true git rebase --skip; then return 0; fi
+                else
+                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                fi
+                continue
+              fi
+
+              if [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" &&
+                    "$unresolved" == "package.json" ]]; then
+                echo "RESOLUTION=preserve-target-manifest-and-add-integration-center-test-script"
+                git checkout --ours -- package.json
+                node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
+                git add package.json
+                if GIT_EDITOR=true git rebase --continue; then return 0; fi
+                continue
+              fi
+
+              echo "UNHANDLED_CONFLICT branch=$branch"
+              git status --short
+              git rebase --abort || true
+              return 1
+            done
+          }
+
           rebase_and_push() {
             local branch="$1" old_head="$2" old_parent="$3" new_parent="$4"
             echo "::group::Rebase $branch"
@@ -71,32 +121,7 @@ jobs:
 
             if [[ "$old_parent" == "ROOT" ]]; then
               if ! git rebase "$new_parent"; then
-                unresolved="$(git diff --name-only --diff-filter=U)"
-                echo "CONFLICT_BRANCH=$branch"
-                echo "UNRESOLVED_PATHS_BEGIN"
-                printf '%s\n' "$unresolved"
-                echo "UNRESOLVED_PATHS_END"
-
-                if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
-                   grep -q "platform.overview.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
-                   grep -q "platform.applications.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
-                   grep -q "platform.domains.read" <(git show "$new_parent:src/router/admin-labels.ts"); then
-                  echo "RESOLUTION=retain-main-admin-navigation; verify-empty-commit"
-                  git checkout --ours -- src/router/admin-labels.ts
-                  git add src/router/admin-labels.ts
-                  if git diff --cached --quiet; then
-                    echo "RESOLUTION_ACTION=skip-already-upstream-change"
-                    GIT_EDITOR=true git rebase --skip
-                  else
-                    echo "RESOLUTION_ACTION=continue-with-retained-upstream-navigation"
-                    GIT_EDITOR=true git rebase --continue
-                  fi
-                else
-                  git status --short
-                  git diff --name-only --diff-filter=U
-                  git rebase --abort || true
-                  exit 21
-                fi
+                resolve_rebase_conflicts "$branch" "$new_parent"
               fi
             else
               rebase_base="$old_parent"
@@ -105,38 +130,7 @@ jobs:
                 echo "REPLAY_BASE=$rebase_base"
               fi
               if ! git rebase --onto "$new_parent" "$rebase_base"; then
-                unresolved="$(git diff --name-only --diff-filter=U)"
-                echo "CONFLICT_BRANCH=$branch"
-                echo "UNRESOLVED_PATHS_BEGIN"
-                printf '%s\\n' "$unresolved"
-                echo "UNRESOLVED_PATHS_END"
-                if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
-                   grep -q "platform.overview.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
-                   grep -q "platform.applications.read" <(git show "$new_parent:src/router/admin-labels.ts") &&
-                   grep -q "platform.domains.read" <(git show "$new_parent:src/router/admin-labels.ts"); then
-                  echo "RESOLUTION=retain-target-parent-admin-navigation"
-                  git checkout --ours -- src/router/admin-labels.ts
-                  git add src/router/admin-labels.ts
-                  if git diff --cached --quiet; then
-                    echo "RESOLUTION_ACTION=skip-already-upstream-change"
-                    GIT_EDITOR=true git rebase --skip
-                  else
-                    echo "RESOLUTION_ACTION=continue-with-retained-target-navigation"
-                    GIT_EDITOR=true git rebase --continue
-                  fi
-                elif [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" &&
-                        "$unresolved" == "package.json" ]]; then
-                  echo "RESOLUTION=merge-integration-center-test-script-into-target-package"
-                  git checkout --ours -- package.json
-                  node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
-                  git add package.json
-                  GIT_EDITOR=true git rebase --continue
-                else
-                  git status --short
-                  git diff --name-only --diff-filter=U
-                  git rebase --abort || true
-                  exit 22
-                fi
+                resolve_rebase_conflicts "$branch" "$new_parent"
               fi
             fi
 
