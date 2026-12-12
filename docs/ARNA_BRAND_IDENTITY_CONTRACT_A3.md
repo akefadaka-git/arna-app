@@ -16,6 +16,16 @@
 7. The old locale storage key is not read or written. The application reads, writes and clears only the canonical `arna.locale` key.
 8. This frontend identity migration does not rename legal entities, API hostnames, email domains, DNS records, repositories or backend namespaces. Those require separate decisions.
 
+## Canonical PNG identity assets
+
+The corporate identity assets are fixed and format-specific:
+
+- The primary corporate ARNA logo is `public/logo.png`. Shared brand lockups, authentication surfaces, public corporate identity, social metadata and other logo placements must render this approved PNG asset. Do not substitute an SVG logo, inline SVG recreation, generated monogram, text-only replacement or independently redrawn mark.
+- The canonical browser and installed-app favicon is `public/favicon.png`. All five application entry points and the web manifest must reference this PNG. Do not activate, reference or fall back to `favicon.svg` or another SVG favicon.
+- Preserve the supplied PNG bytes and artwork. Do not recolor, crop, stretch, trace or regenerate either asset. Use proportional sizing and suitable object-fit behavior.
+- SVG remains permitted for functional interface icons, illustrations and the five application-specific identity marks. Those assets are not corporate logos and must never replace `logo.png` or `favicon.png`.
+- If either canonical PNG is missing or fails validation, fail the build/acceptance check rather than silently substituting another format.
+
 ## Required implementation coverage
 
 - Package manifest and lockfile.
