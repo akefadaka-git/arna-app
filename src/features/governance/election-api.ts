@@ -205,3 +205,28 @@ export function listElectionProxyEntitlements(electionId: number): Promise<reado
 export function listElectionManualBallots(electionId: number): Promise<ElectionManualBallotInventory> {
   return api.get<ElectionManualBallotInventory>(`/api/governance/elections/${electionId}/manual-ballots`);
 }
+
+
+export interface ElectionCandidate {
+  readonly id: number;
+  readonly person_id: number;
+  readonly status: string;
+  readonly consent_status: string | null;
+  readonly version: number;
+  readonly person?: {
+    readonly public_id?: string | null;
+    readonly first_name_am?: string | null;
+    readonly father_name_am?: string | null;
+    readonly grandfather_name_am?: string | null;
+    readonly first_name_en?: string | null;
+    readonly father_name_en?: string | null;
+    readonly grandfather_name_en?: string | null;
+  } | null;
+  readonly nominations: readonly { readonly id: number; readonly status: string; readonly self_nomination: boolean; readonly submitted_at: string | null }[];
+  readonly evidence: readonly { readonly id: number; readonly evidence_type: string; readonly attached_at: string }[];
+  readonly decisions: readonly { readonly id: number; readonly outcome: string; readonly decided_at: string }[];
+}
+
+export function listElectionCandidates(electionId: number): Promise<readonly ElectionCandidate[]> {
+  return api.get<readonly ElectionCandidate[]>(`/api/governance/elections/${electionId}/candidates`);
+}
