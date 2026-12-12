@@ -160,3 +160,5 @@ jobs:
           echo "PR195_SHA=$NEW195"
           echo "PR196_SHA=$NEW196"
           echo "PR204_SHA=$NEW204"
+
+# Trigger verified rebase retry after ARNA_REBASE_TOKEN was saved.
