@@ -78,21 +78,32 @@ for (const locale of locales) {
       const foreground = style.color;
       const backgrounds = [];
       let current = element;
-      while (current && backgrounds.length === 0) {
+      let hasOpaqueBackground = false;
+      const isOpaqueColor = (value) => {
+        const srgb = value.match(/^color\(srgb\s+[\d.]+\s+[\d.]+\s+[\d.]+(?:\s*\/\s*([\d.]+))?\)$/i);
+        if (srgb) return srgb[1] === undefined || Number(srgb[1]) >= 0.999;
+        if (/^rgba\(/i.test(value)) {
+          const channels = value.match(/[\d.]+/g) ?? [];
+          return channels.length < 4 || Number(channels[3]) >= 0.999;
+        }
+        return /^rgb\(/i.test(value) || /^#[0-9a-f]{3,8}$/i.test(value);
+      };
+      while (current && !hasOpaqueBackground) {
         const computed = getComputedStyle(current);
         const imageColors = computed.backgroundImage.match(/color\(srgb[^)]*\)|rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi) ?? [];
         for (const color of imageColors) backgrounds.push(color);
         if (computed.backgroundColor && computed.backgroundColor !== 'rgba(0, 0, 0, 0)' && computed.backgroundColor !== 'transparent') {
           backgrounds.push(computed.backgroundColor);
         }
-        if (backgrounds.length === 0) current = current.parentElement;
+        hasOpaqueBackground = [...imageColors, computed.backgroundColor].some((value) => value && isOpaqueColor(value));
+        current = current.parentElement;
       }
       const fontSize = Number.parseFloat(style.fontSize) || 16;
       const fontWeight = Number.parseInt(style.fontWeight, 10) || 400;
       const large = fontSize >= 24 || (fontSize >= 18.66 && fontWeight >= 700);
-      return { target, foreground, backgrounds, threshold: large ? 3 : 4.5 };
+      return { target, foreground, backgrounds, hasOpaqueBackground, threshold: large ? 3 : 4.5 };
     }), contrast.nodes);
-    expect(results.every((item) => !item.error && item.backgrounds.length > 0), JSON.stringify(results, null, 2)).toBe(true);
+    expect(results.every((item) => !item.error && item.hasOpaqueBackground && item.backgrounds.length > 0), JSON.stringify(results, null, 2)).toBe(true);
 
     const normalized = results.map((item) => {
       const foreground = parseCssColor(item.foreground);
@@ -103,6 +114,7 @@ for (const locale of locales) {
         ...opaqueBackgrounds,
         ...translucentBackgrounds.flatMap((color) => opaqueBackgrounds.map((base) => composite(color, base))),
       ];
+      expect(effectiveBackgrounds.length, `${item.target} must resolve at least one opaque background`).toBeGreaterThan(0);
       const ratios = effectiveBackgrounds.map((background) => contrastRatio(foreground.rgb, background));
       return {
         target: item.target,
@@ -115,6 +127,7 @@ for (const locale of locales) {
     });
     console.log('APPSHELL_GRADIENT_CONTRAST_AUDIT', locale, JSON.stringify(normalized));
     for (const item of normalized) {
+      expect(Number.isFinite(item.minimum), `${item.target} must have a finite measured contrast ratio`).toBe(true);
       expect(item.minimum, `${item.target} gradient contrast must meet WCAG AA`).toBeGreaterThanOrEqual(item.threshold);
     }
   });
