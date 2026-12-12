@@ -49,8 +49,9 @@ test('candidate register route is authenticated by the API-owned election view p
 test('candidate register reads the current production candidate endpoint without synthetic voting calls', () => {
   assert.ok(api.includes('listElectionCandidates'));
   assert.ok(api.includes('/api/governance/elections/${electionId}/candidates'));
-  assert.doesNotMatch(api, /api\\.(post|patch|put|delete)\\s*\\(/);
+  assert.doesNotMatch(api, /api\.(post|patch|put|delete)\s*\(/);
   assert.ok(candidatePage.includes('listElectionCandidates'));
   assert.ok(candidatePage.includes('does not make eligibility decisions'));
-  assert.doesNotMatch(candidatePage, /online-voting|test\\/elections/);
+  assert.ok(!candidatePage.includes('online-voting'));
+  assert.ok(!candidatePage.includes('test/elections'));
 });
