@@ -21,12 +21,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.ARNA_REBASE_TOKEN }}
 
       - name: Rebase the verified PR stack in dependency order
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.ARNA_REBASE_TOKEN }}
         run: |
           set -Eeuo pipefail
           git config user.name "github-actions[bot]"
