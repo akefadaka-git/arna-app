@@ -268,6 +268,7 @@ import { FileCheck, Globe, PanelsTopLeft, ShieldCheck } from 'lucide-vue-next';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
+import AdminOperationsOverview from '@/features/admin-dashboard/AdminOperationsOverview.vue';
 
 const auth = useAuthStore();
 const localeStore = useLocaleStore();
@@ -365,6 +366,8 @@ onMounted(() => {
         {{ labels.welcomeBody }}
       </p>
     </Card>
+
+    <AdminOperationsOverview />
 
     <section class="admin-dashboard-route__modules" :aria-label="locale === 'am' ? 'የአስተዳደር መሣሪያዎች' : 'Administration tools'">
       <header class="admin-dashboard-route__modules-heading">
