@@ -62,6 +62,36 @@ test('Modal and Drawer expose the optional close-label risk explicitly', () => {
   }
 });
 
+test('icon-only buttons fail closed in production when the accessible name is absent', () => {
+  const source = read('src/components/primitives/BaseButton/BaseButton.vue');
+  assert.match(source, /const hasAccessibleName = computed<boolean>/);
+  assert.match(source, /props\.iconOnly && !hasAccessibleName\.value/);
+  assert.match(source, /:data-accessibility-error="iconOnly && !hasAccessibleName \? 'missing-name' : undefined"/);
+});
+
+test('Modal and Drawer use deterministic focus entry and never render an unnamed close button', () => {
+  for (const [path, prefix] of [
+    ['src/components/composites/Modal/Modal.vue', 'modal'],
+    ['src/components/composites/Drawer/Drawer.vue', 'drawer'],
+  ]) {
+    const source = read(path);
+    assert.match(source, /function focusInitialElement\(\): void/);
+    assert.match(source, /dialog\.showModal\(\);\s*focusInitialElement\(\);/);
+    assert.match(source, /hasCloseLabel = computed<boolean>/);
+    assert.match(source, /v-if="dismissible && hasCloseLabel"/);
+    assert.match(source, new RegExp(`data-close-control-unavailable="dismissible && !hasCloseLabel \\? 'missing-label' : undefined"`));
+    assert.match(source, new RegExp(`data-testid="${prefix}-root"`));
+  }
+});
+
+test('DataTable selection preserves the string-or-number identity of row keys', () => {
+  const source = read('src/components/patterns/DataTable/DataTable.vue');
+  assert.match(source, /computed<Set<string \| number>>\(/);
+  assert.match(source, /selectedSet\.value\.has\(props\.rowKey\(row\)\)/);
+  assert.match(source, /props\.selectedKeys\.filter\(\(selectedKey\) => selectedKey !== key\)/);
+  assert.match(source, /const pageKeySet = new Set\(pageKeys\)/);
+});
+
 test('inspected Modal consumers pass dedicated close labels', () => {
   const consumers = [
     'src/features/loans/LoanRejectForm.vue',
