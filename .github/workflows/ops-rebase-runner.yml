@@ -74,11 +74,11 @@ jobs:
                 rebase_status=$?
               fi
             elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git diff --cc -- src/router/routes-admin.ts | grep -Fq "admin-platform-integrations"; then
-              python3 - "$conflict_commit" "$SOURCE_SHA" <<'PY'
+              python3 - <<'PY'
           import re, subprocess, sys
           from pathlib import Path
           commit = sys.argv[1]
-          source = subprocess.check_output(["git", "show", f"{sys.argv[2]}:src/router/routes-admin.ts"], text=True)
+          source = subprocess.check_output(["git", "show", f"origin/{os.environ['SOURCE_BRANCH']}:src/router/routes-admin.ts"], text=True)
           target_path = Path("src/router/routes-admin.ts")
           target = target_path.read_text()
           match = re.search(r"(?ms)^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},", source)
@@ -99,10 +99,10 @@ jobs:
               fi
             elif [[ "$unmerged_paths" == *"package.json"* ]] && git diff --cc -- package.json | grep -Fq "test:admin-integration-center-contract"; then
               python3 - "$conflict_commit" "$SOURCE_SHA" <<'PY'
-          import json, subprocess, sys
+          import json, os, subprocess
           from pathlib import Path
           commit = sys.argv[1]
-          source = json.loads(subprocess.check_output(["git", "show", f"{sys.argv[2]}:package.json"], text=True))
+          source = json.loads(subprocess.check_output(["git", "show", f"origin/{os.environ['SOURCE_BRANCH']}:package.json"], text=True))
           path = Path("package.json")
           target = json.loads(path.read_text())
           key = "test:admin-integration-center-contract"
