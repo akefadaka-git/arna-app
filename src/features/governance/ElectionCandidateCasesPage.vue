@@ -15,6 +15,7 @@ import type {
   ElectionCandidateCasesResponse,
   GovernanceElection,
 } from './election-api';
+import { downloadFile } from '@/features/files/api';
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
@@ -86,6 +87,22 @@ async function startReview(item: ElectionCandidateCase): Promise<void> {
   await perform(() => reviewElectionCandidateCase(electionId, item.id, item.version), `Case #${item.id} moved to review.`);
 }
 
+async function downloadEvidence(fileId: number, evidenceId: number): Promise<void> {
+  busy.value = true; error.value = '';
+  try {
+    const blob = await downloadFile(fileId);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `candidate-case-evidence-${evidenceId}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (reason) { error.value = errorText(reason); }
+  finally { busy.value = false; }
+}
+
 async function decide(item: ElectionCandidateCase): Promise<void> {
   const evidenceIds = (item.evidence ?? []).map((evidence) => evidence.id);
   if (!evidenceIds.length) { error.value = 'A decision requires evidence belonging to this case.'; return; }
@@ -150,7 +167,10 @@ onMounted(load);
         </div>
         <p class="whitespace-pre-wrap text-sm">{{ item.grounds }}</p>
         <div class="flex flex-wrap gap-2 text-xs text-slate-500">
-          <span v-for="evidence in item.evidence ?? []" :key="evidence.id" class="rounded border px-2 py-1">Evidence #{{ evidence.id }} · file #{{ evidence.file_id }}</span>
+          <span v-for="evidence in item.evidence ?? []" :key="evidence.id" class="inline-flex items-center gap-2 rounded border px-2 py-1">
+            Evidence #{{ evidence.id }} · file #{{ evidence.file_id }}
+            <button type="button" class="underline disabled:opacity-50" :disabled="busy" @click="downloadEvidence(evidence.file_id, evidence.id)">Download</button>
+          </span>
         </div>
         <button v-if="item.status === 'submitted'" type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50" :disabled="busy" @click="startReview(item)">Start review</button>
         <div v-if="item.status === 'under_review'" class="grid gap-3 sm:grid-cols-[180px_1fr_auto]">
