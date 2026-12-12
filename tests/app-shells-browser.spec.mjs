@@ -109,6 +109,8 @@ for (const surface of surfaces) {
         return {
           flexWrap: style.flexWrap,
           overflowX: style.overflowX,
+          clientWidth: element.clientWidth,
+          scrollWidth: element.scrollWidth,
           left: rect.left,
           right: rect.right,
           headerLeft: headerRect.left,
@@ -116,7 +118,8 @@ for (const surface of surfaces) {
         };
       });
       expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
-      expect(actionLayout.overflowX, `${surface.label} header actions should not hide controls in a horizontal scroller`).toBe('visible');
+      expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
+      expect(actionLayout.scrollWidth, surface.label + ' header actions should wrap without requiring horizontal scrolling').toBeLessThanOrEqual(actionLayout.clientWidth + 1);
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
