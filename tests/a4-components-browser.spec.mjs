@@ -107,6 +107,29 @@ test.describe('Mounted native Modal and Drawer behavior', () => {
     await expect(trigger).toBeFocused();
   });
 
+  test('Modal and Drawer keep keyboard focus inside the native modal layer', async ({ page }) => {
+    await page.getByTestId('open-modal').click();
+    const modal = page.getByRole('dialog', { name: 'A4 modal title' });
+    const modalClose = modal.getByRole('button', { name: 'Close modal' });
+    const modalInside = modal.getByTestId('modal-inside');
+    await expect(modalClose).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(modalInside).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(modalClose).toBeFocused();
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('open-drawer').click();
+    const drawer = page.getByRole('dialog', { name: 'A4 drawer title' });
+    const drawerClose = drawer.getByRole('button', { name: 'Close drawer' });
+    const drawerInside = drawer.getByTestId('drawer-inside');
+    await expect(drawerClose).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(drawerInside).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(drawerClose).toBeFocused();
+  });
+
   test('Drawer closes on Escape, emits close, and restores focus to its trigger', async ({ page }) => {
     const trigger = page.getByTestId('open-drawer');
     await trigger.focus();
@@ -217,6 +240,40 @@ test.describe('Mounted DataTable behavior', () => {
     await expect(page.getByTestId('table-selected-keys')).toHaveText('row-1,row-2');
     await selectAllCheckbox.click();
     await expect(page.getByTestId('table-selected-keys')).toHaveText('');
+  });
+
+  test('preserves numeric and string row keys as distinct selection identities and wires pagination', async ({ page }) => {
+    const fixture = page.getByTestId('typed-table-fixture');
+    await fixture.getByRole('checkbox', { name: 'Select Numeric key' }).check();
+    await fixture.getByRole('checkbox', { name: 'Select String key' }).check();
+    await expect(fixture.getByTestId('typed-table-selected')).toHaveText('number:1,string:1');
+
+    await fixture.getByTestId('pagination-next').click();
+    await expect(fixture.getByTestId('typed-table-page')).toHaveText('2');
+    await expect(fixture.getByTestId('pagination-root').getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('fails closed on an icon-only button without an accessible name', async ({ page }) => {
+    const button = page.getByTestId('unnamed-icon-button');
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute('data-accessibility-error', 'missing-name');
+    await expect(button).not.toHaveAccessibleName(/.+/);
+  });
+
+  test('omits unnamed Modal and Drawer close controls while preserving Escape dismissal', async ({ page }) => {
+    await page.getByTestId('open-missing-label-modal').click();
+    const modal = page.getByRole('dialog', { name: 'Missing close label modal' });
+    await expect(modal).toHaveAttribute('data-close-control-unavailable', 'missing-label');
+    await expect(modal.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeHidden();
+
+    await page.getByTestId('open-missing-label-drawer').click();
+    const drawer = page.getByRole('dialog', { name: 'Missing close label drawer' });
+    await expect(drawer).toHaveAttribute('data-close-control-unavailable', 'missing-label');
+    await expect(drawer.getByRole('button')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
   });
 
   test('does not treat row action buttons as row clicks', async ({ page }) => {
