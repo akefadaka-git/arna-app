@@ -120,6 +120,8 @@ jobs:
         run: npm run test:brand-palette-contract
       - name: Verify bilingual themes and shared accessible component contracts
         run: npm run test:design-system-theme-contract
+      - name: Verify semantic token integrity and shared component hardening contracts
+        run: npm run test:semantic-token-component-hardening
       - name: Verify visual, media and motion library contracts
         run: npm run test:visual-library-contract
       - name: Verify 2D/3D visual panels and workspace integration
