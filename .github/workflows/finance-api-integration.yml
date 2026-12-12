@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 35
     env:
       API_SHA: 53e7ec011e6f5ca1042acd53389e01157b499366
-      APP_SHA: ${{ inputs.target_app_sha || github.sha }}
+      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
       APP_URL: http://127.0.0.1:8000
