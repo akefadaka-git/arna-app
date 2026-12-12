@@ -55,8 +55,9 @@ jobs:
           fi
           while [[ "$rebase_status" -ne 0 ]]; do
             conflict_commit="$(git rev-parse REBASE_HEAD)"
+            unmerged_paths="$(git diff --name-only --diff-filter=U)"
             duplicate=false
-            if [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
+            if [[ "$unmerged_paths" == *"admin-labels.ts"* ]] && [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
                git grep -Fq "platform-applications" HEAD &&
                git grep -Fq "platform-domains" HEAD; then
               echo "Verified overview/applications navigation already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -72,7 +73,7 @@ jobs:
               else
                 rebase_status=$?
               fi
-            elif git show "$conflict_commit:src/router/routes-admin.ts" 2>/dev/null | grep -Fq "name: 'admin-platform-integrations'"; then
+            elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git show "$conflict_commit:src/router/routes-admin.ts" 2>/dev/null | grep -Fq "name: 'admin-platform-integrations'"; then
               python3 - "$conflict_commit" <<'PY'
           import re, subprocess, sys
           from pathlib import Path
@@ -91,6 +92,27 @@ jobs:
               target_path.write_text(target)
           PY
               git add src/router/routes-admin.ts
+              if git rebase --continue; then
+                rebase_status=0
+              else
+                rebase_status=$?
+              fi
+            elif [[ "$unmerged_paths" == *"package.json"* ]] && git show "$conflict_commit:package.json" 2>/dev/null | grep -Fq "test:admin-integration-center-contract"; then
+              python3 - "$conflict_commit" <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          commit = sys.argv[1]
+          source = json.loads(subprocess.check_output(["git", "show", f"{commit}:package.json"], text=True))
+          path = Path("package.json")
+          target = json.loads(path.read_text())
+          key = "test:admin-integration-center-contract"
+          value = source.get("scripts", {}).get(key)
+          if not value:
+              raise SystemExit("Integration Center contract test script missing from source commit")
+          target.setdefault("scripts", {})[key] = value
+          path.write_text(json.dumps(target, ensure_ascii=False, indent=2) + "\n")
+          PY
+              git add package.json
               if git rebase --continue; then
                 rebase_status=0
               else
