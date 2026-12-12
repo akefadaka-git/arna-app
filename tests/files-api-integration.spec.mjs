@@ -70,7 +70,7 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
       filename: 'browser-contract.pdf',
       name: 'Browser contract',
       mime: 'application/pdf',
-      content: 'ARNA Files browser/API integration payload',
+      content: '%PDF-1.4\n% ARNA Files browser/API integration payload\n%%EOF',
     },
   });
   console.log('FILES_UPLOAD', JSON.stringify({ status: uploaded.status, body: uploaded.body }));
@@ -80,6 +80,7 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
   assert.ok(fileId, 'Live upload response must return the persisted file identifier.');
 
   expect(uploaded.body?.data?.is_public).toBe(false);
+  expect(uploaded.body?.data?.mime_type).toBe('application/pdf');
 
   const publicUpload = await api(page, config.ownerToken, config.tenantId, '/api/files/upload', {
     method: 'POST',
@@ -87,7 +88,7 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
       filename: 'browser-public.pdf',
       name: 'Browser public file',
       mime: 'application/pdf',
-      content: 'ARNA public visibility contract',
+      content: '%PDF-1.4\n% ARNA public visibility contract\n%%EOF',
       isPublic: '1',
     },
   });
@@ -135,7 +136,7 @@ test('Files browser exercises live API upload, list, metadata, download, permiss
       filename: 'foreign-tenant.pdf',
       name: 'Foreign tenant fixture',
       mime: 'application/pdf',
-      content: 'foreign tenant content',
+      content: '%PDF-1.4\n% foreign tenant content\n%%EOF',
     },
   });
   expect(foreignUpload.status).toBe(201);
