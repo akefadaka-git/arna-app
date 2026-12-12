@@ -101,7 +101,44 @@ for (const surface of surfaces) {
         viewport: document.documentElement.clientWidth,
         document: document.documentElement.scrollWidth,
       }));
-      expect(dimensions.document, `${surface.label} horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(dimensions.document, surface.label + ' horizontal overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
+      const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
+        const style = getComputedStyle(element);
+        const cluster = element.querySelector('[data-testid="app-header-action-cluster"]');
+        const clusterStyle = cluster ? getComputedStyle(cluster) : null;
+        const clusterRect = cluster?.getBoundingClientRect();
+        const itemRects = cluster
+          ? Array.from(cluster.querySelectorAll('.app-shell__header-tooltip')).map((item) => {
+              const itemRect = item.getBoundingClientRect();
+              return { left: itemRect.left, right: itemRect.right };
+            })
+          : [];
+        const itemsWithinCluster = Boolean(clusterRect) && itemRects.every((item) =>
+          item.left >= clusterRect.left - 1 && item.right <= clusterRect.right + 1,
+        );
+        const rect = element.getBoundingClientRect();
+        const headerRect = element.closest('[data-testid="app-header-root"]').getBoundingClientRect();
+        return {
+          display: style.display,
+          flexWrap: style.flexWrap,
+          overflowX: style.overflowX,
+          clusterDisplay: clusterStyle?.display ?? 'missing',
+          clusterFlexWrap: clusterStyle?.flexWrap ?? 'missing',
+          itemsWithinCluster,
+          left: rect.left,
+          right: rect.right,
+          headerLeft: headerRect.left,
+          headerRight: headerRect.right,
+        };
+      });
+      expect(actionLayout.display).toBe('flex');
+      expect(actionLayout.clusterDisplay).toBe('flex');
+      expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap at ' + viewport.width + 'px').toBe('wrap');
+      expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
+      expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
+      expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
+      expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
+      expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
 
     await page.evaluate(async () => {

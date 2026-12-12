@@ -903,11 +903,15 @@ function onToggleClick(): void {
   }
   .app-header__actions {
     grid-area: actions;
+    flex-wrap: wrap;
+    align-content: center;
     justify-content: flex-end;
     min-width: 0;
     max-width: min(48vw, 18rem);
     overflow-x: auto;
     overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    row-gap: var(--arna-space-1);
     padding-block: 0;
   }
 }
@@ -926,9 +930,12 @@ function onToggleClick(): void {
     min-width: 0;
     max-width: min(42vw, 34rem);
     flex: 0 1 auto;
+    flex-wrap: wrap;
+    align-content: center;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-inline: contain;
+    row-gap: var(--arna-space-1);
   }
 }
 
