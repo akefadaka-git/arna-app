@@ -55,6 +55,8 @@ export function validateDashboardFamilyCompositionResponse(response, expectedFam
     if (!Number.isInteger(widget.freshness.max_age_seconds) || widget.freshness.max_age_seconds < 0) fail('invalid max_age_seconds');
     if (widget.freshness.observed_at !== null && !timestamp(widget.freshness.observed_at)) fail('invalid observed_at');
     if (typeof widget.freshness.is_stale !== 'boolean') fail('invalid is_stale');
+    if (widget.status === 'available' && widget.freshness.is_stale) fail('available widget cannot be stale');
+    if (widget.status === 'stale' && !widget.freshness.is_stale) fail('stale widget requires is_stale=true');
     if (!exactKeys(widget.lineage, ['domain', 'source_key', 'calculation_version'])) fail('invalid lineage keys');
     if (typeof widget.lineage.domain !== 'string' || typeof widget.lineage.source_key !== 'string' ||
         typeof widget.lineage.calculation_version !== 'string' || widget.lineage.calculation_version.length < 1 ||
