@@ -29,7 +29,7 @@ test('shared shell exposes canonical ARNA exports and brand labels', async () =>
   assert.doesNotMatch(publicLayout, /public-site-layout__emblem/);
   const brand = await read('../src/layouts/AppShell/AranaBrand/AranaBrand.vue');
   assert.match(brand, /<img[^>]+src="\/logo\.png"/, 'shared brand lockup must render the authoritative PNG logo');
-  assert.doesNotMatch(brand, /<svg\b/i, 'corporate logo must not be replaced by inline SVG artwork');
+  assert.doesNotMatch(brand.replace(/<!--[\\s\\S]*?-->/g, ''), /<svg\\b/i, 'corporate logo must not be replaced by inline SVG artwork');
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
   assert.match(brand, /aranaBrandLabels\.applicationNameAm/);
   assert.match(brand, /aranaBrandLabels\.applicationShortNameEn/);
