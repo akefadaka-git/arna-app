@@ -25,12 +25,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.ARNA_REBASE_TOKEN }}
+          token: ${{ github.token }}
 
       - name: Rebase the verified PR stack in dependency order
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.ARNA_REBASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -Eeuo pipefail
           completed="$(gh run list --workflow .github/workflows/ops-rebase-admin-stack.yml --branch main --status success --limit 20 --json headSha --jq 'any(.[]; .headSha == $sha)' --arg sha "$GITHUB_SHA")"
@@ -167,4 +167,3 @@ jobs:
           echo "PR196_SHA=$NEW196"
           echo "PR204_SHA=$NEW204"
 
-# Trigger verified rebase retry after ARNA_REBASE_TOKEN was saved.
