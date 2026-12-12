@@ -54,9 +54,9 @@ jobs:
             git checkout --detach "origin/$branch"
             if [[ "$old_parent" == "ROOT" ]]; then
               git rebase "$new_parent" || {
-                echo "CONFLICT_BRANCH=$branch"
-                git status --short
-                git diff --name-only --diff-filter=U
+                echo "CONFLICT_BRANCH=$branch" >&2
+                git status --short >&2
+                git diff --name-only --diff-filter=U >&2
                 git rebase --abort || true
                 exit 21
               }
