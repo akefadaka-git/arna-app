@@ -78,6 +78,8 @@ test('candidate operations screen uses persisted API workflows and excludes synt
   assert.match(candidatePage, /await load\(\)/);
   assert.match(candidatePage, /expected_version: candidate.version/);
   assert.match(candidatePage, /crypto.randomUUID\(\)/);
+  assert.match(candidatePage, /uploadFile\(file\)/);
+  assert.match(candidatePage, /attachElectionCandidateEvidence/);
   assert.ok(!candidatePage.includes('online-voting'));
   assert.ok(!candidatePage.includes('testing/governance'));
   assert.ok(!candidatePage.includes('mockCandidate'));
