@@ -604,6 +604,8 @@ export interface PortalHomePageLabels extends PortalSharedLabels {
    */
   readonly loansLinkLabel: string;
   readonly loansLinkDescription: string;
+  readonly candidacyLinkLabel: string;
+  readonly candidacyLinkDescription: string;
   readonly proxiesLinkLabel: string;
   readonly proxiesLinkDescription: string;
 }
@@ -1020,6 +1022,10 @@ export const portalHomePageLabels: PortalHomePageLabels = {
    */
   loansLinkLabel: 'ብድሮቼ',
   loansLinkDescription: 'የያዙት ብድሮች።',
+  candidacyLinkLabel: 'የእኔ ዕጩነት',
+  candidacyLinkDescription: 'የቦርድ ዕጩነት ማመልከቻዎን ያስተዳድሩ።',
+  candidacyLinkLabel: 'My candidacy',
+  candidacyLinkDescription: 'Submit and manage your board candidacy.',
   proxiesLinkLabel: 'ውክልናዎቼ',
   proxiesLinkDescription: 'የተመዘገቡ ውክልናዎችን ማስተዳደር።',
 };
