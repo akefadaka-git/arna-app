@@ -41,14 +41,14 @@ test('workspace keeps source snapshots blocked and voting/certification out of s
 
 
 test('candidate register route is authenticated by the API-owned election view permission', () => {
-  assert.match(routes, /path: 'admin\\/elections\\/:electionId\\/candidates'/);
-  assert.match(routes, /name: 'admin-election-candidates'/);
-  assert.match(routes, /permission: 'governance\\.election\\.view'/);
+  assert.ok(routes.includes("path: 'admin/elections/:electionId/candidates'"));
+  assert.ok(routes.includes("name: 'admin-election-candidates'"));
+  assert.ok(routes.includes("permission: 'governance.election.view'"));
 });
 
 test('candidate register reads the current production candidate endpoint without synthetic voting calls', () => {
-  assert.match(api, /listElectionCandidates/);
-  assert.match(api, /\\/api\\/governance\\/elections\\/\\$\\{electionId\\}\\/candidates/);
+  assert.ok(api.includes('listElectionCandidates'));
+  assert.ok(api.includes('/api/governance/elections/${electionId}/candidates'));
   assert.doesNotMatch(api, /api\\.(post|patch|put|delete)\\s*\\(/);
   assert.ok(candidatePage.includes('listElectionCandidates'));
   assert.ok(candidatePage.includes('does not make eligibility decisions'));
