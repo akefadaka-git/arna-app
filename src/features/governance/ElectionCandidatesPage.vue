@@ -76,6 +76,8 @@ const labels = computed(() => language.value === 'am' ? {
   declarations: 'የእጩ መግለጫዎች (JSON)',
   saveDeclarations: 'መግለጫዎችን አስቀምጥ',
   evidence: 'ማስረጃ',
+  uploadAndAttach: 'ማስረጃ ፋይል ጫንና አያይዝ',
+  chooseFile: 'የማስረጃ ፋይል ምረጥ',
   fileId: 'የተጫነ ፋይል ID',
   evidenceType: 'የማስረጃ አይነት',
   attach: 'ማስረጃ አያይዝ',
