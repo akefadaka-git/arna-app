@@ -113,7 +113,6 @@ watch(() => route.fullPath, () => { closeMenu(); });
         class="public-site-layout__menu-toggle"
         ref="menuToggle"
         :aria-expanded="menuOpen"
-        aria-haspopup="true"
         aria-controls="public-site-navigation-panel"
         :aria-label="menuOpen ? copy.closeMenu : copy.openMenu"
         @click="menuOpen ? closeMenu() : openMenu()"
@@ -123,7 +122,7 @@ watch(() => route.fullPath, () => { closeMenu(); });
       <div id="public-site-navigation-panel" ref="navigationPanel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
+            <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" @click="closeMenu()">{{ label(item.label) }}</RouterLink>
             <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer" @click="closeMenu()">{{ label(item.label) }}</a>
           </template>
         </nav>
