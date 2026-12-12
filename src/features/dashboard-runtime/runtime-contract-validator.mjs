@@ -27,10 +27,10 @@ export function validateDashboardFamilyDiscoveryResponse(response) {
   if (data.contract_version !== '1.0.0' || !timestamp(data.generated_at) || !Array.isArray(data.families)) fail('invalid discovery metadata');
   let previous = '';
   for (const family of data.families) {
-    if (!exactKeys(family, ['family_id', 'available_widget_count'])) fail('invalid family item keys');
+    if (!exactKeys(family, ['family_id', 'visible_widget_count'])) fail('invalid family item keys');
     if (typeof family.family_id !== 'string' || !FAMILY_ID.test(family.family_id)) fail('invalid family_id');
     if (family.family_id <= previous) fail('families must be uniquely sorted by family_id');
-    if (!Number.isInteger(family.available_widget_count) || family.available_widget_count < 1) fail('invalid available_widget_count');
+    if (!Number.isInteger(family.visible_widget_count) || family.visible_widget_count < 1) fail('invalid visible_widget_count');
     previous = family.family_id;
   }
   return response;
