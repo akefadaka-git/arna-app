@@ -85,6 +85,9 @@ interface HealthAlert {
   readonly first_seen_at: string;
   readonly last_seen_at: string;
   readonly resolved_at: string | null;
+  readonly email_sent_count: number;
+  readonly email_failed_count: number;
+  readonly email_pending_count: number;
 }
 interface HealthCheck {
   readonly id: number;
@@ -568,6 +571,7 @@ onMounted(() => { void load(); void loadRegistry(); void loadAdapters(); });
                       <li v-for="alert in alertHistory[item.id]" :key="alert.id">
                         {{ alert.severity }} · {{ alert.state }} · {{ alert.occurrence_count }} occurrences
                         <small>Last: {{ formatMonitoringTime(alert.last_seen_at) }} · {{ alert.resolved_at ? 'Resolved' : 'Open' }}</small>
+                        <small>Email delivery: {{ alert.email_sent_count }} sent · {{ alert.email_pending_count }} pending · {{ alert.email_failed_count }} failed</small>
                       </li>
                     </ul>
                   </template>
