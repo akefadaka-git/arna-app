@@ -1,54 +1,138 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { listElectionCandidates } from './election-api';
-import type { ElectionCandidate } from './election-api';
+import {
+  attachElectionCandidateEvidence,
+  closeElectionNominationWindow,
+  configureElectionNominationWindow,
+  correctElectionNomination,
+  decideElectionCandidateEligibility,
+  getElectionNominationWindow,
+  getGovernanceElection,
+  listElectionCandidates,
+  openElectionNominationWindow,
+  recordElectionCandidateConsent,
+  recordElectionCandidateDeclarations,
+  submitElectionNomination,
+  withdrawElectionNomination,
+} from './election-api';
+import type { ElectionCandidate, ElectionNominationWindow, GovernanceElection } from './election-api';
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
 const language = ref<'en' | 'am'>('en');
+const election = ref<GovernanceElection | null>(null);
 const candidates = ref<readonly ElectionCandidate[]>([]);
+const nominationWindow = ref<ElectionNominationWindow | null>(null);
 const loading = ref(true);
+const busy = ref(false);
 const error = ref('');
+const success = ref('');
 const search = ref('');
 const statusFilter = ref('all');
+const expandedCandidate = ref<number | null>(null);
+
+const opensAt = ref('');
+const closesAt = ref('');
+const closeReason = ref('');
+const candidatePersonId = ref('');
+const nominationStatement = ref('');
+const correctionStatements = ref<Record<number, string>>({});
+const correctionReasons = ref<Record<number, string>>({});
+const withdrawalReasons = ref<Record<number, string>>({});
+const declarationsJson = ref<Record<number, string>>({});
+const evidenceFileIds = ref<Record<number, string>>({});
+const evidenceTypes = ref<Record<number, 'identity' | 'qualification' | 'declaration' | 'consent' | 'other'>>({});
+const decisionOutcomes = ref<Record<number, 'eligible' | 'ineligible' | 'deferred_unresolved'>>({});
+const decisionRationales = ref<Record<number, string>>({});
+const decisionEvidence = ref<Record<number, number[]>>({});
 
 const labels = computed(() => language.value === 'am' ? {
-  title: 'የዕጩዎች ዝርዝር',
-  subtitle: 'ከምርጫ መዝገብ የተገኘ የእጩ መረጃ · ለማየት ብቻ',
+  title: 'የእጩነት እና የምርጫ ሂደት',
+  subtitle: 'የእጩ መዝገብ፣ ማመልከቻ፣ ፈቃድ፣ ማስረጃ እና የብቃት ግምገማ',
   back: 'ወደ ምርጫዎች',
   refresh: 'አድስ',
   search: 'በስም ወይም በመለያ ፈልግ',
   status: 'ሁኔታ',
   all: 'ሁሉም',
+  window: 'የእጩነት ማመልከቻ ጊዜ',
+  configure: 'ጊዜውን አስቀምጥ',
+  open: 'ማመልከቻ ክፈት',
+  close: 'ማመልከቻ ዝጋ',
+  opens: 'የመክፈቻ ጊዜ',
+  closes: 'የመዝጊያ ጊዜ',
+  closeReason: 'የመዝጊያ ምክንያት',
+  nomination: 'እጩ አቅርብ',
+  personId: 'የሰው መለያ (Person ID)',
+  statement: 'የእጩነት ማብራሪያ',
+  submit: 'ማመልከቻ አስገባ',
+  records: 'የእጩዎች መዝገብ',
   candidate: 'ዕጩ',
-  nomination: 'የዕጩነት ማመልከቻ',
-  consent: 'ፈቃድ',
-  decision: 'የብቃት ውሳኔ',
-  evidence: 'ማስረጃዎች',
-  records: 'ዕጩዎች',
+  consent: 'የዕጩ ፈቃድ',
+  accept: 'ፈቃድ አረጋግጥ',
+  declarations: 'የእጩ መግለጫዎች (JSON)',
+  saveDeclarations: 'መግለጫዎችን አስቀምጥ',
+  evidence: 'ማስረጃ',
+  fileId: 'የተጫነ ፋይል ID',
+  evidenceType: 'የማስረጃ አይነት',
+  attach: 'ማስረጃ አያይዝ',
+  review: 'የብቃት ውሳኔ',
+  outcome: 'ውሳኔ',
+  rationale: 'የውሳኔ ምክንያት',
+  decide: 'ውሳኔ መዝግብ',
+  correct: 'ማመልከቻ አስተካክል',
+  correctionReason: 'የማስተካከያ ምክንያት',
+  withdraw: 'ማመልከቻ አንሳ',
+  withdrawalReason: 'የማንሳት ምክንያት',
+  details: 'ዝርዝር',
   none: 'ዕጩ አልተገኘም።',
   loading: 'በመጫን ላይ…',
-  retry: 'መረጃውን ማምጣት አልተቻለም። ፈቃድዎን ያረጋግጡና እንደገና ይሞክሩ።',
-  readOnly: 'ይህ ገጽ ከAPI የተመለሱ የእጩ መዝገቦችን ብቻ ያሳያል፤ የብቃት ውሳኔ አይሰጥም።',
+  reloadError: 'የእጩ መረጃን ማምጣት አልተቻለም።',
+  missingAuthority: 'የተረጋገጠ የምርጫ ሥልጣን እና የደንብ ስብስብ ስለሌለ የማመልከቻ ጊዜ ማዋቀር ታግዷል።',
+  viewOnly: 'ማንኛውም ውሳኔ በAPI የተመዘገበ ሲሆን ፈቃድ፣ የማንነት እና የሥልጣን ምርመራ በአገልጋዩ ይፈጸማል።',
 } : {
-  title: 'Candidate register',
-  subtitle: 'Candidate records returned by the election API · read-only',
+  title: 'Candidate intake and review',
+  subtitle: 'Candidate register, nominations, consent, evidence and eligibility decisions',
   back: 'Back to elections',
   refresh: 'Refresh',
   search: 'Search by name or public ID',
   status: 'Status',
   all: 'All',
+  window: 'Nomination window',
+  configure: 'Save window',
+  open: 'Open nominations',
+  close: 'Close nominations',
+  opens: 'Opens at',
+  closes: 'Closes at',
+  closeReason: 'Closure reason',
+  nomination: 'Submit a nomination',
+  personId: 'Canonical Person ID',
+  statement: 'Nomination statement',
+  submit: 'Submit nomination',
+  records: 'Candidate register',
   candidate: 'Candidate',
-  nomination: 'Nomination',
-  consent: 'Consent',
-  decision: 'Eligibility decision',
+  consent: 'Candidate consent',
+  accept: 'Record direct consent',
+  declarations: 'Candidate declarations (JSON)',
+  saveDeclarations: 'Save declarations',
   evidence: 'Evidence',
-  records: 'Candidates',
+  fileId: 'Published tenant file ID',
+  evidenceType: 'Evidence type',
+  attach: 'Attach evidence',
+  review: 'Eligibility decision',
+  outcome: 'Outcome',
+  rationale: 'Decision rationale',
+  decide: 'Record decision',
+  correct: 'Correct nomination',
+  correctionReason: 'Correction reason',
+  withdraw: 'Withdraw nomination',
+  withdrawalReason: 'Withdrawal reason',
+  details: 'Details',
   none: 'No candidates found.',
-  loading: 'Loading candidates…',
-  retry: 'Candidate records could not be loaded. Check your access and retry.',
-  readOnly: 'This page displays candidate records returned by the API. It does not make eligibility decisions.',
+  loading: 'Loading…',
+  reloadError: 'Candidate data could not be loaded.',
+  missingAuthority: 'Nomination intake is blocked because verified election authority and rule-set evidence are not available.',
+  viewOnly: 'Every decision is persisted by the API; authorization, identity and authority checks are enforced server-side.',
 });
 
 const filtered = computed(() => {
@@ -58,49 +142,157 @@ const filtered = computed(() => {
     const name = [person?.first_name_en, person?.father_name_en, person?.grandfather_name_en,
       person?.first_name_am, person?.father_name_am, person?.grandfather_name_am]
       .filter(Boolean).join(' ').toLocaleLowerCase();
-    const matchesSearch = !query || name.includes(query) || String(person?.public_id ?? '').toLocaleLowerCase().includes(query);
-    return matchesSearch && (statusFilter.value === 'all' || candidate.status === statusFilter.value);
+    return (!query || name.includes(query) || String(person?.public_id ?? '').toLocaleLowerCase().includes(query))
+      && (statusFilter.value === 'all' || candidate.status === statusFilter.value);
   });
 });
-
 const statuses = computed(() => [...new Set(candidates.value.map((candidate) => candidate.status))].sort());
+const hasAuthorityContract = computed(() => Boolean(
+  election.value?.rule_set_version && election.value.rule_set_digest && election.value.authority_reference,
+));
 
 function displayName(candidate: ElectionCandidate): string {
-  const person = candidate.person;
-  const en = [person?.first_name_en, person?.father_name_en, person?.grandfather_name_en].filter(Boolean).join(' ');
-  const am = [person?.first_name_am, person?.father_name_am, person?.grandfather_name_am].filter(Boolean).join(' ');
-  return (language.value === 'am' ? am || en : en || am) || person?.public_id || `Candidate #${candidate.id}`;
+  const p = candidate.person;
+  const en = [p?.first_name_en, p?.father_name_en, p?.grandfather_name_en].filter(Boolean).join(' ');
+  const am = [p?.first_name_am, p?.father_name_am, p?.grandfather_name_am].filter(Boolean).join(' ');
+  return (language.value === 'am' ? am || en : en || am) || p?.public_id || `Candidate #${candidate.id}`;
 }
-
-function latestDecision(candidate: ElectionCandidate): string {
-  const latest = [...candidate.decisions].sort((left, right) =>
-    Date.parse(right.decided_at) - Date.parse(left.decided_at),
-  )[0];
-  return pretty(latest?.outcome);
-}
-
 function pretty(value: string | null | undefined): string {
   return value ? value.replaceAll('_', ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase()) : '—';
 }
-
+function errorMessage(reason: unknown): string {
+  return reason instanceof Error ? reason.message : labels.value.reloadError;
+}
 async function load(): Promise<void> {
   if (!Number.isSafeInteger(electionId) || electionId < 1) {
-    error.value = labels.value.retry;
+    error.value = labels.value.reloadError;
     loading.value = false;
     return;
   }
   loading.value = true;
   error.value = '';
   try {
-    candidates.value = await listElectionCandidates(electionId);
-  } catch {
-    candidates.value = [];
-    error.value = labels.value.retry;
+    const [detail, windowState, candidateRows] = await Promise.all([
+      getGovernanceElection(electionId),
+      getElectionNominationWindow(electionId),
+      listElectionCandidates(electionId),
+    ]);
+    election.value = detail.election;
+    nominationWindow.value = windowState;
+    candidates.value = candidateRows;
+    for (const candidate of candidateRows) {
+      declarationsJson.value[candidate.id] = JSON.stringify(candidate.declarations ?? {}, null, 2);
+      for (const nomination of candidate.nominations) {
+        correctionStatements.value[nomination.id] = nomination.statement ?? '';
+      }
+    }
+  } catch (reason) {
+    error.value = errorMessage(reason);
   } finally {
     loading.value = false;
   }
 }
-
+async function perform(action: () => Promise<unknown>, message: string): Promise<void> {
+  busy.value = true;
+  error.value = '';
+  success.value = '';
+  try {
+    await action();
+    success.value = message;
+    await load();
+  } catch (reason) {
+    error.value = errorMessage(reason);
+  } finally {
+    busy.value = false;
+  }
+}
+function toIso(value: string): string {
+  return new Date(value).toISOString();
+}
+async function saveWindow(): Promise<void> {
+  if (!hasAuthorityContract.value || !opensAt.value || !closesAt.value) {
+    error.value = labels.value.missingAuthority;
+    return;
+  }
+  await perform(() => configureElectionNominationWindow(electionId, {
+    opens_at: toIso(opensAt.value),
+    closes_at: toIso(closesAt.value),
+    rule_set_version: election.value!.rule_set_version!,
+    rule_set_digest: election.value!.rule_set_digest!,
+    authority_reference: election.value!.authority_reference!,
+  }), 'Nomination window saved.');
+}
+async function openWindow(): Promise<void> {
+  if (!nominationWindow.value) return;
+  await perform(() => openElectionNominationWindow(electionId, nominationWindow.value!.version), 'Nomination window opened.');
+}
+async function closeWindow(): Promise<void> {
+  if (!nominationWindow.value || closeReason.value.trim().length < 5) return;
+  await perform(() => closeElectionNominationWindow(electionId, nominationWindow.value!.version, closeReason.value), 'Nomination window closed.');
+}
+async function submitNomination(): Promise<void> {
+  const personId = Number(candidatePersonId.value);
+  if (!Number.isSafeInteger(personId) || personId < 1) {
+    error.value = 'Enter a valid canonical Person ID.';
+    return;
+  }
+  await perform(() => submitElectionNomination(electionId, {
+    candidate_person_id: personId,
+    idempotency_key: crypto.randomUUID(),
+    statement: nominationStatement.value.trim() || undefined,
+  }), 'Nomination submitted and receipt persisted.');
+  candidatePersonId.value = '';
+  nominationStatement.value = '';
+}
+async function correctNomination(submissionId: number): Promise<void> {
+  const statement = correctionStatements.value[submissionId] ?? '';
+  const reason = correctionReasons.value[submissionId] ?? '';
+  await perform(() => correctElectionNomination(electionId, submissionId, statement, reason), 'Correction event recorded.');
+}
+async function withdrawNomination(submissionId: number): Promise<void> {
+  const reason = withdrawalReasons.value[submissionId] ?? '';
+  await perform(() => withdrawElectionNomination(electionId, submissionId, reason), 'Withdrawal event recorded.');
+}
+async function acceptConsent(candidateId: number): Promise<void> {
+  await perform(() => recordElectionCandidateConsent(electionId, candidateId), 'Candidate consent recorded.');
+}
+async function saveDeclarations(candidateId: number): Promise<void> {
+  let declarations: Readonly<Record<string, unknown>>;
+  try {
+    const parsed: unknown = JSON.parse(declarationsJson.value[candidateId] ?? '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Declarations must be a JSON object.');
+    declarations = parsed as Readonly<Record<string, unknown>>;
+  } catch (reason) {
+    error.value = errorMessage(reason);
+    return;
+  }
+  await perform(() => recordElectionCandidateDeclarations(electionId, candidateId, declarations), 'Declaration snapshot persisted.');
+}
+async function attachEvidence(candidateId: number): Promise<void> {
+  const fileId = Number(evidenceFileIds.value[candidateId]);
+  if (!Number.isSafeInteger(fileId) || fileId < 1) {
+    error.value = 'Enter a valid published tenant file ID.';
+    return;
+  }
+  await perform(() => attachElectionCandidateEvidence(
+    electionId, candidateId, fileId, evidenceTypes.value[candidateId] ?? 'qualification',
+  ), 'Evidence reference attached.');
+}
+async function decide(candidate: ElectionCandidate): Promise<void> {
+  const evidenceIds = decisionEvidence.value[candidate.id] ?? [];
+  await perform(() => decideElectionCandidateEligibility(electionId, candidate.id, {
+    expected_version: candidate.version,
+    outcome: decisionOutcomes.value[candidate.id] ?? 'eligible',
+    rationale: decisionRationales.value[candidate.id] ?? '',
+    evidence_ids: evidenceIds,
+  }), 'Eligibility decision persisted with evidence.');
+}
+function toggleEvidence(candidateId: number, evidenceId: number, checked: boolean): void {
+  const current = decisionEvidence.value[candidateId] ?? [];
+  decisionEvidence.value[candidateId] = checked
+    ? [...new Set([...current, evidenceId])]
+    : current.filter((id) => id !== evidenceId);
+}
 onMounted(load);
 </script>
 
@@ -114,71 +306,140 @@ onMounted(load);
       </div>
       <div class="heading-actions">
         <RouterLink class="button button-quiet" to="/admin/elections">← {{ labels.back }}</RouterLink>
-        <button class="button button-quiet" type="button" @click="language = language === 'en' ? 'am' : 'en'">
-          {{ language === 'en' ? 'አማርኛ' : 'English' }}
-        </button>
-        <button class="button button-primary" type="button" :disabled="loading" @click="load">{{ labels.refresh }}</button>
+        <button class="button button-quiet" type="button" @click="language = language === 'en' ? 'am' : 'en'">{{ language === 'en' ? 'አማርኛ' : 'English' }}</button>
+        <button class="button button-primary" type="button" :disabled="loading || busy" @click="load">{{ labels.refresh }}</button>
       </div>
     </header>
 
-    <p class="readonly-notice"><strong>{{ labels.readOnly }}</strong></p>
+    <p class="readonly-notice">{{ labels.viewOnly }}</p>
+    <p v-if="error" class="state-message state-error" role="alert">{{ error }}</p>
+    <p v-if="success" class="state-message state-success" role="status">{{ success }}</p>
+    <div v-if="loading" class="state-message" role="status">{{ labels.loading }}</div>
 
-    <section class="candidate-card" aria-label="Candidate register">
-      <div class="register-heading">
-        <h2>{{ labels.records }}</h2>
-        <span class="record-count">{{ candidates.length }}</span>
-      </div>
-      <div class="candidate-filters">
-        <label class="field-label" for="candidate-search">{{ labels.search }}</label>
-        <input id="candidate-search" v-model="search" class="field" type="search" autocomplete="off">
-        <label class="field-label" for="candidate-status">{{ labels.status }}</label>
-        <select id="candidate-status" v-model="statusFilter" class="field">
-          <option value="all">{{ labels.all }}</option>
-          <option v-for="status in statuses" :key="status" :value="status">{{ pretty(status) }}</option>
-        </select>
-      </div>
+    <template v-else>
+      <section class="candidate-card">
+        <div class="register-heading"><h2>{{ labels.window }}</h2><span class="status-pill">{{ pretty(nominationWindow?.status ?? 'not_configured') }}</span></div>
+        <p v-if="!hasAuthorityContract" class="state-message state-error">{{ labels.missingAuthority }}</p>
+        <dl v-if="nominationWindow" class="candidate-metadata">
+          <div><dt>{{ labels.opens }}</dt><dd>{{ nominationWindow.opens_at }}</dd></div>
+          <div><dt>{{ labels.closes }}</dt><dd>{{ nominationWindow.closes_at }}</dd></div>
+          <div><dt>Rule set</dt><dd>{{ nominationWindow.rule_set_version }} · v{{ nominationWindow.version }}</dd></div>
+          <div><dt>Authority</dt><dd>{{ nominationWindow.authority_reference }}</dd></div>
+        </dl>
+        <div v-if="!nominationWindow || nominationWindow.status === 'draft'" class="form-grid">
+          <label>{{ labels.opens }}<input v-model="opensAt" class="field" type="datetime-local" required></label>
+          <label>{{ labels.closes }}<input v-model="closesAt" class="field" type="datetime-local" required></label>
+          <button class="button button-primary" :disabled="busy || !hasAuthorityContract" @click="saveWindow">{{ labels.configure }}</button>
+          <button v-if="nominationWindow?.status === 'draft'" class="button button-primary" :disabled="busy" @click="openWindow">{{ labels.open }}</button>
+        </div>
+        <div v-if="nominationWindow?.status === 'open'" class="form-grid">
+          <label>{{ labels.closeReason }}<input v-model="closeReason" class="field" minlength="5" maxlength="2000" required></label>
+          <button class="button button-danger" :disabled="busy || closeReason.trim().length < 5" @click="closeWindow">{{ labels.close }}</button>
+        </div>
+      </section>
 
-      <div v-if="loading" class="state-message" role="status">{{ labels.loading }}</div>
-      <div v-else-if="error" class="state-message state-error" role="alert">{{ error }}</div>
-      <div v-else-if="filtered.length === 0" class="state-message">{{ labels.none }}</div>
-      <div v-else class="candidate-list">
+      <section class="candidate-card">
+        <h2>{{ labels.nomination }}</h2>
+        <p class="subtitle">Submission is accepted only for an active canonical Person and an authorized shareholder identity while the API confirms the authoritative window is open.</p>
+        <div class="form-grid">
+          <label>{{ labels.personId }}<input v-model="candidatePersonId" class="field" type="number" min="1" step="1" required></label>
+          <label>{{ labels.statement }}<textarea v-model="nominationStatement" class="field" rows="3" maxlength="10000"></textarea></label>
+          <button class="button button-primary" :disabled="busy || nominationWindow?.status !== 'open'" @click="submitNomination">{{ labels.submit }}</button>
+        </div>
+      </section>
+
+      <section class="candidate-card">
+        <div class="register-heading"><h2>{{ labels.records }}</h2><span class="record-count">{{ candidates.length }}</span></div>
+        <div class="candidate-filters">
+          <label>{{ labels.search }}<input v-model="search" class="field" type="search"></label>
+          <label>{{ labels.status }}<select v-model="statusFilter" class="field"><option value="all">{{ labels.all }}</option><option v-for="status in statuses" :key="status" :value="status">{{ pretty(status) }}</option></select></label>
+        </div>
+        <div v-if="filtered.length === 0" class="state-message">{{ labels.none }}</div>
         <article v-for="candidate in filtered" :key="candidate.id" class="candidate-row">
           <div class="candidate-primary">
-            <div>
-              <strong>{{ displayName(candidate) }}</strong>
-              <p>{{ candidate.person?.public_id || `#${candidate.person_id}` }}</p>
-            </div>
-            <span class="status-pill tone-neutral">{{ pretty(candidate.status) }}</span>
+            <div><strong>{{ displayName(candidate) }}</strong><p>{{ candidate.person?.public_id || `Person #${candidate.person_id}` }} · {{ pretty(candidate.status) }}</p></div>
+            <button class="button button-quiet" @click="expandedCandidate = expandedCandidate === candidate.id ? null : candidate.id">{{ expandedCandidate === candidate.id ? 'Hide' : labels.details }}</button>
           </div>
           <dl class="candidate-metadata">
             <div><dt>{{ labels.consent }}</dt><dd>{{ pretty(candidate.consent_status) }}</dd></div>
-            <div><dt>{{ labels.nomination }}</dt><dd>{{ candidate.nominations.length }}</dd></div>
-            <div><dt>{{ labels.decision }}</dt><dd>{{ latestDecision(candidate) }}</dd></div>
+            <div><dt>Nominations</dt><dd>{{ candidate.nominations.length }}</dd></div>
             <div><dt>{{ labels.evidence }}</dt><dd>{{ candidate.evidence.length }}</dd></div>
+            <div><dt>{{ labels.review }}</dt><dd>{{ pretty(candidate.decisions[candidate.decisions.length - 1]?.outcome) }}</dd></div>
           </dl>
+
+          <div v-if="expandedCandidate === candidate.id" class="candidate-details">
+            <section class="operation-panel">
+              <h3>{{ labels.consent }}</h3>
+              <button class="button button-primary" :disabled="busy || candidate.consent_status !== 'pending' || !candidate.nominations.length" @click="acceptConsent(candidate.id)">{{ labels.accept }}</button>
+              <p class="help-text">Direct consent is accepted only from the authenticated account directly linked to this candidate's canonical Person record.</p>
+            </section>
+
+            <section class="operation-panel">
+              <h3>{{ labels.declarations }}</h3>
+              <textarea v-model="declarationsJson[candidate.id]" class="field code-field" rows="6" spellcheck="false"></textarea>
+              <button class="button button-primary" :disabled="busy || !candidate.nominations.length" @click="saveDeclarations(candidate.id)">{{ labels.saveDeclarations }}</button>
+            </section>
+
+            <section class="operation-panel">
+              <h3>{{ labels.evidence }}</h3>
+              <div class="form-grid">
+                <label>{{ labels.fileId }}<input v-model="evidenceFileIds[candidate.id]" class="field" type="number" min="1" step="1"></label>
+                <label>{{ labels.evidenceType }}<select v-model="evidenceTypes[candidate.id]" class="field"><option value="identity">Identity</option><option value="qualification">Qualification</option><option value="declaration">Declaration</option><option value="consent">Consent</option><option value="other">Other</option></select></label>
+                <button class="button button-primary" :disabled="busy" @click="attachEvidence(candidate.id)">{{ labels.attach }}</button>
+              </div>
+              <ul><li v-for="item in candidate.evidence" :key="item.id">#{{ item.id }} · {{ pretty(item.evidence_type) }} · {{ item.attached_at }}</li></ul>
+            </section>
+
+            <section class="operation-panel">
+              <h3>{{ labels.review }}</h3>
+              <label>{{ labels.outcome }}<select v-model="decisionOutcomes[candidate.id]" class="field"><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="deferred_unresolved">Deferred / unresolved</option></select></label>
+              <label>{{ labels.rationale }}<textarea v-model="decisionRationales[candidate.id]" class="field" rows="3" minlength="5" maxlength="2000"></textarea></label>
+              <fieldset><legend>Select candidate evidence supporting this decision</legend>
+                <label v-for="item in candidate.evidence" :key="item.id" class="check-row"><input type="checkbox" :checked="(decisionEvidence[candidate.id] ?? []).includes(item.id)" @change="toggleEvidence(candidate.id, item.id, ($event.target as HTMLInputElement).checked)"> #{{ item.id }} · {{ pretty(item.evidence_type) }}</label>
+              </fieldset>
+              <button class="button button-primary" :disabled="busy || candidate.consent_status !== 'accepted' || !decisionEvidence[candidate.id]?.length || ['eligible','ineligible'].includes(candidate.status)" @click="decide(candidate)">{{ labels.decide }}</button>
+              <p class="help-text">The API verifies committee authority, conflict-of-interest restrictions, evidence ownership, rule-set integrity and candidate version before recording a decision.</p>
+            </section>
+
+            <section v-for="nomination in candidate.nominations" :key="nomination.id" class="operation-panel">
+              <h3>Nomination #{{ nomination.id }} · {{ pretty(nomination.status) }}</h3>
+              <label>{{ labels.statement }}<textarea v-model="correctionStatements[nomination.id]" class="field" rows="2" maxlength="10000"></textarea></label>
+              <label>{{ labels.correctionReason }}<input v-model="correctionReasons[nomination.id]" class="field" minlength="5" maxlength="2000"></label>
+              <button class="button button-quiet" :disabled="busy || nominationWindow?.status !== 'open'" @click="correctNomination(nomination.id)">{{ labels.correct }}</button>
+              <label>{{ labels.withdrawalReason }}<input v-model="withdrawalReasons[nomination.id]" class="field" minlength="5" maxlength="2000"></label>
+              <button class="button button-danger" :disabled="busy" @click="withdrawNomination(nomination.id)">{{ labels.withdraw }}</button>
+            </section>
+          </div>
         </article>
-      </div>
-    </section>
+      </section>
+    </template>
   </main>
 </template>
 
 <style scoped>
-.candidate-workspace { display: grid; gap: 1.25rem; padding: clamp(1rem, 2vw, 2rem); color: var(--color-text, #20252b); }
-.workspace-heading, .register-heading, .candidate-primary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.workspace-heading h1 { margin: .2rem 0; }
-.eyebrow { margin: 0; font-size: .72rem; font-weight: 700; letter-spacing: .09em; opacity: .68; }
-.subtitle, .candidate-primary p { margin: .35rem 0 0; color: var(--color-text-muted, #68717b); }
-.heading-actions, .candidate-filters { display: flex; align-items: end; gap: .65rem; flex-wrap: wrap; }
-.candidate-card { border: 1px solid var(--color-border, #dce1e6); border-radius: 1rem; padding: 1.1rem; background: var(--color-surface, #fff); }
-.candidate-filters { margin: 1rem 0; }
-.candidate-filters label { display: block; }
-.field { min-width: min(16rem, 100%); }
-.candidate-list { display: grid; gap: .75rem; }
-.candidate-row { border: 1px solid var(--color-border, #e1e5e9); border-radius: .75rem; padding: 1rem; }
-.candidate-metadata { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: .9rem 0 0; }
-.candidate-metadata div { min-width: 7rem; }
-.candidate-metadata dt { color: var(--color-text-muted, #68717b); font-size: .78rem; }
-.candidate-metadata dd { margin: .2rem 0 0; font-weight: 650; }
-.record-count { border-radius: 99px; padding: .25rem .7rem; background: var(--color-surface-muted, #f0f2f4); }
-@media (max-width: 640px) { .workspace-heading, .candidate-primary { align-items: flex-start; flex-direction: column; } .candidate-metadata { gap: .8rem; } }
+.candidate-workspace { display:grid; gap:1.1rem; padding:clamp(1rem,2vw,2rem); color:var(--color-text,#20252b); }
+.workspace-heading,.register-heading,.candidate-primary { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.workspace-heading h1 { margin:.2rem 0; }
+.eyebrow { margin:0; font-size:.72rem; font-weight:700; letter-spacing:.09em; opacity:.68; }
+.subtitle,.candidate-primary p,.help-text { margin:.35rem 0 0; color:var(--color-text-muted,#68717b); }
+.heading-actions,.candidate-filters,.form-grid { display:flex; align-items:end; gap:.75rem; flex-wrap:wrap; }
+.candidate-card { border:1px solid var(--color-border,#dce1e6); border-radius:1rem; padding:1.1rem; background:var(--color-surface,#fff); }
+.candidate-filters { margin:1rem 0; }
+.candidate-filters label,.form-grid label,.operation-panel label { display:grid; gap:.35rem; flex:1 1 14rem; }
+.field { width:100%; min-width:0; }
+.candidate-row { border:1px solid var(--color-border,#e1e5e9); border-radius:.75rem; padding:1rem; margin-top:.75rem; }
+.candidate-metadata { display:flex; gap:1.5rem; flex-wrap:wrap; margin:.9rem 0 0; }
+.candidate-metadata div { min-width:7rem; }
+.candidate-metadata dt { color:var(--color-text-muted,#68717b); font-size:.78rem; }
+.candidate-metadata dd { margin:.2rem 0 0; font-weight:650; }
+.record-count { border-radius:99px; padding:.25rem .7rem; background:var(--color-surface-muted,#f0f2f4); }
+.candidate-details { display:grid; gap:.8rem; margin-top:1rem; }
+.operation-panel { display:grid; gap:.7rem; padding:1rem; border:1px solid var(--color-border,#e1e5e9); border-radius:.75rem; }
+.operation-panel h3 { margin:0; }
+.code-field { font-family:ui-monospace,monospace; }
+.check-row { display:flex!important; align-items:center; gap:.6rem!important; margin:.35rem 0; }
+.state-message { padding:.8rem; border-radius:.65rem; background:var(--color-surface-muted,#f0f2f4); }
+.state-error { color:var(--color-danger,#a32626); }
+.state-success { color:var(--color-success,#176b3a); }
+@media(max-width:640px) { .workspace-heading,.candidate-primary { align-items:flex-start; flex-direction:column; } .candidate-metadata { gap:.8rem; } }
 </style>
