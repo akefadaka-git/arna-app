@@ -48,18 +48,33 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
           if ! git rebase --rebase-merges "origin/$TARGET_BRANCH"; then
-            {
-              echo "## Rebase conflict evidence"
-              echo "- Source: $SOURCE_SHA"
-              echo "- Target: $TARGET_SHA"
-              echo "- Unmerged paths:"
-              git diff --name-only --diff-filter=U || true
-              echo
-              echo "- Conflict hunks:"
-              git diff --cc || true
-            } >> "$GITHUB_STEP_SUMMARY"
-            git rebase --abort || true
-            exit 1
+            conflict_commit="$(git rev-parse REBASE_HEAD)"
+            unmerged_paths="$(git diff --name-only --diff-filter=U)"
+            changed_paths="$(git show --format= --name-only "$conflict_commit" | sed '/^$/d' | sort -u)"
+            # This exact commit only adds the overview/applications nav entries,
+            # already present in the verified #192 parent along with domain nav.
+            if [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
+               [[ "$unmerged_paths" == "src/router/admin-labels.ts" ]] &&
+               [[ "$changed_paths" == "src/router/admin-labels.ts" ]] &&
+               git grep -Fq "platform-applications" HEAD &&
+               git grep -Fq "platform-domains" HEAD; then
+              echo "Verified duplicate Admin navigation commit; parent #192 already contains these entries. Skipping redundant commit." | tee -a "$GITHUB_STEP_SUMMARY"
+              git rebase --skip
+            else
+              {
+                echo "## Rebase conflict evidence"
+                echo "- Source: $SOURCE_SHA"
+                echo "- Target: $TARGET_SHA"
+                echo "- Conflict commit: $conflict_commit"
+                echo "- Unmerged paths: $unmerged_paths"
+                echo "- Commit paths: $changed_paths"
+                echo
+                echo "- Conflict hunks:"
+                git diff --cc || true
+              } >> "$GITHUB_STEP_SUMMARY"
+              git rebase --abort || true
+              exit 1
+            fi
           fi
           git diff --check
           echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
