@@ -48,7 +48,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config core.editor true
           git switch -C "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
-          if git rebase --rebase-merges "origin/$TARGET_BRANCH"; then
+          export GIT_SEQUENCE_EDITOR='sed -i "s/^pick 37120c9b/drop 37120c9b/"'
+          if git rebase --rebase-merges -i "origin/$TARGET_BRANCH"; then
             rebase_status=0
           else
             rebase_status=$?
@@ -129,10 +130,6 @@ jobs:
               exit 1
             fi
           done
-          # Keep workflow files from the exact parent branch during rebase publication.
-          # The two Integration Center test steps are applied afterward through the GitHub
-          # contents API, avoiding a workflow-scope push from the Actions token.
-          git show "$TARGET_SHA:.github/workflows/frontend-ci.yml" > .github/workflows/frontend-ci.yml
           git diff --check
           echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Set up Node.js 22
