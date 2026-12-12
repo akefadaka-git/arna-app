@@ -75,9 +75,8 @@ jobs:
               fi
             elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git diff --cc -- src/router/routes-admin.ts | grep -Fq "admin-platform-integrations"; then
               python3 - <<'PY'
-          import os, re, subprocess, sys
+          import os, re, subprocess
           from pathlib import Path
-          commit = sys.argv[1]
           source = subprocess.check_output(["git", "show", f"origin/{os.environ['SOURCE_BRANCH']}:src/router/routes-admin.ts"], text=True)
           target_path = Path("src/router/routes-admin.ts")
           target = target_path.read_text()
