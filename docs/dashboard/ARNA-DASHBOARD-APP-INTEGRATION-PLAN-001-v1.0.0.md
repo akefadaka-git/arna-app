@@ -155,3 +155,10 @@ No implementation PR is created or merged by this document. A3 begins only after
 - API main: https://github.com/akefadaka-git/arna-api/commit/e8e4c4a68b3e67c9f4bf2dfb4bfdde214cc39f2f
 - Canonical API master plan: https://github.com/akefadaka-git/arna-api/blob/docs/dashboard-a1-a2-master-plan-2026-12-12/docs/dashboard/ARNA-DASHBOARD-MASTER-IMPLEMENTATION-PLAN-001-v1.0.0.md
 - API A1/A2 audit: https://github.com/akefadaka-git/arna-api/blob/docs/dashboard-a1-a2-master-plan-2026-12-12/docs/dashboard/ARNA-DASHBOARD-A1-A2-REPOSITORY-AUDIT-2026-12-12.md
+
+
+## 10. Current-main recursive manifest refresh (December 12)
+
+The App recursive Git tree was fetched from exact current main `229e397e8a82814d8198c9226108b90e66b159ab`; GitHub reports `truncated=false`, 803 entries and 630 blob objects. The complete path/object-SHA manifest is committed at `docs/dashboard/manifests/arna-app-main-229e397e8a82814d8198c9226108b90e66b159ab.tsv`.
+
+The route/page source is concentrated in `src/router/routes-*.ts`, `src/router/pages/`, and feature-specific directories. This confirms the path manifest but does not yet constitute a complete route-guard, page-to-API, widget, and domain ownership crosswalk. A2 remains OPEN/PARTIAL until the API and App source evidence is reconciled together.
