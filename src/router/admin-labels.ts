@@ -279,7 +279,7 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'platform-integrations',
     label: 'የመድረክ ውህደቶች',
     to: '/admin/integrations',
-    icon: 'workflow',
+    icon: 'link-2',
     permission: 'platform.integrations.read',
   },
   {
