@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -25,6 +25,8 @@ const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
 const slots = useSlots();
 const menuOpen = ref(false);
+const menuToggle = ref<HTMLButtonElement | null>(null);
+const navigationPanel = ref<HTMLElement | null>(null);
 const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
@@ -33,6 +35,7 @@ const copy = computed(() => props.locale === 'en' ? {
   switchLocale: 'Switch language to Amharic',
   openMenu: 'Open navigation menu',
   closeMenu: 'Close navigation menu',
+  languageTarget: 'EN',
 } : {
   navigation: 'ዋና አሰሳ',
   verification: 'ሰነድ ማረጋገጫ',
@@ -40,6 +43,7 @@ const copy = computed(() => props.locale === 'en' ? {
   switchLocale: 'ወደ እንግሊዝኛ ቀይር',
   openMenu: 'የአሰሳ ምናሌ ክፈት',
   closeMenu: 'የአሰሳ ምናሌ ዝጋ',
+  languageTarget: 'እንግሊዝኛ',
 });
 function label(value: Partial<Record<CorporateLocale, string>>): string {
   return value[props.locale] || '';
@@ -60,31 +64,67 @@ function isInternal(href: string): boolean { return (href.startsWith('/') && !hr
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
 }
-watch(() => route.fullPath, () => { menuOpen.value = false; });
+function closeMenu(restoreFocus = false): void {
+  if (!menuOpen.value) return;
+  menuOpen.value = false;
+  if (restoreFocus) {
+    void nextTick(() => menuToggle.value?.focus());
+  }
+}
+function onDocumentPointerDown(event: PointerEvent): void {
+  if (!menuOpen.value) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (menuToggle.value?.contains(target) || navigationPanel.value?.contains(target)) return;
+  closeMenu();
+}
+function onDocumentKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && menuOpen.value) {
+    event.preventDefault();
+    closeMenu(true);
+  }
+}
+function openMenu(): void {
+  menuOpen.value = true;
+  void nextTick(() => {
+    navigationPanel.value?.querySelector<HTMLElement>('a[href], button:not([disabled])')?.focus();
+  });
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocumentPointerDown);
+  document.addEventListener('keydown', onDocumentKeyDown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown);
+  document.removeEventListener('keydown', onDocumentKeyDown);
+});
+watch(() => route.fullPath, () => { closeMenu(); });
 </script>
 
 <template>
   <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
-      <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="menuOpen = false">
+      <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="closeMenu()">
         <AranaBrand :locale="locale" />
       </RouterLink>
       <button
         v-if="corporate"
         type="button"
         class="public-site-layout__menu-toggle"
+        ref="menuToggle"
         :aria-expanded="menuOpen"
+        aria-haspopup="true"
         aria-controls="public-site-navigation-panel"
         :aria-label="menuOpen ? copy.closeMenu : copy.openMenu"
-        @click="menuOpen = !menuOpen"
+        @click="menuOpen ? closeMenu() : openMenu()"
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }">
+      <div id="public-site-navigation-panel" ref="navigationPanel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
-            <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+            <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer" @click="closeMenu()">{{ label(item.label) }}</a>
           </template>
         </nav>
         <slot v-else name="navigation" />
@@ -94,7 +134,8 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
         </nav>
       </div>
       <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher" @click="emit('switch-locale')">
-        {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
+        <span aria-hidden="true">{{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}</span>
+        <span>{{ copy.languageTarget }}</span>
       </button>
       <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher">
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
@@ -116,7 +157,7 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
 .public-site-layout__header a:hover{text-decoration:underline;text-decoration-color:var(--arna-public-action);text-underline-offset:.4em}
 .public-site-layout__header a:focus-visible,.public-site-layout__menu-toggle:focus-visible,.public-site-layout__locale:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
 .public-site-layout__utility-navigation{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.public-site-layout__utility-navigation a{display:inline-flex;align-items:center;min-height:2.7rem;padding:.45rem .7rem;border-radius:.65rem}
-.public-site-layout__locale{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:2.7rem;padding:.55rem 1rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:var(--arna-public-page-surface);color:var(--arna-public-text-primary);font:inherit;font-size:.86rem;font-weight:750;cursor:pointer;box-shadow:0 4px 14px rgb(20 38 52 / 5%)}
+.public-site-layout__locale{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;flex:0 0 auto;min-height:2.7rem;padding:.55rem 1rem;border:1px solid var(--arna-public-border-strong);border-radius:999px;background:var(--arna-public-page-surface);color:var(--arna-public-text-primary);font:inherit;font-size:.86rem;font-weight:750;cursor:pointer;box-shadow:0 4px 14px rgb(20 38 52 / 5%)}
 .public-site-layout__menu-toggle{display:none;justify-self:end;place-items:center;width:2.8rem;height:2.8rem;border:1px solid var(--arna-public-border-subtle);border-radius:.85rem;background:var(--arna-public-page-surface);color:var(--arna-public-text-primary);font-size:1.25rem;cursor:pointer}
 @media(max-width:980px){
  .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto auto;gap:.65rem}
