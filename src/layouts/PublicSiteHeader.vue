@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useSlots, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -25,6 +25,8 @@ const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
 const slots = useSlots();
 const menuOpen = ref(false);
+const menuToggleRef = ref<HTMLButtonElement | null>(null);
+const navigationPanelRef = ref<HTMLDivElement | null>(null);
 const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
@@ -60,13 +62,57 @@ function isInternal(href: string): boolean { return (href.startsWith('/') && !hr
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
 }
-watch(() => route.fullPath, () => { menuOpen.value = false; });
+function closeMenu(restoreFocus = false): void {
+  if (!menuOpen.value) return;
+  menuOpen.value = false;
+  if (restoreFocus) {
+    void nextTick(() => {
+      if (menuToggleRef.value?.isConnected) menuToggleRef.value.focus();
+    });
+  }
+}
+
+function onNavigationPanelClick(event: MouseEvent): void {
+  const target = event.target;
+  if (target instanceof Element && target.closest('a')) closeMenu();
+}
+
+function onDocumentPointerDown(event: PointerEvent): void {
+  if (!menuOpen.value) return;
+  const target = event.target;
+  if (!(target instanceof Node)) return;
+  if (navigationPanelRef.value?.contains(target) || menuToggleRef.value?.contains(target)) return;
+  closeMenu();
+}
+
+function onDocumentKeydown(event: KeyboardEvent): void {
+  if (!menuOpen.value || event.key !== 'Escape') return;
+  event.preventDefault();
+  closeMenu(true);
+}
+
+watch(menuOpen, (isOpen) => {
+  if (isOpen) {
+    document.addEventListener('pointerdown', onDocumentPointerDown);
+    document.addEventListener('keydown', onDocumentKeydown);
+  } else {
+    document.removeEventListener('pointerdown', onDocumentPointerDown);
+    document.removeEventListener('keydown', onDocumentKeydown);
+  }
+});
+
+watch(() => route.fullPath, () => { closeMenu(); });
+
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown);
+  document.removeEventListener('keydown', onDocumentKeydown);
+});
 </script>
 
 <template>
   <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
-      <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="menuOpen = false">
+      <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="closeMenu()">
         <AranaBrand :locale="locale" />
       </RouterLink>
       <button
@@ -75,12 +121,13 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
         class="public-site-layout__menu-toggle"
         :aria-expanded="menuOpen"
         aria-controls="public-site-navigation-panel"
+        ref="menuToggleRef"
         :aria-label="menuOpen ? copy.closeMenu : copy.openMenu"
         @click="menuOpen = !menuOpen"
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }">
+      <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="onNavigationPanelClick">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
