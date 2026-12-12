@@ -609,7 +609,12 @@ td small { display: block; margin-top: .2rem; color: var(--arna-color-text-terti
 .integration-registration-form .wide { grid-column: 1 / -1; }
 .integration-registration-form input, .integration-registration-form select, .integration-reason input { min-width: 0; min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 .integration-registration-form button, .integration-actions button { min-height: 42px; padding: .4rem .8rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); cursor: pointer; }
-.integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }\n.provider-adapters { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--arna-color-border-subtle); }\n.provider-adapters h3 { margin: 0; font-size: 1rem; }\n.provider-adapters select { min-height: 40px; max-width: 14rem; }\n.health-history { margin: .5rem 0 0; padding-inline-start: 1.2rem; font-size: .8rem; }\n.health-history small { display: block; overflow-wrap: anywhere; }
+.integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.provider-adapters { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--arna-color-border-subtle); }
+.provider-adapters h3 { margin: 0; font-size: 1rem; }
+.provider-adapters select { min-height: 40px; max-width: 14rem; }
+.health-history { margin: .5rem 0 0; padding-inline-start: 1.2rem; font-size: .8rem; }
+.health-history small { display: block; overflow-wrap: anywhere; }
 .monitoring-controls { min-width: 15rem; }
 .monitoring-controls label { display: flex; align-items: center; gap: .45rem; margin: .35rem 0; color: var(--arna-color-text-secondary); font-size: .85rem; }
 .monitoring-controls select { min-height: 36px; max-width: 10rem; }
