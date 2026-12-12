@@ -421,4 +421,29 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
   });
 
+
+  test('dismisses the public mobile menu accessibly and restores focus on Escape', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(baseUrl);
+    const toggle = page.getByRole('button', { name: 'Open navigation menu' });
+    const panel = page.locator('#public-site-navigation-panel');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByTestId('public-language-switcher')).toContainText('EN');
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const firstNavigationLink = panel.locator('a[href]').first();
+    await expect(firstNavigationLink).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('#hero-title').click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+
 });
