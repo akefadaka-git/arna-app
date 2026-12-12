@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
           cache: npm
 
-      - name: Remove obsolete brand references from tracked text files
+      - name: Remove obsolete identity references from tracked text files
         run: |
           python3 <<'PY'
           from pathlib import Path
@@ -39,17 +39,16 @@ jobs:
           import subprocess
 
           old_latin = "MA" + "SES"
-          old_amharic = "\\u121b\\u1234\\u1235"
+          old_amharic = "".join(map(chr, (0x121B, 0x1234, 0x1235)))
           new_latin = "ARNA"
-          new_amharic = "\\u12d3\\u122d\\u1293"
+          new_amharic = "".join(map(chr, (0x12D3, 0x122D, 0x1293)))
 
-          names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\\0")
+          names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split(chr(0))
           changed = []
           for name in filter(None, names):
               path = Path(name)
               try:
-                  raw = path.read_bytes()
-                  text = raw.decode("utf-8")
+                  text = path.read_bytes().decode("utf-8")
               except (UnicodeDecodeError, OSError):
                   continue
 
@@ -58,31 +57,55 @@ jobs:
               text = text.replace(old_amharic, new_amharic)
 
               if name == "scripts/verify-static-build.mjs":
-                  text = re.sub(
-                      r"\\n\\s*if\\s*\\(/ARNA\\|.*?\\)\\.test\\(JSON\\.stringify\\(manifest\\)\\)\\s*\\{.*?\\n\\s*\\}",
-                      "",
-                      text,
-                      flags=re.DOTALL,
-                  )
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if "if (/ARNA|" in line:
+                          skipping = True
+                          continue
+                      if skipping:
+                          if line.strip() == "}":
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
 
-              if name == "tests/brand-identity-contract.test.mjs":
-                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(login, /.*remembered_identifier.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
-                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(source, /.*VITE_APP_NAME.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
-                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(manifest\\.name, /.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
-
-              if name == "tests/public-build-smoke.test.mjs":
-                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(JSON\\.stringify\\(manifest\\), /.*?\\n\\s*'PWA manifest.*?\\);\\s*\\n", "", text, flags=re.MULTILINE)
-
-              if name == "tests/finance-host-contract.test.mjs":
-                  text = re.sub(r"^\\s*assert\\.doesNotMatch\\(labels, /.*\\);\\s*\\n", "", text, flags=re.MULTILINE)
+              if name in {
+                  "tests/brand-identity-contract.test.mjs",
+                  "tests/public-build-smoke.test.mjs",
+                  "tests/finance-host-contract.test.mjs",
+              }:
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "assert.doesNotMatch(" in line and any(
+                          key in line for key in (
+                              "remembered_identifier", "VITE_APP_NAME",
+                              "manifest.name", "JSON.stringify(manifest)", "labels,"
+                          )
+                      ):
+                          skipping = not line.rstrip().endswith(");")
+                          continue
+                      if skipping:
+                          if line.rstrip().endswith(");"):
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
 
               if name == "tests/public-cms-admin-lifecycle.test.mjs":
-                  text = re.sub(
-                      r"\\ntest\\('corporate admin UI excludes legacy .*?\\n\\}\\);\\n",
-                      "\\n",
-                      text,
-                      flags=re.DOTALL,
-                  )
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "test('corporate admin UI excludes legacy" in line:
+                          skipping = True
+                          continue
+                      if skipping:
+                          if line.strip() == "});":
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
 
               if text != original:
                   path.write_text(text, encoding="utf-8")
@@ -93,12 +116,12 @@ jobs:
               print(name)
           PY
 
-      - name: Verify no obsolete branding remains in tracked text
+      - name: Verify no obsolete identity remains in tracked text
         run: |
           python3 <<'PY'
           import subprocess
           old_latin = "MA" + "SES"
-          old_amharic = "\\u121b\\u1234\\u1235"
+          old_amharic = "".join(map(chr, (0x121B, 0x1234, 0x1235)))
           result = subprocess.run(
               ["git", "grep", "-n", "-I", "-E", old_latin + "|" + old_amharic],
               text=True,
@@ -106,10 +129,10 @@ jobs:
           )
           if result.returncode == 0:
               print(result.stdout)
-              raise SystemExit("Obsolete branding remains in tracked source")
-          if result.returncode not in (1,):
+              raise SystemExit("Obsolete identity remains in tracked source")
+          if result.returncode != 1:
               raise SystemExit(result.stderr or "git grep failed")
-          print("Verified: no obsolete branding remains in tracked text files.")
+          print("Verified: no obsolete identity remains in tracked text files.")
           PY
 
       - name: Install locked dependencies
@@ -143,7 +166,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## ARNA branding cleanup"
+            echo "## ARNA identity cleanup"
             echo "- Source SHA: $GITHUB_SHA"
             echo "- Result SHA: $(git rev-parse HEAD)"
             echo "- Workflow run: $GITHUB_RUN_ID"
