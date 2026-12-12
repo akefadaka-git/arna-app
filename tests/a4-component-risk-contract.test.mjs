@@ -80,22 +80,24 @@ test('icon-only buttons fail closed in production when the accessible name is ab
   assert.match(source, /:data-accessibility-error="iconOnly && !hasAccessibleName \? 'missing-name' : undefined"/);
 });
 
-test('current Card consumers keep the interactive role opt-in and its keyboard contract intact', () => {
+test('clickable Card uses a semantic group and a separately named native action', () => {
   const cardSource = read('src/components/patterns/Card/Card.vue');
-  assert.match(cardSource, /:role="clickable \? 'button' : undefined"/);
-  assert.match(cardSource, /:tabindex="clickable \? 0 : undefined"/);
-  assert.match(cardSource, /@keydown="onRootKeydown"/);
-  assert.match(cardSource, /event\.key !== 'Enter' && event\.key !== ' '/);
-  assert.match(cardSource, /event\.preventDefault\(\)/);
-  assert.match(cardSource, /target\.closest\([\s\S]*?\[data-no-card-click\]/,
-    'nested interactive descendants must not trigger the Card keyboard action');
+  assert.match(cardSource, /:role="clickable \? 'group' : undefined"/);
+  assert.doesNotMatch(cardSource, /:tabindex=/);
+  assert.doesNotMatch(cardSource, /onRootKeydown|onRootClick/);
+  assert.match(cardSource, /actionLabel\?: string/);
+  assert.match(cardSource, /v-if="clickable && actionLabel\?\.trim\(\)"/);
+  assert.match(cardSource, /<button[\s\S]*?data-testid="card-action"[\s\S]*?@click="onActionClick"/);
+  assert.match(cardSource, /function onActionClick\(event: MouseEvent\): void/);
+  assert.match(cardSource, /emit\('click', event\)/);
+  assert.match(cardSource, /props\.clickable && !props\.actionLabel\?\.trim\(\)/);
 
-  const tagPattern = /<Card\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  const tagPattern = /<Card\\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
   for (const path of vueSources().filter((path) => path !== 'src/components/patterns/Card/Card.vue')) {
     const tags = read(path).match(tagPattern) ?? [];
     for (const tag of tags) {
-      assert.doesNotMatch(tag, /(?:^|\s):?clickable(?:\s|=|>)/,
-        path + ' must not opt into interactive Card mode without a dedicated accessibility review');
+      assert.doesNotMatch(tag, /(?:^|\\s):?clickable(?:\\s|=|>)/,
+        path + ' must not opt into Card action mode without a dedicated accessibility review');
     }
   }
 });
