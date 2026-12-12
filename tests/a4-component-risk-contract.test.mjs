@@ -92,11 +92,11 @@ test('clickable Card uses a semantic group and a separately named native action'
   assert.match(cardSource, /emit\('click', event\)/);
   assert.match(cardSource, /props\.clickable && !props\.actionLabel\?\.trim\(\)/);
 
-  const tagPattern = /<Card\\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+  const tagPattern = /<Card\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
   for (const path of vueSources().filter((path) => path !== 'src/components/patterns/Card/Card.vue')) {
     const tags = read(path).match(tagPattern) ?? [];
     for (const tag of tags) {
-      assert.doesNotMatch(tag, /(?:^|\\s):?clickable(?:\\s|=|>)/,
+      assert.doesNotMatch(tag, /(?:^|\s):?clickable(?:\s|=|>)/,
         path + ' must not opt into Card action mode without a dedicated accessibility review');
     }
   }
