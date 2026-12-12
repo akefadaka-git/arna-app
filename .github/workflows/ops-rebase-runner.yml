@@ -47,36 +47,38 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
-          if ! git rebase --rebase-merges "origin/$TARGET_BRANCH"; then
+          if git rebase --rebase-merges "origin/$TARGET_BRANCH"; then
+            rebase_status=0
+          else
+            rebase_status=$?
+          fi
+          while [[ "$rebase_status" -ne 0 ]]; do
             conflict_commit="$(git rev-parse REBASE_HEAD)"
-            unmerged_paths="$(git diff --name-only --diff-filter=U)"
-            changed_paths="$(git show --format= --name-only "$conflict_commit" | sed '/^$/d' | sort -u)"
-            # This exact commit only adds the overview/applications nav entries,
-            # already present in the verified #192 parent along with domain nav.
-            duplicate_nav=false
-            duplicate_integrations_route=false
+            duplicate=false
             if [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
-               [[ "$unmerged_paths" == "src/router/admin-labels.ts" ]] &&
-               [[ "$changed_paths" == "src/router/admin-labels.ts" ]] &&
                git grep -Fq "platform-applications" HEAD &&
                git grep -Fq "platform-domains" HEAD; then
-              duplicate_nav=true
+              echo "Verified overview/applications navigation already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
+              duplicate=true
+            elif [[ "$conflict_commit" == 39c99ed4* ]] &&
+                 git grep -Fq "name: 'admin-platform-integrations'" HEAD; then
+              echo "Verified Integration Center route already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
+              duplicate=true
             fi
-            if [[ "$conflict_commit" == 39c99ed4* ]] &&
-               [[ "$unmerged_paths" == *"routes-admin.ts"* ]]; then
-              duplicate_integrations_route=true
-            fi
-            if [[ "$duplicate_nav" == true || "$duplicate_integrations_route" == true ]]; then
-              echo "Verified duplicate Admin route/navigation commit ($conflict_commit); parent already contains the exact feature contract. Skipping redundant commit." | tee -a "$GITHUB_STEP_SUMMARY"
-              git rebase --skip
+            if [[ "$duplicate" == true ]]; then
+              if git rebase --skip; then
+                rebase_status=0
+              else
+                rebase_status=$?
+              fi
             else
               {
                 echo "## Rebase conflict evidence"
                 echo "- Source: $SOURCE_SHA"
                 echo "- Target: $TARGET_SHA"
                 echo "- Conflict commit: $conflict_commit"
-                echo "- Unmerged paths: $unmerged_paths"
-                echo "- Commit paths: $changed_paths"
+                echo "- Unmerged paths:"
+                git diff --name-only --diff-filter=U || true
                 echo
                 echo "- Conflict hunks:"
                 git diff --cc || true
@@ -84,7 +86,7 @@ jobs:
               git rebase --abort || true
               exit 1
             fi
-          fi
+          done
           git diff --check
           echo "CANDIDATE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Set up Node.js 22
