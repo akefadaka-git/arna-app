@@ -1,10 +1,30 @@
 name: ARNA isolated MySQL browser SSO
 
 on:
+  # Free GitHub-hosted runner: a push to this dashboard branch starts the
+  # paired-candidate gate without a paid browser automation/dispatch service.
   push:
-    branches: [feat/forced-first-login-password-reset]
+    branches: [feat/dashboard-a3-w0-w1-app-2026-12-13]
     paths:
       - "tests/auth-sso-mysql-browser.spec.mjs"
+      - "tests/integration/arna-auth-sso-seed.php"
+      - "tests/integration/arna-auth-sso-proxy.mjs"
+      - "tests/fixtures/auth-login.html"
+      - "tests/fixtures/auth-login.js"
+      - "src/features/auth/**"
+      - "src/router/**"
+      - "src/layouts/**"
+      - "src/public-site/**"
+      - "public-entry/**"
+      - "workspace-entry/**"
+      - "admin-entry/**"
+      - "finance-entry/**"
+      - "portal-entry/**"
+      - "vite.config.ts"
+      - "src/core/**"
+      - "src/stores/auth.ts"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/arna-auth-sso-browser.yml"
   pull_request:
     branches: [main]
@@ -45,7 +65,7 @@ jobs:
     timeout-minutes: 35
     env:
       API_SHA: 4b6e8595ea2c118a8cf3bd7fbc1f70eaa9d4178d
-      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
+      APP_SHA: ${{ inputs.target_app_sha || (github.event_name == 'push' && '8da519128a6fa045f217a12b8c9cabdb697f6b51') || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
       APP_URL: https://api.maalearna.com.et:8443
@@ -84,7 +104,7 @@ jobs:
       - name: Check out exact App target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.target_app_sha || (github.event_name == 'push' && '8da519128a6fa045f217a12b8c9cabdb697f6b51') || github.event.pull_request.head.sha || github.sha }}
           path: app
           persist-credentials: false
           fetch-depth: 0
