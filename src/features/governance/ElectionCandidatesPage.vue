@@ -282,6 +282,7 @@ async function saveDeclarations(candidateId: number): Promise<void> {
   try {
     const parsed: unknown = JSON.parse(declarationsJson.value[candidateId] ?? '{}');
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Declarations must be a JSON object.');
+    if (Object.keys(parsed).length === 0) throw new Error('Provide at least one candidate declaration.');
     declarations = parsed as Readonly<Record<string, unknown>>;
   } catch (reason) {
     error.value = errorMessage(reason);
@@ -438,7 +439,7 @@ onMounted(load);
             <section class="operation-panel">
               <h3>{{ labels.review }}</h3>
               <label>{{ labels.outcome }}<select v-model="decisionOutcomes[candidate.id]" class="field"><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option><option value="deferred_unresolved">Deferred / unresolved</option></select></label>
-              <label>{{ labels.rationale }}<textarea v-model="decisionRationales[candidate.id]" class="field" rows="3" minlength="5" maxlength="2000"></textarea></label>
+              <label>{{ labels.rationale }}<textarea v-model="decisionRationales[candidate.id]" class="field" rows="3" minlength="5" maxlength="2000" required></textarea></label>
               <fieldset><legend>Select candidate evidence supporting this decision</legend>
                 <label v-for="item in candidate.evidence" :key="item.id" class="check-row"><input type="checkbox" :checked="(decisionEvidence[candidate.id] ?? []).includes(item.id)" @change="onEvidenceToggle(candidate.id, item.id, $event)"> #{{ item.id }} · {{ pretty(item.evidence_type) }}</label>
               </fieldset>
@@ -449,7 +450,7 @@ onMounted(load);
             <section v-for="nomination in candidate.nominations" :key="nomination.id" class="operation-panel">
               <h3>Nomination #{{ nomination.id }} · {{ pretty(nomination.status) }}</h3>
               <label>{{ labels.statement }}<textarea v-model="correctionStatements[nomination.id]" class="field" rows="2" maxlength="10000"></textarea></label>
-              <label>{{ labels.correctionReason }}<input v-model="correctionReasons[nomination.id]" class="field" minlength="5" maxlength="2000"></label>
+              <label>{{ labels.correctionReason }}<input v-model="correctionReasons[nomination.id]" class="field" minlength="5" maxlength="2000" required></label>
               <button class="button button-quiet" :disabled="busy || nominationWindow?.status !== 'open'" @click="correctNomination(nomination.id)">{{ labels.correct }}</button>
               <label>{{ labels.withdrawalReason }}<input v-model="withdrawalReasons[nomination.id]" class="field" minlength="5" maxlength="2000"></label>
               <button class="button button-danger" :disabled="busy" @click="withdrawNomination(nomination.id)">{{ labels.withdraw }}</button>
