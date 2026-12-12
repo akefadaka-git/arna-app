@@ -73,6 +73,10 @@ async function submitAppeal(row: MyElectionCandidacy): Promise<void> {
   busy.value = true; error.value = ''; success.value = '';
   try {
     const storageKey = `arna:election-case:appeal:${row.election.id}:${candidate.id}`;
+    const storedGrounds = localStorage.getItem(`${storageKey}:grounds`);
+    const submittedGrounds = storedGrounds ?? grounds.value[candidate.id].trim();
+    if (storedGrounds) grounds.value[candidate.id] = storedGrounds;
+    else localStorage.setItem(`${storageKey}:grounds`, submittedGrounds);
     const key = localStorage.getItem(`${storageKey}:idempotency`)
       ?? (idempotencyKeys.value[candidate.id] ?? (idempotencyKeys.value[candidate.id] = crypto.randomUUID()));
     localStorage.setItem(`${storageKey}:idempotency`, key);
@@ -83,10 +87,11 @@ async function submitAppeal(row: MyElectionCandidacy): Promise<void> {
       localStorage.setItem(`${storageKey}:evidence-file-id`, String(evidenceFileId));
     }
     await fileMyElectionCandidateAppeal(
-      row.election.id, candidate.id, key, grounds.value[candidate.id], [evidenceFileId],
+      row.election.id, candidate.id, key, submittedGrounds, [evidenceFileId],
     );
     localStorage.removeItem(`${storageKey}:idempotency`);
     localStorage.removeItem(`${storageKey}:evidence-file-id`);
+    localStorage.removeItem(`${storageKey}:grounds`);
     delete idempotencyKeys.value[candidate.id];
     grounds.value[candidate.id] = '';
     selectedFiles.value[candidate.id] = null;
