@@ -234,10 +234,11 @@ const app = createApp({
       h('section', { 'aria-label': 'Interactive Card keyboard test' }, [
         h(Card, {
           clickable: true,
+          actionLabel: 'Open record details',
           'data-testid': 'keyboard-card',
           onClick: () => { cardClicks.value += 1; },
         }, { default: () => h('div', [
-          h('span', 'Open record details'),
+          h('span', 'Record summary'),
           h('button', { type: 'button', 'data-testid': 'nested-card-button', onClick: () => { nestedCardClicks.value += 1; } }, 'Nested action'),
         ]) }),
         h('output', { 'data-testid': 'keyboard-card-clicks' }, String(cardClicks.value)),
