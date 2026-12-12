@@ -43,8 +43,8 @@ jobs:
             feat/admin-tenant-webhooks-deliveries-ui-2026-12-12
 
           main_sha="0e9523b042920eb21caa52d5d350c4913024cfc8"
-          old191="9a1fb509d443a813c1b790070452fe8d7abdde8b"
-          old192="e3c8c70e873e304a081fad8c475937e70687213a"
+          old191="3f54cb9b1dd280c23106dcf0e1dd8a8b48fab02b"
+          old192="6b295e95924a0ace5b145879b776c3003759378f"
           old195="37120c9fb35f419f033e53945ce75e2c18580673"
           old196="3c3e1660b53a344f16a71a3297403a87a4fafdfd"
           old204="8f6dc16e790d33661c838a6a98d1dea134c19ce1"
@@ -77,6 +77,19 @@ jobs:
                  [[ "$unresolved" == "src/router/admin-labels.ts" ]]; then
                 git checkout --ours -- src/router/admin-labels.ts
                 git add src/router/admin-labels.ts
+                GIT_EDITOR=true git rebase --continue || {
+                  echo "RESOLUTION_CONTINUE_FAILED=$branch"
+                  git status --short
+                  git diff --name-only --diff-filter=U
+                  git rebase --abort || true
+                  exit 22
+                }
+              elif [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" ]] &&
+                   [[ "$unresolved" == "package.json" ]]; then
+                # Keep upstream package scripts and add this PR's Integration Center test.
+                git checkout --ours -- package.json
+                node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
+                git add package.json
                 GIT_EDITOR=true git rebase --continue || {
                   echo "RESOLUTION_CONTINUE_FAILED=$branch"
                   git status --short
