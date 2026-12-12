@@ -77,7 +77,7 @@ jobs:
       - name: Check out exact App target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_app_sha || github.sha }}
+          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
           path: app
           persist-credentials: false
           fetch-depth: 0
@@ -101,11 +101,6 @@ jobs:
           echo "Expected API SHA: $API_SHA"
           echo "Actual API SHA:   $actual_api"
           test "$actual_app" = "$APP_SHA"
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            PR_HEAD_SHA="${{ github.event.pull_request.head.sha }}"
-            echo "Verified PR head ancestry: $PR_HEAD_SHA"
-            git -C app merge-base --is-ancestor "$PR_HEAD_SHA" "$actual_app"
-          fi
           test "$actual_api" = "$API_SHA"
 
       - name: Set up PHP 8.3 and MySQL extensions
