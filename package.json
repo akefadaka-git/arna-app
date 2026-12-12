@@ -40,6 +40,8 @@
     "test:public-cms-admin-lifecycle": "node --test tests/public-cms-admin-lifecycle.test.mjs",
     "test:brand-palette-contract": "node --test tests/brand-palette-contract.test.mjs",
     "test:design-system-theme-contract": "node --test tests/design-system-theme-contract.test.mjs",
+    "test:design-system-font-assets": "node --test tests/design-system-font-assets-contract.test.mjs",
+    "test:design-system-fonts-browser": "playwright test tests/design-system-fonts-browser.spec.mjs",
     "test:app-shell-responsive-contract": "node --test tests/app-shell-responsive-contract.test.mjs",
     "test:wallet-open-form-contract": "node --test tests/wallet-open-form-contract.test.mjs",
     "test:workspace-dashboard-route-contract": "node --test tests/workspace-dashboard-route-contract.test.mjs",

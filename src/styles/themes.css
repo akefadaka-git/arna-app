@@ -3,6 +3,7 @@
  * Dark and system-dependent theme modes are intentionally unsupported.
  */
 @import './tokens.css';
+@import './fonts.css';
 :root, html { color-scheme: light; }
 html body {
   font-family: var(--arna-font-family-en, "Inter", "Noto Sans Ethiopic", system-ui, sans-serif);
