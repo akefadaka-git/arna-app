@@ -692,7 +692,8 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #actions>
-        <slot name="header-actions" />
+        <div class="app-shell__header-action-cluster" data-testid="app-header-action-cluster">
+          <slot name="header-actions" />
         <span
           class="app-shell__header-tooltip"
           :data-tooltip="localeStore.locale === 'am' ? 'ማሳወቂያዎች' : 'Notifications'"
@@ -875,6 +876,17 @@ function onMaintenanceDismiss(): void {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+}
+
+.app-shell__header-action-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--arna-space-2);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 .app-shell__header-tooltip::after {
   content: attr(data-tooltip);
