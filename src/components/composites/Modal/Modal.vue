@@ -165,6 +165,7 @@ let __arnaModalIdCounter = 0;
 
 <script setup lang="ts">
 import {
+  computed,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -261,6 +262,22 @@ const titleId = `arna-modal-title-${++__arnaModalIdCounter}`;
 // Refs
 // -----------------------------------------------------------------------------
 const dialogRef = ref<HTMLDialogElement | null>(null);
+const hasCloseLabel = computed<boolean>(() => Boolean(props.closeLabel?.trim()));
+
+const focusableSelector =
+  'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+  'select:not([disabled]), textarea:not([disabled]), iframe, object, embed, ' +
+  '[contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+/** Honour consumer autofocus, otherwise focus the first visible control. */
+function focusInitialElement(): void {
+  const dialog = dialogRef.value;
+  if (dialog === null) return;
+  const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector))
+    .filter((element) => element.getClientRects().length > 0 && !element.hasAttribute('hidden'));
+  const initial = candidates.find((element) => element.hasAttribute('autofocus')) ?? candidates[0] ?? dialog;
+  initial.focus({ preventScroll: true });
+}
 
 // -----------------------------------------------------------------------------
 // Development-time guard
@@ -283,6 +300,7 @@ function openDialog(): void {
   if (dialog === null) return;
   if (dialog.open) return; // already open
   dialog.showModal();
+  focusInitialElement();
 }
 
 function closeDialog(): void {
@@ -392,6 +410,8 @@ function onCloseButtonClick(): void {
     :class="`modal--${size}`"
     :data-size="size"
     :data-dismissible="dismissible ? 'true' : undefined"
+    :data-close-control-unavailable="dismissible && !hasCloseLabel ? 'missing-label' : undefined"
+    tabindex="-1"
     data-testid="modal-root"
     @cancel="onCancel"
     @close="onClose"
@@ -425,7 +445,7 @@ function onCloseButtonClick(): void {
         </div>
 
         <button
-          v-if="dismissible"
+          v-if="dismissible && hasCloseLabel"
           type="button"
           class="modal__close"
           :aria-label="closeLabel ?? ''"
