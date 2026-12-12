@@ -850,6 +850,11 @@ export const routesWorkspace: RouteRecordRaw[] = [
         component: () => import('@/features/calendar/CalendarWorkspaceView.vue'),
         meta: { permission: 'calendar.view' },
       },
+      {
+        path: 'account',
+        name: 'account-center',
+        component: () => import('@/features/account/AccountCenterView.vue'),
+      },
     ],
   },
 ];

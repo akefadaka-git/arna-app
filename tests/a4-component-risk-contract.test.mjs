@@ -143,14 +143,15 @@ test('AppHeaderNavigation search chrome follows the active Amharic or English lo
     'Close search',
     'Search modules and pages…',
     'No matching modules or pages',
-    'ARNA ይፈልጉ',
+    'ዓርና ይፈልጉ',
     'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
     'ፍለጋን ዝጋ',
     'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
   ]) {
     assert.ok(source.includes(label), `missing localized search label: ${label}`);
   }
-  assert.doesNotMatch(source, /aria-label="Search ARNA modules and pages"|>Search ARNA<|>No matching modules or pages</);
+  assert.doesNotMatch(source, /aria-label="Search ARNA modules and pages"|>Search ARNA<|>No matching modules or pages/);
+  assert.doesNotMatch(source, /ARNA ይፈልጉ/);
 });
 
 test('checkbox and Combobox pointer targets meet the compact-control minimum', () => {

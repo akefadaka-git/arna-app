@@ -79,12 +79,16 @@
  -----------------------------------------------------------------------------
  Purpose
  -----------------------------------------------------------------------------
- The ARNA AppShell header bar. Renders a sticky chrome frame with
- three horizontal regions:
+ The ARNA AppShell header bar. Renders a normal-flow, non-sticky
+ four-row composition:
 
-   [brand]   [nav]   [actions]
+   1. Application identity and compact actions
+   2. Company identity with the ARNA geometric accent
+   3. Active-locale motto and icon-only search
+   4. Route-derived breadcrumb trail
 
- plus an optional mobile-menu toggle that is visible only at <640px.
+ The mobile-menu toggle shares the first row and remains available
+ below the desktop breakpoint.
 
  This is a FRAME. Every visible control in the header — the brand
  mark, the breadcrumbs, the notifications bell, the tenant switcher,
@@ -311,7 +315,7 @@ import BaseIcon from '@/components/primitives/BaseIcon';
 interface Props {
   /**
    * Whether the header sticks to the top of the viewport when the page
-   * scrolls. Defaults to true.
+   * scrolls. Defaults to false.
    *
    * When false, the header is position: relative and scrolls with the
    * content. Useful for shells that place the header inside a
@@ -339,7 +343,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  sticky: true,
+  sticky: false,
   mobileMenuLabel: undefined,
 });
 
@@ -378,6 +382,8 @@ const emit = defineEmits<{
  */
 defineSlots<{
   brand?(): unknown;
+  identity?(): unknown;
+  tagline?(): unknown;
   nav?(): unknown;
   actions?(): unknown;
   'mobile-menu-trigger'?(): unknown;
@@ -477,6 +483,7 @@ function onToggleClick(): void {
           variant="ghost"
           size="sm"
           :aria-label="mobileMenuLabel"
+          :title="mobileMenuLabel"
           aria-haspopup="dialog"
           data-testid="app-header-mobile-toggle"
           @click="onToggleClick"
@@ -511,6 +518,14 @@ function onToggleClick(): void {
          actions region off the trailing edge — see the scoped style
          block below for the specific properties and their reasoning.
          ============================================================ -->
+    <div class="app-header__identity" data-testid="app-header-identity">
+      <slot name="identity" />
+    </div>
+
+    <div class="app-header__tagline" data-testid="app-header-tagline">
+      <slot name="tagline" />
+    </div>
+
     <div
       class="app-header__nav"
       data-testid="app-header-nav"
@@ -754,6 +769,166 @@ function onToggleClick(): void {
     color: CanvasText;
     border-block-start-color: Highlight;
     border-block-end-color: CanvasText;
+  }
+}
+
+
+/* ARNA four-row identity layout. */
+.app-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "toggle brand actions" "identity identity identity" "tagline tagline tagline" "nav nav nav";
+  align-items: center;
+  gap: var(--arna-space-2) var(--arna-space-3);
+  padding-block: var(--arna-space-3);
+}
+.app-header__mobile-toggle { grid-area: toggle; }
+.app-header__brand { grid-area: brand; min-width: 0; }
+.app-header__actions {
+  grid-area: actions; display: flex; flex: initial; min-width: 0;
+  max-width: min(52vw, 34rem); justify-content: flex-end; overflow-x: auto;
+}
+.app-header__identity {
+  grid-area: identity; min-width: 0; color: var(--arna-color-text-brand);
+  font-weight: var(--arna-font-weight-semibold); font-size: var(--arna-font-size-body);
+}
+.app-header__tagline {
+  grid-area: tagline; min-width: 0; color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+.app-header__nav { grid-area: nav; order: initial; flex: initial; min-width: 0; width: 100%; }
+@media (min-width: 900px) {
+  .app-header { grid-template-columns: minmax(0, 1fr) minmax(0, auto); grid-template-areas: "brand actions" "identity identity" "tagline tagline" "nav nav"; flex-wrap: initial; }
+  .app-header__mobile-toggle { display: none; }
+  .app-header__actions {
+    flex: initial;
+    min-width: 0;
+    max-width: min(42vw, 34rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+@media (max-width: 639px) {
+  .app-header__actions { max-width: 48vw; }
+  .app-header__brand { overflow: hidden; }
+  .app-header__identity, .app-header__tagline { overflow-wrap: anywhere; }
+}
+@media (forced-colors: active) {
+  .app-header__identity, .app-header__tagline { color: CanvasText; }
+}
+
+/* Approved ARNA visual composition: four calm rows, never a sticky bar. */
+.app-header {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border-block-start-width: 2px;
+  background:
+    radial-gradient(ellipse at 92% 42%, color-mix(in srgb, var(--arna-color-gold) 13%, transparent) 0, transparent 30%),
+    linear-gradient(112deg, var(--arna-color-surface-raised) 0%, var(--arna-color-surface-raised) 68%, color-mix(in srgb, var(--arna-color-gold) 5%, var(--arna-color-surface-raised)) 100%);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--arna-color-text-primary) 5%, transparent);
+}
+.app-header__identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-block: var(--arna-space-2);
+  padding-inline: var(--arna-space-3);
+  overflow: hidden;
+  border-inline-start: 3px solid var(--arna-color-gold);
+  border-radius: var(--arna-radius-md);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--arna-color-gold) 8%, transparent), transparent 72%);
+}
+.app-header__identity::before,
+.app-header__identity::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  inset-block: 50%;
+  inset-inline-end: 3%;
+  width: clamp(5rem, 12vw, 10rem);
+  aspect-ratio: 2.6 / 1;
+  border: 1px solid color-mix(in srgb, var(--arna-color-gold) 38%, transparent);
+  border-radius: 50%;
+  transform: translateY(-50%) rotate(-18deg);
+}
+.app-header__identity::after {
+  inset-inline-end: 5%;
+  width: clamp(3.5rem, 8vw, 7rem);
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--arna-color-text-brand) 24%, transparent);
+  transform: translateY(-50%) rotate(28deg);
+}
+.app-header__identity > * {
+  position: relative;
+  z-index: 1;
+}
+.app-header__tagline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--arna-space-3);
+  min-width: 0;
+}
+.app-header__nav {
+  width: 100%;
+  min-height: 2rem;
+  padding-block-start: var(--arna-space-1);
+  border-block-start: 1px solid var(--arna-color-border-subtle);
+}
+.app-header__actions {
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--arna-space-2);
+  max-width: none;
+  overflow: visible;
+}
+@media (max-width: 899px) {
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+    grid-template-areas:
+      "toggle brand actions"
+      "identity identity identity"
+      "tagline tagline tagline"
+      "nav nav nav";
+    column-gap: var(--arna-space-2);
+  }
+  .app-header__brand {
+    grid-area: brand;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .app-header__actions {
+    grid-area: actions;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: min(48vw, 18rem);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0;
+  }
+}
+@media (max-width: 639px) {
+  .app-header__tagline {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .app-header__identity::before,
+  .app-header__identity::after { opacity: .55; }
+}
+
+/* Desktop action controls must stay inside the header's allocated grid column. */
+@media (min-width: 900px) {
+  .app-header__actions {
+    min-width: 0;
+    max-width: min(42vw, 34rem);
+    flex: 0 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
   }
 }
 

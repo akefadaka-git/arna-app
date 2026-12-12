@@ -41,15 +41,46 @@ for (const surface of surfaces) {
       throw new Error(`Mounted shell missing. Runtime errors: ${runtimeErrors.join(' | ')}. Fixture error: ${fixtureError}. App markup: ${markup.slice(0, 1200)}`);
     }
     await expect(root).toBeVisible();
+
+    // Header acceptance is visual and behavioral, not merely a shell-mount check.
+    const header = page.getByTestId('app-header-root');
+    await expect(header).not.toHaveAttribute('data-sticky', 'true');
+    await expect(header).not.toHaveCSS('position', 'sticky');
+    await expect(page.getByTestId('app-header-identity')).toBeVisible();
+    await expect(page.getByTestId('app-header-company-name')).toBeVisible();
+    await expect(page.getByTestId('app-header-tagline')).toBeVisible();
+    await expect(page.getByTestId('app-header-breadcrumbs')).toBeVisible();
+    await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\S/);
+    await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
+    await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
+    await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
+    await expect(page.getByTestId('language-selector-am')).toBeVisible();
+    await expect(page.getByTestId('language-selector-en')).toBeVisible();
+    await expect(page.getByTestId('language-selector').locator('[aria-pressed="true"]')).toHaveCount(1);
+    const tooltip = page.locator('.app-shell__header-tooltip').first();
+    await expect(tooltip).toHaveAttribute('data-tooltip', /\S/);
+    await tooltip.hover();
+    const tooltipContent = await tooltip.evaluate((element) => getComputedStyle(element, '::after').content);
+    expect(tooltipContent).not.toBe('none');
+    expect(tooltipContent).not.toBe('""');
+
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
-    await expect(page.getByTestId('arna-brand-application')).toContainText('ዓርና');
+    const brand = page.getByTestId('arna-brand-root');
+    const amharicSelected = await page.getByTestId('language-selector-am').getAttribute('aria-pressed') === 'true';
+    if (amharicSelected) {
+      await expect(brand).toContainText('ዓርና');
+      await expect(brand).not.toContainText('Maale Arna Smart System');
+      await expect(page.getByTestId('app-header-company-name')).not.toContainText('Maale Arna Share Company');
+      await expect(page.getByTestId('app-header-tagline')).not.toContainText('One platform');
+    } else {
+      await expect(brand).toContainText('ARNA');
+      await expect(brand).not.toContainText('ማሌ ዓርና');
+      await expect(page.getByTestId('app-header-company-name')).not.toContainText('ማሌ ዓርና');
+      await expect(page.getByTestId('app-header-tagline')).not.toContainText('አንድ መድረክ');
+    }
     await expect(page.getByTestId('app-shell-main')).toHaveAttribute('id', 'arna-main-content');
     await expect(page.getByTestId('shell-child-page')).toContainText(surface.label);
-    const platformHeader = page.getByTestId('platform-access-header');
-    await expect(platformHeader).toBeVisible();
-    await platformHeader.locator('summary').click();
-    await expect(platformHeader.locator('a[href="https://finance.maalearna.com.et"]')).toBeVisible();
-    await platformHeader.locator('summary').click();
+    await expect(page.getByTestId('platform-access-header')).toHaveCount(0);
     await page.setViewportSize({ width: 1440, height: 960 });
     await expect(page.getByTestId('platform-access-sidebar').first()).toBeVisible();
     await expect(page.getByTestId('platform-access-footer')).toBeVisible();

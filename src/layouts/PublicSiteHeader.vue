@@ -25,26 +25,35 @@ const emit = defineEmits<{ (event: 'switch-locale'): void }>();
 const route = useRoute();
 const slots = useSlots();
 const menuOpen = ref(false);
+const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
   verification: 'Document verification',
   legal: 'Legal information',
-  switchLocale: 'አማርኛ',
+  switchLocale: 'Switch language to Amharic',
   openMenu: 'Open navigation menu',
   closeMenu: 'Close navigation menu',
 } : {
   navigation: 'ዋና አሰሳ',
   verification: 'ሰነድ ማረጋገጫ',
   legal: 'ሕጋዊ መረጃ',
-  switchLocale: 'English',
+  switchLocale: 'ወደ እንግሊዝኛ ቀይር',
   openMenu: 'የአሰሳ ምናሌ ክፈት',
   closeMenu: 'የአሰሳ ምናሌ ዝጋ',
 });
 function label(value: Partial<Record<CorporateLocale, string>>): string {
   return value[props.locale] || '';
 }
+function isAuthenticatedPlatformLink(href: string): boolean {
+  try {
+    const url = new URL(href, 'https://www.maalearna.com.et');
+    return AUTHENTICATED_PLATFORM_HOSTS.has(url.hostname.toLowerCase());
+  } catch {
+    return true;
+  }
+}
 const visibleLinks = computed(() => props.navigation.filter(
-  (item) => item.visible !== false && Boolean(label(item.label)) && Boolean(resolvePublicNavigationHref(item.href)),
+  (item) => item.visible !== false && Boolean(label(item.label)) && Boolean(resolvePublicNavigationHref(item.href)) && !isAuthenticatedPlatformLink(publicHref(item)),
 ));
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean { return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#'); }
@@ -84,11 +93,11 @@ watch(() => route.fullPath, () => { menuOpen.value = false; });
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
         </nav>
       </div>
-      <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" @click="emit('switch-locale')">
-        {{ copy.switchLocale }}
+      <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher" @click="emit('switch-locale')">
+        {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </button>
-      <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale">
-        {{ copy.switchLocale }}
+      <RouterLink v-else-if="showLocaleSwitcher && !corporate" class="public-site-layout__locale" :to="switchLocaleRoute()" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher">
+        {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </RouterLink>
     </div>
   </header>

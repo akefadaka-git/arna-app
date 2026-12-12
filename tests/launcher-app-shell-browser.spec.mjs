@@ -117,25 +117,21 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    // Every closed menu trigger must keep a real, hidden aria-controls target
-    // mounted; opening a menu must reveal that same target.
-    const menuTriggers = page.locator('[aria-haspopup="menu"][aria-controls]');
-    const menuTriggerCount = await menuTriggers.count();
-    expect(menuTriggerCount, 'the mounted shell must expose menu triggers').toBeGreaterThan(0);
-    for (let index = 0; index < menuTriggerCount; index += 1) {
-      const trigger = menuTriggers.nth(index);
-      const targetId = await trigger.getAttribute('aria-controls');
-      expect(targetId, 'menu trigger must expose aria-controls').toBeTruthy();
-      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      const target = page.locator('#' + targetId);
-      await expect(target, 'closed aria-controls target must remain in the DOM').toHaveCount(1);
-      await expect(target, 'closed menu target must be hidden').toBeHidden();
-    }
-    const languageSelectorTrigger = page.getByTestId('language-selector-trigger');
-    await expect(languageSelectorTrigger).toBeVisible();
-    await languageSelectorTrigger.click();
-    const controlledMenuId = await languageSelectorTrigger.getAttribute('aria-controls');
-    await expect(page.locator('#' + controlledMenuId), 'aria-controls must reference the visible menu').toBeVisible();
+    // The language selector is a segmented control, not a popup menu.
+    // This launcher fixture has no other menu triggers; verify the actual
+    // locale actions and selected state below instead.
+    // The language selector is a two-option segmented control, not a popup menu.
+    // Verify both locale actions and the single selected state before the Axe scan.
+    const languageSelector = page.getByTestId('language-selector');
+    await expect(languageSelector).toBeVisible();
+    const languageOptions = [
+      page.getByTestId('language-selector-am'),
+      page.getByTestId('language-selector-en'),
+    ];
+    for (const option of languageOptions) await expect(option).toBeVisible();
+    await expect(languageSelector.locator('[aria-pressed="true"]')).toHaveCount(1);
+    const selectedLocale = await languageSelector.locator('[aria-pressed="true"]').getAttribute('data-testid');
+    expect(selectedLocale).toBe(locale.code === 'am' ? 'language-selector-am' : 'language-selector-en');
 
     // Axe cannot calculate contrast over gradient surfaces; manually test each
     // affected text family against both surface-gradient endpoints and badge surface.
@@ -174,7 +170,7 @@ for (const locale of locales) {
         nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
       })),
       manualContrastAudit: contrastAudit,
-      languageMenuAriaControls: { id: controlledMenuId, targetCount: 1 },
+      languageSelector: { optionCount: 2, selected: selectedLocale },
       inapplicable: axe.inapplicable.map(({ id, description }) => ({ id, description })),
     };
     console.log(`AppShell launcher complete Axe report [${locale.code}]`, JSON.stringify(axeReport, null, 2));

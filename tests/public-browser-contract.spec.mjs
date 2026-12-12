@@ -203,7 +203,7 @@ test.describe('ARNA public site browser contract', () => {
     await page.goto(baseUrl);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page).toHaveURL(/locale=en/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
@@ -214,7 +214,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page).toHaveTitle('ዓርና — የድርጅት ድረ-ገጽ — Maale Arna | Official Website');
     await expectNoSeriousAccessibilityViolations(page, 'English CMS homepage');
 
-    await page.getByRole('button', { name: 'አማርኛ' }).click();
+    await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
     await expect(page).toHaveURL(/locale=am/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'am');
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት።');
@@ -227,7 +227,7 @@ test.describe('ARNA public site browser contract', () => {
 
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
     await page.goto(baseUrl);
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.getByRole('heading', { name: 'Community contributions' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Community note' })).toBeVisible();
@@ -322,13 +322,13 @@ test.describe('ARNA public site browser contract', () => {
 
       if (routePath === '/en/about') {
         await expect(page.locator('h1')).toContainText('About the Company');
-        await page.getByRole('button', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
         await expect(page).toHaveURL(/\/am\/about-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('ስለ ድርጅቱ');
       } else if (routePath === '/en/content/news/story') {
         await expect(page.locator('h1')).toContainText('ARNA News Story');
-        await page.getByRole('button', { name: 'አማርኛ' }).click();
+        await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
         await expect(page).toHaveURL(/\/am\/content\/news\/story-am$/);
         await expect(page.locator('html')).toHaveAttribute('lang', 'am');
         await expect(page.locator('h1')).toContainText('የARNA ዜና');
@@ -414,7 +414,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByTestId('corporate-home-unpublished')).toHaveCount(0);
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት');
     await expect(page.getByRole('heading', { name: 'Careers & opportunity submissions' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByTestId('public-language-switcher').click();
     await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
     await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
