@@ -249,5 +249,6 @@ export const launcherGridLabels: LauncherGridLabels = {
 export const platformAccessLabels = {
   heading: { am: 'የተፈቀዱ መድረኮች', en: 'Your platforms' },
   trigger: { am: 'መድረኮች', en: 'Platforms' },
-  navigation: { am: 'የተፈቀዱ የዓርና መድረኮች', en: 'Your accessible ARNA platforms' },
+  navigationSidebar: { am: 'የተፈቀዱ የዓርና መድረኮች — የጎን አሰሳ', en: 'Your accessible ARNA platforms — sidebar' },
+  navigationFooter: { am: 'የተፈቀዱ የዓርና መድረኮች — የገጽ ግርጌ', en: 'Your accessible ARNA platforms — footer' },
 } as const;
