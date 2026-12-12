@@ -47,6 +47,10 @@ interface Registration {
   readonly health_state: string;
   readonly evidence_state: string;
   readonly approved_by: number | null;
+  readonly monitoring_enabled: boolean;
+  readonly monitoring_interval_minutes: number;
+  readonly last_health_check_at: string | null;
+  readonly next_health_check_at: string | null;
 }
 interface RegistryPage {
   readonly data: Registration[];
@@ -64,6 +68,23 @@ interface ProviderAdapter {
   readonly allowed_hosts: string[];
   readonly lifecycle_state: 'draft' | 'active' | 'suspended';
   readonly approved_by: number | null;
+}
+interface HealthStateTransition {
+  readonly id: number;
+  readonly from_state: string | null;
+  readonly to_state: string;
+  readonly source: string;
+  readonly occurred_at: string;
+}
+interface HealthAlert {
+  readonly id: number;
+  readonly alert_key: string;
+  readonly state: string;
+  readonly severity: string;
+  readonly occurrence_count: number;
+  readonly first_seen_at: string;
+  readonly last_seen_at: string;
+  readonly resolved_at: string | null;
 }
 interface HealthCheck {
   readonly id: number;
@@ -98,6 +119,10 @@ const healthHistory = ref<Record<number, HealthCheck[]>>({});
 const adapterError = ref('');
 const adapterLoading = ref(false);
 const healthBusy = ref<number | null>(null);
+const monitoringDrafts = ref<Record<number, { enabled: boolean; interval_minutes: number }>>({});
+const monitoringBusy = ref<number | null>(null);
+const stateHistory = ref<Record<number, HealthStateTransition[]>>({});
+const alertHistory = ref<Record<number, HealthAlert[]>>({});
 
 const labels = {
   title: 'የመድረክ ውህደት ማዕከል',
@@ -164,6 +189,12 @@ async function loadRegistry(): Promise<void> {
   try {
     const result = await api.get<RegistryPage>('/api/admin/platform/integrations/registry', { params: { per_page: 50 } });
     registrations.value = result.data;
+    for (const item of result.data) {
+      monitoringDrafts.value[item.id] = {
+        enabled: item.monitoring_enabled,
+        interval_minutes: item.monitoring_interval_minutes,
+      };
+    }
   } catch {
     registryError.value = 'የተመዘገቡ ውህደቶችን ማምጣት አልተቻለም።';
   } finally {
@@ -286,6 +317,46 @@ async function runHealthCheck(integrationId: number): Promise<void> {
   } finally {
     healthBusy.value = null;
   }
+}
+async function saveMonitoring(integrationId: number): Promise<void> {
+  const config = monitoringDrafts.value[integrationId];
+  if (!config) return;
+  monitoringBusy.value = integrationId;
+  registryError.value = '';
+  try {
+    await api.put(`/api/admin/platform/integrations/registry/${integrationId}/monitoring`, {
+      enabled: config.enabled,
+      interval_minutes: config.interval_minutes,
+    });
+    await loadRegistry();
+  } catch {
+    registryError.value = 'የታቀደ የጤና ክትትል ቅንብርን ማስቀመጥ አልተቻለም። ንቁ integration፣ የተፈቀደ adapter እና የmanage ፈቃድ ያረጋግጡ።';
+  } finally {
+    monitoringBusy.value = null;
+  }
+}
+async function loadStateHistory(integrationId: number): Promise<void> {
+  try {
+    stateHistory.value = {
+      ...stateHistory.value,
+      [integrationId]: await api.get<HealthStateTransition[]>(`/api/admin/platform/integrations/registry/${integrationId}/health-state-history`),
+    };
+  } catch {
+    registryError.value = 'የጤና ሁኔታ ለውጥ ታሪክን ማምጣት አልተቻለም።';
+  }
+}
+async function loadAlertHistory(integrationId: number): Promise<void> {
+  try {
+    alertHistory.value = {
+      ...alertHistory.value,
+      [integrationId]: await api.get<HealthAlert[]>(`/api/admin/platform/integrations/registry/${integrationId}/health-alerts`),
+    };
+  } catch {
+    registryError.value = 'የጤና ማስጠንቀቂያ ታሪክን ማምጣት አልተቻለም።';
+  }
+}
+function formatMonitoringTime(value: string | null): string {
+  return value ? new Date(value).toLocaleString() : '—';
 }
 function applyFilters(): void { page.value = 1; void load(); }
 function previousPage(): void { if (page.value > 1 && !loading.value) { page.value -= 1; void load(); } }
@@ -442,7 +513,7 @@ onMounted(() => { void load(); void loadRegistry(); void loadAdapters(); });
         </div>
         <div class="integration-table-wrap">
           <table>
-            <thead><tr><th>Integration</th><th>Adapter</th><th>Health evidence</th></tr></thead>
+            <thead><tr><th>Integration</th><th>Adapter</th><th>Health evidence</th><th>Scheduled monitoring</th></tr></thead>
             <tbody>
               <tr v-for="item in registrations" :key="`adapter-${item.id}`">
                 <td>{{ item.integration_key }}<small>{{ item.lifecycle_state }}</small></td>
@@ -466,6 +537,41 @@ onMounted(() => { void load(); void loadRegistry(); void loadAdapters(); });
                       <small>Evidence SHA-256: {{ check.evidence_sha256 }}</small>
                     </li>
                   </ul>
+                </td>
+                <td class="monitoring-controls">
+                  <template v-if="item.lifecycle_state === 'active' && item.adapter_id">
+                    <label><input v-model="monitoringDrafts[item.id].enabled" type="checkbox" /> ክትትል አንቃ</label>
+                    <label>Cadence
+                      <select v-model.number="monitoringDrafts[item.id].interval_minutes">
+                        <option :value="15">15 minutes</option><option :value="30">30 minutes</option>
+                        <option :value="60">1 hour</option><option :value="360">6 hours</option>
+                        <option :value="720">12 hours</option><option :value="1440">24 hours</option>
+                      </select>
+                    </label>
+                    <button type="button" :disabled="monitoringBusy === item.id" @click="saveMonitoring(item.id)">
+                      {{ monitoringBusy === item.id ? 'በማስቀመጥ ላይ…' : 'ቅንብር አስቀምጥ' }}
+                    </button>
+                    <dl>
+                      <dt>Current state</dt><dd>{{ item.health_state }}</dd>
+                      <dt>Last check</dt><dd>{{ formatMonitoringTime(item.last_health_check_at) }}</dd>
+                      <dt>Next check</dt><dd>{{ formatMonitoringTime(item.next_health_check_at) }}</dd>
+                      <dt>Status</dt><dd>{{ item.health_state === 'stale' ? 'STALE' : (item.monitoring_enabled ? 'Enabled' : 'Manual only') }}</dd>
+                    </dl>
+                    <button type="button" @click="loadStateHistory(item.id)">የሁኔታ ታሪክ</button>
+                    <ul v-if="stateHistory[item.id]?.length" class="health-history">
+                      <li v-for="entry in stateHistory[item.id]" :key="entry.id">
+                        {{ entry.from_state || '—' }} → {{ entry.to_state }} · {{ entry.source }} · {{ formatMonitoringTime(entry.occurred_at) }}
+                      </li>
+                    </ul>
+                    <button type="button" @click="loadAlertHistory(item.id)">የAlert ታሪክ</button>
+                    <ul v-if="alertHistory[item.id]?.length" class="health-history">
+                      <li v-for="alert in alertHistory[item.id]" :key="alert.id">
+                        {{ alert.severity }} · {{ alert.state }} · {{ alert.occurrence_count }} occurrences
+                        <small>Last: {{ formatMonitoringTime(alert.last_seen_at) }} · {{ alert.resolved_at ? 'Resolved' : 'Open' }}</small>
+                      </li>
+                    </ul>
+                  </template>
+                  <span v-else>Active integration with approved adapter required</span>
                 </td>
               </tr>
             </tbody>
@@ -504,4 +610,11 @@ td small { display: block; margin-top: .2rem; color: var(--arna-color-text-terti
 .integration-registration-form input, .integration-registration-form select, .integration-reason input { min-width: 0; min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 .integration-registration-form button, .integration-actions button { min-height: 42px; padding: .4rem .8rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); cursor: pointer; }
 .integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }\n.provider-adapters { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--arna-color-border-subtle); }\n.provider-adapters h3 { margin: 0; font-size: 1rem; }\n.provider-adapters select { min-height: 40px; max-width: 14rem; }\n.health-history { margin: .5rem 0 0; padding-inline-start: 1.2rem; font-size: .8rem; }\n.health-history small { display: block; overflow-wrap: anywhere; }
+.monitoring-controls { min-width: 15rem; }
+.monitoring-controls label { display: flex; align-items: center; gap: .45rem; margin: .35rem 0; color: var(--arna-color-text-secondary); font-size: .85rem; }
+.monitoring-controls select { min-height: 36px; max-width: 10rem; }
+.monitoring-controls button { min-height: 36px; margin: .25rem .25rem .25rem 0; padding: .35rem .6rem; border: 1px solid var(--arna-color-border-default); border-radius: .4rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
+.monitoring-controls dl { display: grid; grid-template-columns: auto 1fr; gap: .2rem .5rem; margin: .5rem 0; font-size: .8rem; }
+.monitoring-controls dt { color: var(--arna-color-text-secondary); }
+.monitoring-controls dd { margin: 0; overflow-wrap: anywhere; }
 </style>
