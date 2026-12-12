@@ -33,7 +33,7 @@ jobs:
           GH_TOKEN: ${{ secrets.ARNA_REBASE_TOKEN }}
         run: |
           set -Eeuo pipefail
-          completed="$(gh run list --workflow .github/workflows/ops-rebase-admin-stack.yml --branch main --status success --limit 20 --json headSha --jq "any(.[]; .headSha == \\\"$GITHUB_SHA\\\")")"
+          completed="$(gh run list --workflow .github/workflows/ops-rebase-admin-stack.yml --branch main --status success --limit 20 --json headSha --jq 'any(.[]; .headSha == $sha)' --arg sha "$GITHUB_SHA")"
           if [[ "$completed" == "true" ]]; then
             echo "STACK_REBASE_ALREADY_COMPLETED_FOR_WORKFLOW_SHA=$GITHUB_SHA"
             exit 0
