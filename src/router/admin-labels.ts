@@ -268,6 +268,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     permission: 'governance.election.view',
   },
   {
+    id: 'task-operations',
+    label: 'የተግባር ኦፕሬሽኖች',
+    to: '/admin/tasks',
+    icon: 'list-checks',
+    permission: 'task.view',
+  },
+  {
     id: 'audit-security-center',
     label: 'ኦዲት እና ደህንነት',
     to: '/admin/audit-security',
