@@ -76,3 +76,16 @@ test('accepts the canonical sanitized ARNA API error envelope', () => {
   }};
   assert.equal(validateDashboardApiErrorResponse(response), response);
 });
+
+test('enforces freshness consistency for available and stale widget states', () => {
+  const base = { success: true, data: {
+    contract_version: '1.0.0', family_id: 'db02.executive', generated_at: '2026-12-13T00:00:00Z', status: 'complete',
+    widgets: [{ id: 'finance.trial_balance', status: 'available', value: { debit: 10 }, freshness, lineage }],
+  }};
+  const availableMarkedStale = structuredClone(base);
+  availableMarkedStale.data.widgets[0].freshness.is_stale = true;
+  assert.throws(() => validateDashboardFamilyCompositionResponse(availableMarkedStale), /cannot be stale/);
+  const staleMarkedFresh = structuredClone(base);
+  staleMarkedFresh.data.widgets[0].status = 'stale';
+  assert.throws(() => validateDashboardFamilyCompositionResponse(staleMarkedFresh), /requires is_stale=true/);
+});
