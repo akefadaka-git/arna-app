@@ -14,8 +14,8 @@ test('accepts sorted visible family discovery and an empty discovery result', ()
     contract_version: '1.0.0',
     generated_at: '2026-12-13T00:00:00Z',
     families: [
-      { family_id: 'db01.global', available_widget_count: 2 },
-      { family_id: 'db02.executive', available_widget_count: 4 },
+      { family_id: 'db01.global', visible_widget_count: 2 },
+      { family_id: 'db02.executive', visible_widget_count: 4 },
     ],
   }};
   assert.equal(validateDashboardFamilyDiscoveryResponse(response), response);
@@ -26,7 +26,7 @@ test('accepts sorted visible family discovery and an empty discovery result', ()
 test('rejects unsorted or malformed family discovery items', () => {
   const response = { success: true, data: {
     contract_version: '1.0.0', generated_at: '2026-12-13T00:00:00Z',
-    families: [{ family_id: 'db02.executive', available_widget_count: 1 }, { family_id: 'db01.global', available_widget_count: 1 }],
+    families: [{ family_id: 'db02.executive', visible_widget_count: 1 }, { family_id: 'db01.global', visible_widget_count: 1 }],
   }};
   assert.throws(() => validateDashboardFamilyDiscoveryResponse(response), /sorted/);
 });
