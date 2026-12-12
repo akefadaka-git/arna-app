@@ -1,6 +1,6 @@
 # ARNA shared-component behavior increment (A3)
 
-**Dependency base:** `b9c8437ce3a4e0d1473b25c45dafb25cd1355318` (verified PR #200 head; PR #200 remains open and unmerged).  
+**Dependency base:** `db23449b5847167480bfeb265b2b80b3f82d96d7` (PR #200 merge commit on `main`).  
 **Branch:** `feat/arna-component-behavior-a3-pr200`  
 **Scope:** shared BaseButton, Modal, Drawer and DataTable behavior, mounted browser verification, and consumer compatibility checks.
 
@@ -45,5 +45,5 @@
 - Canonical corporate `logo.png` and `favicon.png` remain authoritative.
 - This is not a claim of full WCAG 2.2 AA certification or closure of the full A4 component API audit.
 - The increment is accepted only after exact-head frontend CI, five application builds, mounted A4 browser tests, and relevant integration gates pass. Repair any failure on a new SHA and rerun the exact-SHA gate.
-- PR #200 must merge before this dependent branch can be rebased/merged to `main`. Do not merge PR #200 or this dependent change without the user's explicit merge instruction.
+- PR #200 is already merged into `main` at `db23449b5847167480bfeb265b2b80b3f82d96d7`; PR #201 is based on that merge commit. Merge of PR #201 remains subject to the user's explicit decision.
 - No deployment is included.
