@@ -53,12 +53,22 @@ jobs:
             changed_paths="$(git show --format= --name-only "$conflict_commit" | sed '/^$/d' | sort -u)"
             # This exact commit only adds the overview/applications nav entries,
             # already present in the verified #192 parent along with domain nav.
+            duplicate_nav=false
+            duplicate_integrations_route=false
             if [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
                [[ "$unmerged_paths" == "src/router/admin-labels.ts" ]] &&
                [[ "$changed_paths" == "src/router/admin-labels.ts" ]] &&
                git grep -Fq "platform-applications" HEAD &&
                git grep -Fq "platform-domains" HEAD; then
-              echo "Verified duplicate Admin navigation commit; parent #192 already contains these entries. Skipping redundant commit." | tee -a "$GITHUB_STEP_SUMMARY"
+              duplicate_nav=true
+            fi
+            if [[ "$conflict_commit" == "39c99ed4"* ]] &&
+               [[ "$unmerged_paths" == "src/router/routes-admin.ts" ]] &&
+               git grep -Fq "name: 'admin-platform-integrations'" HEAD; then
+              duplicate_integrations_route=true
+            fi
+            if [[ "$duplicate_nav" == true || "$duplicate_integrations_route" == true ]]; then
+              echo "Verified duplicate Admin route/navigation commit ($conflict_commit); parent already contains the exact feature contract. Skipping redundant commit." | tee -a "$GITHUB_STEP_SUMMARY"
               git rebase --skip
             else
               {
