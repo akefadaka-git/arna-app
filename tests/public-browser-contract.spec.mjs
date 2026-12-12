@@ -227,7 +227,7 @@ test.describe('ARNA public site browser contract', () => {
 
   test('public navigation closes on Escape and outside pointer interaction with correct focus behavior', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(baseUrl);
+    await page.goto(new URL('/?locale=en', baseUrl).toString());
 
     const toggle = page.getByRole('button', { name: 'Open navigation menu' });
     const panel = page.locator('#public-site-navigation-panel');
