@@ -6,6 +6,7 @@ const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta
 const nav = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
+const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 
 test('admin election workspace is routed and navigation is guarded by the API-owned view permission', () => {
   assert.match(routes, /path: 'admin\/elections'/);
@@ -49,7 +50,7 @@ test('candidate register reads the current production candidate endpoint without
   assert.match(api, /listElectionCandidates/);
   assert.match(api, /\\/api\\/governance\\/elections\\/\\$\\{electionId\\}\\/candidates/);
   assert.doesNotMatch(api, /api\\.(post|patch|put|delete)\\s*\\(/);
-  assert.match(page, /listElectionCandidates/);
-  assert.match(page, /does not make eligibility decisions/);
-  assert.doesNotMatch(page, /online-voting|test\\/elections/);
+  assert.match(candidatePage, /listElectionCandidates/);
+  assert.match(candidatePage, /does not make eligibility decisions/);
+  assert.doesNotMatch(candidatePage, /online-voting|test\\/elections/);
 });
