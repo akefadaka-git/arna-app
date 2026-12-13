@@ -1,60 +1,62 @@
 # ARNA NEXUS AppShell — A3.1 Foundation Audit
 
-- Status: A3.1 started; foundation inventory in progress
-- Baseline branch: `main`
-- Exact baseline SHA: `183c207e28d70434bc18cd9607575eb87dcb867b`
-- Exact frontend verification: [run 49046277184](https://github.com/akefadaka-git/arna-app/actions/runs/49046277184)
+- Status: A3.1 implementation in progress
+- Baseline main SHA: `183c207e28d70434bc18cd9607575eb87dcb867b`
+- Baseline frontend verification: [run 49046277184](https://github.com/akefadaka-git/arna-app/actions/runs/49046277184)
+- A3.1 branch: `feat/arna-nexus-appshell-a3-1-foundation-20261213`
+- Initial A3.1 audit SHA: `7e21bde44a8f1b8212f24ec8273ad77d2feda5a1`
 - Governing visual specification: `docs/ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md`
 - Token source: `src/styles/tokens.css`
-- Scope: shared semantic design foundation and existing visual primitives only
 
-## 1. Baseline gate
+## 1. Repository inventory
 
-The missing `test:admin-integration-center-contract` script is not a failure on the current baseline. The frontend workflow now checks whether the exact target SHA declares that script before invoking it. This preserves the feature-specific test when present and avoids failing older/current SHAs that predate the feature contract.
+The recursive repository tree and current source were inspected at the A3.1 branch baseline.
 
-At baseline SHA `183c207e28d70434bc18cd9607575eb87dcb867b`, frontend verification run `49046277184` completed successfully. The workflow confirmed the checked-out SHA and completed all 59 listed steps, including type-check, all five builds, contract tests, Chromium browser checks, accessibility, visual rendering and artifact upload.
+### Canonical design substrate
+`src/styles/tokens.css` is the single semantic token source (documented v2.0.0). It contains primitive and semantic colors, surface/text/border/action/state roles, 4px spacing, radii, four elevation levels, motion durations/easing, z-index, bilingual typography, focus-ring roles, shell dimensions and high-contrast/reduced-motion adaptations. `src/styles/themes.css` imports this token source and fonts and enforces the light-only color scheme. All five application entry points import the same theme layer.
 
-## 2. Existing semantic foundation — confirmed
+### Shared component inventory
+- Primitives: BaseAvatar, BaseBadge, BaseButton, BaseCheckbox, BaseChip, BaseDivider, BaseIcon, BaseInput, BaseLabel, BaseLink, BaseProgressBar, BaseRadio, BaseSelect, BaseSpinner, BaseTextarea, BaseTooltip, DangerButton, ErrorCodeBadge, ErrorSupportHint, GhostButton, IconButton, LinkButton, PrimaryButton and SecondaryButton.
+- Composites: Accordion, Alert, Breadcrumbs, Combobox, ConfirmDialog, DatePicker, Drawer, DropdownMenu, EmptyState, ErrorActions, ErrorHeader, ErrorState, ErrorSupportPanel, FileInput, FormActions, FormField, FormSection, LoadingState, MetaList, Modal, Pagination, Popover, SearchBar, Skeleton, Stepper and Tabs.
+- Patterns: AccessDeniedPage, Card, ConfirmDeleteDialog, DataTable, DetailCard, DownloadButton, ErrorPage, ErrorShell, FilePreview, FileUploader, FilterBar, PageHeader, PermissionGate, StatusBadge and Timeline.
+- Visual primitives: AbstractBackdrop, ChartPanel, ImageFrame, MetricWidget, MotionReveal, PromoBanner, TextEffect, VisualLibraryShowcase and VisualPanel.
 
-The existing token substrate is already substantially complete. It contains:
+### Existing visual evidence
+`tests/fixtures/visual-library.html` and `tests/fixtures/visual-library.ts` mount the real Vue visual showcase with the canonical theme and locale store. `tests/visual-library-rendered.spec.mjs` captures mobile (390px), tablet (768px) and desktop (1440px) in Amharic and English, checks overflow, 2D/3D separation, media loading, and serious/critical WCAG 2.2 violations. Existing tests also cover visual-library exports, accessible chart naming/legends, image alternative text/lazy decoding, decorative aria-hidden treatment, reduced motion and panel variants.
 
-- Light Fusion primitive palette and semantic surface, text, border, action and state roles.
-- Four-pixel spacing scale and semantic radius scale.
-- Four elevation/shadow levels.
-- Motion durations and standard/decelerate/accelerate easing curves.
-- Z-index scale, including overlay, ARNA assistant and command-palette reservations.
-- Typography families, bilingual Amharic overrides, font sizes, line heights, weights and tracking.
-- Focus-ring width, offset and color roles.
-- Shell dimensions and existing chrome spacing roles.
-- Reduced-motion overrides through `prefers-reduced-motion`.
-- Forced-colors overrides through `forced-colors: active`.
+## 2. Concrete foundation gaps
 
-The current source file reports token substrate version 2.0.0 and describes the Light Fusion palette as frozen.
+The audit found inconsistent token consumption in four shared visual components:
 
-## 3. Governance constraint
+1. `MotionReveal.vue` referenced `--arna-motion-duration-normal` and `--arna-motion-easing-standard`, neither of which is declared in the canonical token substrate. Its fallback values silently replaced the intended shared motion scale.
+2. `VisualPanel.vue` hardcoded 260ms and `ease` for transitions instead of using canonical duration/easing tokens.
+3. `VisualPanel.vue` hardcoded bespoke 3D shadow geometry despite the token contract requiring shared components to consume the elevation scale.
+4. `ChartPanel.vue` and `MetricWidget.vue` used `--arna-spacing-4`, while the declared spacing token is `--arna-space-4`; fallback values masked the alias defect.
 
-The token file explicitly states that token changes require a Change Request under the existing design-system governance. It also documents five shell dimension target tokens as inert and requires coordinated visual QA before adoption.
+These are genuine consistency defects with concrete consumers. No evidence justified adding new color, spacing, typography, radius, overlay, grid, or shell-dimension tokens. Existing backdrop, media, chart, motion, banner, typography and 2D/3D panel primitives already cover those capabilities.
 
-Therefore A3.1 will not add duplicate NEXUS-prefixed tokens, silently activate inert shell targets, alter the canonical palette, or modify existing token values merely to create visible diff. Any genuinely missing semantic role must be justified by a concrete consumer, reviewed against the existing token inventory, and introduced through the existing Change Request convention.
+## 3. Implemented A3.1 corrections
 
-## 4. Foundation implementation sequence
+- MotionReveal now uses `--arna-duration-base` and `--arna-easing-standard`, retaining safe fallbacks and its reduced-motion rule.
+- VisualPanel transitions now use canonical duration/easing tokens; its 3D treatments use existing elevation-3/elevation-4 tokens rather than bespoke shadows.
+- ChartPanel and MetricWidget now use canonical `--arna-space-4`.
+- Existing public component props, exports, variants, layout contracts, theme, and app-shell behavior remain unchanged.
+- No token values or new token declarations were added.
 
-1. Complete inventory of existing token consumers and shared visual primitives.
-2. Identify concrete gaps against the NEXUS foundation requirements: semantic depth, ambient accents, graphic-grid treatment, overlay/scrim behavior and motion.
-3. Reuse existing tokens and primitives wherever possible.
-4. For any proven gap, add the smallest additive change under existing ARNA naming and governance; include reduced-motion and forced-colors behavior.
-5. Add focused contract tests and visual fixtures before using the foundation in AppShell components.
-6. Verify exact SHA with type-check, five builds, relevant contract tests, responsive rendering and accessibility evidence.
+## 4. Focused verification added
 
-## 5. Guardrails
+- A visual-library contract test asserts canonical spacing, motion and elevation token consumption and rejects the known invalid aliases/hardcoded transition values.
+- The rendered visual fixture asserts that reduced-motion disables MotionReveal animation and VisualPanel transitions.
+- Existing visual screenshots and accessibility checks continue across the three viewport sizes and both supported locales.
 
-- Preserve Light Fusion as the sole theme.
-- No dark theme, parallel token namespace, replacement identity, blanket glassmorphism or decorative gradient system.
-- No AppShell header/sidebar/launcher/notification behavior changes in A3.1; those belong to later sequential packages.
-- No new paid dependencies.
-- Preserve public anonymous access and authenticated app boundaries.
+## 5. Governance and guardrails
+
+- Light Fusion remains the only theme.
+- The isolated glass preview remains a showcase-only existing variant; it is not promoted as a general shell treatment.
+- No parallel token namespace, dark theme, replacement identity, blanket glassmorphism, paid dependency, public/authenticated boundary change, or backend change.
+- Inert shell dimension targets remain inert pending coordinated visual QA and explicit change governance.
 - No merge or production deployment is authorized.
 
-## 6. Current A3.1 status
+## 6. Current status
 
-A3.1 is open and its first foundation audit is committed. This document is an inventory checkpoint, not a claim that foundation implementation or A3.1 acceptance is complete. The next implementation change depends on completing the consumer/primitive inventory and proving a specific gap.
+The source-level foundation corrections and focused test/fixture updates are committed on the A3.1 branch. A3.1 acceptance remains pending exact-SHA frontend workflow completion and inspection of all relevant step results and artifacts.
