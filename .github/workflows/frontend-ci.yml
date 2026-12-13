@@ -372,5 +372,13 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html >/dev/null
           A4_FILE_UPLOADER_URL=http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html npm run test:a4-file-uploader-browser
+      - name: Upload responsive AppHeader and open command-search screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-app-header-review-${{ github.sha }}
+          path: artifacts/app-header-review/
+          if-no-files-found: warn
+          retention-days: 14
 
 # Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.
