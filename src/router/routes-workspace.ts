@@ -851,6 +851,16 @@ export const routesWorkspace: RouteRecordRaw[] = [
         meta: { permission: 'calendar.view' },
       },
       {
+        path: 'dashboards',
+        name: 'dashboard-family-discovery',
+        component: () => import('@/features/dashboard-runtime/DashboardFamilyRoute.vue'),
+      },
+      {
+        path: 'dashboards/:familyId',
+        name: 'dashboard-family-composition',
+        component: () => import('@/features/dashboard-runtime/DashboardFamilyRoute.vue'),
+      },
+      {
         path: 'account',
         name: 'account-center',
         component: () => import('@/features/account/AccountCenterView.vue'),
