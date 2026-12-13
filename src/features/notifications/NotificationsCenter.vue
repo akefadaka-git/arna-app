@@ -213,7 +213,7 @@ async function openNotification(id: string): Promise<void> {
       if (tenantId !== tenantStore.effectiveTenantId) return;
       store.applyReadState(id);
       store.setUnreadCount(unread);
-      if (unreadOnly.value) void load(page.value);
+      if (unreadOnly.value) void load(1);
     }
 
     if (item.action) {
