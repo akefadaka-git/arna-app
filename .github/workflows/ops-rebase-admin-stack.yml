@@ -96,15 +96,29 @@ jobs:
                 [[ -n "$path" ]] || continue
                 case "$path" in
                   src/router/routes-admin.ts)
-                    if grep -q "platform.overview.read" <(git show "$target:$path") &&
-                       grep -q "platform.applications.read" <(git show "$target:$path") &&
-                       grep -q "platform.domains.read" <(git show "$target:$path"); then
-                      echo "RESOLUTION=retain-target-parent-admin-route-tree path=$path"
-                      git checkout --ours -- "$path"
-                      git add -- "$path"
-                    else
-                      handled=false
-                    fi
+                    echo "RESOLUTION=merge-admin-route-records-with-target-parent-precedence"
+                    node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const ours = execFileSync('git', ['show', ':2:src/router/routes-admin.ts'], { encoding: 'utf8' });
+          const theirs = execFileSync('git', ['show', ':3:src/router/routes-admin.ts'], { encoding: 'utf8' });
+          const pathOf = block => block.match(/path:\s*'([^']+)'/)?.[1];
+          const records = source => source.match(/      \{\n        path:\s*'[^']+'[\s\S]*?      \},/g) ?? [];
+          let merged = ours;
+          const existing = new Set(records(ours).map(pathOf).filter(Boolean));
+          const incoming = records(theirs);
+          const anchor = "      {\n        path: 'launcher',\n        redirect: '/admin',\n      },";
+          for (const record of incoming) {
+            const routePath = pathOf(record);
+            if (!routePath || existing.has(routePath)) continue;
+            if (!merged.includes(anchor)) throw new Error('Admin route insertion anchor missing');
+            merged = merged.replace(anchor, record + '\\n' + anchor);
+            existing.add(routePath);
+            console.log('MERGED_INCOMING_ADMIN_ROUTE=' + routePath);
+          }
+          fs.writeFileSync('src/router/routes-admin.ts', merged);
+          NODE
+                    git add -- "$path"
                     ;;
                   src/router/admin-labels.ts)
                     if grep -q "platform.overview.read" <(git show "$target:$path") &&
