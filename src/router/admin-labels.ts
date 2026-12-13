@@ -287,7 +287,8 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     label: 'የtenant ውህደቶች',
     to: '/admin/integrations/tenant',
     icon: 'link-2',
-    permission: 'platform.integrations.read',
+    permission: ['integration.connection.view', 'integration.webhook.view', 'integration.delivery.view'],
+    permissionMode: 'any',
   },
   {
     id: 'governance-elections',
