@@ -341,6 +341,18 @@ async function saveEvent(): Promise<void> {
   }
 }
 
+function linkedResourceLabel(link: { domain: string; resource_type: string; resource_id: string; relationship: string }): string {
+  if (link.domain === 'governance' && link.resource_type === 'meeting') {
+    const meeting = governanceMeetings.value.find((item) => String(item.id) === link.resource_id);
+    if (meeting) return `${meeting.meeting_code} · ${meeting.title_am || meeting.title_en || meeting.meeting_kind}`;
+  }
+  if (link.domain === 'organization' && link.resource_type === 'unit') {
+    const unit = organizationUnits.value.find((item) => String(item.id) === link.resource_id);
+    if (unit) return `${unit.code} · ${unit.name_am || unit.name_en || unit.unit_type}`;
+  }
+  return `${link.domain} · ${link.resource_type} · #${link.resource_id}`;
+}
+
 function myInvitationResponse(event: CalendarEventRecord): string | null {
   const attendee = event.attendees?.find((item) => String(item.user_id) === String(auth.userId));
   return attendee?.response ?? null;
@@ -682,7 +694,7 @@ onMounted(refresh);
         <h3>የተገናኙ መዝገቦች / Linked records</h3>
         <ul>
           <li v-for="link in selectedEvent.links" :key="link.domain + ':' + link.resource_type + ':' + link.resource_id">
-            {{ link.domain }} · {{ link.resource_type }} · #{{ link.resource_id }} · {{ link.relationship }}
+            {{ linkedResourceLabel(link) }} · {{ link.relationship }}
           </li>
         </ul>
       </section>
