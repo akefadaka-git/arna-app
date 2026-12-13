@@ -140,6 +140,7 @@ test('saved unread-only inbox preference is persisted and applied to notificatio
   assert.match(center, /preferences\.notifications\.in_app_unread_only/);
   assert.match(center, /fetchNotifications\(targetPage, PER_PAGE, localeStore\.locale, unreadOnly\.value\)/);
   assert.match(center, /lastLoadedUnreadOnly !== unreadOnly\.value/);
+  assert.match(center, /if \(unreadOnly\.value\) void load\(1\)/);
   assert.match(center, /labels\.unreadOnlyActive/);
 });
 
