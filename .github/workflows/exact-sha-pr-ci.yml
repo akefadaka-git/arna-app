@@ -1,0 +1,48 @@
+name: Exact-SHA pull request verification
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-request:
+    if: github.event.issue.pull_request && github.actor == 'akefadaka-git'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      target_sha: ${{ steps.verify.outputs.target_sha }}
+    steps:
+      - name: Verify requested immutable SHA against the current PR head
+        uses: actions/github-script@v7
+        id: verify
+        with:
+          script: |
+            const sha = String(context.payload.comment.body || '').trim();
+            if (!/^[0-9a-f]{40}$/.test(sha)) {
+              core.setFailed('Comment must contain exactly one 40-character lowercase commit SHA.');
+              return;
+            }
+            const { owner, repo } = context.repo;
+            const pull_number = context.issue.number;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            if (pr.state !== 'open') {
+              core.setFailed('Exact-SHA verification is restricted to open pull requests.');
+              return;
+            }
+            if (pr.head.sha !== sha) {
+              core.setFailed(`Requested SHA ${sha} is not the current PR head ${pr.head.sha}.`);
+              return;
+            }
+            core.setOutput('target_sha', sha);
+            core.info(`EXACT_SHA_REQUEST_VALIDATED pr=${pull_number} sha=${sha}`);
+
+  run-frontend-ci:
+    needs: validate-request
+    if: needs.validate-request.result == 'success'
+    uses: ./.github/workflows/frontend-ci.yml
+    with:
+      target_sha: ${{ needs.validate-request.outputs.target_sha }}
