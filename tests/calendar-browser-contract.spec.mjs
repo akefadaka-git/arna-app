@@ -270,8 +270,8 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     expect(captured.create.links).toEqual([
       { domain: 'governance', resource_type: 'body', resource_id: '31', relationship: 'agenda' },
       { domain: 'governance', resource_type: 'meeting', resource_id: '901', relationship: 'agenda' },
-      { domain: 'task', resource_type: 'task', resource_id: 'task-deadline-qa', relationship: 'related' },
       { domain: 'organization', resource_type: 'unit', resource_id: '77', relationship: 'context' },
+      { domain: 'task', resource_type: 'task', resource_id: 'task-deadline-qa', relationship: 'related' },
     ]);
   });
 
