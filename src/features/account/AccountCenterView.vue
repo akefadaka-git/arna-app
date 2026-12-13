@@ -241,7 +241,7 @@ async function requestIdentityChangeCode(): Promise<void> {
 }
 
 async function confirmIdentityChange(): Promise<void> {
-  if (saving.value || !profile.value || !identityChange.challenge_token || !/^\\d{6}$/.test(identityChange.code)) return;
+  if (saving.value || !profile.value || !identityChange.challenge_token || !/^\d{6}$/.test(identityChange.code)) return;
   saving.value = true;
   error.value = '';
   notice.value = '';
