@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { fetchAccountPreferences } from '@/features/account/api';
 import { useLocaleStore } from '@/stores/locale';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ArnaNotification } from '@/stores/notifications';
@@ -20,6 +21,7 @@ const tenantStore = useTenantStore();
 const router = useRouter();
 
 const busyId = ref<string | null>(null);
+const unreadOnly = ref(false);
 const mutationBusy = ref(false);
 const page = ref(1);
 const total = ref(0);
@@ -40,6 +42,7 @@ const labels = computed(() => locale.value === 'am'
       next: 'ቀጣይ',
       error: 'ማሳወቂያዎችን ማምጣት አልተቻለም',
       destinationUnavailable: 'ይህ ማሳወቂያ በዚህ መተግበሪያ ውስጥ የሚከፈት መዳረሻ የለውም።',
+      unreadOnlyActive: 'ያልተነበቡ ማሳወቂያዎች ብቻ እየታዩ ነው።',
     }
   : {
       title: 'Notifications',
@@ -53,6 +56,7 @@ const labels = computed(() => locale.value === 'am'
       next: 'Next',
       error: 'Could not load notifications',
       destinationUnavailable: 'This notification has no available destination in this application.',
+      unreadOnlyActive: 'Showing unread notifications only.',
     });
 
 const PER_PAGE = 20;
@@ -181,7 +185,7 @@ async function load(targetPage = 1): Promise<void> {
   store.beginFetch();
 
   try {
-    const result = await fetchNotifications(targetPage, PER_PAGE, localeStore.locale);
+    const result = await fetchNotifications(targetPage, PER_PAGE, localeStore.locale, unreadOnly.value);
     if (request !== requestSequence.value || tenantId !== tenantStore.effectiveTenantId) return;
     page.value = result.page;
     total.value = result.total;
@@ -253,7 +257,13 @@ watch(() => props.open, async (opened) => {
     destinationUnavailable.value = false;
     return;
   }
-  if (store.isStale || !store.hasFetched) void load(1);
+  try {
+    const preferences = await fetchAccountPreferences();
+    unreadOnly.value = preferences.notifications.in_app_unread_only;
+  } catch {
+    unreadOnly.value = false;
+  }
+  if (store.isStale || !store.hasFetched || unreadOnly.value) void load(1);
   await nextTick();
   closeButton.value?.focus();
 });
@@ -315,6 +325,10 @@ onUnmounted(() => {
         >×</button>
       </div>
     </header>
+
+    <p v-if="unreadOnly" class="notification-center__state" role="status">
+      {{ labels.unreadOnlyActive }}
+    </p>
 
     <p
       v-if="destinationUnavailable"
