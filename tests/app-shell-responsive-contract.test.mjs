@@ -93,7 +93,8 @@ test('header exposes route breadcrumbs and accessible navigation search', () => 
   const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
   assert.match(shell, /<AppHeaderNavigation :items="navItems"/);
   assert.match(navigation, /:aria-label="labels\.breadcrumb"/);
-  assert.match(navigation, /data-testid="app-header-search-trigger"/);\n  assert.match(navigation, /aria-keyshortcuts="Control\+K Meta\+K"/);
+  assert.match(navigation, /data-testid="app-header-search-trigger"/);
+  assert.match(navigation, /aria-keyshortcuts="Control\+K Meta\+K"/);
   assert.match(navigation, /<dialog[\s\S]*aria-labelledby="app-header-search-title"/);
   assert.match(navigation, /results\.value|v-for="item in results"/);
   assert.match(navigation, /if \(item\.to\)\s*\{\s*void router\.push\(item\.to\)/);
