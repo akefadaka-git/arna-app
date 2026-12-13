@@ -54,7 +54,7 @@ const recoveryCodes = ref<readonly string[]>([]);
 const mfaForm = reactive({ password: '', confirmation_code: '', disable_code: '', rotate_code: '' });
 const preferences = reactive<AccountPreferences>({
   density: 'comfortable',
-  notifications: { email: true, push: true },
+  notifications: { email: true, push: true, in_app_unread_only: false },
   dashboard: { default_view: 'overview' },
 });
 const password = reactive({ current_password: '', password: '', password_confirmation: '' });
@@ -113,6 +113,7 @@ const copy = computed(() => isAm.value ? {
   compact: 'ጠባብ',
   emailNotifications: 'የኢሜይል ማሳወቂያዎች',
   pushNotifications: 'የመሣሪያ ማሳወቂያዎች',
+  inAppUnreadOnly: 'በማሳወቂያ ማዕከሉ ያልተነበቡትን ብቻ አሳይ',
   dashboard: 'ነባሪ መነሻ ገጽ',
   overview: 'አጠቃላይ እይታ',
   calendar: 'ቀን መቁጠሪያ',
@@ -188,6 +189,7 @@ const copy = computed(() => isAm.value ? {
   compact: 'Compact',
   emailNotifications: 'Email notifications',
   pushNotifications: 'Device notifications',
+  inAppUnreadOnly: 'Show only unread items in the notification center',
   dashboard: 'Default landing page',
   overview: 'Overview',
   calendar: 'Calendar',
@@ -637,6 +639,7 @@ onMounted(load);
         </label>
         <label class="account-center__toggle"><input v-model="preferences.notifications.email" type="checkbox" />{{ copy.emailNotifications }}</label>
         <label class="account-center__toggle"><input v-model="preferences.notifications.push" type="checkbox" />{{ copy.pushNotifications }}</label>
+        <label class="account-center__toggle account-center__field--wide"><input v-model="preferences.notifications.in_app_unread_only" type="checkbox" />{{ copy.inAppUnreadOnly }}</label>
       </div>
       <button class="account-center__primary" type="button" :disabled="saving" @click="savePreferences">{{ copy.save }}</button>
     </section>
