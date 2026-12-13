@@ -353,28 +353,19 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: 'platform.domains.read' },
       },
       {
-        path: 'admin/platforms',
-        name: 'admin-platform-applications',
-        component: () => import('./pages/AdminApplicationsRoute.vue'),
-        meta: { permission: 'platform.applications.read' },
-      },
-      {
-        path: 'admin/domains',
-        name: 'admin-platform-domains',
-        component: () => import('./pages/AdminDomainsRoute.vue'),
-        meta: { permission: 'platform.domains.read' },
-      },
-      {
-        path: 'admin/platforms',
-        name: 'admin-platform-applications',
-        component: () => import('./pages/AdminApplicationsRoute.vue'),
-        meta: { permission: 'platform.applications.read' },
-      },
-      {
         path: 'admin/integrations',
         name: 'admin-integrations',
         component: () => import('./pages/AdminIntegrationsRoute.vue'),
         meta: { permission: 'platform.integrations.read' },
+      },
+      {
+        path: 'admin/integrations/tenant',
+        name: 'admin-tenant-integrations',
+        component: () => import('./pages/AdminTenantIntegrationsRoute.vue'),
+        meta: {
+          permission: ['integration.connection.view', 'integration.webhook.view', 'integration.delivery.view'],
+          permissionMode: 'any',
+        },
       },
       {
         path: 'launcher',

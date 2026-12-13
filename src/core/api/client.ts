@@ -516,6 +516,9 @@ export interface ApiRequestOptions {
    */
   readonly signal?: AbortSignal;
 
+  /** Additional request headers for idempotency and explicit API contracts. */
+  readonly headers?: Readonly<Record<string, string>>;
+
   /**
    * Upload-progress callback. Invoked as the request body is sent.
    *
@@ -1261,6 +1264,10 @@ function toAxiosConfig(options?: ApiRequestOptions): AxiosRequestConfig {
 
   if (options.signal !== undefined) {
     config.signal = options.signal;
+  }
+
+  if (options.headers !== undefined) {
+    config.headers = { ...options.headers };
   }
 
   if (options.onUploadProgress !== undefined) {
