@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "api_repository": "akefadaka-git/arna-api",
+  "api_ref": "feat/calendar-governance-meeting-link-a4-2026-12-13",
+  "api_sha": "7288814d3e2f7c72703950ce2ef2f5f74e9c41d3",
+  "policy": "Pin the exact Calendar companion API candidate SHA. This App branch requires API governance:meeting link authorization from PR #335; do not merge this App candidate until the API PR is merged and the pair gate is green."
+}
