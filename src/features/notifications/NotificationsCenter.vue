@@ -213,6 +213,7 @@ async function openNotification(id: string): Promise<void> {
       if (tenantId !== tenantStore.effectiveTenantId) return;
       store.applyReadState(id);
       store.setUnreadCount(unread);
+      if (unreadOnly.value) void load(page.value);
     }
 
     if (item.action) {
@@ -243,6 +244,7 @@ async function markAll(): Promise<void> {
     if (tenantId !== tenantStore.effectiveTenantId) return;
     store.applyAllRead();
     store.setUnreadCount(result.unread_count);
+    if (unreadOnly.value) await load(1);
   } catch (error) {
     if (tenantId === tenantStore.effectiveTenantId) store.failFetch(error);
   } finally {
