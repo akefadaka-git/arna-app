@@ -71,3 +71,17 @@ test('Tenant Integration Center verification is pinned to the completed API inte
   assert.match(apiIntegrationSha, /^[a-f0-9]{40}$/);
   assert.equal(apiIntegrationSha, '90059a11f2306c3ca2334df40f0f7acac71f0da9');
 });
+
+
+test('Cumulative Admin routes contain one application and one domain record', () => {
+  assert.equal((routes.match(/path: 'admin\\/platforms'/g) ?? []).length, 1);
+  assert.equal((routes.match(/path: 'admin\\/domains'/g) ?? []).length, 1);
+});
+
+test('Tenant sections load independently and retry keys remain stable for the same delivery generation', () => {
+  for (const loader of ['loadConnections', 'loadWebhooks', 'loadDeliveries', 'loadRegistry']) {
+    assert.match(page, new RegExp('async function ' + loader + '\\\\('));
+  }
+  assert.match(page, /arna-tenant-delivery-retry:\$\\{item\\.id\\}:\$\\{item\\.attempt_count\\}/);
+  assert.doesNotMatch(page, /crypto\\.randomUUID\\(\\)/);
+});
