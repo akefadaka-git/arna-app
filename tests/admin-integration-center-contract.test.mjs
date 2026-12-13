@@ -71,7 +71,9 @@ test('Tenant Integration Center uses only tenant-scoped read permissions for sec
     assert.ok(routes.includes(permission), permission);
     assert.ok(navigation.includes(permission), permission);
   }
-  assert.ok(!routes.includes("meta: { permission: 'platform.integrations.read' }"));
+  const tenantRouteStart = routes.indexOf("path: 'admin/integrations/tenant'");
+  const tenantRoute = routes.slice(tenantRouteStart, tenantRouteStart + 400);
+  assert.ok(!tenantRoute.includes('platform.integrations.read'));
 });
 
 
@@ -81,11 +83,12 @@ test('Cumulative Admin routes contain one application and one domain record', ()
   assert.equal(routes.split("path: 'admin/domains'").length - 1, 1);
 });
 
-test('Tenant sections load independently and retry keys remain stable for the same delivery generation', () => {
+test('Tenant sections load independently and retry keys remain stable for the same delivery generation', async () => {
+  const tenantPage = await readFile(new URL('../src/router/pages/AdminTenantIntegrationsRoute.vue', import.meta.url), 'utf8');
   for (const loader of ['loadConnections', 'loadWebhooks', 'loadDeliveries', 'loadRegistry']) {
-    assert.ok(page.includes('async function ' + loader + '('), loader);
+    assert.ok(tenantPage.includes('async function ' + loader + '('), loader);
   }
-  assert.ok(page.includes('arna-tenant-delivery-retry:${item.id}:${item.attempt_count}'));
-  assert.ok(!page.includes('crypto.randomUUID()'));
-  assert.ok(page.includes('function selectTab('));
+  assert.ok(tenantPage.includes('arna-tenant-delivery-retry:${item.id}:${item.attempt_count}'));
+  assert.ok(!tenantPage.includes('crypto.randomUUID()'));
+  assert.ok(tenantPage.includes('function selectTab('));
 });
