@@ -14,11 +14,15 @@ import {
   uploadAccountAvatar,
   removeAccountAvatar,
   resendAccountEmailVerification,
+  requestAccountIdentityChallenge,
+  verifyAccountIdentityChallenge,
+  changeAccountIdentity,
 } from '@/features/account/api';
 import type {
   AccountPreferences,
   AccountProfile,
   AccountSession,
+  AccountIdentityField,
 } from '@/features/account/api';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
@@ -47,6 +51,13 @@ const showCurrentPassword = ref(false);
 const showNewPassword = ref(false);
 const showConfirmedPassword = ref(false);
 const avatarInput = ref<HTMLInputElement | null>(null);
+const identityChange = reactive({
+  field: 'email' as AccountIdentityField,
+  value: '',
+  code: '',
+  challenge_token: '',
+  destination: '',
+});
 
 const copy = computed(() => isAm.value ? {
   title: 'መለያ ማዕከል',
@@ -74,6 +85,15 @@ const copy = computed(() => isAm.value ? {
   phoneVerified: 'ስልክ ተረጋግጧል',
   phoneUnverified: 'ስልክ አልተረጋገጠም',
   phoneUnavailable: 'የSMS ማረጋገጫ አገልግሎት ገና አልተገናኘም።',
+  changeContact: 'የመግቢያ መረጃ ቀይር',
+  contactType: 'የሚቀየረው መረጃ',
+  newEmail: 'አዲስ ኢሜይል',
+  newPhone: 'አዲስ ስልክ ቁጥር (E.164)',
+  sendCode: 'የደህንነት ኮድ ላክ',
+  securityCode: 'የተላከው 6 አሃዝ ኮድ',
+  confirmIdentity: 'አረጋግጥ እና ቀይር',
+  identityChangeInfo: 'ለደህንነት ኮዱ ወደ አሁኑ የተረጋገጠ ኢሜይልዎ ይላካል። ለውጡ ከተሳካ ከሁሉም መሣሪያዎች ይወጣሉ።',
+  identityCodeSent: 'የደህንነት ኮድ ወደዚህ ተልኳል፦',
   save: 'ለውጦችን አስቀምጥ',
   density: 'የይዘት ክፍተት',
   comfortable: 'ሰፊ',
@@ -120,6 +140,15 @@ const copy = computed(() => isAm.value ? {
   phoneVerified: 'Phone verified',
   phoneUnverified: 'Phone not verified',
   phoneUnavailable: 'SMS verification is not available until the SMS provider is integrated.',
+  changeContact: 'Change sign-in contact',
+  contactType: 'Contact to change',
+  newEmail: 'New email address',
+  newPhone: 'New phone number (E.164)',
+  sendCode: 'Send security code',
+  securityCode: 'Six-digit security code',
+  confirmIdentity: 'Verify and update',
+  identityChangeInfo: 'A security code is sent to your current verified email. Changing a sign-in identifier revokes all active sessions and requires you to sign in again.',
+  identityCodeSent: 'A security code was sent to:',
   save: 'Save changes',
   density: 'Content density',
   comfortable: 'Comfortable',
@@ -169,6 +198,76 @@ async function load(): Promise<void> {
       : 'Account information could not be loaded. Please try again.';
   } finally {
     loading.value = false;
+  }
+}
+
+function resetIdentityChallenge(): void {
+  identityChange.challenge_token = '';
+  identityChange.code = '';
+  identityChange.destination = '';
+}
+
+async function requestIdentityChangeCode(): Promise<void> {
+  if (saving.value || !profile.value || !identityChange.value.trim()) return;
+  if (!profile.value.email_verified_at) {
+    error.value = isAm.value
+      ? 'የመግቢያ መረጃ ለመቀየር መጀመሪያ የአሁኑን ኢሜይል ያረጋግጡ።'
+      : 'Verify your current email before changing a sign-in identifier.';
+    return;
+  }
+  if (
+    (identityChange.field === 'email' && identityChange.value.trim().toLowerCase() === profile.value.email.toLowerCase()) ||
+    (identityChange.field === 'mobile_number' && identityChange.value.trim() === (profile.value.phone || ''))
+  ) {
+    error.value = isAm.value ? 'አዲሱ መረጃ ከአሁኑ ጋር አንድ ነው።' : 'The new contact is the same as the current one.';
+    return;
+  }
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  resetIdentityChallenge();
+  try {
+    const challenge = await requestAccountIdentityChallenge(identityChange.field, identityChange.value.trim());
+    identityChange.challenge_token = challenge.challenge_token;
+    identityChange.destination = challenge.destination;
+    notice.value = `${copy.value.identityCodeSent} ${challenge.destination}`;
+  } catch {
+    error.value = isAm.value
+      ? 'የደህንነት ኮዱን መላክ አልተቻለም። የአሁኑ ኢሜይል መረጋገጡን ያረጋግጡ።'
+      : 'The security code could not be sent. Confirm that your current email is verified.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function confirmIdentityChange(): Promise<void> {
+  if (saving.value || !profile.value || !identityChange.challenge_token || !/^\\d{6}$/.test(identityChange.code)) return;
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    const proof = await verifyAccountIdentityChallenge({
+      field: identityChange.field,
+      value: identityChange.value.trim(),
+      code: identityChange.code,
+      challenge_token: identityChange.challenge_token,
+    });
+    const result = await changeAccountIdentity({
+      field: identityChange.field,
+      value: identityChange.value.trim(),
+      step_up_token: proof.step_up_token,
+    });
+    if (result.identity_updated && result.login_required) {
+      auth.clearSession();
+      await router.replace('/login');
+      return;
+    }
+  } catch {
+    error.value = isAm.value
+      ? 'ማረጋገጫው ወይም የመግቢያ መረጃ ለውጡ አልተሳካም። ኮዱ እንዳልተቋረጠ ያረጋግጡና እንደገና ይሞክሩ።'
+      : 'Verification or contact update failed. Check that the code has not expired and try again.';
+  } finally {
+    saving.value = false;
   }
 }
 
@@ -370,6 +469,27 @@ onMounted(load);
           <small>{{ copy.phoneUnavailable }}</small>
         </section>
       </div>
+      <form class="account-center__identity-change" @submit.prevent="requestIdentityChangeCode">
+        <h3>{{ copy.changeContact }}</h3>
+        <p>{{ copy.identityChangeInfo }}</p>
+        <div class="account-center__fields">
+          <label>{{ copy.contactType }}
+            <select v-model="identityChange.field" @change="resetIdentityChallenge">
+              <option value="email">{{ copy.email }}</option>
+              <option value="mobile_number">{{ copy.phone }}</option>
+            </select>
+          </label>
+          <label>{{ identityChange.field === 'email' ? copy.newEmail : copy.newPhone }}
+            <input v-model="identityChange.value" :type="identityChange.field === 'email' ? 'email' : 'tel'" :maxlength="identityChange.field === 'email' ? 255 : 16" :placeholder="identityChange.field === 'mobile_number' ? '+251911234567' : undefined" required @input="resetIdentityChallenge" />
+          </label>
+        </div>
+        <button class="account-center__secondary" type="submit" :disabled="saving || !profile.email_verified_at">{{ copy.sendCode }}</button>
+      </form>
+      <form v-if="identityChange.challenge_token" class="account-center__identity-change" @submit.prevent="confirmIdentityChange">
+        <p>{{ copy.identityCodeSent }} <strong>{{ identityChange.destination }}</strong></p>
+        <label>{{ copy.securityCode }}<input v-model="identityChange.code" type="text" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required /></label>
+        <button class="account-center__primary" type="submit" :disabled="saving || identityChange.code.length !== 6">{{ copy.confirmIdentity }}</button>
+      </form>
 
     </section>
 
@@ -464,6 +584,11 @@ onMounted(load);
 .account-center__verified,.account-center__unverified{font-size:.8rem;font-weight:800}
 .account-center__verified{color:var(--arna-color-text-success)}
 .account-center__unverified{color:var(--arna-color-text-warning)}
+.account-center__identity-change{margin-top:var(--arna-space-6);padding-top:var(--arna-space-5);border-top:1px solid var(--arna-color-border-subtle)}
+.account-center__identity-change h3{margin:0 0 var(--arna-space-2)}
+.account-center__identity-change p{color:var(--arna-color-text-secondary)}
+.account-center__identity-change label{display:flex;flex-direction:column;gap:var(--arna-space-2);font-size:.9rem;font-weight:700;color:var(--arna-color-text-secondary)}
+.account-center__identity-change input,.account-center__identity-change select{width:100%;box-sizing:border-box;border:1px solid var(--arna-color-border-default);border-radius:var(--arna-radius-md);padding:var(--arna-space-3) var(--arna-space-4);background:var(--arna-color-surface-page);color:var(--arna-color-text-primary);font:inherit;min-height:2.75rem}
 .account-center__sessions{margin-top:var(--arna-space-8);border-top:1px solid var(--arna-color-border-subtle);padding-top:var(--arna-space-5)}
 .account-center__sessions h3{margin:0 0 var(--arna-space-3)}
 .account-center__session{display:flex;align-items:center;justify-content:space-between;gap:var(--arna-space-4);padding:var(--arna-space-3) 0;border-top:1px solid var(--arna-color-border-subtle)}
