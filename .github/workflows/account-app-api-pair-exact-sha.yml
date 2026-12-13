@@ -84,7 +84,8 @@ jobs:
             tests/Feature/AccountProfilePreferencesSecurityTest.php \
             tests/Feature/CentralNotificationsTest.php \
             tests/Feature/TotpMfaTest.php \
-            tests/Feature/AndroidDeviceSessionTest.php
+            tests/Feature/AndroidDeviceSessionTest.php \\
+            tests/Feature/CalendarDomainResourceAuthorizerTest.php
 
       - name: Write exact App-API pair evidence
         if: always()
