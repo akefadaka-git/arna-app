@@ -17,6 +17,8 @@
     const app = createApp(CalendarWorkspaceView);
     app.use(pinia);
     const auth = useAuthStore(pinia);
+    const permissions = ['calendar.view', 'calendar.create', 'calendar.update', 'calendar.reserve', 'task.view'];
+    if (new URLSearchParams(window.location.search).has('governance-links')) permissions.push('governance.meeting.view', 'organization.unit.view');
     auth.setUser({
       id: 9001,
       name: 'Calendar Browser QA',
@@ -24,7 +26,7 @@
       locale: 'am',
       default_tenant_id: 9001,
       roles: [],
-      permissions: ['calendar.view', 'calendar.create', 'calendar.update', 'calendar.reserve', 'task.view', 'governance.meeting.view', 'organization.unit.view'],
+      permissions,
       tenants: [],
     });
     app.mount('#calendar-test-root');
