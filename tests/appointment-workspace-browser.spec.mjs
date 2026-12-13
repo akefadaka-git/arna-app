@@ -215,6 +215,42 @@ test.describe('ARNA shared appointment booking workspace', () => {
   });
 
 
+
+  test('resource selection invalidates stale availability', async ({ page }) => {
+    const captured = await installAppointmentApi(page);
+    await mountWorkspace(page);
+    const form = page.getByTestId('appointment-form');
+    await form.getByTestId('appointment-host').fill('9002');
+    await form.getByTestId('appointment-title').fill('Resource change test');
+    await form.getByTestId('appointment-check').click();
+    await expect(page.getByText('ይህ ጊዜ ይገኛል።')).toBeVisible();
+    expect(captured.availability).not.toBeNull();
+
+    await form.getByTestId('appointment-resource').nth(0).check();
+    await expect(page.getByText('ይህ ጊዜ ይገኛል።')).toHaveCount(0);
+    await expect(form.getByTestId('appointment-book')).toHaveCount(0);
+  });
+
+  test('resources remain optional and invalid custom reminder offsets are rejected', async ({ page }) => {
+    const captured = await installAppointmentApi(page);
+    await mountWorkspace(page);
+    const form = page.getByTestId('appointment-form');
+    await form.getByTestId('appointment-host').fill('9002');
+    await form.getByTestId('appointment-title').fill('No resource booking');
+    await form.getByTestId('appointment-custom-reminder').fill('10081');
+    await form.getByTestId('appointment-add-reminder').click();
+    await expect(page.getByRole('alert')).toContainText('1 እስከ 10,080');
+
+    await form.getByTestId('appointment-custom-reminder').fill('');
+    await form.getByTestId('appointment-check').click();
+    await expect(page.getByText('ይህ ጊዜ ይገኛል።')).toBeVisible();
+    expect(captured.availability).toMatchObject({ resource_ids: [] });
+
+    await form.getByTestId('appointment-book').click();
+    await expect.poll(() => captured.booking).not.toBeNull();
+    expect(captured.booking).toMatchObject({ resource_ids: [], reminders: [15] });
+  });
+
   test('confirmed appointment exposes the APT-02 reschedule proposal editor', async ({ page }) => {
     await installAppointmentApi(page, { seedConfirmed: true });
     await mountWorkspace(page);
