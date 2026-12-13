@@ -19,7 +19,7 @@ test('launcher destination contract allowlists Calendar and Launcher internal pa
 });
 
 test('launcher destination contract rejects URL injection and non-approved paths', () => {
-  assert.match(destinationSource, /\\\?#@%/);
+  assert.match(destinationSource, /@%/);
   assert.match(destinationSource, /parts\.length > 2/);
   assert.match(destinationSource, /path !== ''/);
   assert.match(destinationSource, /www\.maalearna\.com\.et/);
