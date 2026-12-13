@@ -312,7 +312,7 @@ onMounted(load);
       <h1>{{ copy.title }}</h1>
       <p>{{ copy.subtitle }}</p>
       <div class="account-center__identity" v-if="profile">
-        <span class="account-center__avatar">{{ profile.name.slice(0, 1) }}</span>
+        <span class="account-center__avatar"><img v-if="profile.avatar_url" :src="profile.avatar_url" :alt="profile.name" /><span v-else>{{ profile.name.slice(0, 1) }}</span></span>
         <span><strong>{{ profile.name }}</strong><small>{{ profile.email }}</small></span>
       </div>
     </header>
@@ -425,7 +425,7 @@ onMounted(load);
 .account-center h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:var(--arna-space-3) 0 var(--arna-space-2);letter-spacing:-.035em}
 .account-center__hero p{margin:0;color:var(--arna-color-text-secondary);max-width:52rem}
 .account-center__identity{display:flex;align-items:center;gap:var(--arna-space-3);margin-top:var(--arna-space-6)}
-.account-center__avatar{display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:var(--arna-radius-lg);background:var(--arna-color-action-primary);color:var(--arna-color-text-inverse);font-weight:800;font-size:1.2rem}
+.account-center__avatar{display:grid;place-items:center;width:2.9rem;height:2.9rem;overflow:hidden;border-radius:var(--arna-radius-lg);background:var(--arna-color-action-primary);color:var(--arna-color-text-inverse);font-weight:800;font-size:1.2rem}.account-center__avatar img{width:100%;height:100%;object-fit:cover}
  .account-center__identity strong,.account-center__identity small{display:block}
 .account-center__identity small{color:var(--arna-color-text-secondary);margin-top:var(--arna-space-1)}
 .account-center__tabs{display:flex;gap:var(--arna-space-2);flex-wrap:wrap;margin:var(--arna-space-5) 0}
