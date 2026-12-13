@@ -64,7 +64,8 @@ test('rejects wrong family IDs, duplicate widget IDs and missing values for avai
   assert.throws(() => validateDashboardFamilyCompositionResponse(response, 'db03.board'), /does not match/);
   const duplicate = structuredClone(response); duplicate.data.widgets.push(duplicate.data.widgets[0]);
   assert.throws(() => validateDashboardFamilyCompositionResponse(duplicate), /duplicate/);
-  assert.throws(() => validateDashboardFamilyCompositionResponse(response), /requires value/);
+  const missingValue = structuredClone(response); delete missingValue.data.widgets[0].value;
+  assert.throws(() => validateDashboardFamilyCompositionResponse(missingValue), /requires value/);
 });
 
 test('accepts the canonical sanitized ARNA API error envelope', () => {
