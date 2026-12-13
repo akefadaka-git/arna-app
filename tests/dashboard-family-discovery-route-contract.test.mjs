@@ -12,6 +12,7 @@ test('dashboard runtime API client targets only the read-only W1.2 endpoints', a
   assert.match(source, /credentials: 'include'/);
   assert.match(source, /X-Tenant-ID/);
   assert.match(source, /AbortSignal/);
+  assert.match(source, /validateDashboardFamilyCompositionResponse/);
   assert.doesNotMatch(source, /POST|PUT|PATCH|DELETE/);
 });
 
@@ -30,12 +31,11 @@ test('dashboard route consumes discovery and composition without client-selected
   assert.doesNotMatch(source, /tenantId:\s*route\.|entityId:\s*route\.|currency:\s*route\./);
 });
 
-test('workspace router exposes authenticated dashboard discovery and family composition routes', async () => {
+test('workspace router exposes private dashboard discovery and family composition routes', async () => {
   const source = await read('../src/router/routes-workspace.ts');
   assert.ok(source.includes("path: 'dashboards'"));
   assert.ok(source.includes("path: 'dashboards/:familyId'"));
   assert.match(source, /name: 'dashboard-family-discovery'/);
-  assert.match(source, /path: 'dashboard\/families\/:familyId'/);
   assert.match(source, /name: 'dashboard-family-composition'/);
   assert.match(source, /DashboardFamilyRoute\.vue/);
 });
