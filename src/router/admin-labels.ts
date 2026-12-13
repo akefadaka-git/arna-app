@@ -276,6 +276,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     permission: 'platform.domains.read',
   },
   {
+    id: 'platform-integrations',
+    label: 'የመድረክ ውህደቶች',
+    to: '/admin/integrations',
+    icon: 'link-2',
+    permission: 'platform.integrations.read',
+  },
+  {
     id: 'governance-elections',
     label: 'የምርጫ አስተዳደር',
     to: '/admin/elections',
