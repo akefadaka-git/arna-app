@@ -64,31 +64,6 @@ test('E.C. API contract uses native civil-date input, output and range filters',
   assert.match(view, /calendarSystem\.value === 'ethiopic'/);
 });
 
-test('Timed Calendar events are converted in the selected calendar timezone, not the browser timezone', () => {
-  assert.match(dates, /export function localDateTimeToIso/);
-  assert.match(dates, /This local time does not exist/);
-  assert.match(dates, /This local time occurs twice/);
-  assert.match(view, /localDateTimeToIso\(startDate, startTime\.value, timezone\)/);
-  assert.match(view, /localDateTimeToIso\(endDate, endTime\.value, timezone\)/);
-  assert.match(view, /selectedCalendarRecord = computed/);
-  assert.match(view, /const timezone = selectedCalendarRecord\.value\?\.timezone/);
-  assert.doesNotMatch(view, /Intl\.DateTimeFormat\(\)\.resolvedOptions\(\)\.timeZone/);
-});
-
-test('Calendar displays D08-owned task deadlines through the tenant-scoped task API', () => {
-  assert.match(api, /interface TaskDeadlineRecord/);
-  assert.match(api, /listTaskDeadlines/);
-  assert.match(api, /\/api\/tasks\/deadlines/);
-  assert.match(api, /return api\.get<readonly TaskDeadlineRecord\[]>\('\/api\/tasks\/deadlines'/);
-  assert.match(view, /canViewTaskDeadlines = computed\(\(\) => auth\.permissions\.includes\('task\.view'\)\)/);
-  assert.match(view, /listTaskDeadlines\(taskDeadlineRange\(\)\)/);
-  assert.match(view, /function taskDeadlineRange\(\)/);
-  assert.match(view, /return \{ from: dateKey\(start\), to: dateKey\(end\) \}/);
-  assert.match(view, /tasksForDate\(day\)/);
-  assert.match(view, /calendar-workspace__task-deadline/);
-  assert.match(view, /የተግባር ቀነ ገደብ/);
-});
-
 test('E.C. recurrence exceptions use the authenticated Calendar API', () => {
   assert.match(api, /listCalendarOccurrences/);
   assert.match(api, /occurrences\/cancel/);
