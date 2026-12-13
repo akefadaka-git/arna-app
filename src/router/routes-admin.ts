@@ -362,7 +362,10 @@ export const routesAdmin: RouteRecordRaw[] = [
         path: 'admin/integrations/tenant',
         name: 'admin-tenant-integrations',
         component: () => import('./pages/AdminTenantIntegrationsRoute.vue'),
-        meta: { permission: 'platform.integrations.read' },
+        meta: {
+          permission: ['integration.connection.view', 'integration.webhook.view', 'integration.delivery.view'],
+          permissionMode: 'any',
+        },
       },
       {
         path: 'launcher',
