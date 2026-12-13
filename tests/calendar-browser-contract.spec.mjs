@@ -265,6 +265,7 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     await composer.getByLabel('ርዕስ').fill('Board and department planning session');
     await composer.getByLabel('የአስተዳደር አካላት').selectOption('31');
     await composer.getByLabel('የአስተዳደር ስብሰባዎች').selectOption('901');
+    await composer.getByLabel('የተያያዙ ተግባራት').selectOption('task-deadline-qa');
     await composer.getByLabel('የድርጅት ክፍሎች').selectOption('77');
     await composer.getByRole('button', { name: 'አስቀምጥ' }).click();
 
@@ -272,6 +273,7 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     expect(captured.create.links).toEqual([
       { domain: 'governance', resource_type: 'body', resource_id: '31', relationship: 'agenda' },
       { domain: 'governance', resource_type: 'meeting', resource_id: '901', relationship: 'agenda' },
+      { domain: 'task', resource_type: 'task', resource_id: 'task-deadline-qa', relationship: 'related' },
       { domain: 'organization', resource_type: 'unit', resource_id: '77', relationship: 'context' },
     ]);
   });
