@@ -57,12 +57,19 @@ export interface TaskDeadlineRecord {
 }
 
 
-export interface CalendarDomainLinkInput {
-  readonly domain: 'governance' | 'organization';
-  readonly resource_type: 'meeting' | 'unit';
-  readonly resource_id: string;
-  readonly relationship: 'agenda' | 'context';
-}
+export type CalendarDomainLinkInput =
+  | {
+      readonly domain: 'governance';
+      readonly resource_type: 'meeting';
+      readonly resource_id: string;
+      readonly relationship: 'agenda';
+    }
+  | {
+      readonly domain: 'organization';
+      readonly resource_type: 'unit';
+      readonly resource_id: string;
+      readonly relationship: 'context';
+    };
 
 export interface CalendarGovernanceMeetingOption {
   readonly id: number;
