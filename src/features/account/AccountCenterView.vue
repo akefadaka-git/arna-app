@@ -11,6 +11,9 @@ import {
   updateAccountPassword,
   updateAccountPreferences,
   updateAccountProfile,
+  uploadAccountAvatar,
+  removeAccountAvatar,
+  resendAccountEmailVerification,
 } from '@/features/account/api';
 import type {
   AccountPreferences,
@@ -43,6 +46,7 @@ const password = reactive({ current_password: '', password: '', password_confirm
 const showCurrentPassword = ref(false);
 const showNewPassword = ref(false);
 const showConfirmedPassword = ref(false);
+const avatarInput = ref<HTMLInputElement | null>(null);
 
 const copy = computed(() => isAm.value ? {
   title: 'መለያ ማዕከል',
@@ -58,6 +62,18 @@ const copy = computed(() => isAm.value ? {
   grandfatherEn: 'የአያት ስም (በእንግሊዝኛ)',
   address: 'አድራሻ',
   email: 'ኢሜይል',
+  avatar: 'የመገለጫ ፎቶ',
+  uploadAvatar: 'ፎቶ ይቀይሩ',
+  removeAvatar: 'ፎቶ ያስወግዱ',
+  avatarHelp: 'JPG, PNG ወይም WebP · እስከ 2 MB',
+  emailVerified: 'ኢሜይል ተረጋግጧል',
+  emailUnverified: 'ኢሜይል አልተረጋገጠም',
+  resendVerification: 'የማረጋገጫ ኢሜይል እንደገና ላክ',
+  emailSent: 'የማረጋገጫ ኢሜይል ተልኳል።',
+  phone: 'ስልክ',
+  phoneVerified: 'ስልክ ተረጋግጧል',
+  phoneUnverified: 'ስልክ አልተረጋገጠም',
+  phoneUnavailable: 'የSMS ማረጋገጫ አገልግሎት ገና አልተገናኘም።',
   save: 'ለውጦችን አስቀምጥ',
   density: 'የይዘት ክፍተት',
   comfortable: 'ሰፊ',
@@ -92,6 +108,18 @@ const copy = computed(() => isAm.value ? {
   grandfatherEn: 'Grandfather name (English)',
   address: 'Address',
   email: 'Email',
+  avatar: 'Profile photo',
+  uploadAvatar: 'Change photo',
+  removeAvatar: 'Remove photo',
+  avatarHelp: 'JPG, PNG or WebP · up to 2 MB',
+  emailVerified: 'Email verified',
+  emailUnverified: 'Email not verified',
+  resendVerification: 'Resend verification email',
+  emailSent: 'Verification email sent.',
+  phone: 'Phone',
+  phoneVerified: 'Phone verified',
+  phoneUnverified: 'Phone not verified',
+  phoneUnavailable: 'SMS verification is not available until the SMS provider is integrated.',
   save: 'Save changes',
   density: 'Content density',
   comfortable: 'Comfortable',
@@ -141,6 +169,56 @@ async function load(): Promise<void> {
       : 'Account information could not be loaded. Please try again.';
   } finally {
     loading.value = false;
+  }
+}
+
+async function uploadAvatar(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file || saving.value || !profile.value) return;
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    const result = await uploadAccountAvatar(file);
+    profile.value.avatar_url = result.avatar_url;
+    notice.value = isAm.value ? 'የመገለጫ ፎቶዎ ተቀይሯል።' : 'Profile photo updated.';
+  } catch {
+    error.value = isAm.value ? 'የመገለጫ ፎቶውን መጫን አልተቻለም። JPG፣ PNG ወይም WebP እና ከ2 MB በታች ይጠቀሙ።' : 'Photo upload failed. Use a JPG, PNG or WebP image up to 2 MB.';
+  } finally {
+    input.value = '';
+    saving.value = false;
+  }
+}
+
+async function removeAvatar(): Promise<void> {
+  if (saving.value || !profile.value) return;
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    await removeAccountAvatar();
+    profile.value.avatar_url = null;
+    notice.value = isAm.value ? 'የመገለጫ ፎቶዎ ተወግዷል።' : 'Profile photo removed.';
+  } catch {
+    error.value = isAm.value ? 'ፎቶውን ማስወገድ አልተቻለም።' : 'The profile photo could not be removed.';
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function resendEmailVerification(): Promise<void> {
+  if (saving.value || !profile.value || profile.value.email_verified_at) return;
+  saving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    await resendAccountEmailVerification();
+    notice.value = copy.value.emailSent;
+  } catch {
+    error.value = isAm.value ? 'የማረጋገጫ ኢሜይሉን መላክ አልተቻለም። በኋላ ይሞክሩ።' : 'The verification email could not be sent. Please try again later.';
+  } finally {
+    saving.value = false;
   }
 }
 
@@ -254,6 +332,19 @@ onMounted(load);
         <h2>{{ copy.profile }}</h2>
         <p>{{ isAm ? 'የስም መረጃዎ በሁለቱም ቋንቋዎች ሊታደስ ይችላል።' : 'Maintain your name in both supported languages.' }}</p>
       </div>
+      <div class="account-center__avatar-editor">
+        <div class="account-center__avatar-preview">
+          <img v-if="profile.avatar_url" :src="profile.avatar_url" :alt="profile.name" />
+          <span v-else>{{ profile.name.slice(0, 1) }}</span>
+        </div>
+        <div>
+          <h3>{{ copy.avatar }}</h3>
+          <p>{{ copy.avatarHelp }}</p>
+          <input ref="avatarInput" class="account-center__file-input" type="file" accept="image/jpeg,image/png,image/webp" @change="uploadAvatar" />
+          <button class="account-center__secondary" type="button" :disabled="saving" @click="avatarInput?.click()">{{ copy.uploadAvatar }}</button>
+          <button v-if="profile.avatar_url" class="account-center__secondary" type="button" :disabled="saving" @click="removeAvatar">{{ copy.removeAvatar }}</button>
+        </div>
+      </div>
       <div class="account-center__fields">
         <label>{{ copy.firstAm }}<input v-model="profile.first_name_am" maxlength="100" /></label>
         <label>{{ copy.firstEn }}<input v-model="profile.first_name_en" maxlength="100" /></label>
@@ -265,6 +356,21 @@ onMounted(load);
         <label class="account-center__field--wide">{{ copy.email }}<input :value="profile.email" disabled /></label>
       </div>
       <button class="account-center__primary" type="button" :disabled="saving" @click="saveProfile">{{ copy.save }}</button>
+      <div class="account-center__contact-grid">
+        <section>
+          <h3>{{ copy.email }}</h3>
+          <p>{{ profile.email }}</p>
+          <span :class="profile.email_verified_at ? 'account-center__verified' : 'account-center__unverified'">{{ profile.email_verified_at ? copy.emailVerified : copy.emailUnverified }}</span>
+          <button v-if="!profile.email_verified_at" class="account-center__secondary" type="button" :disabled="saving" @click="resendEmailVerification">{{ copy.resendVerification }}</button>
+        </section>
+        <section>
+          <h3>{{ copy.phone }}</h3>
+          <p>{{ profile.phone || '—' }}</p>
+          <span :class="profile.phone_is_verified ? 'account-center__verified' : 'account-center__unverified'">{{ profile.phone_is_verified ? copy.phoneVerified : copy.phoneUnverified }}</span>
+          <small>{{ copy.phoneUnavailable }}</small>
+        </section>
+      </div>
+
     </section>
 
     <section v-if="!loading && tab === 'preferences'" class="account-center__panel">
@@ -320,7 +426,7 @@ onMounted(load);
 .account-center__hero p{margin:0;color:var(--arna-color-text-secondary);max-width:52rem}
 .account-center__identity{display:flex;align-items:center;gap:var(--arna-space-3);margin-top:var(--arna-space-6)}
 .account-center__avatar{display:grid;place-items:center;width:2.9rem;height:2.9rem;border-radius:var(--arna-radius-lg);background:var(--arna-color-action-primary);color:var(--arna-color-text-inverse);font-weight:800;font-size:1.2rem}
-.account-center__identity strong,.account-center__identity small{display:block}
+ .account-center__identity strong,.account-center__identity small{display:block}
 .account-center__identity small{color:var(--arna-color-text-secondary);margin-top:var(--arna-space-1)}
 .account-center__tabs{display:flex;gap:var(--arna-space-2);flex-wrap:wrap;margin:var(--arna-space-5) 0}
 .account-center__tabs button,.account-center__session button{border:1px solid var(--arna-color-border-default);background:var(--arna-color-surface-raised);color:var(--arna-color-text-primary);border-radius:var(--arna-radius-md);padding:var(--arna-space-3) var(--arna-space-4);font:inherit;font-weight:700;cursor:pointer}
@@ -344,6 +450,20 @@ onMounted(load);
 .account-center__message{padding:var(--arna-space-3) var(--arna-space-4);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-info);color:var(--arna-color-text-info)}
 .account-center__message--error{background:var(--arna-color-surface-danger);color:var(--arna-color-text-danger)}
 .account-center__message--success{background:var(--arna-color-surface-success);color:var(--arna-color-text-success)}
+.account-center__avatar-editor{display:flex;align-items:center;gap:var(--arna-space-4);margin:var(--arna-space-5) 0}
+.account-center__avatar-preview{display:grid;place-items:center;flex:0 0 5rem;width:5rem;height:5rem;overflow:hidden;border-radius:var(--arna-radius-full);background:var(--arna-color-action-primary);color:var(--arna-color-text-inverse);font-size:2rem;font-weight:800}
+.account-center__avatar-preview img{width:100%;height:100%;object-fit:cover}
+.account-center__avatar-editor h3,.account-center__contact-grid h3{margin:0 0 var(--arna-space-1)}
+.account-center__avatar-editor p,.account-center__contact-grid p{margin:0 0 var(--arna-space-2);color:var(--arna-color-text-secondary)}
+.account-center__file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.account-center__secondary{margin:var(--arna-space-2) var(--arna-space-2) 0 0;border:1px solid var(--arna-color-border-default);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-raised);color:var(--arna-color-text-primary);padding:var(--arna-space-2) var(--arna-space-3);font:inherit;font-weight:700;cursor:pointer}
+.account-center__secondary:disabled{opacity:.55;cursor:wait}
+.account-center__contact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--arna-space-4);margin-top:var(--arna-space-6);padding-top:var(--arna-space-5);border-top:1px solid var(--arna-color-border-subtle)}
+.account-center__contact-grid section{display:flex;flex-direction:column;align-items:flex-start;gap:var(--arna-space-2)}
+.account-center__contact-grid small{color:var(--arna-color-text-secondary)}
+.account-center__verified,.account-center__unverified{font-size:.8rem;font-weight:800}
+.account-center__verified{color:var(--arna-color-text-success)}
+.account-center__unverified{color:var(--arna-color-text-warning)}
 .account-center__sessions{margin-top:var(--arna-space-8);border-top:1px solid var(--arna-color-border-subtle);padding-top:var(--arna-space-5)}
 .account-center__sessions h3{margin:0 0 var(--arna-space-3)}
 .account-center__session{display:flex;align-items:center;justify-content:space-between;gap:var(--arna-space-4);padding:var(--arna-space-3) 0;border-top:1px solid var(--arna-color-border-subtle)}
@@ -352,5 +472,5 @@ onMounted(load);
 .account-center__current{font-size:.8rem;font-weight:800;color:var(--arna-color-text-success)}
 .account-center[data-density="compact"] .account-center__panel{padding:var(--arna-space-5)}
 .account-center[data-density="compact"] .account-center__fields{gap:var(--arna-space-3)}
-@media(max-width:640px){.account-center{padding:var(--arna-space-4)}.account-center__fields{grid-template-columns:1fr}.account-center__field--wide{grid-column:auto}.account-center__session{align-items:flex-start;flex-direction:column}}
+@media(max-width:640px){.account-center{padding:var(--arna-space-4)}.account-center__fields,.account-center__contact-grid{grid-template-columns:1fr}.account-center__field--wide{grid-column:auto}.account-center__session{align-items:flex-start;flex-direction:column}}
 </style>
