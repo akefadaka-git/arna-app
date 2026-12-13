@@ -479,7 +479,7 @@ async function confirmMfaEnrollment(): Promise<void> {
 }
 
 async function disableMfa(): Promise<void> {
-  if (saving.value || !/^\\d{6}$/.test(mfaForm.disable_code)) return;
+  if (saving.value || !/^\d{6}$/.test(mfaForm.disable_code)) return;
   saving.value = true;
   error.value = '';
   notice.value = '';
