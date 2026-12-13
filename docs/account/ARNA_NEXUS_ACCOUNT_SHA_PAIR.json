@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "feat/account-mfa-sessions-a3-3-2026-12-13",
-  "api_sha": "35c0318e26e6e993fc90fe5ba8d94e0e4c094412",
+  "api_sha": "cfc2b312d5d6803c76a9666c49a9188b92d41400",
   "policy": "A3.3 exact-SHA pair: pin the companion API candidate SHA; refresh this value whenever the API candidate advances. Never use a moving branch reference."
 }
