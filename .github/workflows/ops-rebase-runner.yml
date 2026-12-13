@@ -8,17 +8,17 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ops-safe-rebase-runner-v6
+  group: ops-safe-rebase-runner-v7
   cancel-in-progress: false
 jobs:
   rebase:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SOURCE_BRANCH: feat/admin-integration-lifecycle-ui-2026-12-12
-      TARGET_BRANCH: feat/admin-integration-center-ui-2026-12-12
-      EXPECTED_SOURCE_SHA: 846cb3eb1938cdf41442c7f63a1c3bfd03d91973
-      EXPECTED_TARGET_SHA: 33b35a726a657d6ae98faa79e8fade072be973ef
+      SOURCE_BRANCH: feat/admin-provider-adapters-health-ui-2026-12-12
+      TARGET_BRANCH: feat/admin-integration-lifecycle-ui-2026-12-12
+      EXPECTED_SOURCE_SHA: 24e7c3a57abb00f045d5b908b47ac37e82d19f4b
+      EXPECTED_TARGET_SHA: 846cb3eb1938cdf41442c7f63a1c3bfd03d91973
     steps:
       - name: Checkout runner branch with full history
         uses: actions/checkout@v4
@@ -59,72 +59,143 @@ jobs:
             if [[ -z "$unmerged_paths" ]] && [[ -z "$(git status --porcelain)" ]]; then
               echo "Skipping empty already-upstream commit $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
               if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
-            elif [[ "$unmerged_paths" == *"admin-labels.ts"* ]] && [[ "$conflict_commit" == "be25e3adc5a565d516c655d8f88ad9f4ba7694ab" ]] &&
-               git grep -Fq "platform-applications" HEAD &&
-               git grep -Fq "platform-domains" HEAD; then
-              echo "Verified overview/applications navigation already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
-              duplicate=true
-            elif [[ "$conflict_commit" == 39c99ed4* ]] &&
-                 git grep -Fq "name: 'admin-platform-integrations'" HEAD; then
-              echo "Verified Integration Center route already exists in #192; skipping duplicate $conflict_commit." | tee -a "$GITHUB_STEP_SUMMARY"
-              duplicate=true
-            fi
-            if [[ "$duplicate" == true ]]; then
-              if git rebase --skip; then
-                rebase_status=0
-              else
-                rebase_status=$?
-              fi
-            elif [[ "$unmerged_paths" == *"routes-admin.ts"* ]] && git diff --cc -- src/router/routes-admin.ts | grep -Fq "admin-platform-integrations"; then
-              node <<'NODE'
-          const fs = require('fs');
-          const { execFileSync } = require('child_process');
-          const source = execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:src/router/routes-admin.ts`], { encoding: 'utf8' });
-          const file = 'src/router/routes-admin.ts';
-          let target = execFileSync('git', ['show', 'HEAD:src/router/routes-admin.ts'], { encoding: 'utf8' });
-          const match = source.match(/^      \{\n(?:(?!^      \}).)*?name: 'admin-platform-integrations'.*?^      \},/ms);
-          if (!match) throw new Error('Integration Center route block missing from pinned source branch');
-          if (!target.includes("name: 'admin-platform-integrations'")) {
-            const needle = "        meta: { permission: 'platform.domains.read' },\n      },";
-            if (!target.includes(needle)) throw new Error('Admin domains route insertion point missing');
-            target = target.replace(needle, needle + '\n' + match[0]);
-            fs.writeFileSync(file, target);
-          }
-          NODE
+            elif [[ "$unmerged_paths" == *"src/router/routes-admin.ts"* ]]; then
+              route_result="$(python3 - <<'PY'
+          import re, subprocess
+          from pathlib import Path
+          path = Path("src/router/routes-admin.ts")
+          target = subprocess.check_output(["git", "show", "HEAD:src/router/routes-admin.ts"], text=True)
+          source = subprocess.check_output(["git", "show", "origin/" + __import__("os").environ["SOURCE_BRANCH"] + ":src/router/routes-admin.ts"], text=True)
+          diff = subprocess.check_output(["git", "diff", "REBASE_HEAD^", "REBASE_HEAD", "--", str(path)], text=True)
+          names = re.findall(r"^\+\s*name: '([^']+)'", diff, re.M)
+          if not names:
+              raise SystemExit("Route conflict has no identifiable added route names")
+          missing = [name for name in names if f"name: '{name}'" not in target]
+          if missing:
+              blocks = re.finditer(r"(?ms)^      \{\n(?:(?!^      \}).)*?^      \},", source)
+              selected = []
+              for match in blocks:
+                  name_match = re.search(r"name: '([^']+)'", match.group(0))
+                  if name_match and name_match.group(1) in missing:
+                      selected.append(match.group(0))
+              if len(selected) != len(missing):
+                  raise SystemExit("Could not extract every missing Admin route from the pinned source")
+              anchor = "      {\n        path: 'launcher',"
+              if anchor not in target:
+                  raise SystemExit("Cannot locate stable Admin route insertion point")
+              target = target.replace(anchor, "\n".join(selected) + "\n" + anchor, 1)
+              path.write_text(target)
+              print("merged")
+          else:
+              path.write_text(target)
+              print("duplicate")
+          PY
+              )"
               git add src/router/routes-admin.ts
-              if git rebase --continue; then
-                rebase_status=0
+              if [[ "$route_result" == "duplicate" ]]; then
+                echo "All routes from $conflict_commit already exist in the target; skipping duplicate route commit." | tee -a "$GITHUB_STEP_SUMMARY"
+                if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
               else
-                rebase_status=$?
+                if git rebase --continue; then rebase_status=0; else rebase_status=$?; fi
               fi
-            elif [[ "$unmerged_paths" == *"package.json"* ]] && git diff --cc -- package.json | grep -Fq "test:admin-integration-center-contract"; then
+            elif [[ "$unmerged_paths" == *"src/router/admin-labels.ts"* ]]; then
+              label_result="$(python3 - <<'PY'
+          import re, subprocess
+          from pathlib import Path
+          path = Path("src/router/admin-labels.ts")
+          target = subprocess.check_output(["git", "show", "HEAD:src/router/admin-labels.ts"], text=True)
+          diff = subprocess.check_output(["git", "diff", "REBASE_HEAD^", "REBASE_HEAD", "--", str(path)], text=True)
+          ids = re.findall(r"^\+\s*id: '([^']+)'", diff, re.M)
+          if ids and all(f"id: '{value}'" in target for value in ids):
+              path.write_text(target)
+              print("duplicate")
+          else:
+              raise SystemExit("Admin navigation conflict includes labels not already present in target; review required")
+          PY
+              )"
+              git add src/router/admin-labels.ts
+              if [[ "$label_result" == "duplicate" ]]; then
+                if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+              fi
+            elif [[ "$unmerged_paths" == *".github/workflows/frontend-ci.yml"* ]] &&
+                 git show HEAD:.github/workflows/frontend-ci.yml | grep -Fq "test:admin-integration-center-contract"; then
+              echo "Keeping the target's guarded Integration Center CI contract step." | tee -a "$GITHUB_STEP_SUMMARY"
+              git checkout --ours -- .github/workflows/frontend-ci.yml
+              git add .github/workflows/frontend-ci.yml
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"package.json"* ]]; then
               node <<'NODE'
           const fs = require('fs');
           const { execFileSync } = require('child_process');
-          const source = JSON.parse(execFileSync('git', ['show', `origin/${process.env.SOURCE_BRANCH}:package.json`], { encoding: 'utf8' }));
+          const file = 'package.json';
+          const source = JSON.parse(execFileSync('git', ['show', 'origin/' + process.env.SOURCE_BRANCH + ':package.json'], { encoding: 'utf8' }));
           const target = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { encoding: 'utf8' }));
-          const key = 'test:admin-integration-center-contract';
-          if (!source.scripts || !source.scripts[key]) throw new Error('Integration Center contract test script missing from pinned source branch');
           target.scripts = target.scripts || {};
-          target.scripts[key] = source.scripts[key];
-          fs.writeFileSync('package.json', JSON.stringify(target, null, 2) + '\n');
+          for (const [name, command] of Object.entries(source.scripts || {})) {
+            if (!(name in target.scripts)) target.scripts[name] = command;
+          }
+          fs.writeFileSync(file, JSON.stringify(target, null, 2) + '\n');
           NODE
               git add package.json
-              if git rebase --continue; then
-                rebase_status=0
-              else
-                rebase_status=$?
-              fi
+              if git rebase --continue; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"src/router/pages/AdminIntegrationsRoute.vue"* ]]; then
+              node <<'NODE'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const file = 'src/router/pages/AdminIntegrationsRoute.vue';
+          const source = execFileSync('git', ['show', 'origin/' + process.env.SOURCE_BRANCH + ':' + file], { encoding: 'utf8' });
+          for (const marker of ['registerAdapter', 'approveAdapter', 'attachAdapter', 'runHealthCheck', 'retireIntegration', 'allowed_hosts', 'evidence_sha256']) {
+            if (!source.includes(marker)) throw new Error('Pinned provider adapter page is missing ' + marker);
+          }
+          fs.writeFileSync(file, source);
+          NODE
+              git add src/router/pages/AdminIntegrationsRoute.vue
+              if git rebase --continue; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"tests/admin-integration-center-contract.test.mjs"* ]]; then
+              node <<'NODE'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+          const file = 'tests/admin-integration-center-contract.test.mjs';
+          const source = execFileSync('git', ['show', 'origin/' + process.env.SOURCE_BRANCH + ':' + file], { encoding: 'utf8' });
+          for (const marker of ['/adapters', 'allowed_hosts', 'evidence_sha256']) {
+            if (!source.includes(marker)) throw new Error('Pinned Integration Center contract is missing ' + marker);
+          }
+          fs.writeFileSync(file, source);
+          NODE
+              git add tests/admin-integration-center-contract.test.mjs
+              if git rebase --continue; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"src/router/pages/AdminOverviewRoute.vue"* ]] &&
+                 git show HEAD:src/router/pages/AdminOverviewRoute.vue | grep -Fq "/api/admin/platform/overview"; then
+              git checkout --ours -- src/router/pages/AdminOverviewRoute.vue
+              git add src/router/pages/AdminOverviewRoute.vue
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"src/router/pages/AdminApplicationsRoute.vue"* ]] &&
+                 git show HEAD:src/router/pages/AdminApplicationsRoute.vue | grep -Fq "/api/admin/platform/applications"; then
+              git checkout --ours -- src/router/pages/AdminApplicationsRoute.vue
+              git add src/router/pages/AdminApplicationsRoute.vue
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"src/router/pages/AdminDomainsRoute.vue"* ]] &&
+                 git show HEAD:src/router/pages/AdminDomainsRoute.vue | grep -Fq "/api/admin/platform/domains"; then
+              git checkout --ours -- src/router/pages/AdminDomainsRoute.vue
+              git add src/router/pages/AdminDomainsRoute.vue
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == *"tests/admin-platform-overview-contract.test.mjs"* ]] ||
+                 [[ "$unmerged_paths" == *"tests/admin-domain-inventory-contract.test.mjs"* ]]; then
+              git checkout --ours -- "$unmerged_paths"
+              git add "$unmerged_paths"
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
+            elif [[ "$unmerged_paths" == .github/workflows/*-a4.yml ]]; then
+              echo "Keeping the foundation's exact-SHA A4 workflow: $unmerged_paths" | tee -a "$GITHUB_STEP_SUMMARY"
+              git checkout --ours -- "$unmerged_paths"
+              git add "$unmerged_paths"
+              if git rebase --skip; then rebase_status=0; else rebase_status=$?; fi
             else
               {
                 echo "## Rebase conflict evidence"
                 echo "- Source: $SOURCE_SHA"
                 echo "- Target: $TARGET_SHA"
-                echo "- Conflict commit: $conflict_commit"
-                echo "- Unmerged paths:"
-                git diff --name-only --diff-filter=U || true
-                echo
-                echo "- Conflict hunks:"
+                echo "- Commit: $conflict_commit"
+                echo "- Unmerged paths: $unmerged_paths"
                 git diff --cc || true
               } >> "$GITHUB_STEP_SUMMARY"
               git rebase --abort || true
@@ -150,6 +221,7 @@ jobs:
           npm run test:brand-identity-contract
           npm run test:brand-app-identities
           npm run test:admin-operations-overview-contract
+          npm run test:admin-integration-center-contract
       - name: Assert exact rebased ancestry and publish with lease
         shell: bash
         env:
