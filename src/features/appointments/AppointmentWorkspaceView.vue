@@ -3,8 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import { formatCalendarDate, getEthiopicDateParts, ethiopicDateToGregorian, ethiopicDateToGregorianInTimezone, localDateTimeToIso } from '@/core/dates/calendar';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
-import { listCalendars } from '@/features/calendar/api';
-import type { CalendarRecord } from '@/features/calendar/api';
+import { listCalendars, listCalendarResources } from '@/features/calendar/api';
+import type { CalendarRecord, CalendarResourceRecord } from '@/features/calendar/api';
 import {
   acceptAppointmentRescheduleProposal,
   bookAppointment,
@@ -38,6 +38,11 @@ const auth = useAuthStore();
 const locale = useLocaleStore();
 const labels = computed(() => locale.locale === 'en' ? appointmentWorkspaceEnglishLabels : props.labels);
 const calendars = ref<readonly CalendarRecord[]>([]);
+const resources = ref<readonly CalendarResourceRecord[]>([]);
+const selectedResourceIds = ref<string[]>([]);
+const reminderOffsets = ref<number[]>([15]);
+const customReminderOffset = ref('');
+const reminderPresets = [15, 30, 60, 1440] as const;
 const appointments = ref<readonly CalendarAppointment[]>([]);
 const selectedCalendarId = ref('');
 const appointmentScope = ref<AppointmentScope>('personal');
@@ -84,6 +89,45 @@ function parseAttendees(): number[] {
   return [...new Set(parsed)];
 }
 
+function toggleReminderOffset(offset: number): void {
+  error.value = '';
+  const selected = reminderOffsets.value.includes(offset);
+  if (selected) {
+    reminderOffsets.value = reminderOffsets.value.filter((value) => value !== offset);
+  } else if (reminderOffsets.value.length >= 10) {
+    error.value = labels.value.tooManyReminders;
+    return;
+  } else {
+    reminderOffsets.value = [...reminderOffsets.value, offset].sort((a, b) => a - b);
+  }
+  availability.value = null;
+}
+
+function removeReminderOffset(offset: number): void {
+  reminderOffsets.value = reminderOffsets.value.filter((value) => value !== offset);
+  availability.value = null;
+}
+
+function addCustomReminderOffset(): void {
+  error.value = '';
+  const offset = Number(customReminderOffset.value);
+  if (!Number.isInteger(offset) || offset < 1 || offset > 10080) {
+    error.value = labels.value.invalidReminder;
+    return;
+  }
+  if (reminderOffsets.value.includes(offset)) {
+    customReminderOffset.value = '';
+    return;
+  }
+  if (reminderOffsets.value.length >= 10) {
+    error.value = labels.value.tooManyReminders;
+    return;
+  }
+  reminderOffsets.value = [...reminderOffsets.value, offset].sort((a, b) => a - b);
+  customReminderOffset.value = '';
+  availability.value = null;
+}
+
 function buildPayload(): AppointmentBookingPayload {
   const calendar = selectedCalendar.value;
   if (!calendar) throw new Error(labels.value.noCalendars);
@@ -109,7 +153,8 @@ function buildPayload(): AppointmentBookingPayload {
     starts_at: startsAt,
     ends_at: endsAt,
     timezone: calendar.timezone,
-    reminders: [15],
+    resource_ids: [...selectedResourceIds.value],
+    reminders: [...reminderOffsets.value],
   };
 }
 
@@ -117,8 +162,13 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [calendarPage, appointmentPage] = await Promise.all([listCalendars(), listAppointments()]);
+    const [calendarPage, resourcePage, appointmentPage] = await Promise.all([
+      listCalendars(),
+      listCalendarResources(),
+      listAppointments(),
+    ]);
     calendars.value = calendarPage.data;
+    resources.value = resourcePage.data.filter((resource) => resource.is_active);
     appointments.value = await Promise.all(appointmentPage.data.map(async (appointment) => {
       const isParty = appointment.requested_by_user_id === auth.userId || appointment.host_user_id === auth.userId;
       if (appointment.status !== 'confirmed' || !isParty) return { ...appointment, reschedule_proposals: [] };
@@ -150,6 +200,7 @@ async function checkAvailability(): Promise<void> {
       appointment_scope: payload.appointment_scope,
       host_user_id: payload.host_user_id,
       attendee_user_ids: payload.attendee_user_ids,
+      resource_ids: payload.resource_ids,
       starts_at: payload.starts_at,
       ends_at: payload.ends_at,
       timezone: payload.timezone,
@@ -176,6 +227,9 @@ async function submitBooking(): Promise<void> {
     description.value = '';
     hostUserId.value = '';
     attendeeIds.value = '';
+    selectedResourceIds.value = [];
+    reminderOffsets.value = [15];
+    customReminderOffset.value = '';
     availability.value = null;
     await load();
   } catch (cause) {
@@ -371,6 +425,31 @@ onMounted(() => {
           <span>{{ labels.description }}</span>
           <textarea v-model="description" rows="2" maxlength="20000" />
         </label>
+        <fieldset class="appointment-workspace__options appointment-workspace__field--wide" data-testid="appointment-resources">
+          <legend>{{ labels.resources }}</legend>
+          <p v-if="resources.length === 0" class="appointment-workspace__option-hint">{{ labels.noResources }}</p>
+          <label v-for="resource in resources" :key="resource.id" class="appointment-workspace__option">
+            <input v-model="selectedResourceIds" data-testid="appointment-resource" type="checkbox" :value="resource.id" @change="availability = null" />
+            <span>{{ resource.name }} · {{ resource.resource_type }} · {{ resource.capacity ?? '—' }}</span>
+          </label>
+        </fieldset>
+        <fieldset class="appointment-workspace__options appointment-workspace__field--wide" data-testid="appointment-reminders">
+          <legend>{{ labels.reminders }}</legend>
+          <label v-for="offset in reminderPresets" :key="offset" class="appointment-workspace__option">
+            <input type="checkbox" data-testid="appointment-reminder-preset" :checked="reminderOffsets.includes(offset)" :value="offset" @change="toggleReminderOffset(offset)" />
+            <span>{{ offset }} {{ labels.minutes }}</span>
+          </label>
+          <div v-for="offset in reminderOffsets.filter((value) => !(reminderPresets as readonly number[]).includes(value))" :key="offset" class="appointment-workspace__option">
+            <input type="checkbox" :checked="true" :aria-label="`${offset} ${labels.minutes}`" @change="removeReminderOffset(offset)" />
+            <span>{{ offset }} {{ labels.minutes }}</span>
+          </div>
+          <label class="appointment-workspace__custom-reminder">
+            <span>{{ labels.customReminderOffset }}</span>
+            <input v-model="customReminderOffset" data-testid="appointment-custom-reminder" type="number" min="1" max="10080" step="1" />
+          </label>
+          <button class="appointment-workspace__secondary" data-testid="appointment-add-reminder" type="button" @click="addCustomReminderOffset">{{ labels.addReminder }}</button>
+          <small class="appointment-workspace__option-hint">{{ labels.reminderOffsetsHint }}</small>
+        </fieldset>
         <fieldset class="appointment-workspace__date">
           <legend>{{ labels.date }}</legend>
           <label><span>{{ labels.year }}</span><input v-model.number="date.year" type="number" min="1" max="9999" @input="availability = null" /></label>
@@ -568,6 +647,53 @@ onMounted(() => {
   border-radius: var(--arna-radius-md);
   padding: var(--arna-space-3);
 }
+.appointment-workspace__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--arna-space-2) var(--arna-space-4);
+  border: 1px solid var(--arna-color-border-default);
+  border-radius: var(--arna-radius-md);
+  padding: var(--arna-space-3);
+}
+.appointment-workspace__options legend {
+  padding-inline: var(--arna-space-2);
+  font-weight: var(--arna-font-weight-semibold);
+}
+.appointment-workspace__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--arna-space-2);
+  font-size: var(--arna-font-size-body-sm);
+}
+.appointment-workspace__option input,
+.appointment-workspace__custom-reminder input {
+  width: auto;
+  min-height: 1rem;
+  accent-color: var(--arna-color-action-primary);
+}
+.appointment-workspace__option-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+.appointment-workspace__custom-reminder {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--arna-space-2);
+  font-size: var(--arna-font-size-body-sm);
+}
+.appointment-workspace__custom-reminder input {
+  width: 7rem;
+  min-height: 2.25rem;
+  padding: var(--arna-space-1) var(--arna-space-2);
+  color: var(--arna-color-text-primary);
+  background: var(--arna-color-surface-page);
+  border: 1px solid var(--arna-color-border-default);
+  border-radius: var(--arna-radius-md);
+  font: inherit;
+}
 .appointment-workspace__date legend {
   padding-inline: var(--arna-space-2);
   font-weight: var(--arna-font-weight-semibold);
@@ -686,6 +812,7 @@ onMounted(() => {
   }
   .appointment-workspace__field--wide,
   .appointment-workspace__date,
+  .appointment-workspace__options,
   .appointment-workspace__timezone,
   .appointment-workspace__actions,
   .appointment-workspace__availability {
