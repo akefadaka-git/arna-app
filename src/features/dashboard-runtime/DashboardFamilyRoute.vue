@@ -4,9 +4,9 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useTenantStore } from '@/stores/tenant';
 import {
-  DashboardApiError,
   fetchDashboardFamilies,
   fetchDashboardFamilyComposition,
+  normalizeDashboardApiError,
 } from './dashboard-api';
 import type {
   DashboardFamilyCompositionData,
@@ -44,34 +44,25 @@ async function load(): Promise<void> {
   state.value = 'loading';
 
   try {
-    const options = {
-      tenantId: tenant.effectiveTenantId,
-      token: auth.token,
-      signal: controller.signal,
-    };
+    const options = { signal: controller.signal };
     if (familyId.value) {
-      const response = await fetchDashboardFamilyComposition(familyId.value, options);
+      composition.value = await fetchDashboardFamilyComposition(familyId.value, options);
       if (sequence !== requestSequence || controller.signal.aborted) return;
-      if (!response.success) throw new DashboardApiError(response.error.message, response.error.code, response.error.request_id);
-      composition.value = response.data;
-      state.value = response.data.status === 'unavailable' ? 'unavailable' : 'ready';
+      state.value = composition.value.status === 'unavailable' ? 'unavailable' : 'ready';
     } else {
-      const response = await fetchDashboardFamilies(options);
+      discovery.value = await fetchDashboardFamilies(options);
       if (sequence !== requestSequence || controller.signal.aborted) return;
-      if (!response.success) throw new DashboardApiError(response.error.message, response.error.code, response.error.request_id);
-      discovery.value = response.data;
-      state.value = response.data.families.length === 0 ? 'empty' : 'ready';
+      state.value = discovery.value.families.length === 0 ? 'empty' : 'ready';
     }
   } catch (error) {
     if (controller.signal.aborted || sequence !== requestSequence) return;
-    state.value = error instanceof DashboardApiError && error.code === 'PROVIDER_NOT_CONFIGURED'
+    const normalized = normalizeDashboardApiError(error);
+    state.value = normalized.code === 'PROVIDER_NOT_CONFIGURED'
       ? 'unavailable'
-      : error instanceof DashboardApiError && /(FORBIDDEN|PERMISSION|AUTHORIZATION)/.test(error.code)
+      : normalized.category === 'forbidden' || /(FORBIDDEN|PERMISSION|AUTHORIZATION)/.test(normalized.code)
         ? 'forbidden'
         : 'error';
-    errorMessage.value = error instanceof DashboardApiError
-      ? error.message
-      : 'The dashboard could not be reached. Check your connection and try again.';
+    errorMessage.value = normalized.message;
   }
 }
 
