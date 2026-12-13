@@ -17,6 +17,7 @@ const organizationUnits = ref<readonly CalendarOrganizationUnitOption[]>([]);
 const selectedGovernanceBodyIds = ref<string[]>([]);
 const selectedMeetingIds = ref<string[]>([]);
 const selectedOrganizationUnitIds = ref<string[]>([]);
+const selectedTaskIds = ref<string[]>([]);
 const selectedEventId = ref('');
 const selectedResourceId = ref('');
 const savingLifecycle = ref(false);
@@ -91,6 +92,7 @@ const domainLinks = computed(() => [
   ...selectedGovernanceBodyIds.value.map((id) => ({ domain: 'governance' as const, resource_type: 'body' as const, resource_id: id, relationship: 'agenda' as const })),
   ...selectedMeetingIds.value.map((id) => ({ domain: 'governance' as const, resource_type: 'meeting' as const, resource_id: id, relationship: 'agenda' as const })),
   ...selectedOrganizationUnitIds.value.map((id) => ({ domain: 'organization' as const, resource_type: 'unit' as const, resource_id: id, relationship: 'context' as const })),
+  ...selectedTaskIds.value.map((id) => ({ domain: 'task' as const, resource_type: 'task' as const, resource_id: id, relationship: 'related' as const })),
 ]);
 const monthDays = computed(() => {
   let first: Date;
@@ -338,6 +340,7 @@ async function saveEvent(): Promise<void> {
     selectedGovernanceBodyIds.value = [];
     selectedMeetingIds.value = [];
     selectedOrganizationUnitIds.value = [];
+    selectedTaskIds.value = [];
     showComposer.value = false;
     success.value = 'ቀጠሮው ተመዝግቧል።';
     await refresh();
@@ -356,6 +359,10 @@ function linkedResourceLabel(link: { domain: string; resource_type: string; reso
   if (link.domain === 'governance' && link.resource_type === 'meeting') {
     const meeting = governanceMeetings.value.find((item) => String(item.id) === link.resource_id);
     if (meeting) return `${meeting.meeting_code} · ${meeting.title_am || meeting.title_en || meeting.meeting_kind}`;
+  }
+  if (link.domain === 'task' && link.resource_type === 'task') {
+    const task = taskDeadlines.value.find((item) => String(item.id) === link.resource_id);
+    if (task) return task.title;
   }
   if (link.domain === 'organization' && link.resource_type === 'unit') {
     const unit = organizationUnits.value.find((item) => String(item.id) === link.resource_id);
@@ -584,6 +591,16 @@ onMounted(refresh);
           <select v-model="selectedMeetingIds" multiple size="4" aria-label="የአስተዳደር ስብሰባዎች">
             <option v-for="meeting in governanceMeetings.filter((item) => item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
               {{ meeting.meeting_code }} · {{ meeting.title_am || meeting.title_en || meeting.meeting_kind }} · {{ formatCalendarDate(new Date(meeting.starts_at), { dateStyle: 'medium', timeStyle: 'short' }) }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset v-if="canViewTaskDeadlines && taskDeadlines.length" class="calendar-workspace__date-field" data-testid="calendar-task-links">
+        <legend>የተያያዙ ተግባራት / Follow-up tasks</legend>
+        <label>ተግባራትን ያገናኙ
+          <select v-model="selectedTaskIds" multiple size="4" aria-label="የተያያዙ ተግባራት">
+            <option v-for="task in taskDeadlines" :key="task.id" :value="String(task.id)">
+              {{ task.title }} · {{ task.status }} · {{ task.due_on_ec.year }}/{{ task.due_on_ec.month }}/{{ task.due_on_ec.day }}
             </option>
           </select>
         </label>
