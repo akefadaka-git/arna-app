@@ -68,16 +68,15 @@ test('brand lockup exposes the approved emblem, Amharic product name and platfor
   assert.match(brand, /data-testid="arna-brand-application-name"/);
 });
 
-test('mobile header actions scroll within their own row and desktop actions return inline', () => {
+test('NEXUS header uses a compact three-row grid and keeps mobile actions scroll-safe', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
-  assert.match(header, /flex-wrap:\s*wrap/);
-  assert.match(header, /\.app-header__nav\s*\{[^}]*flex:\s*1 1 100%/s);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*1 1 100%[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
-  assert.match(header, /\.app-header__nav,\s*\.app-header__actions\s*\{\s*order:\s*0/s);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*visible/s);
+  assert.match(header, /grid-template-areas:[\s\S]*"brand actions"[\s\S]*"identity tagline"[\s\S]*"nav nav"/);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
+  assert.match(header, /@media\s*\(max-width:\s*899px\)/);
+  assert.match(header, /@media\s*\(max-width:\s*639px\)/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
-  assert.match(header, /@media\s*\(min-width:\s*640px\)/);
-  assert.match(header, /flex-wrap:\s*nowrap/);
+  assert.match(header, /prefers-reduced-motion:\s*reduce/);
+  assert.match(header, /forced-colors:\s*active/);
 });
 
 test('notification bell is enabled with the implemented service adapter and center', () => {
@@ -97,7 +96,7 @@ test('header exposes route breadcrumbs and accessible navigation search', () => 
   assert.match(navigation, /data-testid="app-header-search-trigger"/);
   assert.match(navigation, /<dialog[\s\S]*aria-labelledby="app-header-search-title"/);
   assert.match(navigation, /results\.value|v-for="item in results"/);
-  assert.match(navigation, /router\.push\(item\.to\)/);
+  assert.match(navigation, /if \(item\.to\)\s*\{\s*void router\.push\(item\.to\)/);\n  assert.match(navigation, /resolvePlatformApplicationDestination/);\n  assert.match(shell, /:applications=\"launcherStore\.applications\"/);\n  assert.match(navigation, /applicationCatalogueState/);
   assert.match(navigation, /labels\.hint/);
   assert.match(navigation, /useLocaleStore/);
   assert.match(navigation, /localeStore\.locale === 'en'/);
