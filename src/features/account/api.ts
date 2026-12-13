@@ -54,6 +54,7 @@ export interface AccountPreferences {
   notifications: {
     email: boolean;
     push: boolean;
+    in_app_unread_only: boolean;
   };
   dashboard: {
     default_view: 'overview' | 'calendar';
