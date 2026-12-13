@@ -10,6 +10,11 @@ const calendar = {
   timezone: 'Africa/Addis_Ababa',
 };
 
+const resources = [
+  { id: 'f0a1b2c3-d4e5-4678-9012-3456789abcde', name: 'Meeting room 1', resource_type: 'room', capacity: 8, is_active: true },
+  { id: 'a1b2c3d4-e5f6-4789-8012-3456789abcdf', name: 'Projector 1', resource_type: 'equipment', capacity: 1, is_active: true },
+];
+
 const eventDateTime = {
   year: 2019,
   month: 3,
@@ -52,6 +57,11 @@ async function installAppointmentApi(page, { seedConfirmed = false } = {}) {
       attendees: [{ user_id: 9002, response: 'accepted', responded_at: '2026-11-26T07:00:00Z' }],
     },
   }] : [];
+  await page.route('**/api/calendar/resources', async (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ success: true, data: { data: resources, current_page: 1, last_page: 1, total: resources.length } }),
+  }));
   await page.route('**/api/calendar/calendars', async (route) => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -143,6 +153,11 @@ test.describe('ARNA shared appointment booking workspace', () => {
     const form = page.getByTestId('appointment-form');
     await form.getByTestId('appointment-host').fill('9002');
     await form.getByTestId('appointment-title').fill('የአማካሪ ቀጠሮ');
+    await form.getByTestId('appointment-resource').nth(0).check();
+    await form.getByTestId('appointment-resource').nth(1).check();
+    await form.getByTestId('appointment-reminder-preset').nth(2).check();
+    await form.getByTestId('appointment-custom-reminder').fill('120');
+    await form.getByTestId('appointment-add-reminder').click();
     const checkButton = form.getByTestId('appointment-check');
     const formDiagnostics = await form.evaluate((element) => {
       const button = element.querySelector('[data-testid="appointment-check"]');
@@ -172,6 +187,7 @@ test.describe('ARNA shared appointment booking workspace', () => {
       appointment_scope: 'personal',
       host_user_id: 9002,
       timezone: 'Africa/Addis_Ababa',
+      resource_ids: resources.map((resource) => resource.id),
     });
     expect(captured.availability.starts_at).toMatch(/Z$/);
     expect(captured.availability.ends_at).toMatch(/Z$/);
@@ -184,7 +200,8 @@ test.describe('ARNA shared appointment booking workspace', () => {
       host_user_id: 9002,
       title: 'የአማካሪ ቀጠሮ',
       timezone: 'Africa/Addis_Ababa',
-      reminders: [15],
+      resource_ids: resources.map((resource) => resource.id),
+      reminders: [15, 60, 120],
     });
     expect(captured.booking).not.toHaveProperty('governance_body_id');
     expect(captured.booking).not.toHaveProperty('task_id');
