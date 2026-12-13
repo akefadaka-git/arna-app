@@ -51,6 +51,8 @@ test('account client uses the authenticated profile, preference, password and se
     '/api/preferences',
     '/api/auth/password/update',
     '/api/auth/sessions',
+    '/api/account/avatar',
+    '/api/auth/email/verification/resend',
   ]) assert.ok(api.includes(endpoint), endpoint);
   assert.match(api, /encodeURIComponent\(sessionId\)/);
 });
@@ -62,4 +64,18 @@ test('account center has real save, password-change and session-revocation handl
   }
   assert.match(view, /minlength="6"/);
   assert.match(view, /locale\.locale === 'am'/);
+});
+
+test('account identity UI supports private avatar lifecycle and verified-contact status', () => {
+  const api = read('src/features/account/api.ts');
+  const view = read('src/features/account/AccountCenterView.vue');
+  for (const field of ['avatar_url', 'email_verified_at', 'phone_verified_at', 'phone_is_verified']) {
+    assert.ok(api.includes(field), field);
+  }
+  for (const handler of ['uploadAvatar', 'removeAvatar', 'resendEmailVerification']) {
+    assert.ok(view.includes(handler), handler);
+  }
+  assert.match(view, /accept="image\/jpeg,image\/png,image\/webp"/);
+  assert.match(view, /phoneUnavailable/);
+  assert.match(view, /profile\.phone_is_verified/);
 });
