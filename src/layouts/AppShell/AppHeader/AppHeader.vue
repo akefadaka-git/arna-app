@@ -916,6 +916,12 @@ function onToggleClick(): void {
   .app-header__mobile-toggle { display: none; }
   .app-header__actions { max-width: min(42vw, 34rem); }
 }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .app-header__actions {
+    flex-wrap: wrap;
+    max-width: min(44vw, 34rem);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .app-header { scroll-behavior: auto; }
 }
