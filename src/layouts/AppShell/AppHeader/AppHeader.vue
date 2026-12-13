@@ -80,15 +80,13 @@
  Purpose
  -----------------------------------------------------------------------------
  The ARNA AppShell header bar. Renders a normal-flow, non-sticky
- four-row composition:
+ three-row composition:
 
-   1. Application identity and compact actions
-   2. Company identity with the ARNA geometric accent
-   3. Active-locale motto and icon-only search
-   4. Route-derived breadcrumb trail
+   1. Application brand and compact actions
+   2. Company identity with the ARNA geometric accent and active-locale motto
+   3. Route-derived breadcrumb trail
 
- The mobile-menu toggle shares the first row and remains available
- below the desktop breakpoint.
+ The mobile-menu toggle shares the first row below the desktop breakpoint.
 
  This is a FRAME. Every visible control in the header — the brand
  mark, the breadcrumbs, the notifications bell, the tenant switcher,
@@ -147,9 +145,9 @@
  -----------------------------------------------------------------------------
  This file owns:
    · The <header role="banner"> element and its landmark semantics.
-   · The three-region skeleton ([brand] [nav] [actions]) and its
-     responsive behaviour (mobile-first, single column of regions
-     resolved into a flex row at 640px and up).
+   · The responsive three-row grid ([brand/actions], [identity/tagline],
+     [nav]) and its breakpoint-specific layout, including the mobile
+     menu toggle.
    · The mobile-menu toggle's visibility rules (present when either
      a label or an override slot is supplied; hidden on desktop via
      CSS, so it does not enter the tab order there).
@@ -556,19 +554,16 @@ function onToggleClick(): void {
 /* ============================================================================
    Root <header>
    ---------------------------------------------------------------------------
-   MOBILE BASE: a horizontal flex row with mobile gap and the shared
-   shell-chrome inline padding. The nav region absorbs free space so
-   the actions region is pushed to the trailing edge.
+   BASE LAYOUT: the shared shell-chrome padding, spacing and surface
+   treatment are established here. The NEXUS A3.2 grid below defines
+   the current three-row composition and responsive region placement.
 
-   MOBILE: the brand and actions share the first row; the navigation
-   region occupies a full second row so breadcrumbs do not compete
-   with identity or utility controls for the narrow viewport width.
+   MOBILE: brand and actions share the first row, identity and tagline
+   share the second, and navigation occupies the third. The mobile
+   drawer remains the primary navigation surface.
 
-   TABLET AND UP: the gap widens and the inline padding increases at
-   the min-width breakpoint below, matching the wider spacing rhythm
-   of --arna-shell-chrome-padding-inline-tablet. The three regions
-   return to one row; the mobile drawer remains the primary mobile
-   navigation surface.
+   DESKTOP: the toggle is hidden and the same three-row hierarchy is
+   retained, with the brand/actions row and identity/tagline row.
 
    The inline padding consumes --arna-shell-chrome-padding-inline-*,
    the shared chrome rhythm used by AppFooter and SkipToContent. See
@@ -772,50 +767,6 @@ function onToggleClick(): void {
   }
 }
 
-
-/* ARNA four-row identity layout. */
-.app-header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "toggle brand actions" "identity identity identity" "tagline tagline tagline" "nav nav nav";
-  align-items: center;
-  gap: var(--arna-space-2) var(--arna-space-3);
-  padding-block: var(--arna-space-3);
-}
-.app-header__mobile-toggle { grid-area: toggle; }
-.app-header__brand { grid-area: brand; min-width: 0; }
-.app-header__actions {
-  grid-area: actions; display: flex; flex: initial; min-width: 0;
-  max-width: min(52vw, 34rem); justify-content: flex-end; overflow-x: auto;
-}
-.app-header__identity {
-  grid-area: identity; min-width: 0; color: var(--arna-color-text-brand);
-  font-weight: var(--arna-font-weight-semibold); font-size: var(--arna-font-size-body);
-}
-.app-header__tagline {
-  grid-area: tagline; min-width: 0; color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-}
-.app-header__nav { grid-area: nav; order: initial; flex: initial; min-width: 0; width: 100%; }
-@media (min-width: 900px) {
-  .app-header { grid-template-columns: minmax(0, 1fr) minmax(0, auto); grid-template-areas: "brand actions" "identity identity" "tagline tagline" "nav nav"; flex-wrap: initial; }
-  .app-header__mobile-toggle { display: none; }
-  .app-header__actions {
-    flex: initial;
-    min-width: 0;
-    max-width: min(42vw, 34rem);
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-}
-@media (max-width: 639px) {
-  .app-header__actions { max-width: 48vw; }
-  .app-header__brand { overflow: hidden; }
-  .app-header__identity, .app-header__tagline { overflow-wrap: anywhere; }
-}
-@media (forced-colors: active) {
-  .app-header__identity, .app-header__tagline { color: CanvasText; }
-}
 
 /* NEXUS A3.2: compact three-row Light Fusion header composition. */
 .app-header {
