@@ -133,14 +133,14 @@ test('saved unread-only inbox preference is persisted and applied to notificatio
   const notificationsApi = read('src/features/notifications/api.ts');
   const center = read('src/features/notifications/NotificationsCenter.vue');
   assert.match(accountApi, /in_app_unread_only: boolean/);
-  assert.match(accountView, /preferences\\.notifications\\.in_app_unread_only/);
+  assert.match(accountView, /preferences\.notifications\.in_app_unread_only/);
   assert.match(accountView, /updateAccountPreferences/);
   assert.match(notificationsApi, /unread_only: unreadOnly/);
   assert.match(center, /fetchAccountPreferences/);
-  assert.match(center, /preferences\\.notifications\\.in_app_unread_only/);
-  assert.match(center, /fetchNotifications\\(targetPage, PER_PAGE, localeStore\\.locale, unreadOnly\\.value\\)/);
-  assert.match(center, /lastLoadedUnreadOnly !== unreadOnly\\.value/);
-  assert.match(center, /labels\\.unreadOnlyActive/);
+  assert.match(center, /preferences\.notifications\.in_app_unread_only/);
+  assert.match(center, /fetchNotifications\(targetPage, PER_PAGE, localeStore\.locale, unreadOnly\.value\)/);
+  assert.match(center, /lastLoadedUnreadOnly !== unreadOnly\.value/);
+  assert.match(center, /labels\.unreadOnlyActive/);
 });
 
 test('notification delivery preferences do not imply unavailable email or push providers', () => {
