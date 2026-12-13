@@ -31,7 +31,7 @@ test('dashboard route consumes discovery and composition without client-selected
 
 test('workspace router exposes authenticated dashboard discovery and family composition routes', async () => {
   const source = await read('../src/router/routes-workspace.ts');
-  assert.match(source, /path: 'dashboard'/);
+  assert.match(source, /path: 'dashboards'/);
   assert.match(source, /name: 'dashboard-family-discovery'/);
   assert.match(source, /path: 'dashboard\/families\/:familyId'/);
   assert.match(source, /name: 'dashboard-family-composition'/);
