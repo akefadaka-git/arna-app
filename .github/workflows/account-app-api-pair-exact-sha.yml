@@ -2,7 +2,7 @@ name: ARNA account App-API exact-SHA pair gate
 
 on:
   push:
-    branches: ["feat/account-nexus-a3-*"]
+    branches: ["feat/account-nexus-a3-*", "feat/preferences-notifications-a3-4-*"]
   pull_request:
     branches: [main]
 
