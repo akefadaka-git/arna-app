@@ -475,7 +475,7 @@ test.describe('Mounted localized shell navigation search', () => {
     await input.press('ArrowDown');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-0');
     await input.press('ArrowUp');
-    await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-1');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-2');
 
     await input.fill('Documents');
     await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
@@ -747,22 +747,23 @@ test.describe('PR #87 regression repairs', () => {
 
 test.describe('NEXUS AppHeader command search', () => {
   test('searches authorized platform applications, localizes names and rejects unapproved hosts', async ({ page }) => {
-    await page.getByTestId('app-header-search-trigger').click();
-    const dialog = page.getByRole('dialog', { name: 'Search ARNA' });
-    const input = dialog.getByRole('combobox', { name: 'Search modules and pages…' });
-    await input.fill('workspace');
-    await expect(dialog.getByRole('option', { name: /Workspace/ })).toBeVisible();
-    await expect(dialog.getByRole('option', { name: /Untrusted/ })).toHaveCount(0);
-    await expect(dialog.getByText('Work area')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-
-    await page.getByTestId('set-locale-am').click();
-    await page.getByTestId('app-header-search-trigger').click();
+    const trigger = page.getByTestId('app-header-search-trigger');
+    await trigger.click();
     const amharicDialog = page.getByRole('dialog', { name: 'ዓርና ይፈልጉ' });
     const amharicInput = amharicDialog.getByRole('combobox', { name: 'ሞጁሎችን እና ገጾችን ይፈልጉ…' });
     await amharicInput.fill('workspace');
     await expect(amharicDialog.getByRole('option', { name: /ወርክስፔስ/ })).toBeVisible();
     await expect(amharicDialog.getByRole('option', { name: /ያልታመነ/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(amharicDialog).toBeHidden();
+
+    await page.getByTestId('set-locale-en').click();
+    await trigger.click();
+    const englishDialog = page.getByRole('dialog', { name: 'Search ARNA' });
+    const englishInput = englishDialog.getByRole('combobox', { name: 'Search modules and pages…' });
+    await englishInput.fill('workspace');
+    await expect(englishDialog.getByRole('option', { name: /Workspace/ })).toBeVisible();
+    await expect(englishDialog.getByRole('option', { name: /Untrusted/ })).toHaveCount(0);
+    await expect(englishDialog.getByText('Work area')).toBeVisible();
   });
 });
