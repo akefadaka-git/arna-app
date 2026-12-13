@@ -77,7 +77,7 @@ jobs:
 
       - name: Run focused API account contract
         working-directory: ${{ runner.temp }}/arna-api
-        run: vendor/bin/phpunit --colors=never tests/Feature/AccountProfilePreferencesSecurityTest.php tests/Feature/AccountAvatarIdentityTest.php tests/Feature/AccountSummaryTest.php
+        run: vendor/bin/phpunit --colors=never tests/Feature/AccountProfilePreferencesSecurityTest.php tests/Feature/AccountAvatarIdentityTest.php tests/Feature/AccountSummaryTest.php tests/Feature/TotpMfaTest.php tests/Feature/AndroidDeviceSessionTest.php
 
       - name: Write exact App-API pair evidence
         if: always()
