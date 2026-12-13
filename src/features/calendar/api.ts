@@ -57,6 +57,34 @@ export interface TaskDeadlineRecord {
 }
 
 
+export interface CalendarDomainLinkInput {
+  readonly domain: 'governance' | 'organization';
+  readonly resource_type: 'meeting' | 'unit';
+  readonly resource_id: string;
+  readonly relationship: 'agenda' | 'context';
+}
+
+export interface CalendarGovernanceMeetingOption {
+  readonly id: number;
+  readonly governance_body_id: number;
+  readonly meeting_code: string;
+  readonly title_am: string | null;
+  readonly title_en: string | null;
+  readonly meeting_kind: 'general_assembly' | 'board';
+  readonly starts_at: string;
+  readonly ends_at: string | null;
+  readonly status: 'scheduled' | 'in_progress' | 'adjourned' | 'completed' | 'cancelled';
+}
+
+export interface CalendarOrganizationUnitOption {
+  readonly id: number;
+  readonly code: string;
+  readonly unit_type: string;
+  readonly name_am: string | null;
+  readonly name_en: string | null;
+  readonly status: 'active' | 'inactive';
+}
+
 export interface CalendarEventRecord {
   readonly id: string;
   readonly calendar_id: string;
@@ -98,6 +126,14 @@ export interface CalendarPage<T> {
   readonly current_page?: number;
   readonly last_page?: number;
   readonly total?: number;
+}
+
+export function listCalendarGovernanceMeetings(): Promise<readonly CalendarGovernanceMeetingOption[]> {
+  return api.get<readonly CalendarGovernanceMeetingOption[]>('/api/governance/meetings');
+}
+
+export function listCalendarOrganizationUnits(): Promise<CalendarPage<CalendarOrganizationUnitOption>> {
+  return api.get<CalendarPage<CalendarOrganizationUnitOption>>('/api/organization/units', { params: { status: 'active', per_page: 100 } });
 }
 
 export function listCalendars(): Promise<CalendarPage<CalendarRecord>> {
@@ -144,6 +180,7 @@ export type CreateCalendarEventInput = {
   starts_on_ec?: EthiopianDateParts;
   ends_on_ec?: EthiopianDateParts;
   recurrence_rule?: CalendarRecurrenceRule;
+  links?: readonly CalendarDomainLinkInput[];
 } | {
   calendar_id: string;
   title: string;
@@ -153,6 +190,7 @@ export type CreateCalendarEventInput = {
   starts_at: string;
   ends_at: string;
   recurrence_rule?: CalendarRecurrenceRule;
+  links?: readonly CalendarDomainLinkInput[];
 };
 
 export function createCalendarEvent(input: CreateCalendarEventInput): Promise<CalendarEventRecord> {
