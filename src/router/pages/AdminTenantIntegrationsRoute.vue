@@ -276,6 +276,7 @@ onMounted(() => { void selectTab('connections'); });
 
       <section v-else-if="activeTab === 'webhooks'" class="integration-section">
         <h2>Webhook catalogue</h2>
+        <p v-if="connectionError" class="integration-error" role="status">{{ connectionError }}</p>
         <p v-if="webhookError" class="integration-error" role="alert">{{ webhookError }}</p>
         <p class="integration-notice">Webhook approval requires an active tenant connection, active parent platform integration and secret-manager reference. This catalogue does not implement inbound signature verification.</p>
         <form class="integration-form" @submit.prevent="createWebhook">
