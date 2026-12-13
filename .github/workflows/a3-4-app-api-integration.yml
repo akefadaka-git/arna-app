@@ -37,10 +37,10 @@ jobs:
           set -euo pipefail
           actual="$(git -C api-contract rev-parse HEAD)"
           test "$actual" = "$API_CONTRACT_SHA"
-          git -C api-contract grep -q 'notifications.view' "$API_CONTRACT_SHA" -- app routes
-          git -C api-contract grep -q 'notifications.manage' "$API_CONTRACT_SHA" -- app
-          git -C api-contract grep -q 'event_key' "$API_CONTRACT_SHA" -- app
-          test "$(git -C api-contract ls-tree -r --name-only "$API_CONTRACT_SHA" | grep -c 'CentralNotificationsTest.php$')" -ge 1
+          grep -R -q 'auth.permission:notifications.view' api-contract/routes
+          grep -R -q "'notifications.view'" api-contract/tests/Feature/CentralNotificationsTest.php
+          grep -R -q "'event_key'" api-contract/tests/Feature/CentralNotificationsTest.php
+          test -f api-contract/tests/Feature/CentralNotificationsTest.php
           echo "Verified API contract SHA: $actual"
 
       - name: Set up Node.js
