@@ -75,7 +75,7 @@ jobs:
           REBASED_HEAD=""
 
           resolve_rebase_conflicts() {
-            local branch="$1" target="$2" unresolved=""
+            local branch="$1" target="$2" unresolved path handled
             while true; do
               unresolved="$(git diff --name-only --diff-filter=U)"
               if [[ -z "$unresolved" ]]; then
@@ -85,52 +85,83 @@ jobs:
                 fi
                 return 0
               fi
+
               echo "CONFLICT_BRANCH=$branch"
               echo "UNRESOLVED_PATHS_BEGIN"
               printf '%s\n' "$unresolved"
               echo "UNRESOLVED_PATHS_END"
+              handled=true
 
-              if grep -qx "src/router/routes-admin.ts" <<<"$unresolved" &&
-                 grep -q "platform.overview.read" <(git show "$target:src/router/routes-admin.ts") &&
-                 grep -q "platform.applications.read" <(git show "$target:src/router/routes-admin.ts") &&
-                 grep -q "platform.domains.read" <(git show "$target:src/router/routes-admin.ts"); then
-                echo "RESOLUTION=retain-stack-parent-admin-route-tree"
-                git checkout --ours -- src/router/routes-admin.ts
-                git add src/router/routes-admin.ts
+              while IFS= read -r path; do
+                [[ -n "$path" ]] || continue
+                case "$path" in
+                  src/router/routes-admin.ts)
+                    if grep -q "platform.overview.read" <(git show "$target:$path") &&
+                       grep -q "platform.applications.read" <(git show "$target:$path") &&
+                       grep -q "platform.domains.read" <(git show "$target:$path"); then
+                      echo "RESOLUTION=retain-target-parent-admin-route-tree path=$path"
+                      git checkout --ours -- "$path"
+                      git add -- "$path"
+                    else
+                      handled=false
+                    fi
+                    ;;
+                  src/router/admin-labels.ts)
+                    if grep -q "platform.overview.read" <(git show "$target:$path") &&
+                       grep -q "platform.applications.read" <(git show "$target:$path") &&
+                       grep -q "platform.domains.read" <(git show "$target:$path"); then
+                      echo "RESOLUTION=retain-target-parent-admin-navigation path=$path"
+                      git checkout --ours -- "$path"
+                      git add -- "$path"
+                    else
+                      handled=false
+                    fi
+                    ;;
+                  package.json)
+                    echo "RESOLUTION=merge-package-manifest-preserving-parent-and-incoming-requirements"
+                    node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const ours = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const theirs = JSON.parse(execFileSync('git', ['show', 'REBASE_HEAD:package.json'], { encoding: 'utf8' }));
+          for (const section of ['scripts', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides', 'engines']) {
+            ours[section] ??= {};
+            for (const [key, value] of Object.entries(theirs[section] ?? {})) {
+              if (!(key in ours[section])) ours[section][key] = value;
+            }
+          }
+          fs.writeFileSync('package.json', JSON.stringify(ours, null, 2) + '\n');
+          NODE
+                    git add -- package.json
+                    ;;
+                  *)
+                    echo "UNHANDLED_CONFLICT_PATH=$path"
+                    handled=false
+                    ;;
+                esac
+              done <<< "$unresolved"
+
+              if [[ "$handled" != "true" ]]; then
+                echo "UNHANDLED_CONFLICT branch=$branch"
+                git status --short
+                git rebase --abort || true
+                return 1
+              fi
+
+              if git diff --name-only --diff-filter=U | grep -q .; then
+                echo "CONFLICTS_REMAIN_AFTER_RESOLUTION"
+                git status --short
+                git rebase --abort || true
+                return 1
+              fi
+
+              if git diff --cached --quiet; then
+                echo "RESOLUTION_ACTION=skip-commit-already-represented-by-target"
+                if GIT_EDITOR=true git rebase --skip; then return 0; fi
+              else
                 if GIT_EDITOR=true git rebase --continue; then return 0; fi
-                continue
               fi
-
-              if [[ "$unresolved" == "src/router/admin-labels.ts" ]] &&
-                 grep -q "platform.overview.read" <(git show "$target:src/router/admin-labels.ts") &&
-                 grep -q "platform.applications.read" <(git show "$target:src/router/admin-labels.ts") &&
-                 grep -q "platform.domains.read" <(git show "$target:src/router/admin-labels.ts"); then
-                echo "RESOLUTION=retain-target-parent-admin-navigation"
-                git checkout --ours -- src/router/admin-labels.ts
-                git add src/router/admin-labels.ts
-                if git diff --cached --quiet; then
-                  echo "RESOLUTION_ACTION=skip-already-upstream-change"
-                  if GIT_EDITOR=true git rebase --skip; then return 0; fi
-                else
-                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
-                fi
-                continue
-              fi
-
-              if [[ "$branch" == "feat/admin-integration-center-ui-2026-12-12" &&
-                    "$unresolved" == "package.json" ]]; then
-                echo "RESOLUTION=preserve-target-manifest-and-add-integration-center-test-script"
-                git checkout --ours -- package.json
-                node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.scripts['test:admin-integration-center-contract']='node --test tests/admin-integration-center-contract.test.mjs'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
-                git add package.json
-                if GIT_EDITOR=true git rebase --continue; then return 0; fi
-                continue
-              fi
-
-              echo "UNHANDLED_CONFLICT branch=$branch"
-              git status --short
-              git rebase --abort || true
-              return 1
+              echo "REBASE_CONTINUE_REQUIRES_FURTHER_CONFLICT_RESOLUTION"
             done
           }
 
