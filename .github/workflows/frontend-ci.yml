@@ -157,6 +157,8 @@ jobs:
         run: npm run test:appointment-workspace-contract
       - name: Verify Executive Overview route and audience contract
         run: npm run test:executive-overview-route-contract
+      - name: Verify Admin Integration Center route and API UI contract
+        run: npm run test:admin-integration-center-contract
       - name: Install Chromium for public browser contracts
         shell: bash
         run: |
