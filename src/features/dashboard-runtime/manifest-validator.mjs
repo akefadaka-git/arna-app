@@ -28,9 +28,10 @@ function oneOf(value, choices, path) {
 
 export function validateDashboardFamilyManifest(value) {
   if (!record(value)) fail('manifest', 'must be an object');
-  keys(value, ['schema_version', 'family_id', 'audiences', 'widgets'], 'manifest');
-  if (value.schema_version !== '1.0.0') fail('manifest.schema_version', 'unsupported schema version');
+  keys(value, ['schema_version', 'family_id', 'entry_permission', 'audiences', 'widgets'], 'manifest');
+  if (value.schema_version !== '1.1.0') fail('manifest.schema_version', 'unsupported schema version');
   if (typeof value.family_id !== 'string' || !FAMILY_ID.test(value.family_id)) fail('manifest.family_id', 'invalid family identifier');
+  if (typeof value.entry_permission !== 'string' || !IDENTIFIER.test(value.entry_permission)) fail('manifest.entry_permission', 'invalid permission identifier');
   const familyAudiences = stringList(value.audiences, 'manifest.audiences', AUDIENCE);
   if (!Array.isArray(value.widgets) || value.widgets.length === 0) fail('manifest.widgets', 'must be a non-empty list');
 
