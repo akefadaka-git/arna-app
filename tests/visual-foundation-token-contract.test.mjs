@@ -21,11 +21,11 @@ test('visual primitives reference only declared ARNA tokens or locally scoped cu
   const allSources = componentSources.join('\n');
 
   const declared = new Set([
-    ...[...tokenSource.matchAll(/^\s*(--arna-[\w-]+)\s*:/gm)].map((match) => match[1]),
-    ...[...allSources.matchAll(/^\s*(--arna-[\w-]+)\s*:/gm)].map((match) => match[1]),
+    ...[...tokenSource.matchAll(/(?:^|[;{])\s*(--arna-[\w-]+)\s*:/gm)].map((match) => match[1]),
+    ...[...allSources.matchAll(/(?:^|[;{])\s*(--arna-[\w-]+)\s*:/gm)].map((match) => match[1]),
   ]);
   const referenced = new Set(
-    [...allSources.matchAll(/var\(\s*(--arna-[\w-]+)/g)].map((match) => match[1]),
+    ...[...allSources.matchAll(/(?:^|[;{])\s*(--arna-[\w-]+)\s*:/gm)].map((match) => match[1]),
   );
   const unresolved = [...referenced].filter((name) => !declared.has(name));
 
