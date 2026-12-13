@@ -26,6 +26,7 @@ test('dashboard route consumes discovery and composition without client-selected
   assert.match(source, /isUnavailable/);
   assert.match(source, /hasStaleWidgets/);
   assert.match(source, /state === 'error'/);
+  assert.match(source, /state === 'forbidden'/);
   assert.doesNotMatch(source, /tenantId:\s*route\.|entityId:\s*route\.|currency:\s*route\./);
 });
 
