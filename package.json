@@ -91,7 +91,8 @@
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
-    "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs"
+    "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
+    "test:admin-platform-registry-contract": "node --test tests/admin-platform-registry-contract.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
