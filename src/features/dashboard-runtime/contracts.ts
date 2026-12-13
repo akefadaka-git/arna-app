@@ -23,13 +23,14 @@ export interface DashboardWidgetManifest {
 }
 
 export interface DashboardFamilyManifest {
-  readonly schema_version: '1.0.0';
+  readonly schema_version: '1.1.0';
   readonly family_id: string;
+  readonly entry_permission: string;
   readonly audiences: readonly string[];
   readonly widgets: readonly DashboardWidgetManifest[];
 }
 
-export const DASHBOARD_MANIFEST_SCHEMA_VERSION = '1.0.0' as const;
+export const DASHBOARD_MANIFEST_SCHEMA_VERSION = '1.1.0' as const;
 
 export type DashboardWidgetRuntimeStatus =
   | 'available'
