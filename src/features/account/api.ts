@@ -20,6 +20,24 @@ export interface AccountProfile {
   default_tenant_id: number | null;
 }
 
+export interface AccountSummary {
+  user_id: number;
+  display_name: string | null;
+  avatar: { url: string } | null;
+  email: string;
+  email_verified: boolean;
+  phone: string | null;
+  phone_verified: boolean;
+  active_tenant: { id: number; name: string; slug: string } | null;
+  account_status: 'active' | 'locked' | 'pending';
+  locale: 'am' | 'en';
+}
+
+export async function fetchAccountSummary(): Promise<AccountSummary> {
+  const result = await api.get<{ account: AccountSummary }>('/api/account/summary');
+  return result.account;
+}
+
 export type AccountProfileUpdate = Partial<Pick<
   AccountProfile,
   | 'first_name_am'
