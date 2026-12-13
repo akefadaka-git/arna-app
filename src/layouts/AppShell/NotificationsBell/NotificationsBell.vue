@@ -164,8 +164,9 @@ export const BADGE_MAX_DISPLAY = 99;
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { useNotificationsStore } from '@/stores/notifications';
+import { useTenantStore } from '@/stores/tenant';
 import { fetchUnreadCount } from '@/features/notifications/api';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
@@ -209,17 +210,62 @@ const emit = defineEmits<{
 // Store read
 // -----------------------------------------------------------------------------
 const notifications = useNotificationsStore();
+const tenantStore = useTenantStore();
 
 const unreadCount = computed<number>(() => notifications.unreadCount);
 const hasUnread = computed<boolean>(() => notifications.hasUnread);
 
-onMounted(async () => {
-  if (props.disabled) return;
+const POLL_INTERVAL_MS = 60 * 1000;
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+let requestInFlight = false;
+let requestSequence = 0;
+let lastAttemptAt = 0;
+
+async function refreshUnreadCount(): Promise<void> {
+  if (props.disabled || document.hidden || requestInFlight) return;
+
+  requestInFlight = true;
+  lastAttemptAt = Date.now();
+  const request = ++requestSequence;
+  const tenantId = tenantStore.effectiveTenantId;
+
   try {
-    notifications.setUnreadCount(await fetchUnreadCount());
+    const count = await fetchUnreadCount();
+    if (request !== requestSequence || tenantId !== tenantStore.effectiveTenantId) return;
+    notifications.setUnreadCount(count);
   } catch (error) {
-    notifications.failFetch(error);
+    if (request === requestSequence && tenantId === tenantStore.effectiveTenantId) {
+      notifications.failFetch(error);
+    }
+  } finally {
+    requestInFlight = false;
   }
+}
+
+function onVisibilityChange(): void {
+  if (!document.hidden && Date.now() - lastAttemptAt >= POLL_INTERVAL_MS) {
+    void refreshUnreadCount();
+  }
+}
+
+onMounted(() => {
+  if (props.disabled) return;
+  void refreshUnreadCount();
+  pollTimer = setInterval(() => {
+    if (Date.now() - lastAttemptAt >= POLL_INTERVAL_MS) void refreshUnreadCount();
+  }, POLL_INTERVAL_MS);
+  document.addEventListener('visibilitychange', onVisibilityChange);
+});
+
+watch(() => tenantStore.effectiveTenantId, () => {
+  // Invalidate any response issued under the previous tenant context.
+  requestSequence += 1;
+}, { flush: 'sync' });
+
+onUnmounted(() => {
+  requestSequence += 1;
+  if (pollTimer !== null) clearInterval(pollTimer);
+  document.removeEventListener('visibilitychange', onVisibilityChange);
 });
 
 // -----------------------------------------------------------------------------
