@@ -754,6 +754,8 @@ test.describe('NEXUS AppHeader command search', () => {
     await expect(dialog.getByRole('option', { name: /Workspace/ })).toBeVisible();
     await expect(dialog.getByRole('option', { name: /Untrusted/ })).toHaveCount(0);
     await expect(dialog.getByText('Work area')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
 
     await page.getByTestId('set-locale-am').click();
     await page.getByTestId('app-header-search-trigger').click();
