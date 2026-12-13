@@ -96,7 +96,10 @@ test('header exposes route breadcrumbs and accessible navigation search', () => 
   assert.match(navigation, /data-testid="app-header-search-trigger"/);
   assert.match(navigation, /<dialog[\s\S]*aria-labelledby="app-header-search-title"/);
   assert.match(navigation, /results\.value|v-for="item in results"/);
-  assert.match(navigation, /if \(item\.to\)\s*\{\s*void router\.push\(item\.to\)/);\n  assert.match(navigation, /resolvePlatformApplicationDestination/);\n  assert.match(shell, /:applications=\"launcherStore\.applications\"/);\n  assert.match(navigation, /applicationCatalogueState/);
+  assert.match(navigation, /if \(item\.to\)\s*\{\s*void router\.push\(item\.to\)/);
+  assert.match(navigation, /resolvePlatformApplicationDestination/);
+  assert.match(shell, /:applications=\"launcherStore\.applications\"/);
+  assert.match(navigation, /applicationCatalogueState/);
   assert.match(navigation, /labels\.hint/);
   assert.match(navigation, /useLocaleStore/);
   assert.match(navigation, /localeStore\.locale === 'en'/);
