@@ -142,3 +142,9 @@ test('saved unread-only inbox preference is persisted and applied to notificatio
   assert.match(center, /lastLoadedUnreadOnly !== unreadOnly\\.value/);
   assert.match(center, /labels\\.unreadOnlyActive/);
 });
+
+test('notification delivery preferences do not imply unavailable email or push providers', () => {
+  const view = read('src/features/account/AccountCenterView.vue');
+  assert.match(view, /channelAvailability/);
+  assert.match(view, /delivery is available only when the corresponding provider is configured/);
+});
