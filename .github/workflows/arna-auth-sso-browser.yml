@@ -1,8 +1,8 @@
 name: ARNA isolated MySQL browser SSO
 
 on:
-  # Free GitHub-hosted runner: push events test the frozen App W0 candidate
-  # eb1b344... against the exact API SHA. PR events test the PR head instead.
+  # Free GitHub-hosted runner: push events test the exact pushed App SHA.
+  # PR events test the exact PR head; both use the pinned API SHA.
   # No paid browser automation or dispatch service is required.
   push:
     branches: [feat/dashboard-a3-w0-w1-app-2026-12-13]
@@ -67,7 +67,7 @@ jobs:
     timeout-minutes: 35
     env:
       API_SHA: f6557f9f386b2bdf175dffb11c365a99ffa9386d
-      APP_SHA: ${{ inputs.target_app_sha || (github.event_name == 'push' && 'eb1b344953ffdacc3e478f7e8ae0d2414769157f') || github.event.pull_request.head.sha || github.sha }}
+      APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
       APP_URL: https://api.maalearna.com.et:8443
