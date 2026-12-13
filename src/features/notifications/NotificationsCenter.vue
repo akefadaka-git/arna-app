@@ -26,6 +26,7 @@ const mutationBusy = ref(false);
 const page = ref(1);
 const total = ref(0);
 const requestSequence = ref(0);
+let lastLoadedUnreadOnly: boolean | null = null;
 const destinationUnavailable = ref(false);
 const closeButton = ref<HTMLButtonElement | null>(null);
 const locale = computed(() => localeStore.locale);
@@ -190,6 +191,7 @@ async function load(targetPage = 1): Promise<void> {
     page.value = result.page;
     total.value = result.total;
     store.setNotifications(result.items, result.unreadCount);
+    lastLoadedUnreadOnly = unreadOnly.value;
   } catch (error) {
     if (request === requestSequence.value && tenantId === tenantStore.effectiveTenantId) {
       store.failFetch(error);
@@ -263,7 +265,7 @@ watch(() => props.open, async (opened) => {
   } catch {
     unreadOnly.value = false;
   }
-  if (store.isStale || !store.hasFetched || unreadOnly.value) void load(1);
+  if (store.isStale || !store.hasFetched || lastLoadedUnreadOnly !== unreadOnly.value) void load(1);
   await nextTick();
   closeButton.value?.focus();
 });
