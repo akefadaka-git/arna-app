@@ -575,7 +575,7 @@ onMounted(refresh);
       <label>መግለጫ
         <textarea v-model="description" rows="3" maxlength="20000" />
       </label>
-      <fieldset v-if="canViewGovernanceBodies && governanceBodies.length" class="calendar-workspace__date-field" data-testid="calendar-governance-body-links">
+      <fieldset v-if="canViewGovernanceBodies && governanceBodies.length" class="calendar-workspace__link-field" data-testid="calendar-governance-body-links">
         <legend>የአስተዳደር አካላት / Board, Committee, Subcommittee, GA</legend>
         <label>ከአስተዳደር አካላት ጋር ያገናኙ
           <select v-model="selectedGovernanceBodyIds" multiple size="5" aria-label="የአስተዳደር አካላት">
@@ -585,7 +585,7 @@ onMounted(refresh);
           </select>
         </label>
       </fieldset>
-      <fieldset v-if="canViewGovernanceMeetings && governanceMeetings.length" class="calendar-workspace__date-field" data-testid="calendar-governance-links">
+      <fieldset v-if="canViewGovernanceMeetings && governanceMeetings.length" class="calendar-workspace__link-field" data-testid="calendar-governance-links">
         <legend>የአስተዳደር ስብሰባዎች / Governance meetings</legend>
         <label>ከስብሰባዎች ጋር ያገናኙ
           <select v-model="selectedMeetingIds" multiple size="4" aria-label="የአስተዳደር ስብሰባዎች">
@@ -595,7 +595,7 @@ onMounted(refresh);
           </select>
         </label>
       </fieldset>
-      <fieldset v-if="canViewTaskDeadlines && taskDeadlines.length" class="calendar-workspace__date-field" data-testid="calendar-task-links">
+      <fieldset v-if="canViewTaskDeadlines && taskDeadlines.length" class="calendar-workspace__link-field" data-testid="calendar-task-links">
         <legend>የተያያዙ ተግባራት / Follow-up tasks</legend>
         <label>ተግባራትን ያገናኙ
           <select v-model="selectedTaskIds" multiple size="4" aria-label="የተያያዙ ተግባራት">
@@ -605,7 +605,7 @@ onMounted(refresh);
           </select>
         </label>
       </fieldset>
-      <fieldset v-if="canViewOrganizationUnits && organizationUnits.length" class="calendar-workspace__date-field" data-testid="calendar-organization-links">
+      <fieldset v-if="canViewOrganizationUnits && organizationUnits.length" class="calendar-workspace__link-field" data-testid="calendar-organization-links">
         <legend>የድርጅት ክፍሎች / Organization units</legend>
         <label>ክፍሎችን ያገናኙ
           <select v-model="selectedOrganizationUnitIds" multiple size="4" aria-label="የድርጅት ክፍሎች">
