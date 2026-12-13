@@ -59,7 +59,7 @@ test('rejects forbidden placeholders, unknown widget statuses and unredacted pro
 test('rejects wrong family IDs, duplicate widget IDs and missing values for available states', () => {
   const response = { success: true, data: {
     contract_version: '1.0.0', family_id: 'db02.executive', generated_at: '2026-12-13T00:00:00Z', status: 'complete',
-    widgets: [{ id: 'finance.trial_balance', status: 'available', freshness, lineage }],
+    widgets: [{ id: 'finance.trial_balance', status: 'available', value: { debit: 10 }, freshness, lineage }],
   }};
   assert.throws(() => validateDashboardFamilyCompositionResponse(response, 'db03.board'), /does not match/);
   const duplicate = structuredClone(response); duplicate.data.widgets.push(duplicate.data.widgets[0]);
