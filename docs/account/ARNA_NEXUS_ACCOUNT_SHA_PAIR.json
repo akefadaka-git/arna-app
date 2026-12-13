@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "feat/account-nexus-a3-api-2026-12-13-r2",
-  "api_sha": "d923d63bde1ff7f850bed41e459caa48d4942d9f",
+  "api_ref": "feat/account-identity-avatar-a3-1-2026-12-13",
+  "api_sha": "134607c7a5f5116dd7d25728f251a34f3b7cdabc",
   "policy": "Update api_sha whenever the companion API candidate advances; this is an exact-SHA pair, not a moving branch reference."
 }
