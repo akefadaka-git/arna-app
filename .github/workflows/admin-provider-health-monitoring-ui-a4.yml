@@ -1,0 +1,62 @@
+name: ARNA Admin provider health monitoring UI exact-SHA verification
+
+on:
+  push:
+    branches:
+      - feat/admin-provider-health-monitoring-ui-2026-12-12
+    paths:
+      - "src/router/pages/AdminIntegrationsRoute.vue"
+      - "tests/admin-integration-center-contract.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/admin-provider-health-monitoring-ui-a4.yml"
+  pull_request:
+    branches:
+      - feat/admin-provider-adapters-health-ui-2026-12-12
+      - feat/admin-integration-lifecycle-ui-2026-12-12
+    paths:
+      - "src/router/pages/AdminIntegrationsRoute.vue"
+      - "tests/admin-integration-center-contract.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-admin-provider-health-ui-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify five-platform build and Admin health UI contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check out exact target SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          persist-credentials: false
+      - name: Assert exact target SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$TARGET_SHA"
+          echo "Verified exact SHA: $actual" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Assert expected UI contracts
+        run: npm run test:admin-integration-center-contract
+      - name: Build all five platform applications
+        run: npm run build:all
+      - name: Verify static build outputs
+        run: npm run verify:build
