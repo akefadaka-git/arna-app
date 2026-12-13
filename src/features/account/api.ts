@@ -108,3 +108,43 @@ export async function removeAccountAvatar(): Promise<{ avatar_url: null }> {
 export async function resendAccountEmailVerification(): Promise<{ verification_email_sent: boolean }> {
   return api.post<{ verification_email_sent: boolean }>('/api/auth/email/verification/resend');
 }
+
+export type AccountIdentityField = 'email' | 'mobile_number';
+
+export interface AccountIdentityChallenge {
+  challenge_token: string;
+  channel: 'email';
+  destination: string;
+  expires_at: string;
+}
+
+export async function requestAccountIdentityChallenge(
+  field: AccountIdentityField,
+  value: string,
+): Promise<AccountIdentityChallenge> {
+  return api.post<AccountIdentityChallenge>('/api/auth/identity-change/challenge', {
+    field,
+    value,
+    channel: 'email',
+  });
+}
+
+export async function verifyAccountIdentityChallenge(payload: {
+  field: AccountIdentityField;
+  value: string;
+  code: string;
+  challenge_token: string;
+}): Promise<{ step_up_token: string; expires_in: number; single_use: boolean }> {
+  return api.post<{ step_up_token: string; expires_in: number; single_use: boolean }>(
+    '/api/auth/identity-change/verify',
+    { ...payload, authenticator: 'otp' },
+  );
+}
+
+export async function changeAccountIdentity(payload: {
+  field: AccountIdentityField;
+  value: string;
+  step_up_token: string;
+}): Promise<{ identity_updated: boolean; field: AccountIdentityField; verification_required: boolean; login_required: boolean }> {
+  return api.patch('/api/auth/identity', payload);
+}
