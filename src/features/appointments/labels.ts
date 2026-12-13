@@ -16,6 +16,15 @@ export interface AppointmentWorkspaceLabels {
   readonly day: string;
   readonly startsAt: string;
   readonly endsAt: string;
+  readonly resources: string;
+  readonly noResources: string;
+  readonly reminders: string;
+  readonly minutes: string;
+  readonly customReminderOffset: string;
+  readonly addReminder: string;
+  readonly reminderOffsetsHint: string;
+  readonly invalidReminder: string;
+  readonly tooManyReminders: string;
   readonly checkAvailability: string;
   readonly available: string;
   readonly unavailable: string;
@@ -72,6 +81,15 @@ export const appointmentWorkspaceLabels: AppointmentWorkspaceLabels = {
   day: 'ቀን',
   startsAt: 'የመጀመሪያ ሰዓት',
   endsAt: 'የመጨረሻ ሰዓት',
+  resources: 'ሀብቶች / ክፍሎች',
+  noResources: 'ሊመረጡ የሚችሉ ንቁ ሀብቶች የሉም።',
+  reminders: 'የማስታወሻ ጊዜዎች',
+  minutes: 'ደቂቃ',
+  customReminderOffset: 'ብጁ ጊዜ (ደቂቃ)',
+  addReminder: 'ጨምር',
+  reminderOffsetsHint: 'ከ1 እስከ 10,080 ደቂቃ፤ ከ10 የተለያዩ ጊዜዎች አይበልጥም።',
+  invalidReminder: 'የማስታወሻ ጊዜ ከ1 እስከ 10,080 ደቂቃ ያለ ሙሉ ቁጥር መሆን አለበት።',
+  tooManyReminders: 'ከ10 በላይ የተለያዩ የማስታወሻ ጊዜዎች አይፈቀዱም።',
   checkAvailability: 'ተገኝነት ይፈትሹ',
   available: 'ይህ ጊዜ ይገኛል።',
   unavailable: 'በዚህ ጊዜ ግጭት ተገኝቷል።',
@@ -128,6 +146,15 @@ export const appointmentWorkspaceEnglishLabels: AppointmentWorkspaceLabels = {
   day: 'Day',
   startsAt: 'Starts at',
   endsAt: 'Ends at',
+  resources: 'Resources and rooms',
+  noResources: 'No active resources are available.',
+  reminders: 'Reminder offsets',
+  minutes: 'minutes before',
+  customReminderOffset: 'Custom offset (minutes)',
+  addReminder: 'Add reminder',
+  reminderOffsetsHint: 'Use 1–10,080 minutes. Up to 10 distinct offsets are allowed.',
+  invalidReminder: 'Enter a whole number from 1 to 10,080 minutes.',
+  tooManyReminders: 'A maximum of 10 distinct reminder offsets is allowed.',
   checkAvailability: 'Check availability',
   available: 'This slot is available.',
   unavailable: 'A scheduling conflict was found.',

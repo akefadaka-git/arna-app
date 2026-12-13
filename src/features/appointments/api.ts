@@ -88,11 +88,14 @@ export interface AppointmentPage {
   readonly total: number;
 }
 
+export type AppointmentReminderOffset = number;
+
 export interface AppointmentAvailabilityPayload {
   readonly calendar_id: string;
   readonly appointment_scope: AppointmentScope;
   readonly host_user_id: number;
   readonly attendee_user_ids?: readonly number[];
+  readonly resource_ids?: readonly string[];
   readonly starts_at: string;
   readonly ends_at: string;
   readonly timezone: string;
@@ -101,7 +104,7 @@ export interface AppointmentAvailabilityPayload {
 export interface AppointmentBookingPayload extends AppointmentAvailabilityPayload {
   readonly title: string;
   readonly description?: string | null;
-  readonly reminders?: readonly number[];
+  readonly reminders?: readonly AppointmentReminderOffset[];
 }
 
 export interface AppointmentAvailability {
