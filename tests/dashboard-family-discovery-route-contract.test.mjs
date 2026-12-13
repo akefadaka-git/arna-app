@@ -19,6 +19,11 @@ test('dashboard route consumes discovery and composition without client-selected
   assert.match(source, /fetchDashboardFamilyComposition/);
   assert.match(source, /tenant\.effectiveTenantId/);
   assert.match(source, /activeController\?\.abort/);
+  assert.match(source, /isDashboardRequestCurrent/);
+  assert.ok(source.indexOf('const result = await fetchDashboardFamilyComposition') < source.indexOf('isDashboardRequestCurrent(sequence, requestSequence, controller.signal)'));
+  assert.ok(source.indexOf('isDashboardRequestCurrent(sequence, requestSequence, controller.signal)') < source.indexOf('composition.value = result'));
+  assert.ok(source.indexOf('const result = await fetchDashboardFamilies') < source.indexOf('discovery.value = result'));
+  assert.ok(source.indexOf('isDashboardRequestCurrent(sequence, requestSequence, controller.signal)') < source.indexOf('discovery.value = result'));
   assert.match(source, /state === 'empty'/);
   assert.match(source, /isPartial/);
   assert.match(source, /isUnavailable/);
