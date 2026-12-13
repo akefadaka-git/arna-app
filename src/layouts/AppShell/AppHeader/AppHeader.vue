@@ -893,7 +893,7 @@ function onToggleClick(): void {
   .app-header__brand { max-width: 100%; overflow: hidden; }
   .app-header__actions {
     max-width: min(46vw, 20rem);
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-end;
   }
   .app-header__identity { font-size: var(--arna-font-size-caption); }
