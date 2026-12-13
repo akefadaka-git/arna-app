@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { ethiopicDateToGregorian, formatCalendarDate, formatCalendarDateOnly, getEthiopicDateParts, localDateTimeToIso, useCalendarPreference } from '@/core/dates/calendar';
 import { useAuthStore } from '@/stores/auth';
-import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
-import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, TaskDeadlineRecord } from './api';
+import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
+import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
 
 type CalendarView = 'agenda' | 'day' | 'week' | 'month' | 'timeline';
 
@@ -11,6 +11,10 @@ const auth = useAuthStore();
 const { calendarSystem } = useCalendarPreference();
 const calendars = ref<readonly CalendarRecord[]>([]);
 const resources = ref<readonly CalendarResourceRecord[]>([]);
+const governanceMeetings = ref<readonly CalendarGovernanceMeetingOption[]>([]);
+const organizationUnits = ref<readonly CalendarOrganizationUnitOption[]>([]);
+const selectedMeetingIds = ref<string[]>([]);
+const selectedOrganizationUnitIds = ref<string[]>([]);
 const selectedEventId = ref('');
 const selectedResourceId = ref('');
 const savingLifecycle = ref(false);
@@ -78,6 +82,12 @@ const selectedCalendarRecord = computed(() => calendars.value.find((calendar) =>
 const canUpdateEvents = computed(() => auth.permissions.includes('calendar.update'));
 const canReserveResources = computed(() => auth.permissions.includes('calendar.reserve'));
 const canViewTaskDeadlines = computed(() => auth.permissions.includes('task.view'));
+const canViewGovernanceMeetings = computed(() => auth.permissions.includes('governance.meeting.view'));
+const canViewOrganizationUnits = computed(() => auth.permissions.includes('organization.unit.view'));
+const domainLinks = computed(() => [
+  ...selectedMeetingIds.value.map((id) => ({ domain: 'governance' as const, resource_type: 'meeting' as const, resource_id: id, relationship: 'agenda' as const })),
+  ...selectedOrganizationUnitIds.value.map((id) => ({ domain: 'organization' as const, resource_type: 'unit' as const, resource_id: id, relationship: 'context' as const })),
+]);
 const monthDays = computed(() => {
   let first: Date;
   if (calendarSystem.value === 'ethiopic') {
@@ -210,16 +220,20 @@ async function refresh(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [calendarPage, eventPage, resourcePage, deadlinePage] = await Promise.all([
+    const [calendarPage, eventPage, resourcePage, deadlinePage, meetingPage, unitPage] = await Promise.all([
       listCalendars(),
       listCalendarEvents(range()),
       listCalendarResources(),
       canViewTaskDeadlines.value ? listTaskDeadlines(taskDeadlineRange()) : Promise.resolve([]),
+      canViewGovernanceMeetings.value ? listCalendarGovernanceMeetings() : Promise.resolve([]),
+      canViewOrganizationUnits.value ? listCalendarOrganizationUnits() : Promise.resolve({ data: [] as readonly CalendarOrganizationUnitOption[] }),
     ]);
     calendars.value = calendarPage.data ?? [];
     events.value = eventPage.data ?? [];
     resources.value = resourcePage.data ?? [];
     taskDeadlines.value = deadlinePage ?? [];
+    governanceMeetings.value = meetingPage ?? [];
+    organizationUnits.value = unitPage.data ?? [];
     if (selectedEventId.value && !events.value.some((event) => event.id === selectedEventId.value)) selectedEventId.value = '';
     if (!selectedCalendar.value && calendars.value.length) selectedCalendar.value = calendars.value[0].id;
   } catch (cause) {
@@ -285,6 +299,7 @@ async function saveEvent(): Promise<void> {
           ? { starts_on_ec: startEthiopicDate.value, ends_on_ec: endEthiopicDate.value }
           : { starts_on: startDate, ends_on: endDate }),
         ...(recurrence ? { recurrence_rule: recurrence } : {}),
+        ...(domainLinks.value.length ? { links: domainLinks.value } : {}),
       });
     } else {
       const start = localDateTimeToIso(startDate, startTime.value, timezone);
@@ -298,6 +313,7 @@ async function saveEvent(): Promise<void> {
         starts_at: start,
         ends_at: end,
         timezone,
+        ...(domainLinks.value.length ? { links: domainLinks.value } : {}),
       });
     }
     title.value = '';
@@ -313,6 +329,8 @@ async function saveEvent(): Promise<void> {
     recurrenceInterval.value = 1;
     hasRecurrenceUntil.value = false;
     recurrenceUntilGregorian.value = '';
+    selectedMeetingIds.value = [];
+    selectedOrganizationUnitIds.value = [];
     showComposer.value = false;
     success.value = 'ቀጠሮው ተመዝግቧል።';
     await refresh();
@@ -527,6 +545,26 @@ onMounted(refresh);
       <label>መግለጫ
         <textarea v-model="description" rows="3" maxlength="20000" />
       </label>
+      <fieldset v-if="canViewGovernanceMeetings && governanceMeetings.length" class="calendar-workspace__date-field" data-testid="calendar-governance-links">
+        <legend>የአስተዳደር ስብሰባዎች / Governance meetings</legend>
+        <label>ከስብሰባዎች ጋር ያገናኙ
+          <select v-model="selectedMeetingIds" multiple size="4" aria-label="የአስተዳደር ስብሰባዎች">
+            <option v-for="meeting in governanceMeetings.filter((item) => item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
+              {{ meeting.meeting_code }} · {{ meeting.title_am || meeting.title_en || meeting.meeting_kind }} · {{ formatCalendarDate(new Date(meeting.starts_at), { dateStyle: 'medium', timeStyle: 'short' }) }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset v-if="canViewOrganizationUnits && organizationUnits.length" class="calendar-workspace__date-field" data-testid="calendar-organization-links">
+        <legend>የድርጅት ክፍሎች / Organization units</legend>
+        <label>ክፍሎችን ያገናኙ
+          <select v-model="selectedOrganizationUnitIds" multiple size="4" aria-label="የድርጅት ክፍሎች">
+            <option v-for="unit in organizationUnits" :key="unit.id" :value="String(unit.id)">
+              {{ unit.code }} · {{ unit.name_am || unit.name_en || unit.unit_type }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
       <label class="calendar-workspace__all-day"><input v-model="allDay" type="checkbox" /> ሙሉ ቀን የሚቆይ ቀጠሮ</label>
       <div class="calendar-workspace__time-grid">
         <fieldset class="calendar-workspace__date-field">
@@ -640,6 +678,14 @@ onMounted(refresh);
       <p>{{ eventDate(selectedEvent) }}</p>
       <p v-if="selectedEvent.description">{{ selectedEvent.description }}</p>
       <p class="calendar-workspace__hint">ተሳታፊዎች: {{ selectedEvent.attendees?.length ?? 0 }} · ሁኔታ: {{ selectedEvent.status }}</p>
+      <section v-if="selectedEvent.links?.length" class="calendar-workspace__occurrences" data-testid="calendar-linked-domains" aria-label="የተገናኙ የድርጅት መዝገቦች">
+        <h3>የተገናኙ መዝገቦች / Linked records</h3>
+        <ul>
+          <li v-for="link in selectedEvent.links" :key="link.domain + ':' + link.resource_type + ':' + link.resource_id">
+            {{ link.domain }} · {{ link.resource_type }} · #{{ link.resource_id }} · {{ link.relationship }}
+          </li>
+        </ul>
+      </section>
       <section v-if="selectedEvent.recurrence_rule" class="calendar-workspace__occurrences" aria-label="ተደጋጋሚ ቀጠሮዎች">
         <h3>በቅርቡ የሚመጡ ተደጋጋሚ ቀጠሮዎች</h3>
         <article v-for="item in occurrenceItems" :key="item.occurrence" class="calendar-workspace__occurrence">
