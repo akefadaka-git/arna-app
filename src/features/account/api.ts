@@ -102,6 +102,49 @@ export async function updateAccountPassword(payload: {
   return api.patch<{ readonly password_updated: boolean; readonly login_required: boolean }>('/api/auth/password/update', payload);
 }
 
+export interface AccountMfaStatus {
+  mfa_enabled: boolean;
+  enabled_at: string | null;
+  pending_enrollment: boolean;
+  recovery_codes_remaining: number;
+}
+
+export interface AccountTotpEnrollment {
+  secret: string;
+  otpauth_url: string;
+}
+
+export async function fetchAccountMfaStatus(): Promise<AccountMfaStatus> {
+  const result = await api.get<AccountMfaStatus>('/api/mfa/totp/status');
+  return result;
+}
+
+export async function beginAccountTotpEnrollment(payload: {
+  password: string;
+  current_mfa_code?: string;
+}): Promise<AccountTotpEnrollment> {
+  return api.post<AccountTotpEnrollment>('/api/mfa/totp/enroll', payload);
+}
+
+export async function confirmAccountTotpEnrollment(code: string): Promise<{
+  mfa_enabled: boolean;
+  recovery_codes: string[];
+  recovery_codes_notice: string;
+}> {
+  return api.post('/api/mfa/totp/confirm', { code });
+}
+
+export async function disableAccountTotp(code: string): Promise<{ mfa_enabled: false }> {
+  return api.post('/api/mfa/totp/disable', { code });
+}
+
+export async function rotateAccountRecoveryCodes(code: string): Promise<{
+  recovery_codes: string[];
+  recovery_codes_notice: string;
+}> {
+  return api.post('/api/mfa/totp/recovery-codes/rotate', { code });
+}
+
 export async function fetchAccountSessions(): Promise<AccountSession[]> {
   const result = await api.get<{ sessions: AccountSession[] }>('/api/auth/sessions');
   return result.sessions;
