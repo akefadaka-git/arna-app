@@ -4,16 +4,13 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
-test('dashboard runtime API client targets only the read-only W1.2 endpoints', async () => {
+test('dashboard runtime API client uses the shared authenticated transport and read-only endpoints', async () => {
   const source = await read('../src/features/dashboard-runtime/dashboard-api.ts');
+  assert.match(source, /api\.get/);
   assert.match(source, /\/api\/dashboard\/v1\/families/);
   assert.match(source, /\/composition/);
-  assert.match(source, /method: 'GET'/);
-  assert.match(source, /credentials: 'include'/);
-  assert.match(source, /X-Tenant-ID/);
-  assert.match(source, /AbortSignal/);
   assert.match(source, /validateDashboardFamilyCompositionResponse/);
-  assert.doesNotMatch(source, /POST|PUT|PATCH|DELETE/);
+  assert.doesNotMatch(source, /fetch\(|axios\.create|Authorization|X-Tenant-ID|localStorage|sessionStorage/);
 });
 
 test('dashboard route consumes discovery and composition without client-selected scope', async () => {
