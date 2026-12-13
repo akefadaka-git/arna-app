@@ -408,6 +408,16 @@ function navigate(item: SearchResult): void {
         <li v-else-if="!results.length && props.applicationCatalogueState === 'error'" class="app-header-navigation__empty">{{ labels.unavailableApplications }}</li>
         <li v-else-if="!results.length" class="app-header-navigation__empty">{{ labels.empty }}</li>
       </ul>
+      <p
+        v-if="results.length && props.applicationCatalogueState === 'loading'"
+        class="app-header-navigation__hint"
+        role="status"
+      >{{ labels.loadingApplications }}</p>
+      <p
+        v-else-if="results.length && props.applicationCatalogueState === 'error'"
+        class="app-header-navigation__hint"
+        role="status"
+      >{{ labels.unavailableApplications }}</p>
       <p class="app-header-navigation__hint">{{ labels.hint }}</p>
     </dialog>
   </div>
