@@ -46,40 +46,96 @@ jobs:
           echo "SOURCE_SHA=$source_sha" >> "$GITHUB_ENV"
           echo "TARGET_SHA=$target_sha" >> "$GITHUB_ENV"
 
-      - name: Rebase candidate without speculative conflict resolution
+      - name: Rebase with one explicitly verified package-script union; abort all other conflicts
         id: rebase
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config core.editor true
           git switch -C "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
           if git rebase --rebase-merges "origin/$TARGET_BRANCH"; then
-            git diff --check
-            candidate_sha="$(git rev-parse HEAD)"
-            git merge-base --is-ancestor "$TARGET_SHA" "$candidate_sha"
-            echo "CANDIDATE_SHA=$candidate_sha" >> "$GITHUB_ENV"
-            echo "candidate_sha=$candidate_sha" >> "$GITHUB_OUTPUT"
-            echo "Rebase succeeded: $candidate_sha" >> "$GITHUB_STEP_SUMMARY"
+            rebase_status=0
           else
-            status=$?
-            mkdir -p "$RUNNER_TEMP/rebase-conflict"
-            {
-              echo "source_sha=$SOURCE_SHA"
-              echo "target_sha=$TARGET_SHA"
-              echo "rebase_exit=$status"
-              echo
-              git status --short
-              echo
-              git diff --name-only --diff-filter=U
-              echo
-              git diff --cc
-            } > "$RUNNER_TEMP/rebase-conflict/evidence.txt"
-            git diff --cc > "$RUNNER_TEMP/rebase-conflict/conflict.diff" || true
-            git diff --name-only --diff-filter=U > "$RUNNER_TEMP/rebase-conflict/unmerged-paths.txt" || true
-            git rebase --abort || true
-            exit "$status"
+            rebase_status=$?
           fi
+
+          while [[ "$rebase_status" -ne 0 ]]; do
+            unmerged="$(git diff --name-only --diff-filter=U)"
+            if [[ "$unmerged" == "package.json" ]]; then
+              node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const target = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { encoding: 'utf8' }));
+          const replay = JSON.parse(execFileSync('git', ['show', 'REBASE_HEAD:package.json'], { encoding: 'utf8' }));
+          const allowedEmpty = new Set(['optionalDependencies', 'peerDependencies']);
+          const keys = new Set([...Object.keys(target), ...Object.keys(replay)]);
+          for (const key of keys) {
+            if (key === 'scripts') continue;
+            if (allowedEmpty.has(key)) {
+              const a = target[key] ?? {};
+              const b = replay[key] ?? {};
+              if (Object.keys(a).length || Object.keys(b).length) throw new Error('Non-empty package dependency metadata conflict: ' + key);
+              continue;
+            }
+            if (JSON.stringify(target[key]) !== JSON.stringify(replay[key])) {
+              throw new Error('Unexpected package.json conflict outside scripts: ' + key);
+            }
+          }
+          target.scripts ||= {};
+          replay.scripts ||= {};
+          for (const [name, command] of Object.entries(replay.scripts)) {
+            if (name in target.scripts && target.scripts[name] !== command) {
+              throw new Error('Conflicting package script command: ' + name);
+            }
+          }
+          const newlyAdded = Object.keys(replay.scripts).filter(name => !(name in target.scripts));
+          if (newlyAdded.length !== 1 || newlyAdded[0] !== 'test:admin-platform-registry-contract') {
+            throw new Error('Unexpected source-side script additions: ' + newlyAdded.join(', '));
+          }
+          if (target.scripts['test:admin-integration-center-contract'] !== 'node --test tests/admin-integration-center-contract.test.mjs') {
+            throw new Error('Target Admin Integration Center contract registration changed unexpectedly');
+          }
+          if (replay.scripts['test:admin-platform-registry-contract'] !== 'node --test tests/admin-platform-registry-contract.test.mjs') {
+            throw new Error('Source Admin Platform Registry contract registration changed unexpectedly');
+          }
+          for (const file of [
+            'tests/admin-integration-center-contract.test.mjs',
+            'tests/admin-platform-registry-contract.test.mjs'
+          ]) {
+            if (!fs.existsSync(file)) throw new Error('Required contract test file is missing after replay: ' + file);
+          }
+          Object.assign(target.scripts, replay.scripts);
+          fs.writeFileSync('package.json', JSON.stringify(target, null, 2) + '\n');
+          NODE
+              git add package.json
+              if git -c core.editor=true rebase --continue; then
+                rebase_status=0
+              else
+                rebase_status=$?
+              fi
+            else
+              mkdir -p "$RUNNER_TEMP/rebase-conflict"
+              {
+                echo "source_sha=$SOURCE_SHA"
+                echo "target_sha=$TARGET_SHA"
+                echo "unmerged_paths=$unmerged"
+                git status --short
+                git diff --cc
+              } > "$RUNNER_TEMP/rebase-conflict/evidence.txt"
+              git diff --cc > "$RUNNER_TEMP/rebase-conflict/conflict.diff" || true
+              printf '%s\n' "$unmerged" > "$RUNNER_TEMP/rebase-conflict/unmerged-paths.txt"
+              git rebase --abort || true
+              exit 1
+            fi
+          done
+
+          git diff --check
+          candidate_sha="$(git rev-parse HEAD)"
+          git merge-base --is-ancestor "$TARGET_SHA" "$candidate_sha"
+          echo "CANDIDATE_SHA=$candidate_sha" >> "$GITHUB_ENV"
+          echo "Rebase succeeded: $candidate_sha" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Preserve conflict evidence
         if: always()
@@ -109,7 +165,7 @@ jobs:
         if: success()
         run: npm run verify:build
 
-      - name: Run dashboard runtime, route and request-race regressions
+      - name: Run dashboard, request-race and preserved Admin contract regressions
         if: success()
         shell: bash
         run: |
@@ -120,6 +176,8 @@ jobs:
           npm run test:executive-overview-route-contract
           npm run test:dashboard-family-request-race
           npm run test:workspace-dashboard-route-contract
+          npm run test:admin-integration-center-contract
+          npm run test:admin-platform-registry-contract
 
       - name: Publish only the tested candidate with expected-head lease
         if: success()
@@ -139,4 +197,5 @@ jobs:
             echo "- Type-check and five builds: passed"
             echo "- Static output verification: passed"
             echo "- Dashboard runtime, route and race regressions: passed"
+            echo "- Both Admin contract registrations preserved and tested: passed"
           } >> "$GITHUB_STEP_SUMMARY"
