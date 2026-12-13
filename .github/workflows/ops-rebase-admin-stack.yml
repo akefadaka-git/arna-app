@@ -1,252 +1,85 @@
-name: Rebuild stacked Admin branches
+name: Reconcile merged Admin PR stack
 
 on:
   push:
     branches:
       - main
-      - ops/rebase-admin-stack-2026-12-12
+    paths:
+      - .github/workflows/ops-rebase-admin-stack.yml
   workflow_dispatch:
-  schedule:
-    - cron: "*/5 * * * *"
 
 permissions:
-  contents: write
+  contents: read
+  pull-requests: read
 
 concurrency:
-  group: arna-admin-stack-rebase
+  group: arna-admin-stack-reconciliation
   cancel-in-progress: false
 
 jobs:
-  rebase-stack:
+  reconcile-admin-stack:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - name: Checkout complete repository history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ github.token }}
 
-      - name: Rebase the verified PR stack in dependency order
+      - name: Reconcile Admin PRs against current main
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -Eeuo pipefail
-          completed="$(gh run list --workflow .github/workflows/ops-rebase-admin-stack.yml --branch main --status success --limit 20 --json headSha --jq "any(.[]; .headSha == \"$GITHUB_SHA\")")"
-          if [[ "$completed" == "true" ]]; then
-            echo "STACK_REBASE_ALREADY_COMPLETED_FOR_WORKFLOW_SHA=$GITHUB_SHA"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git config core.editor true
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-
-          BR191="feat/admin-overview-application-registry-2026-12-12"
-          BR192="feat/admin-domain-inventory-ui-2026-12-12"
-          BR195="feat/admin-integration-center-ui-2026-12-12"
-          BR196="feat/admin-integration-lifecycle-ui-2026-12-12"
-          BR204="feat/admin-tenant-webhooks-deliveries-ui-2026-12-12"
-          BRANCHES=("$BR191" "$BR192" "$BR195" "$BR196" "$BR204")
-
-          git fetch origin main "${BRANCHES[@]}"
+          git fetch origin main
           MAIN_SHA="$(git rev-parse origin/main)"
-          echo "VERIFIED_MAIN_SHA=$MAIN_SHA"
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          echo "EXPECTED_MAIN_SHA=$MAIN_SHA"
+          echo "CHECKED_OUT_SHA=$ACTUAL_SHA"
+          [[ "$MAIN_SHA" == "$ACTUAL_SHA" ]]
 
-          declare -A EXPECTED=()
-          for branch in "${BRANCHES[@]}"; do
-            live="$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')"
-            if [[ -z "$live" ]]; then echo "MISSING_REMOTE_BRANCH=$branch"; exit 32; fi
-            fetched="$(git rev-parse "origin/$branch")"
-            if [[ "$live" != "$fetched" ]]; then
-              echo "FETCH_RACE branch=$branch live=$live fetched=$fetched"
-              exit 33
+          PRS=(191 192 195 196 204)
+          for pr in "${PRS[@]}"; do
+            payload="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr")"
+            state="$(jq -r '.state' <<<"$payload")"
+            merged_at="$(jq -r '.merged_at // empty' <<<"$payload")"
+            merge_sha="$(jq -r '.merge_commit_sha // empty' <<<"$payload")"
+            head_branch="$(jq -r '.head.ref' <<<"$payload")"
+            head_sha="$(jq -r '.head.sha' <<<"$payload")"
+
+            echo "ADMIN_PR=$pr"
+            echo "PR_STATE=$state"
+            echo "PR_HEAD_BRANCH=$head_branch"
+            echo "PR_HEAD_SHA=$head_sha"
+            echo "PR_MERGED_AT=$merged_at"
+            echo "PR_MERGE_COMMIT_SHA=$merge_sha"
+
+            if [[ "$state" != "closed" || -z "$merged_at" || -z "$merge_sha" ]]; then
+              echo "ADMIN_PR_NOT_MERGED=$pr"
+              exit 41
             fi
-            EXPECTED["$branch"]="$live"
-            echo "RECONCILED_HEAD branch=$branch sha=$live"
-          done
-          B191="${EXPECTED[$BR191]}"
-          B192="${EXPECTED[$BR192]}"
-          B195="${EXPECTED[$BR195]}"
-          B196="${EXPECTED[$BR196]}"
-          B204="${EXPECTED[$BR204]}"
 
-          REBASED_HEAD=""
+            git cat-file -e "$merge_sha^{commit}"
+            if ! git merge-base --is-ancestor "$merge_sha" "$MAIN_SHA"; then
+              echo "ADMIN_PR_MERGE_NOT_REACHABLE_FROM_MAIN=$pr"
+              exit 42
+            fi
+            echo "PR_MERGE_REACHABILITY=verified"
 
-          resolve_rebase_conflicts() {
-            local branch="$1" target="$2" unresolved path handled
-            while true; do
-              unresolved="$(git diff --name-only --diff-filter=U)"
-              if [[ -z "$unresolved" ]]; then
-                if git rev-parse --verify -q REBASE_HEAD >/dev/null; then
-                  if GIT_EDITOR=true git rebase --continue; then return 0; fi
-                  continue
-                fi
-                return 0
-              fi
-
-              echo "CONFLICT_BRANCH=$branch"
-              echo "UNRESOLVED_PATHS_BEGIN"
-              printf '%s\n' "$unresolved"
-              echo "UNRESOLVED_PATHS_END"
-              handled=true
-
-              while IFS= read -r path; do
-                [[ -n "$path" ]] || continue
-                case "$path" in
-                  src/router/routes-admin.ts)
-                    echo "RESOLUTION=merge-admin-route-records-with-target-parent-precedence"
-                    node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import { execFileSync } from 'node:child_process';
-          const ours = execFileSync('git', ['show', ':2:src/router/routes-admin.ts'], { encoding: 'utf8' });
-          const theirs = execFileSync('git', ['show', ':3:src/router/routes-admin.ts'], { encoding: 'utf8' });
-          const pathOf = block => block.match(/path:\s*'([^']+)'/)?.[1];
-          const records = source => source.match(/      \{\n        path:\s*'[^']+'[\s\S]*?      \},/g) ?? [];
-          let merged = ours;
-          const existing = new Set(records(ours).map(pathOf).filter(Boolean));
-          const incoming = records(theirs);
-          const anchor = "      {\n        path: 'launcher',\n        redirect: '/admin',\n      },";
-          for (const record of incoming) {
-            const routePath = pathOf(record);
-            if (!routePath || existing.has(routePath)) continue;
-            if (!merged.includes(anchor)) throw new Error('Admin route insertion anchor missing');
-            merged = merged.replace(anchor, record + '\\n' + anchor);
-            existing.add(routePath);
-            console.log('MERGED_INCOMING_ADMIN_ROUTE=' + routePath);
-          }
-          fs.writeFileSync('src/router/routes-admin.ts', merged);
-          NODE
-                    git add -- "$path"
-                    ;;
-                  src/router/admin-labels.ts)
-                    if grep -q "platform.overview.read" <(git show "$target:$path") &&
-                       grep -q "platform.applications.read" <(git show "$target:$path") &&
-                       grep -q "platform.domains.read" <(git show "$target:$path"); then
-                      echo "RESOLUTION=retain-target-parent-admin-navigation path=$path"
-                      git checkout --ours -- "$path"
-                      git add -- "$path"
-                    else
-                      handled=false
-                    fi
-                    ;;
-                  package.json)
-                    echo "RESOLUTION=merge-package-manifest-preserving-parent-and-incoming-requirements"
-                    node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import { execFileSync } from 'node:child_process';
-          const ours = JSON.parse(execFileSync('git', ['show', ':2:package.json'], { encoding: 'utf8' }));
-          const theirs = JSON.parse(execFileSync('git', ['show', ':3:package.json'], { encoding: 'utf8' }));
-          for (const section of ['scripts', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides', 'engines']) {
-            ours[section] ??= {};
-            for (const [key, value] of Object.entries(theirs[section] ?? {})) {
-              if (!(key in ours[section])) ours[section][key] = value;
-            }
-          }
-          fs.writeFileSync('package.json', JSON.stringify(ours, null, 2) + '\n');
-          NODE
-                    git add -- package.json
-                    ;;
-                  *)
-                    echo "UNHANDLED_CONFLICT_PATH=$path"
-                    handled=false
-                    ;;
-                esac
-              done <<< "$unresolved"
-
-              if [[ "$handled" != "true" ]]; then
-                echo "UNHANDLED_CONFLICT branch=$branch"
-                git status --short
-                git rebase --abort || true
-                return 1
-              fi
-
-              if git diff --name-only --diff-filter=U | grep -q .; then
-                echo "CONFLICTS_REMAIN_AFTER_RESOLUTION"
-                git status --short
-                git rebase --abort || true
-                return 1
-              fi
-
-              if git diff --cached --quiet; then
-                echo "RESOLUTION_ACTION=skip-commit-already-represented-by-target"
-                if GIT_EDITOR=true git rebase --skip; then return 0; fi
-              else
-                if GIT_EDITOR=true git rebase --continue; then return 0; fi
-              fi
-              echo "REBASE_CONTINUE_REQUIRES_FURTHER_CONFLICT_RESOLUTION"
-            done
-          }
-
-          rebase_and_push() {
-            local branch="$1" old_head="$2" old_parent="$3" new_parent="$4"
-            echo "::group::Rebase $branch"
-            git checkout --detach "origin/$branch"
-
-            if [[ "$old_parent" == "ROOT" ]]; then
-              if ! git rebase "$new_parent"; then
-                resolve_rebase_conflicts "$branch" "$new_parent"
-              fi
+            live_branch_sha="$(git ls-remote origin "refs/heads/$head_branch" | awk 'NR==1 {print $1}')"
+            if [[ -z "$live_branch_sha" ]]; then
+              echo "SOURCE_BRANCH_STATUS=deleted_after_merge"
             else
-              rebase_base="$old_parent"
-              echo "STACK_PARENT_REPLAY_BASE=$rebase_base"
-              if ! git rebase --onto "$new_parent" "$rebase_base"; then
-                resolve_rebase_conflicts "$branch" "$new_parent"
+              echo "SOURCE_BRANCH_STATUS=retained"
+              echo "SOURCE_BRANCH_LIVE_SHA=$live_branch_sha"
+              if [[ "$live_branch_sha" != "$head_sha" ]]; then
+                echo "SOURCE_BRANCH_HEAD_DIFFERS_FROM_MERGED_PR_HEAD=$pr"
               fi
             fi
+          done
 
-            # GitHub Actions' GITHUB_TOKEN has contents:write but not workflows:write.
-            # Keep workflow definitions inherited from the freshly rebased parent;
-            # canonical CI changes are committed directly to main by the repository workflow.
-            git checkout "$new_parent" -- .github/workflows/frontend-ci.yml
-            git add -- .github/workflows/frontend-ci.yml
-
-            REBASED_HEAD="$(git rev-parse HEAD)"
-            git push origin "HEAD:refs/heads/$branch" "--force-with-lease=refs/heads/$branch:$old_head"
-            echo "REBASED_BRANCH=$branch"
-            echo "OLD_HEAD=$old_head"
-            echo "NEW_HEAD=$REBASED_HEAD"
-            echo "::endgroup::"
-          }
-
-          rebase_and_push "feat/admin-overview-application-registry-2026-12-12" "$B191" ROOT origin/main
-          NEW191="$REBASED_HEAD"
-          rebase_and_push "feat/admin-domain-inventory-ui-2026-12-12" "$B192" "$B191" "$NEW191"
-          NEW192="$REBASED_HEAD"
-          rebase_and_push "$BR195" "$B195" "$B192" "$NEW192"
-          NEW195="$REBASED_HEAD"
-          rebase_and_push "$BR196" "$B196" "$B195" "$NEW195"
-          NEW196="$REBASED_HEAD"
-          rebase_and_push "$BR204" "$B204" "$B196" "$NEW196"
-          NEW204="$REBASED_HEAD"
-
-          verify_live_head() {
-            local branch="$1" expected="$2" actual
-            actual="$(git ls-remote origin "refs/heads/$branch" | awk '{print $1}')"
-            echo "LIVE_HEAD_VERIFY branch=$branch expected=$expected actual=$actual"
-            [[ "$actual" == "$expected" ]]
-          }
-          verify_live_head "$BR191" "$NEW191"
-          verify_live_head "$BR192" "$NEW192"
-          verify_live_head "$BR195" "$NEW195"
-          verify_live_head "$BR196" "$NEW196"
-          verify_live_head "$BR204" "$NEW204"
-
-          echo "ALL_FIVE_LIVE_HEADS_VERIFIED"
-          echo "EXACT_SHA_CI_HANDOFF=issue_comment"
-          echo "POST_EACH_VERIFIED_SHA_AS_A_STANDALONE_PR_COMMENT_TO_START_FRONTEND_CI"
-          echo "PR191_SHA=$NEW191"
-          echo "PR192_SHA=$NEW192"
-          echo "PR195_SHA=$NEW195"
-          echo "PR196_SHA=$NEW196"
-          echo "PR204_SHA=$NEW204"
-
-          echo "STACK_REBASE_COMPLETE"
+          echo "ALL_FIVE_ADMIN_PRS_MERGED_AND_REACHABLE_FROM_MAIN"
+          echo "ADMIN_STACK_RECONCILIATION=complete"
           echo "MAIN_SHA=$MAIN_SHA"
-          echo "PR191_SHA=$NEW191"
-          echo "PR192_SHA=$NEW192"
-          echo "PR195_SHA=$NEW195"
-          echo "PR196_SHA=$NEW196"
-          echo "PR204_SHA=$NEW204"
-
+          echo "NO_BRANCH_REBASE_REQUIRED=all_five_prs_already_merged"
