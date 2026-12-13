@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "api_repository": "akefadaka-git/arna-api",
+  "api_ref": "main",
+  "api_sha": "eac001edec910a7b8577997b41a3228fc0a38755",
+  "policy": "Pin the exact merged companion API main SHA. Refresh this value whenever the API integration advances; never use a moving branch reference as the tested revision."
+}

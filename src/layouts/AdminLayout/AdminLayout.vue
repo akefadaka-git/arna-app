@@ -298,7 +298,7 @@ const footerVersion = 'v0.1.0';
  * header §"Defensive user-menu id handling".
  */
 async function onUserMenuSelect(payload: { id: string }): Promise<void> {
-  if (payload.id === 'profile' || payload.id === 'preferences' || payload.id === 'security') {
+  if (payload.id === 'profile' || payload.id === 'preferences' || payload.id === 'security' || payload.id === 'social') {
     await router.push({ path: '/account', query: { tab: payload.id } });
     return;
   }

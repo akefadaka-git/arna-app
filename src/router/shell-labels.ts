@@ -1557,14 +1557,15 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
  */
 export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
   const labels = locale === 'am'
-    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', logout: 'ውጣ' }
-    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', logout: 'Sign out' };
+    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', social: 'ማኅበራዊ እና ግላዊነት', logout: 'ውጣ' }
+    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', social: 'Social & privacy', logout: 'Sign out' };
 
   return [
     { id: 'profile', label: labels.profile, icon: 'user-round' },
     { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal' },
     { id: 'security', label: labels.security, icon: 'shield-check' },
-    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger' },
+    { id: 'social', label: labels.social, icon: 'share-2' },
+    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger', separatorAbove: true },
   ];
 }
 

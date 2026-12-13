@@ -284,6 +284,9 @@ export interface UserMenuItem {
    * gated on `app.app.access`.
    */
   readonly permission?: string;
+
+  /** Render a visual separator immediately above this item. */
+  readonly separatorAbove?: boolean;
 }
 
 /**
@@ -300,8 +303,11 @@ export interface UserMenuLabels {
 </script>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { fetchAccountSummary } from '@/features/account/api';
+import type { AccountSummary } from '@/features/account/api';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseAvatar from '@/components/primitives/BaseAvatar';
 import BaseIcon from '@/components/primitives/BaseIcon';
@@ -340,13 +346,33 @@ const emit = defineEmits<{
 // Auth store read
 // -----------------------------------------------------------------------------
 const auth = useAuthStore();
+const route = useRoute();
 
 /*
  * Defensive guard for the template's v-if. If the user is null
  * (unauthenticated), the component renders nothing.
  */
 const user = computed(() => auth.user);
-const displayName = computed<string>(() => auth.userName ?? '');
+const accountSummary = ref<AccountSummary | null>(null);
+const displayName = computed<string>(() => accountSummary.value?.display_name || auth.userName || props.labels.triggerAriaLabel);
+const avatarInitials = computed<string>(() => displayName.value.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join(''));
+const avatarUrl = computed<string | undefined>(() => accountSummary.value?.avatar?.url ?? undefined);
+const activeTenantLabel = computed<string>(() => accountSummary.value?.active_tenant?.name ?? '');
+
+let summaryRequest = 0;
+async function refreshAccountSummary(): Promise<void> {
+  const request = ++summaryRequest;
+  if (!auth.user) { accountSummary.value = null; return; }
+  try {
+    const summary = await fetchAccountSummary();
+    if (request === summaryRequest) accountSummary.value = summary;
+  } catch {
+    if (request === summaryRequest) accountSummary.value = null;
+  }
+}
+
+watch([() => auth.user?.id, () => route.fullPath], () => { void refreshAccountSummary(); }, { immediate: true });
+onBeforeUnmount(() => { summaryRequest += 1; });
 
 // -----------------------------------------------------------------------------
 // Menu open state (single-instance controlled state)
@@ -404,6 +430,7 @@ const dropdownItems = computed(() =>
     label: item.label,
     icon: item.icon,
     variant: item.variant,
+    separatorAbove: item.separatorAbove,
   })),
 );
 
@@ -468,16 +495,15 @@ function onMenuSelect(key: string): void {
         >
           <span class="user-menu__trigger-content">
             <BaseAvatar
-              :name="displayName"
+              :src="avatarUrl"
+              :initials="avatarInitials"
               :alt="displayName"
               size="sm"
             />
-            <span
-              v-if="!compact"
-              class="user-menu__name"
-              :title="displayName"
-              data-testid="user-menu-name"
-            >{{ displayName }}</span>
+            <span v-if="!compact" class="user-menu__identity" data-testid="user-menu-identity">
+              <span class="user-menu__name" :title="displayName" data-testid="user-menu-name">{{ displayName }}</span>
+              <span v-if="activeTenantLabel" class="user-menu__tenant" :title="activeTenantLabel" data-testid="user-menu-tenant">{{ activeTenantLabel }}</span>
+            </span>
             <BaseIcon
               name="chevron-down"
               size="xs"
@@ -540,8 +566,16 @@ function onMenuSelect(key: string): void {
    mobile breakpoint before considering an alternative value. See the
    layout enhancement proposal §R1.2.
    ============================================================================ */
-.user-menu__name {
+.user-menu__identity {
   display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 10rem;
+}
+
+.user-menu__name {
+  display: block;
   max-width: 10rem;
   white-space: nowrap;
   overflow: hidden;
@@ -554,9 +588,18 @@ function onMenuSelect(key: string): void {
 
 /* Tablet and up: show the name. */
 @media (min-width: 640px) {
-  .user-menu__name {
-    display: inline;
-  }
+  .user-menu__identity { display: flex; }
+}
+
+.user-menu__tenant {
+  display: block;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--arna-color-text-tertiary);
+  font-size: var(--arna-font-size-caption);
+  line-height: var(--arna-line-height-caption);
 }
 
 /* ============================================================================
@@ -602,6 +645,8 @@ function onMenuSelect(key: string): void {
   .user-menu__chevron {
     color: ButtonText;
   }
+
+  .user-menu__tenant { color: GrayText; }
 }
 
 </style>
