@@ -94,8 +94,8 @@ async function installCalendarApi(page, events = [allDayEvent, timedEvent]) {
   return captured;
 }
 
-async function mountCalendar(page) {
-  await page.goto(new URL('/tests/fixtures/calendar-workspace-browser.html', baseUrl).toString());
+async function mountCalendar(page, query = '') {
+  await page.goto(new URL('/tests/fixtures/calendar-workspace-browser.html' + query, baseUrl).toString());
   await expect(page.locator('.calendar-workspace')).toBeVisible();
   await expect(page.locator('.calendar-workspace__event').first()).toBeVisible();
 }
@@ -250,7 +250,7 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
         current_page: 1, last_page: 1, total: 1,
       } }),
     }));
-    await mountCalendar(page);
+    await mountCalendar(page, '?governance-links=1');
     await page.getByRole('button', { name: /ቀጠሮ ጨምር/ }).click();
     const composer = page.locator('.calendar-workspace__composer');
     await composer.getByLabel('የቀን መቁጠሪያ').selectOption(calendar.id);
