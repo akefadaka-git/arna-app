@@ -93,7 +93,8 @@
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
-    "test:admin-platform-registry-contract": "node --test tests/admin-platform-registry-contract.test.mjs"
+    "test:admin-platform-registry-contract": "node --test tests/admin-platform-registry-contract.test.mjs",
+    "test:dashboard-family-request-race": "node --test tests/dashboard-family-request-race.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
