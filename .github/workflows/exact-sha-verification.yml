@@ -1,10 +1,14 @@
 name: ARNA App exact-SHA verification
 
 on:
-  push:
+  pull_request:
     branches: [main]
-    paths:
-      - ".github/workflows/exact-sha-verification.yml"
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: "Exact App commit SHA to verify"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -13,4 +17,4 @@ jobs:
   full-frontend-ci:
     uses: ./.github/workflows/frontend-ci.yml
     with:
-      target_sha: 4d44d5c7b0b10c78f12259f419064f43d65faa79
+      target_sha: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
