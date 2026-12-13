@@ -168,21 +168,20 @@
  consumer exists.
 
  -----------------------------------------------------------------------------
- No permission gating on nav items
+ Feature permission gating
  -----------------------------------------------------------------------------
- The admin's authenticated routes carry meta.permission on a per-page
- basis (see routes-admin.ts). The nav items in adminNavItems do NOT
- carry `permission` fields — there is no admin feature permission to
- gate on until G0-B confirms a slug for a real admin feature. See
- admin-labels.ts §"The admin nav tree — one item at G2.7" for the
- full reasoning.
+ Admin feature routes carry `meta.permission` on each page (see
+ routes-admin.ts). The matching entries in `adminNavItems` carry the
+ same permission requirement and, for OR-based access, the same
+ `permissionMode`. AppSidebar filters those entries against the
+ authenticated user's permissions. This is a navigation/UX filter;
+ the API's route middleware remains the authorization boundary.
 
- The `authorized platform links` user-menu item DOES carry a permission field
- (`app.app.access`), reused verbatim from the workspace's
- authenticatedNavItems and the portal's authorized platform links item. It is a
- UX filter that hides the entry from callers who cannot reach the
- workspace. It is not a security boundary; the workspace's own route
- guard is the authoritative check.
+ The `authorized platform links` user-menu item carries its own
+ permission field (`app.app.access`), reused from the workspace's
+ authenticated navigation and the portal's authorized platform links.
+ It likewise hides destinations the caller cannot access; the
+ destination application's route guard and API remain authoritative.
 
  -----------------------------------------------------------------------------
  No hardcoded user-facing string
