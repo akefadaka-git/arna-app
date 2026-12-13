@@ -8,17 +8,17 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ops-safe-rebase-runner-v3
+  group: ops-safe-rebase-runner-v4
   cancel-in-progress: false
 jobs:
   rebase:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SOURCE_BRANCH: feat/admin-integration-center-ui-2026-12-12
-      TARGET_BRANCH: feat/admin-domain-inventory-ui-2026-12-12
-      EXPECTED_SOURCE_SHA: 37120c9fb35f419f033e53945ce75e2c18580673
-      EXPECTED_TARGET_SHA: 1873d87292f8ecc2eb1ccbf930ba3d0df83cc17a
+      SOURCE_BRANCH: feat/admin-domain-inventory-ui-2026-12-12
+      TARGET_BRANCH: feat/admin-overview-application-registry-2026-12-12
+      EXPECTED_SOURCE_SHA: 4f6515a027ad2bc688813b33e7509d957bb37f4b
+      EXPECTED_TARGET_SHA: e95737a3d6f75ffc4692bea6547af9402914ea72
     steps:
       - name: Checkout runner branch with full history
         uses: actions/checkout@v4
