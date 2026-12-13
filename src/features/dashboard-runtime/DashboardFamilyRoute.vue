@@ -8,6 +8,7 @@ import {
   fetchDashboardFamilyComposition,
   normalizeDashboardApiError,
 } from './dashboard-api';
+import { isDashboardRequestCurrent } from './dashboard-request-guard';
 import type {
   DashboardFamilyCompositionData,
   DashboardFamilyDiscoveryData,
@@ -46,16 +47,18 @@ async function load(): Promise<void> {
   try {
     const options = { signal: controller.signal };
     if (familyId.value) {
-      composition.value = await fetchDashboardFamilyComposition(familyId.value, options);
-      if (sequence !== requestSequence || controller.signal.aborted) return;
-      state.value = composition.value.status === 'unavailable' ? 'unavailable' : 'ready';
+      const result = await fetchDashboardFamilyComposition(familyId.value, options);
+      if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
+      composition.value = result;
+      state.value = result.status === 'unavailable' ? 'unavailable' : 'ready';
     } else {
-      discovery.value = await fetchDashboardFamilies(options);
-      if (sequence !== requestSequence || controller.signal.aborted) return;
-      state.value = discovery.value.families.length === 0 ? 'empty' : 'ready';
+      const result = await fetchDashboardFamilies(options);
+      if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
+      discovery.value = result;
+      state.value = result.families.length === 0 ? 'empty' : 'ready';
     }
   } catch (error) {
-    if (controller.signal.aborted || sequence !== requestSequence) return;
+    if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
     const normalized = normalizeDashboardApiError(error);
     state.value = normalized.code === 'PROVIDER_NOT_CONFIGURED'
       ? 'unavailable'
