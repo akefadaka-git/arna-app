@@ -111,7 +111,7 @@ export async function fetchNotifications(
     params: {
       page: Math.max(1, Math.floor(page)),
       per_page: Math.min(50, Math.max(1, Math.floor(perPage))),
-      unread_only: unreadOnly,
+      ...(unreadOnly ? { unread_only: 1 } : {}),
     },
   });
 
