@@ -58,6 +58,8 @@ jobs:
         run: npm run test:dashboard-family-manifest-contract
       - name: Verify versioned dashboard-family runtime API contract
         run: npm run test:dashboard-family-runtime-contract
+      - name: Verify dashboard stale-response publication races
+        run: npm run test:dashboard-family-request-race
       - name: Verify authenticated dashboard family discovery and composition route
         run: npm run test:dashboard-family-discovery-route-contract
       - name: Verify canonical ARNA brand identity and favicon contract
