@@ -74,6 +74,7 @@ test('NEXUS header uses a compact three-row grid and keeps mobile actions scroll
   assert.match(header, /\.app-header__actions\s*\{[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
   assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?flex-wrap:\s*wrap/);
+  assert.match(header, /@media\s*\(min-width:\s*900px\)\s*and\s*\(max-width:\s*1199px\)[\s\S]*?\.app-header__actions\s*\{[^}]*flex-wrap:\s*wrap/s);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?flex-wrap:\s*wrap/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
