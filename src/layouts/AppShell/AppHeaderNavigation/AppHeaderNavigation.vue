@@ -345,6 +345,7 @@ function navigate(item: SearchResult): void {
         :data-tooltip="labels.triggerText"
         data-testid="app-header-search-trigger"
         aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
         @click="openSearch"
       >
         <BaseIcon name="search" size="sm" />
