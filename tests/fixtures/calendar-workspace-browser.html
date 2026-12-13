@@ -18,7 +18,7 @@
     app.use(pinia);
     const auth = useAuthStore(pinia);
     const permissions = ['calendar.view', 'calendar.create', 'calendar.update', 'calendar.reserve', 'task.view'];
-    if (new URLSearchParams(window.location.search).has('governance-links')) permissions.push('governance.meeting.view', 'organization.unit.view');
+    if (new URLSearchParams(window.location.search).has('governance-links')) permissions.push('governance.body.view', 'governance.meeting.view', 'organization.unit.view');
     auth.setUser({
       id: 9001,
       name: 'Calendar Browser QA',
