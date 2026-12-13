@@ -114,6 +114,7 @@ const copy = computed(() => isAm.value ? {
   emailNotifications: 'የኢሜይል ማሳወቂያዎች',
   pushNotifications: 'የመሣሪያ ማሳወቂያዎች',
   inAppUnreadOnly: 'በማሳወቂያ ማዕከሉ ያልተነበቡትን ብቻ አሳይ',
+  channelAvailability: 'የኢሜይልና የመሣሪያ ማሳወቂያ ምርጫዎች ይቀመጣሉ፤ መላክ የሚቻለው ተዛማጅ አገልግሎት ሲዋቀር ብቻ ነው።',
   dashboard: 'ነባሪ መነሻ ገጽ',
   overview: 'አጠቃላይ እይታ',
   calendar: 'ቀን መቁጠሪያ',
@@ -190,6 +191,7 @@ const copy = computed(() => isAm.value ? {
   emailNotifications: 'Email notifications',
   pushNotifications: 'Device notifications',
   inAppUnreadOnly: 'Show only unread items in the notification center',
+  channelAvailability: 'Email and device-delivery choices are saved; delivery is available only when the corresponding provider is configured.',
   dashboard: 'Default landing page',
   overview: 'Overview',
   calendar: 'Calendar',
@@ -637,6 +639,7 @@ onMounted(load);
             <option value="overview">{{ copy.overview }}</option><option value="calendar">{{ copy.calendar }}</option>
           </select>
         </label>
+        <p class="account-center__field--wide">{{ copy.channelAvailability }}</p>
         <label class="account-center__toggle"><input v-model="preferences.notifications.email" type="checkbox" />{{ copy.emailNotifications }}</label>
         <label class="account-center__toggle"><input v-model="preferences.notifications.push" type="checkbox" />{{ copy.pushNotifications }}</label>
         <label class="account-center__toggle account-center__field--wide"><input v-model="preferences.notifications.in_app_unread_only" type="checkbox" />{{ copy.inAppUnreadOnly }}</label>
