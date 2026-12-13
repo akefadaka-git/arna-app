@@ -43,6 +43,9 @@ const selectedResourceIds = ref<string[]>([]);
 const reminderOffsets = ref<number[]>([15]);
 const customReminderOffset = ref('');
 const reminderPresets = [15, 30, 60, 1440] as const;
+const customReminderOffsets = computed(() => reminderOffsets.value.filter(
+  (value) => !reminderPresets.includes(value as typeof reminderPresets[number]),
+));
 const appointments = ref<readonly CalendarAppointment[]>([]);
 const selectedCalendarId = ref('');
 const appointmentScope = ref<AppointmentScope>('personal');
@@ -439,7 +442,7 @@ onMounted(() => {
             <input type="checkbox" data-testid="appointment-reminder-preset" :checked="reminderOffsets.includes(offset)" :value="offset" @change="toggleReminderOffset(offset)" />
             <span>{{ offset }} {{ labels.minutes }}</span>
           </label>
-          <div v-for="offset in reminderOffsets.filter((value) => !(reminderPresets as readonly number[]).includes(value))" :key="offset" class="appointment-workspace__option">
+          <div v-for="offset in customReminderOffsets" :key="offset" class="appointment-workspace__option">
             <input type="checkbox" :checked="true" :aria-label="`${offset} ${labels.minutes}`" @change="removeReminderOffset(offset)" />
             <span>{{ offset }} {{ labels.minutes }}</span>
           </div>
