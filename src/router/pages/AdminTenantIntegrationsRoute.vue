@@ -88,7 +88,15 @@ const connections = ref<TenantConnection[]>([]);
 const webhooks = ref<TenantWebhook[]>([]);
 const deliveries = ref<TenantDelivery[]>([]);
 const selectedDelivery = ref<DeliveryDetail | null>(null);
-const loading = ref(false);
+const loadingConnections = ref(false);
+const loadingWebhooks = ref(false);
+const loadingDeliveries = ref(false);
+const loadingRegistry = ref(false);
+const loading = computed(() => loadingConnections.value || loadingWebhooks.value || loadingDeliveries.value || loadingRegistry.value);
+const connectionError = ref('');
+const webhookError = ref('');
+const deliveryError = ref('');
+const registryError = ref('');
 const saving = ref(false);
 const error = ref('');
 const notice = ref('');
@@ -99,26 +107,63 @@ const suspensionReason = ref('');
 const activeIntegrations = computed(() => registry.value.filter(item => item.lifecycle_state === 'active'));
 const activeConnections = computed(() => connections.value.filter(item => item.lifecycle_state === 'active'));
 
-async function loadAll(): Promise<void> {
-  if (loading.value) return;
-  loading.value = true;
-  error.value = '';
+async function loadRegistry(): Promise<void> {
+  loadingRegistry.value = true;
+  registryError.value = '';
   try {
-    const [registryPage, connectionPage, webhookPage, deliveryPage] = await Promise.all([
-      api.get<Page<RegistryItem>>('/api/admin/platform/integrations/registry', { params: { state: 'active', per_page: 100 } }),
-      api.get<Page<TenantConnection>>('/api/tenant/integrations/connections', { params: { per_page: 100 } }),
-      api.get<Page<TenantWebhook>>('/api/tenant/integrations/webhooks', { params: { per_page: 100 } }),
-      api.get<Page<TenantDelivery>>('/api/tenant/integrations/deliveries', { params: { per_page: 100 } }),
-    ]);
-    registry.value = registryPage.data;
-    connections.value = connectionPage.data;
-    webhooks.value = webhookPage.data;
-    deliveries.value = deliveryPage.data;
+    const result = await api.get<Page<RegistryItem>>('/api/admin/platform/integrations/registry', { params: { state: 'active', per_page: 100 } });
+    registry.value = result.data;
   } catch {
-    error.value = 'የtenant Integration Center መረጃ ማምጣት አልተቻለም። የtenant membership እና የconnection/webhook/delivery view ፈቃዶችን ያረጋግጡ።';
+    registryError.value = 'Parent integration catalogue is unavailable; tenant connections remain independently readable.';
   } finally {
-    loading.value = false;
+    loadingRegistry.value = false;
   }
+}
+async function loadConnections(): Promise<void> {
+  loadingConnections.value = true;
+  connectionError.value = '';
+  try {
+    const result = await api.get<Page<TenantConnection>>('/api/tenant/integrations/connections', { params: { per_page: 100 } });
+    connections.value = result.data;
+  } catch {
+    connectionError.value = 'Connections are unavailable. Check tenant membership and integration.connection.view.';
+  } finally {
+    loadingConnections.value = false;
+  }
+}
+async function loadWebhooks(): Promise<void> {
+  loadingWebhooks.value = true;
+  webhookError.value = '';
+  try {
+    const result = await api.get<Page<TenantWebhook>>('/api/tenant/integrations/webhooks', { params: { per_page: 100 } });
+    webhooks.value = result.data;
+  } catch {
+    webhookError.value = 'Webhooks are unavailable. Check tenant membership and integration.webhook.view.';
+  } finally {
+    loadingWebhooks.value = false;
+  }
+}
+async function loadDeliveries(): Promise<void> {
+  loadingDeliveries.value = true;
+  deliveryError.value = '';
+  try {
+    const result = await api.get<Page<TenantDelivery>>('/api/tenant/integrations/deliveries', { params: { per_page: 100 } });
+    deliveries.value = result.data;
+  } catch {
+    deliveryError.value = 'Delivery history is unavailable. Check tenant membership and integration.delivery.view.';
+  } finally {
+    loadingDeliveries.value = false;
+  }
+}
+async function loadAll(): Promise<void> {
+  error.value = '';
+  if (activeTab.value === 'connections') await Promise.all([loadRegistry(), loadConnections()]);
+  else if (activeTab.value === 'webhooks') await Promise.all([loadConnections(), loadWebhooks()]);
+  else await loadDeliveries();
+}
+async function selectTab(tab: 'connections' | 'webhooks' | 'deliveries'): Promise<void> {
+  activeTab.value = tab;
+  await loadAll();
 }
 
 async function createConnection(): Promise<void> {
@@ -181,7 +226,7 @@ async function retryDelivery(item: TenantDelivery): Promise<void> {
   if (!['failed', 'dead_letter'].includes(item.status)) return;
   saving.value = true; error.value = ''; notice.value = '';
   try {
-    const key = `admin-ui-${crypto.randomUUID()}`;
+    const key = `arna-tenant-delivery-retry:${item.id}:${item.attempt_count}`;
     await api.post<{ retry_request: { state: string }; delivery_id: number }>(
       `/api/tenant/integrations/deliveries/${item.id}/retry`, undefined,
       { headers: { 'Idempotency-Key': key } },
@@ -193,7 +238,7 @@ async function retryDelivery(item: TenantDelivery): Promise<void> {
   finally { saving.value = false; }
 }
 function stateLabel(value: string): string { return value.replaceAll('_', ' '); }
-onMounted(() => { void loadAll(); });
+onMounted(() => { void selectTab('connections'); });
 </script>
 
 <template>
@@ -201,9 +246,9 @@ onMounted(() => { void loadAll(); });
     <PageHeader title="የtenant ውህደት አስተዳደር" description="Tenant connections፣ webhook catalogue እና delivery history በtenant-scoped ፈቃድ ያስተዳድሩ።" />
     <Card>
       <nav class="integration-tabs" aria-label="Tenant integration sections">
-        <button type="button" :aria-pressed="activeTab === 'connections'" @click="activeTab = 'connections'">Connections</button>
-        <button type="button" :aria-pressed="activeTab === 'webhooks'" @click="activeTab = 'webhooks'">Webhooks</button>
-        <button type="button" :aria-pressed="activeTab === 'deliveries'" @click="activeTab = 'deliveries'">Deliveries</button>
+        <button type="button" :aria-pressed="activeTab === 'connections'" @click="selectTab('connections')">Connections</button>
+        <button type="button" :aria-pressed="activeTab === 'webhooks'" @click="selectTab('webhooks')">Webhooks</button>
+        <button type="button" :aria-pressed="activeTab === 'deliveries'" @click="selectTab('deliveries')">Deliveries</button>
         <button type="button" :disabled="loading" @click="loadAll">አድስ</button>
       </nav>
       <p v-if="error" class="integration-error" role="alert">{{ error }}</p>
@@ -212,6 +257,8 @@ onMounted(() => { void loadAll(); });
 
       <section v-if="activeTab === 'connections'" class="integration-section">
         <h2>Tenant connections</h2>
+        <p v-if="connectionError" class="integration-error" role="alert">{{ connectionError }}</p>
+        <p v-if="registryError" class="integration-error" role="status">{{ registryError }}</p>
         <p class="integration-notice">Platform registry ዓለም አቀፍ ነው፤ connection ግን በአሁኑ tenant ብቻ ይመዘገባል። Credential values አይቀመጡም፤ secret-manager reference ብቻ ይመዘገባል።</p>
         <form class="integration-form" @submit.prevent="createConnection">
           <label><span>Parent integration</span><select v-model="connectionForm.integration_id" required><option value="" disabled>ይምረጡ</option><option v-for="item in activeIntegrations" :key="item.id" :value="String(item.id)">{{ item.name }} · {{ item.integration_key }}</option></select></label>
@@ -229,6 +276,7 @@ onMounted(() => { void loadAll(); });
 
       <section v-else-if="activeTab === 'webhooks'" class="integration-section">
         <h2>Webhook catalogue</h2>
+        <p v-if="webhookError" class="integration-error" role="alert">{{ webhookError }}</p>
         <p class="integration-notice">Webhook approval requires an active tenant connection, active parent platform integration and secret-manager reference. This catalogue does not implement inbound signature verification.</p>
         <form class="integration-form" @submit.prevent="createWebhook">
           <label><span>Active connection</span><select v-model="webhookForm.connection_id" required><option value="" disabled>ይምረጡ</option><option v-for="item in activeConnections" :key="item.id" :value="String(item.id)">{{ item.display_name }} · {{ item.connection_key }}</option></select></label>
@@ -245,6 +293,7 @@ onMounted(() => { void loadAll(); });
 
       <section v-else class="integration-section">
         <h2>Delivery history</h2>
+        <p v-if="deliveryError" class="integration-error" role="alert">{{ deliveryError }}</p>
         <p class="integration-notice">Delivery history contains sanitized status, digest and attempt evidence only. Retry only queues work; no dispatcher or outbound delivery is executed by this interface.</p>
         <div class="integration-table-wrap"><table><thead><tr><th>Delivery</th><th>Connection</th><th>Event</th><th>Direction</th><th>Status</th><th>Attempts</th><th>Actions</th></tr></thead>
           <tbody><tr v-for="item in deliveries" :key="item.id"><td><strong>{{ item.delivery_key }}</strong><small>SHA-256 {{ item.payload_sha256 }}</small></td><td>{{ item.connection_name }}</td><td>{{ item.event_type }}</td><td>{{ item.direction }}</td><td>{{ stateLabel(item.status) }}</td><td>{{ item.attempt_count }} / {{ item.max_attempts }}</td><td class="actions"><button type="button" @click="openDelivery(item.id)">Details</button><button v-if="item.status === 'failed' || item.status === 'dead_letter'" type="button" :disabled="saving" @click="retryDelivery(item)">Queue retry</button></td></tr><tr v-if="deliveries.length === 0"><td colspan="7">No tenant deliveries.</td></tr></tbody>
