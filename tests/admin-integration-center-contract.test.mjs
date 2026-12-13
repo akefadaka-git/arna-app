@@ -91,7 +91,7 @@ test('Tenant sections load independently and retry keys remain stable for the sa
   assert.ok(tenantPage.includes('arna-tenant-delivery-retry:${item.id}:${item.attempt_count}'));
   assert.ok(!tenantPage.includes('crypto.randomUUID()'));
   assert.ok(tenantPage.includes('function selectTab('));
-  const webhookStart = tenantPage.indexOf("activeTab === 'webhooks'");
-  const deliveryStart = tenantPage.indexOf("activeTab === 'deliveries'");
+  const webhookStart = tenantPage.indexOf("<section v-else-if=" + "\"activeTab === 'webhooks'\"");
+  const deliveryStart = tenantPage.indexOf("<section v-else-if=" + "\"activeTab === 'deliveries'\"");
   assert.ok(tenantPage.slice(webhookStart, deliveryStart).includes('connectionError'));
 });
