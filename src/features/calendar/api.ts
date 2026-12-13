@@ -71,6 +71,17 @@ export type CalendarDomainLinkInput =
       readonly relationship: 'context';
     };
 
+export interface CalendarGovernanceBodyOption {
+  readonly id: number;
+  readonly code: string;
+  readonly body_type: string;
+  readonly body_type_label: string;
+  readonly name_am: string | null;
+  readonly name_en: string | null;
+  readonly display_name: string;
+  readonly is_active: boolean;
+}
+
 export interface CalendarGovernanceMeetingOption {
   readonly id: number;
   readonly governance_body_id: number;
@@ -133,6 +144,10 @@ export interface CalendarPage<T> {
   readonly current_page?: number;
   readonly last_page?: number;
   readonly total?: number;
+}
+
+export function listCalendarGovernanceBodies(): Promise<CalendarPage<CalendarGovernanceBodyOption>> {
+  return api.get<CalendarPage<CalendarGovernanceBodyOption>>('/api/governance/bodies', { params: { per_page: 100 } });
 }
 
 export function listCalendarGovernanceMeetings(): Promise<readonly CalendarGovernanceMeetingOption[]> {
