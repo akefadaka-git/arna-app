@@ -33,6 +33,27 @@ interface IntegrationInventory {
   };
 }
 
+interface Registration {
+  readonly id: number;
+  readonly integration_key: string;
+  readonly provider_key: string;
+  readonly name: string;
+  readonly category: string;
+  readonly environment: string;
+  readonly endpoint_url: string | null;
+  readonly credential_reference_present: boolean;
+  readonly lifecycle_state: 'draft' | 'active' | 'suspended' | 'retired';
+  readonly health_state: string;
+  readonly evidence_state: string;
+  readonly approved_by: number | null;
+}
+interface RegistryPage {
+  readonly data: Registration[];
+  readonly current_page: number;
+  readonly last_page: number;
+  readonly total: number;
+}
+
 const rows = ref<IntegrationItem[]>([]);
 const search = ref('');
 const category = ref<Category>('all');
@@ -42,6 +63,11 @@ const lastPage = ref(1);
 const total = ref(0);
 const loading = ref(false);
 const error = ref('');
+const registrations = ref<Registration[]>([]);
+const registryError = ref('');
+const registryLoading = ref(false);
+const form = ref({ integration_key: '', provider_key: '', name: '', category: 'external_provider', environment: 'production', endpoint_url: '', credential_reference: '' });
+const suspensionReason = ref('');
 
 const labels = {
   title: 'የመድረክ ውህደት ማዕከል',
@@ -101,6 +127,68 @@ async function load(): Promise<void> {
     loading.value = false;
   }
 }
+
+async function loadRegistry(): Promise<void> {
+  registryLoading.value = true;
+  registryError.value = '';
+  try {
+    const result = await api.get<RegistryPage>('/api/admin/platform/integrations/registry', { params: { per_page: 50 } });
+    registrations.value = result.data;
+  } catch {
+    registryError.value = 'የተመዘገቡ ውህደቶችን ማምጣት አልተቻለም።';
+  } finally {
+    registryLoading.value = false;
+  }
+}
+async function registerIntegration(): Promise<void> {
+  registryError.value = '';
+  try {
+    await api.post<Registration>('/api/admin/platform/integrations/registry', {
+      ...form.value,
+      endpoint_url: form.value.endpoint_url || null,
+      credential_reference: form.value.credential_reference || null,
+    });
+    form.value = { integration_key: '', provider_key: '', name: '', category: 'external_provider', environment: 'production', endpoint_url: '', credential_reference: '' };
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ውህደቱን መመዝገብ አልተቻለም። የplatform.integrations.manage ፈቃድን ያረጋግጡ።';
+  }
+}
+async function approveIntegration(id: number): Promise<void> {
+  try {
+    await api.post<Registration>(`/api/admin/platform/integrations/registry/${id}/approve`);
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ውህደቱን ማጽደቅ አልተቻለም። የplatform.integrations.approve ፈቃድን ያረጋግጡ።';
+  }
+}
+async function retireIntegration(id: number): Promise<void> {
+  if (suspensionReason.value.trim().length < 10) {
+    registryError.value = 'ለማቋረጥ ቢያንስ 10 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    return;
+  }
+  try {
+    await api.post<Registration>(`/api/admin/platform/integrations/registry/${id}/retire`, { reason: suspensionReason.value });
+    suspensionReason.value = '';
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ውህደቱን ማቋረጥ አልተቻለም።';
+  }
+}
+async function suspendIntegration(id: number): Promise<void> {
+  if (suspensionReason.value.trim().length < 10) {
+    registryError.value = 'ለማገድ ቢያንስ 10 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    return;
+  }
+  try {
+    await api.post<Registration>(`/api/admin/platform/integrations/registry/${id}/suspend`, { reason: suspensionReason.value });
+    suspensionReason.value = '';
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ውህደቱን ማገድ አልተቻለም።';
+  }
+}
+
 function applyFilters(): void { page.value = 1; void load(); }
 function previousPage(): void { if (page.value > 1 && !loading.value) { page.value -= 1; void load(); } }
 function nextPage(): void { if (page.value < lastPage.value && !loading.value) { page.value += 1; void load(); } }
@@ -117,7 +205,7 @@ function directionLabel(value: string): string {
   if (value === 'bidirectional') return labels.bidirectional;
   return value;
 }
-onMounted(() => { void load(); });
+onMounted(() => { void load(); void loadRegistry(); });
 </script>
 
 <template>
@@ -188,6 +276,46 @@ onMounted(() => { void load(); });
           <button type="button" :disabled="loading || page >= lastPage" @click="nextPage">{{ labels.next }}</button>
         </div>
       </div>
+
+    <Card>
+      <section class="integration-registry" aria-labelledby="integration-registry-title">
+        <h2 id="integration-registry-title">የውህደት ምዝገባና የሕይወት ዑደት አስተዳደር</h2>
+        <p class="integration-notice">አዲስ ምዝገባ እንደ draft ይጀምራል፤ ማጽደቅ የተለየ ፈቃድ ይፈልጋል። የcredential reference ቦታ ብቻ ይመዘገባል፤ ሚስጥራዊ እሴቶች አይላኩም።</p>
+        <form class="integration-registration-form" @submit.prevent="registerIntegration">
+          <label><span>የውህደት ቁልፍ</span><input v-model="form.integration_key" required maxlength="120" placeholder="payments.gateway.primary" /></label>
+          <label><span>የአቅራቢ ቁልፍ</span><input v-model="form.provider_key" required maxlength="100" placeholder="payments.gateway" /></label>
+          <label><span>ስም</span><input v-model="form.name" required maxlength="180" /></label>
+          <label><span>ምድብ</span><select v-model="form.category"><option value="internal_service">ውስጣዊ አገልግሎት</option><option value="external_provider">ውጫዊ አቅራቢ</option><option value="webhook">Webhook</option></select></label>
+          <label><span>አካባቢ</span><select v-model="form.environment"><option value="development">Development</option><option value="staging">Staging</option><option value="production">Production</option></select></label>
+          <label><span>Endpoint URL</span><input v-model="form.endpoint_url" type="url" maxlength="2048" /></label>
+          <label class="wide"><span>የVault Credential Reference (ሚስጥር አይደለም)</span><input v-model="form.credential_reference" maxlength="255" placeholder="vault://..." /></label>
+          <button type="submit" :disabled="registryLoading">ውህደት መመዝገብ</button>
+        </form>
+        <p v-if="registryError" role="alert" class="integration-error">{{ registryError }}</p>
+        <p v-if="registryLoading" role="status">የምዝገባ መዝገብ በመጫን ላይ…</p>
+        <div v-else class="integration-table-wrap">
+          <table>
+            <thead><tr><th>ውህደት</th><th>አካባቢ</th><th>የሕይወት ዑደት</th><th>ጤና</th><th>Credential</th><th>ድርጊቶች</th></tr></thead>
+            <tbody>
+              <tr v-for="item in registrations" :key="item.id">
+                <td><strong>{{ item.name }}</strong><small>{{ item.integration_key }} · {{ item.provider_key }}</small></td>
+                <td>{{ item.environment }}</td>
+                <td>{{ item.lifecycle_state }}</td>
+                <td>{{ item.health_state }}</td>
+                <td>{{ item.credential_reference_present ? 'Reference ተመዝግቧል' : 'የለም' }}</td>
+                <td class="integration-actions">
+                  <button v-if="item.lifecycle_state === 'draft'" type="button" @click="approveIntegration(item.id)">አጽድቅ</button>
+                  <button v-if="item.lifecycle_state === 'active'" type="button" @click="suspendIntegration(item.id)">አግድ</button>
+                  <button v-if="item.lifecycle_state === 'suspended'" type="button" @click="retireIntegration(item.id)">አቋርጥ</button>
+                </td>
+              </tr>
+              <tr v-if="registrations.length === 0"><td colspan="6">ምንም የተመዘገበ ውህደት የለም።</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <label class="integration-reason"><span>የማገድ ምክንያት (ቢያንስ 10 ቁምፊ)</span><input v-model="suspensionReason" maxlength="1000" /></label>
+      </section>
+    </Card>
     </Card>
   </main>
 </template>
@@ -211,4 +339,12 @@ td { color: var(--arna-color-text-primary); }
 td small { display: block; margin-top: .2rem; color: var(--arna-color-text-tertiary); overflow-wrap: anywhere; }
 .integration-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; color: var(--arna-color-text-secondary); font-size: .875rem; }
 .integration-pagination > div { display: flex; gap: .5rem; }
+.integration-registry { display: grid; gap: 1rem; min-width: 0; }
+.integration-registry h2 { margin: 0; font-size: 1.05rem; }
+.integration-registration-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+.integration-registration-form label, .integration-reason { display: grid; gap: .3rem; color: var(--arna-color-text-secondary); font-size: .875rem; }
+.integration-registration-form .wide { grid-column: 1 / -1; }
+.integration-registration-form input, .integration-registration-form select, .integration-reason input { min-width: 0; min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
+.integration-registration-form button, .integration-actions button { min-height: 42px; padding: .4rem .8rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); cursor: pointer; }
+.integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 </style>
