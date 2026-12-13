@@ -220,41 +220,13 @@ jobs:
           verify_live_head "$BR204" "$NEW204"
 
           echo "ALL_FIVE_LIVE_HEADS_VERIFIED"
-          declare -A FINAL_HEADS=(
-            ["$BR191"]="$NEW191" ["$BR192"]="$NEW192" ["$BR195"]="$NEW195"
-            ["$BR196"]="$NEW196" ["$BR204"]="$NEW204"
-          )
-          for branch in "$BR191" "$BR192" "$BR195" "$BR196" "$BR204"; do
-            sha="${FINAL_HEADS[$branch]}"
-            echo "DISPATCH_EXACT_SHA_FRONTEND_CI branch=$branch sha=$sha"
-            gh workflow run .github/workflows/frontend-ci.yml --ref "$branch" -f "target_sha=$sha"
-          done
-
-          for branch in "$BR191" "$BR192" "$BR195" "$BR196" "$BR204"; do
-            sha="${FINAL_HEADS[$branch]}"
-            found=false
-            for attempt in $(seq 1 60); do
-              run_json="$(gh run list --workflow .github/workflows/frontend-ci.yml --branch "$branch" --limit 20 --json databaseId,headSha,event,status,conclusion)"
-              run_id="$(jq -r --arg sha "$sha" '[.[] | select(.headSha == $sha and .event == "workflow_dispatch")] | first | .databaseId // empty' <<<"$run_json")"
-              if [[ -n "$run_id" ]]; then found=true; break; fi
-              sleep 10
-            done
-            if [[ "$found" != "true" ]]; then echo "EXACT_SHA_RUN_NOT_FOUND branch=$branch sha=$sha"; exit 41; fi
-            for attempt in $(seq 1 180); do
-              run_json="$(gh run view "$run_id" --json headSha,status,conclusion)"
-              status="$(jq -r '.status' <<<"$run_json")"
-              conclusion="$(jq -r '.conclusion // empty' <<<"$run_json")"
-              checked="$(jq -r '.headSha' <<<"$run_json")"
-              [[ "$checked" == "$sha" ]] || { echo "EXACT_SHA_MISMATCH branch=$branch expected=$sha actual=$checked"; exit 42; }
-              if [[ "$status" == "completed" ]]; then
-                echo "EXACT_SHA_CI_RESULT branch=$branch sha=$sha conclusion=$conclusion run=$run_id"
-                [[ "$conclusion" == "success" ]] || exit 43
-                break
-              fi
-              sleep 10
-            done
-            [[ "$status" == "completed" ]] || { echo "EXACT_SHA_CI_TIMEOUT branch=$branch run=$run_id"; exit 44; }
-          done
+          echo "EXACT_SHA_CI_HANDOFF=issue_comment"
+          echo "POST_EACH_VERIFIED_SHA_AS_A_STANDALONE_PR_COMMENT_TO_START_FRONTEND_CI"
+          echo "PR191_SHA=$NEW191"
+          echo "PR192_SHA=$NEW192"
+          echo "PR195_SHA=$NEW195"
+          echo "PR196_SHA=$NEW196"
+          echo "PR204_SHA=$NEW204"
 
           echo "STACK_REBASE_COMPLETE"
           echo "MAIN_SHA=$MAIN_SHA"
