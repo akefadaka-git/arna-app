@@ -11,6 +11,11 @@ export interface AccountProfile {
   grandfather_name_en: string | null;
   address: string | null;
   email: string;
+  phone: string | null;
+  email_verified_at: string | null;
+  phone_verified_at: string | null;
+  phone_is_verified: boolean;
+  avatar_url: string | null;
   locale: string;
   default_tenant_id: number | null;
 }
@@ -88,4 +93,18 @@ export async function revokeAccountSession(sessionId: string): Promise<void> {
   await api.delete<{ revoked: boolean }>(
     '/api/auth/sessions/' + encodeURIComponent(sessionId),
   );
+}
+
+export async function uploadAccountAvatar(file: File): Promise<{ avatar_url: string }> {
+  const body = new FormData();
+  body.append('avatar', file);
+  return api.post<{ avatar_url: string }>('/api/account/avatar', body);
+}
+
+export async function removeAccountAvatar(): Promise<{ avatar_url: null }> {
+  return api.delete<{ avatar_url: null }>('/api/account/avatar');
+}
+
+export async function resendAccountEmailVerification(): Promise<{ verification_email_sent: boolean }> {
+  return api.post<{ verification_email_sent: boolean }>('/api/auth/email/verification/resend');
 }
