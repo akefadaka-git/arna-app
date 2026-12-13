@@ -39,6 +39,13 @@ test.describe('ARNA visual library rendered review', () => {
           await expect(page.getByTestId('chart-panel')).toBeVisible();
           await expect(page.getByTestId('promo-banner')).toBeVisible();
 
+          const motionState = await page.evaluate(() => ({
+            revealAnimation: getComputedStyle(document.querySelector('[data-testid="motion-reveal"]')).animationName,
+            panelTransition: getComputedStyle(document.querySelector('.visual-panel__surface')).transitionDuration,
+          }));
+          expect(motionState.revealAnimation, 'reduced-motion must disable reveal animation').toBe('none');
+          expect(motionState.panelTransition, 'reduced-motion must disable panel transitions').toBe('0s');
+
           const image = page.locator('img[src="/media/arna-visual-preview.svg"]');
           await expect(image).toBeVisible();
           await image.evaluate((element) => (element).decode());
