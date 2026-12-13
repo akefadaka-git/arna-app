@@ -66,22 +66,26 @@ test('Tenant Integration Center uses the tenant-scoped connection, webhook and d
 });
 
 
-test('Tenant Integration Center verification is pinned to the completed API integration stack', () => {
-  const apiIntegrationSha = '90059a11f2306c3ca2334df40f0f7acac71f0da9';
-  assert.match(apiIntegrationSha, /^[a-f0-9]{40}$/);
-  assert.equal(apiIntegrationSha, '90059a11f2306c3ca2334df40f0f7acac71f0da9');
+test('Tenant Integration Center uses only tenant-scoped read permissions for section access', () => {
+  for (const permission of ['integration.connection.view', 'integration.webhook.view', 'integration.delivery.view']) {
+    assert.ok(routes.includes(permission), permission);
+    assert.ok(navigation.includes(permission), permission);
+  }
+  assert.ok(!routes.includes("meta: { permission: 'platform.integrations.read' }"));
 });
 
 
+
 test('Cumulative Admin routes contain one application and one domain record', () => {
-  assert.equal((routes.match(/path: 'admin\\/platforms'/g) ?? []).length, 1);
-  assert.equal((routes.match(/path: 'admin\\/domains'/g) ?? []).length, 1);
+  assert.equal(routes.split("path: 'admin/platforms'").length - 1, 1);
+  assert.equal(routes.split("path: 'admin/domains'").length - 1, 1);
 });
 
 test('Tenant sections load independently and retry keys remain stable for the same delivery generation', () => {
   for (const loader of ['loadConnections', 'loadWebhooks', 'loadDeliveries', 'loadRegistry']) {
-    assert.match(page, new RegExp('async function ' + loader + '\\\\('));
+    assert.ok(page.includes('async function ' + loader + '('), loader);
   }
-  assert.match(page, /arna-tenant-delivery-retry:\$\\{item\\.id\\}:\$\\{item\\.attempt_count\\}/);
-  assert.doesNotMatch(page, /crypto\\.randomUUID\\(\\)/);
+  assert.ok(page.includes('arna-tenant-delivery-retry:${item.id}:${item.attempt_count}'));
+  assert.ok(!page.includes('crypto.randomUUID()'));
+  assert.ok(page.includes('function selectTab('));
 });
