@@ -235,10 +235,7 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     await page.route('**/api/governance/bodies*', async (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ success: true, data: {
-        data: [{ id: 31, code: 'COM-01', body_type: 'committee', body_type_label: 'Committee', name_am: 'የፋይናንስ ኮሚቴ', name_en: 'Finance Committee', display_name: 'Finance Committee', is_active: true }],
-        current_page: 1, per_page: 100, total: 1, last_page: 1,
-      } }),
+      body: JSON.stringify({ success: true, data: [{ id: 31, code: 'COM-01', body_type: 'committee', body_type_label: 'Committee', name_am: 'የፋይናንስ ኮሚቴ', name_en: 'Finance Committee', display_name: 'Finance Committee', is_active: true }] }),
     }));
     await page.route('**/api/governance/meetings', async (route) => route.fulfill({
       status: 200,
