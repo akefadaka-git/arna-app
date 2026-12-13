@@ -27,7 +27,7 @@ import type {
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 
-type AccountTab = 'profile' | 'preferences' | 'security';
+type AccountTab = 'profile' | 'preferences' | 'security' | 'social';
 
 const route = useRoute();
 const router = useRouter();
@@ -65,6 +65,8 @@ const copy = computed(() => isAm.value ? {
   profile: 'የግል መረጃ',
   preferences: 'የግል ምርጫዎች',
   security: 'ደህንነት',
+  social: 'ማኅበራዊ እና ግላዊነት',
+  socialInfo: 'የግል ማኅበራዊ መገለጫዎች፣ የተገናኙ መለያዎች እና የግላዊነት ቁጥጥሮች በተለየ የልማት ደረጃ ይጨመራሉ።',
   firstAm: 'ስም (አማርኛ)',
   firstEn: 'ስም (በእንግሊዝኛ)',
   fatherAm: 'የአባት ስም (አማርኛ)',
@@ -120,6 +122,8 @@ const copy = computed(() => isAm.value ? {
   profile: 'Profile',
   preferences: 'Preferences',
   security: 'Security',
+  social: 'Social & privacy',
+  socialInfo: 'Personal social profiles, connected accounts and privacy controls will be delivered in a separately verified work package. No provider authorization is active in this release.',
   firstAm: 'First name (Amharic)',
   firstEn: 'First name (English)',
   fatherAm: 'Father name (Amharic)',
@@ -177,7 +181,7 @@ function setTab(value: AccountTab): void {
 }
 
 watch(() => route.query.tab, (value) => {
-  if (value === 'profile' || value === 'preferences' || value === 'security') tab.value = value;
+  if (value === 'profile' || value === 'preferences' || value === 'security' || value === 'social') tab.value = value;
 }, { immediate: true });
 
 async function load(): Promise<void> {
@@ -421,6 +425,7 @@ onMounted(load);
       <button type="button" :aria-current="tab === 'profile' ? 'page' : undefined" @click="setTab('profile')">{{ copy.profile }}</button>
       <button type="button" :aria-current="tab === 'preferences' ? 'page' : undefined" @click="setTab('preferences')">{{ copy.preferences }}</button>
       <button type="button" :aria-current="tab === 'security' ? 'page' : undefined" @click="setTab('security')">{{ copy.security }}</button>
+      <button type="button" :aria-current="tab === 'social' ? 'page' : undefined" @click="setTab('social')">{{ copy.social }}</button>
     </nav>
 
     <p v-if="loading" class="account-center__message" role="status">{{ copy.loading }}</p>
@@ -533,6 +538,12 @@ onMounted(load);
           <span v-if="session.is_current" class="account-center__current">{{ copy.current }}</span>
           <button v-else type="button" :disabled="saving" @click="revokeSession(session.session_id)">{{ copy.revoke }}</button>
         </article>
+      </div>
+    </section>
+    <section v-if="!loading && tab === 'social'" class="account-center__panel">
+      <div class="account-center__section-heading">
+        <h2>{{ copy.social }}</h2>
+        <p>{{ copy.socialInfo }}</p>
       </div>
     </section>
   </main>
