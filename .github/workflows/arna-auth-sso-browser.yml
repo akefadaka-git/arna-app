@@ -106,7 +106,7 @@ jobs:
       - name: Check out exact App target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_app_sha || (github.event_name == 'push' && 'eb1b344953ffdacc3e478f7e8ae0d2414769157f') || github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
           path: app
           persist-credentials: false
           fetch-depth: 0
