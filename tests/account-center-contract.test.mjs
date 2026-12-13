@@ -53,6 +53,9 @@ test('account client uses the authenticated profile, preference, password and se
     '/api/auth/sessions',
     '/api/account/avatar',
     '/api/auth/email/verification/resend',
+    '/api/auth/identity-change/challenge',
+    '/api/auth/identity-change/verify',
+    '/api/auth/identity',
   ]) assert.ok(api.includes(endpoint), endpoint);
   assert.match(api, /encodeURIComponent\(sessionId\)/);
 });
@@ -72,10 +75,12 @@ test('account identity UI supports private avatar lifecycle and verified-contact
   for (const field of ['avatar_url', 'email_verified_at', 'phone_verified_at', 'phone_is_verified']) {
     assert.ok(api.includes(field), field);
   }
-  for (const handler of ['uploadAvatar', 'removeAvatar', 'resendEmailVerification']) {
+  for (const handler of ['uploadAvatar', 'removeAvatar', 'resendEmailVerification', 'requestIdentityChangeCode', 'confirmIdentityChange']) {
     assert.ok(view.includes(handler), handler);
   }
   assert.match(view, /accept="image\/jpeg,image\/png,image\/webp"/);
   assert.match(view, /phoneUnavailable/);
   assert.match(view, /profile\.phone_is_verified/);
+  assert.match(view, /auth\.clearSession\(\)/);
+  assert.match(view, /challenge_token/);
 });
