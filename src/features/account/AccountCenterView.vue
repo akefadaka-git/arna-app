@@ -263,9 +263,10 @@ async function confirmIdentityChange(): Promise<void> {
       return;
     }
   } catch {
+    resetIdentityChallenge();
     error.value = isAm.value
-      ? 'ማረጋገጫው ወይም የመግቢያ መረጃ ለውጡ አልተሳካም። ኮዱ እንዳልተቋረጠ ያረጋግጡና እንደገና ይሞክሩ።'
-      : 'Verification or contact update failed. Check that the code has not expired and try again.';
+      ? 'ማረጋገጫው ወይም የመግቢያ መረጃ ለውጡ አልተሳካም። አዲስ ኮድ ጠይቀው እንደገና ይሞክሩ።'
+      : 'Verification or contact update failed. Request a new code and try again.';
   } finally {
     saving.value = false;
   }
