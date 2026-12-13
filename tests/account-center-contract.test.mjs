@@ -135,7 +135,7 @@ test('saved unread-only inbox preference is persisted and applied to notificatio
   assert.match(accountApi, /in_app_unread_only: boolean/);
   assert.match(accountView, /preferences\.notifications\.in_app_unread_only/);
   assert.match(accountView, /updateAccountPreferences/);
-  assert.match(notificationsApi, /unread_only: unreadOnly/);
+  assert.match(notificationsApi, /\.\.\.\(unreadOnly \? \{ unread_only: 1 \} : \{\}\)/);
   assert.match(center, /fetchAccountPreferences/);
   assert.match(center, /preferences\.notifications\.in_app_unread_only/);
   assert.match(center, /fetchNotifications\(targetPage, PER_PAGE, localeStore\.locale, unreadOnly\.value\)/);
