@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 test('account menu exposes locale-specific profile, preferences, security and sign-out actions', () => {
   const labels = read('src/router/shell-labels.ts');
   assert.match(labels, /getArnaUserMenuItems\(locale: 'am' \| 'en'\)/);
-  for (const id of ['profile', 'preferences', 'security', 'logout']) {
+  for (const id of ['profile', 'preferences', 'security', 'social', 'logout']) {
     assert.match(labels, new RegExp("id: '" + id + "'"));
   }
   assert.match(labels, /locale === 'am'/);
@@ -58,6 +58,27 @@ test('account client uses the authenticated profile, preference, password and se
     '/api/auth/identity',
   ]) assert.ok(api.includes(endpoint), endpoint);
   assert.match(api, /encodeURIComponent\(sessionId\)/);
+});
+
+test('shared account dropdown renders the minimal identity summary, avatar and active tenant consistently', () => {
+  const menu = read('src/layouts/AppShell/UserMenu/UserMenu.vue');
+  const api = read('src/features/account/api.ts');
+  const labels = read('src/router/shell-labels.ts');
+  assert.match(api, /fetchAccountSummary/);
+  assert.match(api, /\/api\/account\/summary/);
+  assert.match(menu, /fetchAccountSummary/);
+  assert.match(menu, /:src="avatarUrl"/);
+  assert.match(menu, /activeTenantLabel/);
+  assert.match(menu, /separatorAbove: item\.separatorAbove/);
+  assert.match(labels, /id: 'social'/);
+  assert.match(labels, /separatorAbove: true/);
+});
+
+test('the public corporate site remains isolated from the authenticated account menu', () => {
+  const entry = read('public-entry/main.ts');
+  const layout = read('src/layouts/PublicSiteLayout.vue');
+  assert.doesNotMatch(entry, /UserMenu|user-menu-root|AuthenticatedLayout/);
+  assert.doesNotMatch(layout, /UserMenu|user-menu-root|AppShell/);
 });
 
 test('account center has real save, password-change and session-revocation handlers', () => {
