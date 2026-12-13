@@ -1,6 +1,6 @@
 # ARNA NEXUS AppShell — A3.1 Foundation Audit
 
-- Status: A3.1 implementation in progress
+- Status: A3.1 implementation and exact-SHA verification completed; independent review correction recorded below
 - Baseline main SHA: `183c207e28d70434bc18cd9607575eb87dcb867b`
 - Baseline frontend verification: [run 49046277184](https://github.com/akefadaka-git/arna-app/actions/runs/49046277184)
 - A3.1 branch: `feat/arna-nexus-appshell-a3-1-foundation-20261213`
