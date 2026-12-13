@@ -1,0 +1,114 @@
+name: ARNA account App-API exact-SHA pair gate
+
+on:
+  push:
+    branches: ["feat/account-nexus-a3-*", "feat/preferences-notifications-a3-4-*", "reconcile/calendar-*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  account-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact App candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate App SHA and pinned API SHA
+        id: pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_SHA="$(git rev-parse HEAD)"
+          API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
+          [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
+          echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
+          echo "App candidate: $APP_SHA"
+          echo "API candidate: $API_SHA"
+
+      - name: Fetch and assert exact companion API SHA
+        shell: bash
+        env:
+          API_SHA: ${{ steps.pair.outputs.api_sha }}
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/akefadaka-git/arna-api.git "$RUNNER_TEMP/arna-api"
+          git -C "$RUNNER_TEMP/arna-api" fetch --depth=1 origin "$API_SHA"
+          git -C "$RUNNER_TEMP/arna-api" checkout --detach FETCH_HEAD
+          ACTUAL_API_SHA="$(git -C "$RUNNER_TEMP/arna-api" rev-parse HEAD)"
+          echo "Requested API SHA: $API_SHA"
+          echo "Checked-out API SHA: $ACTUAL_API_SHA"
+          test "$ACTUAL_API_SHA" = "$API_SHA"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked App dependencies
+        run: npm ci
+
+      - name: Run App account contract and five-build gate
+        run: |
+          npm run test:account-center-contract
+          npm run build:all
+          npm run verify:build
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+          coverage: none
+
+      - name: Prepare API test environment and locked dependencies
+        working-directory: ${{ runner.temp }}/arna-api
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run focused API account and notification contracts
+        working-directory: ${{ runner.temp }}/arna-api
+        run: |
+          vendor/bin/phpunit --colors=never \
+            tests/Feature/AccountProfilePreferencesSecurityTest.php \
+            tests/Feature/CentralNotificationsTest.php \
+            tests/Feature/TotpMfaTest.php \
+            tests/Feature/AndroidDeviceSessionTest.php \
+            tests/Feature/CalendarDomainResourceAuthorizerTest.php
+
+      - name: Write exact App-API pair evidence
+        if: always()
+        shell: bash
+        env:
+          APP_SHA: ${{ steps.pair.outputs.app_sha }}
+          API_SHA: ${{ steps.pair.outputs.api_sha }}
+        run: |
+          mkdir -p artifacts
+          {
+            echo "app_repository=akefadaka-git/arna-app"
+            echo "app_sha=$APP_SHA"
+            echo "api_repository=akefadaka-git/arna-api"
+            echo "api_sha=$API_SHA"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > artifacts/account-sha-pair.txt
+
+      - name: Upload exact pair evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-account-app-api-pair-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

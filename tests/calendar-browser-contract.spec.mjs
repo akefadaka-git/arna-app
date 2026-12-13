@@ -94,8 +94,8 @@ async function installCalendarApi(page, events = [allDayEvent, timedEvent]) {
   return captured;
 }
 
-async function mountCalendar(page) {
-  await page.goto(new URL('/tests/fixtures/calendar-workspace-browser.html', baseUrl).toString());
+async function mountCalendar(page, query = '') {
+  await page.goto(new URL('/tests/fixtures/calendar-workspace-browser.html' + query, baseUrl).toString());
   await expect(page.locator('.calendar-workspace')).toBeVisible();
   await expect(page.locator('.calendar-workspace__event').first()).toBeVisible();
 }
@@ -228,6 +228,51 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     await page.getByRole('button', { name: 'ይህን ቀጠሮ ሰርዝ' }).click();
     await expect.poll(() => captured.cancel).not.toBeNull();
     expect(captured.cancel).toEqual({ original_starts_on_ec: { year: 2016, month: 1, day: 1 } });
+  });
+
+  test('links a Calendar event to an authorized Governance meeting and Organization unit', async ({ page }) => {
+    const captured = await installCalendarApi(page);
+    await page.route('**/api/governance/bodies*', async (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: [{ id: 31, code: 'COM-01', body_type: 'committee', body_type_label: 'Committee', name_am: 'የፋይናንስ ኮሚቴ', name_en: 'Finance Committee', display_name: 'Finance Committee', is_active: true }] }),
+    }));
+    await page.route('**/api/governance/meetings', async (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: [{
+        id: 901, governance_body_id: 31, meeting_code: 'BOARD-2026-01',
+        title_am: 'የቦርድ ስብሰባ', title_en: 'Board meeting',
+        meeting_kind: 'board', starts_at: '2026-12-20T06:00:00Z',
+        ends_at: '2026-12-20T08:00:00Z', status: 'scheduled',
+      }] }),
+    }));
+    await page.route('**/api/organization/units*', async (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: {
+        data: [{ id: 77, code: 'FIN', unit_type: 'department', name_am: 'ፋይናንስ', name_en: 'Finance', status: 'active' }],
+        current_page: 1, last_page: 1, total: 1,
+      } }),
+    }));
+    await mountCalendar(page, '?governance-links=1');
+    await page.getByRole('button', { name: /ቀጠሮ ጨምር/ }).click();
+    const composer = page.locator('.calendar-workspace__composer');
+    await composer.getByLabel('የቀን መቁጠሪያ').selectOption(calendar.id);
+    await composer.getByLabel('ርዕስ').fill('Board and department planning session');
+    await composer.getByLabel('የአስተዳደር አካላት').selectOption('31');
+    await composer.getByLabel('የአስተዳደር ስብሰባዎች').selectOption('901');
+    await composer.getByLabel('የተያያዙ ተግባራት').selectOption('task-deadline-qa');
+    await composer.getByLabel('የድርጅት ክፍሎች').selectOption('77');
+    await composer.getByRole('button', { name: 'አስቀምጥ' }).click();
+
+    await expect.poll(() => captured.create).not.toBeNull();
+    expect(captured.create.links).toEqual([
+      { domain: 'governance', resource_type: 'body', resource_id: '31', relationship: 'agenda' },
+      { domain: 'governance', resource_type: 'meeting', resource_id: '901', relationship: 'agenda' },
+      { domain: 'organization', resource_type: 'unit', resource_id: '77', relationship: 'context' },
+      { domain: 'task', resource_type: 'task', resource_id: 'task-deadline-qa', relationship: 'related' },
+    ]);
   });
 
   test('builds the month grid from the selected 13-month E.C. civil month', async ({ page }) => {

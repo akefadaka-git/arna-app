@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { ethiopicDateToGregorian, formatCalendarDate, formatCalendarDateOnly, getEthiopicDateParts, localDateTimeToIso, useCalendarPreference } from '@/core/dates/calendar';
 import { useAuthStore } from '@/stores/auth';
-import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
-import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, TaskDeadlineRecord } from './api';
+import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
+import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
 
 type CalendarView = 'agenda' | 'day' | 'week' | 'month' | 'timeline';
 
@@ -11,6 +11,13 @@ const auth = useAuthStore();
 const { calendarSystem } = useCalendarPreference();
 const calendars = ref<readonly CalendarRecord[]>([]);
 const resources = ref<readonly CalendarResourceRecord[]>([]);
+const governanceBodies = ref<readonly CalendarGovernanceBodyOption[]>([]);
+const governanceMeetings = ref<readonly CalendarGovernanceMeetingOption[]>([]);
+const organizationUnits = ref<readonly CalendarOrganizationUnitOption[]>([]);
+const selectedGovernanceBodyIds = ref<string[]>([]);
+const selectedMeetingIds = ref<string[]>([]);
+const selectedOrganizationUnitIds = ref<string[]>([]);
+const selectedTaskIds = ref<string[]>([]);
 const selectedEventId = ref('');
 const selectedResourceId = ref('');
 const savingLifecycle = ref(false);
@@ -78,6 +85,15 @@ const selectedCalendarRecord = computed(() => calendars.value.find((calendar) =>
 const canUpdateEvents = computed(() => auth.permissions.includes('calendar.update'));
 const canReserveResources = computed(() => auth.permissions.includes('calendar.reserve'));
 const canViewTaskDeadlines = computed(() => auth.permissions.includes('task.view'));
+const canViewGovernanceBodies = computed(() => auth.permissions.includes('governance.body.view'));
+const canViewGovernanceMeetings = computed(() => auth.permissions.includes('governance.meeting.view'));
+const canViewOrganizationUnits = computed(() => auth.permissions.includes('organization.unit.view'));
+const domainLinks = computed(() => [
+  ...selectedGovernanceBodyIds.value.map((id) => ({ domain: 'governance' as const, resource_type: 'body' as const, resource_id: id, relationship: 'agenda' as const })),
+  ...selectedMeetingIds.value.map((id) => ({ domain: 'governance' as const, resource_type: 'meeting' as const, resource_id: id, relationship: 'agenda' as const })),
+  ...selectedOrganizationUnitIds.value.map((id) => ({ domain: 'organization' as const, resource_type: 'unit' as const, resource_id: id, relationship: 'context' as const })),
+  ...selectedTaskIds.value.map((id) => ({ domain: 'task' as const, resource_type: 'task' as const, resource_id: id, relationship: 'related' as const })),
+]);
 const monthDays = computed(() => {
   let first: Date;
   if (calendarSystem.value === 'ethiopic') {
@@ -210,16 +226,22 @@ async function refresh(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [calendarPage, eventPage, resourcePage, deadlinePage] = await Promise.all([
+    const [calendarPage, eventPage, resourcePage, deadlinePage, bodyPage, meetingPage, unitPage] = await Promise.all([
       listCalendars(),
       listCalendarEvents(range()),
       listCalendarResources(),
       canViewTaskDeadlines.value ? listTaskDeadlines(taskDeadlineRange()) : Promise.resolve([]),
+      canViewGovernanceBodies.value ? listCalendarGovernanceBodies() : Promise.resolve([] as readonly CalendarGovernanceBodyOption[]),
+      canViewGovernanceMeetings.value ? listCalendarGovernanceMeetings() : Promise.resolve([]),
+      canViewOrganizationUnits.value ? listCalendarOrganizationUnits() : Promise.resolve({ data: [] as readonly CalendarOrganizationUnitOption[] }),
     ]);
     calendars.value = calendarPage.data ?? [];
     events.value = eventPage.data ?? [];
     resources.value = resourcePage.data ?? [];
     taskDeadlines.value = deadlinePage ?? [];
+    governanceBodies.value = bodyPage ?? [];
+    governanceMeetings.value = meetingPage ?? [];
+    organizationUnits.value = unitPage.data ?? [];
     if (selectedEventId.value && !events.value.some((event) => event.id === selectedEventId.value)) selectedEventId.value = '';
     if (!selectedCalendar.value && calendars.value.length) selectedCalendar.value = calendars.value[0].id;
   } catch (cause) {
@@ -285,6 +307,7 @@ async function saveEvent(): Promise<void> {
           ? { starts_on_ec: startEthiopicDate.value, ends_on_ec: endEthiopicDate.value }
           : { starts_on: startDate, ends_on: endDate }),
         ...(recurrence ? { recurrence_rule: recurrence } : {}),
+        ...(domainLinks.value.length ? { links: domainLinks.value } : {}),
       });
     } else {
       const start = localDateTimeToIso(startDate, startTime.value, timezone);
@@ -298,6 +321,7 @@ async function saveEvent(): Promise<void> {
         starts_at: start,
         ends_at: end,
         timezone,
+        ...(domainLinks.value.length ? { links: domainLinks.value } : {}),
       });
     }
     title.value = '';
@@ -313,6 +337,10 @@ async function saveEvent(): Promise<void> {
     recurrenceInterval.value = 1;
     hasRecurrenceUntil.value = false;
     recurrenceUntilGregorian.value = '';
+    selectedGovernanceBodyIds.value = [];
+    selectedMeetingIds.value = [];
+    selectedOrganizationUnitIds.value = [];
+    selectedTaskIds.value = [];
     showComposer.value = false;
     success.value = 'ቀጠሮው ተመዝግቧል።';
     await refresh();
@@ -321,6 +349,26 @@ async function saveEvent(): Promise<void> {
   } finally {
     saving.value = false;
   }
+}
+
+function linkedResourceLabel(link: { domain: string; resource_type: string; resource_id: string; relationship: string }): string {
+  if (link.domain === 'governance' && link.resource_type === 'body') {
+    const body = governanceBodies.value.find((item) => String(item.id) === link.resource_id);
+    if (body) return `${body.code} · ${body.display_name || body.name_am || body.name_en || body.body_type_label}`;
+  }
+  if (link.domain === 'governance' && link.resource_type === 'meeting') {
+    const meeting = governanceMeetings.value.find((item) => String(item.id) === link.resource_id);
+    if (meeting) return `${meeting.meeting_code} · ${meeting.title_am || meeting.title_en || meeting.meeting_kind}`;
+  }
+  if (link.domain === 'task' && link.resource_type === 'task') {
+    const task = taskDeadlines.value.find((item) => String(item.id) === link.resource_id);
+    if (task) return task.title;
+  }
+  if (link.domain === 'organization' && link.resource_type === 'unit') {
+    const unit = organizationUnits.value.find((item) => String(item.id) === link.resource_id);
+    if (unit) return `${unit.code} · ${unit.name_am || unit.name_en || unit.unit_type}`;
+  }
+  return `${link.domain} · ${link.resource_type} · #${link.resource_id}`;
 }
 
 function myInvitationResponse(event: CalendarEventRecord): string | null {
@@ -527,6 +575,46 @@ onMounted(refresh);
       <label>መግለጫ
         <textarea v-model="description" rows="3" maxlength="20000" />
       </label>
+      <fieldset v-if="canViewGovernanceBodies && governanceBodies.length" class="calendar-workspace__link-field" data-testid="calendar-governance-body-links">
+        <legend>የአስተዳደር አካላት / Board, Committee, Subcommittee, GA</legend>
+        <label>ከአስተዳደር አካላት ጋር ያገናኙ
+          <select v-model="selectedGovernanceBodyIds" multiple size="5" aria-label="የአስተዳደር አካላት">
+            <option v-for="body in governanceBodies.filter((item) => item.is_active)" :key="body.id" :value="String(body.id)">
+              {{ body.code }} · {{ body.display_name || body.name_am || body.name_en || body.body_type_label }} · {{ body.body_type_label }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset v-if="canViewGovernanceMeetings && governanceMeetings.length" class="calendar-workspace__link-field" data-testid="calendar-governance-links">
+        <legend>የአስተዳደር ስብሰባዎች / Governance meetings</legend>
+        <label>ከስብሰባዎች ጋር ያገናኙ
+          <select v-model="selectedMeetingIds" multiple size="4" aria-label="የአስተዳደር ስብሰባዎች">
+            <option v-for="meeting in governanceMeetings.filter((item) => item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
+              {{ meeting.meeting_code }} · {{ meeting.title_am || meeting.title_en || meeting.meeting_kind }} · {{ formatCalendarDate(new Date(meeting.starts_at), { dateStyle: 'medium', timeStyle: 'short' }) }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset v-if="canViewTaskDeadlines && taskDeadlines.length" class="calendar-workspace__link-field" data-testid="calendar-task-links">
+        <legend>የተያያዙ ተግባራት / Follow-up tasks</legend>
+        <label>ተግባራትን ያገናኙ
+          <select v-model="selectedTaskIds" multiple size="4" aria-label="የተያያዙ ተግባራት">
+            <option v-for="task in taskDeadlines" :key="task.id" :value="String(task.id)">
+              {{ task.title }} · {{ task.status }} · {{ task.due_on_ec.year }}/{{ task.due_on_ec.month }}/{{ task.due_on_ec.day }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset v-if="canViewOrganizationUnits && organizationUnits.length" class="calendar-workspace__link-field" data-testid="calendar-organization-links">
+        <legend>የድርጅት ክፍሎች / Organization units</legend>
+        <label>ክፍሎችን ያገናኙ
+          <select v-model="selectedOrganizationUnitIds" multiple size="4" aria-label="የድርጅት ክፍሎች">
+            <option v-for="unit in organizationUnits" :key="unit.id" :value="String(unit.id)">
+              {{ unit.code }} · {{ unit.name_am || unit.name_en || unit.unit_type }}
+            </option>
+          </select>
+        </label>
+      </fieldset>
       <label class="calendar-workspace__all-day"><input v-model="allDay" type="checkbox" /> ሙሉ ቀን የሚቆይ ቀጠሮ</label>
       <div class="calendar-workspace__time-grid">
         <fieldset class="calendar-workspace__date-field">
@@ -640,6 +728,14 @@ onMounted(refresh);
       <p>{{ eventDate(selectedEvent) }}</p>
       <p v-if="selectedEvent.description">{{ selectedEvent.description }}</p>
       <p class="calendar-workspace__hint">ተሳታፊዎች: {{ selectedEvent.attendees?.length ?? 0 }} · ሁኔታ: {{ selectedEvent.status }}</p>
+      <section v-if="selectedEvent.links?.length" class="calendar-workspace__occurrences" data-testid="calendar-linked-domains" aria-label="የተገናኙ የድርጅት መዝገቦች">
+        <h3>የተገናኙ መዝገቦች / Linked records</h3>
+        <ul>
+          <li v-for="link in selectedEvent.links" :key="link.domain + ':' + link.resource_type + ':' + link.resource_id">
+            {{ linkedResourceLabel(link) }} · {{ link.relationship }}
+          </li>
+        </ul>
+      </section>
       <section v-if="selectedEvent.recurrence_rule" class="calendar-workspace__occurrences" aria-label="ተደጋጋሚ ቀጠሮዎች">
         <h3>በቅርቡ የሚመጡ ተደጋጋሚ ቀጠሮዎች</h3>
         <article v-for="item in occurrenceItems" :key="item.occurrence" class="calendar-workspace__occurrence">
@@ -695,7 +791,7 @@ onMounted(refresh);
 <style scoped>
 .calendar-workspace { display: grid; gap: 1.25rem; width: 100%; min-width: 0; max-width: 100%; color: var(--color-text-primary, #202938); }
 .calendar-workspace, .calendar-workspace * { box-sizing: border-box; }
-.calendar-workspace__composer, .calendar-workspace__time-grid, .calendar-workspace__date-field, .calendar-workspace__ethiopic-date, .calendar-workspace__ethiopic-date > label { min-width: 0; }
+.calendar-workspace__composer, .calendar-workspace__time-grid, .calendar-workspace__date-field, .calendar-workspace__link-field, .calendar-workspace__ethiopic-date, .calendar-workspace__ethiopic-date > label { min-width: 0; }
 .calendar-workspace__ethiopic-date { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .8fr); }
 .calendar-workspace input, .calendar-workspace select, .calendar-workspace textarea { min-width: 0; }
 .calendar-workspace__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
@@ -711,8 +807,8 @@ onMounted(refresh);
 .calendar-workspace label { display: grid; gap: .35rem; font-weight: 600; }
 .calendar-workspace input, .calendar-workspace select, .calendar-workspace textarea { width: 100%; min-height: 2.7rem; padding: .6rem .7rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .5rem; background: var(--color-surface-canvas, #fff); color: inherit; font: inherit; }
 .calendar-workspace__time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-.calendar-workspace__date-field { min-width: 0; display: grid; gap: .65rem; padding: .8rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .6rem; }
-.calendar-workspace__date-field legend { padding: 0 .3rem; font-weight: 700; }
+.calendar-workspace__date-field, .calendar-workspace__link-field { min-width: 0; display: grid; gap: .65rem; padding: .8rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .6rem; }
+.calendar-workspace__date-field legend, .calendar-workspace__link-field legend { padding: 0 .3rem; font-weight: 700; }
 .calendar-workspace__ethiopic-date { display: grid; grid-template-columns: 1fr 1.4fr .8fr; gap: .4rem; }
 .calendar-workspace__all-day { display: flex !important; align-items: center; gap: .6rem !important; }
 .calendar-workspace__all-day input { width: 1.1rem; min-height: 1.1rem; }
