@@ -182,6 +182,12 @@ jobs:
               fi
             fi
 
+            # GitHub Actions' GITHUB_TOKEN has contents:write but not workflows:write.
+            # Keep workflow definitions inherited from the freshly rebased parent;
+            # canonical CI changes are committed directly to main by the repository workflow.
+            git checkout "$new_parent" -- .github/workflows/frontend-ci.yml
+            git add -- .github/workflows/frontend-ci.yml
+
             REBASED_HEAD="$(git rev-parse HEAD)"
             git push origin "HEAD:refs/heads/$branch" "--force-with-lease=refs/heads/$branch:$old_head"
             echo "REBASED_BRANCH=$branch"
