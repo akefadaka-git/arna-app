@@ -311,6 +311,28 @@ export const useNotificationsStore = defineStore('notifications', () => {
    */
   function failFetch(err: unknown): void {
     _isLoading.value = false;
+
+    // Never retain one user's or tenant's notification data after the
+    // server rejects the current authentication/authorization context.
+    const failure = err !== null && typeof err === 'object'
+      ? err as { httpStatus?: unknown; code?: unknown; category?: unknown }
+      : null;
+    const status = failure?.httpStatus;
+    const code = typeof failure?.code === 'string' ? failure.code.toUpperCase() : '';
+    const category = failure?.category;
+    const contextDenied = status === 401
+      || status === 403
+      || category === 'unauthorized'
+      || category === 'forbidden'
+      || code === 'TENANT_REQUIRED'
+      || code === 'TENANT_ACCESS_DENIED';
+
+    if (contextDenied) {
+      _notifications.value = [];
+      _unreadCount.value = 0;
+      _lastFetchedAt.value = null;
+    }
+
     _error.value = err;
   }
 
