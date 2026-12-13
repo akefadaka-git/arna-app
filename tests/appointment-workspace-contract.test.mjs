@@ -31,6 +31,11 @@ test('Appointment client uses only the shared Calendar appointment API', () => {
   assert.match(api, /withdrawAppointmentRescheduleProposal/);
   assert.doesNotMatch(api, /\/api\/governance/);
   assert.match(calendarApi, /listCalendars/);
+  assert.match(calendarApi, /interface CalendarResourceRecord/);
+  assert.match(calendarApi, /listCalendarResources/);
+  assert.match(api, /readonly resource_ids\?: readonly string\[\]/);
+  assert.match(api, /AppointmentReminderOffset/);
+  assert.match(api, /readonly reminders\?: readonly AppointmentReminderOffset\[\]/);
 });
 
 test('Appointment workspace uses E.C. civil dates and the selected calendar timezone', () => {
@@ -40,6 +45,14 @@ test('Appointment workspace uses E.C. civil dates and the selected calendar time
   assert.match(view, /selectedCalendar\.timezone/);
   assert.match(view, /checkAppointmentAvailability/);
   assert.match(view, /bookAppointment/);
+  assert.match(view, /listCalendarResources/);
+  assert.match(view, /resource_ids: \[\.\.\.selectedResourceIds\.value\]/);
+  assert.match(view, /resource_ids: payload\.resource_ids/);
+  assert.match(view, /reminders: \[\.\.\.reminderOffsets\.value\]/);
+  assert.match(view, /reminderOffsets\.value\.length >= 10/);
+  assert.match(view, /offset > 10080/);
+  assert.match(view, /appointment-resources/);
+  assert.match(view, /appointment-reminders/);
   assert.match(view, /appointmentScope/);
   assert.match(view, /canProposeReschedule/);
   assert.match(view, /expected_appointment_version/);
@@ -66,6 +79,8 @@ test('Appointment workspace has Amharic-first and English label sets', () => {
   assert.match(labels, /export const appointmentWorkspaceEnglishLabels/);
   assert.match(labels, /የቀጠሮ ማስያዣ/);
   assert.match(labels, /Appointments/);
+  assert.match(labels, /Resources and rooms/);
+  assert.match(labels, /Reminder offsets/);
   assert.match(labels, /proposeTime/);
   assert.match(labels, /acceptProposal/);
 });
