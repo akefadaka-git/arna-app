@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import './visual-foundation-token-contract.test.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
 
