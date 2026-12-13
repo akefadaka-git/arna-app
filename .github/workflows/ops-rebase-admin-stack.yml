@@ -122,8 +122,8 @@ jobs:
                     node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
-          const ours = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const theirs = JSON.parse(execFileSync('git', ['show', 'REBASE_HEAD:package.json'], { encoding: 'utf8' }));
+          const ours = JSON.parse(execFileSync('git', ['show', ':2:package.json'], { encoding: 'utf8' }));
+          const theirs = JSON.parse(execFileSync('git', ['show', ':3:package.json'], { encoding: 'utf8' }));
           for (const section of ['scripts', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'overrides', 'engines']) {
             ours[section] ??= {};
             for (const [key, value] of Object.entries(theirs[section] ?? {})) {
