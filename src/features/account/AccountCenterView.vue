@@ -138,7 +138,7 @@ const copy = computed(() => isAm.value ? {
   recoveryNotice: 'እነዚህን ኮዶች በደህና ያስቀምጡ። አንድ ጊዜ ብቻ ይታያሉ።',
   recoveryStored: 'ኮዶቹን አስቀምጫለሁ',
   sessionsScope: 'ይህ ዝርዝር በመለያዎ ላይ የተመዘገቡ የመሣሪያ ክፍለ ጊዜዎችን ያሳያል። ሁሉንም የድር አሳሽ ግንኙነቶች አይወክልም።',
-  sessions: 'የተገናኙ መሣሪያዎች',
+  sessions: 'የተመዘገቡ መሣሪያዎች',
   current: 'ይህ መሣሪያ',
   revoke: 'ክፍለ ጊዜውን ዝጋ',
   noSessions: 'የተመዘገቡ የመሣሪያ ክፍለ ጊዜዎች የሉም።',
@@ -213,7 +213,7 @@ const copy = computed(() => isAm.value ? {
   recoveryNotice: 'Store these codes securely. They are shown only once.',
   recoveryStored: 'I have stored these codes',
   sessionsScope: 'This list shows recognized device sessions registered to your account. It does not represent every browser login context.',
-  sessions: 'Connected devices',
+  sessions: 'Recognized device sessions',
   current: 'This device',
   revoke: 'Revoke session',
   noSessions: 'No recognized device sessions.',
@@ -460,7 +460,7 @@ async function startMfaEnrollment(): Promise<void> {
 }
 
 async function confirmMfaEnrollment(): Promise<void> {
-  if (saving.value || !/^\\d{6}$/.test(mfaForm.confirmation_code)) return;
+  if (saving.value || !/^\d{6}$/.test(mfaForm.confirmation_code)) return;
   saving.value = true;
   error.value = '';
   notice.value = '';
@@ -698,7 +698,7 @@ onMounted(load);
         <p>{{ copy.sessionsScope }}</p>
         <p v-if="sessions.length === 0">{{ copy.noSessions }}</p>
         <article v-for="session in sessions" :key="session.session_id" class="account-center__session">
-          <div><strong>{{ session.device_label || session.platform }}</strong><small>{{ session.last_seen_at || session.created_at || '—' }}</small></div>
+          <div><strong>{{ session.device_label || session.platform }}</strong><small>{{ session.platform }} · {{ session.app_version || '—' }} · {{ session.last_seen_at || session.created_at || '—' }} · {{ session.expires_at || '—' }}</small></div>
           <span v-if="session.is_current" class="account-center__current">{{ copy.current }}</span>
           <button v-else type="button" :disabled="saving" @click="revokeSession(session.session_id)">{{ copy.revoke }}</button>
         </article>
