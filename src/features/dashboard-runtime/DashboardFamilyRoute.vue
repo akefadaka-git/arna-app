@@ -8,7 +8,7 @@ import {
   fetchDashboardFamilyComposition,
   normalizeDashboardApiError,
 } from './dashboard-api';
-import { isDashboardRequestCurrent } from './dashboard-request-guard';
+import { isDashboardRequestCurrent } from './dashboard-request-guard.mjs';
 import type {
   DashboardFamilyCompositionData,
   DashboardFamilyDiscoveryData,
