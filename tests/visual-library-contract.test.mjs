@@ -43,3 +43,26 @@ test('decorative and motion components honor accessibility preferences', () => {
   assert.match(reveal, /prefers-reduced-motion:\s*reduce/);
   assert.match(text, /prefers-reduced-motion:\s*reduce/);
 });
+
+test('visual primitives consume canonical spacing, motion and elevation tokens', () => {
+  const chart = read('src/components/visual/ChartPanel.vue');
+  const metric = read('src/components/visual/MetricWidget.vue');
+  const panel = read('src/components/visual/VisualPanel.vue');
+  const reveal = read('src/components/visual/MotionReveal.vue');
+
+  assert.match(chart, /padding:\\s*var\\(--arna-space-4\\b/);
+  assert.match(metric, /padding:\\s*var\\(--arna-space-4\\b/);
+  assert.doesNotMatch(chart + metric, /--arna-spacing-/);
+
+  assert.match(reveal, /--arna-duration-base/);
+  assert.match(reveal, /--arna-easing-standard/);
+  assert.doesNotMatch(reveal, /--arna-motion-duration|--arna-motion-easing/);
+
+  assert.match(panel, /transform var\\(--arna-duration-base/);
+  assert.match(panel, /box-shadow var\\(--arna-duration-base/);
+  assert.match(panel, /border-color var\\(--arna-duration-base/);
+  assert.match(panel, /--arna-easing-standard/);
+  assert.match(panel, /--arna-shadow-elevation-3/);
+  assert.match(panel, /--arna-shadow-elevation-4/);
+  assert.doesNotMatch(panel, /\\b(?:260ms|12px 18px 28px|18px 24px 30px|0 24px 38px)\\b/);
+});
