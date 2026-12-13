@@ -473,9 +473,9 @@ test.describe('Mounted localized shell navigation search', () => {
     await input.press('ArrowDown');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-1');
     await input.press('ArrowDown');
-    await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-0');
-    await input.press('ArrowUp');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-2');
+    await input.press('ArrowUp');
+    await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-1');
 
     await input.fill('Documents');
     await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
