@@ -817,126 +817,113 @@ function onToggleClick(): void {
   .app-header__identity, .app-header__tagline { color: CanvasText; }
 }
 
-/* Approved ARNA visual composition: four calm rows, never a sticky bar. */
+/* NEXUS A3.2: compact three-row Light Fusion header composition. */
 .app-header {
   position: relative;
   isolation: isolate;
-  overflow: visible;
-  border-block-start-width: 2px;
-  background:
-    radial-gradient(ellipse at 92% 42%, color-mix(in srgb, var(--arna-color-gold) 13%, transparent) 0, transparent 30%),
-    linear-gradient(112deg, var(--arna-color-surface-raised) 0%, var(--arna-color-surface-raised) 68%, color-mix(in srgb, var(--arna-color-gold) 5%, var(--arna-color-surface-raised)) 100%);
-  box-shadow: 0 8px 26px color-mix(in srgb, var(--arna-color-text-primary) 5%, transparent);
-}
-.app-header__identity {
-  position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand actions"
+    "identity tagline"
+    "nav nav";
   align-items: center;
-  min-height: 2.5rem;
+  gap: var(--arna-space-2) var(--arna-space-4);
   padding-block: var(--arna-space-2);
-  padding-inline: var(--arna-space-3);
-  overflow: hidden;
-  border-inline-start: 3px solid var(--arna-color-gold);
-  border-radius: var(--arna-radius-md);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--arna-color-gold) 8%, transparent), transparent 72%);
+  border-block-start-width: 2px;
+  background: var(--arna-color-surface-raised);
+  box-shadow: var(--arna-shadow-elevation-1);
 }
-.app-header__identity::before,
-.app-header__identity::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  inset-block: 50%;
-  inset-inline-end: 3%;
-  width: clamp(5rem, 12vw, 10rem);
-  aspect-ratio: 2.6 / 1;
-  border: 1px solid color-mix(in srgb, var(--arna-color-gold) 38%, transparent);
-  border-radius: 50%;
-  transform: translateY(-50%) rotate(-18deg);
-}
-.app-header__identity::after {
-  inset-inline-end: 5%;
-  width: clamp(3.5rem, 8vw, 7rem);
-  aspect-ratio: 1;
-  border-color: color-mix(in srgb, var(--arna-color-text-brand) 24%, transparent);
-  transform: translateY(-50%) rotate(28deg);
-}
-.app-header__identity > * {
-  position: relative;
-  z-index: 1;
-}
-.app-header__tagline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--arna-space-3);
-  min-width: 0;
-}
-.app-header__nav {
-  width: 100%;
-  min-height: 2rem;
-  padding-block-start: var(--arna-space-1);
-  border-block-start: 1px solid var(--arna-color-border-subtle);
-}
+.app-header__brand { grid-area: brand; min-width: 0; }
 .app-header__actions {
-  flex: 0 0 auto;
+  grid-area: actions;
+  display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--arna-space-2);
-  max-width: none;
-  overflow: visible;
+  min-width: 0;
+  max-width: min(44vw, 34rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.app-header__identity {
+  grid-area: identity;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 2rem;
+  padding-inline-start: var(--arna-space-3);
+  border-inline-start: 2px solid var(--arna-color-gold);
+  color: var(--arna-color-text-brand);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+}
+.app-header__tagline {
+  grid-area: tagline;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--arna-space-2);
+  min-width: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+.app-header__nav {
+  grid-area: nav;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding-block-start: var(--arna-space-1);
+  border-block-start: 1px solid var(--arna-color-border-subtle);
 }
 @media (max-width: 899px) {
   .app-header {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
     grid-template-areas:
       "toggle brand actions"
-      "identity identity identity"
-      "tagline tagline tagline"
+      "identity identity tagline"
       "nav nav nav";
     column-gap: var(--arna-space-2);
   }
-  .app-header__brand {
-    grid-area: brand;
-    max-width: 100%;
-    overflow: hidden;
-  }
+  .app-header__mobile-toggle { grid-area: toggle; }
+  .app-header__brand { max-width: 100%; overflow: hidden; }
   .app-header__actions {
-    grid-area: actions;
-    flex-wrap: wrap;
-    align-content: center;
+    max-width: min(46vw, 20rem);
+    flex-wrap: nowrap;
     justify-content: flex-end;
-    min-width: 0;
-    max-width: min(48vw, 18rem);
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-inline: contain;
-    row-gap: var(--arna-space-1);
-    padding-block: 0;
   }
+  .app-header__identity { font-size: var(--arna-font-size-caption); }
+  .app-header__tagline { justify-content: flex-end; }
 }
 @media (max-width: 639px) {
-  .app-header__tagline {
-    align-items: flex-start;
-    flex-direction: column;
+  .app-header {
+    gap: var(--arna-space-2);
+    padding-block: var(--arna-space-2);
+    padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
-  .app-header__identity::before,
-  .app-header__identity::after { opacity: .55; }
+  .app-header__actions { max-width: 42vw; }
+  .app-header__tagline .app-shell__motto { display: none; }
+  .app-header__identity { overflow-wrap: anywhere; }
 }
-
-/* Desktop action controls must stay inside the header's allocated grid column. */
 @media (min-width: 900px) {
-  .app-header__actions {
-    min-width: 0;
-    max-width: min(42vw, 34rem);
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    align-content: center;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-inline: contain;
-    row-gap: var(--arna-space-1);
-  }
+  .app-header__mobile-toggle { display: none; }
+  .app-header__actions { max-width: min(42vw, 34rem); }
 }
-
+@media (prefers-reduced-motion: reduce) {
+  .app-header { scroll-behavior: auto; }
+}
+@media (forced-colors: active) {
+  .app-header {
+    background: Canvas;
+    color: CanvasText;
+    border-block-start-color: Highlight;
+    border-block-end-color: CanvasText;
+    box-shadow: none;
+  }
+  .app-header__identity, .app-header__tagline { color: CanvasText; }
+}
 </style>
