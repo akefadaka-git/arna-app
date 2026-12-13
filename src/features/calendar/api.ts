@@ -158,8 +158,8 @@ export interface CalendarPage<T> {
   readonly total?: number;
 }
 
-export function listCalendarGovernanceBodies(): Promise<CalendarPage<CalendarGovernanceBodyOption>> {
-  return api.get<CalendarPage<CalendarGovernanceBodyOption>>('/api/governance/bodies', { params: { per_page: 100 } });
+export function listCalendarGovernanceBodies(): Promise<readonly CalendarGovernanceBodyOption[]> {
+  return api.get<readonly CalendarGovernanceBodyOption[]>('/api/governance/bodies', { params: { per_page: 100 } });
 }
 
 export function listCalendarGovernanceMeetings(): Promise<readonly CalendarGovernanceMeetingOption[]> {
