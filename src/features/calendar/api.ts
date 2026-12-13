@@ -71,6 +71,12 @@ export type CalendarDomainLinkInput =
       readonly relationship: 'agenda';
     }
   | {
+      readonly domain: 'task';
+      readonly resource_type: 'task';
+      readonly resource_id: string;
+      readonly relationship: 'related';
+    }
+  | {
       readonly domain: 'organization';
       readonly resource_type: 'unit';
       readonly resource_id: string;
