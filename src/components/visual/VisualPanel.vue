@@ -48,7 +48,7 @@ withDefaults(defineProps<{
   color: var(--arna-color-text-primary);
   box-shadow: var(--arna-shadow-elevation-1);
   transform-style: preserve-3d;
-  transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+  transition: transform var(--arna-duration-base, 200ms) var(--arna-easing-standard, ease-out), box-shadow var(--arna-duration-base, 200ms) var(--arna-easing-standard, ease-out), border-color var(--arna-duration-base, 200ms) var(--arna-easing-standard, ease-out);
 }
 .visual-panel__header {
   display: flex;
@@ -92,19 +92,19 @@ withDefaults(defineProps<{
 }
 .visual-panel[data-mode="3d"][data-variant="tilt"] .visual-panel__surface {
   transform: rotateX(4deg) rotateY(-5deg) translateZ(8px);
-  box-shadow: 12px 18px 28px color-mix(in srgb, var(--arna-color-text-primary) 14%, transparent);
+  box-shadow: var(--arna-shadow-elevation-3);
 }
 .visual-panel[data-mode="3d"][data-variant="isometric"] .visual-panel__surface {
   transform: rotateX(9deg) rotateY(-13deg) rotateZ(-1deg) translateZ(10px);
-  box-shadow: 16px 20px 0 -7px var(--arna-color-surface-accent), 18px 24px 30px color-mix(in srgb, var(--arna-color-text-primary) 16%, transparent);
+  box-shadow: var(--arna-shadow-elevation-4);
 }
 .visual-panel[data-mode="3d"][data-variant="floating"] .visual-panel__surface {
   transform: translateZ(18px) rotateX(2deg);
-  box-shadow: 0 24px 38px color-mix(in srgb, var(--arna-color-text-primary) 18%, transparent);
+  box-shadow: var(--arna-shadow-elevation-4);
 }
 .visual-panel[data-mode="3d"][data-variant="stacked"] .visual-panel__surface {
   transform: translateZ(10px);
-  box-shadow: 8px 8px 0 -2px var(--arna-color-surface-accent), 14px 14px 0 -4px var(--arna-color-border-subtle), 18px 22px 30px color-mix(in srgb, var(--arna-color-text-primary) 14%, transparent);
+  box-shadow: var(--arna-shadow-elevation-4);
 }
 .visual-panel[data-mode="3d"]:hover .visual-panel__surface {
   transform: translateY(-3px) translateZ(18px) rotateX(0) rotateY(0) rotateZ(0);
