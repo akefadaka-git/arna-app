@@ -26,6 +26,7 @@ test('all four authenticated shells route account menu actions to the shared acc
     assert.match(source, /getArnaUserMenuItems\(localeStore\.locale\)/, path);
     assert.match(source, /getArnaShellLabels\(localeStore\.locale\)/, path);
     assert.match(source, /path: '\/account', query: \{ tab: payload\.id \}/, path);
+    assert.match(source, /payload\.id === 'social'/, path);
     assert.match(source, /payload\.id === 'logout'/, path);
   }
 });
@@ -48,6 +49,7 @@ test('account client uses the authenticated profile, preference, password and se
   const api = read('src/features/account/api.ts');
   for (const endpoint of [
     '/api/profile',
+    '/api/account/summary',
     '/api/preferences',
     '/api/auth/password/update',
     '/api/auth/sessions',
