@@ -906,7 +906,7 @@ function onToggleClick(): void {
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
   .app-header__actions { max-width: 42vw; }
-  .app-header__tagline .app-shell__motto { display: none; }
+  .app-header__tagline :deep(.app-shell__motto) { display: none; }
   .app-header__identity { overflow-wrap: anywhere; }
 }
 @media (min-width: 900px) {
