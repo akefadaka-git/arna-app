@@ -104,6 +104,7 @@ const labels = computed(() => localeStore.locale === 'en'
       empty: 'No matching modules or pages',
       hint: 'Search covers pages and applications available to your account.',
       applications: 'Applications',
+      pages: 'Pages',
       loadingApplications: 'Loading available applications…',
       unavailableApplications: 'Application list is temporarily unavailable.',
     }
@@ -118,6 +119,7 @@ const labels = computed(() => localeStore.locale === 'en'
       empty: 'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
       hint: 'ፍለጋው በመለያዎ የሚገኙ ገጾችን እና መተግበሪያዎችን ይመለከታል።',
       applications: 'መተግበሪያዎች',
+      pages: 'ገጾች',
       loadingApplications: 'የሚገኙ መተግበሪያዎችን በመጫን ላይ…',
       unavailableApplications: 'የመተግበሪያዎች ዝርዝር ለጊዜው አይገኝም።',
     });
@@ -397,7 +399,7 @@ function navigate(item: SearchResult): void {
               <span>{{ item.label }}</span>
               <small v-if="item.description">{{ item.description }}</small>
             </span>
-            <span class="app-header-navigation__result-kind">{{ item.kind === 'application' ? labels.applications : labels.breadcrumb }}</span>
+            <span class="app-header-navigation__result-kind">{{ item.kind === 'application' ? labels.applications : labels.pages }}</span>
             <BaseIcon name="arrow-up-right" size="sm" />
           </button>
         </li>
