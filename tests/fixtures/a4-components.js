@@ -101,6 +101,11 @@ const app = createApp({
             { id: 'files', label: 'ፋይሎች', to: '/files' },
             { id: 'shareholders', label: 'ባለአክሲዮኖች', to: '/shareholders' },
           ],
+          applications: [
+            { slug: 'workspace', name_am: 'ወርክስፔስ', name_en: 'Workspace', domain: 'app.maalearna.com.et', description_am: 'የሥራ ቦታ', description_en: 'Work area', is_active: true, is_frontend_ready: true, icon_key: 'layout-grid', category: null, display_order: 1 },
+            { slug: 'untrusted', name_am: 'ያልታመነ', name_en: 'Untrusted', domain: 'evil.example.com', description_am: '', description_en: '', is_active: true, is_frontend_ready: true, icon_key: null, category: null, display_order: 2 },
+          ],
+          applicationCatalogueState: 'ready',
         }),
         h('button', {
           type: 'button',

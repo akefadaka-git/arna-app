@@ -4,6 +4,7 @@ import test from 'node:test';
 const read = p => readFileSync(p, 'utf8');
 const shell = read('src/layouts/AppShell/AppShell.vue');
 const links = read('src/layouts/AppShell/PlatformAccessLinks.vue');
+const destination = read('src/features/launcher/platform-destination.ts');
 const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const publicLinks = read('src/features/public-site/public-links.ts');
 const launcherService = read('src/features/launcher/service.ts');
@@ -25,9 +26,10 @@ test('platform destinations come only from active, ready, authorized launcher re
   assert.ok(links.includes('application.is_active'));
   assert.ok(links.includes('application.is_frontend_ready'));
   assert.ok(links.includes('application.domain'));
-  assert.ok(links.includes("host.endsWith('.maalearna.com.et')"));
-  assert.ok(links.includes("host === 'www.maalearna.com.et'"));
-  assert.ok(links.includes("host === 'api.maalearna.com.et'"));
+  assert.ok(links.includes('resolvePlatformApplicationDestination(application.domain)'));
+  assert.ok(destination.includes("host.endsWith('.maalearna.com.et')"));
+  assert.ok(destination.includes("host === 'www.maalearna.com.et'"));
+  assert.ok(destination.includes("host === 'api.maalearna.com.et'"));
   assert.ok(links.includes('platformAccessLabels'));
 });
 
@@ -52,11 +54,14 @@ test('public brand lockup is independent of authenticated Pinia stores', () => {
   assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
 });
 
-test('shared header uses four identity rows and locale-aware language controls', () => {
+test('shared header uses the compact three-row identity composition and locale-aware language controls', () => {
   const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
   const shellLayout = read('src/layouts/AppShell/AppShell.vue');
   const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
   assert.ok(header.includes('grid-template-areas:'));
+  assert.ok(header.includes('"brand actions"'));
+  assert.ok(header.includes('"identity tagline"'));
+  assert.ok(header.includes('"nav nav"'));
   assert.ok(header.includes('data-testid="app-header-identity"'));
   assert.ok(header.includes('data-testid="app-header-tagline"'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameAm'));

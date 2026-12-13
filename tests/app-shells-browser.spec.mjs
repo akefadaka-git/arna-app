@@ -135,7 +135,8 @@ for (const surface of surfaces) {
       expect(actionLayout.clusterDisplay).toBe('flex');
       expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap at ' + viewport.width + 'px').toBe('wrap');
       expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
-      expect(actionLayout.flexWrap, surface.label + ' header actions should wrap at ' + viewport.width + 'px').toBe('wrap');
+      const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
+      expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
       expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
@@ -224,3 +225,30 @@ for (const surface of surfaces) {
     }
   });
 }
+
+test('NEXUS AppHeader and open command search screenshots cover all required widths and locales', async ({ page }) => {
+  test.skip(requestedSurface !== 'workspace', 'Capture the shared shell once on the Workspace host.');
+  const widths = [320, 360, 390, 640, 768, 1024, 1280, 1440];
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(`${baseUrl}?surface=workspace`);
+  const header = page.getByTestId('app-header-root');
+  await expect(header).toBeVisible();
+  for (const locale of ['am', 'en']) {
+    await page.getByTestId(`language-selector-${locale}`).click();
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(header).toBeVisible();
+      await page.waitForTimeout(80);
+      const base = `artifacts/app-header-review/${locale}/${width}`;
+      mkdirSync(base, { recursive: true });
+      await header.screenshot({ path: `${base}/app-header.png` });
+      await page.getByTestId('app-header-search-trigger').click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await dialog.screenshot({ path: `${base}/command-search-open.png` });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+  }
+});
+

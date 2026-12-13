@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { LauncherApplication } from '@/stores/launcher';
 import { platformAccessLabels } from '@/router/launcher-labels';
+import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
 const props = defineProps<{
   applications: readonly LauncherApplication[];
@@ -17,11 +18,7 @@ const copy = computed(() => ({
 }));
 
 function destination(application: LauncherApplication): string | null {
-  const host = application.domain.trim().toLowerCase().replace(/\.$/, '');
-  if (!/^[a-z0-9.-]+$/.test(host)) return null;
-  if (!host.endsWith('.maalearna.com.et')) return null;
-  if (host === 'www.maalearna.com.et' || host === 'api.maalearna.com.et') return null;
-  return 'https://' + host;
+  return resolvePlatformApplicationDestination(application.domain);
 }
 
 const accessibleApplications = computed(() => props.applications.filter(

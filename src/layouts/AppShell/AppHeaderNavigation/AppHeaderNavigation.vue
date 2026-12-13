@@ -5,6 +5,8 @@ import type { RouteLocationRaw } from 'vue-router';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import { useLocaleStore } from '@/stores/locale';
+import type { LauncherApplication } from '@/stores/launcher';
+import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
 interface SearchNavItem {
   readonly id: string;
@@ -14,11 +16,27 @@ interface SearchNavItem {
   readonly children?: ReadonlyArray<SearchNavItem>;
 }
 
+interface SearchResult {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: 'page' | 'application';
+  readonly to?: RouteLocationRaw;
+  readonly href?: string;
+  readonly description?: string;
+  readonly keywords: string;
+}
+
 interface Props {
   items: ReadonlyArray<SearchNavItem>;
+  applications?: ReadonlyArray<LauncherApplication>;
+  applicationCatalogueState?: 'loading' | 'error' | 'ready';
   mode?: 'all' | 'search' | 'breadcrumbs';
 }
-const props = withDefaults(defineProps<Props>(), { mode: 'all' });
+const props = withDefaults(defineProps<Props>(), {
+  applications: () => [],
+  applicationCatalogueState: 'loading',
+  mode: 'all',
+});
 const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
@@ -84,7 +102,11 @@ const labels = computed(() => localeStore.locale === 'en'
       input: 'Search modules and pages…',
       placeholder: 'Search modules and pages…',
       empty: 'No matching modules or pages',
-      hint: 'Search covers the navigation destinations currently available to your account.',
+      hint: 'Search covers pages and applications available to your account.',
+      applications: 'Applications',
+      pages: 'Pages',
+      loadingApplications: 'Loading available applications…',
+      unavailableApplications: 'Application list is temporarily unavailable.',
     }
   : {
       breadcrumb: 'የገጽ አቅጣጫ',
@@ -95,7 +117,11 @@ const labels = computed(() => localeStore.locale === 'en'
       input: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
       placeholder: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
       empty: 'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
-      hint: 'ፍለጋው በመለያዎ ሊደረስባቸው የሚችሉ የአሰሳ መዳረሻዎችን ይመለከታል።',
+      hint: 'ፍለጋው በመለያዎ የሚገኙ ገጾችን እና መተግበሪያዎችን ይመለከታል።',
+      applications: 'መተግበሪያዎች',
+      pages: 'ገጾች',
+      loadingApplications: 'የሚገኙ መተግበሪያዎችን በመጫን ላይ…',
+      unavailableApplications: 'የመተግበሪያዎች ዝርዝር ለጊዜው አይገኝም።',
     });
 const navigationRoot = ref<HTMLElement | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
@@ -107,11 +133,45 @@ const searchItems = computed(() => props.items.flatMap((item) =>
   item.to ? [item] : [...(item.visibleChildren ?? item.children ?? [])],
 ));
 
-const results = computed(() => {
+function applicationLabel(application: LauncherApplication): string {
+  const primary = localeStore.locale === 'am' ? application.name_am : application.name_en;
+  const fallback = localeStore.locale === 'am' ? application.name_en : application.name_am;
+  return primary.trim() || fallback.trim() || application.slug;
+}
+
+const results = computed<readonly SearchResult[]>(() => {
+  const pages: SearchResult[] = searchItems.value
+    .filter((item) => Boolean(item.to))
+    .map((item) => ({
+      id: `page:${item.id}`,
+      label: displayLabel(item),
+      kind: 'page',
+      to: item.to,
+      keywords: `${item.id} ${item.label}`,
+    }));
+  const applications: SearchResult[] = props.applications
+    .filter((application) => application.is_active && application.is_frontend_ready)
+    .flatMap((application) => {
+      const href = resolvePlatformApplicationDestination(application.domain);
+      if (!href) return [];
+      const primary = applicationLabel(application);
+      const description = localeStore.locale === 'am'
+        ? (application.description_am || application.description_en)
+        : (application.description_en || application.description_am);
+      return [{
+        id: `application:${application.slug}`,
+        label: primary,
+        kind: 'application' as const,
+        href,
+        description,
+        keywords: `${application.slug} ${application.name_am} ${application.name_en} ${application.description_am} ${application.description_en}`,
+      }];
+    });
+  const all = [...pages, ...applications];
   const term = query.value.trim().toLocaleLowerCase();
-  return searchItems.value.filter((item) =>
-    item.to && (!term || displayLabel(item).toLocaleLowerCase().includes(term)),
-  );
+  return term
+    ? all.filter((item) => `${item.label} ${item.keywords}`.toLocaleLowerCase().includes(term))
+    : all;
 });
 
 watch(results, () => {
@@ -119,6 +179,11 @@ watch(results, () => {
 });
 
 function onSearchKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSearch();
+    return;
+  }
   if (!results.value.length) return;
 
   if (event.key === 'ArrowDown') {
@@ -244,9 +309,13 @@ function onSearchDialogClose(): void {
   restoreSearchFocus();
 }
 
-function navigate(item: SearchNavItem): void {
-  if (!item.to) return;
-  void router.push(item.to);
+function navigate(item: SearchResult): void {
+  if (item.kind === 'application') {
+    if (!item.href) return;
+    window.location.assign(item.href);
+  } else if (item.to) {
+    void router.push(item.to);
+  }
   closeSearch();
 }
 </script>
@@ -281,6 +350,7 @@ function navigate(item: SearchNavItem): void {
         :data-tooltip="labels.triggerText"
         data-testid="app-header-search-trigger"
         aria-haspopup="dialog"
+        aria-keyshortcuts="Control+K Meta+K"
         @click="openSearch"
       >
         <BaseIcon name="search" size="sm" />
@@ -331,12 +401,28 @@ function navigate(item: SearchNavItem): void {
             @click="navigate(item)"
             @mouseenter="activeResultIndex = index"
           >
-            <span>{{ displayLabel(item) }}</span>
+            <span class="app-header-navigation__result-copy">
+              <span>{{ item.label }}</span>
+              <small v-if="item.description">{{ item.description }}</small>
+            </span>
+            <span class="app-header-navigation__result-kind">{{ item.kind === 'application' ? labels.applications : labels.pages }}</span>
             <BaseIcon name="arrow-up-right" size="sm" />
           </button>
         </li>
-        <li v-if="!results.length" class="app-header-navigation__empty">{{ labels.empty }}</li>
+        <li v-if="!results.length && props.applicationCatalogueState === 'loading'" class="app-header-navigation__empty">{{ labels.loadingApplications }}</li>
+        <li v-else-if="!results.length && props.applicationCatalogueState === 'error'" class="app-header-navigation__empty">{{ labels.unavailableApplications }}</li>
+        <li v-else-if="!results.length" class="app-header-navigation__empty">{{ labels.empty }}</li>
       </ul>
+      <p
+        v-if="results.length && props.applicationCatalogueState === 'loading'"
+        class="app-header-navigation__hint"
+        role="status"
+      >{{ labels.loadingApplications }}</p>
+      <p
+        v-else-if="results.length && props.applicationCatalogueState === 'error'"
+        class="app-header-navigation__hint"
+        role="status"
+      >{{ labels.unavailableApplications }}</p>
       <p class="app-header-navigation__hint">{{ labels.hint }}</p>
     </dialog>
   </div>
@@ -476,6 +562,9 @@ function navigate(item: SearchNavItem): void {
 .app-header-navigation__results button.is-active {
   background: var(--arna-color-state-hover);
 }
+.app-header-navigation__result-copy { display: grid; min-width: 0; gap: var(--arna-space-1); }
+.app-header-navigation__result-copy small { color: var(--arna-color-text-secondary); font-size: var(--arna-font-size-caption); }
+.app-header-navigation__result-kind { flex: 0 0 auto; color: var(--arna-color-text-tertiary); font-size: var(--arna-font-size-caption); }
 .app-header-navigation__empty {
   padding: var(--arna-space-4);
   color: var(--arna-color-text-secondary);
