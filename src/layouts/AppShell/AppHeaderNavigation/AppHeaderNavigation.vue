@@ -179,6 +179,11 @@ watch(results, () => {
 });
 
 function onSearchKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSearch();
+    return;
+  }
   if (!results.value.length) return;
 
   if (event.key === 'ArrowDown') {
