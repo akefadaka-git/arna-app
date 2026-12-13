@@ -43,9 +43,10 @@ const isAvailable = computed<boolean>(
   () => props.application.is_active && props.application.is_frontend_ready
     && resolvePlatformApplicationDestination(props.application.domain) !== null,
 );
-const unavailableReason = computed<'inactive' | 'frontend-pending' | null>(() => {
+const unavailableReason = computed<'inactive' | 'frontend-pending' | 'invalid-destination' | null>(() => {
   if (props.application.is_active === false) return 'inactive';
   if (props.application.is_frontend_ready === false) return 'frontend-pending';
+  if (resolvePlatformApplicationDestination(props.application.domain) === null) return 'invalid-destination';
   return null;
 });
 function iconName(value: string): IconName {
