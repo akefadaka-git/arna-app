@@ -3,6 +3,8 @@ name: ARNA account App-API exact-SHA pair gate
 on:
   push:
     branches: ["feat/account-nexus-a3-*"]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
