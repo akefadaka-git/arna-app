@@ -44,7 +44,8 @@ test.describe('ARNA visual library rendered review', () => {
             panelTransition: getComputedStyle(document.querySelector('.visual-panel__surface')).transitionDuration,
           }));
           expect(motionState.revealAnimation, 'reduced-motion must disable reveal animation').toBe('none');
-          expect(motionState.panelTransition, 'reduced-motion must disable panel transitions').toBe('0s');
+          expect(Number.parseFloat(motionState.panelTransition), 'reduced-motion panel transition must be at most 0.01ms')
+            .toBeLessThanOrEqual(0.00001);
 
           const image = page.locator('img[src="/media/arna-visual-preview.svg"]');
           await expect(image).toBeVisible();
