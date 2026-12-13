@@ -13,7 +13,7 @@ import type {
   DashboardFamilyDiscoveryData,
 } from './contracts';
 
-type LoadState = 'loading' | 'ready' | 'empty' | 'unavailable' | 'error';
+type LoadState = 'loading' | 'ready' | 'empty' | 'unavailable' | 'forbidden' | 'error';
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
@@ -66,7 +66,9 @@ async function load(): Promise<void> {
     if (controller.signal.aborted || sequence !== requestSequence) return;
     state.value = error instanceof DashboardApiError && error.code === 'PROVIDER_NOT_CONFIGURED'
       ? 'unavailable'
-      : 'error';
+      : error instanceof DashboardApiError && /(FORBIDDEN|PERMISSION|AUTHORIZATION)/.test(error.code)
+        ? 'forbidden'
+        : 'error';
     errorMessage.value = error instanceof DashboardApiError
       ? error.message
       : 'The dashboard could not be reached. Check your connection and try again.';
@@ -113,6 +115,10 @@ onBeforeUnmount(() => {
       <h2>Dashboard unavailable</h2>
       <p>{{ errorMessage }}</p>
       <button type="button" @click="load">Retry</button>
+    </section>
+    <section v-else-if="state === 'forbidden'" class="dashboard-family-page__notice" role="alert">
+      <h2>Access restricted</h2>
+      <p>Your current permissions do not allow this dashboard view.</p>
     </section>
     <section v-else-if="state === 'empty'" class="dashboard-family-page__notice" role="status">
       <h2>No dashboard families are available</h2>
