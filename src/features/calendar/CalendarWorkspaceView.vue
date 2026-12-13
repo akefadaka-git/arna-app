@@ -791,7 +791,7 @@ onMounted(refresh);
 <style scoped>
 .calendar-workspace { display: grid; gap: 1.25rem; width: 100%; min-width: 0; max-width: 100%; color: var(--color-text-primary, #202938); }
 .calendar-workspace, .calendar-workspace * { box-sizing: border-box; }
-.calendar-workspace__composer, .calendar-workspace__time-grid, .calendar-workspace__date-field, .calendar-workspace__ethiopic-date, .calendar-workspace__ethiopic-date > label { min-width: 0; }
+.calendar-workspace__composer, .calendar-workspace__time-grid, .calendar-workspace__date-field, .calendar-workspace__link-field, .calendar-workspace__ethiopic-date, .calendar-workspace__ethiopic-date > label { min-width: 0; }
 .calendar-workspace__ethiopic-date { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .8fr); }
 .calendar-workspace input, .calendar-workspace select, .calendar-workspace textarea { min-width: 0; }
 .calendar-workspace__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
@@ -807,8 +807,8 @@ onMounted(refresh);
 .calendar-workspace label { display: grid; gap: .35rem; font-weight: 600; }
 .calendar-workspace input, .calendar-workspace select, .calendar-workspace textarea { width: 100%; min-height: 2.7rem; padding: .6rem .7rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .5rem; background: var(--color-surface-canvas, #fff); color: inherit; font: inherit; }
 .calendar-workspace__time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
-.calendar-workspace__date-field { min-width: 0; display: grid; gap: .65rem; padding: .8rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .6rem; }
-.calendar-workspace__date-field legend { padding: 0 .3rem; font-weight: 700; }
+.calendar-workspace__date-field, .calendar-workspace__link-field { min-width: 0; display: grid; gap: .65rem; padding: .8rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .6rem; }
+.calendar-workspace__date-field legend, .calendar-workspace__link-field legend { padding: 0 .3rem; font-weight: 700; }
 .calendar-workspace__ethiopic-date { display: grid; grid-template-columns: 1fr 1.4fr .8fr; gap: .4rem; }
 .calendar-workspace__all-day { display: flex !important; align-items: center; gap: .6rem !important; }
 .calendar-workspace__all-day input { width: 1.1rem; min-height: 1.1rem; }
