@@ -4,6 +4,7 @@ import test from 'node:test';
 const read = p => readFileSync(p, 'utf8');
 const shell = read('src/layouts/AppShell/AppShell.vue');
 const links = read('src/layouts/AppShell/PlatformAccessLinks.vue');
+const destination = read('src/features/launcher/platform-destination.ts');
 const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const publicLinks = read('src/features/public-site/public-links.ts');
 const launcherService = read('src/features/launcher/service.ts');
@@ -25,9 +26,10 @@ test('platform destinations come only from active, ready, authorized launcher re
   assert.ok(links.includes('application.is_active'));
   assert.ok(links.includes('application.is_frontend_ready'));
   assert.ok(links.includes('application.domain'));
-  assert.ok(links.includes("host.endsWith('.maalearna.com.et')"));
-  assert.ok(links.includes("host === 'www.maalearna.com.et'"));
-  assert.ok(links.includes("host === 'api.maalearna.com.et'"));
+  assert.ok(links.includes('resolvePlatformApplicationDestination(application.domain)'));
+  assert.ok(destination.includes("host.endsWith('.maalearna.com.et')"));
+  assert.ok(destination.includes("host === 'www.maalearna.com.et'"));
+  assert.ok(destination.includes("host === 'api.maalearna.com.et'"));
   assert.ok(links.includes('platformAccessLabels'));
 });
 
