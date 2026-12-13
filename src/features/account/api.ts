@@ -146,5 +146,5 @@ export async function changeAccountIdentity(payload: {
   value: string;
   step_up_token: string;
 }): Promise<{ identity_updated: boolean; field: AccountIdentityField; verification_required: boolean; login_required: boolean }> {
-  return api.patch('/api/auth/identity', payload);
+  return api.patch<{ identity_updated: boolean; field: AccountIdentityField; verification_required: boolean; login_required: boolean }>('/api/auth/identity', payload);
 }
