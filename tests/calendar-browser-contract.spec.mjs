@@ -232,6 +232,14 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
 
   test('links a Calendar event to an authorized Governance meeting and Organization unit', async ({ page }) => {
     const captured = await installCalendarApi(page);
+    await page.route('**/api/governance/bodies*', async (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: {
+        data: [{ id: 31, code: 'COM-01', body_type: 'committee', body_type_label: 'Committee', name_am: 'የፋይናንስ ኮሚቴ', name_en: 'Finance Committee', display_name: 'Finance Committee', is_active: true }],
+        current_page: 1, per_page: 100, total: 1, last_page: 1,
+      } }),
+    }));
     await page.route('**/api/governance/meetings', async (route) => route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -255,12 +263,14 @@ test.describe('ARNA Calendar E.C. browser verification', () => {
     const composer = page.locator('.calendar-workspace__composer');
     await composer.getByLabel('የቀን መቁጠሪያ').selectOption(calendar.id);
     await composer.getByLabel('ርዕስ').fill('Board and department planning session');
+    await composer.getByLabel('የአስተዳደር አካላት').selectOption('31');
     await composer.getByLabel('የአስተዳደር ስብሰባዎች').selectOption('901');
     await composer.getByLabel('የድርጅት ክፍሎች').selectOption('77');
     await composer.getByRole('button', { name: 'አስቀምጥ' }).click();
 
     await expect.poll(() => captured.create).not.toBeNull();
     expect(captured.create.links).toEqual([
+      { domain: 'governance', resource_type: 'body', resource_id: '31', relationship: 'agenda' },
       { domain: 'governance', resource_type: 'meeting', resource_id: '901', relationship: 'agenda' },
       { domain: 'organization', resource_type: 'unit', resource_id: '77', relationship: 'context' },
     ]);
