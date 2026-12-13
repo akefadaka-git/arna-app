@@ -1,6 +1,8 @@
 name: ARNA App exact-SHA verification
 
 on:
+  push:
+    branches: ["feat/account-nexus-a3-*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
