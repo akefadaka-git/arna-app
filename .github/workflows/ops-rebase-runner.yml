@@ -8,17 +8,17 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ops-safe-rebase-runner-v4
+  group: ops-safe-rebase-runner-v5
   cancel-in-progress: false
 jobs:
   rebase:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SOURCE_BRANCH: feat/admin-domain-inventory-ui-2026-12-12
-      TARGET_BRANCH: feat/admin-overview-application-registry-2026-12-12
-      EXPECTED_SOURCE_SHA: 4f6515a027ad2bc688813b33e7509d957bb37f4b
-      EXPECTED_TARGET_SHA: e95737a3d6f75ffc4692bea6547af9402914ea72
+      SOURCE_BRANCH: feat/admin-integration-center-ui-2026-12-12
+      TARGET_BRANCH: feat/admin-domain-inventory-ui-2026-12-12
+      EXPECTED_SOURCE_SHA: 33b35a726a657d6ae98faa79e8fade072be973ef
+      EXPECTED_TARGET_SHA: 4f6515a027ad2bc688813b33e7509d957bb37f4b
     steps:
       - name: Checkout runner branch with full history
         uses: actions/checkout@v4
@@ -48,7 +48,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config core.editor true
           git switch -C "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
-          export GIT_SEQUENCE_EDITOR='sed -i "s/^pick 37120c9f/drop 37120c9f/"'
           if git rebase --rebase-merges -i "origin/$TARGET_BRANCH"; then
             rebase_status=0
           else
