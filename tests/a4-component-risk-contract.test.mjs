@@ -245,13 +245,17 @@ test('AppHeaderNavigation search chrome follows the active Amharic or English lo
   for (const label of ['Dashboard', 'Documents', 'Shareholders', 'Wallets', 'Loans', 'Governance']) {
     assert.ok(source.includes(`'${label}'`), `missing English destination label: ${label}`);
   }
-  assert.match(source, /displayLabel\(item\)\.toLocaleLowerCase\(\)\.includes\(term\)/);
+  assert.match(source, /function applicationLabel\(application: LauncherApplication\): string/);
+  assert.match(source, /resolvePlatformApplicationDestination\(application\.domain\)/);
+  assert.match(source, /application\.is_active && application\.is_frontend_ready/);
+  assert.match(source, /item\.keywords/);
+  assert.match(source, /window\.location\.assign\(item\.href\)/);
   for (const label of [
     'Search ARNA',
     'Find an available module or page',
     'Close search',
     'Search modules and pages…',
-    'No matching modules or pages',
+    'No matching modules or pages',\n    'Applications',\n    'Pages',\n    'Application list is temporarily unavailable.',
     'ዓርና ይፈልጉ',
     'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
     'ፍለጋን ዝጋ',
