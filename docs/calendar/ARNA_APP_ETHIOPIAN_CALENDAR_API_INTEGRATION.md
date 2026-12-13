@@ -48,9 +48,11 @@ This reconciliation is based directly on App main `f74815d3fcc66f6c5d353821cf146
 - The event composer can attach one or more Governance bodies as `governance:body` references with the `agenda` relationship. This supports existing Board, Committee, Subcommittee, Assembly and ad-hoc body records.
 - The event composer can attach one or more existing Governance meetings as `governance:meeting` references with the `agenda` relationship. The current meeting API creates formal meeting records for Board and General Assembly bodies.
 - The event composer can attach one or more active Organization units as `organization:unit` references with the `context` relationship.
+- The event composer can attach D08 follow-up tasks as `task:task` references with the `related` relationship.
 - Governance body options are loaded only when the authenticated user has `governance.body.view`.
 - Governance meeting options are loaded only when the authenticated user has `governance.meeting.view`.
 - Organization unit options are loaded only when the authenticated user has `organization.unit.view`.
+- Follow-up task options use the existing task-deadline query and are loaded only when the authenticated user has `task.view`.
 - The API remains authoritative. Calendar links do not grant access to a linked meeting or unit; the event response includes only references the actor is allowed to view.
 
 ### Companion API dependency
@@ -62,7 +64,7 @@ API PR #335 adds the missing `governance:meeting` allowlist adapter and requires
 The current Governance meeting API's `meeting_kind` vocabulary is `general_assembly` and `board`. The meeting's `governance_body_id` remains the authoritative body association. Calendar can schedule appointments against any existing Governance body (including Board, Committee, Subcommittee, Assembly and ad-hoc bodies) without inventing a new Governance meeting kind. Department and management structures are represented through Organization units; the active-unit selector is not limited to departments. The Calendar UI must preserve that ownership boundary.
 
 
-- Browser acceptance selects a Committee body, a Board meeting and a Department unit in one Calendar event and verifies all three typed link references.
+- Browser acceptance selects a Committee body, a Board meeting, a Department unit and a D08 follow-up task in one Calendar event and verifies all four typed link references.
 
 ### Still outside this candidate
 
