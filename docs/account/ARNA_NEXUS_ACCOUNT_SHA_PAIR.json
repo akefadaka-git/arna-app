@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "feat/account-identity-avatar-a3-1-2026-12-13",
-  "api_sha": "ce0425f5845b2e6c8a0bf28b4401a1cb1b0c4a6c",
-  "policy": "Update api_sha whenever the companion API candidate advances; this is an exact-SHA pair, not a moving branch reference."
+  "api_ref": "feat/account-summary-a3-2-2026-12-13",
+  "api_sha": "9bb799730e828908f31f74302d6f5d8e80f378fd",
+  "policy": "A3.2 exact-SHA pair: update api_sha whenever the companion API candidate advances; never use a moving branch reference."
 }
