@@ -53,6 +53,11 @@ test('account client uses the authenticated profile, preference, password and se
     '/api/preferences',
     '/api/auth/password/update',
     '/api/auth/sessions',
+    '/api/mfa/totp/status',
+    '/api/mfa/totp/enroll',
+    '/api/mfa/totp/confirm',
+    '/api/mfa/totp/disable',
+    '/api/mfa/totp/recovery-codes/rotate',
     '/api/account/avatar',
     '/api/auth/email/verification/resend',
     '/api/auth/identity-change/challenge',
@@ -74,6 +79,20 @@ test('shared account dropdown renders the minimal identity summary, avatar and a
   assert.match(menu, /separatorAbove: item\.separatorAbove/);
   assert.match(labels, /id: 'social'/);
   assert.match(labels, /separatorAbove: true/);
+});
+
+test('account security exposes MFA enrollment, recovery rotation, replay-safe disable and scoped sessions', () => {
+  const api = read('src/features/account/api.ts');
+  const view = read('src/features/account/AccountCenterView.vue');
+  for (const handler of ['fetchAccountMfaStatus', 'beginAccountTotpEnrollment', 'confirmAccountTotpEnrollment', 'disableAccountTotp', 'rotateAccountRecoveryCodes']) {
+    assert.ok(api.includes(handler), handler);
+  }
+  for (const handler of ['startMfaEnrollment', 'confirmMfaEnrollment', 'disableMfa', 'regenerateRecoveryCodes']) {
+    assert.ok(view.includes(handler), handler);
+  }
+  assert.match(view, /recoveryCodes\.value = result\.recovery_codes/);
+  assert.match(view, /sessionsScope/);
+  assert.match(view, /session\.expires_at/);
 });
 
 test('the public corporate site remains isolated from the authenticated account menu', () => {
