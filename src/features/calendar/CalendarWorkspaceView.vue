@@ -231,7 +231,7 @@ async function refresh(): Promise<void> {
       listCalendarEvents(range()),
       listCalendarResources(),
       canViewTaskDeadlines.value ? listTaskDeadlines(taskDeadlineRange()) : Promise.resolve([]),
-      canViewGovernanceBodies.value ? listCalendarGovernanceBodies() : Promise.resolve({ data: [] as readonly CalendarGovernanceBodyOption[] }),
+      canViewGovernanceBodies.value ? listCalendarGovernanceBodies() : Promise.resolve([] as readonly CalendarGovernanceBodyOption[]),
       canViewGovernanceMeetings.value ? listCalendarGovernanceMeetings() : Promise.resolve([]),
       canViewOrganizationUnits.value ? listCalendarOrganizationUnits() : Promise.resolve({ data: [] as readonly CalendarOrganizationUnitOption[] }),
     ]);
@@ -239,7 +239,7 @@ async function refresh(): Promise<void> {
     events.value = eventPage.data ?? [];
     resources.value = resourcePage.data ?? [];
     taskDeadlines.value = deadlinePage ?? [];
-    governanceBodies.value = bodyPage.data ?? [];
+    governanceBodies.value = bodyPage ?? [];
     governanceMeetings.value = meetingPage ?? [];
     organizationUnits.value = unitPage.data ?? [];
     if (selectedEventId.value && !events.value.some((event) => event.id === selectedEventId.value)) selectedEventId.value = '';
