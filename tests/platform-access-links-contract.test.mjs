@@ -54,11 +54,14 @@ test('public brand lockup is independent of authenticated Pinia stores', () => {
   assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
 });
 
-test('shared header uses four identity rows and locale-aware language controls', () => {
+test('shared header uses the compact three-row identity composition and locale-aware language controls', () => {
   const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
   const shellLayout = read('src/layouts/AppShell/AppShell.vue');
   const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
   assert.ok(header.includes('grid-template-areas:'));
+  assert.ok(header.includes('"brand actions"'));
+  assert.ok(header.includes('"identity tagline"'));
+  assert.ok(header.includes('"nav nav"'));
   assert.ok(header.includes('data-testid="app-header-identity"'));
   assert.ok(header.includes('data-testid="app-header-tagline"'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameAm'));
