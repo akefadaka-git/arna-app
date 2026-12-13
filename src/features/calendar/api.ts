@@ -60,6 +60,12 @@ export interface TaskDeadlineRecord {
 export type CalendarDomainLinkInput =
   | {
       readonly domain: 'governance';
+      readonly resource_type: 'body';
+      readonly resource_id: string;
+      readonly relationship: 'agenda';
+    }
+  | {
+      readonly domain: 'governance';
       readonly resource_type: 'meeting';
       readonly resource_id: string;
       readonly relationship: 'agenda';
