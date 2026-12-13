@@ -141,13 +141,13 @@ jobs:
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
       - name: Verify five-domain Finance host, shared shell and application-access contracts
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-')
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-') || startsWith(github.ref, 'refs/heads/feat/preferences-notifications-a3-4-')
         run: npm run test:finance-host-contract
       - name: Verify authenticated platform links and public navigation boundary
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-')
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-') || startsWith(github.ref, 'refs/heads/feat/preferences-notifications-a3-4-')
         run: npm run test:platform-access-links-contract
       - name: Verify launcher search, category filtering and empty states
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-')
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-') || startsWith(github.ref, 'refs/heads/feat/preferences-notifications-a3-4-')
         run: npm run test:launcher-grid-enhancement
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
@@ -191,7 +191,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:4176/tests/fixtures/design-system-fonts.html >/dev/null
           ARNA_FONT_TEST_URL=http://127.0.0.1:4176 npm run test:design-system-fonts-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-')
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/feat/account-nexus-a3-') || startsWith(github.ref, 'refs/heads/feat/preferences-notifications-a3-4-')
         shell: bash
         run: |
           set -euo pipefail
@@ -372,5 +372,13 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html >/dev/null
           A4_FILE_UPLOADER_URL=http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html npm run test:a4-file-uploader-browser
+      - name: Upload responsive AppHeader and open command-search screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-app-header-review-${{ github.sha }}
+          path: artifacts/app-header-review/
+          if-no-files-found: warn
+          retention-days: 14
 
 # Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.
