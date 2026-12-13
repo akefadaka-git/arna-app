@@ -224,3 +224,30 @@ for (const surface of surfaces) {
     }
   });
 }
+
+test('NEXUS AppHeader and open command search screenshots cover all required widths and locales', async ({ page }) => {
+  test.skip(requestedSurface !== 'workspace', 'Capture the shared shell once on the Workspace host.');
+  const widths = [320, 360, 390, 640, 768, 1024, 1280, 1440];
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(`${baseUrl}?surface=workspace`);
+  const header = page.getByTestId('app-header-root');
+  await expect(header).toBeVisible();
+  for (const locale of ['am', 'en']) {
+    await page.getByTestId(`language-selector-${locale}`).click();
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(header).toBeVisible();
+      await page.waitForTimeout(80);
+      const base = `artifacts/app-header-review/${locale}/${width}`;
+      mkdirSync(base, { recursive: true });
+      await header.screenshot({ path: `${base}/app-header.png` });
+      await page.getByTestId('app-header-search-trigger').click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await dialog.screenshot({ path: `${base}/command-search-open.png` });
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+    }
+  }
+});
+
