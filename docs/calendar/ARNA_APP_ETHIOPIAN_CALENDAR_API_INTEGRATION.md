@@ -37,3 +37,30 @@ This App increment consumes the Calendar API contract in [arna-api PR #109](http
 - Calendar contract tests must cover E.C. input/output/filtering, recurrence metadata, occurrence cancellation/move payloads, and preservation of tenant-context transport.
 - Browser-level review must verify Pagume day 5/6 boundaries, E.C. month/year transitions, Amharic and English formatted payloads, timezone display, keyboard access and mobile layouts.
 - API PR #109 exact-head A4 and independent security review remain separate prerequisites for release readiness.
+
+
+## Current-main reconciliation — Governance and Organization links
+
+This reconciliation is based directly on App main `f74815d3fcc66f6c5d353821cf1466e81a3e3bed`, not the stale PR #27 branch. It preserves the current Calendar workspace's task-deadline integration, resource reservations, recurrence handling, date/time conversion and navigation.
+
+### Linked domain references
+
+- The event composer can attach one or more existing Governance meetings as `governance:meeting` references with the `agenda` relationship.
+- The event composer can attach one or more active Organization units as `organization:unit` references with the `context` relationship.
+- Governance meeting options are loaded only when the authenticated user has `governance.meeting.view`.
+- Organization unit options are loaded only when the authenticated user has `organization.unit.view`.
+- The API remains authoritative. Calendar links do not grant access to a linked meeting or unit; the event response includes only references the actor is allowed to view.
+
+### Companion API dependency
+
+API PR #335 adds the missing `governance:meeting` allowlist adapter and requires the owning Governance `governance.meeting.view` permission. Organization-unit links already use `OrganizationUnitPolicy::view`. This App candidate pins the exact API PR #335 head in `docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json`. Do not merge the App candidate until API PR #335 is merged and the exact-pair workflow passes.
+
+### Governance classification boundary
+
+The current Governance meeting API's `meeting_kind` vocabulary is `general_assembly` and `board`. The meeting's `governance_body_id` remains the authoritative body association. Governance body records support assembly, board, committee, subcommittee and ad-hoc classifications. Department and management structures are represented through Organization units, not by inventing new Governance meeting kinds. The Calendar UI must preserve that ownership boundary.
+
+### Still outside this candidate
+
+- Committee-specific meeting-kind expansion, management meeting workflow semantics, department meeting workflow semantics, quorum/agenda/minutes/resolution UI and meeting-pack generation require their own owning-domain contracts.
+- This candidate links existing canonical meetings and units; it does not duplicate or create Governance meeting records.
+- External calendar synchronization and production reminder delivery remain separate work.
