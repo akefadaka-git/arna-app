@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const read = (path) => readFileSync(path, 'utf8');
-const declarationPattern = /(?:^|[;{])\\s*(--arna-[\\w-]+)\\s*:/gm;
-const referencePattern = /var\\(\\s*(--arna-[\\w-]+)/g;
+const declarationPattern = /(?:^|[;{])\s*(--arna-[\w-]+)\s*:/gm;
+const referencePattern = /var\(\s*(--arna-[\w-]+)/g;
 
 function collectNames(source, pattern) {
   return new Set([...source.matchAll(pattern)].map((match) => match[1]));
@@ -72,9 +72,9 @@ test('shared visual motion and elevation use the canonical semantic scales', () 
     '--arna-shadow-elevation-4',
     '--arna-space-4',
   ]) {
-    assert.match(tokens, new RegExp('^\\\\s*' + token + '\\\\s*:', 'm'), token);
+    assert.match(tokens, new RegExp('^\\s*' + token + '\\s*:', 'm'), token);
   }
-  assert.match(panel, /transition:[\\s\\S]*--arna-duration-base/);
+  assert.match(panel, /transition:[\s\S]*--arna-duration-base/);
   assert.match(panel, /--arna-easing-standard/);
   assert.match(reveal, /--arna-duration-base/);
   assert.match(reveal, /--arna-easing-standard/);
@@ -88,6 +88,6 @@ test('visual motion retains reduced-motion overrides', () => {
     'src/components/visual/VisualPanel.vue',
     'src/components/visual/TextEffect.vue',
   ]) {
-    assert.match(read(path), /prefers-reduced-motion:\\s*reduce/, path);
+    assert.match(read(path), /prefers-reduced-motion:\s*reduce/, path);
   }
 });
