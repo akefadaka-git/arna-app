@@ -743,3 +743,24 @@ test.describe('PR #87 regression repairs', () => {
     await expect(page.getByText('Older response')).toHaveCount(0);
   });
 });
+
+
+test.describe('NEXUS AppHeader command search', () => {
+  test('searches authorized platform applications, localizes names and rejects unapproved hosts', async ({ page }) => {
+    await page.getByTestId('app-header-search-trigger').click();
+    const dialog = page.getByRole('dialog', { name: 'Search ARNA' });
+    const input = dialog.getByRole('combobox', { name: 'Search modules and pages…' });
+    await input.fill('workspace');
+    await expect(dialog.getByRole('option', { name: /Workspace/ })).toBeVisible();
+    await expect(dialog.getByRole('option', { name: /Untrusted/ })).toHaveCount(0);
+    await expect(dialog.getByText('Work area')).toBeVisible();
+
+    await page.getByTestId('set-locale-am').click();
+    await page.getByTestId('app-header-search-trigger').click();
+    const amharicDialog = page.getByRole('dialog', { name: 'ዓርና ይፈልጉ' });
+    const amharicInput = amharicDialog.getByRole('combobox', { name: 'ሞጁሎችን እና ገጾችን ይፈልጉ…' });
+    await amharicInput.fill('workspace');
+    await expect(amharicDialog.getByRole('option', { name: /ወርክስፔስ/ })).toBeVisible();
+    await expect(amharicDialog.getByRole('option', { name: /ያልታመነ/ })).toHaveCount(0);
+  });
+});
