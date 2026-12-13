@@ -24,9 +24,11 @@ test('Calendar client uses only tenant-context API endpoints and typed event ope
   assert.match(api, /reserveCalendarResource/);
   assert.match(api, /updateCalendarEvent/);
   assert.match(api, /CalendarDomainLinkInput/);
+  assert.match(api, /listCalendarGovernanceBodies/);
   assert.match(api, /listCalendarGovernanceMeetings/);
   assert.match(api, /listCalendarOrganizationUnits/);
   assert.match(view, /domainLinks\.value/);
+  assert.match(view, /calendar-governance-body-links/);
   assert.match(view, /calendar-governance-links/);
   assert.match(view, /calendar-organization-links/);
   assert.match(view, /calendar-linked-domains/);
