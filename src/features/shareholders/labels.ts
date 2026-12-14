@@ -275,7 +275,9 @@ import type { HoldingEntryFormLabels } from './HoldingEntryForm';
 // =============================================================================
 // ShareholderListView
 // =============================================================================
-export const shareholderListViewLabels: ShareholderListViewLabels = {
+import { createLocaleAwareLabels } from '@/core/localization/feature-labels';
+
+export const shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels<ShareholderListViewLabels>({
   pageTitle: 'ባለአክሲዮኖች',
   pageDescription: 'የተቋሙ የተመዘገቡ ባለአክሲዮኖች።',
   newShareholderLabel: 'አዲስ ባለአክሲዮን',
@@ -311,7 +313,7 @@ export const shareholderListViewLabels: ShareholderListViewLabels = {
   paginationAriaLabel: 'የባለአክሲዮኖች ዝርዝር ገጽ አሰሳ',
   paginationPrevLabel: 'ቀዳሚ',
   paginationNextLabel: 'ቀጣይ',
-};
+});
 
 // =============================================================================
 // ShareholderDetailView
