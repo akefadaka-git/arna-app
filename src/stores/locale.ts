@@ -30,10 +30,10 @@
  * -----------------------------------------------------------------------------
  *   - It does not perform translation. Translations live in the i18n
  *     layer; this store only says which locale is active.
- *   - It does not call the API. POST /api/locale does not exist
- *     (Architecture Freeze §9.3); when it does, the localization
- *     service (not this store) will call it. This store remains pure
- *     state, mirroring the pattern set by Units 11.4 and 11.5.
+ *   - It does not call the API directly. AppShell persists an
+ *     authenticated account preference through
+ *     @/features/locale/api before committing the new locale to this
+ *     store. This store remains pure state.
  *   - It does not touch the DOM. Setting <html lang="am"> is the
  *     shell's responsibility via a watcher on this store.
  *
@@ -57,16 +57,15 @@
  *        - else keep the local value (the user's most recent explicit
  *          choice — see the response preamble §"Design note")
  *
- *   3. On explicit setLocale(newLocale):
- *        - update the active locale and persist to localStorage
- *        - do NOT call the backend (no endpoint exists)
+ *   3. On explicit language selection:
+ *        - AppShell first persists the account preference through
+ *          saveLocalePreference() and only then calls setLocale().
+ *        - setLocale updates local state and localStorage; it does not
+ *          perform network I/O.
  *
- * Acknowledged interim behavior: an in-session change survives reloads
- * within the same login, but is overwritten on next login by user.locale
- * until POST /api/locale exists. Once the endpoint exists, the
- * localization service will call it after setLocale, the backend value
- * will match, and the divergence will vanish without any change to this
- * file.
+ * The account-level preference endpoint is already implemented. The
+ * AppShell owns persistence ordering and reports failure without
+ * changing the active locale.
  *
  * -----------------------------------------------------------------------------
  * Multi-user safety (shared machines)
@@ -259,10 +258,10 @@ export const useLocaleStore = defineStore('locale', () => {
   // ---------------------------------------------------------------------------
 
   /**
-   * Set the active locale. Updates the store and persists to the storage
-   * backend. Does NOT call the backend — POST /api/locale does not exist
-   * (§9.3). The localization service (Stage 12+) will call the endpoint
-   * after this action succeeds.
+   * Set the active locale after the caller has completed any required
+   * account-preference persistence. AppShell performs that network call
+   * through the locale feature API before invoking this state action.
+   * This action updates local state and storage only.
    *
    * The caller must pass a SupportedLocale. Values arriving from
    * untyped sources (route params, storage, API payloads) should be

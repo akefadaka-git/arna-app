@@ -43,6 +43,7 @@ const localeStore = useLocaleStore();
 
 const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   dashboard: 'Dashboard',
+  'ai-workspace': 'ARNA Intelligence',
   launcher: 'Home',
   files: 'Documents',
   shareholders: 'Shareholders',
@@ -61,6 +62,7 @@ const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
 };
 const AMHARIC_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   dashboard: 'ዳሽቦርድ',
+  'ai-workspace': 'ዓርና አይ',
   launcher: 'መነሻ',
   files: 'ሰነዶች',
   shareholders: 'አክሲዮኖች',

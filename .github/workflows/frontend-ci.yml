@@ -75,6 +75,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Verify notification route, tenant and locale security contracts
         run: npm run test:notifications-locale-contract
+      - name: Verify Amharic-first AI workspace and conversation API contracts
+        run: npm run test:ai-workspace-locale-contract
       - name: Verify shared account center routes, APIs and actions
         run: npm run test:account-center-contract
       - name: Verify permission-scoped administration operations overview

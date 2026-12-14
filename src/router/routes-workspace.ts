@@ -851,6 +851,12 @@ export const routesWorkspace: RouteRecordRaw[] = [
         meta: { permission: 'calendar.view' },
       },
       {
+        path: 'ai',
+        name: 'ai-workspace',
+        component: () => import('@/features/ai/AIWorkspaceView.vue'),
+        meta: { permission: 'ai.conversation.use' },
+      },
+      {
         path: 'account',
         name: 'account-center',
         component: () => import('@/features/account/AccountCenterView.vue'),
