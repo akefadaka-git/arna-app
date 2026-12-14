@@ -3,7 +3,7 @@
 **Baseline:** `e20e202e7f1491341c6faf8088b728c4db2e76de`  
 **Branch:** `feat/platform-localization-foundation`  
 **Scope:** all five static applications in this repository: Workspace, Shareholder Portal, Administration, Finance, and Public Corporate Website.  
-**Status:** A1 source inventory completed for declared route tables and primary label registries. Component-level literal-string sweep remains an explicit follow-on verification task; this document does not claim every SFC literal has been enumerated.
+**Status:** A1 CLOSED — declared route tables and primary label registries inventoried; five-entry source-wide Ethiopic-script candidate sweep executed and its exact-SHA artifact inspected. Candidate classification and English-only literal detection remain tracked implementation work, not open A1 route-inventory blockers.
 
 ## 1. Architecture and route inventory
 
@@ -225,9 +225,17 @@ Every rendered string must be classified as one of:
 
 **Confirmed root cause:** there is no shared frontend translation runtime, and the majority of static label registries contain only Amharic values. The locale store and API language header are functioning as separate concerns.
 
-**A1 source route inventory:** 16 shared routes, 35 Workspace routes, 9 Portal routes, 14 Admin routes, 3 Finance child views, and 11 Public routes. These are route-table entries, not a count of unique screens; shared routes are mounted by more than one authenticated build.
+**A1 source route inventory:** 16 shared routes, 35 Workspace routes, 9 Portal routes, 14 Admin routes, 3 Finance child views, and 11 Public routes. These are route-table entries, not a count of unique screens; shared routes are mounted by more than one authenticated build. Route coverage is closed at the declared route-table level.
 
-**Remaining inventory verification before declaring every string enumerated:** run an automated AST/SFC sweep over all five Vite entry graphs, classify every user-visible text/attribute binding, inspect all resulting files, and attach route-to-component-to-message-key coverage. The route and label registry inventory above is complete for declared route tables and known primary registries; it is not a claim that every template literal in every component has been manually extracted.
+**A1 closeout evidence (exact candidate SHA `c91e674ac5a71a2216066f6e0823637c8a9a726d`):**
+- Nine exact-SHA GitHub Actions runs completed successfully: `49249348762`, `49249348652`, `49249405117`, `49249405296`, `49249405318`, `49249405190`, `49249405246`, `49249405225`, and `49249405124`.
+- `tests/localization-foundation-contract.test.mjs`: 3 passed, 0 failed, 0 skipped.
+- `npm run audit:localization-strings`: scanned 423 source files; reported 3,262 Ethiopic-script candidate lines across 116 files.
+- Generated artifact: `arna-localization-inventory-c91e674ac5a71a2216066f6e0823637c8a9a726d`, artifact ID `16732913888`, containing Markdown and JSON reports. The archive was downloaded and both files inspected.
+- `vue-tsc --noEmit` and the Workspace, Portal, Admin, Finance and Public production builds passed in the frontend verification jobs.
+- All exact-SHA job conclusions were successful. Conditional skip notes: the push-triggered frontend run skipped three host/launcher-specific steps; those steps executed successfully on the pull-request frontend run. Browser suites also reported a small number of explicitly skipped tests (for environment/conditional coverage); no workflow job failed. The other workflow jobs completed their configured steps successfully.
+
+**A1 scope boundary:** the scanner is a line-level Ethiopic-script candidate finder, not a Vue AST/SFC semantic extractor. Its 3,262 lines include possible comments, brand strings, examples and non-rendered data. It does not identify English-only hardcoded strings. Therefore A1 is closed for route-table coverage, primary registry mapping and reproducible source-level candidate inventory; it does not certify that every rendered string has been semantically classified. Route-to-component-to-message-key mapping and English-only raw-string detection are explicit A2/A3 implementation controls.
 
 ## 7. A1 → A2/A3 implementation sequence
 
