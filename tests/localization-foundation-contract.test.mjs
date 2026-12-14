@@ -83,3 +83,32 @@ test('platform access links and calendar preference controls use the shared loca
   }
   assert.doesNotMatch(calendarPreference, /isEnglish\.value \?/);
 });
+
+
+test('legal chrome is resolved through the shared locale service without translating legal content', async () => {
+  const legalLabels = await readFile(new URL('../src/router/legal-labels.ts', import.meta.url), 'utf8');
+  const legalCenter = await readFile(new URL('../src/router/pages/LegalCenterRoute.vue', import.meta.url), 'utf8');
+  const legalDocument = await readFile(new URL('../src/router/pages/LegalDocumentRoute.vue', import.meta.url), 'utf8');
+  const legalContent = await readFile(new URL('../src/router/legal-content.ts', import.meta.url), 'utf8');
+  assert.match(legalLabels, /createLegalCenterPageLabels/);
+  assert.match(legalLabels, /createLegalDocumentPageLabels/);
+  assert.match(legalCenter, /useAppTranslations/);
+  assert.match(legalCenter, /createLegalCenterPageLabels\(t\)/);
+  assert.match(legalDocument, /useAppTranslations/);
+  assert.match(legalDocument, /createLegalDocumentPageLabels\(t\)/);
+  assert.match(legalContent, /export const legalDocuments/);
+  assert.doesNotMatch(legalContent, /useAppTranslations|createLegalDocumentPageLabels/);
+});
+
+test('shared error routes localize presentation while preserving diagnostic and navigation contracts', async () => {
+  const errorLabels = await readFile(new URL('../src/router/error-labels.ts', import.meta.url), 'utf8');
+  const errorRoute = await readFile(new URL('../src/router/pages/ErrorRoute.vue', import.meta.url), 'utf8');
+  assert.match(errorLabels, /createErrorRouteLabels/);
+  assert.match(errorRoute, /useAppTranslations/);
+  assert.match(errorRoute, /createErrorRouteLabels\(t\)/);
+  assert.match(errorRoute, /request_id/);
+  assert.match(errorRoute, /AUTH_PERMISSION_DENIED/);
+  assert.match(errorRoute, /router\.back\(\)/);
+  assert.match(errorRoute, /router\.push\('\/launcher'\)/);
+  assert.match(errorRoute, /diagnosticCode/);
+});
