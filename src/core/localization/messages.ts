@@ -41,7 +41,7 @@ const en = {
   'state.notFound': 'The requested page could not be found.',
   'state.required': 'This field is required.',
   'language.amharic': 'Amharic',
-  'language.english': 'English',
+  'language.english': 'እንግሊዝኛ',
   'language.change': 'Change language',
   'shell.breadcrumb': 'Breadcrumb',
   'shell.search': 'Search ARNA',
