@@ -6,7 +6,7 @@ import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import { useLocaleStore } from '@/stores/locale';
 import { useAppTranslations } from '@/core/localization/useTranslations';
-import type { CoreMessageKey } from '@/core/localization/messages';
+import { resolveNavigationLabel } from '@/core/localization/navigation';
 import type { LauncherApplication } from '@/stores/launcher';
 import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
@@ -44,37 +44,8 @@ const router = useRouter();
 const localeStore = useLocaleStore();
 const { t } = useAppTranslations();
 
-const DESTINATION_MESSAGE_KEYS: Readonly<Record<string, CoreMessageKey>> = {
-  dashboard: 'nav.dashboard',
-  launcher: 'nav.home',
-  files: 'nav.files',
-  shareholders: 'nav.shareholders',
-  'share-classes': 'nav.shareClasses',
-  wallets: 'nav.wallets',
-  loans: 'nav.loans',
-  tasks: 'nav.tasks',
-  appointments: 'nav.appointments',
-  'loan-products': 'nav.loanProducts',
-  governance: 'nav.governance',
-  'portal-home': 'nav.home',
-  'my-holdings': 'nav.myHoldings',
-  'my-certificates': 'nav.myCertificates',
-  'my-wallet': 'nav.myWallet',
-  'my-loans': 'nav.myLoans',
-};
-
-function titleFromRouteId(id: string): string {
-  return id.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
-}
-
 function displayLabel(item: SearchNavItem): string {
-  const messageKey = DESTINATION_MESSAGE_KEYS[item.id];
-  if (messageKey) return t(messageKey);
-  const label = item.label;
-  const containsEthiopic = /[\\u1200-\\u137F]/.test(label);
-  if (localeStore.locale === 'en' && containsEthiopic) return titleFromRouteId(item.id);
-  if (localeStore.locale === 'am' && !containsEthiopic) return t('nav.page');
-  return label;
+  return resolveNavigationLabel(item.id, item.label, localeStore.locale, t);
 }
 
 const labels = computed(() => ({
@@ -225,22 +196,8 @@ const breadcrumbs = computed(() => {
   if (!segments.length) {
     return [{ label: localeStore.locale === 'am' ? 'ዋና ገጽ' : 'Home', path: '/' }];
   }
-  const breadcrumbMessageKeys: Readonly<Record<string, CoreMessageKey>> = {
-    dashboard: 'nav.dashboard',
-    shareholders: 'nav.shareholders',
-    wallets: 'nav.wallets',
-    loans: 'nav.loans',
-    files: 'nav.files',
-    tasks: 'nav.tasks',
-    appointments: 'nav.appointments',
-    governance: 'nav.governance',
-  };
   return segments.map((segment, index) => ({
-    label: breadcrumbMessageKeys[segment]
-      ? t(breadcrumbMessageKeys[segment])
-      : localeStore.locale === 'am'
-        ? t('nav.page')
-        : titleFromRouteId(segment),
+    label: resolveNavigationLabel(segment, segment, localeStore.locale, t),
     path: '/' + segments.slice(0, index + 1).join('/'),
   }));
 });
