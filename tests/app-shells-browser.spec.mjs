@@ -183,7 +183,7 @@ for (const surface of surfaces) {
       expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
       const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
       expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
-      expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
+      expect(actionLayout.overflowX, surface.label + ' account and tenant dropdowns must not be clipped').toBe('visible');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
