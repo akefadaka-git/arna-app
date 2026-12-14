@@ -52,6 +52,39 @@ test('People profile page content and validation follow the active Amharic or En
   assert.deepEqual(untranslatedLines, [], 'People profile UI strings must be localized');
 });
 
+test('Loans and Shareholders list registries resolve complete English labels reactively without changing prop keys', async () => {
+  const [helper, loans, shareholders] = await Promise.all([
+    readFile(new URL('../src/core/localization/feature-labels.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/loans/labels.ts', import.meta.url), 'utf8'),
+    readFile(new URL('../src/features/shareholders/labels.ts', import.meta.url), 'utf8'),
+  ]);
+  assert.match(helper, /useLocaleStore\(\)\.locale !== 'en'/);
+  assert.match(helper, /new Proxy\(labels/);
+  assert.match(loans, /loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels/);
+
+  const objectBody = (source, declaration, closing) => {
+    const declarationIndex = source.indexOf(declaration);
+    assert.notEqual(declarationIndex, -1, `Missing registry declaration: ${declaration}`);
+    const start = source.indexOf('{', declarationIndex);
+    const end = source.indexOf(closing, start);
+    assert.ok(start >= 0 && end > start, `Unable to read registry object: ${declaration}`);
+    return source.slice(start, end);
+  };
+  const values = (body) => [...body.matchAll(/:\s*'((?:[^'\\\\]|\\\\.)*)'/g)].map((match) => match[1]);
+  const loanBodies = [
+    objectBody(loans, 'export const loanStatusLabels:', '\\n};'),
+    objectBody(loans, 'const shared: LoanSharedLabels =', '\\n};'),
+    objectBody(loans, 'export const loanListViewLabels:', '\\n});'),
+  ];
+  const shareholderBody = objectBody(shareholders, 'export const shareholderListViewLabels:', '\\n});');
+  const sourceLabels = [...new Set([...loanBodies.flatMap(values), ...values(shareholderBody)].filter((value) => /[\\u1200-\\u137F]/.test(value)))];
+  const englishMap = helper.slice(helper.indexOf('export const featureLabelEnglish'), helper.indexOf('\n};', helper.indexOf('export const featureLabelEnglish')));
+  const translated = new Set([...englishMap.matchAll(/^\\s*'((?:[^'\\\\]|\\\\.)*)':/gm)].map((match) => match[1]));
+  assert.deepEqual(sourceLabels.filter((label) => !translated.has(label)), [], 'Every Amharic label in the migrated list registries must have an English value');
+  assert.doesNotMatch(englishMap, /[\\u1200-\\u137F]/, 'English dictionary values must not contain Ethiopic text');
+});
+
 test('shared shell search and language selector consume the common translator', async () => {
   const headerNavigation = await readFile(new URL('../src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', import.meta.url), 'utf8');
   const languageSelector = await readFile(new URL('../src/layouts/AppShell/LanguageSelector/LanguageSelector.vue', import.meta.url), 'utf8');
