@@ -857,6 +857,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'account',
         name: 'account-center',
         component: () => import('@/features/account/AccountCenterView.vue'),
+        meta: { permission: 'user.profile.view' },
       },
     ],
   },
