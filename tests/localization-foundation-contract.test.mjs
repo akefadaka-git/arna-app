@@ -68,3 +68,18 @@ test('authenticated footer links and copyright follow the active shared locale',
   assert.match(copyright, /useTranslations\(\(\) => props\.locale\)/);
   assert.match(copyright, /t\('footer\.copyrightTemplate'\)/);
 });
+
+test('platform access links and calendar preference controls use the shared locale catalogue', async () => {
+  const platformLinks = await readFile(new URL('../src/layouts/AppShell/PlatformAccessLinks.vue', import.meta.url), 'utf8');
+  const calendarPreference = await readFile(new URL('../src/layouts/AppShell/CalendarPreferenceControl.vue', import.meta.url), 'utf8');
+  assert.match(platformLinks, /useTranslations\(\(\) => props\.locale\)/);
+  for (const key of ['platformAccess.heading', 'platformAccess.trigger', 'platformAccess.sidebar', 'platformAccess.footer']) {
+    assert.ok(platformLinks.includes(`t('${key}')`), `platform access must use shared key: ${key}`);
+  }
+  assert.doesNotMatch(platformLinks, /platformAccessLabels/);
+  assert.match(calendarPreference, /useAppTranslations/);
+  for (const key of ['calendar.preference', 'calendar.ethiopic', 'calendar.gregorian']) {
+    assert.ok(calendarPreference.includes(`t('${key}')`), `calendar preference must use shared key: ${key}`);
+  }
+  assert.doesNotMatch(calendarPreference, /isEnglish\.value \?/);
+});
