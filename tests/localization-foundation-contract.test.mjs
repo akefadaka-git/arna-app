@@ -57,3 +57,14 @@ test('desktop sidebar, mobile drawer navigation and shell tooltips use shared lo
     assert.ok(appShell.includes(`t('shell.tooltip.${key}')`), `AppShell tooltip must use shared key: ${key}`);
   }
 });
+
+test('authenticated footer links and copyright follow the active shared locale', async () => {
+  const footer = await readFile(new URL('../src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue', import.meta.url), 'utf8');
+  const copyright = await readFile(new URL('../src/layouts/shared/AranaCopyright.vue', import.meta.url), 'utf8');
+  assert.match(footer, /useAppTranslations/);
+  assert.match(footer, /t\('footer\.legal'\)/);
+  assert.match(footer, /t\('footer\.support'\)/);
+  assert.match(footer, /:locale="localeStore\.locale"/);
+  assert.match(copyright, /useTranslations\(\(\) => props\.locale\)/);
+  assert.match(copyright, /t\('footer\.copyrightTemplate'\)/);
+});
