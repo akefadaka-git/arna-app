@@ -775,7 +775,7 @@ function onMaintenanceDismiss(): void {
         </span>
 
         <span
-          class="app-shell__header-tooltip"
+          class="app-shell__header-tooltip app-shell__header-tooltip--tenant"
           :data-tooltip="localeStore.locale === 'am' ? 'አክሲዮን ማኅበር ይቀይሩ' : 'Switch company'"
         >
           <TenantSwitcher
@@ -786,7 +786,7 @@ function onMaintenanceDismiss(): void {
         </span>
 
         <span
-          class="app-shell__header-tooltip"
+          class="app-shell__header-tooltip app-shell__header-tooltip--account"
           :data-tooltip="localeStore.locale === 'am' ? 'የተጠቃሚ መለያ' : 'User account'"
         >
           <UserMenu
@@ -988,6 +988,21 @@ function onMaintenanceDismiss(): void {
 .app-shell__header-tooltip:focus-within::after {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* The compact tenant/account controls sit at the trailing edge on mobile.
+   Anchor their tooltips to that edge instead of centering past the viewport. */
+.app-shell__header-tooltip--tenant::after,
+.app-shell__header-tooltip--account::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  transform: translateY(-2px);
+}
+.app-shell__header-tooltip--tenant:hover::after,
+.app-shell__header-tooltip--tenant:focus-within::after,
+.app-shell__header-tooltip--account:hover::after,
+.app-shell__header-tooltip--account:focus-within::after {
+  transform: translateY(0);
 }
 
 .app-shell {
