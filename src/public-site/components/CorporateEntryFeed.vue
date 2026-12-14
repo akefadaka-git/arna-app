@@ -12,7 +12,7 @@ export interface CorporateFeedGroup {
 }
 
 const props = defineProps<{ groups: readonly CorporateFeedGroup[]; locale: CorporateLocale }>();
-const visibleGroups = computed(() => props.groups.filter((group) => ['news', 'announcement', 'blog'].includes(group.type) && (group.entries.length > 0 || group.failed)).slice(0, 3));
+const visibleGroups = computed(() => props.groups.filter((group) => group.entries.length > 0 || group.failed));
 const directoryPath = (type: string): string => type === 'announcement' ? `/${props.locale}/announcements` : `/${props.locale}/${type}`;
 </script>
 
