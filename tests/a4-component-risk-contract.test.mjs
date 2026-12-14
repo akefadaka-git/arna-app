@@ -255,7 +255,7 @@ test('AppHeaderNavigation search chrome follows the shared Amharic or English ca
     assert.ok(source.includes(fragment), `missing shared shell behavior: ${fragment}`);
   }
   for (const label of [
-    'Dashboard', 'Documents', 'Shareholders', 'Wallets', 'Loans', 'Governance',
+    'Dashboard', 'Files', 'Shareholders', 'Wallets', 'Loans', 'Governance',
     'Search ARNA', 'Find an available module or page', 'Close search',
     'Search modules and pages…', 'No matching modules or pages', 'Applications',
     'Pages', 'Application list is temporarily unavailable.',
