@@ -30,3 +30,14 @@ test('translator reads locale reactively and exposes the shared app binding', as
   assert.match(source, /export function useAppTranslations\(\)/);
   assert.match(source, /return useTranslations\(\(\) => localeStore\.locale\)/);
 });
+
+test('shared shell search and language selector consume the common translator', async () => {
+  const headerNavigation = await readFile(new URL('../src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', import.meta.url), 'utf8');
+  const languageSelector = await readFile(new URL('../src/layouts/AppShell/LanguageSelector/LanguageSelector.vue', import.meta.url), 'utf8');
+  assert.match(headerNavigation, /useAppTranslations/);
+  assert.match(headerNavigation, /t\('shell\.search\.title'\)/);
+  assert.doesNotMatch(headerNavigation, /const labels = computed\(\(\) => localeStore\.locale === 'en'/);
+  assert.match(languageSelector, /useAppTranslations/);
+  assert.match(languageSelector, /t\('language\.amharic'\)/);
+  assert.match(languageSelector, /t\('language\.english'\)/);
+});
