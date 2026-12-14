@@ -158,6 +158,31 @@ export interface CalendarDashboardAppointment {
   readonly event?: CalendarEventRecord | null;
 }
 
+export interface CalendarDashboardNotification {
+  readonly id: string;
+  readonly event_key: string;
+  readonly priority: 'low' | 'normal' | 'high';
+  readonly title: { readonly am?: string; readonly en?: string };
+  readonly body: { readonly am?: string; readonly en?: string } | null;
+  readonly action_route_name: string | null;
+  readonly resource_ref: Readonly<Record<string, unknown>> | null;
+  readonly read_at: string | null;
+  readonly created_at: string | null;
+}
+
+export interface CalendarDashboardReminder {
+  readonly id: string;
+  readonly event_id: string;
+  readonly reminder_type: string;
+  readonly deliver_at: string;
+  readonly status: 'pending';
+  readonly title: string;
+  readonly all_day: boolean;
+  readonly starts_at: string | null;
+  readonly starts_on: string | null;
+  readonly timezone: string | null;
+}
+
 export interface CalendarDashboardRecord {
   readonly timezone: string;
   readonly window: { readonly from: string; readonly to: string };
@@ -173,7 +198,8 @@ export interface CalendarDashboardRecord {
   readonly project_milestones: readonly unknown[];
   readonly plan_checkpoints: readonly unknown[];
   readonly performance_checkpoints: readonly unknown[];
-  readonly reminders: readonly unknown[];
+  readonly reminders: readonly CalendarDashboardReminder[];
+  readonly notifications: readonly CalendarDashboardNotification[];
   readonly counts: {
     readonly by_category: Readonly<Record<string, number>>;
     readonly by_status: Readonly<Record<string, number>>;
