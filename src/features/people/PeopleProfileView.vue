@@ -344,8 +344,8 @@ onMounted(load);
         </section>
       </section>
       <section v-if="relationships || relationshipsLoading || documentsLoading || documents.length || documentError" class="people-profile__documents" aria-labelledby="people-documents-title">
-        <h2 id="people-documents-title">ሰነዶች እና ፋይሎች</h2>
-        <p v-if="documentsLoading" role="status">ሰነዶች በመጫን ላይ…</p>
+        <h2 id="people-documents-title">{{ tx('ሰነዶች እና ፋይሎች', 'Documents and files') }}</h2>
+        <p v-if="documentsLoading" role="status">{{ tx('ሰነዶች በመጫን ላይ…', 'Loading documents…') }}</p>
         <p v-if="documentError" class="people-profile__alert" role="alert">{{ documentError }}</p>
         <p v-if="documentSuccess" class="people-profile__success" role="status">{{ documentSuccess }}</p>
         <ul v-if="documents.length" class="people-profile__document-list">
@@ -354,23 +354,23 @@ onMounted(load);
               <strong>{{ document.display_name_am || document.display_name_en || document.original_name }}</strong>
               <p>{{ document.display_name_en || document.original_name }} · {{ document.mime_type || '—' }} · {{ formatFileSize(document.size) }}</p>
             </div>
-            <button type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">ከመዝገቡ ለይ</button>
+            <button type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">{{ tx('ከመዝገቡ ለይ', 'Unlink from record') }}</button>
           </li>
         </ul>
-        <p v-else-if="!documentsLoading && !documentError">ከዚህ ሰው መዝገብ ጋር የተገናኙ ሰነዶች የሉም።</p>
+        <p v-else-if="!documentsLoading && !documentError">{{ tx('ከዚህ ሰው መዝገብ ጋር የተገናኙ ሰነዶች የሉም።', 'No documents are linked to this person record.') }}</p>
         <form class="people-profile__document-form" @submit.prevent="attachDocument">
           <label>
-            <span>የነባር ፋይል መለያ (File ID)</span>
+            <span>{{ tx('የነባር ፋይል መለያ', 'Existing file ID') }}</span>
             <input v-model="fileIdDraft" name="file_id" type="number" min="1" step="1" inputmode="numeric" required />
           </label>
           <label>
-            <span>የሰነዱ ግንኙነት ወይም ማላቀቅ ምክንያት</span>
+            <span>{{ tx('የሰነዱ ግንኙነት ወይም ማላቀቅ ምክንያት', 'Reason for linking or unlinking the document') }}</span>
             <textarea v-model="documentReason" name="document_reason" minlength="8" maxlength="1000" required rows="2" />
           </label>
-          <button type="submit" :disabled="documentSaving">{{ documentSaving ? 'በመፈጸም ላይ…' : 'ነባር ፋይል አገናኝ' }}</button>
+          <button type="submit" :disabled="documentSaving">{{ documentSaving ? tx('በመፈጸም ላይ…', 'Working…') : tx('ነባር ፋይል አገናኝ', 'Link existing file') }}</button>
         </form>
       </section>
-      <p class="people-profile__note">የተጠቃሚ መለያ፣ ሥራ፣ የባለአክሲዮን ወይም የአስተዳደር ግንኙነቶች ከዚህ የሰው መለያ ተለይተው ይቆጣጠራሉ። የመዳረሻ ፈቃድ በAPI ይወሰናል።</p>
+      <p class="people-profile__note">{{ tx('የተጠቃሚ መለያ፣ ሥራ፣ የባለአክሲዮን ወይም የአስተዳደር ግንኙነቶች ከዚህ የሰው መለያ ተለይተው ይቆጣጠራሉ። የመዳረሻ ፈቃድ በAPI ይወሰናል።', 'User accounts, employment, shareholder and governance relationships are managed separately from this person profile. Access permissions are enforced by the API.') }}</p>
     </section>
   </main>
 </template>
