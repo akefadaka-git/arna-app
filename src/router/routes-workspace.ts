@@ -825,7 +825,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'governance/people/:bodyId/:membershipId',
         name: 'governance-person-profile',
         component: () => import('@/features/governance/GovernancePersonProfileView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { permission: 'governance.member.view' },
       },
       {
         path: 'governance/attendance-finance',
