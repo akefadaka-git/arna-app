@@ -19,6 +19,14 @@ test('visual public layout manager is registered behind the existing public-cont
   assert.match(editor, /data-testid="admin-public-layout-manager"/);
 });
 
+test('public layout editor locks unsupported header search off', () => {
+  assert.match(editor, /value\.header\.show_search = false/);
+  assert.match(editor, /Public header search is not available/);
+  assert.match(editor, /API rejects attempts to enable it/);
+  assert.doesNotMatch(editor, /v-model="draft\.header\.show_search"/);
+  assert.doesNotMatch(editor, /v-model="draft\.header\.show_search"[^>]*type="checkbox"/);
+});
+
 test('layout editor exposes visual regions, localized controls, responsive preview and governed lifecycle', () => {
   for (const contract of ['header', 'sidebar', 'footer', 'theme', 'components', 'Live preview', 'previewLocale', 'Add navigation item', 'Add sidebar group', 'Add footer column', 'Assign components to page', 'toggleTemplateComponent', 'moveItem', 'component.content.am.title', 'component.content.en.title', 'Save draft', 'Approve', 'Publish']) {
     assert.ok(editor.includes(contract), `missing layout manager capability: ${contract}`);
