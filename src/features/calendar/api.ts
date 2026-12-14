@@ -151,6 +151,36 @@ export interface CalendarOccurrenceRecord {
   readonly calendar_system?: 'gregorian' | 'ethiopian';
 }
 
+export interface CalendarDashboardAppointment {
+  readonly id: string;
+  readonly status: string;
+  readonly appointment_scope?: 'personal' | 'corporate';
+  readonly event?: CalendarEventRecord | null;
+}
+
+export interface CalendarDashboardRecord {
+  readonly timezone: string;
+  readonly window: { readonly from: string; readonly to: string };
+  readonly today: readonly CalendarEventRecord[];
+  readonly upcoming: readonly CalendarEventRecord[];
+  readonly overdue: readonly unknown[];
+  readonly appointments: readonly CalendarDashboardAppointment[];
+  readonly deadlines: readonly unknown[];
+  readonly invitations: readonly CalendarEventRecord[];
+  readonly pending_approvals: readonly unknown[];
+  readonly team_activity: readonly unknown[];
+  readonly department_activity: readonly unknown[];
+  readonly project_milestones: readonly unknown[];
+  readonly plan_checkpoints: readonly unknown[];
+  readonly performance_checkpoints: readonly unknown[];
+  readonly reminders: readonly unknown[];
+  readonly counts: {
+    readonly by_category: Readonly<Record<string, number>>;
+    readonly by_status: Readonly<Record<string, number>>;
+  };
+  readonly sources: Readonly<Record<string, { readonly available: boolean; readonly reason?: string }>>;
+}
+
 export interface CalendarPage<T> {
   readonly data: readonly T[];
   readonly current_page?: number;
@@ -193,6 +223,10 @@ function calendarFilterParams(filters: CalendarEventFilters): Record<string, str
 
 export function listCalendarEvents(filters: CalendarEventFilters): Promise<CalendarPage<CalendarEventRecord>> {
   return api.get<CalendarPage<CalendarEventRecord>>('/api/calendar/events', { params: calendarFilterParams(filters) });
+}
+
+export function listCalendarDashboard(filters: { readonly from: string; readonly to: string; readonly timezone: string }): Promise<CalendarDashboardRecord> {
+  return api.get<CalendarDashboardRecord>('/api/calendar/dashboard', { params: filters });
 }
 
 export function listTaskDeadlines(filters: CalendarEventFilters): Promise<readonly TaskDeadlineRecord[]> {
