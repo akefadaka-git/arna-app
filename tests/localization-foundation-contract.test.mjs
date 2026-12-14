@@ -46,8 +46,8 @@ test('People profile page content and validation follow the active Amharic or En
   assert.match(view, /Documents and files/);
   assert.match(view, /relationshipDomains = computed/);
   assert.match(view, /fields = computed/);
-  const untranslatedLines = view.split('\\n').filter((line) =>
-    /[\\u1200-\\u137F]/.test(line) && !line.includes('tx('));
+  const untranslatedLines = view.split('\n').filter((line) =>
+    /[\u1200-\u137F]/.test(line) && !line.includes('tx('));
   assert.deepEqual(untranslatedLines, [], 'People profile UI strings must be localized');
 });
 
