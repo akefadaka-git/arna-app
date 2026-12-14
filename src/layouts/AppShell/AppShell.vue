@@ -416,6 +416,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useLauncherStore } from '@/stores/launcher';
 import { useLauncherFetchState } from '@/features/launcher/service';
 import { useLocaleStore } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import type { SupportedLocale } from '@/stores/locale';
 import { saveLocalePreference } from '@/features/locale/api';
 
@@ -558,6 +559,7 @@ defineSlots<{
 const tenantStore = useTenantStore();
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
+const { t } = useAppTranslations();
 const launcherStore = useLauncherStore();
 const {
   ensureLoaded: ensurePlatformApplicationsLoaded,
@@ -751,7 +753,7 @@ function onMaintenanceDismiss(): void {
           <slot name="header-actions" />
         <span
           class="app-shell__header-tooltip"
-          :data-tooltip="localeStore.locale === 'am' ? 'ማሳወቂያዎች' : 'Notifications'"
+          :data-tooltip="t('shell.tooltip.notifications')"
         >
           <NotificationsBell
             :disabled="false"
@@ -762,7 +764,7 @@ function onMaintenanceDismiss(): void {
 
         <span
           class="app-shell__header-tooltip"
-          :data-tooltip="localeStore.locale === 'am' ? 'ቋንቋ' : 'Language'"
+          :data-tooltip="t('shell.tooltip.language')"
         >
           <LanguageSelector
             :labels="labels.languageSelector"
@@ -776,7 +778,7 @@ function onMaintenanceDismiss(): void {
 
         <span
           class="app-shell__header-tooltip app-shell__header-tooltip--tenant"
-          :data-tooltip="localeStore.locale === 'am' ? 'አክሲዮን ማኅበር ይቀይሩ' : 'Switch company'"
+          :data-tooltip="t('shell.tooltip.tenant')"
         >
           <TenantSwitcher
             :labels="labels.tenantSwitcher"
@@ -787,7 +789,7 @@ function onMaintenanceDismiss(): void {
 
         <span
           class="app-shell__header-tooltip app-shell__header-tooltip--account"
-          :data-tooltip="localeStore.locale === 'am' ? 'የተጠቃሚ መለያ' : 'User account'"
+          :data-tooltip="t('shell.tooltip.user')"
         >
           <UserMenu
             :items="userMenuItems"
