@@ -8,13 +8,13 @@ import ErrorPage from '@/components/patterns/ErrorPage';
 import AccessDeniedPage from '@/components/patterns/AccessDeniedPage';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 
-import { useAppTranslations } from '@/core/localization/useTranslations';
+import { useTranslations } from '@/core/localization/useTranslations';
 import { createErrorRouteLabels } from '@/router/error-labels';
 
 const SUPPORT_EMAIL = 'support@maalearna.com.et';
 const route = useRoute();
 const router = useRouter();
-const { t } = useAppTranslations();
+const { t } = useTranslations(() => route.query.locale === 'en' ? 'en' : 'am');
 const labels = computed(() => createErrorRouteLabels(t));
 
 type Variant = 'not-found' | 'maintenance' | 'access-denied' | 'server-error';
