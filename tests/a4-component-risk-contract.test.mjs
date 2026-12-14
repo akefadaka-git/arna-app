@@ -240,16 +240,20 @@ test('all SearchBar consumers provide a translated clear-button accessible name'
 test('AppHeaderNavigation search chrome follows the shared Amharic or English catalogue', () => {
   const source = read('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue');
   const messages = read('src/core/localization/messages.ts');
-  assert.match(source, /useLocaleStore/);
-  assert.match(source, /useAppTranslations/);
-  assert.match(source, /function displayLabel\\(item: SearchNavItem\\): string/);
-  assert.match(source, /DESTINATION_MESSAGE_KEYS/);
-  assert.match(source, /t\\('shell\\.search\\.title'\\)/);
-  assert.match(source, /function applicationLabel\\(application: LauncherApplication\\): string/);
-  assert.match(source, /resolvePlatformApplicationDestination\\(application\\.domain\\)/);
-  assert.match(source, /application\\.is_active && application\\.is_frontend_ready/);
-  assert.match(source, /item\\.keywords/);
-  assert.match(source, /window\\.location\\.assign\\(item\\.href\\)/);
+  for (const fragment of [
+    'useLocaleStore',
+    'useAppTranslations',
+    'function displayLabel(item: SearchNavItem): string',
+    'DESTINATION_MESSAGE_KEYS',
+    "t('shell.search.title')",
+    'function applicationLabel(application: LauncherApplication): string',
+    'resolvePlatformApplicationDestination(application.domain)',
+    'application.is_active && application.is_frontend_ready',
+    'item.keywords',
+    'window.location.assign(item.href)',
+  ]) {
+    assert.ok(source.includes(fragment), `missing shared shell behavior: ${fragment}`);
+  }
   for (const label of [
     'Dashboard', 'Documents', 'Shareholders', 'Wallets', 'Loans', 'Governance',
     'Search ARNA', 'Find an available module or page', 'Close search',
@@ -260,9 +264,11 @@ test('AppHeaderNavigation search chrome follows the shared Amharic or English ca
   ]) {
     assert.ok(messages.includes(label), `missing shared localized message: ${label}`);
   }
-  assert.doesNotMatch(source, /const labels = computed\\(\\(\\) => localeStore\\.locale === 'en'/);
-  assert.doesNotMatch(source, /aria-label="Search ARNA modules and pages"|>Search ARNA<|>No matching modules or pages/);
-  assert.doesNotMatch(source, /ARNA ይፈልጉ/);
+  assert.equal(source.includes("const labels = computed(() => localeStore.locale === 'en'"), false);
+  assert.equal(source.includes('aria-label="Search ARNA modules and pages"'), false);
+  assert.equal(source.includes('>Search ARNA<'), false);
+  assert.equal(source.includes('>No matching modules or pages'), false);
+  assert.equal(source.includes('ARNA ይፈልጉ'), false);
 });
 
 test('checkbox and Combobox pointer targets meet the compact-control minimum', () => {
