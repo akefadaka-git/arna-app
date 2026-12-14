@@ -90,18 +90,6 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
     objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
     objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
-    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
   ];
   const shareholderBodies = [
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),
