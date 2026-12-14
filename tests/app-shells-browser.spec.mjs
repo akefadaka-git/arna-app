@@ -99,11 +99,30 @@ for (const surface of surfaces) {
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
-      const dimensions = await page.evaluate(() => ({
-        viewport: document.documentElement.clientWidth,
-        document: document.documentElement.scrollWidth,
-      }));
-      expect(dimensions.document, surface.label + ' horizontal overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
+      const dimensions = await page.evaluate(() => {
+        const overflow = Array.from(document.querySelectorAll('body *')).map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            testId: element.getAttribute('data-testid'),
+            left: Math.round(rect.left * 100) / 100,
+            right: Math.round(rect.right * 100) / 100,
+            width: Math.round(rect.width * 100) / 100,
+          };
+        }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 16);
+        return {
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+          overflow,
+        };
+      });
+      expect(
+        dimensions.document,
+        surface.label + ' horizontal overflow at ' + viewport.width + 'px: ' + JSON.stringify(dimensions.overflow),
+      ).toBeLessThanOrEqual(dimensions.viewport + 1);
       const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
         const style = getComputedStyle(element);
         const cluster = element.querySelector('[data-testid="app-header-action-cluster"]');
@@ -232,6 +251,14 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
   test.skip(requestedSurface !== 'workspace', 'Capture the shared shell once on the Workspace host.');
   const widths = [320, 360, 390, 640, 768, 1024, 1280, 1440];
   await page.setViewportSize({ width: 390, height: 900 });
+  await page.route('**/api/locale', async (route) => {
+    const payload = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ locale: payload.locale }),
+    });
+  });
   await page.goto(`${baseUrl}?surface=workspace`);
   const header = page.getByTestId('app-header-root');
   await expect(header).toBeVisible();
