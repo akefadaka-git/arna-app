@@ -147,6 +147,23 @@ export const featureLabelEnglish: Readonly<Record<string, string>> = {
   'የምስክር ወረቀት ተግባራት': 'Certificate actions',
   'ምስክር ወረቀቱን ሰርዝ': 'Cancel certificate',
   'የብድር ዓይነት': 'Loan product',
+  'ብድሩን ጸድቅ': 'Approve loan',
+  'መስኮቱን ዝጋ': 'Close dialog',
+  'ምክንያት': 'Reason',
+  'አማራጭ። ከማጽደቁ ጋር ለኦዲት ዱካ የሚመዘገብ አጭር ማብራሪያ።': 'Optional. A short note recorded with the approval for the audit trail.',
+  'በማጽደቅ ላይ…': 'Approving…',
+  'ተወው': 'Cancel',
+  'ብድሩን ውድቅ አድርግ': 'Reject loan',
+  'የማይወገድ። ለምን ውድቅ እንደተደረገ ለማብራራት የሚያገለግል አጭር ማብራሪያ።': 'Required. A short explanation of why the loan was rejected.',
+  'ውድቅ በማድረግ ላይ…': 'Rejecting…',
+  'ምክንያት ያስፈልጋል።': 'A reason is required.',
+  'ብድሩን አስልፍ': 'Disburse loan',
+  'አማራጭ። ካልተሰጠ ለቦርሳው ግዴታ ነባሪ መግለጫ ይወሰዳል።': 'Optional. If omitted, the wallet obligation default description is used.',
+  'በማስለፍ ላይ…': 'Disbursing…',
+  'ብድሩን አጥፋ': 'Write off loan',
+  'ብድሩን ማጥፋት የማይመለስ ነው። ቀሪው ሂሳብ በሙሉ እንደ ኪሳራ ይመዘገባል። ከታች አማራጭ ምክንያት ይስጡ።': 'Writing off this loan is irreversible. The full outstanding balance will be recorded as a loss. Provide an optional reason below.',
+  'የማይወገድ። ለምን እንደተጣለ ለማብራራት የሚያገለግል አጭር ማብራሪያ።': 'Required. A short explanation of why the loan was written off.',
+  'በማጥፋት ላይ…': 'Writing off…',
 };
 
 /**
