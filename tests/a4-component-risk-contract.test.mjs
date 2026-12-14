@@ -244,7 +244,7 @@ test('AppHeaderNavigation search chrome follows the shared Amharic or English ca
     'useLocaleStore',
     'useAppTranslations',
     'function displayLabel(item: SearchNavItem): string',
-    'DESTINATION_MESSAGE_KEYS',
+    'resolveNavigationLabel',
     "t('shell.search.title')",
     'function applicationLabel(application: LauncherApplication): string',
     'resolvePlatformApplicationDestination(application.domain)',
