@@ -819,7 +819,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'governance/people',
         name: 'governance-people',
         component: () => import('@/features/governance/GovernancePeopleDirectoryView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { permission: 'governance.member.view' },
       },
       {
         path: 'governance/people/:bodyId/:membershipId',
