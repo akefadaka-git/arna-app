@@ -195,3 +195,13 @@ Target **WCAG 2.2 AA**:
 - **A5 — Deployment readiness:** no deployment is implied by this specification or by code commits.
 
 This specification changes the frontend visual and navigation experience only. It does not authorize backend permission changes, data migrations, production data mutation, SSO changes or deployment actions.
+
+
+## 13. Governance precedence clarification — 2026-12-14
+
+This section records the governing-document reconciliation without changing the frozen visual decisions in v2.0.
+
+- This specification is the sole active authority for ARNA frontend visual identity, theme, palette, typography, shell, navigation, responsive behavior and accessibility. Its **Light only** decision supersedes the conflicting light/dark/system-theme language in the older Master Strategy v1.2 and any earlier implementation guidance.
+- The Master Strategy v1.2 remains authoritative for programme scope, phase sequencing, owner approvals, risk acceptance, merge and release controls. It does not override the visual decisions frozen here.
+- A1 design freeze and A2 read-only repository reconciliation are distinct milestones. The A2 freeze statement in this document records completion of the original read-only reconciliation baseline; subsequent follow-up findings, CI evidence and governance actions remain tracked in the dated A2 reconciliation register and do not imply that unverified runtime, accessibility or production checks passed.
+- This clarification does not authorize A3 implementation, backend/API changes, permission changes, migrations, production data mutation, merges or deployment. Such actions remain subject to the separate approval gates and controls in the Master Strategy.
