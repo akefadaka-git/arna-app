@@ -350,7 +350,8 @@ export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
   certificatesColumnActions: 'ተግባራት',
   certificatesRowActionsAriaLabel: 'የምስክር ወረቀት ተግባራት',
   certificatesActionCancel: 'ምስክር ወረቀቱን ሰርዝ',
-};
+
+});;
 
 // =============================================================================
 // ShareholderForm

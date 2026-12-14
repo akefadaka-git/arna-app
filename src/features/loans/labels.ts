@@ -502,7 +502,8 @@ export const loanDetailViewLabels: LoanDetailViewLabels = {
   collateralTypeShareholding:   'የአክሲዮን ድርሻ',
   collateralStatusRegistered:   'የተመዘገበ',
   collateralStatusReleased:     'የተለቀቀ',
-};
+
+});;
 
 // =============================================================================
 // LoanApplicationFormLabels — the "new loan" dialog (CR-LW2)

@@ -62,8 +62,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(helper, /new Proxy\(labels/);
   assert.match(loans, /loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanProductListViewLabels: LoanProductListViewLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanDetailViewLabels: LoanDetailViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
 
   const objectBody = (source, declaration, closing) => {
     const declarationIndex = source.indexOf(declaration);
@@ -79,10 +81,12 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'const shared: LoanSharedLabels =', '\n};'),
     objectBody(loans, 'export const loanListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanProductListViewLabels:', '\n});'),
+    objectBody(loans, 'export const loanDetailViewLabels:', '\n});'),
   ];
   const shareholderBodies = [
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),
     objectBody(shareholders, 'export const shareClassListViewLabels:', '\n});'),
+    objectBody(shareholders, 'export const shareholderDetailViewLabels:', '\n});'),
   ];
   const sourceLabels = [...new Set([...loanBodies.flatMap(values), ...shareholderBodies.flatMap(values)].filter((value) => /[\u1200-\u137F]/.test(value)))];
   const englishMap = helper.slice(helper.indexOf('export const featureLabelEnglish'), helper.indexOf('\n};', helper.indexOf('export const featureLabelEnglish')));
