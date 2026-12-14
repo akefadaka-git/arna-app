@@ -7,6 +7,7 @@ export interface LanguageSelectorLabels {
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLocaleStore, isSupportedLocale } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import type { SupportedLocale } from '@/stores/locale';
 
 interface Props {
@@ -20,11 +21,10 @@ const emit = defineEmits<{
 }>();
 
 const locale = useLocaleStore();
+const { t } = useAppTranslations();
 const targetLocale = computed<SupportedLocale>(() => locale.locale === 'am' ? 'en' : 'am');
-const targetName = computed(() => locale.locale === 'am' ? 'ወደ እንግሊዝኛ ቀይር' : 'Switch to Amharic');
-const accessibleName = computed(() => locale.locale === 'am'
-  ? 'AM — ወደ እንግሊዝኛ ቀይር'
-  : 'EN — Switch to Amharic');
+const targetName = computed(() => locale.locale === 'am' ? `ወደ ${t('language.english')} ቀይር` : `Switch to ${t('language.amharic')}`);
+const accessibleName = computed(() => `${locale.locale.toUpperCase()} — ${targetName.value}`);
 
 function toggleLanguage(): void {
   if (props.disabled || !isSupportedLocale(targetLocale.value)) return;
