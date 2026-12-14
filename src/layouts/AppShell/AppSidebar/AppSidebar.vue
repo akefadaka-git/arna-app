@@ -299,6 +299,9 @@ let __arnaSidebarIdCounter = 0;
 import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useLocaleStore } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
+import { resolveNavigationLabel } from '@/core/localization/navigation';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import type { IconName } from '@/components/primitives/BaseIcon';
 
@@ -331,6 +334,8 @@ const props = withDefaults(defineProps<Props>(), {
 // Auth store
 // -----------------------------------------------------------------------------
 const auth = useAuthStore();
+const localeStore = useLocaleStore();
+const { t } = useAppTranslations();
 const route = useRoute();
 const router = useRouter();
 
@@ -353,6 +358,10 @@ const router = useRouter();
  */
 function iconName(value: string): IconName {
   return value as IconName;
+}
+
+function localizedLabel(item: NavItem | NavLeaf): string {
+  return resolveNavigationLabel(item.id, item.label, localeStore.locale, t);
 }
 
 // -----------------------------------------------------------------------------
@@ -576,7 +585,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             :aria-expanded="groupToggleAriaExpanded(item.id)"
             :aria-controls="groupToggleAriaControls(item.id)"
             :aria-disabled="groupToggleAriaDisabled()"
-            :aria-label="collapsed ? item.label : undefined"
+            :aria-label="collapsed ? localizedLabel(item) : undefined"
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
           >
@@ -587,7 +596,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
             />
-            <span class="app-sidebar__label">{{ item.label }}</span>
+            <span class="app-sidebar__label">{{ localizedLabel(item) }}</span>
             <BaseIcon
               v-if="!collapsed"
               name="chevron-down"
@@ -612,7 +621,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               <RouterLink
                 class="app-sidebar__link"
                 :to="child.to"
-                :aria-label="leafAriaLabel(child.label)"
+                :aria-label="leafAriaLabel(localizedLabel(child))"
                 data-testid="app-sidebar-leaf-link"
               >
                 <BaseIcon
@@ -622,7 +631,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
                   class="app-sidebar__icon"
                   data-testid="app-sidebar-icon"
                 />
-                <span class="app-sidebar__label">{{ child.label }}</span>
+                <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
               </RouterLink>
             </li>
           </ul>
@@ -635,7 +644,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
           <RouterLink
             class="app-sidebar__link"
             :to="item.to"
-            :aria-label="leafAriaLabel(item.label)"
+            :aria-label="leafAriaLabel(localizedLabel(item))"
             data-testid="app-sidebar-leaf-link"
           >
             <BaseIcon
