@@ -103,6 +103,7 @@ function cloneConfig(config: PublicLayoutConfig): LayoutDraft {
   }
   value.header.show_brand = true;
   value.header.sticky = false;
+  value.header.show_search = false;
   value.header.navigation = (value.header.navigation ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } }));
   value.sidebar.groups = (value.sidebar.groups ?? []).map((group) => ({ ...group, title: { am: group.title?.am ?? '', en: group.title?.en ?? '' }, links: (group.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
   value.footer.columns = (value.footer.columns ?? []).map((column) => ({ ...column, title: { am: column.title?.am ?? '', en: column.title?.en ?? '' }, links: (column.links ?? []).map((link) => ({ ...link, visible: link.visible ?? true, label: { am: link.label?.am ?? '', en: link.label?.en ?? '' } })) }));
@@ -345,7 +346,7 @@ watch([previewLocale, templateRoute], () => {
             <p class="layout-manager__locked" role="note">The public corporate header is intentionally non-sticky to preserve page context and avoid covering content while scrolling.</p>
             <p class="layout-manager__locked" role="note">Corporate brand is mandatory and uses the shared ARNA brand component on every public page.</p>
             <label><input v-model="draft.header.show_locale_switcher" type="checkbox"> Show language switcher</label>
-            <p class="layout-manager__hint">Search controls remain disabled until a published public search service is available.</p>
+            <p class="layout-manager__locked" role="note">Public header search is not available. It is locked off in the editor and the API rejects attempts to enable it until a public search service is implemented.</p>
             <div v-for="(item, index) in draft.header.navigation" :key="item.id" class="layout-manager__item">
               <div class="layout-manager__item-head"><strong>Navigation item {{ index + 1 }}</strong><div><button type="button" :disabled="index === 0" @click="moveLink(draft.header.navigation, index, -1)">↑</button><button type="button" :disabled="index === draft.header.navigation.length - 1" @click="moveLink(draft.header.navigation, index, 1)">↓</button><button type="button" @click="draft.header.navigation.splice(index, 1)">Remove</button></div></div>
               <div class="layout-manager__fields"><label>Amharic label<input v-model="item.label.am"></label><label>English label<input v-model="item.label.en"></label><label class="layout-manager__wide">Destination<input v-model="item.href" placeholder="/about"></label><label><input v-model="item.visible" type="checkbox"> Visible</label></div>
