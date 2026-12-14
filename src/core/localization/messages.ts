@@ -75,8 +75,23 @@ const en = {
   'shell.tooltip.user': 'User account',
   'footer.copyrightTemplate': '© 2016 - {year} Maale Arna Share Company. All rights reserved.',
   'footer.legal': 'Legal information',
-  'footer.support': 'Support'
-} as const;
+  'footer.support': 'Support',
+  'shell.skipToContent': 'Skip to main content',
+  'shell.mobileMenu': 'Open navigation menu',
+  'shell.userMenu': 'User menu',
+  'shell.notifications': 'Notifications',
+  'shell.notifications.unread': 'Notifications, {count} unread',
+  'shell.notifications.disabled': 'Notifications are coming soon',
+  'shell.languageSelector': 'Select language',
+  'shell.languageSaveError': 'Your language preference could not be saved. Please try again.',
+  'shell.tenantSwitcher': 'Select company',
+  'shell.sidebar': 'Main navigation',
+  'shell.drawer': 'Navigation menu',
+  'shell.drawer.close': 'Close navigation menu',
+  'user.profile': 'Profile',
+  'user.preferences': 'Preferences',
+  'user.security': 'Security',
+  'user.logout': 'Sign out'} as const;
 
 const am = {
   'app.workspace': 'ወርክስፔስ',
@@ -146,8 +161,23 @@ const am = {
   'shell.tooltip.user': 'የተጠቃሚ መለያ',
   'footer.copyrightTemplate': '© 2016 - {year} ማሌ ዓርና አክሲዮን ማኅበር፥ መብቱ የተጠበቀ ነው።',
   'footer.legal': 'ሕጋዊ መረጃ',
-  'footer.support': 'ድጋፍ'
-} as const;
+  'footer.support': 'ድጋፍ',
+  'shell.skipToContent': 'ወደ ዋና ይዘት ዝለል',
+  'shell.mobileMenu': 'የማውጫ ዝርዝር ክፈት',
+  'shell.userMenu': 'የተጠቃሚ ምናሌ',
+  'shell.notifications': 'ማሳወቂያዎች',
+  'shell.notifications.unread': 'ማሳወቂያዎች፣ {count} ያልተነበዩ',
+  'shell.notifications.disabled': 'ማሳወቂያዎች በቅርቡ ይመጣሉ',
+  'shell.languageSelector': 'ቋንቋ ይምረጡ',
+  'shell.languageSaveError': 'የቋንቋ ምርጫዎን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።',
+  'shell.tenantSwitcher': 'ተቋም ይምረጡ',
+  'shell.sidebar': 'ዋና ዳሰሳ',
+  'shell.drawer': 'የማውጫ ዝርዝር',
+  'shell.drawer.close': 'የማውጫ ዝርዝር ዝጋ',
+  'user.profile': 'የግል መረጃ',
+  'user.preferences': 'የግል ምርጫዎች',
+  'user.security': 'ደህንነት',
+  'user.logout': 'ውጣ'} as const;
 
 export type CoreMessageKey = keyof typeof en;
 
