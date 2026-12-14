@@ -360,6 +360,11 @@ const displayEmail = computed<string>(() => {
 const triggerTitle = computed(() =>
   displayEmail.value ? `${displayName.value} · ${displayEmail.value}` : displayName.value,
 );
+const triggerAriaLabel = computed(() =>
+  displayName.value
+    ? `${props.labels.triggerAriaLabel}: ${displayName.value}`
+    : props.labels.triggerAriaLabel,
+);
 
 // -----------------------------------------------------------------------------
 // Menu open state (single-instance controlled state)
@@ -478,7 +483,7 @@ function onMenuSelect(key: string): void {
           :aria-haspopup="ariaHaspopup"
           :aria-expanded="ariaExpanded"
           :aria-controls="ariaControls"
-          :aria-label="labels.triggerAriaLabel"
+          :aria-label="triggerAriaLabel"
           :title="triggerTitle || labels.triggerAriaLabel"
           data-testid="user-menu-trigger"
           @click="toggle"
