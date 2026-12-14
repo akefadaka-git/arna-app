@@ -44,3 +44,32 @@ test('workspace clearly communicates that messages are stored but model executio
   assert.match(workspace, /execution: \{ status: string \}/);
   assert.doesNotMatch(workspace, /fetch\(['"]https?:|axios\.create|openai|anthropic|gemini/i);
 });
+
+test('conversation history uses localized labels, counts and localized timestamps', () => {
+  assert.match(workspace, /history: 'Conversation history'/);
+  assert.match(workspace, /history: 'የውይይት ታሪክ'/);
+  assert.match(workspace, /new Intl\.NumberFormat\(/);
+  assert.match(workspace, /formatDateTime\(item\.updated_at\)/);
+  assert.match(workspace, /<time :datetime="item\.updated_at">/);
+});
+
+test('Amharic dates use the Ethiopic calendar and Addis Ababa timezone with a safe locale fallback', () => {
+  assert.match(workspace, /am-ET-u-ca-ethiopic/);
+  assert.match(workspace, /timeZone: 'Africa\/Addis_Ababa'/);
+  assert.match(workspace, /new Intl\.DateTimeFormat\(isEnglish\.value \? 'en-ET' : 'am-ET', options\)/);
+});
+
+test('message roles and timestamps are localized without altering stored message content', () => {
+  assert.match(workspace, /function formatMessageRole\(role: Message\['role'\]\)/);
+  assert.match(workspace, /formatMessageRole\(message\.role\)/);
+  assert.match(workspace, /formatDateTime\(message\.created_at\)/);
+  assert.match(workspace, /<p>\{\{ message\.content \}\}<\/p>/);
+});
+
+test('evidence presentation clearly states that no authorized evidence is attached yet', () => {
+  assert.match(workspace, /evidenceTitle: 'Evidence and sources'/);
+  assert.match(workspace, /evidenceTitle: 'ማስረጃና ምንጮች'/);
+  assert.match(workspace, /No authorized evidence is attached to this conversation/);
+  assert.match(workspace, /የተፈቀደ ማስረጃ አልተያያዘም/);
+  assert.doesNotMatch(workspace, /evidence\.url|source_url|window\.open\(/);
+});
