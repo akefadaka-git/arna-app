@@ -243,16 +243,16 @@ test('AppHeaderNavigation search chrome follows the active Amharic or English lo
   assert.match(source, /useLocaleStore/);
   assert.match(source, /useAppTranslations/);
   assert.match(source, /resolveNavigationLabel/);
-  assert.match(source, /function displayLabel\\(item: SearchNavItem\\): string/);
-  assert.match(source, /resolveNavigationLabel\\(item\\.id, item\\.label, localeStore\\.locale, t\\)/);
+  assert.match(source, /function displayLabel\(item: SearchNavItem\): string/);
+  assert.match(source, /resolveNavigationLabel\(item\.id, item\.label, localeStore\.locale, t\)/);
   for (const label of ["'nav.dashboard': 'Dashboard'", "'nav.files': 'Files'", "'nav.shareholders': 'Shareholders'", "'nav.wallets': 'Wallets'", "'nav.loans': 'Loans'", "'nav.governance': 'Governance'"]) {
     assert.ok(messages.includes(label), `missing shared English navigation message: ${label}`);
   }
-  assert.match(source, /function applicationLabel\\(application: LauncherApplication\\): string/);
-  assert.match(source, /resolvePlatformApplicationDestination\\(application\\.domain\\)/);
-  assert.match(source, /application\\.is_active && application\\.is_frontend_ready/);
-  assert.match(source, /item\\.keywords/);
-  assert.match(source, /window\\.location\\.assign\\(item\\.href\\)/);
+  assert.match(source, /function applicationLabel\(application: LauncherApplication\): string/);
+  assert.match(source, /resolvePlatformApplicationDestination\(application\.domain\)/);
+  assert.match(source, /application\.is_active && application\.is_frontend_ready/);
+  assert.match(source, /item\.keywords/);
+  assert.match(source, /window\.location\.assign\(item\.href\)/);
   for (const key of [
     "'shell.search.title': 'Search ARNA'",
     "'shell.search.description': 'Find an available module or page'",
