@@ -21,7 +21,7 @@ const emit = defineEmits<{
 
 const locale = useLocaleStore();
 const targetLocale = computed<SupportedLocale>(() => locale.locale === 'am' ? 'en' : 'am');
-const targetName = computed(() => locale.locale === 'am' ? 'English' : 'አማርኛ');
+const targetName = computed(() => locale.locale === 'am' ? 'ወደ እንግሊዝኛ ቀይር' : 'Switch to Amharic');
 
 function toggleLanguage(): void {
   if (props.disabled || !isSupportedLocale(targetLocale.value)) return;
