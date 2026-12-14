@@ -77,7 +77,7 @@ test('shared header uses the approved four-row identity composition and locale-a
   assert.ok(language.includes('@click="toggleLanguage"'));
   assert.ok(shellLayout.includes('PlatformAccessLinks variant="sidebar"'));
   assert.ok(shellLayout.includes('PlatformAccessLinks variant="footer"'));
-});;
+});
 
 test('public language control exposes locale-aware accessible action and flag', () => {
   const header = read('src/layouts/PublicSiteHeader.vue');
