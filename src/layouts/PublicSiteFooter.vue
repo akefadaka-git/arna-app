@@ -16,11 +16,13 @@ const props = withDefaults(defineProps<{
   copyright?: Partial<Record<CorporateLocale, string>>;
   socialLinks?: readonly PublicLayoutLink[];
   showSocial?: boolean;
+  showContact?: boolean;
 }>(), {
   columns: () => [],
   copyright: () => ({}),
   socialLinks: () => [],
   showSocial: false,
+  showContact: false,
 });
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
   return value?.[props.locale] || '';
@@ -46,6 +48,7 @@ function isInternal(href: string): boolean {
     <nav v-if="visibleSocialLinks.length" class="public-site-layout__social" :aria-label="locale === 'am' ? 'ማኅበራዊ ሚዲያ' : 'Social media links'">
       <a v-for="item in visibleSocialLinks" :key="item.id" :href="publicHref(item)" target="_blank" rel="noopener noreferrer" :aria-label="label(item.label)">{{ label(item.label) }}</a>
     </nav>
+    <RouterLink v-if="showContact" class="public-site-layout__footer-contact" :to="`/${locale}/contact`">{{ locale === 'am' ? 'ያግኙን' : 'Contact' }}</RouterLink>
     <nav :aria-label="locale === 'am' ? 'የግርጌ አሰሳ' : 'Footer navigation'">
       <RouterLink to="/legal">{{ locale === 'am' ? 'ሕጋዊ መረጃ' : 'Legal information' }}</RouterLink>
       <span aria-hidden="true">·</span>
