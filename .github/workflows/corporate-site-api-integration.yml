@@ -1,0 +1,103 @@
+name: Corporate website exact-SHA App and API integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/public-site/**"
+      - "src/layouts/PublicSite*.vue"
+      - "src/features/public-site/**"
+      - "tests/corporate-a3-def-corp-contract.test.mjs"
+      - "package.json"
+      - ".github/workflows/corporate-site-api-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  API_CONTRACT_SHA: 22451db5a6511cda76ac7314b8dc942f390e98cb
+
+jobs:
+  corporate-app-api:
+    name: Exact App/API corporate contract pair
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - name: Resolve and check out exact App revision
+        id: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${GITHUB_EVENT_PULL_REQUEST_HEAD_SHA:-$GITHUB_SHA}"
+          [[ "$target" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$target" >> "$GITHUB_OUTPUT"
+        env:
+          GITHUB_EVENT_PULL_REQUEST_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.app.outputs.sha }}
+          persist-credentials: false
+      - name: Assert exact App SHA
+        run: test "$(git rev-parse HEAD)" = "${{ steps.app.outputs.sha }}"
+      - name: Check out immutable API contract SHA
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_CONTRACT_SHA }}
+          path: api-contract
+          persist-credentials: false
+      - name: Assert exact API SHA
+        run: test "$(git -C api-contract rev-parse HEAD)" = "$API_CONTRACT_SHA"
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, filter, hash, iconv, json, libxml, mbstring, openssl, pcre, pdo_sqlite, session, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+      - name: Install API dependencies
+        working-directory: api-contract
+        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Run corporate API route, seeder and media safety regressions
+        working-directory: api-contract
+        run: vendor/bin/phpunit tests/Feature/CorporateSitePublishingTest.php
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install App dependencies
+        run: npm ci
+      - name: Run corporate App contract tests
+        run: npm run test:corporate-a3-contract
+      - name: Build exact App public website
+        run: npm run build:public
+      - name: Record exact-SHA pair evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          {
+            echo "app_sha=${{ steps.app.outputs.sha }}"
+            echo "api_sha=$API_CONTRACT_SHA"
+            echo "app_checked_out_sha=$(git rev-parse HEAD)"
+            echo "api_checked_out_sha=$(git -C api-contract rev-parse HEAD)"
+          } > artifacts/corporate-app-api-exact-sha.txt
+      - name: Upload exact-SHA corporate integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-corporate-app-api-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
