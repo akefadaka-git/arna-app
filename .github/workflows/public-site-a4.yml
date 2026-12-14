@@ -10,6 +10,11 @@ on:
       - "public/.htaccess"
       - "src/public-site/**"
       - "src/layouts/PublicSiteHeader.vue"
+      - "src/layouts/PublicSiteLayout.vue"
+      - "src/public-site/components/CorporateHomeNavigation.vue"
+      - "src/public-site/components/CorporatePageNavigation.vue"
+      - "src/public-site/components/CorporateEntryFeed.vue"
+      - "tests/corporate-a3-def-corp-contract.test.mjs"
       - "src/layouts/PublicSiteFooter.vue"
       - "src/features/public-site/**"
       - "src/router/pages/AdminCorporateSiteRoute.vue"
@@ -74,6 +79,8 @@ jobs:
         run: npm run test:public-build-smoke
       - name: Verify structured bilingual CMS editor and lifecycle controls
         run: npm run test:public-cms-admin-lifecycle
+      - name: Verify corporate A3 navigation, feed and layout contracts
+        run: npm run test:corporate-a3-contract
       - name: Install Chromium for public browser checks
         run: npx playwright install --with-deps chromium
       - name: Verify public routes, responsive behavior and WCAG 2.2 accessibility
