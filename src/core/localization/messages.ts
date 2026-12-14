@@ -41,7 +41,7 @@ const en = {
   'state.notFound': 'The requested page could not be found.',
   'state.required': 'This field is required.',
   'language.amharic': 'Amharic',
-  'language.english': 'እንግሊዝኛ',
+  'language.english': 'English',
   'language.change': 'Change language',
   'shell.breadcrumb': 'Breadcrumb',
   'shell.search': 'Search ARNA',
@@ -65,6 +65,15 @@ const en = {
   'nav.myWallet': 'My wallet',
   'nav.myLoans': 'My loans',
   'nav.page': 'Page',
+  'nav.executiveOverview': 'Executive overview',
+  'nav.governanceProxies': 'Proxy verification',
+  'nav.calendar': 'Calendar',
+  'nav.myProxies': 'My proxies',
+  'nav.finance': 'Finance',
+  'shell.tooltip.notifications': 'Notifications',
+  'shell.tooltip.language': 'Language',
+  'shell.tooltip.tenant': 'Switch company',
+  'shell.tooltip.user': 'User account'
 } as const;
 
 const am = {
@@ -101,7 +110,7 @@ const am = {
   'state.notFound': 'የተጠየቀው ገጽ አልተገኘም።',
   'state.required': 'ይህ መስክ መሞላት አለበት።',
   'language.amharic': 'አማርኛ',
-  'language.english': 'English',
+  'language.english': 'እንግሊዝኛ',
   'language.change': 'ቋንቋ ቀይር',
   'shell.breadcrumb': 'የገጽ አቅጣጫ',
   'shell.search': 'ዓርና ይፈልጉ',
@@ -124,8 +133,16 @@ const am = {
   'nav.myCertificates': 'የእኔ ሰርተፍኬቶች',
   'nav.myWallet': 'የእኔ የኪስ ቦርሳ',
   'nav.myLoans': 'የእኔ ብድሮች',
-  'nav.page': 'ገጽ'
-} as const;
+  'nav.page': 'ገጽ',
+  'nav.executiveOverview': 'የአስፈጻሚ አጠቃላይ እይታ',
+  'nav.governanceProxies': 'የውክልና ማረጋገጫ',
+  'nav.calendar': 'የቀን መቁጠሪያ',
+  'nav.myProxies': 'ውክልናዎቼ',
+  'nav.finance': 'ፋይናንስ',
+  'shell.tooltip.notifications': 'ማሳወቂያዎች',
+  'shell.tooltip.language': 'ቋንቋ',
+  'shell.tooltip.tenant': 'አክሲዮን ማኅበር ይቀይሩ',
+  'shell.tooltip.user': 'የተጠቃሚ መለያ'} as const;
 
 export type CoreMessageKey = keyof typeof en;
 
