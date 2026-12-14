@@ -557,6 +557,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'communications',
         name: 'communications',
         component: () => import('@/features/communications/CommunicationHubView.vue'),
+        meta: { permission: 'notifications.view' },
       },
 
       // -----------------------------------------------------------------------
