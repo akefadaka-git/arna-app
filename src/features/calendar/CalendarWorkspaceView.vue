@@ -621,19 +621,19 @@ onMounted(refresh);
       <label class="calendar-workspace__all-day"><input v-model="allDay" type="checkbox" /> {{ tx('ሙሉ ቀን የሚቆይ ቀጠሮ', 'All-day event') }}</label>
       <div class="calendar-workspace__time-grid">
         <fieldset class="calendar-workspace__date-field">
-          <legend>መጀመሪያ</legend>
+          <legend>{{ tx('መጀመሪያ', 'Start') }}</legend>
           <template v-if="calendarSystem === 'ethiopic'">
             <div class="calendar-workspace__ethiopic-date">
-              <label>ዓመት<input v-model.number="startEthiopicDate.year" type="number" min="1" required /></label>
-              <label>ወር<select v-model.number="startEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
-              <label>ቀን<input v-model.number="startEthiopicDate.day" type="number" min="1" max="30" required /></label>
+              <label>{{ tx('ዓመት', 'Year') }}<input v-model.number="startEthiopicDate.year" type="number" min="1" required /></label>
+              <label>{{ tx('ወር', 'Month') }}<select v-model.number="startEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
+              <label>{{ tx('ቀን', 'Day') }}<input v-model.number="startEthiopicDate.day" type="number" min="1" max="30" required /></label>
             </div>
           </template>
-          <label v-else>ቀን<input v-model="startGregorianDate" type="date" required /></label>
-          <label v-if="!allDay">ሰዓት<input v-model="startTime" type="time" required /></label>
+          <label v-else>{{ tx('ቀን', 'Date') }}<input v-model="startGregorianDate" type="date" required /></label>
+          <label v-if="!allDay">{{ tx('ሰዓት', 'Time') }}<input v-model="startTime" type="time" required /></label>
         </fieldset>
         <fieldset class="calendar-workspace__date-field">
-          <legend>መጨረሻ</legend>
+          <legend>{{ tx('መጨረሻ', 'End') }}</legend>
           <template v-if="calendarSystem === 'ethiopic'">
             <div class="calendar-workspace__ethiopic-date">
               <label>ዓመት<input v-model.number="endEthiopicDate.year" type="number" min="1" required /></label>
@@ -645,10 +645,10 @@ onMounted(refresh);
           <label v-if="!allDay">ሰዓት<input v-model="endTime" type="time" required /></label>
         </fieldset>
       </div>
-      <label v-if="allDay">ድግግሞሽ
+      <label v-if="allDay">{{ tx('ድግግሞሽ', 'Recurrence') }}
         <select v-model="recurrenceFrequency">
-          <option value="none">አንድ ጊዜ</option>
-          <option value="daily">በየቀኑ</option>
+          <option value="none">{{ tx('አንድ ጊዜ', 'Once') }}</option>
+          <option value="daily">{{ tx('በየቀኑ', 'Daily') }}</option>
           <option value="weekly">በየሳምንቱ</option>
           <option value="monthly">በየወሩ</option>
           <option value="yearly">በየዓመቱ</option>
