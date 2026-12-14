@@ -8,6 +8,8 @@ on:
       - "src/layouts/PublicSite*.vue"
       - "src/features/public-site/**"
       - "tests/corporate-a3-def-corp-contract.test.mjs"
+      - "src/router/pages/AdminPublicLayoutManagerRoute.vue"
+      - "tests/public-layout-manager-contract.test.mjs"
       - "package.json"
       - ".github/workflows/corporate-site-api-integration.yml"
   workflow_dispatch:
@@ -16,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  API_CONTRACT_SHA: e56f03e467076c2e0fe58b00659db899f51650f4
+  API_CONTRACT_SHA: c63da56cf88754961f8e57092032e1df3631431a
 
 jobs:
   corporate-app-api:
