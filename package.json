@@ -38,6 +38,7 @@
     "preview": "vite preview",
     "test:public-build-smoke": "node --test tests/public-build-smoke.test.mjs",
     "test:public-cms-admin-lifecycle": "node --test tests/public-cms-admin-lifecycle.test.mjs",
+    "test:corporate-a3-contract": "node --test tests/corporate-a3-def-corp-contract.test.mjs",
     "test:brand-palette-contract": "node --test tests/brand-palette-contract.test.mjs",
     "test:design-system-theme-contract": "node --test tests/design-system-theme-contract.test.mjs",
     "test:design-system-font-assets": "node --test tests/design-system-font-assets-contract.test.mjs",
