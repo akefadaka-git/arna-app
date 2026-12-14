@@ -318,3 +318,14 @@ The next decision is to review and approve the Phase 1 Design System 2.0 specifi
 ---
 
 **END OF APPROVED STRATEGY v1.2**
+
+
+## 2A. Current design authority and supersession notice — 14 December 2026
+
+The frontend visual and interaction baseline is governed by **ARNA Design Specification v2.0 — Light Fusion** (`docs/ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md`). That specification is the current and exclusive authority for visual identity, theme, palette, typography, application shells, navigation, responsive behavior and accessibility across the five frontend surfaces.
+
+Accordingly, the light/dark theme, operating-system theme preference and theme-selector requirements stated in this v1.2 strategy are superseded for current ARNA frontend implementation. ARNA v2.0 is **Light only**. The older statements remain historical context and must not be used to reintroduce dark mode, system theme switching or the superseded palette.
+
+This v1.2 strategy continues to govern programme scope, architecture preservation, phase sequencing, owner authorization, risk acceptance, merge, deployment and release controls. The newer design specification does not override those governance controls. In particular, a frozen A1 design baseline or a completed read-only A2 assessment does not itself authorize A3 implementation. A3 work requires the applicable separate Owner authorization and must follow the frozen v2.0 visual authority.
+
+A1 design freeze, Phase 0 baseline assessment and subsequent A2 repository-wide reconciliation are separate evidence milestones. Follow-up CI runs, unverified runtime audits, unresolved branch-protection settings and other A2 findings must remain explicitly recorded; they must not be represented as verified or complete until evidence supports that status.
