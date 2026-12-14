@@ -303,17 +303,21 @@
 
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AuthLayout from '@/features/auth/AuthLayout';
 import ForgotPasswordForm from '@/features/auth/ForgotPasswordForm';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { forgotPasswordFormLabels } from '@/router/auth-labels';
+import { createForgotPasswordFormLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const forgotPasswordFormLabels = computed(() => createForgotPasswordFormLabels(t));
 
 // -----------------------------------------------------------------------------
 // Page title suffix
