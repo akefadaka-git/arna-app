@@ -1708,6 +1708,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     icon: 'calendar-days',
     permission: 'calendar.view',
   },
+  {
+    id: 'ai-workspace',
+    label: 'ዓርና አይ',
+    to: '/ai',
+    icon: 'sparkles',
+    permission: 'ai.conversation.use',
+  },
 ];
 
 /**
