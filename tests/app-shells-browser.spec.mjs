@@ -309,3 +309,53 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
   }
 });
 
+
+
+for (const surface of surfaces) {
+  test(`mounted ${surface.label} AppShell opens an accessible mobile drawer and restores focus on close`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}?surface=${surface.key}`);
+    await expect(page.getByTestId('app-shell-root')).toBeVisible();
+
+    const toggle = page.getByTestId('app-header-mobile-toggle');
+    const drawer = page.getByTestId('app-mobile-drawer-root');
+    const close = page.getByTestId('app-mobile-drawer-close');
+    const previousOverflow = await page.evaluate(() => document.body.style.overflow);
+
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveAttribute('open', '');
+    await expect(drawer).toHaveRole('dialog');
+    await expect(close).toBeVisible();
+    await expect(drawer.getByTestId('app-mobile-drawer-body')).toBeVisible();
+    await expect(drawer.getByRole('link').first(), `${surface.label} drawer should expose permission-filtered navigation`).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    // Capture the settled modal, not the first animation frame.
+    await drawer.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) =>
+        animation.finished.catch(() => undefined),
+      ));
+    });
+    const drawerBounds = await drawer.boundingBox();
+    expect(drawerBounds?.width ?? 0, 'mobile drawer must render at its intended sidebar width').toBeGreaterThan(200);
+
+    const screenshotDirectory = 'artifacts/visual-review/app-shell-mobile-drawer';
+    mkdirSync(screenshotDirectory, { recursive: true });
+    await page.screenshot({
+      path: `${screenshotDirectory}/${surface.key}-390-open.png`,
+      fullPage: true,
+    });
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('body')).toHaveCSS('overflow', previousOverflow || 'visible');
+
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await close.click();
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+}
