@@ -92,9 +92,11 @@ test('legal chrome is resolved through the shared locale service without transla
   const legalContent = await readFile(new URL('../src/router/legal-content.ts', import.meta.url), 'utf8');
   assert.match(legalLabels, /createLegalCenterPageLabels/);
   assert.match(legalLabels, /createLegalDocumentPageLabels/);
-  assert.match(legalCenter, /useAppTranslations/);
+  assert.match(legalCenter, /useTranslations/);
+  assert.match(legalCenter, /route\.query\.locale === 'en'/);
   assert.match(legalCenter, /createLegalCenterPageLabels\(t\)/);
-  assert.match(legalDocument, /useAppTranslations/);
+  assert.match(legalDocument, /useTranslations/);
+  assert.match(legalDocument, /route\.query\.locale === 'en'/);
   assert.match(legalDocument, /createLegalDocumentPageLabels\(t\)/);
   assert.match(legalContent, /export const legalDocuments/);
   assert.doesNotMatch(legalContent, /useAppTranslations|createLegalDocumentPageLabels/);
@@ -104,7 +106,8 @@ test('shared error routes localize presentation while preserving diagnostic and 
   const errorLabels = await readFile(new URL('../src/router/error-labels.ts', import.meta.url), 'utf8');
   const errorRoute = await readFile(new URL('../src/router/pages/ErrorRoute.vue', import.meta.url), 'utf8');
   assert.match(errorLabels, /createErrorRouteLabels/);
-  assert.match(errorRoute, /useAppTranslations/);
+  assert.match(errorRoute, /useTranslations/);
+  assert.match(errorRoute, /route\.query\.locale === 'en'/);
   assert.match(errorRoute, /createErrorRouteLabels\(t\)/);
   assert.match(errorRoute, /request_id/);
   assert.match(errorRoute, /AUTH_PERMISSION_DENIED/);
