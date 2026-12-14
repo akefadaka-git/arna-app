@@ -7,6 +7,7 @@ export interface LanguageSelectorLabels {
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useLocaleStore, isSupportedLocale } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import type { SupportedLocale } from '@/stores/locale';
 
 interface Props {
@@ -20,9 +21,8 @@ const emit = defineEmits<{
 }>();
 
 const locale = useLocaleStore();
-const names = computed(() => locale.locale === 'am'
-  ? { am: 'አማርኛ', en: 'እንግሊዝኛ' }
-  : { am: 'Amharic', en: 'English' });
+const { t } = useAppTranslations();
+const names = computed(() => ({ am: t('language.amharic'), en: t('language.english') }));
 
 function select(code: SupportedLocale): void {
   if (props.disabled || !isSupportedLocale(code) || code === locale.locale) return;
