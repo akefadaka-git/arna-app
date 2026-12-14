@@ -117,21 +117,14 @@ for (const locale of locales) {
       expect(rect.height).toBeGreaterThanOrEqual(44);
     }
 
-    // The language selector is a segmented control, not a popup menu.
-    // This launcher fixture has no other menu triggers; verify the actual
-    // locale actions and selected state below instead.
-    // The language selector is a two-option segmented control, not a popup menu.
-    // Verify both locale actions and the single selected state before the Axe scan.
+    // The compact language control exposes the current locale and switches
+    // to the other locale on activation; it is not a two-button segmented control.
     const languageSelector = page.getByTestId('language-selector');
+    const languageToggle = page.getByTestId('language-selector-toggle');
     await expect(languageSelector).toBeVisible();
-    const languageOptions = [
-      page.getByTestId('language-selector-am'),
-      page.getByTestId('language-selector-en'),
-    ];
-    for (const option of languageOptions) await expect(option).toBeVisible();
-    await expect(languageSelector.locator('[aria-pressed="true"]')).toHaveCount(1);
-    const selectedLocale = await languageSelector.locator('[aria-pressed="true"]').getAttribute('data-testid');
-    expect(selectedLocale).toBe(locale.code === 'am' ? 'language-selector-am' : 'language-selector-en');
+    await expect(languageToggle).toBeVisible();
+    await expect(languageToggle).toHaveText(locale.code === 'am' ? 'AM' : 'EN');
+    await expect(languageToggle).toHaveAttribute('aria-label', locale.code === 'am' ? /AM/ : /EN/);
 
     // Axe cannot calculate contrast over gradient surfaces; manually test each
     // affected text family against both surface-gradient endpoints and badge surface.
