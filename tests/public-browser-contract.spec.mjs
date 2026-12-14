@@ -453,4 +453,58 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
   });
 
+
+  test('keeps the application directory language synchronized with its URL across reloads and navigation', async ({ page }) => {
+    await page.goto(new URL('/applications?locale=en', baseUrl).toString());
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toContainText('ARNA digital services');
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toContainText('ARNA digital services');
+
+    await page.getByRole('button', { name: 'አማርኛ' }).click();
+    await expect(page).not.toHaveURL(/locale=en/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'am');
+    await expect(page.locator('h1')).toContainText('የዓርና ዲጂታል አገልግሎቶች');
+
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.locator('h1')).toContainText('ARNA digital services');
+  });
+
+  test('reloads the published public shell layout when the selected locale changes', async ({ page }) => {
+    await page.unroute('**/api/public/site/layout*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/layout*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      const config = {
+        schema_version: 1,
+        header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [] },
+        sidebar: {
+          enabled: true, position: 'start', width: 'normal',
+          groups: [{ id: 'locale-group', title: { am: 'የአማርኛ ቡድን', en: 'English layout group' }, links: [] }],
+        },
+        footer: { columns: [], show_contact: false, show_social: false, social_links: [], copyright: {} },
+        theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
+        components: [], page_templates: {},
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: true, data: { schema_version: 1, locale, config, version: 1, published_at: null } }),
+      });
+    });
+
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('የአማርኛ ቡድን');
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('English layout group');
+    expect(requestedLocales).toContain('am');
+    expect(requestedLocales).toContain('en');
+  });
+
 });
