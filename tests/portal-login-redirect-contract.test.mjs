@@ -16,7 +16,7 @@ describe('portal-scoped authenticated redirects', () => {
     assert.match(guard, /export function installAuthGuards\([\s\S]*?fallbackPath: string = SAFE_REDIRECT_FALLBACK/);
     assert.match(guard, /router\.beforeEach\(\(to\) => authGuard\(to, fallbackPath\)\)/);
     assert.match(guard, /path: resolveSafeRedirect\(to\.query\.redirect, fallbackPath\)/);
-    assert.match(guard, /if \\(BLOCKED_REDIRECT_TARGETS\\.has\\(path\\)\\) \\{\\s*return fallbackPath;/);
+    assert.match(guard, /if \(BLOCKED_REDIRECT_TARGETS\.has\(path\)\) \{\s*return fallbackPath;/);
   });
 
   it('returns portal users to the portal root after login when no valid portal route was requested', () => {
