@@ -317,17 +317,21 @@
 
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AuthLayout from '@/features/auth/AuthLayout';
 import ResetPasswordForm from '@/features/auth/ResetPasswordForm';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { resetPasswordFormLabels } from '@/router/auth-labels';
+import { createResetPasswordFormLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const resetPasswordFormLabels = computed(() => createResetPasswordFormLabels(t));
 
 // -----------------------------------------------------------------------------
 // Page title suffix
