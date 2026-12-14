@@ -675,12 +675,12 @@ onMounted(refresh);
     </form>
 
     <div class="calendar-workspace__summary">
-      <div><strong>{{ calendars.length }}</strong><span>የቀን መቁጠሪያዎች</span></div>
-      <div><strong>{{ events.length + taskDeadlines.length }}</strong><span>ቀጠሮዎችና የተግባር ቀነ ገደቦች</span></div>
-      <button type="button" class="calendar-workspace__refresh" :disabled="loading" @click="refresh">{{ loading ? 'በመጫን ላይ…' : 'አድስ' }}</button>
+      <div><strong>{{ calendars.length }}</strong><span>{{ tx('የቀን መቁጠሪያዎች', 'Calendars') }}</span></div>
+      <div><strong>{{ events.length + taskDeadlines.length }}</strong><span>{{ tx('ቀጠሮዎችና የተግባር ቀነ ገደቦች', 'Events and task deadlines') }}</span></div>
+      <button type="button" class="calendar-workspace__refresh" :disabled="loading" @click="refresh">{{ loading ? tx('በመጫን ላይ…', 'Loading…') : tx('አድስ', 'Refresh') }}</button>
     </div>
 
-    <div v-if="viewMode === 'month'" class="calendar-workspace__month" aria-label="ወርሃዊ የቀን መቁጠሪያ">
+    <div v-if="viewMode === 'month'" class="calendar-workspace__month"  :aria-label="tx('ወርሃዊ የቀን መቁጠሪያ', 'Monthly calendar')">
       <div class="calendar-workspace__month-grid">
         <div v-for="day in weekdays" :key="day" class="calendar-workspace__weekday">{{ day }}</div>
         <button v-for="day in monthDays" :key="dateKey(day)" type="button"
@@ -696,14 +696,14 @@ onMounted(refresh);
     </div>
 
     <div v-else class="calendar-workspace__list" :class="{ 'is-timeline': viewMode === 'timeline' }" aria-live="polite">
-      <div v-if="loading && events.length === 0 && taskDeadlines.length === 0" class="calendar-workspace__empty">መረጃ በመጫን ላይ…</div>
+      <div v-if="loading && events.length === 0 && taskDeadlines.length === 0" class="calendar-workspace__empty">{{ tx('መረጃ በመጫን ላይ…', 'Loading data…') }}</div>
       <article v-for="event in events" :key="event.id" class="calendar-workspace__event">
         <div class="calendar-workspace__date">{{ eventDate(event) }}</div>
         <div class="calendar-workspace__event-main">
           <h2>{{ event.title }}</h2>
           <p v-if="event.description">{{ event.description }}</p>
-          <span class="calendar-workspace__status">{{ event.status === 'scheduled' ? 'የታቀደ' : event.status === 'completed' ? 'የተጠናቀቀ' : 'የተሰረዘ' }}</span>
-          <button class="calendar-workspace__detail-link" type="button" @click="openEventDetail(event)">ዝርዝር እይታ</button>
+          <span class="calendar-workspace__status">{{ event.status === 'scheduled' ? tx('የታቀደ', 'Scheduled') : event.status === 'completed' ? tx('የተጠናቀቀ', 'Completed') : tx('የተሰረዘ', 'Cancelled') }}</span>
+          <button class="calendar-workspace__detail-link" type="button" @click="openEventDetail(event)">{{ tx('ዝርዝር እይታ', 'View details') }}</button>
         </div>
       </article>
       <article v-for="task in taskDeadlines" :key="`task-deadline-${task.id}`" class="calendar-workspace__event calendar-workspace__task-deadline">
@@ -711,12 +711,12 @@ onMounted(refresh);
         <div class="calendar-workspace__event-main">
           <h2>{{ task.title }}</h2>
           <p v-if="task.description">{{ task.description }}</p>
-          <span class="calendar-workspace__status">የተግባር ቀነ ገደብ · {{ taskStatusLabel(task.status) }} · {{ taskPriorityLabel(task.priority) }}</span>
-          <p>{{ task.progress_percent }}% · {{ task.task_scope === 'corporate' ? 'የተቋም ተግባር' : 'የግል ተግባር' }}</p>
+          <span class="calendar-workspace__status">{{ tx('የተግባር ቀነ ገደብ', 'Task deadline') }} · {{ taskStatusLabel(task.status) }} · {{ taskPriorityLabel(task.priority) }}</span>
+          <p>{{ task.progress_percent }}% · {{ task.task_scope === 'corporate' ? tx('የተቋም ተግባር', 'Organization task') : tx('የግል ተግባር', 'Personal task') }}</p>
         </div>
       </article>
       <div v-if="!loading && events.length === 0 && taskDeadlines.length === 0" class="calendar-workspace__empty">
-        በተመረጠው ጊዜ ውስጥ የተመዘገበ ቀጠሮ የለም።
+        {{ tx('በተመረጠው ጊዜ ውስጥ የተመዘገበ ቀጠሮ የለም።', 'No events are recorded for the selected period.') }}
       </div>
     </div>
 
