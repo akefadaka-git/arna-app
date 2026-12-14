@@ -15,7 +15,7 @@
    The wrapper set the page title in an onMounted hook:
 
      onMounted(() => {
-       const pageLabel = legalCenterPageLabels.pageTitle;
+       const pageLabel = legalCenterLabels.pageTitle;
        const appName = import.meta.env.VITE_APP_NAME;
 
        if (typeof appName === 'string' && appName.length > 0) {
@@ -34,7 +34,7 @@
    The wrapper delegates to <PageTitle>:
 
      <PageTitle
-       :title="legalCenterPageLabels.pageTitle"
+       :title="legalCenterLabels.pageTitle"
        :suffix="appName"
      />
 
@@ -190,7 +190,7 @@
  The composition is declarative:
 
      <PageTitle
-       :title="legalCenterPageLabels.pageTitle"
+       :title="legalCenterLabels.pageTitle"
        :suffix="appName"
      />
 
@@ -217,14 +217,14 @@
  -----------------------------------------------------------------------------
  The composed title is `{pageLabel} — {appName}`:
 
-     pageLabel = legalCenterPageLabels.pageTitle   ("ሕጋዊ መረጃ")
+     pageLabel = legalCenterLabels.pageTitle   ("ሕጋዊ መረጃ")
      appName   = import.meta.env.VITE_APP_NAME
 
  In the workspace build, the title reads "ሕጋዊ መረጃ — ARNA"; in
  the portal build, "ሕጋዊ መረጃ — Maale Arna Portal".
 
  The page label is the same string the hub's own <h1> renders
- (legalCenterPageLabels.pageTitle is bound to both). The browser
+ (legalCenterLabels.pageTitle is bound to both). The browser
  tab and the page heading agree.
 
  No cleanup on unmount is required in this file: PageTitle owns
@@ -251,7 +251,7 @@
  Group heading lookup
  -----------------------------------------------------------------------------
  Map a LegalHubGroup's `id` ('essential' | 'additional') to the
- corresponding Amharic heading from legalCenterPageLabels. The
+ corresponding Amharic heading from legalCenterLabels. The
  labels file owns the heading text; this file owns which group
  gets which heading. The mapping is exhaustive over the union, so
  a new group id added to LegalHubGroup in a future revision will
@@ -272,7 +272,7 @@
    · the CSS fallback values in the <style> block, which mirror
      tokens.
 
- The page title is composed from legalCenterPageLabels.pageTitle
+ The page title is composed from legalCenterLabels.pageTitle
  and import.meta.env.VITE_APP_NAME. Both are supplied by the
  environment or the label set — no literal string appears in this
  file except the em-dash separator (now owned by PageTitle, not
@@ -480,7 +480,7 @@ function headingForGroup(group: LegalHubGroup): string {
     to ErrorShell so that its lifetime matches the route's lifetime.
   -->
   <PageTitle
-    :title="legalCenterPageLabels.pageTitle"
+    :title="legalCenterLabels.pageTitle"
     :suffix="appName"
   />
 
@@ -497,11 +497,11 @@ function headingForGroup(group: LegalHubGroup): string {
           class="legal-center__title"
           data-testid="legal-center-title"
         >
-          {{ legalCenterPageLabels.pageTitle }}
+          {{ legalCenterLabels.pageTitle }}
         </h1>
 
         <p class="legal-center__intro">
-          {{ legalCenterPageLabels.pageIntro }}
+          {{ legalCenterLabels.pageIntro }}
         </p>
       </header>
 
@@ -578,7 +578,7 @@ function headingForGroup(group: LegalHubGroup): string {
           class="legal-center__back-link"
           data-testid="legal-center-back"
         >
-          {{ props.publicMode ? legalCenterPageLabels.backToPublicHomeLabel : legalCenterPageLabels.backToLoginLabel }}
+          {{ props.publicMode ? legalCenterLabels.backToPublicHomeLabel : legalCenterLabels.backToLoginLabel }}
         </RouterLink>
       </footer>
     </article>
