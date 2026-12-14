@@ -236,10 +236,11 @@ Every rendered string must be classified as one of:
 - All exact-SHA job conclusions were successful. Conditional skip notes: the push-triggered frontend run skipped three host/launcher-specific steps; those steps executed successfully on the pull-request frontend run. Browser suites also reported a small number of explicitly skipped tests (for environment/conditional coverage); no workflow job failed. The other workflow jobs completed their configured steps successfully.
 
 **Current-mainline refresh (PR #237):**
-- PR branch head: `0219efc8b14aabefbf0dfe6eb7dd827fcfd14244`; verified PR merge revision: `bc901e83268300ecd5c034a629e5707809f27fc3`.
-- Frontend workflow run: `49259410802`; shared localization foundation contract passed.
-- `npm run audit:localization-strings` scanned 424 source files and reported 3,273 Ethiopic-script candidate lines across 116 files.
-- Uploaded artifact: `16737472856` (`arna-localization-inventory-bc901e83268300ecd5c034a629e5707809f27fc3`), containing JSON and Markdown inventories.
+- Exact branch head: `4c2f7f51d2d588aa3905b6745a2e0e337affb3a5`; frontend push verification run: `49260905191`.
+- Shared localization foundation contract passed; the source inventory audit and artifact upload completed successfully.
+- `npm run audit:localization-strings` scanned 424 source files and reported 3,273 Ethiopic-script candidate lines across 116 files: 2,653 script/comment candidates and 620 template/attribute candidates.
+- Uploaded exact-SHA artifact: `16738165886` (`arna-localization-inventory-4c2f7f51d2d588aa3905b6745a2e0e337affb3a5`), containing JSON and Markdown inventories.
+- Highest-count files include Loans labels (308), Shareholders labels (201), Governance proxy view (190), Wallet labels (190), Legal content (179), Files labels (140), Auth labels (138), Calendar workspace (124), Governance labels (113), and Portal labels (107). These counts are candidate lines, not confirmed untranslated UI strings.
 
 **A1 scope boundary:** the scanner is a line-level Ethiopic-script candidate finder, not a Vue AST/SFC semantic extractor. Its 3,262 lines include possible comments, brand strings, examples and non-rendered data. It does not identify English-only hardcoded strings. Therefore A1 is closed for route-table coverage, primary registry mapping and reproducible source-level candidate inventory; it does not certify that every rendered string has been semantically classified. Route-to-component-to-message-key mapping and English-only raw-string detection are explicit A2/A3 implementation controls.
 
