@@ -183,6 +183,15 @@ export interface CalendarDashboardReminder {
   readonly timezone: string | null;
 }
 
+export interface CalendarDashboardOrganizationActivity {
+  readonly id: string;
+  readonly action: string;
+  readonly unit_code: string;
+  readonly unit_name_am: string | null;
+  readonly unit_name_en: string | null;
+  readonly created_at: string;
+}
+
 export interface CalendarDashboardRecord {
   readonly timezone: string;
   readonly window: { readonly from: string; readonly to: string };
@@ -193,8 +202,8 @@ export interface CalendarDashboardRecord {
   readonly deadlines: readonly TaskDeadlineRecord[];
   readonly invitations: readonly CalendarEventRecord[];
   readonly pending_approvals: readonly unknown[];
-  readonly team_activity: readonly unknown[];
-  readonly department_activity: readonly unknown[];
+  readonly team_activity: readonly CalendarDashboardOrganizationActivity[];
+  readonly department_activity: readonly CalendarDashboardOrganizationActivity[];
   readonly project_milestones: readonly unknown[];
   readonly plan_checkpoints: readonly unknown[];
   readonly performance_checkpoints: readonly unknown[];
