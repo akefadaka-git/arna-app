@@ -179,6 +179,20 @@ function taskPriorityLabel(priority: TaskDeadlineRecord['priority']): string {
   })[priority];
 }
 
+function eventStatusLabel(status: string): string {
+  if (status === 'scheduled') return tx('የታቀደ', 'Scheduled');
+  if (status === 'completed') return tx('የተጠናቀቀ', 'Completed');
+  if (status === 'cancelled') return tx('የተሰረዘ', 'Cancelled');
+  return status;
+}
+
+function invitationResponseLabel(response: string | null): string {
+  if (response === 'accepted') return tx('ተቀባይነት ተሰጥቷል', 'Accepted');
+  if (response === 'declined') return tx('ውድቅ ተደርጓል', 'Declined');
+  if (response === 'tentative') return tx('ጊዜያዊ', 'Tentative');
+  return response ?? tx('ምላሽ የለም', 'No response');
+}
+
 function rangeBounds(): { start: Date; end: Date } {
   const start = new Date(selectedDate.value);
   start.setHours(0, 0, 0, 0);
@@ -659,15 +673,15 @@ onMounted(refresh);
         <label class="calendar-workspace__all-day"><input v-model="hasRecurrenceUntil" type="checkbox" /> {{ tx('የመጨረሻ ቀን ይግለጹ', 'Set an end date') }}</label>
         <template v-if="hasRecurrenceUntil && calendarSystem === 'ethiopic'">
           <div class="calendar-workspace__ethiopic-date">
-            <label>መጨረሻ ዓመት<input v-model.number="recurrenceUntilEthiopic.year" type="number" min="1" /></label>
-            <label>መጨረሻ ወር<select v-model.number="recurrenceUntilEthiopic.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
-            <label>መጨረሻ ቀን<input v-model.number="recurrenceUntilEthiopic.day" type="number" min="1" max="30" /></label>
+            <label>{{ tx('መጨረሻ ዓመት', 'End year') }}<input v-model.number="recurrenceUntilEthiopic.year" type="number" min="1" /></label>
+            <label>{{ tx('መጨረሻ ወር', 'End month') }}<select v-model.number="recurrenceUntilEthiopic.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
+            <label>{{ tx('መጨረሻ ቀን', 'End day') }}<input v-model.number="recurrenceUntilEthiopic.day" type="number" min="1" max="30" /></label>
           </div>
-          <p class="calendar-workspace__hint">የኢትዮጵያ ወርሃዊና ዓመታዊ ድግግሞሽ 13 ወራትንና ጳጉሜን ይከተላል።</p>
+          <p class="calendar-workspace__hint">{{ tx('የኢትዮጵያ ወርሃዊና ዓመታዊ ድግግሞሽ 13 ወራትንና ጳጉሜን ይከተላል።', 'Ethiopian monthly and yearly recurrence follows the 13-month calendar, including Pagume.') }}</p>
         </template>
         <label v-else-if="hasRecurrenceUntil">{{ tx('የመጨረሻ ቀን', 'End date') }}<input v-model="recurrenceUntilGregorian" type="date" required /></label>
       </div>
-      <p class="calendar-workspace__hint">የቀን ግቤት በተመረጠው አቆጣጠር ይታያል፤ ሰዓቱ በተመረጠው ቀን መቁጠሪያ የጊዜ ዞን ይቀመጣል። የኢትዮጵያ ተደጋጋሚ ሕግ ለሙሉ ቀን ቀጠሮዎች ይተገበራል።</p>
+      <p class="calendar-workspace__hint">{{ tx('የቀን ግቤት በተመረጠው አቆጣጠር ይታያል፤ ሰዓቱ በተመረጠው ቀን መቁጠሪያ የጊዜ ዞን ይቀመጣል። የኢትዮጵያ ተደጋጋሚ ሕግ ለሙሉ ቀን ቀጠሮዎች ይተገበራል።', 'Dates follow the selected calendar system. Times use the selected calendar time zone. Ethiopian recurrence rules apply to all-day events.') }}</p>
       <div class="calendar-workspace__actions">
         <button class="calendar-workspace__secondary" type="button" @click="showComposer = false">{{ tx('ሰርዝ', 'Cancel') }}</button>
         <button class="calendar-workspace__primary" type="submit" :disabled="!canCreate || saving">{{ saving ? tx('በማስቀመጥ ላይ…', 'Saving…') : tx('አስቀምጥ', 'Save') }}</button>
@@ -702,7 +716,7 @@ onMounted(refresh);
         <div class="calendar-workspace__event-main">
           <h2>{{ event.title }}</h2>
           <p v-if="event.description">{{ event.description }}</p>
-          <span class="calendar-workspace__status">{{ event.status === 'scheduled' ? tx('የታቀደ', 'Scheduled') : event.status === 'completed' ? tx('የተጠናቀቀ', 'Completed') : tx('የተሰረዘ', 'Cancelled') }}</span>
+          <span class="calendar-workspace__status">{{ eventStatusLabel(event.status) }}</span>
           <button class="calendar-workspace__detail-link" type="button" @click="openEventDetail(event)">{{ tx('ዝርዝር እይታ', 'View details') }}</button>
         </div>
       </article>
@@ -730,7 +744,7 @@ onMounted(refresh);
       </div>
       <p>{{ eventDate(selectedEvent) }}</p>
       <p v-if="selectedEvent.description">{{ selectedEvent.description }}</p>
-      <p class="calendar-workspace__hint">{{ tx('ተሳታፊዎች', 'Attendees') }}: {{ selectedEvent.attendees?.length ?? 0 }} · {{ tx('ሁኔታ', 'Status') }}: {{ selectedEvent.status }}</p>
+      <p class="calendar-workspace__hint">{{ tx('ተሳታፊዎች', 'Attendees') }}: {{ selectedEvent.attendees?.length ?? 0 }} · {{ tx('ሁኔታ', 'Status') }}: {{ eventStatusLabel(selectedEvent.status) }}</p>
       <section v-if="selectedEvent.links?.length" class="calendar-workspace__occurrences" data-testid="calendar-linked-domains"  :aria-label="tx('የተገናኙ የድርጅት መዝገቦች', 'Linked organization records')">
         <h3>{{ tx('የተገናኙ መዝገቦች', 'Linked records') }}</h3>
         <ul>
@@ -767,7 +781,7 @@ onMounted(refresh);
         </form>
       </section>
       <div v-if="canRespond(selectedEvent)" class="calendar-workspace__detail-actions">
-        <span>{{ tx('የእርስዎ ምላሽ', 'Your response') }}: {{ myInvitationResponse(selectedEvent) }}</span>
+        <span>{{ tx('የእርስዎ ምላሽ', 'Your response') }}: {{ invitationResponseLabel(myInvitationResponse(selectedEvent)) }}</span>
         <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'accepted')">{{ tx('ተቀበል', 'Accept') }}</button>
         <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'tentative')">{{ tx('ጊዜያዊ', 'Tentative') }}</button>
         <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'declined')">{{ tx('አትቀበል', 'Decline') }}</button>
