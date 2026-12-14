@@ -72,8 +72,8 @@ test('shared header uses the approved four-row identity composition and locale-a
   assert.ok(shellLayout.includes('Africa/Addis_Ababa'));
   assert.ok(shellLayout.includes('mode="search"'));
   assert.ok(language.includes(':aria-label="accessibleName"'));
-  assert.ok(language.includes('AM —'));
-  assert.ok(language.includes('EN —'));
+  assert.ok(language.includes('locale.locale.toUpperCase()'));
+  assert.ok(language.includes('targetName.value'));
   assert.ok(language.includes('data-testid="language-selector-toggle"'));
   assert.ok(language.includes("locale.locale === 'am' ? 'AM' : 'EN'"));
   assert.ok(language.includes('@click="toggleLanguage"'));
