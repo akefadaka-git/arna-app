@@ -245,7 +245,7 @@ test('AppHeaderNavigation search chrome follows the active Amharic or English lo
   assert.match(source, /resolveNavigationLabel/);
   assert.match(source, /function displayLabel\(item: SearchNavItem\): string/);
   assert.match(source, /resolveNavigationLabel\(item\.id, item\.label, localeStore\.locale, t\)/);
-  for (const label of ["'nav.dashboard': 'Dashboard'", "'nav.files': 'Files'", "'nav.shareholders': 'Shareholders'", "'nav.wallets': 'Wallets'", "'nav.loans': 'Loans'", "'nav.governance': 'Governance'"]) {
+  for (const label of ["'nav.dashboard': 'Dashboard'", "'nav.files': 'Documents'", "'nav.shareholders': 'Shareholders'", "'nav.wallets': 'Wallets'", "'nav.loans': 'Loans'", "'nav.governance': 'Governance'"]) {
     assert.ok(messages.includes(label), `missing shared English navigation message: ${label}`);
   }
   assert.match(source, /function applicationLabel\(application: LauncherApplication\): string/);
