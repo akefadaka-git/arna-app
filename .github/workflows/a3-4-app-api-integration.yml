@@ -1,0 +1,62 @@
+name: A3.4 App and API exact-SHA integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feat/a3-4-preferences-notifications-app-2026-12-13
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  API_CONTRACT_SHA: 2312d3684b195f5870e1dec6993922075779dc86
+
+jobs:
+  app-api-contract:
+    name: App contract, API pin, and five-build verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out App revision
+        uses: actions/checkout@v4
+
+      - name: Check out immutable API contract revision
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_CONTRACT_SHA }}
+          path: api-contract
+          persist-credentials: false
+
+      - name: Assert exact API checkout and permission/notification contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C api-contract rev-parse HEAD)"
+          test "$actual" = "$API_CONTRACT_SHA"
+          grep -R -q 'auth.permission:notifications.view' api-contract/routes
+          grep -R -q "'notifications.view'" api-contract/tests/Feature/CentralNotificationsTest.php
+          grep -R -q "'event_key'" api-contract/tests/Feature/CentralNotificationsTest.php
+          test -f api-contract/tests/Feature/CentralNotificationsTest.php
+          echo "Verified API contract SHA: $actual"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked App dependencies
+        run: npm ci
+
+      - name: Run A3.4 notification contract tests
+        run: npm run test:a3-4-notification-contract
+
+      - name: Run existing notification and locale regressions
+        run: npm run test:notifications-locale-contract
+
+      - name: Build all five App experiences
+        run: npm run build:all
