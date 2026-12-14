@@ -67,6 +67,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(shareholders, /shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /certificateIssueFormLabels: CertificateIssueFormLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /certificateCancelDialogLabels: CertificateCancelDialogLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /holdingEntryFormLabels: HoldingEntryFormLabels = createLocaleAwareLabels/);
 
   assert.match(loans, /loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabels/);
@@ -105,6 +109,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),
     objectBody(shareholders, 'export const shareClassListViewLabels:', '\n});'),
     objectBody(shareholders, 'export const shareholderDetailViewLabels:', '\n});'),
+    objectBody(shareholders, 'export const shareholderFormLabels:', '\n});'),
+    objectBody(shareholders, 'export const certificateIssueFormLabels:', '\n});'),
+    objectBody(shareholders, 'export const certificateCancelDialogLabels:', '\n});'),
+    objectBody(shareholders, 'export const holdingEntryFormLabels:', '\n});'),
   ];
   const sourceLabels = [...new Set([...loanBodies.flatMap(values), ...shareholderBodies.flatMap(values)].filter((value) => /[\u1200-\u137F]/.test(value)))];
   const englishMap = helper.slice(helper.indexOf('export const featureLabelEnglish'), helper.indexOf('\n};', helper.indexOf('export const featureLabelEnglish')));
