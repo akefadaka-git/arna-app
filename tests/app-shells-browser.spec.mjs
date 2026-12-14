@@ -142,7 +142,11 @@ for (const surface of surfaces) {
       });
       expect(
         dimensions.document,
-        surface.label + ' horizontal overflow at ' + viewport.width + 'px: ' + JSON.stringify(dimensions.overflow),
+        surface.label + ' horizontal overflow at ' + viewport.width + 'px: ' + JSON.stringify({
+          body: dimensions.body,
+          overflow: dimensions.overflow,
+          pseudoElements: dimensions.pseudoElements,
+        }),
       ).toBeLessThanOrEqual(dimensions.viewport + 1);
       const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
         const style = getComputedStyle(element);
