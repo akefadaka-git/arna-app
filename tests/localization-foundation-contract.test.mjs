@@ -67,6 +67,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
 
+  assert.match(loans, /loanApproveFormLabels: loanApproveFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanRejectFormLabels: loanRejectFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanDisburseFormLabels: loanDisburseFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanWriteOffFormLabels: loanWriteOffFormLabels = createLocaleAwareLabels/);
   const objectBody = (source, declaration, closing) => {
     const declarationIndex = source.indexOf(declaration);
     assert.notEqual(declarationIndex, -1, `Missing registry declaration: ${declaration}`);
@@ -82,6 +86,22 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'export const loanListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanProductListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanDetailViewLabels:', '\n});'),
+    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
   ];
   const shareholderBodies = [
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),

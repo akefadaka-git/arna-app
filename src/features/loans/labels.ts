@@ -607,7 +607,7 @@ export interface LoanApproveFormLabels extends LoanSharedLabels {
   readonly cancelLabel: string;
 }
 
-export const loanApproveFormLabels: LoanApproveFormLabels = {
+export const loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLabels<LoanApproveFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን ጸድቅ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -617,7 +617,7 @@ export const loanApproveFormLabels: LoanApproveFormLabels = {
   submitLabel: 'ጸድቅ',
   submittingLabel: 'በማጽደቅ ላይ…',
   cancelLabel: 'ተወው',
-};
+);
 
 // =============================================================================
 // LoanRejectFormLabels — the rejection dialog (CR-LW2)
@@ -634,7 +634,7 @@ export interface LoanRejectFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanRejectFormLabels: LoanRejectFormLabels = {
+export const loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabels<LoanRejectFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን ውድቅ አድርግ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -645,7 +645,7 @@ export const loanRejectFormLabels: LoanRejectFormLabels = {
   submittingLabel: 'ውድቅ በማድረግ ላይ…',
   cancelLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+);
 
 // =============================================================================
 // LoanDisburseFormLabels — the disbursement dialog (CR-LW2)
@@ -661,7 +661,7 @@ export interface LoanDisburseFormLabels extends LoanSharedLabels {
   readonly cancelLabel: string;
 }
 
-export const loanDisburseFormLabels: LoanDisburseFormLabels = {
+export const loanDisburseFormLabels: LoanDisburseFormLabels = createLocaleAwareLabels<LoanDisburseFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን አስልፍ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -671,7 +671,7 @@ export const loanDisburseFormLabels: LoanDisburseFormLabels = {
   submitLabel: 'አስልፍ',
   submittingLabel: 'በማስለፍ ላይ…',
   cancelLabel: 'ተወው',
-};
+);
 
 // =============================================================================
 // LoanRestructureFormLabels — the restructure dialog (CR-LW2)
@@ -753,7 +753,7 @@ export interface LoanWriteOffFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanWriteOffFormLabels: LoanWriteOffFormLabels = {
+export const loanWriteOffFormLabels: LoanWriteOffFormLabels = createLocaleAwareLabels<LoanWriteOffFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን አጥፋ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -766,7 +766,7 @@ export const loanWriteOffFormLabels: LoanWriteOffFormLabels = {
   submittingLabel: 'በማጥፋት ላይ…',
   dismissLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+);
 
 // =============================================================================
 // LoanScheduleViewLabels — the /loans/:id/schedule page (CR-LW3)
