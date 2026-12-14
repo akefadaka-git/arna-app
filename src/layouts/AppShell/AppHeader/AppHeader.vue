@@ -80,11 +80,12 @@
  Purpose
  -----------------------------------------------------------------------------
  The ARNA AppShell header bar. Renders a normal-flow, non-sticky
- three-row composition:
+ four-row composition:
 
-   1. Application brand and compact actions
-   2. Company identity with the ARNA geometric accent and active-locale motto
-   3. Route-derived breadcrumb trail
+   1. Application identity and authenticated account actions
+   2. Company identity and Addis Ababa date/time metadata
+   3. Corporate motto and global navigation search
+   4. Route-derived Home / module / current-page breadcrumbs
 
  The mobile-menu toggle shares the first row below the desktop breakpoint.
 
@@ -126,7 +127,7 @@
       The header's visual output — which control sits where, what the
       bell shows, whether the tenant switcher renders for a given
       caller — is a composition decision. Composition belongs to the
-      shell, not to the frame. This file decides the three-region
+      shell, not to the frame. This file decides the four-row
       skeleton; the shell decides what fills it. The current fill is
       documented in AppShell.vue's §"Composition": ArnaBrand into
       #brand, breadcrumbs into #nav, and the notifications bell +
@@ -145,9 +146,9 @@
  -----------------------------------------------------------------------------
  This file owns:
    · The <header role="banner"> element and its landmark semantics.
-   · The responsive three-row grid ([brand/actions], [identity/tagline],
-     [nav]) and its breakpoint-specific layout, including the mobile
-     menu toggle.
+   · The responsive four-row grid ([brand/actions], [identity/meta],
+     [tagline/search], [nav]) and its breakpoint-specific layout,
+     including the mobile menu toggle.
    · The mobile-menu toggle's visibility rules (present when either
      a label or an override slot is supplied; hidden on desktop via
      CSS, so it does not enter the tab order there).
@@ -561,14 +562,16 @@ function onToggleClick(): void {
    ---------------------------------------------------------------------------
    BASE LAYOUT: the shared shell-chrome padding, spacing and surface
    treatment are established here. The NEXUS A3.2 grid below defines
-   the current three-row composition and responsive region placement.
+   the current four-row composition and responsive region placement.
 
-   MOBILE: brand and actions share the first row, identity and tagline
-   share the second, and navigation occupies the third. The mobile
+   MOBILE: brand and actions share the first row; company identity and
+   Addis Ababa date/time share the second; the motto and global search
+   occupy the third; route breadcrumbs occupy the fourth. The mobile
    drawer remains the primary navigation surface.
 
-   DESKTOP: the toggle is hidden and the same three-row hierarchy is
-   retained, with the brand/actions row and identity/tagline row.
+   DESKTOP: the toggle is hidden and the same four-row hierarchy is
+   retained, with the same identity, metadata, motto/search and
+   breadcrumb ordering.
 
    The inline padding consumes --arna-shell-chrome-padding-inline-*,
    the shared chrome rhythm used by AppFooter and SkipToContent. See
@@ -773,7 +776,7 @@ function onToggleClick(): void {
 }
 
 
-/* NEXUS A3.2: compact three-row Light Fusion header composition. */
+/* NEXUS A3.2: four-row Light Fusion authenticated header composition. */
 .app-header {
   position: relative;
   isolation: isolate;
