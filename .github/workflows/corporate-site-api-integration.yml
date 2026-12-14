@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  API_CONTRACT_SHA: c63da56cf88754961f8e57092032e1df3631431a
+  API_CONTRACT_SHA: 03c92f731b871824dd83bd8294df78bf459ebf42
 
 jobs:
   corporate-app-api:
@@ -72,7 +72,7 @@ jobs:
         run: composer install --prefer-dist --no-interaction --no-progress
       - name: Run corporate API route, seeder and media safety regressions
         working-directory: api-contract
-        run: vendor/bin/phpunit tests/Feature/CorporateSitePublishingTest.php
+        run: vendor/bin/phpunit tests/Feature/CorporateSitePublishingTest.php tests/Feature/CorporateSiteLayoutTest.php
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
