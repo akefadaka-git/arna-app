@@ -737,7 +737,7 @@ onMounted(refresh);
     <aside v-if="selectedEvent" class="calendar-workspace__detail" aria-labelledby="calendar-event-detail-title">
       <div class="calendar-workspace__detail-heading">
         <div>
-          <p class="calendar-workspace__eyebrow">EVENT DETAIL</p>
+          <p class="calendar-workspace__eyebrow">{{ tx('የቀጠሮ ዝርዝር', 'EVENT DETAIL') }}</p>
           <h2 id="calendar-event-detail-title">{{ selectedEvent.title }}</h2>
         </div>
         <button class="calendar-workspace__secondary" type="button" @click="selectedEventId = ''">{{ tx('ዝጋ', 'Close') }}</button>
