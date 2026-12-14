@@ -551,6 +551,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'launcher',
         name: 'launcher',
         component: () => import('./pages/LauncherRoute.vue'),
+        meta: { permission: 'app.launcher.access' },
       },
       {
         path: 'communications',
