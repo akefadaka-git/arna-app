@@ -726,34 +726,34 @@ onMounted(refresh);
           <p class="calendar-workspace__eyebrow">EVENT DETAIL</p>
           <h2 id="calendar-event-detail-title">{{ selectedEvent.title }}</h2>
         </div>
-        <button class="calendar-workspace__secondary" type="button" @click="selectedEventId = ''">ዝጋ</button>
+        <button class="calendar-workspace__secondary" type="button" @click="selectedEventId = ''">{{ tx('ዝጋ', 'Close') }}</button>
       </div>
       <p>{{ eventDate(selectedEvent) }}</p>
       <p v-if="selectedEvent.description">{{ selectedEvent.description }}</p>
-      <p class="calendar-workspace__hint">ተሳታፊዎች: {{ selectedEvent.attendees?.length ?? 0 }} · ሁኔታ: {{ selectedEvent.status }}</p>
-      <section v-if="selectedEvent.links?.length" class="calendar-workspace__occurrences" data-testid="calendar-linked-domains" aria-label="የተገናኙ የድርጅት መዝገቦች">
-        <h3>የተገናኙ መዝገቦች / Linked records</h3>
+      <p class="calendar-workspace__hint">{{ tx('ተሳታፊዎች', 'Attendees') }}: {{ selectedEvent.attendees?.length ?? 0 }} · {{ tx('ሁኔታ', 'Status') }}: {{ selectedEvent.status }}</p>
+      <section v-if="selectedEvent.links?.length" class="calendar-workspace__occurrences" data-testid="calendar-linked-domains"  :aria-label="tx('የተገናኙ የድርጅት መዝገቦች', 'Linked organization records')">
+        <h3>{{ tx('የተገናኙ መዝገቦች', 'Linked records') }}</h3>
         <ul>
           <li v-for="link in selectedEvent.links" :key="link.domain + ':' + link.resource_type + ':' + link.resource_id">
             {{ linkedResourceLabel(link) }} · {{ link.relationship }}
           </li>
         </ul>
       </section>
-      <section v-if="selectedEvent.recurrence_rule" class="calendar-workspace__occurrences" aria-label="ተደጋጋሚ ቀጠሮዎች">
-        <h3>በቅርቡ የሚመጡ ተደጋጋሚ ቀጠሮዎች</h3>
+      <section v-if="selectedEvent.recurrence_rule" class="calendar-workspace__occurrences"  :aria-label="tx('ተደጋጋሚ ቀጠሮዎች', 'Recurring events')">
+        <h3>{{ tx('በቅርቡ የሚመጡ ተደጋጋሚ ቀጠሮዎች', 'Upcoming recurring events') }}</h3>
         <article v-for="item in occurrenceItems" :key="item.occurrence" class="calendar-workspace__occurrence">
           <span>{{ occurrenceDate(item) }}</span>
           <div>
-            <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="cancelOccurrence(item)">ይህን ቀጠሮ ሰርዝ</button>
-            <button v-if="calendarSystem === 'ethiopic' && item.all_day && item.starts_on_ec" class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="beginOccurrenceMove(item)">ቀኑን ቀይር</button>
+            <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="cancelOccurrence(item)">{{ tx('ይህን ቀጠሮ ሰርዝ', 'Cancel this event') }}</button>
+            <button v-if="calendarSystem === 'ethiopic' && item.all_day && item.starts_on_ec" class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="beginOccurrenceMove(item)">{{ tx('ቀኑን ቀይር', 'Change date') }}</button>
           </div>
         </article>
         <form v-if="movingOccurrence" class="calendar-workspace__occurrence-move" @submit.prevent="saveOccurrenceMove">
-          <h4>የተመረጠውን ቀጠሮ ቀን ይቀይሩ</h4>
+          <h4>{{ tx('የተመረጠውን ቀጠሮ ቀን ይቀይሩ', 'Change selected event date') }}</h4>
           <div class="calendar-workspace__ethiopic-date">
-            <label>አዲስ ዓመት<input v-model.number="moveStartEthiopicDate.year" type="number" min="1" required /></label>
-            <label>አዲስ ወር<select v-model.number="moveStartEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
-            <label>አዲስ ቀን<input v-model.number="moveStartEthiopicDate.day" type="number" min="1" max="30" required /></label>
+            <label>{{ tx('አዲስ ዓመት', 'New year') }}<input v-model.number="moveStartEthiopicDate.year" type="number" min="1" required /></label>
+            <label>{{ tx('አዲስ ወር', 'New month') }}<select v-model.number="moveStartEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
+            <label>{{ tx('አዲስ ቀን', 'New day') }}<input v-model.number="moveStartEthiopicDate.day" type="number" min="1" max="30" required /></label>
           </div>
           <div class="calendar-workspace__ethiopic-date">
             <label>መጨረሻ ዓመት<input v-model.number="moveEndEthiopicDate.year" type="number" min="1" required /></label>
@@ -761,31 +761,31 @@ onMounted(refresh);
             <label>መጨረሻ ቀን<input v-model.number="moveEndEthiopicDate.day" type="number" min="1" max="30" required /></label>
           </div>
           <div class="calendar-workspace__actions">
-            <button class="calendar-workspace__secondary" type="button" @click="movingOccurrence = null">ሰርዝ</button>
-            <button class="calendar-workspace__primary" type="submit" :disabled="savingLifecycle">ቀኑን አዘምን</button>
+            <button class="calendar-workspace__secondary" type="button" @click="movingOccurrence = null">{{ tx('ሰርዝ', 'Cancel') }}</button>
+            <button class="calendar-workspace__primary" type="submit" :disabled="savingLifecycle">{{ tx('ቀኑን አዘምን', 'Update date') }}</button>
           </div>
         </form>
       </section>
       <div v-if="canRespond(selectedEvent)" class="calendar-workspace__detail-actions">
-        <span>የእርስዎ ምላሽ: {{ myInvitationResponse(selectedEvent) }}</span>
-        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'accepted')">ተቀበል</button>
-        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'tentative')">ጊዜያዊ</button>
-        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'declined')">አትቀበል</button>
+        <span>{{ tx('የእርስዎ ምላሽ', 'Your response') }}: {{ myInvitationResponse(selectedEvent) }}</span>
+        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'accepted')">{{ tx('ተቀበል', 'Accept') }}</button>
+        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'tentative')">{{ tx('ጊዜያዊ', 'Tentative') }}</button>
+        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="respond(selectedEvent, 'declined')">{{ tx('አትቀበል', 'Decline') }}</button>
       </div>
       <div v-if="canReserveResources && selectedEvent.starts_at && selectedEvent.ends_at" class="calendar-workspace__resource-booking">
-        <label>ሀብት / ክፍል
+        <label>{{ tx('ሀብት / ክፍል', 'Resource / room') }}
           <select v-model="selectedResourceId">
-            <option value="" disabled>ይምረጡ</option>
+            <option value="" disabled>{{ tx('ይምረጡ', 'Select') }}</option>
             <option v-for="resource in resources.filter((item) => item.is_active)" :key="resource.id" :value="resource.id">
               {{ resource.name }} · {{ resource.resource_type }}
             </option>
           </select>
         </label>
-        <button class="calendar-workspace__primary" type="button" :disabled="!selectedResourceId || savingLifecycle" @click="reserveSelectedResource">ሀብት ያስይዙ</button>
+        <button class="calendar-workspace__primary" type="button" :disabled="!selectedResourceId || savingLifecycle" @click="reserveSelectedResource">{{ tx('ሀብት ያስይዙ', 'Reserve resource') }}</button>
       </div>
       <div v-if="canUpdateEvents && selectedEvent.status === 'scheduled'" class="calendar-workspace__detail-actions">
-        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="changeEventStatus('completed')">ተጠናቋል</button>
-        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="changeEventStatus('cancelled')">ሰርዝ</button>
+        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="changeEventStatus('completed')">{{ tx('ተጠናቋል', 'Completed') }}</button>
+        <button class="calendar-workspace__secondary" type="button" :disabled="savingLifecycle" @click="changeEventStatus('cancelled')">{{ tx('ሰርዝ', 'Cancel') }}</button>
       </div>
     </aside>
   </section>
