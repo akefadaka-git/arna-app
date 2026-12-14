@@ -13,6 +13,7 @@ const entry = ref<CorporatePublicEntry | null>(null);
 const locale = ref<CorporateLocale>('am');
 const loading = ref(true);
 const failed = ref(false);
+let entryRequestVersion = 0;
 
 async function switchLocale(): Promise<void> {
   const nextLocale: CorporateLocale = locale.value === 'am' ? 'en' : 'am';
@@ -21,6 +22,7 @@ async function switchLocale(): Promise<void> {
 }
 
 async function load(): Promise<void> {
+  const requestVersion = ++entryRequestVersion;
   const lang = route.params.locale;
   const type = route.params.type;
   const slug = route.params.slug;
@@ -28,9 +30,13 @@ async function load(): Promise<void> {
     failed.value = true; loading.value = false; return;
   }
   locale.value = lang;
+  document.documentElement.lang = locale.value;
+  entry.value = null;
   loading.value = true; failed.value = false;
   try {
-    entry.value = await fetchCorporateEntry(type, locale.value, slug);
+    const loadedEntry = await fetchCorporateEntry(type, locale.value, slug);
+    if (requestVersion !== entryRequestVersion) return;
+    entry.value = loadedEntry;
     document.title = composeDocumentTitle(entry.value.seo?.title ?? entry.value.title);
     document.documentElement.lang = locale.value;
     const description = entry.value.summary || entry.value.body.slice(0, 160);
@@ -46,8 +52,10 @@ async function load(): Promise<void> {
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.append(canonical); }
     canonical.href = entry.value.seo?.canonical_url ?? window.location.href;
-  } catch { entry.value = null; failed.value = true; }
-  finally { loading.value = false; }
+  } catch {
+    if (requestVersion === entryRequestVersion) { entry.value = null; failed.value = true; }
+  }
+  finally { if (requestVersion === entryRequestVersion) loading.value = false; }
 }
 watch(() => [route.params.locale, route.params.type, route.params.slug], () => void load());
 onMounted(() => void load());
