@@ -44,8 +44,8 @@ test('Calendar workspace labels and page content follow the active Amharic or En
   assert.match(view, /tx\('የቀን መቁጠሪያ', 'Calendar'\)/);
   assert.match(view, /tx\('የኢትዮጵያ ወርሃዊና ዓመታዊ ድግግሞሽ/);
   assert.match(view, /'Meskerem'.*'Tikimt'.*'Hidar'/);
-  const untranslatedLines = view.split('\\n').filter((line) =>
-    /[\\u1200-\\u137F]/.test(line)
+  const untranslatedLines = view.split('\n').filter((line) =>
+    /[\u1200-\u137F]/.test(line)
       && !line.includes('tx(')
       && !line.includes("computed(() => locale.locale === 'en'"));
   assert.deepEqual(untranslatedLines, [], 'Calendar UI strings must be localized or intentionally retained as Ethiopic calendar names');
