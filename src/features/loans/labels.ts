@@ -617,7 +617,7 @@ export const loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLab
   submitLabel: 'ጸድቅ',
   submittingLabel: 'በማጽደቅ ላይ…',
   cancelLabel: 'ተወው',
-);
+});
 
 // =============================================================================
 // LoanRejectFormLabels — the rejection dialog (CR-LW2)
@@ -645,7 +645,7 @@ export const loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabel
   submittingLabel: 'ውድቅ በማድረግ ላይ…',
   cancelLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-);
+});
 
 // =============================================================================
 // LoanDisburseFormLabels — the disbursement dialog (CR-LW2)
@@ -671,7 +671,7 @@ export const loanDisburseFormLabels: LoanDisburseFormLabels = createLocaleAwareL
   submitLabel: 'አስልፍ',
   submittingLabel: 'በማስለፍ ላይ…',
   cancelLabel: 'ተወው',
-);
+});
 
 // =============================================================================
 // LoanRestructureFormLabels — the restructure dialog (CR-LW2)
@@ -766,7 +766,7 @@ export const loanWriteOffFormLabels: LoanWriteOffFormLabels = createLocaleAwareL
   submittingLabel: 'በማጥፋት ላይ…',
   dismissLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-);
+});
 
 // =============================================================================
 // LoanScheduleViewLabels — the /loans/:id/schedule page (CR-LW3)
