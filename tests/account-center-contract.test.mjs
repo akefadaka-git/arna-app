@@ -6,11 +6,15 @@ const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf
 
 test('account menu exposes locale-specific profile, preferences, security and sign-out actions', () => {
   const labels = read('src/router/shell-labels.ts');
+  const messages = read('src/core/localization/messages.ts');
   assert.match(labels, /getArnaUserMenuItems\(locale: 'am' \| 'en'\)/);
   for (const id of ['profile', 'preferences', 'security', 'logout']) {
     assert.match(labels, new RegExp("id: '" + id + "'"));
   }
-  assert.match(labels, /locale === 'am'/);
+  assert.match(labels, /coreMessages\[locale\]/);
+  for (const key of ['user.profile', 'user.preferences', 'user.security', 'user.logout']) {
+    assert.ok(messages.includes(`'${key}'`), `missing shared account menu message: ${key}`);
+  }
   assert.match(labels, /getArnaShellLabels\(locale: 'am' \| 'en'\)/);
 });
 
