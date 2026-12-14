@@ -532,8 +532,11 @@ const BLOCKED_REDIRECT_TARGETS: ReadonlySet<string> = new Set([
  * the workspace and portal builds have distinct routers, and each
  * installs its own guard on its own instance.
  */
-export function installAuthGuards(router: Router): void {
-  router.beforeEach(authGuard);
+export function installAuthGuards(
+  router: Router,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
+): void {
+  router.beforeEach((to) => authGuard(to, fallbackPath));
 }
 
 /**
@@ -560,9 +563,12 @@ export function installAuthGuards(router: Router): void {
  * Return value: the original `value` unchanged when it passes every
  * rule, otherwise `SAFE_REDIRECT_FALLBACK` (which is `/launcher`).
  */
-export function resolveSafeRedirect(value: unknown): string {
-  if (typeof value !== 'string') return SAFE_REDIRECT_FALLBACK;
-  if (value === '') return SAFE_REDIRECT_FALLBACK;
+export function resolveSafeRedirect(
+  value: unknown,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
+): string {
+  if (typeof value !== 'string') return fallbackPath;
+  if (value === '') return fallbackPath;
 
   /*
    * Only internal absolute paths are accepted. A path must begin with
@@ -572,7 +578,7 @@ export function resolveSafeRedirect(value: unknown): string {
    * external URL.
    */
   if (!value.startsWith('/') || value.startsWith('//')) {
-    return SAFE_REDIRECT_FALLBACK;
+    return fallbackPath;
   }
 
   /*
@@ -610,6 +616,7 @@ export function resolveSafeRedirect(value: unknown): string {
  */
 function authGuard(
   to: RouteLocationNormalized,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
 ): true | { path: string; query?: Record<string, string> } {
   const auth = useAuthStore();
 
@@ -628,7 +635,7 @@ function authGuard(
    */
   if (to.meta.guestOnly === true && auth.isAuthenticated) {
     return {
-      path: resolveSafeRedirect(to.query.redirect),
+      path: resolveSafeRedirect(to.query.redirect, fallbackPath),
     };
   }
 
