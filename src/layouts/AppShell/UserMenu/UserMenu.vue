@@ -417,9 +417,9 @@ const dropdownItems = computed(() =>
     label: item.label,
     icon: item.icon,
     variant: item.variant,
-    group: item.id === 'logout'
-      ? item.group
-      : [item.group, displayName.value, displayEmail.value].filter(Boolean).join(' · '),
+    group: ['profile', 'preferences', 'security'].includes(item.id)
+      ? [item.group, displayName.value, displayEmail.value].filter(Boolean).join(' · ')
+      : item.group,
     separatorAbove: item.separatorAbove,
   })),
 );
