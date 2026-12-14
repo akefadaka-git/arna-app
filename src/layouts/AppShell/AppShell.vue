@@ -410,7 +410,7 @@ export type {
 </script>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useTenantStore } from '@/stores/tenant';
 import { useAuthStore } from '@/stores/auth';
 import { useLauncherStore } from '@/stores/launcher';
@@ -569,7 +569,27 @@ const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => 
   if (launcherError.value) return 'error';
   return launcherStore.hasFetched ? 'ready' : 'loading';
 });
-onMounted(() => { void ensurePlatformApplicationsLoaded(); });
+const addisClockNow = ref(new Date());
+let addisClockTimer: ReturnType<typeof setInterval> | undefined;
+const addisDateTime = computed(() => new Intl.DateTimeFormat(
+  localeStore.locale === 'am' ? 'am-ET' : 'en-ET',
+  {
+    timeZone: 'Africa/Addis_Ababa',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  },
+).format(addisClockNow.value));
+
+onMounted(() => {
+  void ensurePlatformApplicationsLoaded();
+  addisClockTimer = setInterval(() => {
+    addisClockNow.value = new Date();
+  }, 60_000);
+});
+
+onBeforeUnmount(() => {
+  if (addisClockTimer !== undefined) clearInterval(addisClockTimer);
+});
 watch(
   () => [authStore.user?.id ?? null, authStore.user?.roles.join('|') ?? '', authStore.user?.permissions.join('|') ?? ''],
   async () => {
@@ -698,15 +718,16 @@ function onMaintenanceDismiss(): void {
         </span>
       </template>
 
+      <template #meta>
+        <div class="app-shell__clock" data-testid="app-header-addis-clock">
+          <time :datetime="addisClockNow.toISOString()">{{ addisDateTime }}</time>
+          <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ' : 'Addis Ababa' }} · EAT</span>
+        </div>
+      </template>
+
       <template #tagline>
         <div class="app-shell__tagline-row">
           <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
-          <AppHeaderNavigation
-            :items="navItems"
-            :applications="launcherStore.applications"
-            :application-catalogue-state="applicationCatalogueState"
-            mode="search"
-          />
         </div>
       </template>
 
@@ -761,7 +782,7 @@ function onMaintenanceDismiss(): void {
           <UserMenu
             :items="userMenuItems"
             :labels="labels.userMenu"
-            :compact="true"
+            :compact="false"
             @select="onUserMenuSelect"
           />
         </span>
@@ -881,10 +902,29 @@ function onMaintenanceDismiss(): void {
 .app-shell__tagline-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--arna-space-3);
   width: 100%;
   min-width: 0;
+}
+.app-shell__clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell__clock time {
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+  white-space: nowrap;
+}
+.app-shell__clock span {
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
 }
 .app-shell__motto {
   min-width: 0;
