@@ -76,6 +76,25 @@ export const featureLabelEnglish: Readonly<Record<string, string>> = {
   'እስካሁን ምንም ባለአክሲዮኖች የሉም': 'No shareholders yet',
   'የመጀመሪያውን ባለአክሲዮን ይፍጠሩ፣ ወይም ፍለጋዎን ያስተካክሉ።': 'Create the first shareholder, or adjust your search.',
   'የባለአክሲዮኖች ዝርዝር ገጽ አሰሳ': 'Shareholders list pagination',
+  'የብድር ዓይነቶች': 'Loan products',
+  'የአሁኑ ተቋም የብድር ዓይነቶች።': 'Loan products for the current organization.',
+  'ኮድ': 'Code',
+  'ገንዘብ': 'Currency',
+  'የዋና ገንዘብ ገደብ': 'Principal range',
+  'የጊዜ ገደብ (በወራት)': 'Term range (months)',
+  'ምንም የብድር ዓይነቶች የሉም': 'No loan products found',
+  'የአሁኑ ተቋም ምንም የብድር ዓይነት የለውም።': 'No loan products are configured for the current organization.',
+  'የአክሲዮን ክፍሎች': 'Share classes',
+  'በኩባንያው የሚሰጡ የአክሲዮን ክፍሎችን የሚገልጽ ማጣቀሻ መረጃ።': 'Reference information describing the share classes issued by the company.',
+  'የፊት ዋጋ': 'Par value',
+  'ምልክቶች': 'Flags',
+  'መስራቾች': 'Founders',
+  'ነባሪ': 'Default',
+  'የአክሲዮን ክፍሎችን በመጫን ላይ…': 'Loading share classes…',
+  'የአክሲዮን ክፍሎችን ማምጣት አልቻልንም።': 'Unable to load share classes.',
+  'ምንም የአክሲዮን ክፍሎች የሉም': 'No share classes found',
+  'ለዚህ ተቋም ምንም የአክሲዮን ክፍሎች አልተዋቀሩም።': 'No share classes are configured for this organization.',
+
 };
 
 /**

@@ -1250,7 +1250,7 @@ export interface LoanProductListViewLabels extends LoanSharedLabels {
   readonly emptyDescription: string;
 }
 
-export const loanProductListViewLabels: LoanProductListViewLabels = {
+export const loanProductListViewLabels: LoanProductListViewLabels = createLocaleAwareLabels<LoanProductListViewLabels>({
   ...shared,
 
   pageTitle: 'የብድር ዓይነቶች',
@@ -1273,4 +1273,4 @@ export const loanProductListViewLabels: LoanProductListViewLabels = {
   emptyTitle: 'ምንም የብድር ዓይነቶች የሉም',
   emptyDescription:
     'የአሁኑ ተቋም ምንም የብድር ዓይነት የለውም።',
-};
+});

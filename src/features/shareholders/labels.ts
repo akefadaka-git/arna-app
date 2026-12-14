@@ -436,7 +436,7 @@ export const shareholderFormLabels: ShareholderFormLabels = {
 // =============================================================================
 // ShareClassListView
 // =============================================================================
-export const shareClassListViewLabels: ShareClassListViewLabels = {
+export const shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels<ShareClassListViewLabels>({
   pageTitle: 'የአክሲዮን ክፍሎች',
   pageDescription:
     'በኩባንያው የሚሰጡ የአክሲዮን ክፍሎችን የሚገልጽ ማጣቀሻ መረጃ።',
@@ -455,7 +455,7 @@ export const shareClassListViewLabels: ShareClassListViewLabels = {
   emptyTitle: 'ምንም የአክሲዮን ክፍሎች የሉም',
   emptyDescription:
     'ለዚህ ተቋም ምንም የአክሲዮን ክፍሎች አልተዋቀሩም።',
-};
+});
 
 // =============================================================================
 // CertificateIssueForm
