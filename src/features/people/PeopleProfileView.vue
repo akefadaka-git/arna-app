@@ -2,18 +2,21 @@
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useLocaleStore } from '@/stores/locale';
 import { getPerson, getPersonRelationships, getPersonRelationshipOptions, listPersonDocuments, linkPersonDocument, linkPersonRelationship, unlinkPersonDocument, unlinkPersonRelationship, updatePerson, type PersonDocument, type PersonNamePayload, type PersonProfile, type PersonRelationshipDomain, type PersonRelationshipOptions, type PersonRelationshipSummary } from './api';
 
 const route = useRoute();
+const locale = useLocaleStore();
+const tx = (am: string, en: string): string => locale.locale === 'en' ? en : am;
 const router = useRouter();
 const person = ref<PersonProfile | null>(null);
 const relationships = ref<PersonRelationshipSummary | null>(null);
 const relationshipsLoading = ref(false);
-const relationshipDomains: ReadonlyArray<{ key: PersonRelationshipDomain; label: string }> = [
-  { key: 'employees', label: 'የሠራተኛ መዝገቦች · Employees' },
-  { key: 'shareholders', label: 'የባለአክሲዮን መዝገቦች · Individual shareholders' },
-  { key: 'governance-memberships', label: 'የአስተዳደር አባልነቶች · Governance memberships' },
-];
+const relationshipDomains = computed<ReadonlyArray<{ key: PersonRelationshipDomain; label: string }>>(() => [
+  { key: 'employees', label: tx('የሠራተኛ መዝገቦች', 'Employment records') },
+  { key: 'shareholders', label: tx('የባለአክሲዮን መዝገቦች', 'Individual shareholder records') },
+  { key: 'governance-memberships', label: tx('የአስተዳደር አባልነቶች', 'Governance memberships') },
+]);
 const relationshipOptions = ref<Record<PersonRelationshipDomain, PersonRelationshipOptions | null>>({
   employees: null, shareholders: null, 'governance-memberships': null,
 });
@@ -46,14 +49,14 @@ const draft = reactive<PersonNamePayload>({
   first_name_en: '', father_name_en: '', grandfather_name_en: '',
 });
 
-const fields: ReadonlyArray<{ key: keyof PersonNamePayload; label: string }> = [
-  { key: 'first_name_am', label: 'ስም (አማርኛ)' },
-  { key: 'father_name_am', label: 'የአባት ስም (አማርኛ)' },
-  { key: 'grandfather_name_am', label: 'የአያት ስም (አማርኛ)' },
-  { key: 'first_name_en', label: 'First name (English)' },
-  { key: 'father_name_en', label: 'Father name (English)' },
-  { key: 'grandfather_name_en', label: 'Grandfather name (English)' },
-];
+const fields = computed<ReadonlyArray<{ key: keyof PersonNamePayload; label: string }>>(() => [
+  { key: 'first_name_am', label: tx('ስም (አማርኛ)', 'First name (Amharic)') },
+  { key: 'father_name_am', label: tx('የአባት ስም (አማርኛ)', 'Father name (Amharic)') },
+  { key: 'grandfather_name_am', label: tx('የአያት ስም (አማርኛ)', 'Grandfather name (Amharic)') },
+  { key: 'first_name_en', label: tx('ስም (እንግሊዝኛ)', 'First name (English)') },
+  { key: 'father_name_en', label: tx('የአባት ስም (እንግሊዝኛ)', 'Father name (English)') },
+  { key: 'grandfather_name_en', label: tx('የአያት ስም (እንግሊዝኛ)', 'Grandfather name (English)') },
+]);
 
 function nameAm(value: PersonProfile): string {
   return [value.first_name_am, value.father_name_am, value.grandfather_name_am].filter(Boolean).join(' ') || '—';
@@ -62,7 +65,7 @@ function nameEn(value: PersonProfile): string {
   return [value.first_name_en, value.father_name_en, value.grandfather_name_en].filter(Boolean).join(' ') || '—';
 }
 function syncDraft(value: PersonProfile): void {
-  for (const field of fields) draft[field.key] = value[field.key] ?? '';
+  for (const field of fields.value) draft[field.key] = value[field.key] ?? '';
 }
 async function load(): Promise<void> {
   const publicId = String(route.params.publicId || '');
@@ -84,7 +87,7 @@ async function load(): Promise<void> {
       relationshipOptionsLoading.value = true;
       relationshipError.value = '';
       try {
-        await Promise.all(relationshipDomains.map((domain) => loadRelationshipOptions(domain.key)));
+        await Promise.all(relationshipDomains.value.map((domain) => loadRelationshipOptions(domain.key)));
       } finally {
         relationshipOptionsLoading.value = false;
       }
