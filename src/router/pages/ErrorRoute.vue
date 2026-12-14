@@ -75,22 +75,22 @@ const diagnosticCode = computed(() => code.value ?? ({
 
 const reportHref = computed(() => {
   const params = new URLSearchParams();
-  params.set('subject', `ARNA error report — HTTP ${httpStatus.value}`);
+  params.set('subject', `${t('error.report.subject')} — HTTP ${httpStatus.value}`);
   params.set('body', [
-    'Please describe what you were doing when this happened:',
+    t('error.report.prompt'),
     '',
-    `HTTP status: ${httpStatus.value}`,
-    `Error code: ${diagnosticCode.value}`,
-    `Request reference: ${requestId.value ?? 'Not available'}`,
-    `Timestamp: ${timestamp.value ?? 'Not available'}`,
-    `Page: ${route.path}`,
+    `${t('error.report.status')}: ${httpStatus.value}`,
+    `${t('error.report.code')}: ${diagnosticCode.value}`,
+    `${t('error.report.reference')}: ${requestId.value ?? t('error.report.unavailable')}`,
+    `${t('error.report.timestamp')}: ${timestamp.value ?? t('error.report.unavailable')}`,
+    `${t('error.report.page')}: ${route.path}`,
     '',
-    'No password, token, stack trace, or private form data is included.',
+    t('error.report.redaction'),
   ].join('\n'));
   return `mailto:${SUPPORT_EMAIL}?${params.toString()}`;
 });
 
-const contactHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('ARNA support request')}`;
+const contactHref = computed(() => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('error.contact.subject'))}`);
 
 function onBack(): void {
   const previous = window.history.state?.back;
