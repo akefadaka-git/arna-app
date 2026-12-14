@@ -44,7 +44,8 @@ test('People profile page content and validation follow the active Amharic or En
   assert.match(view, /Employment records/);
   assert.match(view, /Manage identity links/);
   assert.match(view, /Documents and files/);
-  assert.match(view, /import \{ computed, onMounted, reactive, ref \} from 'vue'/);\n  assert.match(view, /relationshipDomains = computed/);
+  assert.match(view, /import \{ computed, onMounted, reactive, ref \} from 'vue'/);
+  assert.match(view, /relationshipDomains = computed/);
   assert.match(view, /fields = computed/);
   const untranslatedLines = view.split('\n').filter((line) =>
     /[\u1200-\u137F]/.test(line) && !line.includes('tx('));
