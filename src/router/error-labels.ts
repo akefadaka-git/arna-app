@@ -57,3 +57,66 @@ export const errorAccessDeniedLabels: AccessDeniedLabels = {
   fileHint: 'ይህን ተግባር ለማከናወን ተጨማሪ ቀጥተኛ ፈቃዶች ሊያስፈልጉዎት ይችላሉ።',
   support: errorSupportLabels,
 };
+
+
+import type { CoreMessageKey } from '@/core/localization/messages';
+
+type ErrorMessage = (key: CoreMessageKey) => string;
+
+/** Build the route's complete presentation labels from the active locale. */
+export function createErrorRouteLabels(t: ErrorMessage) {
+  const support: ErrorPageLabels['support'] = {
+    toggle: t('error.support.toggle'),
+    errorCode: t('error.support.code'),
+    requestId: t('error.support.requestId'),
+    timestamp: t('error.support.timestamp'),
+    occurredAt: t('error.support.occurredAt'),
+    copy: t('error.support.copy'),
+    copied: t('error.support.copied'),
+    copyFallbackInstruction: t('error.support.copyFallback'),
+  };
+  const commonActions = {
+    navigation: t('error.actions.navigation'),
+    back: t('error.actions.back'),
+    report: t('error.actions.report'),
+    contact: t('error.actions.contact'),
+  };
+  return {
+    commonActions,
+    notFound: {
+      statusLabel: t('error.notFound.status'),
+      title: t('error.notFound.title'),
+      message: t('error.notFound.message'),
+      pageLabels: { support },
+      actions: [{ id: 'home', label: t('error.notFound.home'), variant: 'primary' as const }],
+    },
+    maintenance: {
+      statusLabel: t('error.maintenance.status'),
+      title: t('error.maintenance.title'),
+      message: t('error.maintenance.message'),
+      pageLabels: { support },
+      actions: [
+        { id: 'retry', label: t('error.action.retry'), variant: 'primary' as const },
+        { id: 'home', label: t('error.notFound.home'), variant: 'secondary' as const },
+      ],
+    },
+    server: {
+      statusLabel: t('error.server.status'),
+      title: t('error.server.title'),
+      message: t('error.server.message'),
+      pageLabels: { support },
+      actions: [
+        { id: 'retry', label: t('error.action.retry'), variant: 'primary' as const },
+        { id: 'home', label: t('error.notFound.home'), variant: 'secondary' as const },
+      ],
+    },
+    accessDenied: {
+      title: t('error.access.title'),
+      message: t('error.access.message'),
+      statusLabel: t('error.access.status'),
+      launcher: t('error.access.launcher'),
+      fileHint: t('error.access.fileHint'),
+      support,
+    },
+  };
+}
