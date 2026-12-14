@@ -548,7 +548,7 @@ import { RouterLink, useRoute } from 'vue-router';
 import ErrorShell from '@/components/patterns/ErrorShell';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 import { createLegalDocumentPageLabels } from '@/router/legal-labels';
-import { useAppTranslations } from '@/core/localization/useTranslations';
+import { useTranslations } from '@/core/localization/useTranslations';
 import {
   legalDocuments,
   type LegalDocument,
@@ -713,7 +713,7 @@ const pageTitle = computed<string>(() => {
  * see the file docblock §"Why <PageTitle> is used".
  */
 const appName: string = import.meta.env.VITE_APP_NAME;
-const { t } = useAppTranslations();
+const { t } = useTranslations(() => route.query.locale === 'en' ? 'en' : 'am');
 const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
 </script>
 
