@@ -22,6 +22,9 @@ const emit = defineEmits<{
 const locale = useLocaleStore();
 const targetLocale = computed<SupportedLocale>(() => locale.locale === 'am' ? 'en' : 'am');
 const targetName = computed(() => locale.locale === 'am' ? 'ወደ እንግሊዝኛ ቀይር' : 'Switch to Amharic');
+const accessibleName = computed(() => locale.locale === 'am'
+  ? 'AM — ወደ እንግሊዝኛ ቀይር'
+  : 'EN — Switch to Amharic');
 
 function toggleLanguage(): void {
   if (props.disabled || !isSupportedLocale(targetLocale.value)) return;
@@ -39,7 +42,7 @@ function toggleLanguage(): void {
     <button
       type="button"
       class="language-selector__option is-active"
-      :aria-label="targetName"
+      :aria-label="accessibleName"
       :title="targetName"
       data-tooltip
       data-testid="language-selector-toggle"
