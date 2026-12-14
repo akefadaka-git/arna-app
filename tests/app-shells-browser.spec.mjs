@@ -100,7 +100,8 @@ for (const surface of surfaces) {
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
       const dimensions = await page.evaluate(() => {
-        const overflow = Array.from(document.querySelectorAll('body *')).map((element) => {
+        const elements = Array.from(document.querySelectorAll('body *'));
+        const overflow = elements.map((element) => {
           const rect = element.getBoundingClientRect();
           return {
             tag: element.tagName.toLowerCase(),
@@ -113,10 +114,30 @@ for (const surface of surfaces) {
         }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
           .sort((a, b) => b.right - a.right)
           .slice(0, 16);
+        const pseudoElements = elements.flatMap((element) => ['::before', '::after'].map((pseudo) => {
+          const style = getComputedStyle(element, pseudo);
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            testId: element.getAttribute('data-testid'),
+            pseudo,
+            content: style.content,
+            position: style.position,
+            width: style.width,
+            left: style.left,
+            right: style.right,
+            transform: style.transform,
+            hostLeft: Math.round(rect.left * 100) / 100,
+            hostRight: Math.round(rect.right * 100) / 100,
+          };
+        })).filter((item) => item.content !== 'none' && item.content !== 'normal');
         return {
           viewport: document.documentElement.clientWidth,
           document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth,
           overflow,
+          pseudoElements: pseudoElements.slice(0, 30),
         };
       });
       expect(
@@ -256,7 +277,7 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ locale: payload.locale }),
+      body: JSON.stringify({ data: { locale: payload.locale } }),
     });
   });
   await page.goto(`${baseUrl}?surface=workspace`);
