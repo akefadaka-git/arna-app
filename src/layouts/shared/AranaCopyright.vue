@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
-import { aranaFooterLabels } from '@/router/shell-labels';
+import { useTranslations } from '@/core/localization/useTranslations';
 
 const props = withDefaults(defineProps<{
   locale?: 'am' | 'en';
@@ -11,13 +11,10 @@ const props = withDefaults(defineProps<{
   override: '',
 });
 
+const { t } = useTranslations(() => props.locale);
 const currentYear = formatCalendarDate(new Date(), { year: 'numeric' });
 const copyrightText = computed(() => {
-  const template = props.override.trim() || (
-    props.locale === 'en'
-      ? '© 2016 - {year} Maale Arna Share Company. All rights reserved.'
-      : aranaFooterLabels.copyrightTemplate
-  );
+  const template = props.override.trim() || t('footer.copyrightTemplate');
   return template.replace('{year}', currentYear);
 });
 </script>
