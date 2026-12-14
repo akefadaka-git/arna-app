@@ -57,7 +57,7 @@ for (const surface of surfaces) {
     const languageToggle = page.getByTestId('language-selector-toggle');
     await expect(languageToggle).toBeVisible();
     await expect(languageToggle).toHaveText(/^(AM|EN)$/);
-    await expect(languageToggle).toHaveAttribute('aria-label', /\\S/);
+    await expect(languageToggle).toHaveAttribute('aria-label', /\S/);
     await expect(page.getByTestId('language-selector')).toBeVisible();
     const tooltip = page.locator('.app-shell__header-tooltip').first();
     await expect(tooltip).toHaveAttribute('data-tooltip', /\S/);
