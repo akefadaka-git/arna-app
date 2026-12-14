@@ -485,7 +485,7 @@ test.describe('ARNA public site browser contract', () => {
         header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [] },
         sidebar: {
           enabled: true, position: 'start', width: 'normal',
-          groups: [{ id: 'locale-group', title: { am: 'የአማርኛ ቡድን', en: 'English layout group' }, links: [] }],
+          groups: [{ id: 'locale-group', title: locale === 'en' ? { en: 'English layout group' } : { am: 'የአማርኛ ቡድን' }, links: [] }],
         },
         footer: { columns: [], show_contact: false, show_social: false, social_links: [], copyright: {} },
         theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
