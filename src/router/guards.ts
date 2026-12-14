@@ -588,7 +588,7 @@ export function resolveSafeRedirect(
    */
   const path = value.split('?')[0].split('#')[0];
   if (BLOCKED_REDIRECT_TARGETS.has(path)) {
-    return SAFE_REDIRECT_FALLBACK;
+    return fallbackPath;
   }
 
   return value;
