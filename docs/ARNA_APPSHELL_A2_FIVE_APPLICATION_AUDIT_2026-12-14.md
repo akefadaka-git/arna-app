@@ -281,3 +281,22 @@ No API, database, production data, SSO, authentication, CMS, merge or deployment
 - **Production deployment readiness:** Not assessed or authorized.
 
 The next implementation unit is **A3.1 — Compact authenticated AppHeader + AppShell drawer evidence**, beginning with the shared header and AppShell browser fixtures. Do not start a broad visual rewrite or introduce a second design system.
+
+
+## 10. Post-merge mainline evidence refresh — 2026-12-15
+
+The original audit baseline was `c9fc44b2b7be7665bd63b3e7ea8e0fef3919e2c1`. It is superseded for current-mainline verification by:
+
+- **Main SHA:** `ad8fbc684d4c0400c28d690999c83c078555cb17`.
+- **PR #237:** merged; the shared bilingual localization foundation is present in main.
+- **Exact-SHA frontend workflow:** [49405792686](https://github.com/akefadaka-git/arna-app/actions/runs/49405792686) — success, all five outputs built, browser and responsive/accessibility gates completed.
+- **Visual evidence:** 30 responsive screenshots and 32 AppHeader/command-search screenshots were generated and inspected. Three duplicate authenticated-host screenshot tests were conditionally skipped because the shared shell capture runs on Workspace. The Admin Integration Center contract was also skipped because its test script postdates the baseline SHA.
+- **Localization scan:** 425 files, 3,439 heuristic candidates in 117 files. Candidate counts are not confirmed defect counts; classification and migration remain open.
+- **Accessibility qualification:** the launcher Axe scan reported no violations; contrast evaluation was incomplete for gradient-backed elements. The manual footer contrast audit measured the listed tested text/link combinations above 4.5:1.
+- **Real-content evidence remains incomplete:** authenticated host captures mount placeholder child routes, not realistic Workspace, Portal, Administration or Finance dashboards. A public visual screenshot set is also absent. The successful shell/browser workflow therefore does not establish visual acceptance of real dashboard content.
+
+### Updated A2 decision
+
+The frontend A2 evidence baseline is reconciled on `ad8fbc684d4c0400c28d690999c83c078555cb17`. The original 7.4/10 maturity estimate remains a conservative evidence-based baseline; the newer workflow validates shell/build behavior but does not close real dashboard content, public visual review, full feature-localization classification or the Admin Integration Center test gap. Do not increase the maturity score solely because the workflow passed.
+
+This is a documentation/evidence refresh only. It does not authorize A3 source changes, PR #239 merge, API/database/authentication/SSO/tenant/permission changes, or deployment.
