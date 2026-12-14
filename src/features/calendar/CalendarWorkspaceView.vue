@@ -538,22 +538,22 @@ onMounted(refresh);
     <header class="calendar-workspace__header">
       <div>
         <p class="calendar-workspace__eyebrow">ARNA · WORKSPACE</p>
-        <h1 id="calendar-title">የቀን መቁጠሪያ</h1>
-        <p class="calendar-workspace__intro">ቀጠሮዎችን፣ ስብሰባዎችን እና የተቋሙን የጊዜ ሰሌዳ በአንድ ቦታ ያስተዳድሩ።</p>
+        <h1 id="calendar-title">{{ tx('የቀን መቁጠሪያ', 'Calendar') }}</h1>
+        <p class="calendar-workspace__intro">{{ tx('ቀጠሮዎችን፣ ስብሰባዎችን እና የተቋሙን የጊዜ ሰሌዳ በአንድ ቦታ ያስተዳድሩ።', 'Manage appointments, meetings and the organization schedule in one place.') }}</p>
       </div>
       <button class="calendar-workspace__primary" type="button" @click="showComposer = !showComposer">
-        {{ showComposer ? 'ዝጋ' : '＋ ቀጠሮ ጨምር' }}
+        {{ showComposer ? tx('ዝጋ', 'Close') : `＋ ${tx('ቀጠሮ ጨምር', 'Add event')}` }}
       </button>
     </header>
 
-    <nav class="calendar-workspace__toolbar" aria-label="የቀን መቁጠሪያ እይታ">
+    <nav class="calendar-workspace__toolbar"  :aria-label="tx('የቀን መቁጠሪያ እይታ', 'Calendar view')">
       <div class="calendar-workspace__period">
-        <button class="calendar-workspace__secondary" type="button" aria-label="ያለፈው ጊዜ" @click="movePeriod(-1)">‹</button>
-        <button class="calendar-workspace__secondary" type="button" @click="goToday">ዛሬ</button>
-        <button class="calendar-workspace__secondary" type="button" aria-label="ቀጣይ ጊዜ" @click="movePeriod(1)">›</button>
+        <button class="calendar-workspace__secondary" type="button"  :aria-label="tx('ያለፈው ጊዜ', 'Previous period')" @click="movePeriod(-1)">‹</button>
+        <button class="calendar-workspace__secondary" type="button" @click="goToday">{{ tx('ዛሬ', 'Today') }}</button>
+        <button class="calendar-workspace__secondary" type="button"  :aria-label="tx('ቀጣይ ጊዜ', 'Next period')" @click="movePeriod(1)">›</button>
         <strong>{{ periodLabel }}</strong>
       </div>
-      <div class="calendar-workspace__view-switch" role="group" aria-label="የእይታ አይነት">
+      <div class="calendar-workspace__view-switch" role="group"  :aria-label="tx('የእይታ አይነት', 'View type')">
         <button v-for="option in viewOptions" :key="option.value" type="button"
           :aria-pressed="viewMode === option.value"
           :class="{ 'is-active': viewMode === option.value }"
@@ -565,23 +565,23 @@ onMounted(refresh);
     <p v-if="success" class="calendar-workspace__notice calendar-workspace__notice--success" role="status">{{ success }}</p>
 
     <form v-if="showComposer" class="calendar-workspace__composer" @submit.prevent="saveEvent">
-      <h2>አዲስ ቀጠሮ</h2>
-      <label>የቀን መቁጠሪያ
+      <h2>{{ tx('አዲስ ቀጠሮ', 'New event') }}</h2>
+      <label>{{ tx('የቀን መቁጠሪያ', 'Calendar') }}
         <select v-model="selectedCalendar" required>
-          <option value="" disabled>ይምረጡ</option>
+          <option value="" disabled>{{ tx('ይምረጡ', 'Select') }}</option>
           <option v-for="calendar in calendars" :key="calendar.id" :value="calendar.id">{{ calendar.name }}</option>
         </select>
       </label>
-      <label>ርዕስ
-        <input v-model="title" maxlength="240" required placeholder="የቀጠሮ ርዕስ" />
+      <label>{{ tx('ርዕስ', 'Title') }}
+        <input v-model="title" maxlength="240" required  :placeholder="tx('የቀጠሮ ርዕስ', 'Event title')" />
       </label>
-      <label>መግለጫ
+      <label>{{ tx('መግለጫ', 'Description') }}
         <textarea v-model="description" rows="3" maxlength="20000" />
       </label>
       <fieldset v-if="canViewGovernanceBodies && governanceBodies.length" class="calendar-workspace__link-field" data-testid="calendar-governance-body-links">
-        <legend>የአስተዳደር አካላት / Board, Committee, Subcommittee, GA</legend>
-        <label>ከአስተዳደር አካላት ጋር ያገናኙ
-          <select v-model="selectedGovernanceBodyIds" multiple size="5" aria-label="የአስተዳደር አካላት">
+        <legend>{{ tx('የአስተዳደር አካላት', 'Board, Committee, Subcommittee, GA') }}</legend>
+        <label>{{ tx('ከአስተዳደር አካላት ጋር ያገናኙ', 'Link governance bodies') }}
+          <select v-model="selectedGovernanceBodyIds" multiple size="5"  :aria-label="tx('የአስተዳደር አካላት', 'Governance bodies')">
             <option v-for="body in governanceBodies.filter((item) => item.is_active)" :key="body.id" :value="String(body.id)">
               {{ body.code }} · {{ body.display_name || body.name_am || body.name_en || body.body_type_label }} · {{ body.body_type_label }}
             </option>
@@ -589,9 +589,9 @@ onMounted(refresh);
         </label>
       </fieldset>
       <fieldset v-if="canViewGovernanceMeetings && governanceMeetings.length" class="calendar-workspace__link-field" data-testid="calendar-governance-links">
-        <legend>የአስተዳደር ስብሰባዎች / Governance meetings</legend>
-        <label>ከስብሰባዎች ጋር ያገናኙ
-          <select v-model="selectedMeetingIds" multiple size="4" aria-label="የአስተዳደር ስብሰባዎች">
+        <legend>{{ tx('የአስተዳደር ስብሰባዎች', 'Governance meetings') }}</legend>
+        <label>{{ tx('ከስብሰባዎች ጋር ያገናኙ', 'Link meetings') }}
+          <select v-model="selectedMeetingIds" multiple size="4"  :aria-label="tx('የአስተዳደር ስብሰባዎች', 'Governance meetings')">
             <option v-for="meeting in governanceMeetings.filter((item) => item.status === 'scheduled')" :key="meeting.id" :value="String(meeting.id)">
               {{ meeting.meeting_code }} · {{ meeting.title_am || meeting.title_en || meeting.meeting_kind }} · {{ formatCalendarDate(new Date(meeting.starts_at), { dateStyle: 'medium', timeStyle: 'short' }) }}
             </option>
@@ -599,9 +599,9 @@ onMounted(refresh);
         </label>
       </fieldset>
       <fieldset v-if="canViewTaskDeadlines && taskDeadlines.length" class="calendar-workspace__link-field" data-testid="calendar-task-links">
-        <legend>የተያያዙ ተግባራት / Follow-up tasks</legend>
-        <label>ተግባራትን ያገናኙ
-          <select v-model="selectedTaskIds" multiple size="4" aria-label="የተያያዙ ተግባራት">
+        <legend>{{ tx('የተያያዙ ተግባራት', 'Follow-up tasks') }}</legend>
+        <label>{{ tx('ተግባራትን ያገናኙ', 'Link tasks') }}
+          <select v-model="selectedTaskIds" multiple size="4"  :aria-label="tx('የተያያዙ ተግባራት', 'Related tasks')">
             <option v-for="task in taskDeadlines" :key="task.id" :value="String(task.id)">
               {{ task.title }} · {{ task.status }} · {{ task.due_on_ec.year }}/{{ task.due_on_ec.month }}/{{ task.due_on_ec.day }}
             </option>
@@ -609,16 +609,16 @@ onMounted(refresh);
         </label>
       </fieldset>
       <fieldset v-if="canViewOrganizationUnits && organizationUnits.length" class="calendar-workspace__link-field" data-testid="calendar-organization-links">
-        <legend>የድርጅት ክፍሎች / Organization units</legend>
-        <label>ክፍሎችን ያገናኙ
-          <select v-model="selectedOrganizationUnitIds" multiple size="4" aria-label="የድርጅት ክፍሎች">
+        <legend>{{ tx('የድርጅት ክፍሎች', 'Organization units') }}</legend>
+        <label>{{ tx('ክፍሎችን ያገናኙ', 'Link units') }}
+          <select v-model="selectedOrganizationUnitIds" multiple size="4"  :aria-label="tx('የድርጅት ክፍሎች', 'Organization units')">
             <option v-for="unit in organizationUnits" :key="unit.id" :value="String(unit.id)">
               {{ unit.code }} · {{ unit.name_am || unit.name_en || unit.unit_type }}
             </option>
           </select>
         </label>
       </fieldset>
-      <label class="calendar-workspace__all-day"><input v-model="allDay" type="checkbox" /> ሙሉ ቀን የሚቆይ ቀጠሮ</label>
+      <label class="calendar-workspace__all-day"><input v-model="allDay" type="checkbox" /> {{ tx('ሙሉ ቀን የሚቆይ ቀጠሮ', 'All-day event') }}</label>
       <div class="calendar-workspace__time-grid">
         <fieldset class="calendar-workspace__date-field">
           <legend>መጀመሪያ</legend>
