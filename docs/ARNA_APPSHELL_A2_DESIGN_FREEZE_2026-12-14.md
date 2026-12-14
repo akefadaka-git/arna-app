@@ -282,3 +282,20 @@ This A2 freeze does not authorize:
 - Merge, release, production deployment or Plesk operations.
 
 Any change to a frozen decision requires a focused change request with rationale, affected contracts, migration plan, tests and owner approval. Implementation should proceed in small additive batches after this A2 freeze and the A2 audit gap register are accepted.
+
+
+## 13. Post-merge A2 evidence refresh — 2026-12-15
+
+This addendum supersedes the stale source-state statements in Sections 1–2 where they refer to the pre-merge localization candidate.
+
+- **Verified mainline SHA:** `ad8fbc684d4c0400c28d690999c83c078555cb17`.
+- **Localization PR #237:** merged into main before this verification; its shared Amharic/English shell and feature-label changes are now part of the baseline.
+- **Frontend workflow:** [run 49405792686](https://github.com/akefadaka-git/arna-app/actions/runs/49405792686), terminal conclusion `success`, exact checked-out SHA matched main.
+- All five independent outputs built successfully: `dist/`, `dist-portal/`, `dist-admin/`, `dist-finance/`, and `dist-public/`.
+- Browser, authenticated-host, Finance, OTP/SSO, Calendar, D08 Tasks, appointments, Governance Meetings, public browser/accessibility, responsive rendering and mounted component interaction gates completed successfully.
+- Four conditional skips were reconciled: three duplicate shared-shell screenshot captures on Admin, Finance and Portal (the common capture runs on Workspace); and the Admin Integration Center contract, which was introduced after this baseline SHA. The latter remains an explicit coverage gap and is not counted as passed.
+- Visual-review evidence: 30 responsive images across the five application contexts and 32 AppHeader/command-search images across two locales and eight viewport widths. The authenticated application captures still use mounted placeholder child routes; they are shell evidence, not real dashboard-content acceptance. Public-site visual screenshots are not included.
+- Localization inventory artifact: 425 source files scanned; 3,439 heuristic Amharic literal candidates across 117 files. These are candidates for classification, not confirmed untranslated defects.
+- Accessibility evidence: no automated violations in the mounted launcher scan; gradient-backed contrast checks were incomplete for automated background resolution. The accompanying manual contrast audit measured listed footer copyright/link/version text at ratios above 4.5:1 on the tested white/ivory surfaces.
+
+This refresh establishes the A2 frontend baseline evidence on the merged mainline SHA. It does not close the real-content dashboard visual evidence gap, the Admin Integration Center contract gap, or authorize AppShell implementation, PR merge, release or deployment. A3 work remains subject to a separate implementation scope and exact-SHA verification.
