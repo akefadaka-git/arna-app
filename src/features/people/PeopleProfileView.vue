@@ -69,7 +69,7 @@ function syncDraft(value: PersonProfile): void {
 }
 async function load(): Promise<void> {
   const publicId = String(route.params.publicId || '');
-  if (!publicId) { error.value = 'የመዝገብ መለያው ትክክል አይደለም።'; return; }
+  if (!publicId) { error.value = tx('የመዝገብ መለያው ትክክል አይደለም።', 'The record identifier is invalid.'); return; }
   loading.value = true; error.value = ''; success.value = '';
   try {
     person.value = await getPerson(publicId);
@@ -98,12 +98,12 @@ async function load(): Promise<void> {
       documents.value = await listPersonDocuments(publicId);
     } catch {
       documents.value = [];
-      documentError.value = 'የሰነዶችን ዝርዝር ማየት አልተቻለም። ፈቃድዎን ያረጋግጡ።';
+      documentError.value = tx('የሰነዶችን ዝርዝር ማየት አልተቻለም። ፈቃድዎን ያረጋግጡ።', 'Unable to view the document list. Check your permissions.');
     } finally {
       documentsLoading.value = false;
     }
   } catch {
-    error.value = 'ይህን መዝገብ ማየት አልተቻለም። መዝገቡ ላይገኝ ወይም ፈቃድ ላይኖርዎት ይችላል።';
+    error.value = tx('ይህን መዝገብ ማየት አልተቻለም። መዝገቡ ላይገኝ ወይም ፈቃድ ላይኖርዎት ይችላል።', 'Unable to view this record. It may not exist or you may not have permission.');
   } finally { loading.value = false; }
 }
 function cancelEdit(): void {
@@ -116,11 +116,11 @@ async function saveProfile(): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!person.value || !publicId || saving.value) return;
   if (!Object.values(draft).some((value) => value?.trim())) {
-    error.value = 'ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።';
+    error.value = tx('ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።', 'Enter at least one Amharic or English name.');
     return;
   }
   if (reason.value.trim().length < 8) {
-    error.value = 'ለለውጡ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    error.value = tx('ለለውጡ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters for this change.');
     return;
   }
   saving.value = true; error.value = ''; success.value = '';
@@ -138,9 +138,9 @@ async function saveProfile(): Promise<void> {
     syncDraft(person.value);
     editing.value = false;
     reason.value = '';
-    success.value = 'የሰው መዝገቡ በተሳካ ሁኔታ ተዘምኗል።';
+    success.value = tx('የሰው መዝገቡ በተሳካ ሁኔታ ተዘምኗል።', 'Person record updated successfully.');
   } catch {
-    error.value = 'ለውጡን ማስቀመጥ አልተቻለም። የመዳረሻ ፈቃድ፣ የስም መረጃ እና ምክንያቱን ያረጋግጡ።';
+    error.value = tx('ለውጡን ማስቀመጥ አልተቻለም። የመዳረሻ ፈቃድ፣ የስም መረጃ እና ምክንያቱን ያረጋግጡ።', 'Unable to save changes. Check access permissions, name fields and the reason.');
   } finally { saving.value = false; }
 }
 async function loadRelationshipOptions(domain: PersonRelationshipDomain): Promise<void> {
@@ -149,18 +149,18 @@ async function loadRelationshipOptions(domain: PersonRelationshipDomain): Promis
   try {
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
   } catch {
-    relationshipError.value = 'የግንኙነት መዝገቦችን ማግኘት አልተቻለም። ፈቃድዎን እና የተከራይ አውዱን ያረጋግጡ።';
+    relationshipError.value = tx('የግንኙነት መዝገቦችን ማግኘት አልተቻለም። ፈቃድዎን እና የተከራይ አውዱን ያረጋግጡ።', 'Unable to load relationship records. Check permissions and tenant context.');
   }
 }
 async function linkRelationship(domain: PersonRelationshipDomain): Promise<void> {
   const publicId = String(route.params.publicId || '');
   const recordId = Number(selectedRelationship[domain]);
   if (!publicId || !Number.isSafeInteger(recordId) || recordId < 1) {
-    relationshipError.value = 'ከዝርዝሩ አንድ መዝገብ ይምረጡ።';
+    relationshipError.value = tx('ከዝርዝሩ አንድ መዝገብ ይምረጡ።', 'Select a record from the list.');
     return;
   }
   if (relationshipReason.value.trim().length < 8) {
-    relationshipError.value = 'ለግንኙነቱ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    relationshipError.value = tx('ለግንኙነቱ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a relationship reason of at least 8 characters.');
     return;
   }
   relationshipSaving.value = true;
@@ -172,9 +172,9 @@ async function linkRelationship(domain: PersonRelationshipDomain): Promise<void>
     relationshipReason.value = '';
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
     relationships.value = await getPersonRelationships(publicId);
-    relationshipSuccess.value = 'የግንኙነት መዝገቡ በምክንያት እና በኦዲት ተመዝግቦ ተገናኝቷል።';
+    relationshipSuccess.value = tx('የግንኙነት መዝገቡ በምክንያት እና በኦዲት ተመዝግቦ ተገናኝቷል።', 'Relationship linked with a recorded reason and audit trail.');
   } catch {
-    relationshipError.value = 'መዝገቡን ማገናኘት አልተቻለም። የተከራይ ፈቃድ፣ የተጠቃሚ ማንነት ወጥነት እና የምክንያቱን መረጃ ያረጋግጡ።';
+    relationshipError.value = tx('መዝገቡን ማገናኘት አልተቻለም። የተከራይ ፈቃድ፣ የተጠቃሚ ማንነት ወጥነት እና የምክንያቱን መረጃ ያረጋግጡ።', 'Unable to link the record. Check tenant permissions, user identity consistency and the reason.');
   } finally {
     relationshipSaving.value = false;
   }
@@ -182,7 +182,7 @@ async function linkRelationship(domain: PersonRelationshipDomain): Promise<void>
 async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: number): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!publicId || relationshipReason.value.trim().length < 8) {
-    relationshipError.value = 'ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    relationshipError.value = tx('ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this record.');
     return;
   }
   relationshipSaving.value = true;
@@ -193,9 +193,9 @@ async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: nu
     relationshipReason.value = '';
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
     relationships.value = await getPersonRelationships(publicId);
-    relationshipSuccess.value = 'የግንኙነት መዝገቡ በኦዲት ምክንያት ተመዝግቦ ተለይቷል።';
+    relationshipSuccess.value = tx('የግንኙነት መዝገቡ በኦዲት ምክንያት ተመዝግቦ ተለይቷል።', 'Relationship unlinked with an audited reason.');
   } catch {
-    relationshipError.value = 'መዝገቡን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።';
+    relationshipError.value = tx('መዝገቡን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።', 'Unable to unlink the record. Check your permissions and reason.');
   } finally {
     relationshipSaving.value = false;
   }
@@ -204,11 +204,11 @@ async function attachDocument(): Promise<void> {
   const publicId = String(route.params.publicId || '');
   const parsedFileId = Number(fileIdDraft.value);
   if (!publicId || !Number.isSafeInteger(parsedFileId) || parsedFileId < 1) {
-    documentError.value = 'ትክክለኛ የፋይል መለያ ያስገቡ።';
+    documentError.value = tx('ትክክለኛ የፋይል መለያ ያስገቡ።', 'Enter a valid file ID.');
     return;
   }
   if (documentReason.value.trim().length < 8) {
-    documentError.value = 'ለሰነዱ ግንኙነት ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    documentError.value = tx('ለሰነዱ ግንኙነት ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to link this document.');
     return;
   }
   documentSaving.value = true;
@@ -219,9 +219,9 @@ async function attachDocument(): Promise<void> {
     documents.value = await listPersonDocuments(publicId);
     fileIdDraft.value = '';
     documentReason.value = '';
-    documentSuccess.value = 'ሰነዱ ከሰው መዝገቡ ጋር ተገናኝቷል።';
+    documentSuccess.value = tx('ሰነዱ ከሰው መዝገቡ ጋር ተገናኝቷል።', 'Document linked to the person record.');
   } catch {
-    documentError.value = 'ሰነዱን ማገናኘት አልተቻለም። የፋይል መለያውን፣ የተከራይ አውዱን እና file.view ፈቃድን ያረጋግጡ።';
+    documentError.value = tx('ሰነዱን ማገናኘት አልተቻለም። የፋይል መለያውን፣ የተከራይ አውዱን እና file.view ፈቃድን ያረጋግጡ።', 'Unable to link the document. Check the file ID, tenant context and file.view permission.');
   } finally {
     documentSaving.value = false;
   }
@@ -229,7 +229,7 @@ async function attachDocument(): Promise<void> {
 async function detachDocument(fileId: number): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!publicId || documentReason.value.trim().length < 8) {
-    documentError.value = 'ሰነዱን ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    documentError.value = tx('ሰነዱን ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this document.');
     return;
   }
   documentSaving.value = true;
@@ -239,9 +239,9 @@ async function detachDocument(fileId: number): Promise<void> {
     await unlinkPersonDocument(publicId, fileId, documentReason.value.trim());
     documents.value = await listPersonDocuments(publicId);
     documentReason.value = '';
-    documentSuccess.value = 'ሰነዱ ከሰው መዝገቡ ተለይቷል።';
+    documentSuccess.value = tx('ሰነዱ ከሰው መዝገቡ ተለይቷል።', 'Document unlinked from the person record.');
   } catch {
-    documentError.value = 'ሰነዱን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።';
+    documentError.value = tx('ሰነዱን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።', 'Unable to unlink the document. Check your permissions and reason.');
   } finally {
     documentSaving.value = false;
   }
