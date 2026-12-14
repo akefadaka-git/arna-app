@@ -93,6 +93,8 @@ test('authenticated header uses the approved four-row hierarchy and keeps accoun
   assert.match(shellLayout, /:compact="false"/);
   assert.match(userMenu, /displayEmail/);
   assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
+  assert.match(labels, /id: 'support'[\s\S]*helpGroup/);
+  assert.match(shellLayout, /mailto:support@maalearna\.com\.et/);
   assert.match(labels, /id: 'logout'[\s\S]*separatorAbove: true/);
 
   const dropdown = readFileSync('src/components/composites/DropdownMenu/DropdownMenu.vue', 'utf8');
