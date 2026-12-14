@@ -650,13 +650,13 @@ onMounted(refresh);
           <legend>{{ tx('መጨረሻ', 'End') }}</legend>
           <template v-if="calendarSystem === 'ethiopic'">
             <div class="calendar-workspace__ethiopic-date">
-              <label>ዓመት<input v-model.number="endEthiopicDate.year" type="number" min="1" required /></label>
-              <label>ወር<select v-model.number="endEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
-              <label>ቀን<input v-model.number="endEthiopicDate.day" type="number" min="1" max="30" required /></label>
+              <label>{{ tx('ዓመት', 'Year') }}<input v-model.number="endEthiopicDate.year" type="number" min="1" required /></label>
+              <label>{{ tx('ወር', 'Month') }}<select v-model.number="endEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
+              <label>{{ tx('ቀን', 'Day') }}<input v-model.number="endEthiopicDate.day" type="number" min="1" max="30" required /></label>
             </div>
           </template>
-          <label v-else>ቀን<input v-model="endGregorianDate" type="date" required /></label>
-          <label v-if="!allDay">ሰዓት<input v-model="endTime" type="time" required /></label>
+          <label v-else>{{ tx('ቀን', 'Date') }}<input v-model="endGregorianDate" type="date" required /></label>
+          <label v-if="!allDay">{{ tx('ሰዓት', 'Time') }}<input v-model="endTime" type="time" required /></label>
         </fieldset>
       </div>
       <label v-if="allDay">{{ tx('ድግግሞሽ', 'Recurrence') }}
@@ -770,9 +770,9 @@ onMounted(refresh);
             <label>{{ tx('አዲስ ቀን', 'New day') }}<input v-model.number="moveStartEthiopicDate.day" type="number" min="1" max="30" required /></label>
           </div>
           <div class="calendar-workspace__ethiopic-date">
-            <label>መጨረሻ ዓመት<input v-model.number="moveEndEthiopicDate.year" type="number" min="1" required /></label>
-            <label>መጨረሻ ወር<select v-model.number="moveEndEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
-            <label>መጨረሻ ቀን<input v-model.number="moveEndEthiopicDate.day" type="number" min="1" max="30" required /></label>
+            <label>{{ tx('መጨረሻ ዓመት', 'End year') }}<input v-model.number="moveEndEthiopicDate.year" type="number" min="1" required /></label>
+            <label>{{ tx('መጨረሻ ወር', 'End month') }}<select v-model.number="moveEndEthiopicDate.month"><option v-for="(month, index) in ethiopicMonths" :key="month" :value="index + 1">{{ month }}</option></select></label>
+            <label>{{ tx('መጨረሻ ቀን', 'End day') }}<input v-model.number="moveEndEthiopicDate.day" type="number" min="1" max="30" required /></label>
           </div>
           <div class="calendar-workspace__actions">
             <button class="calendar-workspace__secondary" type="button" @click="movingOccurrence = null">{{ tx('ሰርዝ', 'Cancel') }}</button>
