@@ -378,12 +378,12 @@
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 
 import ErrorShell from '@/components/patterns/ErrorShell';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 import { createLegalCenterPageLabels } from '@/router/legal-labels';
-import { useAppTranslations } from '@/core/localization/useTranslations';
+import { useTranslations } from '@/core/localization/useTranslations';
 import {
   legalDocuments,
   legalHubGroups,
@@ -409,7 +409,8 @@ import {
  * see the file docblock §"Why <PageTitle> is used".
  */
 const appName: string = import.meta.env.VITE_APP_NAME;
-const { t } = useAppTranslations();
+const route = useRoute();
+const { t } = useTranslations(() => route.query.locale === 'en' ? 'en' : 'am');
 const legalCenterLabels = computed(() => createLegalCenterPageLabels(t));
 
 // The standalone corporate site has no /login route; the main app does.
