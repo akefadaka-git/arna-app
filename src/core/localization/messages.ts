@@ -22,7 +22,7 @@ const en = {
   'nav.wallet': 'My wallet',
   'nav.loans': 'Loans',
   'nav.governance': 'Governance',
-  'nav.files': 'Files',
+  'nav.files': 'Documents',
   'nav.calendar': 'Calendar',
   'nav.tasks': 'Tasks',
   'nav.account': 'Account',
