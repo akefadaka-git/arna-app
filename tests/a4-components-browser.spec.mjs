@@ -477,14 +477,14 @@ test.describe('Mounted localized shell navigation search', () => {
     await input.press('ArrowUp');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-1');
 
-    await input.fill('Documents');
+    await input.fill('Files');
     await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
-    const documentsOption = englishDialog.getByRole('option', { name: 'Documents' });
+    const documentsOption = englishDialog.getByRole('option', { name: 'Files' });
     await expect(documentsOption).toBeVisible();
     await expect(documentsOption).toHaveAttribute('tabindex', '-1');
     await input.press('ArrowDown');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-0');
-    await expect(englishDialog.getByRole('option', { name: 'Documents' })).toHaveAttribute('aria-selected', 'true');
+    await expect(englishDialog.getByRole('option', { name: 'Files' })).toHaveAttribute('aria-selected', 'true');
     await input.press('Enter');
     await expect(page.getByTestId('a4-files-route')).toBeVisible();
     await expect(englishDialog).toBeHidden();
