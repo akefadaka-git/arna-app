@@ -559,7 +559,16 @@ const tenantStore = useTenantStore();
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const launcherStore = useLauncherStore();
-const { ensureLoaded: ensurePlatformApplicationsLoaded } = useLauncherFetchState();
+const {
+  ensureLoaded: ensurePlatformApplicationsLoaded,
+  loading: launcherLoading,
+  error: launcherError,
+} = useLauncherFetchState();
+const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => {
+  if (launcherLoading.value) return 'loading';
+  if (launcherError.value) return 'error';
+  return launcherStore.hasFetched ? 'ready' : 'loading';
+});
 const addisClockNow = ref(new Date());
 let addisClockTimer: ReturnType<typeof setInterval> | undefined;
 const addisDateTime = computed(() => new Intl.DateTimeFormat(
@@ -719,6 +728,12 @@ function onMaintenanceDismiss(): void {
       <template #tagline>
         <div class="app-shell__tagline-row">
           <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
+          <AppHeaderNavigation
+            :items="navItems"
+            :applications="launcherStore.applications"
+            :application-catalogue-state="applicationCatalogueState"
+            mode="search"
+          />
         </div>
       </template>
 
