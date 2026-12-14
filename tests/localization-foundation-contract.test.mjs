@@ -24,6 +24,12 @@ test('catalogue is typed against the supported locale union and exports stable k
   assert.match(source, /export const coreMessageKeys/);
 });
 
+test('navigation fallback detects Ethiopic text and produces English route labels', async () => {
+  const source = await readFile(new URL('../src/core/localization/navigation.ts', import.meta.url), 'utf8');
+  assert.match(source, /const containsEthiopic = \/\[\\u1200-\\u137F\]\//);
+  assert.match(source, /id\.replace\(\/\[-_\]\/g, ' '\)\.replace\(\/\\b\\w\/g/);
+});
+
 test('translator reads locale reactively and exposes the shared app binding', async () => {
   const source = await readFile(translatorPath, 'utf8');
   assert.match(source, /computed\(\(\) => coreMessages\[toValue\(locale\)\]\)/);
