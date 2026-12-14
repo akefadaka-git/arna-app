@@ -169,13 +169,7 @@ jobs:
       - name: Verify Executive Overview route and audience contract
         run: npm run test:executive-overview-route-contract
       - name: Verify Admin Integration Center route and API UI contract
-        shell: bash
-        run: |
-          if node -e "const p = JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')); process.exit(p.scripts?.['test:admin-integration-center-contract'] ? 0 : 1)"; then
-            npm run test:admin-integration-center-contract
-          else
-            echo "Skipping Admin Integration Center contract: this exact target SHA predates the feature contract."
-          fi
+        run: npm run test:admin-integration-center-contract
       - name: Install Chromium for public browser contracts
         shell: bash
         run: |
