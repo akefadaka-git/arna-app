@@ -300,6 +300,9 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
         const brand = page.getByTestId('arna-brand-root');
         const search = page.getByTestId('app-header-search-trigger');
         await expect(brand).toBeVisible();
+        // The full corporate emblem is intentionally hidden below 640px;
+        // assert the text-only mobile brand contract in both locales.
+        await expect(brand.getByTestId('arna-brand-symbol')).toBeHidden();
         await expect(search).toBeVisible();
         const [brandBounds, searchBounds] = await Promise.all([
           brand.boundingBox(),
