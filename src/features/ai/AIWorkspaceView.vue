@@ -48,6 +48,13 @@ const labels = computed(() => isEnglish.value ? {
   archived: 'Archived',
   active: 'Active',
   status: 'Execution status: disabled',
+  history: 'Conversation history',
+  historyCount: 'Conversations',
+  evidenceTitle: 'Evidence and sources',
+  evidenceUnavailable: 'No authorized evidence is attached to this conversation. Source references will appear here only after server-side retrieval and permission checks are available.',
+  you: 'You',
+  assistant: 'ARNA AI',
+  system: 'System',
   agents: {
     executive_intelligence: 'Executive Intelligence',
     finance_intelligence: 'Finance Intelligence',
@@ -77,6 +84,13 @@ const labels = computed(() => isEnglish.value ? {
   archived: 'በማህደር ውስጥ',
   active: 'ንቁ',
   status: 'የአፈጻጸም ሁኔታ፦ ተዘግቷል',
+  history: 'የውይይት ታሪክ',
+  historyCount: 'ውይይቶች',
+  evidenceTitle: 'ማስረጃና ምንጮች',
+  evidenceUnavailable: 'ለዚህ ውይይት የተፈቀደ ማስረጃ አልተያያዘም። የምንጭ ማጣቀሻዎች የአገልጋይ ጎን ፍለጋና የፈቃድ ማረጋገጫ ሲኖር ብቻ እዚህ ይታያሉ።',
+  you: 'እርስዎ',
+  assistant: 'ዓርና አይ',
+  system: 'ሥርዓት',
   agents: {
     executive_intelligence: 'የአስፈጻሚ ኢንተሊጀንስ',
     finance_intelligence: 'የፋይናንስ ኢንተሊጀንስ',
@@ -110,6 +124,33 @@ const draft = ref('');
 const busy = ref(false);
 const error = ref('');
 const notice = ref('');
+
+const conversationCount = computed(() => new Intl.NumberFormat(
+  isEnglish.value ? 'en-ET' : 'am-ET',
+).format(conversations.value.length));
+
+function formatDateTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+
+  const options: Intl.DateTimeFormatOptions = {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Africa/Addis_Ababa',
+  };
+  const locale = isEnglish.value ? 'en-ET' : 'am-ET-u-ca-ethiopic';
+  try {
+    return new Intl.DateTimeFormat(locale, options).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(isEnglish.value ? 'en-ET' : 'am-ET', options).format(date);
+  }
+}
+
+function formatMessageRole(role: Message['role']): string {
+  if (role === 'user') return labels.value.you;
+  if (role === 'assistant') return labels.value.assistant;
+  return labels.value.system;
+}
 
 async function loadConversations(): Promise<void> {
   busy.value = true;
@@ -229,6 +270,10 @@ onMounted(() => { void loadConversations(); });
         <button type="button" class="ai-workspace__primary" :disabled="busy" @click="createConversation">
           {{ labels.newConversation }}
         </button>
+        <div class="ai-workspace__history-heading">
+          <h2>{{ labels.history }}</h2>
+          <small>{{ labels.historyCount }} · {{ conversationCount }}</small>
+        </div>
         <ul class="ai-workspace__conversation-list">
           <li v-for="item in conversations" :key="item.id">
             <button
@@ -240,6 +285,7 @@ onMounted(() => { void loadConversations(); });
             >
               <span>{{ item.title || labels.agents[item.agent_key as keyof typeof labels.agents] || item.agent_key }}</span>
               <small>{{ item.status === 'active' ? labels.active : labels.archived }}</small>
+              <time :datetime="item.updated_at">{{ formatDateTime(item.updated_at) }}</time>
             </button>
           </li>
         </ul>
@@ -260,10 +306,17 @@ onMounted(() => { void loadConversations(); });
           <div class="ai-workspace__messages" aria-live="polite">
             <p v-if="messages.length === 0" class="ai-workspace__empty">{{ labels.noMessages }}</p>
             <article v-for="message in messages" :key="message.id" class="ai-workspace__message">
-              <small>{{ message.role === 'user' ? (isEnglish ? 'You' : 'እርስዎ') : message.role }}</small>
+              <small>
+                {{ formatMessageRole(message.role) }} ·
+                <time :datetime="message.created_at">{{ formatDateTime(message.created_at) }}</time>
+              </small>
               <p>{{ message.content }}</p>
             </article>
           </div>
+          <section class="ai-workspace__evidence" :aria-label="labels.evidenceTitle">
+            <h3>{{ labels.evidenceTitle }}</h3>
+            <p>{{ labels.evidenceUnavailable }}</p>
+          </section>
           <form v-if="activeConversation.status === 'active'" class="ai-workspace__composer" @submit.prevent="sendMessage">
             <textarea v-model="draft" :placeholder="labels.messagePlaceholder" rows="3" maxlength="12000" :disabled="busy" />
             <button type="submit" class="ai-workspace__primary" :disabled="busy || !draft.trim()">{{ labels.send }}</button>
