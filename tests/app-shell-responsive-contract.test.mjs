@@ -117,6 +117,10 @@ test('authenticated header uses the approved four-row hierarchy and keeps accoun
   assert.match(account, /async function savePreferences/);
   assert.match(account, /async function changePassword/);
   assert.match(account, /async function revokeSession/);
+  assert.match(account, /<LanguageSelector/);
+  assert.match(account, /<CalendarPreferenceControl/);
+  assert.match(account, /saveLocalePreference\(payload\.code\)/);
+  assert.match(account, /locale\.setLocale\(payload\.code\)/);
 });
 
 test('notification bell is enabled with the implemented service adapter and center', () => {
