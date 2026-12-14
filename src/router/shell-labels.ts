@@ -1563,6 +1563,8 @@ export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMen
         security: 'ደህንነት',
         logout: 'ውጣ',
         accountGroup: 'መለያ',
+        helpGroup: 'እገዛ እና ድጋፍ',
+        support: 'ድጋፍ ያግኙ',
         sessionGroup: 'ክፍለ ጊዜ',
       }
     : {
@@ -1571,6 +1573,8 @@ export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMen
         security: 'Security',
         logout: 'Sign out',
         accountGroup: 'Account',
+        helpGroup: 'Help & support',
+        support: 'Contact support',
         sessionGroup: 'Session',
       };
 
@@ -1578,6 +1582,7 @@ export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMen
     { id: 'profile', label: labels.profile, icon: 'user-round', group: labels.accountGroup },
     { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal', group: labels.accountGroup },
     { id: 'security', label: labels.security, icon: 'shield-check', group: labels.accountGroup },
+    { id: 'support', label: labels.support, icon: 'life-buoy', group: labels.helpGroup },
     {
       id: 'logout',
       label: labels.logout,
