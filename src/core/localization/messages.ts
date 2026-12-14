@@ -73,7 +73,10 @@ const en = {
   'shell.tooltip.notifications': 'Notifications',
   'shell.tooltip.language': 'Language',
   'shell.tooltip.tenant': 'Switch company',
-  'shell.tooltip.user': 'User account'
+  'shell.tooltip.user': 'User account',
+  'footer.copyrightTemplate': '© 2016 - {year} Maale Arna Share Company. All rights reserved.',
+  'footer.legal': 'Legal information',
+  'footer.support': 'Support'
 } as const;
 
 const am = {
