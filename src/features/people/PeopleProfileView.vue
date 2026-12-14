@@ -317,29 +317,29 @@ onMounted(load);
           <h3>{{ domain.label }}</h3>
           <ul v-if="relationshipOptions[domain.key]?.linked.length" class="people-profile__relationship-list">
             <li v-for="record in relationshipOptions[domain.key]?.linked || []" :key="record.id">
-              <div><strong>{{ record.label }}</strong><p>{{ record.detail }} · {{ record.status === 'active' ? 'ንቁ · Active' : record.status === 'inactive' ? 'የቀድሞ · Inactive' : record.status === 'suspended' ? 'ታግዷል · Suspended' : record.status === 'ended' ? 'ተጠናቋል · Ended' : record.status === 'resigned' ? 'ለቋል · Resigned' : record.status === 'removed' ? 'ተወግዷል · Removed' : record.status === 'expired' ? 'ጊዜው አልፏል · Expired' : record.status }}</p></div>
-              <button type="button" :disabled="relationshipSaving" @click="unlinkRelationship(domain.key, record.id)">ከመገለጫው ለይ</button>
+              <div><strong>{{ record.label }}</strong><p>{{ record.detail }} · {{ record.status === 'active' ? tx('ንቁ', 'Active') : record.status === 'inactive' ? tx('የቀድሞ', 'Inactive') : record.status === 'suspended' ? tx('ታግዷል', 'Suspended') : record.status === 'ended' ? tx('ተጠናቋል', 'Ended') : record.status === 'resigned' ? tx('ለቋል', 'Resigned') : record.status === 'removed' ? tx('ተወግዷል', 'Removed') : record.status === 'expired' ? tx('ጊዜው አልፏል', 'Expired') : record.status }}</p></div>
+              <button type="button" :disabled="relationshipSaving" @click="unlinkRelationship(domain.key, record.id)">{{ tx('ከመገለጫው ለይ', 'Unlink from profile') }}</button>
             </li>
           </ul>
-          <p v-else-if="!relationshipOptionsLoading">ከዚህ መገለጫ ጋር የተገናኘ መዝገብ የለም።</p>
+          <p v-else-if="!relationshipOptionsLoading">{{ tx('ከዚህ መገለጫ ጋር የተገናኘ መዝገብ የለም።', 'No records are linked to this profile.') }}</p>
           <form class="people-profile__relationship-search" @submit.prevent="loadRelationshipOptions(domain.key)">
             <label>
-              <span>የመዝገብ ፍለጋ</span>
+              <span>{{ tx('የመዝገብ ፍለጋ', 'Search records') }}</span>
               <input v-model="relationshipSearch[domain.key]" maxlength="100" />
             </label>
-            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading">ፈልግ</button>
+            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading">{{ tx('ፈልግ', 'Search') }}</button>
           </form>
           <form class="people-profile__relationship-link" @submit.prevent="linkRelationship(domain.key)">
             <label>
-              <span>የሚገናኘውን መዝገብ ይምረጡ</span>
+              <span>{{ tx('የሚገናኘውን መዝገብ ይምረጡ', 'Select a record to link') }}</span>
               <select v-model="selectedRelationship[domain.key]" required>
-                <option value="">— መዝገብ ይምረጡ —</option>
+                <option value="">— {{ tx('መዝገብ ይምረጡ', 'Select record') }} —</option>
                 <option v-for="record in relationshipOptions[domain.key]?.candidates || []" :key="record.id" :value="String(record.id)">{{ record.label }} · {{ record.detail }}</option>
               </select>
             </label>
-            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading || !(relationshipOptions[domain.key]?.candidates.length)">ከመገለጫው ጋር አገናኝ</button>
-            <p v-if="relationshipOptions[domain.key]?.candidates.length === 50" class="people-profile__hint">ከ50 በላይ ውጤቶች ሊኖሩ ይችላሉ፤ ዝርዝሩን ለማጥበብ ፍለጋ ይጠቀሙ።</p>
-            <p v-else-if="!relationshipOptionsLoading && relationshipOptions[domain.key]?.candidates.length === 0" class="people-profile__hint">ለዚህ ግንኙነት የሚገኝ መዝገብ የለም።</p>
+            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading || !(relationshipOptions[domain.key]?.candidates.length)">{{ tx('ከመገለጫው ጋር አገናኝ', 'Link to profile') }}</button>
+            <p v-if="relationshipOptions[domain.key]?.candidates.length === 50" class="people-profile__hint">{{ tx('ከ50 በላይ ውጤቶች ሊኖሩ ይችላሉ፤ ዝርዝሩን ለማጥበብ ፍለጋ ይጠቀሙ።', 'More than 50 results may exist. Use search to narrow the list.') }}</p>
+            <p v-else-if="!relationshipOptionsLoading && relationshipOptions[domain.key]?.candidates.length === 0" class="people-profile__hint">{{ tx('ለዚህ ግንኙነት የሚገኝ መዝገብ የለም።', 'No eligible records are available for this relationship.') }}</p>
           </form>
         </section>
       </section>
