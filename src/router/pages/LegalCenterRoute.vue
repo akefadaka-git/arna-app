@@ -382,7 +382,8 @@ import { RouterLink } from 'vue-router';
 
 import ErrorShell from '@/components/patterns/ErrorShell';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { legalCenterPageLabels } from '@/router/legal-labels';
+import { createLegalCenterPageLabels } from '@/router/legal-labels';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import {
   legalDocuments,
   legalHubGroups,
@@ -408,6 +409,8 @@ import {
  * see the file docblock §"Why <PageTitle> is used".
  */
 const appName: string = import.meta.env.VITE_APP_NAME;
+const { t } = useAppTranslations();
+const legalCenterLabels = computed(() => createLegalCenterPageLabels(t));
 
 // The standalone corporate site has no /login route; the main app does.
 const props = withDefaults(defineProps<{ publicMode?: boolean }>(), {
@@ -453,7 +456,7 @@ const resolvedGroups = computed<ReadonlyArray<ResolvedGroup>>(() => {
 // -----------------------------------------------------------------------------
 /*
  * Map a LegalHubGroup's `id` ('essential' | 'additional') to the
- * corresponding Amharic heading from legalCenterPageLabels. The
+ * corresponding Amharic heading from legalCenterLabels.value. The
  * labels file owns the heading text; this file owns which group
  * gets which heading. The mapping is exhaustive over the union, so
  * a new group id added to LegalHubGroup in a future revision will
@@ -462,9 +465,9 @@ const resolvedGroups = computed<ReadonlyArray<ResolvedGroup>>(() => {
 function headingForGroup(group: LegalHubGroup): string {
   switch (group.id) {
     case 'essential':
-      return legalCenterPageLabels.hubGroups.essential;
+      return legalCenterLabels.value.hubGroups.essential;
     case 'additional':
-      return legalCenterPageLabels.hubGroups.additional;
+      return legalCenterLabels.value.hubGroups.additional;
   }
 }
 </script>
