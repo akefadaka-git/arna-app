@@ -82,7 +82,9 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   const englishMap = helper.slice(helper.indexOf('export const featureLabelEnglish'), helper.indexOf('\n};', helper.indexOf('export const featureLabelEnglish')));
   const translated = new Set([...englishMap.matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]));
   assert.deepEqual(sourceLabels.filter((label) => !translated.has(label)), [], 'Every Amharic label in the migrated list registries must have an English value');
-  assert.doesNotMatch(englishMap, /[\u1200-\u137F]/, 'English dictionary values must not contain Ethiopic text');
+  const englishValues = [...englishMap.matchAll(/:\s*'([^']*)'/g)].map((match) => match[1]);
+  assert.ok(englishValues.length > 0);
+  assert.ok(englishValues.every((value) => !/[\u1200-\u137F]/.test(value)), 'English dictionary values must not contain Ethiopic text');
 });
 
 test('shared shell search and language selector consume the common translator', async () => {
