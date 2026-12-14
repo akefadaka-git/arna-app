@@ -628,6 +628,10 @@ function openMobileDrawer(): void {
 // Event forwarding
 // -----------------------------------------------------------------------------
 function onUserMenuSelect(payload: { id: string }): void {
+  if (payload.id === 'support') {
+    window.location.assign('mailto:support@maalearna.com.et');
+    return;
+  }
   emit('user-menu-select', payload);
 }
 
