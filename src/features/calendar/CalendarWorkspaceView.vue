@@ -634,9 +634,33 @@ onMounted(refresh);
             {{ dashboard.sources.deadlines?.available ? 'በዚህ ጊዜ ውስጥ ቀነ-ገደብ የለም።' : 'Task access is not available for this account.' }}
           </p>
         </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-reminders" data-testid="calendar-dashboard-reminders">
+          <h2 id="calendar-dashboard-reminders">ማሳሰቢያዎች / Scheduled reminders</h2>
+          <ul v-if="dashboard.sources.reminders?.available && dashboard.reminders.length">
+            <li v-for="item in dashboard.reminders.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.deliver_at }} · {{ item.reminder_type }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.reminders?.available ? 'የታቀደ ማሳሰቢያ የለም።' : 'Reminder service is not connected.' }}
+          </p>
+        </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-notifications" data-testid="calendar-dashboard-notifications">
+          <h2 id="calendar-dashboard-notifications">የቀን መቁጠሪያ ማሳወቂያዎች / Notifications</h2>
+          <ul v-if="dashboard.sources.notifications?.available && dashboard.notifications.length">
+            <li v-for="item in dashboard.notifications.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title.en || item.title.am || item.event_key }}</strong>
+              <span>{{ item.read_at ? 'Read' : 'Unread' }} · {{ item.created_at }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.notifications?.available ? 'አዲስ ማሳወቂያ የለም።' : 'Notification service is not connected.' }}
+          </p>
+        </section>
         <section class="calendar-dashboard__panel calendar-dashboard__panel--sources" aria-labelledby="calendar-dashboard-sources">
           <h2 id="calendar-dashboard-sources">የሞጁሎች ግንኙነት</h2>
-          <p v-for="source in ['deadlines', 'pending_approvals', 'team_activity', 'department_activity', 'project_milestones', 'plan_checkpoints', 'performance_checkpoints', 'reminders']"
+          <p v-for="source in ['deadlines', 'pending_approvals', 'team_activity', 'department_activity', 'project_milestones', 'plan_checkpoints', 'performance_checkpoints', 'reminders', 'notifications']"
             :key="source" :data-source="source">
             <span>{{ source.replaceAll('_', ' ') }}</span>
             <strong :class="dashboard.sources[source]?.available ? 'is-available' : 'is-pending'">
