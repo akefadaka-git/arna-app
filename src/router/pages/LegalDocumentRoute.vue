@@ -25,7 +25,7 @@
      function applyPageTitle(): void {
        const doc = currentDocument.value;
        const pageLabel =
-         doc !== null ? doc.title : legalDocumentPageLabels.notFoundTitle;
+         doc !== null ? doc.title : legalDocumentLabels.notFoundTitle;
        const appName = import.meta.env.VITE_APP_NAME;
        if (typeof appName === 'string' && appName.length > 0) {
          document.title = `${pageLabel} — ${appName}`;
@@ -53,7 +53,7 @@
 
      const pageTitle = computed<string>(() => {
        const doc = currentDocument.value;
-       return doc !== null ? doc.title : legalDocumentPageLabels.notFoundTitle;
+       return doc !== null ? doc.title : legalDocumentLabels.notFoundTitle;
      });
 
      <PageTitle
@@ -266,7 +266,7 @@
      route.params.slug
        →  currentDocument  (existing computed)
        →  pageTitle        (new computed — reads doc.title or
-                            legalDocumentPageLabels.notFoundTitle)
+                            legalDocumentLabels.notFoundTitle)
        →  <PageTitle>'s :title binding
        →  PageTitle's internal watchEffect
        →  document.title
@@ -319,7 +319,7 @@
  directly. No router involvement, no scroll interception.
 
  The <nav> element carries the aria-label from
- legalDocumentPageLabels.tocAriaLabel, distinguishing the table of
+ legalDocumentLabels.tocAriaLabel, distinguishing the table of
  contents from any other navigation landmark on the page.
 
  -----------------------------------------------------------------------------
@@ -373,7 +373,7 @@
  The composed title is `{pageLabel} — {appName}`:
 
      pageLabel = the resolved document's own title, or
-                 legalDocumentPageLabels.notFoundTitle when the
+                 legalDocumentLabels.notFoundTitle when the
                  :slug does not resolve
      appName   = import.meta.env.VITE_APP_NAME
 
@@ -406,7 +406,7 @@
      tokens.
 
  The page title is composed from the resolved document's title (a
- legal-content string), legalDocumentPageLabels.notFoundTitle (a
+ legal-content string), legalDocumentLabels.notFoundTitle (a
  legal-labels string), and import.meta.env.VITE_APP_NAME. No literal
  string is introduced by this file.
 
@@ -755,11 +755,11 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
         data-testid="legal-document-not-found"
       >
         <h1 class="legal-document__title">
-          {{ legalDocumentPageLabels.notFoundTitle }}
+          {{ legalDocumentLabels.notFoundTitle }}
         </h1>
 
         <p class="legal-document__paragraph">
-          {{ legalDocumentPageLabels.notFoundMessage }}
+          {{ legalDocumentLabels.notFoundMessage }}
         </p>
 
         <RouterLink
@@ -767,7 +767,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           class="legal-document__back-link"
           data-testid="legal-document-back"
         >
-          {{ legalDocumentPageLabels.backToLegalCenterLabel }}
+          {{ legalDocumentLabels.backToLegalCenterLabel }}
         </RouterLink>
       </div>
 
@@ -781,7 +781,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           class="legal-document__back-link"
           data-testid="legal-document-back"
         >
-          {{ legalDocumentPageLabels.backToLegalCenterLabel }}
+          {{ legalDocumentLabels.backToLegalCenterLabel }}
         </RouterLink>
 
         <!-- Document title -->
@@ -799,7 +799,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           role="status"
           data-testid="legal-document-approved-notice"
         >
-          {{ legalDocumentPageLabels.approvedNotice }}
+          {{ legalDocumentLabels.approvedNotice }}
         </p>
 
         <!-- ============================================================
@@ -810,7 +810,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           data-testid="legal-document-metadata"
         >
           <h2 class="legal-document__heading">
-            {{ legalDocumentPageLabels.metadataHeading }}
+            {{ legalDocumentLabels.metadataHeading }}
           </h2>
 
           <dl class="legal-document__metadata-list">
@@ -835,11 +835,11 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
              ============================================================ -->
         <nav
           class="legal-document__toc"
-          :aria-label="legalDocumentPageLabels.tocAriaLabel"
+          :aria-label="legalDocumentLabels.tocAriaLabel"
           data-testid="legal-document-toc"
         >
           <h2 class="legal-document__heading">
-            {{ legalDocumentPageLabels.tocHeading }}
+            {{ legalDocumentLabels.tocHeading }}
           </h2>
 
           <ul class="legal-document__toc-list">
@@ -888,7 +888,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           data-testid="legal-document-version-history"
         >
           <h2 class="legal-document__heading">
-            {{ legalDocumentPageLabels.versionHistoryHeading }}
+            {{ legalDocumentLabels.versionHistoryHeading }}
           </h2>
 
           <dl class="legal-document__version-list">
@@ -924,7 +924,7 @@ const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
           data-testid="legal-document-related"
         >
           <h2 class="legal-document__heading">
-            {{ legalDocumentPageLabels.relatedDocumentsHeading }}
+            {{ legalDocumentLabels.relatedDocumentsHeading }}
           </h2>
 
           <ul class="legal-document__related-list">
