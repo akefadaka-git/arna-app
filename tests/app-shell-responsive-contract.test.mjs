@@ -68,10 +68,15 @@ test('brand lockup exposes the approved emblem, Amharic product name and platfor
   assert.match(brand, /data-testid="arna-brand-application-name"/);
 });
 
-test('NEXUS header uses a compact three-row grid and keeps mobile actions scroll-safe', () => {
+test('authenticated header uses the approved four-row hierarchy and keeps account dropdowns visible', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
-  assert.match(header, /grid-template-areas:[\s\S]*"brand actions"[\s\S]*"identity tagline"[\s\S]*"nav nav"/);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  const userMenu = readFileSync('src/layouts/AppShell/UserMenu/UserMenu.vue', 'utf8');
+  const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
+
+  assert.match(header, /grid-template-areas:[\s\S]*"brand actions"[\s\S]*"identity meta"[\s\S]*"tagline tagline"[\s\S]*"nav nav"/);
+  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"/);
+  assert.match(header, /\.app-header__actions\s*\{\s*overflow:\s*visible;[\s\S]*?min-height:/);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
   assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?flex-wrap:\s*wrap/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)\s*and\s*\(max-width:\s*1199px\)[\s\S]*?\.app-header__actions\s*\{[^}]*flex-wrap:\s*wrap/s);
@@ -80,7 +85,16 @@ test('NEXUS header uses a compact three-row grid and keeps mobile actions scroll
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
   assert.match(header, /prefers-reduced-motion:\s*reduce/);
   assert.match(header, /forced-colors:\s*active/);
-});
+
+  assert.match(shellLayout, /Africa\/Addis_Ababa/);
+  assert.match(shellLayout, /data-testid="app-header-addis-clock"/);
+  assert.match(shellLayout, /<template #meta>/);
+  assert.match(shellLayout, /mode="search"/);
+  assert.match(shellLayout, /:compact="false"/);
+  assert.match(userMenu, /displayEmail/);
+  assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
+  assert.match(labels, /id: 'logout'[\s\S]*separatorAbove: true/);
+});;
 
 test('notification bell is enabled with the implemented service adapter and center', () => {
   assert.ok(shell.includes('<NotificationsBell') && shell.includes(':disabled="false"'));
