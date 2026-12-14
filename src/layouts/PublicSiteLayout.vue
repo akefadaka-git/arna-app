@@ -31,7 +31,8 @@ const pageComponents = computed(() => {
     return component && component.visible !== false ? [component] : [];
   });
 });
-const headerSticky = false;
+const headerSticky = computed(() => layoutConfig.value?.header.sticky === true);
+const showFooterContact = computed(() => layoutConfig.value?.footer.show_contact === true);
 const showLocaleSwitcher = computed(() => layoutConfig.value?.header.show_locale_switcher !== false);
 const showBrand = computed(() => layoutConfig.value?.header.show_brand !== false);
 const sidebarEnabled = computed(() => layoutConfig.value?.sidebar.enabled === true && visibleSidebarGroups.value.length > 0);
@@ -88,6 +89,7 @@ onMounted(async () => {
       :copyright="layoutConfig?.footer.copyright ?? {}"
       :social-links="layoutConfig?.footer.social_links ?? []"
       :show-social="layoutConfig?.footer.show_social === true"
+      :show-contact="showFooterContact"
     />
   </div>
 </template>
