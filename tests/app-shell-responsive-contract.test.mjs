@@ -94,7 +94,30 @@ test('authenticated header uses the approved four-row hierarchy and keeps accoun
   assert.match(userMenu, /displayEmail/);
   assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
   assert.match(labels, /id: 'logout'[\s\S]*separatorAbove: true/);
-});;
+
+  const dropdown = readFileSync('src/components/composites/DropdownMenu/DropdownMenu.vue', 'utf8');
+  assert.match(dropdown, /emit\('select', item\.key\)/);
+  assert.match(dropdown, /close\(\{ returnFocus: true \}\)/);
+  assert.match(userMenu, /emit\('select', \{ id: key \}\)/);
+
+  const layouts = [
+    'src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue',
+    'src/layouts/FinanceLayout.vue',
+    'src/layouts/AdminLayout/AdminLayout.vue',
+    'src/features/portal/PortalLayout.vue',
+  ];
+  for (const path of layouts) {
+    const layout = readFileSync(path, 'utf8');
+    assert.match(layout, /payload\.id === 'profile'[\s\S]*payload\.id === 'logout'/);
+    assert.match(layout, /await logout\(\)/);
+  }
+
+  const account = readFileSync('src/features/account/AccountCenterView.vue', 'utf8');
+  assert.match(account, /async function saveProfile/);
+  assert.match(account, /async function savePreferences/);
+  assert.match(account, /async function changePassword/);
+  assert.match(account, /async function revokeSession/);
+});
 
 test('notification bell is enabled with the implemented service adapter and center', () => {
   assert.ok(shell.includes('<NotificationsBell') && shell.includes(':disabled="false"'));
