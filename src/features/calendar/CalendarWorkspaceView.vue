@@ -578,6 +578,16 @@ onMounted(refresh);
           <strong>{{ dashboard.invitations.length }}</strong>
           <small>ምላሽ የሚጠብቁ</small>
         </article>
+        <article class="calendar-dashboard__metric">
+          <span>ያለፉ ቀነ-ገደቦች / Overdue</span>
+          <strong>{{ dashboard.overdue.length }}</strong>
+          <small>ክፍት የተሻገሩ ቀነ-ገደቦች</small>
+        </article>
+        <article class="calendar-dashboard__metric">
+          <span>ቀጣይ ቀነ-ገደቦች / Deadlines</span>
+          <strong>{{ dashboard.deadlines.length }}</strong>
+          <small>በተመረጠው ጊዜ ውስጥ</small>
+        </article>
       </div>
       <div class="calendar-dashboard__panels">
         <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-today">
@@ -599,6 +609,30 @@ onMounted(refresh);
             </li>
           </ul>
           <p v-else class="calendar-dashboard__empty">በቀጣይ ጊዜ የታቀደ ክስተት የለም።</p>
+        </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-overdue" data-testid="calendar-dashboard-overdue">
+          <h2 id="calendar-dashboard-overdue">ያለፉ ቀነ-ገደቦች / Overdue tasks</h2>
+          <ul v-if="dashboard.sources.overdue?.available && dashboard.overdue.length">
+            <li v-for="item in dashboard.overdue.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.due_on_ec.formatted_am }} · {{ item.status }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.overdue?.available ? 'ያለፈ ቀነ-ገደብ የለም።' : 'Task access is not available for this account.' }}
+          </p>
+        </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-deadlines" data-testid="calendar-dashboard-deadlines">
+          <h2 id="calendar-dashboard-deadlines">ቀጣይ ቀነ-ገደቦች / Upcoming deadlines</h2>
+          <ul v-if="dashboard.sources.deadlines?.available && dashboard.deadlines.length">
+            <li v-for="item in dashboard.deadlines.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title }}</strong>
+              <span>{{ item.due_on_ec.formatted_am }} · {{ item.priority }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.deadlines?.available ? 'በዚህ ጊዜ ውስጥ ቀነ-ገደብ የለም።' : 'Task access is not available for this account.' }}
+          </p>
         </section>
         <section class="calendar-dashboard__panel calendar-dashboard__panel--sources" aria-labelledby="calendar-dashboard-sources">
           <h2 id="calendar-dashboard-sources">የሞጁሎች ግንኙነት</h2>
