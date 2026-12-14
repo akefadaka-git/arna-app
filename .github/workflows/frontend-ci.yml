@@ -176,6 +176,8 @@ jobs:
           else
             echo "Skipping Admin Integration Center contract: this exact target SHA predates the feature contract."
           fi
+      - name: Verify application, module and page-level authorization matrix
+        run: node --test tests/authorization-matrix-contract.test.mjs
       - name: Install Chromium for public browser contracts
         shell: bash
         run: |
