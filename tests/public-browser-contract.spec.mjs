@@ -507,4 +507,45 @@ test.describe('ARNA public site browser contract', () => {
     expect(requestedLocales).toContain('en');
   });
 
+
+  test('prevents a slower Amharic homepage response from replacing the newer English page', async ({ page }) => {
+    await page.unroute('**/api/public/site/home*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/home*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      if (locale === 'am') await new Promise((resolve) => setTimeout(resolve, 800));
+      const data = {
+        public_id: '00000000-0000-4000-8000-000000000001',
+        page_key: 'home',
+        locale,
+        slug: null,
+        alternate_slug: null,
+        title: 'Maale Arna Share Company',
+        summary: 'Official corporate website',
+        body: '',
+        sections: [{
+          id: 'hero',
+          type: 'hero',
+          content: {
+            am: { eyebrow: 'ዓርና', title: 'የአማርኛ ይዘት', accent: 'የዘገየ ምላሽ', nav_label: 'መነሻ' },
+            en: { eyebrow: 'ARNA', title: 'English content', accent: 'Latest response', nav_label: 'Home' },
+          },
+        }],
+        seo: { title: locale === 'en' ? 'English content' : 'የአማርኛ ይዘት', description: 'Locale race fixture' },
+        published_at: null,
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    });
+
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-language-switcher')).toBeVisible();
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    await page.waitForTimeout(1000);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
+  });
+
 });
