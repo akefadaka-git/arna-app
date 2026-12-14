@@ -18,7 +18,7 @@ test('D08 Task workspace route and navigation use the task.view permission', () 
   assert.match(navigation, /id: 'tasks'[\s\S]*?to: '\/tasks'[\s\S]*?permission: 'task\.view'/);
   assert.match(searchNavigation, /resolveNavigationLabel/);
   assert.match(platformNavigation, /tasks: 'nav\.tasks'/);
-  assert.match(messages, /'nav\.tasks': 'Tasks & To-Do'/);
+  assert.match(messages, /'nav\\.tasks': 'Tasks'/);
 });
 
 test('Task client consumes only D08 task lifecycle endpoints and preserves pagination metadata', () => {
