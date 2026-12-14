@@ -130,6 +130,12 @@ test('Calendar dashboard uses the authenticated tenant-context aggregate and ren
   assert.match(view, /dashboard\.sources\.overdue\?\.available/);
   assert.match(view, /data-testid="calendar-dashboard-deadlines"/);
   assert.match(view, /dashboard\.sources\.deadlines\?\.available/);
+  assert.match(api, /interface CalendarDashboardNotification/);
+  assert.match(api, /interface CalendarDashboardReminder/);
+  assert.match(view, /data-testid="calendar-dashboard-reminders"/);
+  assert.match(view, /dashboard\.sources\.reminders\?\.available/);
+  assert.match(view, /data-testid="calendar-dashboard-notifications"/);
+  assert.match(view, /dashboard\.sources\.notifications\?\.available/);
   assert.match(view, /dashboard\.sources\[source\]/);
   assert.match(view, /Africa\/Addis_Ababa/);
 });
