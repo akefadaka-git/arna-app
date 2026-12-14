@@ -163,9 +163,9 @@ export interface CalendarDashboardRecord {
   readonly window: { readonly from: string; readonly to: string };
   readonly today: readonly CalendarEventRecord[];
   readonly upcoming: readonly CalendarEventRecord[];
-  readonly overdue: readonly unknown[];
+  readonly overdue: readonly TaskDeadlineRecord[];
   readonly appointments: readonly CalendarDashboardAppointment[];
-  readonly deadlines: readonly unknown[];
+  readonly deadlines: readonly TaskDeadlineRecord[];
   readonly invitations: readonly CalendarEventRecord[];
   readonly pending_approvals: readonly unknown[];
   readonly team_activity: readonly unknown[];
