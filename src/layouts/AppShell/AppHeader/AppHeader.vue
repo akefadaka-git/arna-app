@@ -381,6 +381,7 @@ const emit = defineEmits<{
 defineSlots<{
   brand?(): unknown;
   identity?(): unknown;
+  meta?(): unknown;
   tagline?(): unknown;
   nav?(): unknown;
   actions?(): unknown;
@@ -518,6 +519,10 @@ function onToggleClick(): void {
          ============================================================ -->
     <div class="app-header__identity" data-testid="app-header-identity">
       <slot name="identity" />
+    </div>
+
+    <div class="app-header__meta" data-testid="app-header-meta">
+      <slot name="meta" />
     </div>
 
     <div class="app-header__tagline" data-testid="app-header-tagline">
@@ -776,7 +781,8 @@ function onToggleClick(): void {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "brand actions"
-    "identity tagline"
+    "identity meta"
+    "tagline tagline"
     "nav nav";
   align-items: center;
   gap: var(--arna-space-2) var(--arna-space-4);
@@ -811,6 +817,15 @@ function onToggleClick(): void {
   font-size: var(--arna-font-size-body-sm);
   font-weight: var(--arna-font-weight-semibold);
 }
+.app-header__meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
 .app-header__tagline {
   grid-area: tagline;
   display: flex;
@@ -836,7 +851,8 @@ function onToggleClick(): void {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
     grid-template-areas:
       "toggle brand actions"
-      "identity identity tagline"
+      "identity identity meta"
+      "tagline tagline tagline"
       "nav nav nav";
     column-gap: var(--arna-space-2);
   }
@@ -848,7 +864,8 @@ function onToggleClick(): void {
     justify-content: flex-end;
   }
   .app-header__identity { font-size: var(--arna-font-size-caption); }
-  .app-header__tagline { justify-content: flex-end; }
+  .app-header__meta { font-size: .7rem; }
+  .app-header__tagline { justify-content: flex-start; }
 }
 @media (max-width: 639px) {
   .app-header {
@@ -857,15 +874,18 @@ function onToggleClick(): void {
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
   .app-header__actions {
-    max-width: 42vw;
+    max-width: 46vw;
     flex-wrap: wrap;
+    overflow: visible;
   }
-  .app-header__tagline :deep(.app-shell__motto) { display: none; }
+  .app-header__meta { justify-content: flex-start; }
+  .app-header__tagline { justify-content: flex-start; }
+  .app-header__tagline :deep(.app-shell__motto) { display: inline; }
   .app-header__identity { overflow-wrap: anywhere; }
 }
 @media (min-width: 900px) {
   .app-header__mobile-toggle { display: none; }
-  .app-header__actions { max-width: min(42vw, 34rem); }
+  .app-header__actions { max-width: min(42vw, 34rem); overflow: visible; }
 }
 @media (min-width: 900px) and (max-width: 1199px) {
   .app-header__actions {
@@ -887,3 +907,13 @@ function onToggleClick(): void {
   .app-header__identity, .app-header__tagline { color: CanvasText; }
 }
 </style>
+
+/* Account and tenant dropdown panels must escape the header action row. */
+.app-header__actions {
+  overflow: visible;
+  min-height: 2.5rem;
+}
+.app-header__meta { white-space: nowrap; }
+@media (max-width: 639px) {
+  .app-header__meta { white-space: normal; }
+}
