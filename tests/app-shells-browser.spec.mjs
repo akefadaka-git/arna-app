@@ -296,6 +296,23 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
       await page.setViewportSize({ width, height: 900 });
       await expect(header).toBeVisible();
       await page.waitForTimeout(80);
+      if (width <= 390) {
+        const brand = page.getByTestId('arna-brand-root');
+        const search = page.getByTestId('app-header-search-trigger');
+        await expect(brand).toBeVisible();
+        await expect(search).toBeVisible();
+        const [brandBounds, searchBounds] = await Promise.all([
+          brand.boundingBox(),
+          search.boundingBox(),
+        ]);
+        expect(brandBounds, `brand should have a visible box at ${width}px (${locale})`).not.toBeNull();
+        expect(searchBounds, `search should have a visible box at ${width}px (${locale})`).not.toBeNull();
+        const overlaps = brandBounds.x < searchBounds.x + searchBounds.width
+          && brandBounds.x + brandBounds.width > searchBounds.x
+          && brandBounds.y < searchBounds.y + searchBounds.height
+          && brandBounds.y + brandBounds.height > searchBounds.y;
+        expect(overlaps, `brand and search must not overlap at ${width}px (${locale})`).toBe(false);
+      }
       const base = `artifacts/app-header-review/${locale}/${width}`;
       mkdirSync(base, { recursive: true });
       await header.screenshot({ path: `${base}/app-header.png` });
