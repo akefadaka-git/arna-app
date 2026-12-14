@@ -658,6 +658,30 @@ onMounted(refresh);
             {{ dashboard.sources.notifications?.available ? 'አዲስ ማሳወቂያ የለም።' : 'Notification service is not connected.' }}
           </p>
         </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-team" data-testid="calendar-dashboard-team-activity">
+          <h2 id="calendar-dashboard-team">የቡድን እንቅስቃሴ / Team activity</h2>
+          <ul v-if="dashboard.sources.team_activity?.available && dashboard.team_activity.length">
+            <li v-for="item in dashboard.team_activity.slice(0, 5)" :key="item.id">
+              <strong>{{ item.unit_name_am || item.unit_name_en || item.unit_code }}</strong>
+              <span>{{ item.action }} · {{ item.created_at }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.team_activity?.available ? 'የቡድን እንቅስቃሴ የለም።' : 'Organization activity access is not available.' }}
+          </p>
+        </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-department" data-testid="calendar-dashboard-department-activity">
+          <h2 id="calendar-dashboard-department">የመምሪያ እንቅስቃሴ / Department activity</h2>
+          <ul v-if="dashboard.sources.department_activity?.available && dashboard.department_activity.length">
+            <li v-for="item in dashboard.department_activity.slice(0, 5)" :key="item.id">
+              <strong>{{ item.unit_name_am || item.unit_name_en || item.unit_code }}</strong>
+              <span>{{ item.action }} · {{ item.created_at }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">
+            {{ dashboard.sources.department_activity?.available ? 'የመምሪያ እንቅስቃሴ የለም።' : 'Organization activity access is not available.' }}
+          </p>
+        </section>
         <section class="calendar-dashboard__panel calendar-dashboard__panel--sources" aria-labelledby="calendar-dashboard-sources">
           <h2 id="calendar-dashboard-sources">የሞጁሎች ግንኙነት</h2>
           <p v-for="source in ['deadlines', 'pending_approvals', 'team_activity', 'department_activity', 'project_milestones', 'plan_checkpoints', 'performance_checkpoints', 'reminders', 'notifications']"
