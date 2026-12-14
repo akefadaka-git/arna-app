@@ -559,16 +559,7 @@ const tenantStore = useTenantStore();
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const launcherStore = useLauncherStore();
-const {
-  ensureLoaded: ensurePlatformApplicationsLoaded,
-  loading: launcherLoading,
-  error: launcherError,
-} = useLauncherFetchState();
-const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => {
-  if (launcherLoading.value) return 'loading';
-  if (launcherError.value) return 'error';
-  return launcherStore.hasFetched ? 'ready' : 'loading';
-});
+const { ensureLoaded: ensurePlatformApplicationsLoaded } = useLauncherFetchState();
 const addisClockNow = ref(new Date());
 let addisClockTimer: ReturnType<typeof setInterval> | undefined;
 const addisDateTime = computed(() => new Intl.DateTimeFormat(
