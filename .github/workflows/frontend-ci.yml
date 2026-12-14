@@ -74,6 +74,7 @@ jobs:
       - name: Block high and critical dependency advisories
         run: npm audit --audit-level=high
       - name: Verify notification route, tenant and locale security contracts
+        run: npm run test:notifications-locale-contract
       - name: Verify portal-scoped login and authenticated redirect fallbacks
         run: npm run test:portal-login-redirect-contract
       - name: Verify shared Amharic and English localization foundation
@@ -87,7 +88,6 @@ jobs:
           path: artifacts/localization-inventory/
           if-no-files-found: error
           retention-days: 14
-        run: npm run test:notifications-locale-contract
       - name: Verify shared account center routes, APIs and actions
         run: npm run test:account-center-contract
       - name: Verify permission-scoped administration operations overview
