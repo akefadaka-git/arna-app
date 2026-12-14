@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatCalendarDate } from '@/core/dates/calendar';
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLocaleStore } from '@/stores/locale';
 import { getPerson, getPersonRelationships, getPersonRelationshipOptions, listPersonDocuments, linkPersonDocument, linkPersonRelationship, unlinkPersonDocument, unlinkPersonRelationship, updatePerson, type PersonDocument, type PersonNamePayload, type PersonProfile, type PersonRelationshipDomain, type PersonRelationshipOptions, type PersonRelationshipSummary } from './api';
@@ -289,7 +289,7 @@ onMounted(load);
       <dl v-else>
         <div><dt>{{ tx('የስም መለያ', 'Name (Amharic)') }}</dt><dd>{{ nameAm(person) }}</dd></div>
         <div><dt>{{ tx('ስም (እንግሊዝኛ)', 'Name (English)') }}</dt><dd>{{ nameEn(person) }}</dd></div>
-        <div><dt>ሁኔታ</dt><dd>{{ person.status === 'active' ? tx('ንቁ', 'Active') : person.status }}</dd></div>
+        <div><dt>{{ tx('ሁኔታ', 'Status') }}</dt><dd>{{ person.status === 'active' ? tx('ንቁ', 'Active') : person.status }}</dd></div>
         <div><dt>{{ tx('የመጀመሪያ መዝገብ ቀን', 'Record created') }}</dt><dd>{{ formatCalendarDate(person.created_at, { dateStyle: 'medium' }) }}</dd></div>
       </dl>
       <section v-if="relationships || relationshipsLoading" class="people-profile__relationships" aria-labelledby="people-relationships-title">
