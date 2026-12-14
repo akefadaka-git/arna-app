@@ -553,7 +553,8 @@ export function installAuthGuards(
  * access — and is therefore unit-testable without mounting the router
  * or Pinia. See the file header §"Testability" for the test surface.
  *
- * Rejection cases (all fall back to /launcher):
+ * Rejection cases (all use the configured scope fallback — /launcher
+ * for workspace builds and / for the portal build):
  *   · value is not a string (arrays, undefined)
  *   · value is empty
  *   · value does not begin with a single "/"
@@ -561,7 +562,7 @@ export function installAuthGuards(
  *   · the path portion is on the block list
  *
  * Return value: the original `value` unchanged when it passes every
- * rule, otherwise `SAFE_REDIRECT_FALLBACK` (which is `/launcher`).
+ * rule, otherwise the configured `fallbackPath`.
  */
 export function resolveSafeRedirect(
   value: unknown,
