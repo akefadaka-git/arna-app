@@ -1353,6 +1353,7 @@ import type {
   NavItem,
   UserMenuItem,
 } from '@/layouts/AppShell';
+import { coreMessages } from '@/core/localization/messages';
 
 /**
  * Corporate / product brand identity.
@@ -1518,26 +1519,39 @@ export const arnaShellLabels: AppShellLabels = {
   },
 };
 
-/** Return shell accessibility labels in the active UI language. */
+/** Return shell accessibility labels from the shared bilingual catalogue. */
 export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
-  if (locale === 'am') return arnaShellLabels;
-
   return {
-    skipToContent: 'Skip to main content',
-    mobileMenu: 'Open navigation menu',
-    userMenu: { triggerAriaLabel: 'User menu' },
-    notificationsBell: {
-      triggerAriaLabel: 'Notifications',
-      triggerAriaLabelWithUnread: (count: number) => `Notifications, ${count} unread`,
-      disabledReason: 'Notifications are coming soon',
+    skipToContent: coreMessages[locale]['shell.skipToContent'],
+    mobileMenu: coreMessages[locale]['shell.mobileMenu'],
+    userMenu: {
+      triggerAriaLabel: coreMessages[locale]['shell.userMenu'],
     },
-    languageSelector: arnaShellLabels.languageSelector,
-    languageSaveError: arnaShellLabels.languageSaveError,
-    tenantSwitcher: { triggerAriaLabel: 'Select company' },
-    sidebar: { navigationAriaLabel: 'Main navigation' },
+    notificationsBell: {
+      triggerAriaLabel: coreMessages[locale]['shell.notifications'],
+      triggerAriaLabelWithUnread: (count: number) => coreMessages[locale]['shell.notifications.unread']
+        .replace('{count}', String(count)),
+      disabledReason: coreMessages[locale]['shell.notifications.disabled'],
+    },
+    languageSelector: {
+      triggerAriaLabel: {
+        am: coreMessages.am['shell.languageSelector'],
+        en: coreMessages.en['shell.languageSelector'],
+      },
+    },
+    languageSaveError: {
+      am: coreMessages.am['shell.languageSaveError'],
+      en: coreMessages.en['shell.languageSaveError'],
+    },
+    tenantSwitcher: {
+      triggerAriaLabel: coreMessages[locale]['shell.tenantSwitcher'],
+    },
+    sidebar: {
+      navigationAriaLabel: coreMessages[locale]['shell.sidebar'],
+    },
     drawer: {
-      dialogAriaLabel: 'Navigation menu',
-      closeButtonLabel: 'Close navigation menu',
+      dialogAriaLabel: coreMessages[locale]['shell.drawer'],
+      closeButtonLabel: coreMessages[locale]['shell.drawer.close'],
     },
   };
 }
@@ -1556,15 +1570,12 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
  * (they are already there).
  */
 export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
-  const labels = locale === 'am'
-    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', logout: 'ውጣ' }
-    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', logout: 'Sign out' };
-
+  const messages = coreMessages[locale];
   return [
-    { id: 'profile', label: labels.profile, icon: 'user-round' },
-    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal' },
-    { id: 'security', label: labels.security, icon: 'shield-check' },
-    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger' },
+    { id: 'profile', label: messages['user.profile'], icon: 'user-round' },
+    { id: 'preferences', label: messages['user.preferences'], icon: 'sliders-horizontal' },
+    { id: 'security', label: messages['user.security'], icon: 'shield-check' },
+    { id: 'logout', label: messages['user.logout'], icon: 'log-out', variant: 'danger' },
   ];
 }
 
