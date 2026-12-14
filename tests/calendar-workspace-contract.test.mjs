@@ -113,3 +113,34 @@ test('E.C. recurrence exceptions use the authenticated Calendar API', () => {
   assert.match(view, /hasRecurrenceUntil/);
   assert.match(view, /watch\(allDay/);
 });
+
+
+test('Calendar dashboard uses the authenticated tenant-context aggregate and renders source availability', () => {
+  assert.match(api, /listCalendarDashboard/);
+  assert.match(api, /\/api\/calendar\/dashboard/);
+  assert.match(api, /interface CalendarDashboardRecord/);
+  assert.match(view, /data-testid="calendar-dashboard"/);
+  assert.match(view, /dashboard\.today/);
+  assert.match(view, /dashboard\.upcoming/);
+  assert.match(view, /dashboard\.appointments/);
+  assert.match(view, /dashboard\.invitations/);
+  assert.match(api, /readonly overdue: readonly TaskDeadlineRecord\[\]/);
+  assert.match(api, /readonly deadlines: readonly TaskDeadlineRecord\[\]/);
+  assert.match(view, /data-testid="calendar-dashboard-overdue"/);
+  assert.match(view, /dashboard\.sources\.overdue\?\.available/);
+  assert.match(view, /data-testid="calendar-dashboard-deadlines"/);
+  assert.match(view, /dashboard\.sources\.deadlines\?\.available/);
+  assert.match(api, /interface CalendarDashboardNotification/);
+  assert.match(api, /interface CalendarDashboardReminder/);
+  assert.match(view, /data-testid="calendar-dashboard-reminders"/);
+  assert.match(view, /dashboard\.sources\.reminders\?\.available/);
+  assert.match(view, /data-testid="calendar-dashboard-notifications"/);
+  assert.match(view, /dashboard\.sources\.notifications\?\.available/);
+  assert.match(api, /interface CalendarDashboardOrganizationActivity/);
+  assert.match(view, /data-testid="calendar-dashboard-team-activity"/);
+  assert.match(view, /dashboard\.sources\.team_activity\?\.available/);
+  assert.match(view, /data-testid="calendar-dashboard-department-activity"/);
+  assert.match(view, /dashboard\.sources\.department_activity\?\.available/);
+  assert.match(view, /dashboard\.sources\[source\]/);
+  assert.match(view, /Africa\/Addis_Ababa/);
+});
