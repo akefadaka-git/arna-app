@@ -349,6 +349,9 @@ onMounted(() => { void loadConversations(); });
 .ai-workspace button:disabled { cursor: not-allowed; opacity: .55; }
 .ai-workspace__primary { border: 0; border-radius: .65rem; padding: .7rem 1rem; background: var(--color-primary, #1d4ed8); color: white; font-weight: 600; }
 .ai-workspace__quiet { border: 1px solid var(--color-border, #cbd5e1); border-radius: .65rem; padding: .5rem .75rem; background: transparent; color: inherit; }
+.ai-workspace__history-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-top: .5rem; }
+.ai-workspace__history-heading h2 { margin: 0; font-size: .95rem; }
+.ai-workspace__history-heading small, .ai-workspace__conversation time { color: var(--color-text-muted, #64748b); font-size: .75rem; }
 .ai-workspace__conversation-list { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: .4rem; }
 .ai-workspace__conversation { width: 100%; display: grid; gap: .25rem; text-align: left; padding: .7rem; border: 1px solid transparent; border-radius: .65rem; background: transparent; color: inherit; }
 .ai-workspace__conversation.is-active { border-color: var(--color-border, #94a3b8); background: var(--color-surface-raised, #f1f5f9); }
@@ -360,6 +363,9 @@ onMounted(() => { void loadConversations(); });
 .ai-workspace__message { max-width: min(48rem, 92%); padding: .8rem 1rem; border-radius: .8rem; background: var(--color-surface-raised, #f1f5f9); overflow-wrap: anywhere; }
 .ai-workspace__message small { color: var(--color-text-muted, #64748b); }
 .ai-workspace__message p { margin: .3rem 0 0; white-space: pre-wrap; }
+.ai-workspace__evidence { border: 1px solid var(--color-border, #cbd5e1); border-radius: .8rem; padding: .85rem 1rem; background: var(--color-surface, #fff); }
+.ai-workspace__evidence h3 { margin: 0 0 .35rem; font-size: .9rem; }
+.ai-workspace__evidence p { margin: 0; color: var(--color-text-muted, #64748b); font-size: .85rem; }
 .ai-workspace__empty, .ai-workspace__empty-state { margin: auto; text-align: center; color: var(--color-text-muted, #64748b); }
 .ai-workspace__composer { display: grid; justify-items: end; gap: .6rem; }
 @media (max-width: 760px) { .ai-workspace__layout { grid-template-columns: minmax(0, 1fr); } .ai-workspace__sidebar { order: 2; } }
