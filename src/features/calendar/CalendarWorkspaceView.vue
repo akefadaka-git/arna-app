@@ -48,20 +48,20 @@ const startEthiopicDate = ref({ ...todayEthiopic });
 const endEthiopicDate = ref({ ...todayEthiopic });
 const startTime = ref('09:00');
 const endTime = ref('09:30');
-const ethiopicMonths = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ'];
+const ethiopicMonths = computed(() => locale.locale === 'en' ? ['Meskerem', 'Tikimt', 'Hidar', 'Tahsas', 'Tir', 'Yekatit', 'Megabit', 'Miazia', 'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'] : ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ']);
 const loading = ref(false);
 const saving = ref(false);
 const error = ref('');
 const success = ref('');
 const showComposer = ref(false);
-const weekdays = ['ሰ', 'ማ', 'ረ', 'ሐ', 'ዓ', 'ቅ', 'እ'];
-const viewOptions: readonly { value: CalendarView; label: string }[] = [
-  { value: 'agenda', label: 'አጀንዳ' },
-  { value: 'day', label: 'ቀን' },
-  { value: 'week', label: 'ሳምንት' },
-  { value: 'month', label: 'ወር' },
-  { value: 'timeline', label: 'የጊዜ መስመር' },
-];
+const weekdays = computed(() => locale.locale === 'en' ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['ሰ', 'ማ', 'ረ', 'ሐ', 'ዓ', 'ቅ', 'እ']);
+const viewOptions = computed<readonly { value: CalendarView; label: string }[]>(() => [
+  { value: 'agenda', label: tx('አጀንዳ', 'Agenda') },
+  { value: 'day', label: tx('ቀን', 'Day') },
+  { value: 'week', label: tx('ሳምንት', 'Week') },
+  { value: 'month', label: tx('ወር', 'Month') },
+  { value: 'timeline', label: tx('የጊዜ መስመር', 'Timeline') },
+]);
 
 watch(allDay, (enabled) => {
   if (!enabled) {
@@ -162,20 +162,20 @@ function tasksForDate(day: Date): readonly TaskDeadlineRecord[] {
 
 function taskStatusLabel(status: TaskDeadlineRecord['status']): string {
   return ({
-    todo: 'ያልተጀመረ',
-    in_progress: 'በሂደት ላይ',
-    blocked: 'ታግዷል',
-    completed: 'ተጠናቋል',
-    cancelled: 'ተሰርዟል',
+    todo: tx('ያልተጀመረ', 'Not started'),
+    in_progress: tx('በሂደት ላይ', 'In progress'),
+    blocked: tx('ታግዷል', 'Blocked'),
+    completed: tx('ተጠናቋል', 'Completed'),
+    cancelled: tx('ተሰርዟል', 'Cancelled'),
   })[status];
 }
 
 function taskPriorityLabel(priority: TaskDeadlineRecord['priority']): string {
   return ({
-    low: 'ዝቅተኛ',
-    normal: 'መደበኛ',
-    high: 'ከፍተኛ',
-    urgent: 'አስቸኳይ',
+    low: tx('ዝቅተኛ', 'Low'),
+    normal: tx('መደበኛ', 'Normal'),
+    high: tx('ከፍተኛ', 'High'),
+    urgent: tx('አስቸኳይ', 'Urgent'),
   })[priority];
 }
 
@@ -248,7 +248,7 @@ async function refresh(): Promise<void> {
     if (selectedEventId.value && !events.value.some((event) => event.id === selectedEventId.value)) selectedEventId.value = '';
     if (!selectedCalendar.value && calendars.value.length) selectedCalendar.value = calendars.value[0].id;
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'የቀን መቁጠሪያ መረጃ ማግኘት አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('የቀን መቁጠሪያ መረጃ ማግኘት አልተቻለም።', 'Unable to load calendar data.');
   } finally {
     loading.value = false;
   }
@@ -288,9 +288,9 @@ async function saveEvent(): Promise<void> {
   try {
     const startDate = dateValue(startGregorianDate.value, startEthiopicDate.value);
     const endDate = dateValue(endGregorianDate.value, endEthiopicDate.value);
-    if (!startDate || !endDate || endDate < startDate) throw new Error('የመጀመሪያና የመጨረሻ ቀኖች ትክክለኛ አይደሉም።');
+    if (!startDate || !endDate || endDate < startDate) throw new Error(tx('የመጀመሪያና የመጨረሻ ቀኖች ትክክለኛ አይደሉም።', 'The start and end dates are invalid.'));
     const timezone = selectedCalendarRecord.value?.timezone;
-    if (!timezone) throw new Error('የቀን መቁጠሪያው የጊዜ ዞን አልተገኘም።');
+    if (!timezone) throw new Error(tx('የቀን መቁጠሪያው የጊዜ ዞን አልተገኘም።', 'The calendar time zone is unavailable.'));
     const recurrence = recurrenceFrequency.value === 'none' ? undefined : {
       frequency: recurrenceFrequency.value,
       interval: recurrenceInterval.value,
@@ -315,7 +315,7 @@ async function saveEvent(): Promise<void> {
     } else {
       const start = localDateTimeToIso(startDate, startTime.value, timezone);
       const end = localDateTimeToIso(endDate, endTime.value, timezone);
-      if (Date.parse(end) <= Date.parse(start)) throw new Error('የመጨረሻ ሰዓት ከመጀመሪያ ሰዓት በኋላ መሆን አለበት።');
+      if (Date.parse(end) <= Date.parse(start)) throw new Error(tx('የመጨረሻ ሰዓት ከመጀመሪያ ሰዓት በኋላ መሆን አለበት።', 'The end time must be after the start time.'));
       await createCalendarEvent({
         calendar_id: selectedCalendar.value,
         title: title.value.trim(),
@@ -345,10 +345,10 @@ async function saveEvent(): Promise<void> {
     selectedOrganizationUnitIds.value = [];
     selectedTaskIds.value = [];
     showComposer.value = false;
-    success.value = 'ቀጠሮው ተመዝግቧል።';
+    success.value = tx('ቀጠሮው ተመዝግቧል።', 'Event created.');
     await refresh();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'ቀጠሮውን ማስቀመጥ አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('ቀጠሮውን ማስቀመጥ አልተቻለም።', 'Unable to save the event.');
   } finally {
     saving.value = false;
   }
@@ -388,10 +388,10 @@ async function respond(event: CalendarEventRecord, response: 'accepted' | 'decli
   error.value = '';
   try {
     await respondToCalendarEvent(event.id, response);
-    success.value = response === 'accepted' ? 'ግብዣውን ተቀብለዋል።' : response === 'declined' ? 'ግብዣውን አልተቀበሉም።' : 'ምላሽዎ በጊዜያዊነት ተመዝግቧል።';
+    success.value = response === 'accepted' ? tx('ግብዣውን ተቀብለዋል።', 'Invitation accepted.') : response === 'declined' ? tx('ግብዣውን አልተቀበሉም።', 'Invitation declined.') : tx('ምላሽዎ በጊዜያዊነት ተመዝግቧል።', 'Your tentative response was saved.');
     await refresh();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'ምላሽዎን ማስቀመጥ አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('ምላሽዎን ማስቀመጥ አልተቻለም።', 'Unable to save your response.');
   } finally {
     savingLifecycle.value = false;
   }
@@ -403,10 +403,10 @@ async function changeEventStatus(status: 'cancelled' | 'completed'): Promise<voi
   error.value = '';
   try {
     await updateCalendarEvent(selectedEvent.value.id, { version: selectedEvent.value.version, status });
-    success.value = status === 'completed' ? 'ቀጠሮው ተጠናቋል።' : 'ቀጠሮው ተሰርዟል።';
+    success.value = status === 'completed' ? tx('ቀጠሮው ተጠናቋል።', 'Event completed.') : tx('ቀጠሮው ተሰርዟል።', 'Event cancelled.');
     await refresh();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'የቀጠሮ ሁኔታን ማዘመን አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('የቀጠሮ ሁኔታን ማዘመን አልተቻለም።', 'Unable to update the event status.');
   } finally {
     savingLifecycle.value = false;
   }
@@ -424,9 +424,9 @@ async function reserveSelectedResource(): Promise<void> {
       starts_at: event.starts_at,
       ends_at: event.ends_at,
     });
-    success.value = 'ሀብቱ ለቀጠሮው ተይዟል።';
+    success.value = tx('ሀብቱ ለቀጠሮው ተይዟል።', 'Resource reserved for the event.');
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'ሀብቱን መያዝ አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('ሀብቱን መያዝ አልተቻለም።', 'Unable to reserve the resource.');
   } finally {
     savingLifecycle.value = false;
   }
@@ -462,7 +462,7 @@ async function openEventDetail(event: CalendarEventRecord): Promise<void> {
   try {
     occurrenceItems.value = await listCalendarOccurrences(event.id, range());
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'የተደጋጋሚ ቀጠሮ ዝርዝር ማግኘት አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('የተደጋጋሚ ቀጠሮ ዝርዝር ማግኘት አልተቻለም።', 'Unable to load recurring events.');
   }
 }
 
@@ -488,11 +488,11 @@ async function cancelOccurrence(item: CalendarOccurrenceRecord): Promise<void> {
     } else if (item.starts_at) {
       await cancelCalendarOccurrence(event.id, { original_starts_at: item.starts_at });
     }
-    success.value = 'የተመረጠው ተደጋጋሚ ቀጠሮ ተሰርዟል።';
+    success.value = tx('የተመረጠው ተደጋጋሚ ቀጠሮ ተሰርዟል።', 'Selected recurring event cancelled.');
     await openEventDetail(event);
     await refresh();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'የተደጋጋሚ ቀጠሮ መሰረዝ አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('የተደጋጋሚ ቀጠሮ መሰረዝ አልተቻለም።', 'Unable to cancel the recurring event.');
   } finally {
     savingLifecycle.value = false;
   }
@@ -519,11 +519,11 @@ async function saveOccurrenceMove(): Promise<void> {
       override_ends_on_ec: moveEndEthiopicDate.value,
     });
     movingOccurrence.value = null;
-    success.value = 'የተደጋጋሚ ቀጠሮው ቀን ተቀይሯል።';
+    success.value = tx('የተደጋጋሚ ቀጠሮው ቀን ተቀይሯል።', 'Recurring event date changed.');
     await openEventDetail(event);
     await refresh();
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'የተደጋጋሚ ቀጠሮውን ማንቀሳቀስ አልተቻለም።';
+    error.value = cause instanceof Error ? cause.message : tx('የተደጋጋሚ ቀጠሮውን ማንቀሳቀስ አልተቻለም።', 'Unable to move the recurring event.');
   } finally {
     savingLifecycle.value = false;
   }
