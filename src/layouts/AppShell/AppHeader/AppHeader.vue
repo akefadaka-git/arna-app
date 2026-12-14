@@ -776,44 +776,41 @@ function onToggleClick(): void {
 }
 
 
-/* NEXUS A3.2: four-row Light Fusion authenticated header composition. */
+/* NEXUS A3.3: compact two-band Light Fusion authenticated header. */
 .app-header {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
   grid-template-areas:
-    "brand actions"
-    "identity meta"
-    "tagline tagline"
-    "nav nav";
+    "toggle brand tagline actions"
+    "identity identity nav meta";
   align-items: center;
-  gap: var(--arna-space-2) var(--arna-space-4);
+  column-gap: var(--arna-space-3);
+  row-gap: var(--arna-space-2);
   padding-block: var(--arna-space-2);
   border-block-start-width: 2px;
   background: var(--arna-color-surface-raised);
   box-shadow: var(--arna-shadow-elevation-1);
 }
+.app-header__mobile-toggle { grid-area: toggle; }
 .app-header__brand { grid-area: brand; min-width: 0; }
-.app-header__actions {
-  grid-area: actions;
+.app-header__tagline {
+  grid-area: tagline;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--arna-space-2);
   min-width: 0;
-  max-width: min(44vw, 34rem);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
 }
 .app-header__identity {
   grid-area: identity;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 2rem;
+  min-height: 1.75rem;
   padding-inline-start: var(--arna-space-3);
   border-inline-start: 2px solid var(--arna-color-gold);
   color: var(--arna-color-text-brand);
@@ -829,37 +826,38 @@ function onToggleClick(): void {
   color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
 }
-.app-header__tagline {
-  grid-area: tagline;
+.app-header__nav {
+  grid-area: nav;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.app-header__actions {
+  grid-area: actions;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--arna-space-2);
   min-width: 0;
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
+  max-width: min(42vw, 34rem);
+  overflow: visible;
+  min-height: 2.5rem;
 }
-.app-header__nav {
-  grid-area: nav;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  min-height: 1.75rem;
-  padding-block-start: var(--arna-space-1);
-  border-block-start: 1px solid var(--arna-color-border-subtle);
-}
+.app-header__meta { white-space: nowrap; }
+
 @media (max-width: 899px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto;
     grid-template-areas:
-      "toggle brand actions"
-      "identity identity meta"
-      "tagline tagline tagline"
-      "nav nav nav";
+      "toggle brand tagline actions"
+      "identity nav nav meta";
     column-gap: var(--arna-space-2);
   }
-  .app-header__mobile-toggle { grid-area: toggle; }
   .app-header__brand { max-width: 100%; overflow: hidden; }
   .app-header__actions {
     max-width: min(46vw, 20rem);
@@ -867,8 +865,9 @@ function onToggleClick(): void {
     justify-content: flex-end;
   }
   .app-header__identity { font-size: var(--arna-font-size-caption); }
-  .app-header__meta { font-size: .7rem; }
+  .app-header__meta { font-size: var(--arna-font-size-caption); }
   .app-header__tagline { justify-content: flex-start; }
+  .app-header__nav { justify-content: flex-start; }
 }
 @media (max-width: 639px) {
   .app-header {
@@ -876,24 +875,35 @@ function onToggleClick(): void {
     padding-block: var(--arna-space-2);
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
+  .app-header__identity { max-width: 24vw; }
   .app-header__actions {
-    max-width: 46vw;
+    max-width: 32vw;
     flex-wrap: wrap;
-    overflow: visible;
   }
-  .app-header__meta { justify-content: flex-start; }
-  .app-header__tagline { justify-content: flex-start; }
-  .app-header__tagline :deep(.app-shell__motto) { display: inline; }
+  .app-header__meta { white-space: normal; justify-content: flex-end; }
+  .app-header__tagline :deep(.app-shell__motto) { display: none; }
   .app-header__identity { overflow-wrap: anywhere; }
 }
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   .app-header__mobile-toggle { display: none; }
-  .app-header__actions { max-width: min(42vw, 34rem); overflow: visible; }
+}
+@media (min-width: 900px) {
+  .app-header {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+    grid-template-areas:
+      "brand tagline actions actions"
+      "identity nav nav meta";
+    column-gap: var(--arna-space-4);
+  }
+  .app-header__actions { max-width: min(42vw, 34rem); }
+  .app-header__tagline { justify-content: flex-start; }
+  .app-header__meta { justify-content: flex-end; }
 }
 @media (min-width: 900px) and (max-width: 1199px) {
+  .app-header { column-gap: var(--arna-space-3); }
   .app-header__actions {
-    flex-wrap: wrap;
     max-width: min(44vw, 34rem);
+    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -908,14 +918,5 @@ function onToggleClick(): void {
     box-shadow: none;
   }
   .app-header__identity, .app-header__tagline { color: CanvasText; }
-}
-/* Account and tenant dropdown panels must escape the header action row. */
-.app-header__actions {
-  overflow: visible;
-  min-height: 2.5rem;
-}
-.app-header__meta { white-space: nowrap; }
-@media (max-width: 639px) {
-  .app-header__meta { white-space: normal; }
 }
 </style>
