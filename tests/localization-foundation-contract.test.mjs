@@ -41,3 +41,19 @@ test('shared shell search and language selector consume the common translator', 
   assert.match(languageSelector, /t\('language\.amharic'\)/);
   assert.match(languageSelector, /t\('language\.english'\)/);
 });
+
+test('desktop sidebar, mobile drawer navigation and shell tooltips use shared localized messages', async () => {
+  const navigation = await readFile(new URL('../src/core/localization/navigation.ts', import.meta.url), 'utf8');
+  const sidebar = await readFile(new URL('../src/layouts/AppShell/AppSidebar/AppSidebar.vue', import.meta.url), 'utf8');
+  const appShell = await readFile(new URL('../src/layouts/AppShell/AppShell.vue', import.meta.url), 'utf8');
+  assert.match(navigation, /export function resolveNavigationLabel/);
+  assert.match(navigation, /'executive-overview': 'nav\.executiveOverview'/);
+  assert.match(navigation, /'my-proxies': 'nav\.myProxies'/);
+  assert.match(sidebar, /useAppTranslations/);
+  assert.match(sidebar, /resolveNavigationLabel/);
+  assert.match(sidebar, /localizedLabel\(item\)/);
+  assert.match(sidebar, /localizedLabel\(child\)/);
+  for (const key of ['notifications', 'language', 'tenant', 'user']) {
+    assert.ok(appShell.includes(`t('shell.tooltip.${key}')`), `AppShell tooltip must use shared key: ${key}`);
+  }
+});
