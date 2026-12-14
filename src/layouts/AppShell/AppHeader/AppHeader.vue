@@ -871,18 +871,31 @@ function onToggleClick(): void {
 }
 @media (max-width: 639px) {
   .app-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "toggle brand actions"
+      "tagline tagline tagline"
+      "identity nav meta";
     gap: var(--arna-space-2);
     padding-block: var(--arna-space-2);
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
-  .app-header__identity { max-width: 24vw; }
+  /* Keep the brand and account controls in distinct grid tracks.
+     Put command search on its own row so it cannot cover the brand
+     at narrow phone widths (notably 320–390px). */
+  .app-header__brand { min-width: 0; max-width: 100%; overflow: hidden; }
   .app-header__actions {
     max-width: 32vw;
     flex-wrap: wrap;
   }
-  .app-header__meta { white-space: normal; justify-content: flex-end; }
+  .app-header__tagline {
+    grid-area: tagline;
+    min-width: 0;
+    justify-content: flex-start;
+  }
   .app-header__tagline :deep(.app-shell__motto) { display: none; }
-  .app-header__identity { overflow-wrap: anywhere; }
+  .app-header__meta { white-space: normal; justify-content: flex-end; }
+  .app-header__identity { max-width: 24vw; overflow-wrap: anywhere; }
 }
 @media (min-width: 640px) {
   .app-header__mobile-toggle { display: none; }
