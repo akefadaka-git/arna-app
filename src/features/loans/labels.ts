@@ -446,7 +446,7 @@ export interface LoanDetailViewLabels extends LoanSharedLabels {
   readonly collateralStatusReleased: string;
 }
 
-export const loanDetailViewLabels: LoanDetailViewLabels = {
+export const loanDetailViewLabels: LoanDetailViewLabels = createLocaleAwareLabels<LoanDetailViewLabels>({
   ...shared,
 
   pageDescription:
@@ -503,7 +503,7 @@ export const loanDetailViewLabels: LoanDetailViewLabels = {
   collateralStatusRegistered:   'የተመዘገበ',
   collateralStatusReleased:     'የተለቀቀ',
 
-});;
+});;;
 
 // =============================================================================
 // LoanApplicationFormLabels — the "new loan" dialog (CR-LW2)

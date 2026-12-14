@@ -318,7 +318,7 @@ export const shareholderListViewLabels: ShareholderListViewLabels = createLocale
 // =============================================================================
 // ShareholderDetailView
 // =============================================================================
-export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
+export const shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels<ShareholderDetailViewLabels>({
   loadingMessage: 'ባለአክሲዮኑን በመጫን ላይ…',
   errorMessage: 'ይህን ባለአክሲዮን ማምጣት አልቻልንም።',
   errorRetryLabel: 'እንደገና ይሞክሩ',
@@ -351,7 +351,7 @@ export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
   certificatesRowActionsAriaLabel: 'የምስክር ወረቀት ተግባራት',
   certificatesActionCancel: 'ምስክር ወረቀቱን ሰርዝ',
 
-});;
+});;;
 
 // =============================================================================
 // ShareholderForm
