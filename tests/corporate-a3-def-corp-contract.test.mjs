@@ -24,6 +24,8 @@ test('sticky header and footer contact settings reach their rendered components'
   assert.match(layout, /:sticky="headerSticky"/);
   assert.match(layout, /:show-contact="showFooterContact"/);
   assert.match(footer, /v-if="showContact"/);
+  assert.match(footer, /\/am\/ያግኙን/);
+  assert.match(footer, /\/en\/contact/);
 });
 
 test('ARNA Commerce is a first-class link from homepage and corporate page navigation', () => {
