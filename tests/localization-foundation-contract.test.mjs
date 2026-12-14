@@ -67,10 +67,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
 
-  assert.match(loans, /loanApproveFormLabels: loanApproveFormLabels = createLocaleAwareLabels/);
-  assert.match(loans, /loanRejectFormLabels: loanRejectFormLabels = createLocaleAwareLabels/);
-  assert.match(loans, /loanDisburseFormLabels: loanDisburseFormLabels = createLocaleAwareLabels/);
-  assert.match(loans, /loanWriteOffFormLabels: loanWriteOffFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanDisburseFormLabels: LoanDisburseFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanWriteOffFormLabels: LoanWriteOffFormLabels = createLocaleAwareLabels/);
   const objectBody = (source, declaration, closing) => {
     const declarationIndex = source.indexOf(declaration);
     assert.notEqual(declarationIndex, -1, `Missing registry declaration: ${declaration}`);
