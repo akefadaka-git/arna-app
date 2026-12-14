@@ -1,7 +1,20 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
-const locale = ref<'am' | 'en'>('am');
+const route = useRoute();
+const router = useRouter();
+const locale = computed<'am' | 'en'>(() => route.query.locale === 'en' ? 'en' : 'am');
+
+async function switchLocale(): Promise<void> {
+  const nextLocale = locale.value === 'am' ? 'en' : 'am';
+  await router.replace({ query: { ...route.query, locale: nextLocale === 'en' ? 'en' : undefined } });
+}
+
+watch(locale, (value) => {
+  document.documentElement.lang = value;
+  document.title = value === 'am' ? 'ዓርና — የመተግበሪያ ማዕከል' : 'ARNA — Application Directory';
+}, { immediate: true });
 const copy = computed(() => locale.value === 'am' ? {
   eyebrow: 'የዓርና የመተግበሪያ ማዕከል',
   title: 'የዓርና ዲጂታል አገልግሎቶች',
@@ -49,9 +62,9 @@ const applications = [
         <span class="directory-mark" aria-hidden="true">ዓ</span>
         <span><strong>ዓርና · ARNA</strong><small>Maale Arna Share Company</small></span>
       </a>
-      <nav aria-label="Public navigation">
+      <nav :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'">
         <a href="https://api.maalearna.com.et/">{{ copy.home }}</a>
-        <button type="button" class="locale-button" @click="locale = locale === 'am' ? 'en' : 'am'">{{ copy.language }}</button>
+        <button type="button" class="locale-button" @click="switchLocale">{{ copy.language }}</button>
       </nav>
     </header>
     <main class="directory-main">
@@ -65,7 +78,7 @@ const applications = [
         <p>{{ copy.accessText }}</p>
       </section>
       <section aria-labelledby="apps-title">
-        <div class="directory-section-heading"><p class="directory-eyebrow">APPLICATIONS</p><h2 id="apps-title">{{ locale === 'am' ? 'መተግበሪያዎች' : 'Applications' }}</h2></div>
+        <div class="directory-section-heading"><p class="directory-eyebrow">{{ locale === 'am' ? 'መተግበሪያዎች' : 'APPLICATIONS' }}</p><h2 id="apps-title">{{ locale === 'am' ? 'መተግበሪያዎች' : 'Applications' }}</h2></div>
         <div class="directory-grid">
           <article v-for="(app, index) in applications" :key="app.href" class="directory-card">
             <span class="directory-card-tag">{{ app.tag }}</span>
@@ -76,12 +89,12 @@ const applications = [
         </div>
       </section>
       <section class="directory-domains">
-        <p class="directory-eyebrow">ARNA ENTERPRISE SYSTEM</p>
+        <p class="directory-eyebrow">{{ locale === 'am' ? 'የዓርና የድርጅት ሲስተም' : 'ARNA ENTERPRISE SYSTEM' }}</p>
         <h2>{{ copy.domains }}</h2>
         <p>{{ copy.domainText }}</p>
       </section>
     </main>
-    <footer class="directory-footer"><span>© {{ new Date().getFullYear() }} {{ copy.footer }}</span><a href="https://api.maalearna.com.et/api/health">API health</a></footer>
+    <footer class="directory-footer"><span>© {{ new Date().getFullYear() }} {{ copy.footer }}</span><a href="https://api.maalearna.com.et/api/health">{{ locale === 'am' ? 'የAPI ጤና' : 'API health' }}</a></footer>
   </div>
 </template>
 
