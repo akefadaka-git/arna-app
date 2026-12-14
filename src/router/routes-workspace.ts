@@ -567,6 +567,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'announcements',
         name: 'announcements',
         component: () => import('@/features/communications/AnnouncementsView.vue'),
+        meta: { permission: 'announcement.view' },
       },
 
       // -----------------------------------------------------------------------
