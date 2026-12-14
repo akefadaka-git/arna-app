@@ -163,7 +163,7 @@ for (const locale of locales) {
         nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })),
       })),
       manualContrastAudit: contrastAudit,
-      languageSelector: { optionCount: 2, selected: selectedLocale },
+      languageSelector: { control: 'single-toggle', current: locale.code },
       inapplicable: axe.inapplicable.map(({ id, description }) => ({ id, description })),
     };
     console.log(`AppShell launcher complete Axe report [${locale.code}]`, JSON.stringify(axeReport, null, 2));
