@@ -216,6 +216,8 @@
  * This interface is exported so `features/portal/labels.ts` can extend
  * it without redeclaring the twelve fields.
  */
+import { createLocaleAwareLabels } from '@/core/localization/feature-labels';
+
 export interface LoanStatusLabels {
   readonly statusDraft: string;
   readonly statusSubmitted: string;
@@ -333,7 +335,7 @@ export interface LoanListViewLabels extends LoanSharedLabels {
   readonly paginationNextLabel: string;
 }
 
-export const loanListViewLabels: LoanListViewLabels = {
+export const loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels<LoanListViewLabels>({
   ...shared,
 
   pageTitle: 'ብድሮች',
@@ -366,7 +368,7 @@ export const loanListViewLabels: LoanListViewLabels = {
   paginationAriaLabel: 'የብድሮች ዝርዝር ገጽ አሰሳ',
   paginationPrevLabel: 'ቀዳሚ',
   paginationNextLabel: 'ቀጣይ',
-};
+});
 
 // =============================================================================
 // LoanDetailViewLabels — the /loans/:id page
