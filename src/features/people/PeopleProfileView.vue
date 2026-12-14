@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { formatCalendarDate } from '@/core/dates/calendar';
-import { onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useLocaleStore } from '@/stores/locale';
 import { getPerson, getPersonRelationships, getPersonRelationshipOptions, listPersonDocuments, linkPersonDocument, linkPersonRelationship, unlinkPersonDocument, unlinkPersonRelationship, updatePerson, type PersonDocument, type PersonNamePayload, type PersonProfile, type PersonRelationshipDomain, type PersonRelationshipOptions, type PersonRelationshipSummary } from './api';
 
 const route = useRoute();
+const locale = useLocaleStore();
+const tx = (am: string, en: string): string => locale.locale === 'en' ? en : am;
 const router = useRouter();
 const person = ref<PersonProfile | null>(null);
 const relationships = ref<PersonRelationshipSummary | null>(null);
 const relationshipsLoading = ref(false);
-const relationshipDomains: ReadonlyArray<{ key: PersonRelationshipDomain; label: string }> = [
-  { key: 'employees', label: 'የሠራተኛ መዝገቦች · Employees' },
-  { key: 'shareholders', label: 'የባለአክሲዮን መዝገቦች · Individual shareholders' },
-  { key: 'governance-memberships', label: 'የአስተዳደር አባልነቶች · Governance memberships' },
-];
+const relationshipDomains = computed<ReadonlyArray<{ key: PersonRelationshipDomain; label: string }>>(() => [
+  { key: 'employees', label: tx('የሠራተኛ መዝገቦች', 'Employment records') },
+  { key: 'shareholders', label: tx('የባለአክሲዮን መዝገቦች', 'Individual shareholder records') },
+  { key: 'governance-memberships', label: tx('የአስተዳደር አባልነቶች', 'Governance memberships') },
+]);
 const relationshipOptions = ref<Record<PersonRelationshipDomain, PersonRelationshipOptions | null>>({
   employees: null, shareholders: null, 'governance-memberships': null,
 });
@@ -46,14 +49,14 @@ const draft = reactive<PersonNamePayload>({
   first_name_en: '', father_name_en: '', grandfather_name_en: '',
 });
 
-const fields: ReadonlyArray<{ key: keyof PersonNamePayload; label: string }> = [
-  { key: 'first_name_am', label: 'ስም (አማርኛ)' },
-  { key: 'father_name_am', label: 'የአባት ስም (አማርኛ)' },
-  { key: 'grandfather_name_am', label: 'የአያት ስም (አማርኛ)' },
-  { key: 'first_name_en', label: 'First name (English)' },
-  { key: 'father_name_en', label: 'Father name (English)' },
-  { key: 'grandfather_name_en', label: 'Grandfather name (English)' },
-];
+const fields = computed<ReadonlyArray<{ key: keyof PersonNamePayload; label: string }>>(() => [
+  { key: 'first_name_am', label: tx('ስም (አማርኛ)', 'First name (Amharic)') },
+  { key: 'father_name_am', label: tx('የአባት ስም (አማርኛ)', 'Father name (Amharic)') },
+  { key: 'grandfather_name_am', label: tx('የአያት ስም (አማርኛ)', 'Grandfather name (Amharic)') },
+  { key: 'first_name_en', label: tx('ስም (እንግሊዝኛ)', 'First name (English)') },
+  { key: 'father_name_en', label: tx('የአባት ስም (እንግሊዝኛ)', 'Father name (English)') },
+  { key: 'grandfather_name_en', label: tx('የአያት ስም (እንግሊዝኛ)', 'Grandfather name (English)') },
+]);
 
 function nameAm(value: PersonProfile): string {
   return [value.first_name_am, value.father_name_am, value.grandfather_name_am].filter(Boolean).join(' ') || '—';
@@ -62,11 +65,11 @@ function nameEn(value: PersonProfile): string {
   return [value.first_name_en, value.father_name_en, value.grandfather_name_en].filter(Boolean).join(' ') || '—';
 }
 function syncDraft(value: PersonProfile): void {
-  for (const field of fields) draft[field.key] = value[field.key] ?? '';
+  for (const field of fields.value) draft[field.key] = value[field.key] ?? '';
 }
 async function load(): Promise<void> {
   const publicId = String(route.params.publicId || '');
-  if (!publicId) { error.value = 'የመዝገብ መለያው ትክክል አይደለም።'; return; }
+  if (!publicId) { error.value = tx('የመዝገብ መለያው ትክክል አይደለም።', 'The record identifier is invalid.'); return; }
   loading.value = true; error.value = ''; success.value = '';
   try {
     person.value = await getPerson(publicId);
@@ -84,7 +87,7 @@ async function load(): Promise<void> {
       relationshipOptionsLoading.value = true;
       relationshipError.value = '';
       try {
-        await Promise.all(relationshipDomains.map((domain) => loadRelationshipOptions(domain.key)));
+        await Promise.all(relationshipDomains.value.map((domain) => loadRelationshipOptions(domain.key)));
       } finally {
         relationshipOptionsLoading.value = false;
       }
@@ -95,12 +98,12 @@ async function load(): Promise<void> {
       documents.value = await listPersonDocuments(publicId);
     } catch {
       documents.value = [];
-      documentError.value = 'የሰነዶችን ዝርዝር ማየት አልተቻለም። ፈቃድዎን ያረጋግጡ።';
+      documentError.value = tx('የሰነዶችን ዝርዝር ማየት አልተቻለም። ፈቃድዎን ያረጋግጡ።', 'Unable to view the document list. Check your permissions.');
     } finally {
       documentsLoading.value = false;
     }
   } catch {
-    error.value = 'ይህን መዝገብ ማየት አልተቻለም። መዝገቡ ላይገኝ ወይም ፈቃድ ላይኖርዎት ይችላል።';
+    error.value = tx('ይህን መዝገብ ማየት አልተቻለም። መዝገቡ ላይገኝ ወይም ፈቃድ ላይኖርዎት ይችላል።', 'Unable to view this record. It may not exist or you may not have permission.');
   } finally { loading.value = false; }
 }
 function cancelEdit(): void {
@@ -113,11 +116,11 @@ async function saveProfile(): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!person.value || !publicId || saving.value) return;
   if (!Object.values(draft).some((value) => value?.trim())) {
-    error.value = 'ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።';
+    error.value = tx('ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።', 'Enter at least one Amharic or English name.');
     return;
   }
   if (reason.value.trim().length < 8) {
-    error.value = 'ለለውጡ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    error.value = tx('ለለውጡ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters for this change.');
     return;
   }
   saving.value = true; error.value = ''; success.value = '';
@@ -135,9 +138,9 @@ async function saveProfile(): Promise<void> {
     syncDraft(person.value);
     editing.value = false;
     reason.value = '';
-    success.value = 'የሰው መዝገቡ በተሳካ ሁኔታ ተዘምኗል።';
+    success.value = tx('የሰው መዝገቡ በተሳካ ሁኔታ ተዘምኗል።', 'Person record updated successfully.');
   } catch {
-    error.value = 'ለውጡን ማስቀመጥ አልተቻለም። የመዳረሻ ፈቃድ፣ የስም መረጃ እና ምክንያቱን ያረጋግጡ።';
+    error.value = tx('ለውጡን ማስቀመጥ አልተቻለም። የመዳረሻ ፈቃድ፣ የስም መረጃ እና ምክንያቱን ያረጋግጡ።', 'Unable to save changes. Check access permissions, name fields and the reason.');
   } finally { saving.value = false; }
 }
 async function loadRelationshipOptions(domain: PersonRelationshipDomain): Promise<void> {
@@ -146,18 +149,18 @@ async function loadRelationshipOptions(domain: PersonRelationshipDomain): Promis
   try {
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
   } catch {
-    relationshipError.value = 'የግንኙነት መዝገቦችን ማግኘት አልተቻለም። ፈቃድዎን እና የተከራይ አውዱን ያረጋግጡ።';
+    relationshipError.value = tx('የግንኙነት መዝገቦችን ማግኘት አልተቻለም። ፈቃድዎን እና የተከራይ አውዱን ያረጋግጡ።', 'Unable to load relationship records. Check permissions and tenant context.');
   }
 }
 async function linkRelationship(domain: PersonRelationshipDomain): Promise<void> {
   const publicId = String(route.params.publicId || '');
   const recordId = Number(selectedRelationship[domain]);
   if (!publicId || !Number.isSafeInteger(recordId) || recordId < 1) {
-    relationshipError.value = 'ከዝርዝሩ አንድ መዝገብ ይምረጡ።';
+    relationshipError.value = tx('ከዝርዝሩ አንድ መዝገብ ይምረጡ።', 'Select a record from the list.');
     return;
   }
   if (relationshipReason.value.trim().length < 8) {
-    relationshipError.value = 'ለግንኙነቱ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    relationshipError.value = tx('ለግንኙነቱ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a relationship reason of at least 8 characters.');
     return;
   }
   relationshipSaving.value = true;
@@ -169,9 +172,9 @@ async function linkRelationship(domain: PersonRelationshipDomain): Promise<void>
     relationshipReason.value = '';
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
     relationships.value = await getPersonRelationships(publicId);
-    relationshipSuccess.value = 'የግንኙነት መዝገቡ በምክንያት እና በኦዲት ተመዝግቦ ተገናኝቷል።';
+    relationshipSuccess.value = tx('የግንኙነት መዝገቡ በምክንያት እና በኦዲት ተመዝግቦ ተገናኝቷል።', 'Relationship linked with a recorded reason and audit trail.');
   } catch {
-    relationshipError.value = 'መዝገቡን ማገናኘት አልተቻለም። የተከራይ ፈቃድ፣ የተጠቃሚ ማንነት ወጥነት እና የምክንያቱን መረጃ ያረጋግጡ።';
+    relationshipError.value = tx('መዝገቡን ማገናኘት አልተቻለም። የተከራይ ፈቃድ፣ የተጠቃሚ ማንነት ወጥነት እና የምክንያቱን መረጃ ያረጋግጡ።', 'Unable to link the record. Check tenant permissions, user identity consistency and the reason.');
   } finally {
     relationshipSaving.value = false;
   }
@@ -179,7 +182,7 @@ async function linkRelationship(domain: PersonRelationshipDomain): Promise<void>
 async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: number): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!publicId || relationshipReason.value.trim().length < 8) {
-    relationshipError.value = 'ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    relationshipError.value = tx('ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this record.');
     return;
   }
   relationshipSaving.value = true;
@@ -190,9 +193,9 @@ async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: nu
     relationshipReason.value = '';
     relationshipOptions.value[domain] = await getPersonRelationshipOptions(publicId, domain, relationshipSearch[domain]);
     relationships.value = await getPersonRelationships(publicId);
-    relationshipSuccess.value = 'የግንኙነት መዝገቡ በኦዲት ምክንያት ተመዝግቦ ተለይቷል።';
+    relationshipSuccess.value = tx('የግንኙነት መዝገቡ በኦዲት ምክንያት ተመዝግቦ ተለይቷል።', 'Relationship unlinked with an audited reason.');
   } catch {
-    relationshipError.value = 'መዝገቡን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።';
+    relationshipError.value = tx('መዝገቡን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።', 'Unable to unlink the record. Check your permissions and reason.');
   } finally {
     relationshipSaving.value = false;
   }
@@ -201,11 +204,11 @@ async function attachDocument(): Promise<void> {
   const publicId = String(route.params.publicId || '');
   const parsedFileId = Number(fileIdDraft.value);
   if (!publicId || !Number.isSafeInteger(parsedFileId) || parsedFileId < 1) {
-    documentError.value = 'ትክክለኛ የፋይል መለያ ያስገቡ።';
+    documentError.value = tx('ትክክለኛ የፋይል መለያ ያስገቡ።', 'Enter a valid file ID.');
     return;
   }
   if (documentReason.value.trim().length < 8) {
-    documentError.value = 'ለሰነዱ ግንኙነት ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    documentError.value = tx('ለሰነዱ ግንኙነት ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to link this document.');
     return;
   }
   documentSaving.value = true;
@@ -216,9 +219,9 @@ async function attachDocument(): Promise<void> {
     documents.value = await listPersonDocuments(publicId);
     fileIdDraft.value = '';
     documentReason.value = '';
-    documentSuccess.value = 'ሰነዱ ከሰው መዝገቡ ጋር ተገናኝቷል።';
+    documentSuccess.value = tx('ሰነዱ ከሰው መዝገቡ ጋር ተገናኝቷል።', 'Document linked to the person record.');
   } catch {
-    documentError.value = 'ሰነዱን ማገናኘት አልተቻለም። የፋይል መለያውን፣ የተከራይ አውዱን እና file.view ፈቃድን ያረጋግጡ።';
+    documentError.value = tx('ሰነዱን ማገናኘት አልተቻለም። የፋይል መለያውን፣ የተከራይ አውዱን እና file.view ፈቃድን ያረጋግጡ።', 'Unable to link the document. Check the file ID, tenant context and file.view permission.');
   } finally {
     documentSaving.value = false;
   }
@@ -226,7 +229,7 @@ async function attachDocument(): Promise<void> {
 async function detachDocument(fileId: number): Promise<void> {
   const publicId = String(route.params.publicId || '');
   if (!publicId || documentReason.value.trim().length < 8) {
-    documentError.value = 'ሰነዱን ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።';
+    documentError.value = tx('ሰነዱን ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this document.');
     return;
   }
   documentSaving.value = true;
@@ -236,9 +239,9 @@ async function detachDocument(fileId: number): Promise<void> {
     await unlinkPersonDocument(publicId, fileId, documentReason.value.trim());
     documents.value = await listPersonDocuments(publicId);
     documentReason.value = '';
-    documentSuccess.value = 'ሰነዱ ከሰው መዝገቡ ተለይቷል።';
+    documentSuccess.value = tx('ሰነዱ ከሰው መዝገቡ ተለይቷል።', 'Document unlinked from the person record.');
   } catch {
-    documentError.value = 'ሰነዱን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።';
+    documentError.value = tx('ሰነዱን ማላቀቅ አልተቻለም። ፈቃድዎን እና ምክንያቱን ያረጋግጡ።', 'Unable to unlink the document. Check your permissions and reason.');
   } finally {
     documentSaving.value = false;
   }
@@ -253,10 +256,10 @@ onMounted(load);
 
 <template>
   <main class="people-profile" aria-labelledby="people-profile-title">
-    <button class="people-profile__back" type="button" @click="router.push({ name: 'people' })">← ወደ የሰዎች ዝርዝር</button>
-    <p v-if="loading" class="people-profile__state" role="status" aria-live="polite">መዝገቡ በመጫን ላይ…</p>
+    <button class="people-profile__back" type="button" @click="router.push({ name: 'people' })">← {{ tx('ወደ የሰዎች ዝርዝር', 'Back to people') }}</button>
+    <p v-if="loading" class="people-profile__state" role="status" aria-live="polite">{{ tx('መዝገቡ በመጫን ላይ…', 'Loading record…') }}</p>
     <section v-else-if="error && !person" class="people-profile__state" role="alert">
-      <p>{{ error }}</p><button type="button" @click="load">እንደገና ሞክር</button>
+      <p>{{ error }}</p><button type="button" @click="load">{{ tx('እንደገና ሞክር', 'Try again') }}</button>
     </section>
     <section v-else-if="person" class="people-profile__card">
       <p class="people-profile__eyebrow">ARNA · PEOPLE PROFILE</p>
@@ -265,7 +268,7 @@ onMounted(load);
           <h1 id="people-profile-title">{{ nameAm(person) }}</h1>
           <p class="people-profile__english">{{ nameEn(person) }}</p>
         </div>
-        <button v-if="!editing" type="button" @click="editing = true; error = ''; success = ''">መዝገቡን አስተካክል</button>
+        <button v-if="!editing" type="button" @click="editing = true; error = ''; success = ''">{{ tx('መዝገቡን አስተካክል', 'Edit record') }}</button>
       </header>
       <p v-if="error" class="people-profile__alert" role="alert">{{ error }}</p>
       <p v-if="success" class="people-profile__success" role="status">{{ success }}</p>
@@ -275,74 +278,74 @@ onMounted(load);
           <input v-model="draft[field.key]" :name="field.key" maxlength="120" autocomplete="off" />
         </label>
         <label class="people-profile__reason">
-          <span>የለውጡ ምክንያት (required)</span>
+          <span>{{ tx('የለውጡ ምክንያት', 'Reason for change') }} (required)</span>
           <textarea v-model="reason" name="reason" minlength="8" maxlength="1000" required rows="3" />
         </label>
         <div class="people-profile__actions">
-          <button type="submit" :disabled="saving">{{ saving ? 'በማስቀመጥ ላይ…' : 'ለውጡን አስቀምጥ' }}</button>
-          <button type="button" :disabled="saving" @click="cancelEdit">ሰርዝ</button>
+          <button type="submit" :disabled="saving">{{ saving ? tx('በማስቀመጥ ላይ…', 'Saving…') : tx('ለውጡን አስቀምጥ', 'Save changes') }}</button>
+          <button type="button" :disabled="saving" @click="cancelEdit">{{ tx('ሰርዝ', 'Cancel') }}</button>
         </div>
       </form>
       <dl v-else>
-        <div><dt>የስም መለያ (Amharic)</dt><dd>{{ nameAm(person) }}</dd></div>
-        <div><dt>ስም (English)</dt><dd>{{ nameEn(person) }}</dd></div>
-        <div><dt>ሁኔታ</dt><dd>{{ person.status === 'active' ? 'ንቁ' : person.status }}</dd></div>
-        <div><dt>የመጀመሪያ መዝገብ ቀን</dt><dd>{{ formatCalendarDate(person.created_at, { dateStyle: 'medium' }) }}</dd></div>
+        <div><dt>{{ tx('የስም መለያ', 'Name (Amharic)') }}</dt><dd>{{ nameAm(person) }}</dd></div>
+        <div><dt>{{ tx('ስም (እንግሊዝኛ)', 'Name (English)') }}</dt><dd>{{ nameEn(person) }}</dd></div>
+        <div><dt>{{ tx('ሁኔታ', 'Status') }}</dt><dd>{{ person.status === 'active' ? tx('ንቁ', 'Active') : person.status }}</dd></div>
+        <div><dt>{{ tx('የመጀመሪያ መዝገብ ቀን', 'Record created') }}</dt><dd>{{ formatCalendarDate(person.created_at, { dateStyle: 'medium' }) }}</dd></div>
       </dl>
       <section v-if="relationships || relationshipsLoading" class="people-profile__relationships" aria-labelledby="people-relationships-title">
-        <h2 id="people-relationships-title">የግንኙነት ማጠቃለያ</h2>
-        <p v-if="relationshipsLoading" role="status">የግንኙነት መረጃ በመጫን ላይ…</p>
+        <h2 id="people-relationships-title">{{ tx('የግንኙነት ማጠቃለያ', 'Relationship summary') }}</h2>
+        <p v-if="relationshipsLoading" role="status">{{ tx('የግንኙነት መረጃ በመጫን ላይ…', 'Loading relationship data…') }}</p>
         <dl v-else-if="relationships">
-          <div><dt>የተጠቃሚ መለያ</dt><dd>{{ relationships.account_linked ? 'ተገናኝቷል' : 'አልተገናኘም' }}</dd></div>
-          <div><dt>የሥራ ግንኙነቶች</dt><dd>{{ relationships.employment_count }}</dd></div>
-          <div><dt>የባለአክሲዮን ግንኙነቶች</dt><dd>{{ relationships.shareholding_count }}</dd></div>
-          <div><dt>የአስተዳደር አባልነቶች</dt><dd>{{ relationships.governance_membership_count }}</dd></div>
-          <div><dt>የሰነድ ግንኙነት</dt><dd>{{ relationships.document_count === null ? 'አልተዋቀረም' : relationships.document_count }}</dd></div>
+          <div><dt>{{ tx('የተጠቃሚ መለያ', 'User account') }}</dt><dd>{{ relationships.account_linked ? tx('ተገናኝቷል', 'Linked') : tx('አልተገናኘም', 'Not linked') }}</dd></div>
+          <div><dt>{{ tx('የሥራ ግንኙነቶች', 'Employment relationships') }}</dt><dd>{{ relationships.employment_count }}</dd></div>
+          <div><dt>{{ tx('የባለአክሲዮን ግንኙነቶች', 'Shareholder relationships') }}</dt><dd>{{ relationships.shareholding_count }}</dd></div>
+          <div><dt>{{ tx('የአስተዳደር አባልነቶች', 'Governance memberships') }}</dt><dd>{{ relationships.governance_membership_count }}</dd></div>
+          <div><dt>{{ tx('የሰነድ ግንኙነት', 'Document links') }}</dt><dd>{{ relationships.document_count === null ? tx('አልተዋቀረም', 'Not configured') : relationships.document_count }}</dd></div>
         </dl>
       </section>
       <section v-if="relationships || relationshipOptionsLoading" class="people-profile__relationship-manager" aria-labelledby="people-relationship-manager-title">
-        <h2 id="people-relationship-manager-title">የማንነት ግንኙነቶችን አስተዳድር · Manage identity links</h2>
-        <p>የተገናኙ መዝገቦች ንቁና ታሪካዊ ሁኔታዎችን ያሳያሉ፤ ለአዲስ ግንኙነት የሚመረጡ መዝገቦች ግን ንቁ እና ተስማሚ መሆን አለባቸው። የግንኙነት ለውጦች ምክንያት ይፈልጋሉ እና በኦዲት ይመዘገባሉ።</p>
-        <p v-if="relationshipOptionsLoading" role="status">የግንኙነት ምርጫዎች በመጫን ላይ…</p>
+        <h2 id="people-relationship-manager-title">{{ tx('የማንነት ግንኙነቶችን አስተዳድር', 'Manage identity links') }}</h2>
+        <p>{{ tx('የተገናኙ መዝገቦች ንቁና ታሪካዊ ሁኔታዎችን ያሳያሉ፤ ለአዲስ ግንኙነት የሚመረጡ መዝገቦች ግን ንቁ እና ተስማሚ መሆን አለባቸው። የግንኙነት ለውጦች ምክንያት ይፈልጋሉ እና በኦዲት ይመዘገባሉ።', 'Linked records show current and historical relationships. New links must target active, eligible records. Every relationship change requires a reason and is recorded in the audit trail.') }}</p>
+        <p v-if="relationshipOptionsLoading" role="status">{{ tx('የግንኙነት ምርጫዎች በመጫን ላይ…', 'Loading relationship options…') }}</p>
         <p v-if="relationshipError" class="people-profile__alert" role="alert">{{ relationshipError }}</p>
         <p v-if="relationshipSuccess" class="people-profile__success" role="status">{{ relationshipSuccess }}</p>
         <label class="people-profile__relationship-reason">
-          <span>ለማገናኘት ወይም ለማላቀቅ ምክንያት (required)</span>
+          <span>{{ tx('ለማገናኘት ወይም ለማላቀቅ ምክንያት', 'Reason to link or unlink') }} (required)</span>
           <textarea v-model="relationshipReason" minlength="8" maxlength="1000" rows="2" required />
         </label>
         <section v-for="domain in relationshipDomains" :key="domain.key" class="people-profile__relationship-domain">
           <h3>{{ domain.label }}</h3>
           <ul v-if="relationshipOptions[domain.key]?.linked.length" class="people-profile__relationship-list">
             <li v-for="record in relationshipOptions[domain.key]?.linked || []" :key="record.id">
-              <div><strong>{{ record.label }}</strong><p>{{ record.detail }} · {{ record.status === 'active' ? 'ንቁ · Active' : record.status === 'inactive' ? 'የቀድሞ · Inactive' : record.status === 'suspended' ? 'ታግዷል · Suspended' : record.status === 'ended' ? 'ተጠናቋል · Ended' : record.status === 'resigned' ? 'ለቋል · Resigned' : record.status === 'removed' ? 'ተወግዷል · Removed' : record.status === 'expired' ? 'ጊዜው አልፏል · Expired' : record.status }}</p></div>
-              <button type="button" :disabled="relationshipSaving" @click="unlinkRelationship(domain.key, record.id)">ከመገለጫው ለይ</button>
+              <div><strong>{{ record.label }}</strong><p>{{ record.detail }} · {{ record.status === 'active' ? tx('ንቁ', 'Active') : record.status === 'inactive' ? tx('የቀድሞ', 'Inactive') : record.status === 'suspended' ? tx('ታግዷል', 'Suspended') : record.status === 'ended' ? tx('ተጠናቋል', 'Ended') : record.status === 'resigned' ? tx('ለቋል', 'Resigned') : record.status === 'removed' ? tx('ተወግዷል', 'Removed') : record.status === 'expired' ? tx('ጊዜው አልፏል', 'Expired') : record.status }}</p></div>
+              <button type="button" :disabled="relationshipSaving" @click="unlinkRelationship(domain.key, record.id)">{{ tx('ከመገለጫው ለይ', 'Unlink from profile') }}</button>
             </li>
           </ul>
-          <p v-else-if="!relationshipOptionsLoading">ከዚህ መገለጫ ጋር የተገናኘ መዝገብ የለም።</p>
+          <p v-else-if="!relationshipOptionsLoading">{{ tx('ከዚህ መገለጫ ጋር የተገናኘ መዝገብ የለም።', 'No records are linked to this profile.') }}</p>
           <form class="people-profile__relationship-search" @submit.prevent="loadRelationshipOptions(domain.key)">
             <label>
-              <span>የመዝገብ ፍለጋ</span>
+              <span>{{ tx('የመዝገብ ፍለጋ', 'Search records') }}</span>
               <input v-model="relationshipSearch[domain.key]" maxlength="100" />
             </label>
-            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading">ፈልግ</button>
+            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading">{{ tx('ፈልግ', 'Search') }}</button>
           </form>
           <form class="people-profile__relationship-link" @submit.prevent="linkRelationship(domain.key)">
             <label>
-              <span>የሚገናኘውን መዝገብ ይምረጡ</span>
+              <span>{{ tx('የሚገናኘውን መዝገብ ይምረጡ', 'Select a record to link') }}</span>
               <select v-model="selectedRelationship[domain.key]" required>
-                <option value="">— መዝገብ ይምረጡ —</option>
+                <option value="">— {{ tx('መዝገብ ይምረጡ', 'Select record') }} —</option>
                 <option v-for="record in relationshipOptions[domain.key]?.candidates || []" :key="record.id" :value="String(record.id)">{{ record.label }} · {{ record.detail }}</option>
               </select>
             </label>
-            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading || !(relationshipOptions[domain.key]?.candidates.length)">ከመገለጫው ጋር አገናኝ</button>
-            <p v-if="relationshipOptions[domain.key]?.candidates.length === 50" class="people-profile__hint">ከ50 በላይ ውጤቶች ሊኖሩ ይችላሉ፤ ዝርዝሩን ለማጥበብ ፍለጋ ይጠቀሙ።</p>
-            <p v-else-if="!relationshipOptionsLoading && relationshipOptions[domain.key]?.candidates.length === 0" class="people-profile__hint">ለዚህ ግንኙነት የሚገኝ መዝገብ የለም።</p>
+            <button type="submit" :disabled="relationshipSaving || relationshipOptionsLoading || !(relationshipOptions[domain.key]?.candidates.length)">{{ tx('ከመገለጫው ጋር አገናኝ', 'Link to profile') }}</button>
+            <p v-if="relationshipOptions[domain.key]?.candidates.length === 50" class="people-profile__hint">{{ tx('ከ50 በላይ ውጤቶች ሊኖሩ ይችላሉ፤ ዝርዝሩን ለማጥበብ ፍለጋ ይጠቀሙ።', 'More than 50 results may exist. Use search to narrow the list.') }}</p>
+            <p v-else-if="!relationshipOptionsLoading && relationshipOptions[domain.key]?.candidates.length === 0" class="people-profile__hint">{{ tx('ለዚህ ግንኙነት የሚገኝ መዝገብ የለም።', 'No eligible records are available for this relationship.') }}</p>
           </form>
         </section>
       </section>
       <section v-if="relationships || relationshipsLoading || documentsLoading || documents.length || documentError" class="people-profile__documents" aria-labelledby="people-documents-title">
-        <h2 id="people-documents-title">ሰነዶች እና ፋይሎች</h2>
-        <p v-if="documentsLoading" role="status">ሰነዶች በመጫን ላይ…</p>
+        <h2 id="people-documents-title">{{ tx('ሰነዶች እና ፋይሎች', 'Documents and files') }}</h2>
+        <p v-if="documentsLoading" role="status">{{ tx('ሰነዶች በመጫን ላይ…', 'Loading documents…') }}</p>
         <p v-if="documentError" class="people-profile__alert" role="alert">{{ documentError }}</p>
         <p v-if="documentSuccess" class="people-profile__success" role="status">{{ documentSuccess }}</p>
         <ul v-if="documents.length" class="people-profile__document-list">
@@ -351,23 +354,23 @@ onMounted(load);
               <strong>{{ document.display_name_am || document.display_name_en || document.original_name }}</strong>
               <p>{{ document.display_name_en || document.original_name }} · {{ document.mime_type || '—' }} · {{ formatFileSize(document.size) }}</p>
             </div>
-            <button type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">ከመዝገቡ ለይ</button>
+            <button type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">{{ tx('ከመዝገቡ ለይ', 'Unlink from record') }}</button>
           </li>
         </ul>
-        <p v-else-if="!documentsLoading && !documentError">ከዚህ ሰው መዝገብ ጋር የተገናኙ ሰነዶች የሉም።</p>
+        <p v-else-if="!documentsLoading && !documentError">{{ tx('ከዚህ ሰው መዝገብ ጋር የተገናኙ ሰነዶች የሉም።', 'No documents are linked to this person record.') }}</p>
         <form class="people-profile__document-form" @submit.prevent="attachDocument">
           <label>
-            <span>የነባር ፋይል መለያ (File ID)</span>
+            <span>{{ tx('የነባር ፋይል መለያ', 'Existing file ID') }}</span>
             <input v-model="fileIdDraft" name="file_id" type="number" min="1" step="1" inputmode="numeric" required />
           </label>
           <label>
-            <span>የሰነዱ ግንኙነት ወይም ማላቀቅ ምክንያት</span>
+            <span>{{ tx('የሰነዱ ግንኙነት ወይም ማላቀቅ ምክንያት', 'Reason for linking or unlinking the document') }}</span>
             <textarea v-model="documentReason" name="document_reason" minlength="8" maxlength="1000" required rows="2" />
           </label>
-          <button type="submit" :disabled="documentSaving">{{ documentSaving ? 'በመፈጸም ላይ…' : 'ነባር ፋይል አገናኝ' }}</button>
+          <button type="submit" :disabled="documentSaving">{{ documentSaving ? tx('በመፈጸም ላይ…', 'Working…') : tx('ነባር ፋይል አገናኝ', 'Link existing file') }}</button>
         </form>
       </section>
-      <p class="people-profile__note">የተጠቃሚ መለያ፣ ሥራ፣ የባለአክሲዮን ወይም የአስተዳደር ግንኙነቶች ከዚህ የሰው መለያ ተለይተው ይቆጣጠራሉ። የመዳረሻ ፈቃድ በAPI ይወሰናል።</p>
+      <p class="people-profile__note">{{ tx('የተጠቃሚ መለያ፣ ሥራ፣ የባለአክሲዮን ወይም የአስተዳደር ግንኙነቶች ከዚህ የሰው መለያ ተለይተው ይቆጣጠራሉ። የመዳረሻ ፈቃድ በAPI ይወሰናል።', 'User accounts, employment, shareholder and governance relationships are managed separately from this person profile. Access permissions are enforced by the API.') }}</p>
     </section>
   </main>
 </template>

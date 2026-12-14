@@ -2,19 +2,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [route, navigation, searchNavigation, api, view, labels] = await Promise.all([
+const [route, navigation, searchNavigation, api, view, labels, platformNavigation, messages] = await Promise.all([
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/shell-labels.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/tasks/api.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/tasks/TaskWorkspaceView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/tasks/labels.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/core/localization/navigation.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/core/localization/messages.ts', import.meta.url), 'utf8'),
 ]);
 
 test('D08 Task workspace route and navigation use the task.view permission', () => {
   assert.match(route, /path: 'tasks'[\s\S]*?name: 'tasks'[\s\S]*?TaskWorkspaceView\.vue'[\s\S]*?taskWorkspaceLabels[\s\S]*?permission: 'task\.view'/);
   assert.match(navigation, /id: 'tasks'[\s\S]*?to: '\/tasks'[\s\S]*?permission: 'task\.view'/);
-  assert.match(searchNavigation, /tasks: 'Tasks & To-Do'/);
+  assert.match(searchNavigation, /resolveNavigationLabel/);
+  assert.match(platformNavigation, /tasks: 'nav\.tasks'/);
+  assert.match(messages, /'nav\.tasks': 'Tasks'/);
 });
 
 test('Task client consumes only D08 task lifecycle endpoints and preserves pagination metadata', () => {

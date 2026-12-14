@@ -97,7 +97,7 @@ test('authenticated header uses the approved four-row hierarchy and keeps accoun
   assert.ok(shellLayout.includes('inset-inline-end: 0;'));
   assert.match(userMenu, /displayEmail/);
   assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
-  assert.match(labels, /id: 'support'[\s\S]*helpGroup/);
+  assert.match(labels, /id: 'support'[\s\S]*group: groups\.help/);
   assert.match(shellLayout, /mailto:support@maalearna\.com\.et/);
   assert.match(labels, /id: 'logout'[\s\S]*separatorAbove: true/);
 

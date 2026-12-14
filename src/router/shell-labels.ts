@@ -1353,6 +1353,7 @@ import type {
   NavItem,
   UserMenuItem,
 } from '@/layouts/AppShell';
+import { coreMessages } from '@/core/localization/messages';
 
 /**
  * Corporate / product brand identity.
@@ -1520,24 +1521,32 @@ export const arnaShellLabels: AppShellLabels = {
 
 /** Return shell accessibility labels in the active UI language. */
 export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
-  if (locale === 'am') return arnaShellLabels;
-
+  const messages = coreMessages[locale];
   return {
-    skipToContent: 'Skip to main content',
-    mobileMenu: 'Open navigation menu',
-    userMenu: { triggerAriaLabel: 'User menu' },
+    skipToContent: messages['shell.skipToContent'],
+    mobileMenu: messages['shell.mobileMenu'],
+    userMenu: { triggerAriaLabel: messages['shell.userMenu'] },
     notificationsBell: {
-      triggerAriaLabel: 'Notifications',
-      triggerAriaLabelWithUnread: (count: number) => `Notifications, ${count} unread`,
-      disabledReason: 'Notifications are coming soon',
+      triggerAriaLabel: messages['shell.notifications'],
+      triggerAriaLabelWithUnread: (count: number) => messages['shell.notifications.unread']
+        .replace('{count}', String(count)),
+      disabledReason: messages['shell.notifications.disabled'],
     },
-    languageSelector: arnaShellLabels.languageSelector,
-    languageSaveError: arnaShellLabels.languageSaveError,
-    tenantSwitcher: { triggerAriaLabel: 'Select company' },
-    sidebar: { navigationAriaLabel: 'Main navigation' },
+    languageSelector: {
+      triggerAriaLabel: {
+        am: coreMessages.am['shell.languageSelector'],
+        en: coreMessages.en['shell.languageSelector'],
+      },
+    },
+    languageSaveError: {
+      am: coreMessages.am['shell.languageSaveError'],
+      en: coreMessages.en['shell.languageSaveError'],
+    },
+    tenantSwitcher: { triggerAriaLabel: messages['shell.tenantSwitcher'] },
+    sidebar: { navigationAriaLabel: messages['shell.sidebar'] },
     drawer: {
-      dialogAriaLabel: 'Navigation menu',
-      closeButtonLabel: 'Close navigation menu',
+      dialogAriaLabel: messages['shell.drawer'],
+      closeButtonLabel: messages['shell.drawer.close'],
     },
   };
 }
@@ -1556,39 +1565,22 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
  * (they are already there).
  */
 export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
-  const labels = locale === 'am'
-    ? {
-        profile: 'የግል መረጃ',
-        preferences: 'የግል ምርጫዎች',
-        security: 'ደህንነት',
-        logout: 'ውጣ',
-        accountGroup: 'መለያ',
-        helpGroup: 'እገዛ እና ድጋፍ',
-        support: 'ድጋፍ ያግኙ',
-        sessionGroup: 'ክፍለ ጊዜ',
-      }
-    : {
-        profile: 'Profile',
-        preferences: 'Preferences',
-        security: 'Security',
-        logout: 'Sign out',
-        accountGroup: 'Account',
-        helpGroup: 'Help & support',
-        support: 'Contact support',
-        sessionGroup: 'Session',
-      };
+  const messages = coreMessages[locale];
+  const groups = locale === 'am'
+    ? { account: 'መለያ', help: 'እገዛ እና ድጋፍ', support: 'ድጋፍ ያግኙ', session: 'ክፍለ ጊዜ' }
+    : { account: 'Account', help: 'Help & support', support: 'Contact support', session: 'Session' };
 
   return [
-    { id: 'profile', label: labels.profile, icon: 'user-round', group: labels.accountGroup },
-    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal', group: labels.accountGroup },
-    { id: 'security', label: labels.security, icon: 'shield-check', group: labels.accountGroup },
-    { id: 'support', label: labels.support, icon: 'life-buoy', group: labels.helpGroup },
+    { id: 'profile', label: messages['user.profile'], icon: 'user-round', group: groups.account },
+    { id: 'preferences', label: messages['user.preferences'], icon: 'sliders-horizontal', group: groups.account },
+    { id: 'security', label: messages['user.security'], icon: 'shield-check', group: groups.account },
+    { id: 'support', label: groups.support, icon: 'life-buoy', group: groups.help },
     {
       id: 'logout',
-      label: labels.logout,
+      label: messages['user.logout'],
       icon: 'log-out',
       variant: 'danger',
-      group: labels.sessionGroup,
+      group: groups.session,
       separatorAbove: true,
     },
   ];

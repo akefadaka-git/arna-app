@@ -37,6 +37,20 @@ test('Calendar client uses only tenant-context API endpoints and typed event ope
   assert.doesNotMatch(api, /tenant_id\s*:/);
 });
 
+test('Calendar workspace labels and page content follow the active Amharic or English locale', () => {
+  assert.match(view, /import \{ useLocaleStore \} from '\@\/stores\/locale'/);
+  assert.match(view, /const tx = \(am: string, en: string\): string => locale\.locale === 'en' \? en : am/);
+  assert.match(view, /label: tx\('አጀንዳ', 'Agenda'\)/);
+  assert.match(view, /tx\('የቀን መቁጠሪያ', 'Calendar'\)/);
+  assert.match(view, /tx\('የኢትዮጵያ ወርሃዊና ዓመታዊ ድግግሞሽ/);
+  assert.match(view, /'Meskerem'.*'Tikimt'.*'Hidar'/);
+  const untranslatedLines = view.split('\n').filter((line) =>
+    /[\u1200-\u137F]/.test(line)
+      && !line.includes('tx(')
+      && !line.includes("computed(() => locale.locale === 'en'"));
+  assert.deepEqual(untranslatedLines, [], 'Calendar UI strings must be localized or intentionally retained as Ethiopic calendar names');
+});
+
 test('Calendar view preserves E.C.-first shared date formatting and mobile layout', () => {
   assert.match(view, /formatCalendarDate/);
   assert.match(view, /formatCalendarDateOnly/);

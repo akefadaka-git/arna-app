@@ -275,7 +275,9 @@ import type { HoldingEntryFormLabels } from './HoldingEntryForm';
 // =============================================================================
 // ShareholderListView
 // =============================================================================
-export const shareholderListViewLabels: ShareholderListViewLabels = {
+import { createLocaleAwareLabels } from '@/core/localization/feature-labels';
+
+export const shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels<ShareholderListViewLabels>({
   pageTitle: 'ባለአክሲዮኖች',
   pageDescription: 'የተቋሙ የተመዘገቡ ባለአክሲዮኖች።',
   newShareholderLabel: 'አዲስ ባለአክሲዮን',
@@ -311,12 +313,12 @@ export const shareholderListViewLabels: ShareholderListViewLabels = {
   paginationAriaLabel: 'የባለአክሲዮኖች ዝርዝር ገጽ አሰሳ',
   paginationPrevLabel: 'ቀዳሚ',
   paginationNextLabel: 'ቀጣይ',
-};
+});
 
 // =============================================================================
 // ShareholderDetailView
 // =============================================================================
-export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
+export const shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels<ShareholderDetailViewLabels>({
   loadingMessage: 'ባለአክሲዮኑን በመጫን ላይ…',
   errorMessage: 'ይህን ባለአክሲዮን ማምጣት አልቻልንም።',
   errorRetryLabel: 'እንደገና ይሞክሩ',
@@ -348,7 +350,8 @@ export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
   certificatesColumnActions: 'ተግባራት',
   certificatesRowActionsAriaLabel: 'የምስክር ወረቀት ተግባራት',
   certificatesActionCancel: 'ምስክር ወረቀቱን ሰርዝ',
-};
+
+});;;
 
 // =============================================================================
 // ShareholderForm
@@ -434,7 +437,7 @@ export const shareholderFormLabels: ShareholderFormLabels = {
 // =============================================================================
 // ShareClassListView
 // =============================================================================
-export const shareClassListViewLabels: ShareClassListViewLabels = {
+export const shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels<ShareClassListViewLabels>({
   pageTitle: 'የአክሲዮን ክፍሎች',
   pageDescription:
     'በኩባንያው የሚሰጡ የአክሲዮን ክፍሎችን የሚገልጽ ማጣቀሻ መረጃ።',
@@ -453,7 +456,7 @@ export const shareClassListViewLabels: ShareClassListViewLabels = {
   emptyTitle: 'ምንም የአክሲዮን ክፍሎች የሉም',
   emptyDescription:
     'ለዚህ ተቋም ምንም የአክሲዮን ክፍሎች አልተዋቀሩም።',
-};
+});
 
 // =============================================================================
 // CertificateIssueForm
