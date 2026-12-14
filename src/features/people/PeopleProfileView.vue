@@ -256,10 +256,10 @@ onMounted(load);
 
 <template>
   <main class="people-profile" aria-labelledby="people-profile-title">
-    <button class="people-profile__back" type="button" @click="router.push({ name: 'people' })">← ወደ የሰዎች ዝርዝር</button>
-    <p v-if="loading" class="people-profile__state" role="status" aria-live="polite">መዝገቡ በመጫን ላይ…</p>
+    <button class="people-profile__back" type="button" @click="router.push({ name: 'people' })">← {{ tx('ወደ የሰዎች ዝርዝር', 'Back to people') }}</button>
+    <p v-if="loading" class="people-profile__state" role="status" aria-live="polite">{{ tx('መዝገቡ በመጫን ላይ…', 'Loading record…') }}</p>
     <section v-else-if="error && !person" class="people-profile__state" role="alert">
-      <p>{{ error }}</p><button type="button" @click="load">እንደገና ሞክር</button>
+      <p>{{ error }}</p><button type="button" @click="load">{{ tx('እንደገና ሞክር', 'Try again') }}</button>
     </section>
     <section v-else-if="person" class="people-profile__card">
       <p class="people-profile__eyebrow">ARNA · PEOPLE PROFILE</p>
@@ -268,7 +268,7 @@ onMounted(load);
           <h1 id="people-profile-title">{{ nameAm(person) }}</h1>
           <p class="people-profile__english">{{ nameEn(person) }}</p>
         </div>
-        <button v-if="!editing" type="button" @click="editing = true; error = ''; success = ''">መዝገቡን አስተካክል</button>
+        <button v-if="!editing" type="button" @click="editing = true; error = ''; success = ''">{{ tx('መዝገቡን አስተካክል', 'Edit record') }}</button>
       </header>
       <p v-if="error" class="people-profile__alert" role="alert">{{ error }}</p>
       <p v-if="success" class="people-profile__success" role="status">{{ success }}</p>
@@ -278,39 +278,39 @@ onMounted(load);
           <input v-model="draft[field.key]" :name="field.key" maxlength="120" autocomplete="off" />
         </label>
         <label class="people-profile__reason">
-          <span>የለውጡ ምክንያት (required)</span>
+          <span>{{ tx('የለውጡ ምክንያት', 'Reason for change') }} (required)</span>
           <textarea v-model="reason" name="reason" minlength="8" maxlength="1000" required rows="3" />
         </label>
         <div class="people-profile__actions">
-          <button type="submit" :disabled="saving">{{ saving ? 'በማስቀመጥ ላይ…' : 'ለውጡን አስቀምጥ' }}</button>
-          <button type="button" :disabled="saving" @click="cancelEdit">ሰርዝ</button>
+          <button type="submit" :disabled="saving">{{ saving ? tx('በማስቀመጥ ላይ…', 'Saving…') : tx('ለውጡን አስቀምጥ', 'Save changes') }}</button>
+          <button type="button" :disabled="saving" @click="cancelEdit">{{ tx('ሰርዝ', 'Cancel') }}</button>
         </div>
       </form>
       <dl v-else>
-        <div><dt>የስም መለያ (Amharic)</dt><dd>{{ nameAm(person) }}</dd></div>
-        <div><dt>ስም (English)</dt><dd>{{ nameEn(person) }}</dd></div>
-        <div><dt>ሁኔታ</dt><dd>{{ person.status === 'active' ? 'ንቁ' : person.status }}</dd></div>
-        <div><dt>የመጀመሪያ መዝገብ ቀን</dt><dd>{{ formatCalendarDate(person.created_at, { dateStyle: 'medium' }) }}</dd></div>
+        <div><dt>{{ tx('የስም መለያ', 'Name (Amharic)') }}</dt><dd>{{ nameAm(person) }}</dd></div>
+        <div><dt>{{ tx('ስም (እንግሊዝኛ)', 'Name (English)') }}</dt><dd>{{ nameEn(person) }}</dd></div>
+        <div><dt>ሁኔታ</dt><dd>{{ person.status === 'active' ? tx('ንቁ', 'Active') : person.status }}</dd></div>
+        <div><dt>{{ tx('የመጀመሪያ መዝገብ ቀን', 'Record created') }}</dt><dd>{{ formatCalendarDate(person.created_at, { dateStyle: 'medium' }) }}</dd></div>
       </dl>
       <section v-if="relationships || relationshipsLoading" class="people-profile__relationships" aria-labelledby="people-relationships-title">
-        <h2 id="people-relationships-title">የግንኙነት ማጠቃለያ</h2>
-        <p v-if="relationshipsLoading" role="status">የግንኙነት መረጃ በመጫን ላይ…</p>
+        <h2 id="people-relationships-title">{{ tx('የግንኙነት ማጠቃለያ', 'Relationship summary') }}</h2>
+        <p v-if="relationshipsLoading" role="status">{{ tx('የግንኙነት መረጃ በመጫን ላይ…', 'Loading relationship data…') }}</p>
         <dl v-else-if="relationships">
-          <div><dt>የተጠቃሚ መለያ</dt><dd>{{ relationships.account_linked ? 'ተገናኝቷል' : 'አልተገናኘም' }}</dd></div>
-          <div><dt>የሥራ ግንኙነቶች</dt><dd>{{ relationships.employment_count }}</dd></div>
-          <div><dt>የባለአክሲዮን ግንኙነቶች</dt><dd>{{ relationships.shareholding_count }}</dd></div>
-          <div><dt>የአስተዳደር አባልነቶች</dt><dd>{{ relationships.governance_membership_count }}</dd></div>
-          <div><dt>የሰነድ ግንኙነት</dt><dd>{{ relationships.document_count === null ? 'አልተዋቀረም' : relationships.document_count }}</dd></div>
+          <div><dt>{{ tx('የተጠቃሚ መለያ', 'User account') }}</dt><dd>{{ relationships.account_linked ? tx('ተገናኝቷል', 'Linked') : tx('አልተገናኘም', 'Not linked') }}</dd></div>
+          <div><dt>{{ tx('የሥራ ግንኙነቶች', 'Employment relationships') }}</dt><dd>{{ relationships.employment_count }}</dd></div>
+          <div><dt>{{ tx('የባለአክሲዮን ግንኙነቶች', 'Shareholder relationships') }}</dt><dd>{{ relationships.shareholding_count }}</dd></div>
+          <div><dt>{{ tx('የአስተዳደር አባልነቶች', 'Governance memberships') }}</dt><dd>{{ relationships.governance_membership_count }}</dd></div>
+          <div><dt>{{ tx('የሰነድ ግንኙነት', 'Document links') }}</dt><dd>{{ relationships.document_count === null ? tx('አልተዋቀረም', 'Not configured') : relationships.document_count }}</dd></div>
         </dl>
       </section>
       <section v-if="relationships || relationshipOptionsLoading" class="people-profile__relationship-manager" aria-labelledby="people-relationship-manager-title">
-        <h2 id="people-relationship-manager-title">የማንነት ግንኙነቶችን አስተዳድር · Manage identity links</h2>
-        <p>የተገናኙ መዝገቦች ንቁና ታሪካዊ ሁኔታዎችን ያሳያሉ፤ ለአዲስ ግንኙነት የሚመረጡ መዝገቦች ግን ንቁ እና ተስማሚ መሆን አለባቸው። የግንኙነት ለውጦች ምክንያት ይፈልጋሉ እና በኦዲት ይመዘገባሉ።</p>
-        <p v-if="relationshipOptionsLoading" role="status">የግንኙነት ምርጫዎች በመጫን ላይ…</p>
+        <h2 id="people-relationship-manager-title">{{ tx('የማንነት ግንኙነቶችን አስተዳድር', 'Manage identity links') }}</h2>
+        <p>{{ tx('የተገናኙ መዝገቦች ንቁና ታሪካዊ ሁኔታዎችን ያሳያሉ፤ ለአዲስ ግንኙነት የሚመረጡ መዝገቦች ግን ንቁ እና ተስማሚ መሆን አለባቸው። የግንኙነት ለውጦች ምክንያት ይፈልጋሉ እና በኦዲት ይመዘገባሉ።', 'Linked records show current and historical relationships. New links must target active, eligible records. Every relationship change requires a reason and is recorded in the audit trail.') }}</p>
+        <p v-if="relationshipOptionsLoading" role="status">{{ tx('የግንኙነት ምርጫዎች በመጫን ላይ…', 'Loading relationship options…') }}</p>
         <p v-if="relationshipError" class="people-profile__alert" role="alert">{{ relationshipError }}</p>
         <p v-if="relationshipSuccess" class="people-profile__success" role="status">{{ relationshipSuccess }}</p>
         <label class="people-profile__relationship-reason">
-          <span>ለማገናኘት ወይም ለማላቀቅ ምክንያት (required)</span>
+          <span>{{ tx('ለማገናኘት ወይም ለማላቀቅ ምክንያት', 'Reason to link or unlink') }} (required)</span>
           <textarea v-model="relationshipReason" minlength="8" maxlength="1000" rows="2" required />
         </label>
         <section v-for="domain in relationshipDomains" :key="domain.key" class="people-profile__relationship-domain">
