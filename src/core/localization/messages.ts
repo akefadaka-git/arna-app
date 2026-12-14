@@ -91,7 +91,8 @@ const en = {
   'user.profile': 'Profile',
   'user.preferences': 'Preferences',
   'user.security': 'Security',
-  'user.logout': 'Sign out'} as const;
+  'user.logout': 'Sign out'
+} as const;
 
 const am = {
   'app.workspace': 'ወርክስፔስ',
@@ -177,7 +178,8 @@ const am = {
   'user.profile': 'የግል መረጃ',
   'user.preferences': 'የግል ምርጫዎች',
   'user.security': 'ደህንነት',
-  'user.logout': 'ውጣ'} as const;
+  'user.logout': 'ውጣ'
+} as const;
 
 export type CoreMessageKey = keyof typeof en;
 
