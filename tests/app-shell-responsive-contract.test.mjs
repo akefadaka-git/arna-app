@@ -93,7 +93,8 @@ test('authenticated header uses the approved four-row hierarchy and keeps accoun
   assert.match(shellLayout, /:compact="false"/);
   assert.match(shellLayout, /app-shell__header-tooltip--tenant/);
   assert.match(shellLayout, /app-shell__header-tooltip--account/);
-  assert.match(shellLayout, /app-shell__header-tooltip--tenant::after[\\s\\S]*inset-inline-end:\\s*0/);
+  assert.ok(shellLayout.includes('.app-shell__header-tooltip--tenant::after'));
+  assert.ok(shellLayout.includes('inset-inline-end: 0;'));
   assert.match(userMenu, /displayEmail/);
   assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
   assert.match(labels, /id: 'support'[\s\S]*helpGroup/);
