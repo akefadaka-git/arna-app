@@ -91,8 +91,14 @@ const en = {
   'user.profile': 'Profile',
   'user.preferences': 'Preferences',
   'user.security': 'Security',
-  'user.logout': 'Sign out'
-} as const;
+  'user.logout': 'Sign out',
+  'platformAccess.heading': 'Your platforms',
+  'platformAccess.trigger': 'Platforms',
+  'platformAccess.sidebar': 'Your accessible ARNA platforms — sidebar',
+  'platformAccess.footer': 'Your accessible ARNA platforms — footer',
+  'calendar.preference': 'Calendar',
+  'calendar.ethiopic': 'E.C. · Ethiopian',
+  'calendar.gregorian': 'G.C. · Gregorian'} as const;
 
 const am = {
   'app.workspace': 'ወርክስፔስ',
@@ -178,8 +184,14 @@ const am = {
   'user.profile': 'የግል መረጃ',
   'user.preferences': 'የግል ምርጫዎች',
   'user.security': 'ደህንነት',
-  'user.logout': 'ውጣ'
-} as const;
+  'user.logout': 'ውጣ',
+  'platformAccess.heading': 'የተፈቀዱ መድረኮች',
+  'platformAccess.trigger': 'መድረኮች',
+  'platformAccess.sidebar': 'የተፈቀዱ የዓርና መድረኮች — የጎን አሰሳ',
+  'platformAccess.footer': 'የተፈቀዱ የዓርና መድረኮች — የገጽ ግርጌ',
+  'calendar.preference': 'የቀን አቆጣጠር',
+  'calendar.ethiopic': 'ዓ.ም · ኢትዮጵያዊ',
+  'calendar.gregorian': 'ዓ.ል · ግሪጎሪያን'} as const;
 
 export type CoreMessageKey = keyof typeof en;
 
