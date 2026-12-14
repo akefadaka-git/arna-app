@@ -189,7 +189,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 
-import { aranaFooterLabels } from '@/router/shell-labels';
+import { useLocaleStore } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 
 // -----------------------------------------------------------------------------
@@ -206,6 +207,8 @@ import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
  * by that migration.
  */
 const SUPPORT_EMAIL = 'support@maalearna.com.et';
+const localeStore = useLocaleStore();
+const { t } = useAppTranslations();
 
 </script>
 
@@ -218,6 +221,7 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
          Copyright line
          ================================================================ -->
     <AranaCopyright
+      :locale="localeStore.locale"
       class="arana-footer-content__copyright"
       data-testid="arana-footer-content-copyright"
     />
@@ -243,14 +247,14 @@ const SUPPORT_EMAIL = 'support@maalearna.com.et';
           :to="{ name: 'legal' }"
           class="arana-footer-content__link"
           data-testid="arana-footer-content-legal-link"
-        >{{ aranaFooterLabels.legalLinkLabel }}</RouterLink>
+        >{{ t('footer.legal') }}</RouterLink>
       </li>
       <li>
         <a
           :href="`mailto:${SUPPORT_EMAIL}`"
           class="arana-footer-content__link"
           data-testid="arana-footer-content-support-link"
-        >{{ aranaFooterLabels.supportLinkLabel }}</a>
+        >{{ t('footer.support') }}</a>
       </li>
     </ul>
   </div>
