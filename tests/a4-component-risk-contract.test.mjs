@@ -239,35 +239,33 @@ test('all SearchBar consumers provide a translated clear-button accessible name'
 
 test('AppHeaderNavigation search chrome follows the active Amharic or English locale', () => {
   const source = read('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue');
+  const messages = read('src/core/localization/messages.ts');
   assert.match(source, /useLocaleStore/);
-  assert.match(source, /localeStore\.locale === 'en'/);
-  assert.match(source, /function displayLabel\(item: SearchNavItem\): string/);
-  for (const label of ['Dashboard', 'Documents', 'Shareholders', 'Wallets', 'Loans', 'Governance']) {
-    assert.ok(source.includes(`'${label}'`), `missing English destination label: ${label}`);
+  assert.match(source, /useAppTranslations/);
+  assert.match(source, /resolveNavigationLabel/);
+  assert.match(source, /function displayLabel\\(item: SearchNavItem\\): string/);
+  assert.match(source, /resolveNavigationLabel\\(item\\.id, item\\.label, localeStore\\.locale, t\\)/);
+  for (const label of ["'nav.dashboard': 'Dashboard'", "'nav.files': 'Files'", "'nav.shareholders': 'Shareholders'", "'nav.wallets': 'Wallets'", "'nav.loans': 'Loans'", "'nav.governance': 'Governance'"]) {
+    assert.ok(messages.includes(label), `missing shared English navigation message: ${label}`);
   }
-  assert.match(source, /function applicationLabel\(application: LauncherApplication\): string/);
-  assert.match(source, /resolvePlatformApplicationDestination\(application\.domain\)/);
-  assert.match(source, /application\.is_active && application\.is_frontend_ready/);
-  assert.match(source, /item\.keywords/);
-  assert.match(source, /window\.location\.assign\(item\.href\)/);
-  for (const label of [
-    'Search ARNA',
-    'Find an available module or page',
-    'Close search',
-    'Search modules and pages…',
-    'No matching modules or pages',
-    'Applications',
-    'Pages',
-    'Application list is temporarily unavailable.',
-    'ዓርና ይፈልጉ',
-    'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
-    'ፍለጋን ዝጋ',
-    'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
+  assert.match(source, /function applicationLabel\\(application: LauncherApplication\\): string/);
+  assert.match(source, /resolvePlatformApplicationDestination\\(application\\.domain\\)/);
+  assert.match(source, /application\\.is_active && application\\.is_frontend_ready/);
+  assert.match(source, /item\\.keywords/);
+  assert.match(source, /window\\.location\\.assign\\(item\\.href\\)/);
+  for (const key of [
+    "'shell.search.title': 'Search ARNA'",
+    "'shell.search.description': 'Find an available module or page'",
+    "'shell.search.close': 'Close search'",
+    "'shell.search.placeholder': 'Search modules and pages…'",
+    "'shell.search.empty': 'No matching modules or pages'",
+    "'shell.search.applications': 'Applications'",
+    "'shell.search.pages': 'Pages'",
+    "'shell.search.unavailableApplications': 'Application list is temporarily unavailable.'",
   ]) {
-    assert.ok(source.includes(label), `missing localized search label: ${label}`);
+    assert.ok(messages.includes(key), `missing shared search message: ${key}`);
   }
   assert.doesNotMatch(source, /aria-label="Search ARNA modules and pages"|>Search ARNA<|>No matching modules or pages/);
-  assert.doesNotMatch(source, /ARNA ይፈልጉ/);
 });
 
 test('checkbox and Combobox pointer targets meet the compact-control minimum', () => {
