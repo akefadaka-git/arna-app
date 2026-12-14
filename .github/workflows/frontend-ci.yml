@@ -79,6 +79,8 @@ jobs:
         run: npm run test:account-center-contract
       - name: Verify portal-scoped login and authenticated redirect fallbacks
         run: npm run test:portal-login-redirect-contract
+      - name: Verify shared Amharic and English localization foundation
+        run: npm run test:localization-foundation-contract
       - name: Verify permission-scoped administration operations overview
         run: npm run test:admin-operations-overview-contract
       - name: Verify tenant-scoped administration task operations and stale-response handling
