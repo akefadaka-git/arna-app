@@ -906,8 +906,6 @@ function onToggleClick(): void {
   }
   .app-header__identity, .app-header__tagline { color: CanvasText; }
 }
-</style>
-
 /* Account and tenant dropdown panels must escape the header action row. */
 .app-header__actions {
   overflow: visible;
@@ -917,3 +915,4 @@ function onToggleClick(): void {
 @media (max-width: 639px) {
   .app-header__meta { white-space: normal; }
 }
+</style>
