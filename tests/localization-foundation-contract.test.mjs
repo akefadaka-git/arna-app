@@ -37,6 +37,20 @@ test('translator reads locale reactively and exposes the shared app binding', as
   assert.match(source, /return useTranslations\(\(\) => localeStore\.locale\)/);
 });
 
+test('People profile page content and validation follow the active Amharic or English locale', async () => {
+  const view = await readFile(new URL('../src/features/people/PeopleProfileView.vue', import.meta.url), 'utf8');
+  assert.match(view, /import \{ useLocaleStore \} from '\@\/stores\/locale'/);
+  assert.match(view, /const tx = \(am: string, en: string\): string => locale\.locale === 'en' \? en : am/);
+  assert.match(view, /Employment records/);
+  assert.match(view, /Manage identity links/);
+  assert.match(view, /Documents and files/);
+  assert.match(view, /relationshipDomains = computed/);
+  assert.match(view, /fields = computed/);
+  const untranslatedLines = view.split('\\n').filter((line) =>
+    /[\\u1200-\\u137F]/.test(line) && !line.includes('tx('));
+  assert.deepEqual(untranslatedLines, [], 'People profile UI strings must be localized');
+});
+
 test('shared shell search and language selector consume the common translator', async () => {
   const headerNavigation = await readFile(new URL('../src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', import.meta.url), 'utf8');
   const languageSelector = await readFile(new URL('../src/layouts/AppShell/LanguageSelector/LanguageSelector.vue', import.meta.url), 'utf8');
