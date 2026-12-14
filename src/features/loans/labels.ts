@@ -545,7 +545,7 @@ export interface LoanApplicationFormLabels extends LoanSharedLabels {
   readonly loadErrorRetryLabel: string;
 }
 
-export const loanApplicationFormLabels: LoanApplicationFormLabels = {
+export const loanApplicationFormLabels: LoanApplicationFormLabels = createLocaleAwareLabels<LoanApplicationFormLabels>({
   ...shared,
 
   dialogTitle: 'አዲስ ብድር',
@@ -591,7 +591,7 @@ export const loanApplicationFormLabels: LoanApplicationFormLabels = {
   productsLoadErrorMessage:
     'የብድር ዓይነቶችን ማግኘት አልቻልንም። እንደገና ይሞክሩ፣ ወይም መስኮቱን ዘግተው በኋላ ይሞክሩ።',
   loadErrorRetryLabel: 'እንደገና ይሞክሩ',
-};
+});
 
 // =============================================================================
 // LoanApproveFormLabels — the approval dialog (CR-LW2)

@@ -63,6 +63,7 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(loans, /loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanProductListViewLabels: LoanProductListViewLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanDetailViewLabels: LoanDetailViewLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanApplicationFormLabels: LoanApplicationFormLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
@@ -86,6 +87,7 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'export const loanListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanProductListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanDetailViewLabels:', '\n});'),
+    objectBody(loans, 'export const loanApplicationFormLabels:', '\n});'),
     objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
     objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
     objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
