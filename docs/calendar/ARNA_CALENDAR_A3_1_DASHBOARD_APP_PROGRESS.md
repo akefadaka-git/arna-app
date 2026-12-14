@@ -22,3 +22,16 @@ A3.0 Launcher and access gate: verified on App SHA `40b63219fea91e819101e486657c
 ## Boundaries
 
 No merge or deployment is part of this increment. The A3.1 PR remains draft until exact-SHA evidence is complete.
+
+## Additional source-backed dashboard sections
+
+- Typed and rendered overdue tasks and upcoming deadlines from the D08-owned Task projection.
+- Added Calendar-category notifications from the canonical notification inbox and scheduled pending reminders from the Calendar reminder outbox.
+- Added Team activity and Department activity panels from the permission-scoped Organization audit projection.
+- Added visible source-availability handling for each new panel; unavailable sources do not render fabricated empty business records.
+- Extended the workspace contract tests for all added payload types and panels.
+
+## Remaining source-backed work
+
+- Pending approvals remain gated on authoritative workflow-specific approver policies and separation-of-duties checks.
+- Project milestones, Plan checkpoints and Performance checkpoints remain unavailable because no authoritative source adapters are established in the API repository.
