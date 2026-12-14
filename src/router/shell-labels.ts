@@ -1557,14 +1557,40 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
  */
 export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
   const labels = locale === 'am'
-    ? { profile: 'የግል መረጃ', preferences: 'የግል ምርጫዎች', security: 'ደህንነት', logout: 'ውጣ' }
-    : { profile: 'Profile', preferences: 'Preferences', security: 'Security', logout: 'Sign out' };
+    ? {
+        profile: 'የግል መረጃ',
+        preferences: 'የግል ምርጫዎች',
+        security: 'ደህንነት',
+        logout: 'ውጣ',
+        accountGroup: 'መለያ',
+        helpGroup: 'እገዛ እና ድጋፍ',
+        support: 'ድጋፍ ያግኙ',
+        sessionGroup: 'ክፍለ ጊዜ',
+      }
+    : {
+        profile: 'Profile',
+        preferences: 'Preferences',
+        security: 'Security',
+        logout: 'Sign out',
+        accountGroup: 'Account',
+        helpGroup: 'Help & support',
+        support: 'Contact support',
+        sessionGroup: 'Session',
+      };
 
   return [
-    { id: 'profile', label: labels.profile, icon: 'user-round' },
-    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal' },
-    { id: 'security', label: labels.security, icon: 'shield-check' },
-    { id: 'logout', label: labels.logout, icon: 'log-out', variant: 'danger' },
+    { id: 'profile', label: labels.profile, icon: 'user-round', group: labels.accountGroup },
+    { id: 'preferences', label: labels.preferences, icon: 'sliders-horizontal', group: labels.accountGroup },
+    { id: 'security', label: labels.security, icon: 'shield-check', group: labels.accountGroup },
+    { id: 'support', label: labels.support, icon: 'life-buoy', group: labels.helpGroup },
+    {
+      id: 'logout',
+      label: labels.logout,
+      icon: 'log-out',
+      variant: 'danger',
+      group: labels.sessionGroup,
+      separatorAbove: true,
+    },
   ];
 }
 
