@@ -649,14 +649,14 @@ onMounted(refresh);
         <select v-model="recurrenceFrequency">
           <option value="none">{{ tx('አንድ ጊዜ', 'Once') }}</option>
           <option value="daily">{{ tx('በየቀኑ', 'Daily') }}</option>
-          <option value="weekly">በየሳምንቱ</option>
-          <option value="monthly">በየወሩ</option>
-          <option value="yearly">በየዓመቱ</option>
+          <option value="weekly">{{ tx('በየሳምንቱ', 'Weekly') }}</option>
+          <option value="monthly">{{ tx('በየወሩ', 'Monthly') }}</option>
+          <option value="yearly">{{ tx('በየዓመቱ', 'Yearly') }}</option>
         </select>
       </label>
       <div v-if="allDay && recurrenceFrequency !== 'none'" class="calendar-workspace__recurrence">
-        <label>የድግግሞሽ ልዩነት<input v-model.number="recurrenceInterval" type="number" min="1" max="365" required /></label>
-        <label class="calendar-workspace__all-day"><input v-model="hasRecurrenceUntil" type="checkbox" /> የመጨረሻ ቀን ይግለጹ</label>
+        <label>{{ tx('የድግግሞሽ ልዩነት', 'Recurrence interval') }}<input v-model.number="recurrenceInterval" type="number" min="1" max="365" required /></label>
+        <label class="calendar-workspace__all-day"><input v-model="hasRecurrenceUntil" type="checkbox" /> {{ tx('የመጨረሻ ቀን ይግለጹ', 'Set an end date') }}</label>
         <template v-if="hasRecurrenceUntil && calendarSystem === 'ethiopic'">
           <div class="calendar-workspace__ethiopic-date">
             <label>መጨረሻ ዓመት<input v-model.number="recurrenceUntilEthiopic.year" type="number" min="1" /></label>
@@ -665,12 +665,12 @@ onMounted(refresh);
           </div>
           <p class="calendar-workspace__hint">የኢትዮጵያ ወርሃዊና ዓመታዊ ድግግሞሽ 13 ወራትንና ጳጉሜን ይከተላል።</p>
         </template>
-        <label v-else-if="hasRecurrenceUntil">የመጨረሻ ቀን<input v-model="recurrenceUntilGregorian" type="date" required /></label>
+        <label v-else-if="hasRecurrenceUntil">{{ tx('የመጨረሻ ቀን', 'End date') }}<input v-model="recurrenceUntilGregorian" type="date" required /></label>
       </div>
       <p class="calendar-workspace__hint">የቀን ግቤት በተመረጠው አቆጣጠር ይታያል፤ ሰዓቱ በተመረጠው ቀን መቁጠሪያ የጊዜ ዞን ይቀመጣል። የኢትዮጵያ ተደጋጋሚ ሕግ ለሙሉ ቀን ቀጠሮዎች ይተገበራል።</p>
       <div class="calendar-workspace__actions">
-        <button class="calendar-workspace__secondary" type="button" @click="showComposer = false">ሰርዝ</button>
-        <button class="calendar-workspace__primary" type="submit" :disabled="!canCreate || saving">{{ saving ? 'በማስቀመጥ ላይ…' : 'አስቀምጥ' }}</button>
+        <button class="calendar-workspace__secondary" type="button" @click="showComposer = false">{{ tx('ሰርዝ', 'Cancel') }}</button>
+        <button class="calendar-workspace__primary" type="submit" :disabled="!canCreate || saving">{{ saving ? tx('በማስቀመጥ ላይ…', 'Saving…') : tx('አስቀምጥ', 'Save') }}</button>
       </div>
     </form>
 
