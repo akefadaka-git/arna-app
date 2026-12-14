@@ -5,6 +5,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import { useLocaleStore } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import type { LauncherApplication } from '@/stores/launcher';
 import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
@@ -40,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
 const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
+const { t } = useAppTranslations();
 
 const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
   dashboard: 'Dashboard',
@@ -92,37 +94,21 @@ function displayLabel(item: SearchNavItem): string {
   return label;
 }
 
-const labels = computed(() => localeStore.locale === 'en'
-  ? {
-      breadcrumb: 'Breadcrumb',
-      triggerText: 'Search ARNA',
-      title: 'Search ARNA',
-      description: 'Find an available module or page',
-      close: 'Close search',
-      input: 'Search modules and pages…',
-      placeholder: 'Search modules and pages…',
-      empty: 'No matching modules or pages',
-      hint: 'Search covers pages and applications available to your account.',
-      applications: 'Applications',
-      pages: 'Pages',
-      loadingApplications: 'Loading available applications…',
-      unavailableApplications: 'Application list is temporarily unavailable.',
-    }
-  : {
-      breadcrumb: 'የገጽ አቅጣጫ',
-      triggerText: 'ዓርና ይፈልጉ',
-      title: 'ዓርና ይፈልጉ',
-      description: 'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
-      close: 'ፍለጋን ዝጋ',
-      input: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
-      placeholder: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
-      empty: 'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
-      hint: 'ፍለጋው በመለያዎ የሚገኙ ገጾችን እና መተግበሪያዎችን ይመለከታል።',
-      applications: 'መተግበሪያዎች',
-      pages: 'ገጾች',
-      loadingApplications: 'የሚገኙ መተግበሪያዎችን በመጫን ላይ…',
-      unavailableApplications: 'የመተግበሪያዎች ዝርዝር ለጊዜው አይገኝም።',
-    });
+const labels = computed(() => ({
+  breadcrumb: t('shell.breadcrumb'),
+  triggerText: t('shell.search'),
+  title: t('shell.search.title'),
+  description: t('shell.search.description'),
+  close: t('shell.search.close'),
+  input: t('shell.search.input'),
+  placeholder: t('shell.search.placeholder'),
+  empty: t('shell.search.empty'),
+  hint: t('shell.search.hint'),
+  applications: t('shell.search.applications'),
+  pages: t('shell.search.pages'),
+  loadingApplications: t('shell.search.loadingApplications'),
+  unavailableApplications: t('shell.search.unavailableApplications'),
+}));
 const navigationRoot = ref<HTMLElement | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
 const isSearchOpen = ref(false);
