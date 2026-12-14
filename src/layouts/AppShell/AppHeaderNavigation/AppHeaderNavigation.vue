@@ -5,6 +5,8 @@ import type { RouteLocationRaw } from 'vue-router';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import { useLocaleStore } from '@/stores/locale';
+import { useAppTranslations } from '@/core/localization/useTranslations';
+import { resolveNavigationLabel } from '@/core/localization/navigation';
 import type { LauncherApplication } from '@/stores/launcher';
 import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
@@ -41,88 +43,27 @@ const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
 
-const ENGLISH_DESTINATION_LABELS: Readonly<Record<string, string>> = {
-  dashboard: 'Dashboard',
-  launcher: 'Home',
-  files: 'Documents',
-  shareholders: 'Shareholders',
-  'share-classes': 'Share classes',
-  wallets: 'Wallets',
-  loans: 'Loans',
-  tasks: 'Tasks & To-Do',
-  appointments: 'Appointments',
-  'loan-products': 'Loan products',
-  governance: 'Governance',
-  'portal-home': 'Home',
-  'my-holdings': 'My holdings',
-  'my-certificates': 'My certificates',
-  'my-wallet': 'My wallet',
-  'my-loans': 'My loans',
-};
-const AMHARIC_DESTINATION_LABELS: Readonly<Record<string, string>> = {
-  dashboard: 'ዳሽቦርድ',
-  launcher: 'መነሻ',
-  files: 'ሰነዶች',
-  shareholders: 'አክሲዮኖች',
-  'share-classes': 'የአክሲዮን ዓይነቶች',
-  wallets: 'የኪስ ቦርሳዎች',
-  loans: 'ብድሮች',
-  tasks: 'ተግባራት',
-  appointments: 'ቀጠሮዎች',
-  'loan-products': 'የብድር ምርቶች',
-  governance: 'አስተዳደር',
-  'portal-home': 'መነሻ',
-  'my-holdings': 'የእኔ ድርሻዎች',
-  'my-certificates': 'የእኔ ሰርተፍኬቶች',
-  'my-wallet': 'የእኔ የኪስ ቦርሳ',
-  'my-loans': 'የእኔ ብድሮች',
-};
-
-function titleFromRouteId(id: string): string {
-  return id.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
+const { t } = useAppTranslations();
 
 function displayLabel(item: SearchNavItem): string {
-  const label = localeStore.locale === 'en'
-    ? (ENGLISH_DESTINATION_LABELS[item.id] ?? item.label)
-    : (AMHARIC_DESTINATION_LABELS[item.id] ?? item.label);
-  const containsEthiopic = /[\u1200-\u137F]/.test(label);
-  if (localeStore.locale === 'en' && containsEthiopic) return titleFromRouteId(item.id);
-  if (localeStore.locale === 'am' && !containsEthiopic) return AMHARIC_DESTINATION_LABELS[item.id] ?? 'ገጽ';
-  return label;
+  return resolveNavigationLabel(item.id, item.label, localeStore.locale, t);
 }
 
-const labels = computed(() => localeStore.locale === 'en'
-  ? {
-      breadcrumb: 'Breadcrumb',
-      triggerText: 'Search ARNA',
-      title: 'Search ARNA',
-      description: 'Find an available module or page',
-      close: 'Close search',
-      input: 'Search modules and pages…',
-      placeholder: 'Search modules and pages…',
-      empty: 'No matching modules or pages',
-      hint: 'Search covers pages and applications available to your account.',
-      applications: 'Applications',
-      pages: 'Pages',
-      loadingApplications: 'Loading available applications…',
-      unavailableApplications: 'Application list is temporarily unavailable.',
-    }
-  : {
-      breadcrumb: 'የገጽ አቅጣጫ',
-      triggerText: 'ዓርና ይፈልጉ',
-      title: 'ዓርና ይፈልጉ',
-      description: 'የሚገኝ ሞጁል ወይም ገጽ ያግኙ',
-      close: 'ፍለጋን ዝጋ',
-      input: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
-      placeholder: 'ሞጁሎችን እና ገጾችን ይፈልጉ…',
-      empty: 'የሚዛመድ ሞጁል ወይም ገጽ አልተገኘም',
-      hint: 'ፍለጋው በመለያዎ የሚገኙ ገጾችን እና መተግበሪያዎችን ይመለከታል።',
-      applications: 'መተግበሪያዎች',
-      pages: 'ገጾች',
-      loadingApplications: 'የሚገኙ መተግበሪያዎችን በመጫን ላይ…',
-      unavailableApplications: 'የመተግበሪያዎች ዝርዝር ለጊዜው አይገኝም።',
-    });
+const labels = computed(() => ({
+  breadcrumb: t('shell.breadcrumb'),
+  triggerText: t('shell.search'),
+  title: t('shell.search.title'),
+  description: t('shell.search.description'),
+  close: t('shell.search.close'),
+  input: t('shell.search.input'),
+  placeholder: t('shell.search.placeholder'),
+  empty: t('shell.search.empty'),
+  hint: t('shell.search.hint'),
+  applications: t('shell.search.applications'),
+  pages: t('shell.search.pages'),
+  loadingApplications: t('shell.search.loadingApplications'),
+  unavailableApplications: t('shell.search.unavailableApplications'),
+}));
 const navigationRoot = ref<HTMLElement | null>(null);
 const dialog = ref<HTMLDialogElement | null>(null);
 const isSearchOpen = ref(false);
@@ -256,20 +197,8 @@ const breadcrumbs = computed(() => {
   if (!segments.length) {
     return [{ label: localeStore.locale === 'am' ? 'ዋና ገጽ' : 'Home', path: '/' }];
   }
-  const amharicLabels: Readonly<Record<string, string>> = {
-    dashboard: 'ዳሽቦርድ',
-    shareholders: 'አክሲዮኖች',
-    wallets: 'የኪስ ቦርሳዎች',
-    loans: 'ብድሮች',
-    files: 'ሰነዶች',
-    tasks: 'ተግባራት',
-    appointments: 'ቀጠሮዎች',
-    governance: 'አስተዳደር',
-  };
   return segments.map((segment, index) => ({
-    label: localeStore.locale === 'am'
-      ? (amharicLabels[segment] ?? 'ገጽ')
-      : displayLabel({ id: segment, label: segment.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) }),
+    label: resolveNavigationLabel(segment, segment, localeStore.locale, t),
     path: '/' + segments.slice(0, index + 1).join('/'),
   }));
 });
