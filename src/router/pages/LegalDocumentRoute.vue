@@ -547,7 +547,8 @@ import { RouterLink, useRoute } from 'vue-router';
 
 import ErrorShell from '@/components/patterns/ErrorShell';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { legalDocumentPageLabels } from '@/router/legal-labels';
+import { createLegalDocumentPageLabels } from '@/router/legal-labels';
+import { useAppTranslations } from '@/core/localization/useTranslations';
 import {
   legalDocuments,
   type LegalDocument,
@@ -613,8 +614,8 @@ const metadataRows = computed<ReadonlyArray<MetadataRow>>(() => {
   const doc = currentDocument.value;
   if (doc === null) return [];
 
-  const fields = legalDocumentPageLabels.metadataFields;
-  const values = legalDocumentPageLabels.statusValues;
+  const fields = legalDocumentLabels.value.metadataFields;
+  const values = legalDocumentLabels.value.statusValues;
 
   const rows: MetadataRow[] = [
     { label: fields.version, value: doc.version },
@@ -691,7 +692,7 @@ const relatedDocuments = computed<ReadonlyArray<LegalDocument>>(() => {
  */
 const pageTitle = computed<string>(() => {
   const doc = currentDocument.value;
-  return doc !== null ? doc.title : legalDocumentPageLabels.notFoundTitle;
+  return doc !== null ? doc.title : legalDocumentLabels.value.notFoundTitle;
 });
 
 // -----------------------------------------------------------------------------
@@ -712,6 +713,8 @@ const pageTitle = computed<string>(() => {
  * see the file docblock §"Why <PageTitle> is used".
  */
 const appName: string = import.meta.env.VITE_APP_NAME;
+const { t } = useAppTranslations();
+const legalDocumentLabels = computed(() => createLegalDocumentPageLabels(t));
 </script>
 
 <template>
