@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PublicSiteHeader from '@/layouts/PublicSiteHeader.vue';
 import PublicSiteSidebar from '@/layouts/PublicSiteSidebar.vue';
@@ -39,15 +39,22 @@ const widthClass = computed(() => `public-site-layout--width-${layoutConfig.valu
 const densityClass = computed(() => `public-site-layout--density-${layoutConfig.value?.theme.density ?? 'comfortable'}`);
 const radiusClass = computed(() => `public-site-layout--radius-${layoutConfig.value?.theme.radius ?? 'medium'}`);
 
-onMounted(async () => {
+let layoutRequestVersion = 0;
+
+async function loadLayout(): Promise<void> {
+  const requestVersion = ++layoutRequestVersion;
   try {
     const published = await fetchPublishedPublicLayout(locale.value);
+    if (requestVersion !== layoutRequestVersion) return;
     layoutConfig.value = published?.config ?? null;
   } catch {
     // A missing/unavailable layout service deliberately falls back to the accessible built-in shell.
-    layoutConfig.value = null;
+    if (requestVersion === layoutRequestVersion) layoutConfig.value = null;
   }
-});
+}
+
+onMounted(() => void loadLayout());
+watch(locale, () => void loadLayout());
 </script>
 
 <template>
