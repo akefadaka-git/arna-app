@@ -113,3 +113,17 @@ test('E.C. recurrence exceptions use the authenticated Calendar API', () => {
   assert.match(view, /hasRecurrenceUntil/);
   assert.match(view, /watch\(allDay/);
 });
+
+
+test('Calendar dashboard uses the authenticated tenant-context aggregate and renders source availability', () => {
+  assert.match(api, /listCalendarDashboard/);
+  assert.match(api, /\/api\/calendar\/dashboard/);
+  assert.match(api, /interface CalendarDashboardRecord/);
+  assert.match(view, /data-testid="calendar-dashboard"/);
+  assert.match(view, /dashboard\.today/);
+  assert.match(view, /dashboard\.upcoming/);
+  assert.match(view, /dashboard\.appointments/);
+  assert.match(view, /dashboard\.invitations/);
+  assert.match(view, /dashboard\.sources\[source\]/);
+  assert.match(view, /Africa\/Addis_Ababa/);
+});
