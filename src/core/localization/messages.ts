@@ -145,7 +145,11 @@ const am = {
   'shell.tooltip.notifications': 'ማሳወቂያዎች',
   'shell.tooltip.language': 'ቋንቋ',
   'shell.tooltip.tenant': 'አክሲዮን ማኅበር ይቀይሩ',
-  'shell.tooltip.user': 'የተጠቃሚ መለያ'} as const;
+  'shell.tooltip.user': 'የተጠቃሚ መለያ',
+  'footer.copyrightTemplate': '© 2016 - {year} ማሌ ዓርና አክሲዮን ማኅበር፥ መብቱ የተጠበቀ ነው።',
+  'footer.legal': 'ሕጋዊ መረጃ',
+  'footer.support': 'ድጋፍ'
+} as const;
 
 export type CoreMessageKey = keyof typeof en;
 
