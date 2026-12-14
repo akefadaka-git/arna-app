@@ -54,9 +54,11 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
     await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
     await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
-    await expect(page.getByTestId('language-selector-am')).toBeVisible();
-    await expect(page.getByTestId('language-selector-en')).toBeVisible();
-    await expect(page.getByTestId('language-selector').locator('[aria-pressed="true"]')).toHaveCount(1);
+    const languageToggle = page.getByTestId('language-selector-toggle');
+    await expect(languageToggle).toBeVisible();
+    await expect(languageToggle).toHaveText(/^(AM|EN)$/);
+    await expect(languageToggle).toHaveAttribute('aria-label', /\\S/);
+    await expect(page.getByTestId('language-selector')).toBeVisible();
     const tooltip = page.locator('.app-shell__header-tooltip').first();
     await expect(tooltip).toHaveAttribute('data-tooltip', /\S/);
     await tooltip.hover();
@@ -66,7 +68,7 @@ for (const surface of surfaces) {
 
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
     const brand = page.getByTestId('arna-brand-root');
-    const amharicSelected = await page.getByTestId('language-selector-am').getAttribute('aria-pressed') === 'true';
+    const amharicSelected = (await languageToggle.textContent())?.trim() === 'AM';
     if (amharicSelected) {
       await expect(brand).toContainText('ዓርና');
       await expect(brand).not.toContainText('Maale Arna Smart System');
@@ -234,7 +236,10 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
   const header = page.getByTestId('app-header-root');
   await expect(header).toBeVisible();
   for (const locale of ['am', 'en']) {
-    await page.getByTestId(`language-selector-${locale}`).click();
+    const languageToggle = page.getByTestId('language-selector-toggle');
+    const activeLocale = (await languageToggle.textContent())?.trim() === 'AM' ? 'am' : 'en';
+    if (activeLocale !== locale) await languageToggle.click();
+    await expect(languageToggle).toHaveText(locale === 'am' ? 'AM' : 'EN');
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       await expect(header).toBeVisible();
