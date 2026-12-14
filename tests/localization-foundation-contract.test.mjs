@@ -7,8 +7,8 @@ const translatorPath = new URL('../src/core/localization/useTranslations.ts', im
 
 test('shared locale catalogue defines the same core message keys for Amharic and English', async () => {
   const source = await readFile(messagesPath, 'utf8');
-  const enBlock = source.match(/const en = \{([\s\S]*?)\n\} as const;/)?.[1];
-  const amBlock = source.match(/const am = \{([\s\S]*?)\n\} as const;/)?.[1];
+  const enBlock = source.match(/const en = \{([\s\S]*?)\} as const;/)?.[1];
+  const amBlock = source.match(/const am = \{([\s\S]*?)\} as const;/)?.[1];
   assert.ok(enBlock, 'English message catalogue must exist');
   assert.ok(amBlock, 'Amharic message catalogue must exist');
   const keys = (block) => [...block.matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
