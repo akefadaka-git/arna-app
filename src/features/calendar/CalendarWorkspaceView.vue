@@ -2,8 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { ethiopicDateToGregorian, formatCalendarDate, formatCalendarDateOnly, getEthiopicDateParts, localDateTimeToIso, useCalendarPreference } from '@/core/dates/calendar';
 import { useAuthStore } from '@/stores/auth';
-import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
-import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
+import { cancelCalendarOccurrence, createCalendarEvent, listCalendarDashboard, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
+import type { CalendarDashboardRecord, CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
 
 type CalendarView = 'agenda' | 'day' | 'week' | 'month' | 'timeline';
 
@@ -22,6 +22,7 @@ const selectedEventId = ref('');
 const selectedResourceId = ref('');
 const savingLifecycle = ref(false);
 const events = ref<readonly CalendarEventRecord[]>([]);
+const dashboard = ref<CalendarDashboardRecord | null>(null);
 const taskDeadlines = ref<readonly TaskDeadlineRecord[]>([]);
 const selectedCalendar = ref('');
 const selectedDate = ref(new Date());
@@ -214,6 +215,16 @@ function range(): CalendarEventFilters {
   };
 }
 
+function dashboardRange(): { from: string; to: string; timezone: string } {
+  const { start, end } = rangeBounds();
+  const timezone = selectedCalendarRecord.value?.timezone ?? 'Africa/Addis_Ababa';
+  return {
+    from: localDateTimeToIso(dateKey(start), '00:00', timezone),
+    to: localDateTimeToIso(dateKey(end), '23:59', timezone),
+    timezone,
+  };
+}
+
 function taskDeadlineRange(): CalendarEventFilters {
   const { start, end } = rangeBounds();
   if (calendarSystem.value === 'ethiopic') {
@@ -226,9 +237,10 @@ async function refresh(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [calendarPage, eventPage, resourcePage, deadlinePage, bodyPage, meetingPage, unitPage] = await Promise.all([
+    const [calendarPage, eventPage, dashboardPage, resourcePage, deadlinePage, bodyPage, meetingPage, unitPage] = await Promise.all([
       listCalendars(),
       listCalendarEvents(range()),
+      listCalendarDashboard(dashboardRange()).catch(() => null),
       listCalendarResources(),
       canViewTaskDeadlines.value ? listTaskDeadlines(taskDeadlineRange()) : Promise.resolve([]),
       canViewGovernanceBodies.value ? listCalendarGovernanceBodies() : Promise.resolve([] as readonly CalendarGovernanceBodyOption[]),
@@ -237,6 +249,7 @@ async function refresh(): Promise<void> {
     ]);
     calendars.value = calendarPage.data ?? [];
     events.value = eventPage.data ?? [];
+    dashboard.value = dashboardPage;
     resources.value = resourcePage.data ?? [];
     taskDeadlines.value = deadlinePage ?? [];
     governanceBodies.value = bodyPage ?? [];
@@ -542,6 +555,63 @@ onMounted(refresh);
         {{ showComposer ? 'ዝጋ' : '＋ ቀጠሮ ጨምር' }}
       </button>
     </header>
+
+    <section v-if="dashboard" class="calendar-dashboard" aria-label="የቀን መቁጠሪያ ዳሽቦርድ" data-testid="calendar-dashboard">
+      <div class="calendar-dashboard__metrics">
+        <article class="calendar-dashboard__metric">
+          <span>ዛሬ / Today</span>
+          <strong>{{ dashboard.today.length }}</strong>
+          <small>የዛሬ ክስተቶች</small>
+        </article>
+        <article class="calendar-dashboard__metric">
+          <span>ቀጣይ / Upcoming</span>
+          <strong>{{ dashboard.upcoming.length }}</strong>
+          <small>በቀጣይ ጊዜ የታቀዱ</small>
+        </article>
+        <article class="calendar-dashboard__metric">
+          <span>ቀጠሮዎች / Appointments</span>
+          <strong>{{ dashboard.appointments.length }}</strong>
+          <small>የግልና የተቋም ቀጠሮዎች</small>
+        </article>
+        <article class="calendar-dashboard__metric">
+          <span>ግብዣዎች / Invitations</span>
+          <strong>{{ dashboard.invitations.length }}</strong>
+          <small>ምላሽ የሚጠብቁ</small>
+        </article>
+      </div>
+      <div class="calendar-dashboard__panels">
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-today">
+          <h2 id="calendar-dashboard-today">የዛሬ መርሐ ግብር</h2>
+          <ul v-if="dashboard.today.length">
+            <li v-for="item in dashboard.today.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title }}</strong>
+              <span>{{ eventDate(item) }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">ለዛሬ የተመዘገበ ክስተት የለም።</p>
+        </section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-upcoming">
+          <h2 id="calendar-dashboard-upcoming">ቀጣይ መርሐ ግብሮች</h2>
+          <ul v-if="dashboard.upcoming.length">
+            <li v-for="item in dashboard.upcoming.slice(0, 5)" :key="item.id">
+              <strong>{{ item.title }}</strong>
+              <span>{{ eventDate(item) }}</span>
+            </li>
+          </ul>
+          <p v-else class="calendar-dashboard__empty">በቀጣይ ጊዜ የታቀደ ክስተት የለም።</p>
+        </section>
+        <section class="calendar-dashboard__panel calendar-dashboard__panel--sources" aria-labelledby="calendar-dashboard-sources">
+          <h2 id="calendar-dashboard-sources">የሞጁሎች ግንኙነት</h2>
+          <p v-for="source in ['deadlines', 'pending_approvals', 'team_activity', 'department_activity', 'project_milestones', 'plan_checkpoints', 'performance_checkpoints', 'reminders']"
+            :key="source" :data-source="source">
+            <span>{{ source.replaceAll('_', ' ') }}</span>
+            <strong :class="dashboard.sources[source]?.available ? 'is-available' : 'is-pending'">
+              {{ dashboard.sources[source]?.available ? 'Connected' : 'Not connected' }}
+            </strong>
+          </p>
+        </section>
+      </div>
+    </section>
 
     <nav class="calendar-workspace__toolbar" aria-label="የቀን መቁጠሪያ እይታ">
       <div class="calendar-workspace__period">
@@ -859,4 +929,25 @@ onMounted(refresh);
 .calendar-workspace__notice--error { color: var(--color-state-danger-text, #b42318); background: var(--color-state-danger-subtle, #fef3f2); }
 .calendar-workspace__notice--success { color: var(--color-state-success-text, #067647); background: var(--color-state-success-subtle, #ecfdf3); }
 @media (max-width: 640px) { .calendar-workspace__time-grid, .calendar-workspace__event { grid-template-columns: 1fr; } .calendar-workspace__summary { gap: 1rem; } .calendar-workspace__refresh { margin-left: 0; } .calendar-workspace__toolbar { align-items: stretch; } .calendar-workspace__view-switch { overflow-x: auto; } .calendar-workspace__view-switch button { white-space: nowrap; } .calendar-workspace__period strong { width: 100%; } }
+
+.calendar-dashboard { display: grid; gap: 1rem; margin: 1.25rem 0 1.5rem; }
+.calendar-dashboard__metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.calendar-dashboard__metric, .calendar-dashboard__panel { min-width: 0; padding: 1rem; border: 1px solid var(--arna-border, #d9e0e8); border-radius: 1rem; background: var(--arna-surface, #fff); }
+.calendar-dashboard__metric { display: grid; gap: .35rem; }
+.calendar-dashboard__metric span { color: var(--arna-text-muted, #667085); font-size: .82rem; }
+.calendar-dashboard__metric strong { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.calendar-dashboard__metric small { color: var(--arna-text-muted, #667085); }
+.calendar-dashboard__panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.calendar-dashboard__panel h2 { margin: 0 0 .8rem; font-size: 1rem; }
+.calendar-dashboard__panel ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.calendar-dashboard__panel li { display: grid; gap: .2rem; padding-bottom: .55rem; border-bottom: 1px solid var(--arna-border, #e5e7eb); }
+.calendar-dashboard__panel li:last-child { padding-bottom: 0; border-bottom: 0; }
+.calendar-dashboard__panel li span, .calendar-dashboard__empty { color: var(--arna-text-muted, #667085); font-size: .85rem; }
+.calendar-dashboard__panel--sources p { display: flex; justify-content: space-between; gap: .6rem; margin: .45rem 0; font-size: .82rem; }
+.calendar-dashboard__panel--sources strong { font-weight: 600; white-space: nowrap; }
+.calendar-dashboard__panel--sources .is-available { color: var(--arna-success, #16794b); }
+.calendar-dashboard__panel--sources .is-pending { color: var(--arna-text-muted, #667085); }
+@media (max-width: 900px) { .calendar-dashboard__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .calendar-dashboard__panels { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .calendar-dashboard__metric { padding: .8rem; } .calendar-dashboard__metric strong { font-size: 1.5rem; } }
+
 </style>
