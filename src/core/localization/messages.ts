@@ -156,6 +156,16 @@ const en = {
   'error.access.status': 'Forbidden',
   'error.access.launcher': 'Return to home',
   'error.access.fileHint': 'You may need additional direct permissions to perform this action.',
+  'error.report.subject': 'ARNA error report',
+  'error.report.prompt': 'Please describe what you were doing when this happened:',
+  'error.report.status': 'HTTP status',
+  'error.report.code': 'Error code',
+  'error.report.reference': 'Request reference',
+  'error.report.timestamp': 'Timestamp',
+  'error.report.page': 'Page',
+  'error.report.unavailable': 'Not available',
+  'error.report.redaction': 'No password, token, stack trace, or private form data is included.',
+  'error.contact.subject': 'ARNA support request',
 } as const;
 
 const am = {
@@ -307,6 +317,16 @@ const am = {
   'error.access.status': 'የተከለከለ',
   'error.access.launcher': 'ወደ መነሻ ተመለስ',
   'error.access.fileHint': 'ይህን ተግባር ለማከናወን ተጨማሪ ቀጥተኛ ፈቃዶች ሊያስፈልጉዎት ይችላሉ።',
+  'error.report.subject': 'የዓርና ስህተት ሪፖርት',
+  'error.report.prompt': 'ይህ ችግር ሲፈጠር ምን እያደረጉ እንደነበር ይግለጹ፦',
+  'error.report.status': 'የHTTP ሁኔታ',
+  'error.report.code': 'የስህተት ኮድ',
+  'error.report.reference': 'የጥያቄ ማጣቀሻ',
+  'error.report.timestamp': 'የጊዜ ማህተም',
+  'error.report.page': 'ገጽ',
+  'error.report.unavailable': 'አይገኝም',
+  'error.report.redaction': 'ምንም የይለፍ ቃል፣ ቶከን፣ የስህተት ዝርዝር ወይም የግል ቅጽ መረጃ አልተካተተም።',
+  'error.contact.subject': 'የዓርና ድጋፍ ጥያቄ',
 } as const;
 
 export type CoreMessageKey = keyof typeof en;
