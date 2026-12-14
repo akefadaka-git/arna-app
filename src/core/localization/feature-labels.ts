@@ -146,6 +146,7 @@ export const featureLabelEnglish: Readonly<Record<string, string>> = {
   'የተሰጠበት': 'Issued on',
   'የምስክር ወረቀት ተግባራት': 'Certificate actions',
   'ምስክር ወረቀቱን ሰርዝ': 'Cancel certificate',
+  'የብድር ዓይነት': 'Loan product',
 };
 
 /**
