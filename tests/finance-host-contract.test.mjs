@@ -58,10 +58,13 @@ test('Finance restores the existing first-party SSO identity before router insta
   assert.ok(entry.indexOf('await bootstrapApp') < entry.indexOf('app.use(router)'));
 });
 
-test('Admin and Shareholder Portal enforce application-level permissions at their route roots', () => {
+test('Admin modules use page permissions while Shareholder Portal retains its app-level boundary', () => {
   assert.match(guards, /applicationAccess\?: string/);
   assert.match(guards, /record\.meta\.applicationAccess/);
-  assert.match(adminRoutes, /applicationAccess: 'app\.admin\.access'/);
+  assert.match(adminRoutes, /meta: \{ requiresAuth: true \}/);
+  assert.doesNotMatch(adminRoutes, /applicationAccess: 'app\.admin\.access'/);
+  assert.match(adminRoutes, /permission: 'audit\.view'/);
+  assert.match(adminRoutes, /permission: 'platform\.applications\.read'/);
   assert.match(portalRoutes, /applicationAccess: 'app\.portal\.access'/);
 });
 
