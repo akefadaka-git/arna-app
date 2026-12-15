@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -131,8 +132,8 @@ onBeforeUnmount(() => {
       <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="onNavigationPanelClick">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
-            <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+            <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
+            <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
           </template>
         </nav>
         <slot v-else name="navigation" />
