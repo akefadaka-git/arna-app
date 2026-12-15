@@ -401,12 +401,12 @@ export const shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLab
   userHelper: 'ከዚህ ግለሰብ ጋር የተያያዘው የተጠቃሚ መለያ ቁጥር።',
   representativeLabel: 'የተወካይ መለያ',
   representativeHelper:
-    'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ለህጋዊ አካላት ያስፈልጋል።',
+    'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።',
 
   atLeastOneNameRequired:
     'ቢያንስ አንድ ስም ያስገቡ — በአማርኛ ወይም በእንግሊዝኛ።',
   representativeRequired:
-    'ለህጋዊ ያልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።',
+    'ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።',
   userRequired: 'ለግለሰብ ባለአክሲዮን የተገናኘ መለያ ያስፈልጋል።',
 
   submitCreateLabel: 'ባለአክሲዮን ፍጠር',
