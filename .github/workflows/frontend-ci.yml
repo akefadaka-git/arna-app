@@ -326,11 +326,16 @@ jobs:
           VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite --mode workspace --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/governance-authority-vite.log" 2>&1 &
           VITE_PID=$!
           trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          FIXTURE_URL=http://127.0.0.1:4182/tests/fixtures/governance-election-authority-browser.html
           for attempt in $(seq 1 40); do
-            if curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-authority-browser.html >/dev/null; then break; fi
+            if curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Election Authority browser acceptance'; then break; fi
             sleep 1
           done
-          curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-authority-browser.html >/dev/null
+          if ! curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Election Authority browser acceptance'; then
+            echo "Authority browser fixture did not become available; Vite server log follows:"
+            cat "$RUNNER_TEMP/governance-authority-vite.log"
+            exit 1
+          fi
           GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4182/ npm run test:governance-election-authority-browser
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
