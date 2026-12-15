@@ -310,6 +310,7 @@
 import { computed, useSlots } from 'vue';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseIcon from '@/components/primitives/BaseIcon';
+import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 
 interface Props {
   /**
@@ -459,7 +460,7 @@ function onToggleClick(): void {
 </script>
 
 <template>
-  <header
+  <ShellHeaderFrame
     class="app-header"
     role="banner"
     :data-sticky="sticky ? 'true' : undefined"
@@ -553,7 +554,7 @@ function onToggleClick(): void {
     >
       <slot name="actions" />
     </div>
-  </header>
+  </ShellHeaderFrame>
 </template>
 
 <style scoped>

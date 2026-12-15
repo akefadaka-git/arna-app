@@ -59,3 +59,26 @@ test('public shell composes the shared header, body, aside, main and footer prim
   assert.match(footer, /import ShellFooterFrame from ['"]@\/layouts\/shared\/ShellFooterFrame\.vue['"]/);
   assert.match(footer, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
 });
+
+test('authenticated shell composes shared body, sidebar and main primitives', async () => {
+  const shell = await read('../src/layouts/AppShell/AppShell.vue');
+  assert.match(shell, /import ShellBodyFrame from ['"]@\/layouts\/shared\/ShellBodyFrame\.vue['"]/);
+  assert.match(shell, /import ShellAsideFrame from ['"]@\/layouts\/shared\/ShellAsideFrame\.vue['"]/);
+  assert.match(shell, /import ShellMainFrame from ['"]@\/layouts\/shared\/ShellMainFrame\.vue['"]/);
+  assert.match(shell, /<ShellBodyFrame[\s\S]*#sidebar[\s\S]*<ShellAsideFrame[\s\S]*<ShellMainFrame[\s\S]*<\/ShellBodyFrame>/);
+});
+
+test('authenticated and public headers and footers use the same semantic primitives', async () => {
+  const [appHeader, appFooter, publicHeader, publicFooter] = await Promise.all([
+    read('../src/layouts/AppShell/AppHeader/AppHeader.vue'),
+    read('../src/layouts/AppShell/AppFooter/AppFooter.vue'),
+    read('../src/layouts/PublicSiteHeader.vue'),
+    read('../src/layouts/PublicSiteFooter.vue'),
+  ]);
+  assert.match(appHeader, /import ShellHeaderFrame from ['"]@\/layouts\/shared\/ShellHeaderFrame\.vue['"]/);
+  assert.match(appHeader, /<ShellHeaderFrame[\s\S]*<\/ShellHeaderFrame>/);
+  assert.match(publicHeader, /<ShellHeaderFrame[\s\S]*<\/ShellHeaderFrame>/);
+  assert.match(appFooter, /import ShellFooterFrame from ['"]@\/layouts\/shared\/ShellFooterFrame\.vue['"]/);
+  assert.match(appFooter, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
+  assert.match(publicFooter, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
+});

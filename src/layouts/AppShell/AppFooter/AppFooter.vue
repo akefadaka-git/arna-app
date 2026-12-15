@@ -169,6 +169,7 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue';
+import ShellFooterFrame from '@/layouts/shared/ShellFooterFrame.vue';
 
 interface Props {
   /**
@@ -261,7 +262,7 @@ const regionCount = computed<number>(() => {
 </script>
 
 <template>
-  <footer
+  <ShellFooterFrame
     class="app-footer"
     role="contentinfo"
     :data-region-count="regionCount"
@@ -301,7 +302,7 @@ const regionCount = computed<number>(() => {
       :title="version"
       data-testid="app-footer-version"
     >{{ version }}</span>
-  </footer>
+  </ShellFooterFrame>
 </template>
 
 <style scoped>
