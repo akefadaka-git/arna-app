@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
   open: boolean;
@@ -11,7 +11,12 @@ const emit = defineEmits<{
   (event: 'close'): void;
 }>();
 const dialog = ref<HTMLDialogElement | null>(null);
+const scrollbarGutter = ref(0);
 let previousOverflow: string | null = null;
+
+function updateScrollbarGutter(): void {
+  scrollbarGutter.value = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+}
 
 function lockScroll(): void {
   if (previousOverflow !== null) return;
@@ -48,7 +53,14 @@ function onDialogClick(event: MouseEvent): void {
 }
 watch(() => props.open, sync, { flush: 'post' });
 watch(dialog, () => sync(props.open), { flush: 'post' });
-onBeforeUnmount(unlockScroll);
+onMounted(() => {
+  updateScrollbarGutter();
+  window.addEventListener('resize', updateScrollbarGutter, { passive: true });
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateScrollbarGutter);
+  unlockScroll();
+});
 </script>
 
 <template>
@@ -58,6 +70,7 @@ onBeforeUnmount(unlockScroll);
       ref="dialog"
       class="public-site-mobile-drawer"
       :aria-label="label"
+      :style="{ '--public-site-scrollbar-gutter': `${scrollbarGutter}px` }"
       data-testid="public-site-mobile-drawer"
       @close="onNativeClose"
       @click="onDialogClick"
@@ -78,7 +91,7 @@ onBeforeUnmount(unlockScroll);
   position: fixed;
   inset-block: 0;
   left: auto;
-  right: 0;
+  right: calc(var(--public-site-scrollbar-gutter, 0px) + env(safe-area-inset-right, 0px));
   box-sizing: border-box;
   width: min(28rem, 100vw);
   max-width: 100vw;
