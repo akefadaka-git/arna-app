@@ -208,11 +208,14 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await expect(page.getByTestId('public-site-mobile-drawer')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.locator('#about-title')).toContainText('About Maale Arna');
     await expect(page.locator('#community-responsibility-title')).toContainText('Community Responsibility');
     await expect(page).toHaveTitle('ዓርና — የድርጅት ድረ-ገጽ — Maale Arna | Official Website');
     await expectNoSeriousAccessibilityViolations(page, 'English CMS homepage');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('public-site-mobile-drawer')).toBeHidden();
 
     await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
     await expect(page).toHaveURL(/locale=am/);
@@ -225,36 +228,35 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
   });
 
-  test('public navigation closes on Escape and outside pointer interaction with correct focus behavior', async ({ page }) => {
+  test('public mobile drawer traps focus, closes on Escape/backdrop and dismisses after route navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL('/?locale=en', baseUrl).toString());
 
     const toggle = page.locator('.public-site-layout__menu-toggle');
-    const panel = page.locator('#public-site-navigation-panel');
+    const drawer = page.getByTestId('public-site-mobile-drawer');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(panel).toBeVisible();
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveAttribute('aria-modal', 'true');
+    await expect(drawer.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toBeFocused();
-    await expect(panel).toBeHidden();
+    await expect(drawer).toBeHidden();
 
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const outsideTarget = page.getByTestId('public-language-switcher');
-    await outsideTarget.click();
+    await expect(drawer).toBeVisible();
+    await drawer.evaluate((element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
-    await expect(outsideTarget).toBeFocused();
-    await expect(toggle).not.toBeFocused();
+    await expect(drawer).toBeHidden();
 
     await toggle.click();
-    const navigationLink = panel.getByRole('link').first();
+    const navigationLink = drawer.getByRole('link').first();
     await expect(navigationLink).toBeVisible();
     await navigationLink.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
+    await expect(drawer).toBeHidden();
   });
 
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
