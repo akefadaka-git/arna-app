@@ -407,6 +407,12 @@ for (const surface of allSurfaces) {
         await trigger.click();
         const panel = page.getByTestId('dropdown-menu-panel').filter({ visible: true });
         await expect(panel).toBeVisible();
+        await panel.evaluate(async (element) => {
+          await Promise.all(element.getAnimations({ subtree: true }).map((animation) =>
+            animation.finished.catch(() => undefined),
+          ));
+        });
+        await page.mouse.move(0, 0);
         await expect(page.getByTestId('user-menu-identity')).toBeVisible();
         await expect(page.getByTestId('user-menu-tenant')).toContainText('Maale Arna Share Company');
         await expect(panel).toContainText(locale === 'am' ? 'የተጠቃሚ መለያ' : 'Account');
@@ -423,7 +429,7 @@ for (const surface of allSurfaces) {
         });
         await page.screenshot({
           path: `${screenshotDirectory}/${locale}-${viewport.width}.png`,
-          fullPage: true,
+          fullPage: false,
         });
         await page.keyboard.press('Escape');
         await expect(panel).toBeHidden();
