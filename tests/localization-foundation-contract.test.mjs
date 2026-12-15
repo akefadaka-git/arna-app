@@ -68,6 +68,10 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል/);
+  assert.match(shareholders, /ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል/);
+  assert.match(helper, /'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።': 'User ID of the assigned representative. Required for non-individual shareholders.'/);
+  assert.match(helper, /'ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።': 'A representative is required for a non-individual shareholder.'/);
   assert.match(shareholders, /certificateIssueFormLabels: CertificateIssueFormLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /certificateCancelDialogLabels: CertificateCancelDialogLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /holdingEntryFormLabels: HoldingEntryFormLabels = createLocaleAwareLabels/);
