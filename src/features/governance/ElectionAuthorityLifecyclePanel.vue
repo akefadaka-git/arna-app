@@ -51,6 +51,9 @@ function instrumentLabel(type: string): string {
 function actionLabel(action: string): string {
  return ({authorize:t.value.authorize, schedule:t.value.schedule, suspend:t.value.suspend, resume:t.value.resume, cancel:t.value.cancel, archive:t.value.archive} as Record<string,string>)[action] ?? action;
 }
+function localizedError(cause: unknown, fallback: string): string {
+ return props.language === 'am' ? fallback : cause instanceof Error ? cause.message : fallback;
+}
 
 const busy = ref(false);
 const error = ref('');
@@ -111,7 +114,7 @@ async function recordEvidence(): Promise<void> {
     success.value = t.value.successRecord;
     emit('refresh');
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : t.value.errRecord;
+    error.value = localizedError(cause, t.value.errRecord);
   } finally { busy.value = false; }
 }
 
@@ -123,7 +126,7 @@ async function reviewEvidence(item: ElectionAuthorityEvidence, decision: 'review
     await reviewElectionAuthorityEvidence(props.election.id, item.id, decision, reason);
     success.value = decision === 'reviewed' ? t.value.successReview : t.value.successReject;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errReview; }
+  } catch (cause) { error.value = localizedError(cause, t.value.errReview); }
   finally { busy.value = false; }
 }
 
@@ -135,7 +138,7 @@ async function verifyEvidence(item: ElectionAuthorityEvidence): Promise<void> {
     await verifyElectionAuthorityEvidence(props.election.id, item.id, reason);
     success.value = t.value.successVerify;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errVerify; }
+  } catch (cause) { error.value = localizedError(cause, t.value.errVerify); }
   finally { busy.value = false; }
 }
 
@@ -187,7 +190,7 @@ async function transition(): Promise<void> {
     ruleSetFile.value = null;
     success.value = t.value.successTransition;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errTransition; }
+  } catch (cause) { error.value = localizedError(cause, t.value.errTransition); }
   finally { busy.value = false; }
 }
 </script>
