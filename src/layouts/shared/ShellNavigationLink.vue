@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
+import type { ShellNavigationDestination } from './navigation';
 defineOptions({ inheritAttrs: false });
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label: string;
+  destination?: ShellNavigationDestination;
   to?: RouteLocationRaw;
   href?: string;
   tone?: 'authenticated' | 'public';
@@ -15,13 +18,16 @@ withDefaults(defineProps<{
   target: '_self',
 });
 defineSlots<{ default?(): unknown }>();
+const routeTarget = computed(() => props.destination?.kind === 'route' ? props.destination.to : props.to);
+const urlTarget = computed(() => props.destination?.kind === 'url' ? props.destination.href : props.href);
+const linkTarget = computed(() => props.destination?.kind === 'url' ? (props.destination.target ?? props.target) : props.target);
 </script>
 
 <template>
   <RouterLink
-    v-if="to"
+    v-if="routeTarget"
     v-slot="{ href: resolvedHref, navigate, isActive, isExactActive }"
-    :to="to"
+     :to="routeTarget"
     custom
   >
     <a
@@ -36,11 +42,11 @@ defineSlots<{ default?(): unknown }>();
     </a>
   </RouterLink>
   <a
-    v-else-if="href"
+    v-else-if="urlTarget"
     v-bind="$attrs"
-    :href="href"
-    :target="target"
-    :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
+     :href="urlTarget"
+     :target="linkTarget"
+    :rel="linkTarget === '_blank' ? 'noopener noreferrer' : undefined"
     :aria-label="ariaLabel"
     :class="['shell-navigation-link', `shell-navigation-link--${tone}`]"
   >
