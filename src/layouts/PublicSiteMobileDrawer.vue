@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
   open: boolean;
@@ -11,7 +11,12 @@ const emit = defineEmits<{
   (event: 'close'): void;
 }>();
 const dialog = ref<HTMLDialogElement | null>(null);
+const scrollbarGutter = ref(0);
 let previousOverflow: string | null = null;
+
+function updateScrollbarGutter(): void {
+  scrollbarGutter.value = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+}
 
 function lockScroll(): void {
   if (previousOverflow !== null) return;
@@ -48,7 +53,14 @@ function onDialogClick(event: MouseEvent): void {
 }
 watch(() => props.open, sync, { flush: 'post' });
 watch(dialog, () => sync(props.open), { flush: 'post' });
-onBeforeUnmount(unlockScroll);
+onMounted(() => {
+  updateScrollbarGutter();
+  window.addEventListener('resize', updateScrollbarGutter, { passive: true });
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateScrollbarGutter);
+  unlockScroll();
+});
 </script>
 
 <template>
@@ -58,6 +70,7 @@ onBeforeUnmount(unlockScroll);
       ref="dialog"
       class="public-site-mobile-drawer"
       :aria-label="label"
+      :style="{ '--public-site-scrollbar-gutter': `${scrollbarGutter}px` }"
       data-testid="public-site-mobile-drawer"
       @close="onNativeClose"
       @click="onDialogClick"
@@ -77,14 +90,20 @@ onBeforeUnmount(unlockScroll);
 .public-site-mobile-drawer {
   position: fixed;
   inset-block: 0;
-  inset-inline: auto 0;
-  width: min(28rem, 92vw);
-  max-width: none;
+  left: auto;
+  right: calc(var(--public-site-scrollbar-gutter, 0px) + env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+  width: min(28rem, 100vw);
+  max-width: 100vw;
+  height: 100vh;
   height: 100dvh;
-  max-height: none;
+  max-height: 100dvh;
   margin: 0;
   padding: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   border: 0;
   border-inline-start: 1px solid var(--arna-public-border-subtle);
   background: var(--arna-public-page-surface);
@@ -92,7 +111,21 @@ onBeforeUnmount(unlockScroll);
   box-shadow: -18px 0 40px rgb(20 38 52 / 12%);
 }
 .public-site-mobile-drawer::backdrop { background: rgb(12 30 48 / 48%); }
-.public-site-mobile-drawer__panel { min-height: 100%; padding: 1rem; }
+.public-site-mobile-drawer__panel {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 100%;
+  padding-block: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px));
+  padding-inline: calc(1rem + env(safe-area-inset-left, 0px)) calc(1rem + env(safe-area-inset-right, 0px));
+}
+.public-site-mobile-drawer__header,
+.public-site-mobile-drawer__content { min-width: 0; }
+.public-site-mobile-drawer__header strong { min-width: 0; overflow-wrap: anywhere; }
+.public-site-mobile-drawer__content { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .public-site-mobile-drawer__panel { padding-inline: calc(.75rem + env(safe-area-inset-left, 0px)) calc(.75rem + env(safe-area-inset-right, 0px)); }
+  .public-site-mobile-drawer__header { gap: .5rem; }
+}
 .public-site-mobile-drawer__header {
   display: flex;
   align-items: center;
@@ -119,8 +152,9 @@ onBeforeUnmount(unlockScroll);
 .public-site-mobile-drawer :focus-visible { outline: 3px solid var(--arna-public-action); outline-offset: 3px; }
 @media (min-width: 981px) { .public-site-mobile-drawer { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the drawer's measured viewport bounds stable while it enters. */
   .public-site-mobile-drawer[open] { animation: public-drawer-enter 160ms ease-out; }
-  @keyframes public-drawer-enter { from { transform: translateX(1rem); opacity: .8; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes public-drawer-enter { from { opacity: .8; } to { opacity: 1; } }
 }
 @media (forced-colors: active) {
   .public-site-mobile-drawer { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }

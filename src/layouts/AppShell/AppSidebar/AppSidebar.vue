@@ -88,11 +88,11 @@
  -----------------------------------------------------------------------------
  Collapsed mode (Freeze §18.2 — tablet)
  -----------------------------------------------------------------------------
- collapsed=true hides labels (icon-only) and does NOT render group
- children. The group button remains in the DOM but is a no-op; it is
- marked aria-disabled="true" and does not carry aria-expanded (see
- the template below). A future CR may add an icon-only group popover;
- not delivered here.
+ collapsed=true hides top-level labels (icon-only). Group buttons remain
+ interactive and open an anchored popover containing only the already
+ permission-filtered child links. The popover is dismissible by Escape,
+ outside pointer interaction, route selection, or unmount; Escape restores
+ focus to its trigger.
 
  -----------------------------------------------------------------------------
  Border ownership
@@ -168,13 +168,9 @@
      announce it. The shared link styles the is-active class
      for the visual indicator. Leaf links carry an explicit
      :focus-visible outline (matching the group toggle's ring).
-   - Groups use a <button>. In expanded mode the button carries
-     aria-expanded="true|false"; aria-controls references the nested
-     <ul>'s id only when that <ul> is rendered (the WAI-ARIA guidance
-     for controlled elements whose target may be absent). In collapsed
-     mode the button carries aria-disabled="true" and omits both
-     aria-expanded and aria-controls, because the toggle is a no-op
-     in that state.
+   - Groups use a <button>. aria-expanded reflects the disclosure state.
+     aria-controls references the expanded nested list or the collapsed
+     popover only while that controlled element is rendered.
    - Icons are decorative (no aria-label on BaseIcon); the label is
      the accessible name.
    - In collapsed mode, labels are hidden via CSS (display: none) and
@@ -298,7 +294,7 @@ let __arnaSidebarIdCounter = 0;
 </script>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -442,13 +438,20 @@ const filteredItems = computed<
 // Group expansion state (local, not persisted)
 // -----------------------------------------------------------------------------
 const expandedGroups = ref<Set<string>>(new Set());
+const openCollapsedGroupId = ref<string | null>(null);
+const collapsedPopoverPosition = ref({ top: 8, left: 8 });
 
 function isGroupExpanded(id: string): boolean {
   return expandedGroups.value.has(id);
 }
 
 function toggleGroup(id: string): void {
-  if (props.collapsed) return; // no-op in collapsed mode
+  if (props.collapsed) {
+    openCollapsedGroupId.value = openCollapsedGroupId.value === id ? null : id;
+    if (openCollapsedGroupId.value) void positionCollapsedPopover(id);
+    return;
+  }
+  openCollapsedGroupId.value = null;
   const next = new Set(expandedGroups.value);
   if (next.has(id)) {
     next.delete(id);
@@ -554,20 +557,89 @@ function leafAriaLabel(label: string): string | undefined {
  * present element, so it is emitted only when that condition holds.
  * See the file header comment §"Accessibility".
  */
-function groupToggleAriaExpanded(groupId: string): 'true' | 'false' | undefined {
-  if (props.collapsed) return undefined;
-  return isGroupExpanded(groupId) ? 'true' : 'false';
+function groupToggleAriaExpanded(groupId: string): 'true' | 'false' {
+  return props.collapsed
+    ? String(openCollapsedGroupId.value === groupId) as 'true' | 'false'
+    : String(isGroupExpanded(groupId)) as 'true' | 'false';
 }
 
 function groupToggleAriaControls(groupId: string): string | undefined {
-  if (props.collapsed) return undefined;
+  if (props.collapsed) return openCollapsedGroupId.value === groupId ? collapsedGroupPopoverId(groupId) : undefined;
   if (!isGroupExpanded(groupId)) return undefined;
   return groupListId(groupId);
 }
 
-function groupToggleAriaDisabled(): 'true' | undefined {
-  return props.collapsed ? 'true' : undefined;
+function collapsedGroupPopoverId(groupId: string): string {
+  return `${groupListIdPrefix}-${groupId}-popover`;
 }
+
+async function positionCollapsedPopover(id: string): Promise<void> {
+  await nextTick();
+  if (openCollapsedGroupId.value !== id) return;
+  const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sidebar-group-id]'))
+    .find((element) => element.dataset.sidebarGroupId === id
+      && element.closest('[data-testid="app-sidebar-root"]')?.getAttribute('data-sidebar-instance') === groupListIdPrefix);
+  if (!trigger) return;
+  const rect = trigger.getBoundingClientRect();
+  const maxPopoverHeight = Math.min(window.innerHeight * 0.7, 512);
+  collapsedPopoverPosition.value = {
+    top: Math.min(Math.max(8, rect.top), Math.max(8, window.innerHeight - maxPopoverHeight - 8)),
+    left: Math.min(Math.max(8, rect.right + 8), Math.max(8, window.innerWidth - 296)),
+  };
+}
+
+function updateCollapsedPopoverPosition(): void {
+  const id = openCollapsedGroupId.value;
+  if (id) void positionCollapsedPopover(id);
+}
+
+function closeCollapsedPopover(restoreFocus = false): void {
+  const id = openCollapsedGroupId.value;
+  if (!id) return;
+  openCollapsedGroupId.value = null;
+  if (restoreFocus) {
+    requestAnimationFrame(() => {
+      const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sidebar-group-id]'))
+        .find((element) => element.dataset.sidebarGroupId === id
+          && element.closest('[data-testid="app-sidebar-root"]')?.getAttribute('data-sidebar-instance') === groupListIdPrefix);
+      trigger?.focus();
+    });
+  }
+}
+
+function onDocumentPointerDown(event: PointerEvent): void {
+  if (!openCollapsedGroupId.value) return;
+  const target = event.target;
+  const insideSidebar = target instanceof Node
+    && Array.from(document.querySelectorAll('[data-testid="app-sidebar-root"]')).some((root) => root.contains(target));
+  const insidePopover = target instanceof Element && Boolean(target.closest('[data-testid="app-sidebar-group-popover"]'));
+  if (target instanceof Node && !insideSidebar && !insidePopover) {
+    closeCollapsedPopover();
+  }
+}
+
+function onDocumentKeyDown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || !openCollapsedGroupId.value) return;
+  event.preventDefault();
+  closeCollapsedPopover(true);
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocumentPointerDown);
+  document.addEventListener('keydown', onDocumentKeyDown);
+  document.addEventListener('scroll', updateCollapsedPopoverPosition, true);
+  window.addEventListener('resize', updateCollapsedPopoverPosition);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown);
+  document.removeEventListener('keydown', onDocumentKeyDown);
+  document.removeEventListener('scroll', updateCollapsedPopoverPosition, true);
+  window.removeEventListener('resize', updateCollapsedPopoverPosition);
+});
+watch(() => props.collapsed, (collapsed) => {
+  if (!collapsed) openCollapsedGroupId.value = null;
+});
+watch(() => route.fullPath, () => closeCollapsedPopover());
 </script>
 
 <template>
@@ -576,6 +648,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
     role="navigation"
     :aria-label="labels.navigationAriaLabel"
     :data-collapsed="collapsed ? 'true' : undefined"
+    :data-sidebar-instance="groupListIdPrefix"
     data-testid="app-sidebar-root"
   >
     <ul
@@ -587,7 +660,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
         :key="item.id"
         class="app-sidebar__item"
         :data-item-id="item.id"
-        :data-expanded="isNavGroup(item) ? String(isGroupExpanded(item.id)) : undefined"
+        :data-expanded="isNavGroup(item) ? String(collapsed ? openCollapsedGroupId === item.id : isGroupExpanded(item.id)) : undefined"
         :data-testid="isNavGroup(item) ? 'app-sidebar-group' : 'app-sidebar-leaf'"
       >
         <!-- ============================================================
@@ -600,7 +673,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             :aria-expanded="groupToggleAriaExpanded(item.id)"
             :class="{ 'is-active': isGroupActive(item) }"
             :aria-controls="groupToggleAriaControls(item.id)"
-            :aria-disabled="groupToggleAriaDisabled()"
+            :data-sidebar-group-id="item.id"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
@@ -620,6 +693,36 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               class="app-sidebar__group-chevron"
             />
           </button>
+
+          <Teleport to="body">
+            <div
+              v-if="collapsed && openCollapsedGroupId === item.id"
+              :id="collapsedGroupPopoverId(item.id)"
+              class="app-sidebar__group-popover"
+              :style="{ top: collapsedPopoverPosition.top + 'px', left: collapsedPopoverPosition.left + 'px' }"
+              role="group"
+              :aria-label="localizedLabel(item)"
+              data-testid="app-sidebar-group-popover"
+              @keydown.esc.stop.prevent="closeCollapsedPopover(true)"
+            >
+            <span class="app-sidebar__group-popover-title">{{ localizedLabel(item) }}</span>
+            <ul class="app-sidebar__group-popover-list">
+              <li v-for="child in item.visibleChildren" :key="child.id" class="app-sidebar__leaf">
+                <ShellNavigationLink
+                  class="app-sidebar__link"
+                  :to="child.to"
+                  :label="localizedLabel(child)"
+                  :aria-label="localizedLabel(child)"
+                  data-testid="app-sidebar-popover-link"
+                  @click="closeCollapsedPopover()"
+                >
+                  <BaseIcon v-if="child.icon" :name="iconName(child.icon)" size="sm" class="app-sidebar__icon" />
+                  <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
+                </ShellNavigationLink>
+              </li>
+            </ul>
+            </div>
+          </Teleport>
 
           <ul
             v-if="!collapsed && isGroupExpanded(item.id)"
@@ -720,6 +823,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
 }
 
 .app-sidebar__item {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
@@ -906,9 +1010,33 @@ function groupToggleAriaDisabled(): 'true' | undefined {
   cursor: default;
 }
 
-.app-sidebar[data-collapsed='true'] .app-sidebar__group-toggle:hover {
+ .app-sidebar[data-collapsed='true'] .app-sidebar__group-toggle:hover {
   background-color: transparent;
 }
+.app-sidebar__group-popover {
+  position: fixed;
+  z-index: 1000;
+  width: min(18rem, calc(100vw - 5rem));
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  padding: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-lg);
+  background: var(--arna-color-surface-raised);
+  color: var(--arna-color-text-primary);
+  box-shadow: var(--arna-shadow-lg, 0 12px 32px rgb(0 0 0 / 18%));
+}
+.app-sidebar__group-popover-title {
+  display: block;
+  padding: var(--arna-space-2) var(--arna-space-3);
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+}
+.app-sidebar__group-popover-list { display: flex; flex-direction: column; gap: var(--arna-space-1); margin: 0; padding: 0; list-style: none; }
+.app-sidebar__group-popover .app-sidebar__link { justify-content: flex-start; min-height: 44px; padding-inline: var(--arna-space-3); }
+.app-sidebar__group-popover .app-sidebar__label { display: inline; overflow-wrap: anywhere; }
+.app-sidebar__group-popover .app-sidebar__link:hover { transform: none; }
 
 /* ============================================================================
    Reduced motion

@@ -104,27 +104,6 @@ jobs:
         run: npm run test:governance-meeting-lifecycle-contract
       - name: Verify Files permission and workflow contracts
         run: npm run test:files-permission-workflow-contract
-      - name: Build all five current ARNA platforms from their dedicated entry points
-        run: npm run build:all
-      - name: Verify self-hosted font assets, licences, hashes and all five build outputs
-        run: npm run test:design-system-font-assets
-      - name: Verify root entry points, local assets, and deployment policy
-        run: npm run verify:build
-      - name: Upload versioned five-platform build outputs before downstream test gates
-        uses: actions/upload-artifact@v4
-        with:
-          name: arna-frontend-build-${{ github.sha }}
-          path: |
-            dist/
-            dist-portal/
-            dist-admin/
-            dist-finance/
-            dist-public/
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 14
-      - name: Smoke-check the standalone public build artifacts
-        run: npm run test:public-build-smoke
       - name: Verify structured bilingual corporate CMS and lifecycle controls
         run: npm run test:public-cms-admin-lifecycle
       - name: Verify API-backed public layout manager and published shell contracts
@@ -147,6 +126,8 @@ jobs:
         run: npm run test:a4-component-risk-contract
       - name: Verify responsive App Shell layout and accessibility contracts
         run: npm run test:app-shell-responsive-contract
+      - name: Verify collapsed sidebar popover and public drawer safe-area contracts
+        run: npm run test:appshell-component-polish-contract
       - name: Verify unified public and authenticated shell structure contracts
         run: npm run test:unified-shell-structure-contract
       - name: Verify shared typed navigation, active routes, drawers and accessibility contracts
@@ -219,6 +200,10 @@ jobs:
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html >/dev/null
+
+          echo "Collapsed sidebar popover browser gate"
+          APP_SIDEBAR_POPOVER_URL=http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html npm run test:app-sidebar-popover-browser
 
           echo "Host gate 1/5: Workspace shell"
           APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
@@ -357,6 +342,8 @@ jobs:
             exit 1
           fi
           GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4183/ npm run test:governance-election-authority-browser
+      - name: Build all five current ARNA platforms before public preview and browser acceptance
+        run: npm run build:all
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
@@ -435,5 +422,25 @@ jobs:
           path: artifacts/app-header-review/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Verify self-hosted font assets, licences, hashes and all five build outputs
+        run: npm run test:design-system-font-assets
+      - name: Verify root entry points, local assets, and deployment policy
+        run: npm run verify:build
+      - name: Upload versioned five-platform build outputs after component and browser regression gates
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-frontend-build-${{ github.sha }}
+          path: |
+            dist/
+            dist-portal/
+            dist-admin/
+            dist-finance/
+            dist-public/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+      - name: Smoke-check the standalone public build artifacts
+        run: npm run test:public-build-smoke
 
 # Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.
