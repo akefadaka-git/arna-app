@@ -898,6 +898,11 @@ function onToggleClick(): void {
   .app-header__meta { white-space: normal; justify-content: flex-end; }
   .app-header__identity { max-width: 24vw; overflow-wrap: anywhere; }
 }
+@media (max-width: 359px) {
+  /* Reserve enough of the first row for the complete ARNA wordmark. */
+  .app-header { grid-template-columns: auto minmax(3.5rem, 1fr) auto; }
+  .app-header__brand { min-width: 3.5rem; }
+}
 @media (min-width: 640px) {
   .app-header__mobile-toggle { display: none; }
 }
