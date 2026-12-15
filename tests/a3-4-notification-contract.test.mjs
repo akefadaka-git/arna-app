@@ -49,7 +49,7 @@ test('API event_key is optional but preserved by the App adapter', () => {
 });
 
 test('paired verification checks out the immutable API contract SHA', () => {
-  assert.match(workflow, /60620e4ba626caab42ccdd5cee1bf7128c672203/);
+  assert.match(workflow, /49497a7d2e8e416bb64836cd8e5262d5fff9fb82/);
   assert.match(workflow, /git -C api-contract rev-parse HEAD/);
   assert.match(workflow, /CentralNotificationsTest/);
 });
