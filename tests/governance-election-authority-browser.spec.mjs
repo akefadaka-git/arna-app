@@ -34,6 +34,8 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
   await mount(page,'?lang=am');
   await expect(page.getByRole('heading',{name:'የሥልጣን ማስረጃና የምርጫ ሂደት'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'የሥልጣን ሰነድ መዝግብ'})).toBeVisible();
+  await expect(page.getByText('የሰነድ ቁጥር #501')).toBeVisible();
+  await expect(page.getByText('ግምገማ በመጠባበቅ ላይ')).toBeVisible();
   await expect(page.getByRole('button',{name:'ጫንና መዝግብ'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'የምርጫ ሂደት ለውጥ'})).toBeVisible();
   await mount(page);
