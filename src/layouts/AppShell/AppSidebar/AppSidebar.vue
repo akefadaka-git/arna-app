@@ -758,7 +758,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
  * `router-link-active` so a section stays highlighted while the user
  * navigates within it.
  */
-.app-sidebar__link.router-link-active {
+.app-sidebar__link.is-active {
   border-inline-start-color: var(--arna-color-state-selected-accent);
   background-color: var(--arna-color-state-selected);
   color: var(--arna-color-text-brand);
