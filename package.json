@@ -46,6 +46,9 @@
     "test:app-shell-responsive-contract": "node --test tests/app-shell-responsive-contract.test.mjs",
     "test:wallet-open-form-contract": "node --test tests/wallet-open-form-contract.test.mjs",
     "test:workspace-dashboard-route-contract": "node --test tests/workspace-dashboard-route-contract.test.mjs",
+    "test:dashboard-family-manifest-contract": "node --test tests/dashboard-family-manifest-contract.test.mjs",
+    "test:dashboard-family-runtime-contract": "node --test tests/dashboard-family-runtime-contract.test.mjs",
+    "test:dashboard-family-discovery-route-contract": "node --test tests/dashboard-family-discovery-route-contract.test.mjs",
     "test:executive-overview-route-contract": "node --test tests/executive-overview-route-contract.test.mjs",
     "test:public-browser": "playwright test tests/public-browser-contract.spec.mjs",
     "test:auth-login-browser": "playwright test tests/auth-login-browser.spec.mjs",
@@ -92,7 +95,9 @@
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
-    "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs"
+    "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
+    "test:admin-platform-registry-contract": "node --test tests/admin-platform-registry-contract.test.mjs",
+    "test:dashboard-family-request-race": "node --test tests/dashboard-family-request-race.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",

@@ -54,6 +54,14 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify versioned dashboard-family manifest contract
+        run: npm run test:dashboard-family-manifest-contract
+      - name: Verify versioned dashboard-family runtime API contract
+        run: npm run test:dashboard-family-runtime-contract
+      - name: Verify dashboard stale-response publication races
+        run: npm run test:dashboard-family-request-race
+      - name: Verify authenticated dashboard family discovery and composition route
+        run: npm run test:dashboard-family-discovery-route-contract
       - name: Verify canonical ARNA brand identity and favicon contract
         run: npm run test:brand-identity-contract
       - name: Verify five application identity assets
@@ -92,6 +100,8 @@ jobs:
         run: npm run test:admin-operations-overview-contract
       - name: Verify tenant-scoped administration task operations and stale-response handling
         run: npm run test:admin-task-operations-contract
+      - name: Verify admin platform application and domain registry contracts
+        run: npm run test:admin-platform-registry-contract
       - name: Verify Owner-governed branch lifecycle workflow contract
         run: npm run test:owner-governed-lifecycle-workflow-contract
       - name: Verify shareholder proxy authorization API and UI contract

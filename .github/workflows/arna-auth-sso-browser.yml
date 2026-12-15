@@ -1,11 +1,33 @@
 name: ARNA isolated MySQL browser SSO
 
 on:
+  # Free GitHub-hosted runner: push events test the exact pushed App SHA.
+  # PR events test the exact PR head; both use the pinned API SHA.
+  # No paid browser automation or dispatch service is required.
   push:
-    branches: [feat/forced-first-login-password-reset]
+    branches: [feat/dashboard-a3-w0-w1-app-2026-12-13]
     paths:
       - "tests/auth-sso-mysql-browser.spec.mjs"
+      - "tests/integration/arna-auth-sso-seed.php"
+      - "tests/integration/arna-auth-sso-proxy.mjs"
+      - "tests/fixtures/auth-login.html"
+      - "tests/fixtures/auth-login.js"
+      - "src/features/auth/**"
+      - "src/router/**"
+      - "src/layouts/**"
+      - "src/public-site/**"
+      - "public-entry/**"
+      - "workspace-entry/**"
+      - "admin-entry/**"
+      - "finance-entry/**"
+      - "portal-entry/**"
+      - "vite.config.ts"
+      - "src/core/**"
+      - "src/stores/auth.ts"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/arna-auth-sso-browser.yml"
+      - "docs/dashboard/ARNA-DASHBOARD-A3-W0-W1-IMPLEMENTATION-FREEZE-APP-2026-12-13.md"
   pull_request:
     branches: [main]
     paths:
@@ -28,12 +50,11 @@ on:
       - "src/stores/auth.ts"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/arna-auth-sso-browser.yml"
       - ".github/workflows/frontend-ci.yml"
   workflow_dispatch:
     inputs:
       target_app_sha:
-        description: "Exact App commit SHA to test against the pinned API commit"
+        description: "Exact App commit SHA to test against the exact API commit pinned in this workflow"
         required: false
         type: string
 
@@ -45,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: 5feb1cea267bc10e6c1a4004a19b566fcc70803e
+      API_SHA: f6557f9f386b2bdf175dffb11c365a99ffa9386d
       APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
@@ -94,7 +115,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: 5feb1cea267bc10e6c1a4004a19b566fcc70803e
+          ref: f6557f9f386b2bdf175dffb11c365a99ffa9386d
           path: api
           persist-credentials: false
 
