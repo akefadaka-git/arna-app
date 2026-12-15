@@ -170,7 +170,7 @@ async function transition(): Promise<void> {
     <section class="admin-card">
       <h4>Record authority instrument</h4>
       <p>Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.</p>
-      <PermissionGate permission="file.upload">
+      <PermissionGate :permission="['file.upload', 'governance.election.manage']" mode="all">
         <div class="form-grid">
           <label>Instrument type
             <select v-model="instrumentType" class="field">
@@ -248,7 +248,7 @@ async function transition(): Promise<void> {
           <label>IANA timezone<input v-model="timezone" class="field" placeholder="Africa/Addis_Ababa"></label>
         </div>
       </template>
-      <PermissionGate :permission="lifecyclePermission">
+      <PermissionGate :permission="['governance.election.manage', lifecyclePermission]" mode="all">
         <button class="button button-primary" type="button" :disabled="busy || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">Submit lifecycle transition</button>
       </PermissionGate>
       <p class="muted">Current status: {{ election.status }} · Current version: {{ election.version }}. Stale versions are rejected; reload before retrying.</p>
