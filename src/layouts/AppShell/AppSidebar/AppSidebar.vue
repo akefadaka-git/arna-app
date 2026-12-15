@@ -486,6 +486,18 @@ function routeParamsMatch(
   });
 }
 
+function isGroupActive(group: NavGroup): boolean {
+  const currentRecord = route.matched[route.matched.length - 1];
+  return group.children.some((child) => {
+    if (!isLeafVisible(child)) return false;
+    const target = router.resolve(child.to);
+    const targetRecord = target.matched[target.matched.length - 1];
+    return Boolean(targetRecord)
+      && targetRecord === currentRecord
+      && routeParamsMatch(target.params, route.params);
+  });
+}
+
 watch(
   () => route.fullPath,
   () => {
@@ -586,6 +598,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             type="button"
             class="app-sidebar__group-toggle"
             :aria-expanded="groupToggleAriaExpanded(item.id)"
+            :class="{ 'is-active': isGroupActive(item) }"
             :aria-controls="groupToggleAriaControls(item.id)"
             :aria-disabled="groupToggleAriaDisabled()"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
@@ -797,6 +810,11 @@ function groupToggleAriaDisabled(): 'true' | undefined {
   line-height: var(--arna-line-height-body-sm);
   font-weight: var(--arna-font-weight-semibold);
   transition: background-color var(--arna-duration-fast) var(--arna-easing-standard);
+}
+
+.app-sidebar__group-toggle.is-active {
+  background-color: var(--arna-color-state-selected);
+  color: var(--arna-color-text-brand);
 }
 
 .app-sidebar__group-toggle:hover {
