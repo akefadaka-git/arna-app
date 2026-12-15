@@ -10,6 +10,7 @@ import {
   listElectionSourceSnapshots,
   listGovernanceElections,
 } from './election-api';
+import ElectionAuthorityLifecyclePanel from './ElectionAuthorityLifecyclePanel.vue';
 import type {
   ElectionAuthorityEvidence,
   ElectionCommitteeMember,
