@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('collapsed group popover exposes filtered children and supports Escape with focus restoration', async ({ page }) => {
   const trigger = page.getByTestId('app-sidebar-group-toggle');
-  await expect(trigger).toHaveAttribute('aria-label', 'Finance');
+  await expect(trigger).toHaveAttribute('aria-label', 'ፋይናንስ');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.click();
 
@@ -31,7 +31,7 @@ test('collapsed group popover closes on outside interaction and route selection'
   const trigger = page.getByTestId('app-sidebar-group-toggle');
   await trigger.click();
   await expect(page.getByTestId('app-sidebar-group-popover')).toBeVisible();
-  await page.getByRole('button', { name: 'Outside sidebar' }).click();
+  await page.mouse.click(700, 850);
   await expect(page.getByTestId('app-sidebar-group-popover')).toHaveCount(0);
 
   await trigger.click();
