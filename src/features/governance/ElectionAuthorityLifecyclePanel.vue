@@ -18,7 +18,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ refresh: [] }>();
 
-const t = computed(() => props.language === 'am' ? {
+const t = computed<Record<string, string>>(() => props.language === 'am' ? {
 title:'የሥልጣን ማስረጃና የምርጫ ሂደት', intro:'እያንዳንዱ አስፈላጊ እርምጃ በGovernance API ይረጋገጣል እና ይመዘገባል።',
 record:'የሥልጣን ሰነድ መዝግብ', recordHelp:'የታተመና የተፈቀደ ምንጭ ሰነድ ይጫኑ።', type:'የሰነድ ዓይነት', reference:'የሰነድ ማጣቀሻ', date:'የሰነድ ቀን', document:'የታተመ ሰነድ', uploadRecord:'ጫንና መዝግብ', uploadPermission:'የፋይል ጭነትና የምርጫ አስተዳደር ፈቃድ ያስፈልጋል။',
 register:'የማስረጃ መዝገብ', review:'ገምግም', reject:'ውድቅ አድርግ', verify:'የሥልጣን ማስረጃ አረጋግጥ', reviewReason:'የገምጋሚ ምክንያት', verifyReason:'የማረጋገጫ ምክንያት', recordedBy:'የመዘገበው', reviewed:'የተገመገመበት', verified:'የተረጋገጠበት', noEvidence:'የሥልጣን ማስረጃ አልተመዘገበም።',
