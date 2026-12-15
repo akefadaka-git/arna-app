@@ -671,6 +671,8 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
             v-if="collapsed && openCollapsedGroupId === item.id"
             :id="collapsedGroupPopoverId(item.id)"
             class="app-sidebar__group-popover"
+            role="group"
+            :aria-label="localizedLabel(item)"
             data-testid="app-sidebar-group-popover"
             @keydown.esc.stop.prevent="closeCollapsedPopover(true)"
           >
@@ -791,6 +793,7 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
 }
 
 .app-sidebar__item {
+  position: relative;
   display: flex;
   flex-direction: column;
 }
