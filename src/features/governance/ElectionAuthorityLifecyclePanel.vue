@@ -185,8 +185,8 @@ async function transition(): Promise<void> {
           <label>Published document<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="evidenceFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
           <button class="button button-primary" type="button" :disabled="busy || !evidenceFile || !instrumentReference.trim()" @click="recordEvidence">Upload and record</button>
         </div>
+        <template #fallback><p class="muted">File upload and election management permissions are required to add an authority instrument.</p></template>
       </PermissionGate>
-      <template #fallback><p class="muted">File upload and election management permissions are required to add an authority instrument.</p></template>
     </section>
 
     <section class="admin-card">
