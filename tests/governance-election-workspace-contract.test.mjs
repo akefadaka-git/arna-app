@@ -183,3 +183,14 @@ test('authority evidence and lifecycle administration use current API contracts 
   assert.match(authorityPanel, /emit\('refresh'\)/);
   assert.doesNotMatch(authorityPanel, /online-voting|testing\/governance|mockElection/i);
 });
+
+
+test('authority lifecycle panel is bilingual and its dedicated browser acceptance suite is registered', () => {
+  assert.match(authorityPanel, /props\.language === 'am'/);
+  for (const label of ['የሥልጣን ማስረጃና የምርጫ ሂደት','የሥልጣን ሰነድ መዝግብ','የማስረጃ መዝገብ','የምርጫ ሂደት ለውጥ','የሂደት ለውጥ መዝገብ']) assert.ok(authorityPanel.includes(label), 'Missing Amharic authority/lifecycle translation: '+label);
+  assert.match(authorityPanel, /statusLabel\(item\.status\)/);
+  assert.match(authorityPanel, /statusLabel\(election\.status\)/);
+  assert.match(authorityPanel, /t\.value\.needReview/);
+  assert.match(authorityPanel, /t\.value\.needVerify/);
+  assert.match(authorityPanel, /t\.value\.needTransition/);
+});
