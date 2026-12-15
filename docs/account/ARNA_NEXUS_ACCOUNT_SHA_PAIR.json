@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "main",
-  "api_sha": "25ae360d2a162538b01d9b2e07db011a43c31378",
+  "api_sha": "96aac7ceb720f607569125e8208a416606618ade",
   "policy": "For coordinated draft-PR validation, pin the exact API candidate SHA from akefadaka-git/arna-api PR #348. After API acceptance and merge, update this file to the exact resulting main SHA and rerun the pair gate. Never use a moving branch reference."
 }
