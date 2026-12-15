@@ -12,6 +12,7 @@ defineProps<{
   <nav class="corporate-route-navigation" :aria-label="locale === 'am' ? 'ዋና አሰሳ' : 'Main navigation'" data-testid="corporate-page-navigation">
     <RouterLink :to="{ path: '/', query: { locale } }">{{ locale === 'am' ? 'መነሻ' : 'Home' }}</RouterLink>
     <RouterLink v-for="item in pages" :key="item.public_id" :to="`/${locale}/${item.slug}`">{{ item.title }}</RouterLink>
+    <RouterLink :to="`/${locale}/marketplace`">{{ locale === 'am' ? 'ዓርና ኮሜርስ' : 'ARNA Commerce' }}</RouterLink>
   </nav>
 </template>
 

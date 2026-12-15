@@ -128,13 +128,15 @@ onBeforeUnmount(() => {
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
       <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="onNavigationPanelClick">
-        <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
+        <nav v-if="visibleLinks.length" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
             <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
           </template>
         </nav>
-        <slot v-else name="navigation" />
+        <div v-if="slots.navigation" class="public-site-layout__slot-navigation">
+          <slot name="navigation" />
+        </div>
         <nav v-if="!corporate && !visibleLinks.length && !slots.navigation" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
           <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
@@ -158,7 +160,7 @@ onBeforeUnmount(() => {
 .public-site-layout__nav{display:grid;grid-template-columns:minmax(11rem,auto) minmax(0,1fr) auto;align-items:center;gap:clamp(.8rem,2vw,2rem);width:100%;max-width:1480px;margin-inline:auto}
 .public-site-layout__brand{display:inline-flex;align-items:center;min-width:0;color:var(--arna-public-text-primary);font-weight:var(--arna-font-weight-semibold);text-decoration:none}
 .public-site-layout__links{display:flex;align-items:center;justify-content:center;gap:1rem;min-width:0}
-.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;min-width:0}
+.public-site-layout__configured-navigation{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;min-width:0}.public-site-layout__slot-navigation{display:flex;align-items:center;min-width:0}
 .public-site-layout__header a{color:var(--arna-public-text-primary);text-underline-offset:.25em;text-decoration:none}
 .public-site-layout__header a:hover{text-decoration:underline;text-decoration-color:var(--arna-public-action);text-underline-offset:.4em}
 .public-site-layout__header a:focus-visible,.public-site-layout__menu-toggle:focus-visible,.public-site-layout__locale:focus-visible{outline:3px solid var(--arna-public-action);outline-offset:3px}
@@ -170,7 +172,7 @@ onBeforeUnmount(() => {
  .public-site-layout__header--corporate .public-site-layout__menu-toggle{display:grid}
  .public-site-layout__header--corporate .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:.5rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
  .public-site-layout__header--corporate .public-site-layout__links--open{display:flex}
- .public-site-layout__header--corporate .public-site-layout__configured-navigation{align-items:stretch;flex-direction:column;gap:0}
+ .public-site-layout__header--corporate .public-site-layout__configured-navigation,.public-site-layout__header--corporate .public-site-layout__slot-navigation :deep(nav){align-items:stretch;flex-direction:column;gap:0}
  .public-site-layout__header--corporate .public-site-layout__configured-navigation a{padding:.8rem .25rem;border-bottom:1px solid var(--arna-public-border-subtle)}
  .public-site-layout__header--corporate .public-site-layout__locale{align-self:flex-start}
 }
