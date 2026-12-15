@@ -30,16 +30,16 @@ App controls must use these exact current API slugs; no new slug may be invented
 | UI action | Permission gate | API route enforcement |
 |---|---|---|
 | Enter election workspace | `governance.election.view` | GET routes also enforce view |
-| Upload and record authority evidence | `file.upload` for File Management upload; `governance.election.manage` for record | File Management authorization plus POST authority-evidence middleware |
+| Upload and record authority evidence | `file.upload`, `file.view`, `file.download` for File Management upload and private-document digest verification; `governance.election.manage` for record | File Management authorization plus POST authority-evidence middleware |
 | Review authority evidence | `governance.election.authority.review` | PATCH review route |
-| Verify authority evidence | `governance.election.authority.verify` | POST verify route |
+| Verify authority evidence | `governance.election.authority.verify`, `file.view`, `file.download` | POST verify route and published-byte revalidation |
 | Authorize election | `governance.election.authorize` | POST transitions route also requires `governance.election.manage`; service checks action-specific permission |
-| Schedule election | `governance.election.schedule` | Route manage + service schedule permission |
-| Suspend/resume election | `governance.election.suspend` | Route manage + service suspend permission |
-| Cancel election | `governance.election.cancel` | Route manage + service cancel permission |
-| Archive cancelled election | `governance.election.archive` | Route manage + service archive permission |
+| Schedule election | `governance.election.schedule` | Route manage + service schedule permission + `file.view`/private-file `file.download` |
+| Suspend/resume election | `governance.election.suspend` | Route manage + service suspend permission + `file.view`/private-file `file.download` |
+| Cancel election | `governance.election.cancel` | Route manage + service cancel permission + `file.view`/private-file `file.download` |
+| Archive cancelled election | `governance.election.archive` | Route manage + service archive permission + `file.view`/private-file `file.download` |
 
-The permission seeders register definitions but do not grant roles or users. The App PermissionGate is UX-only; API middleware/service policy is the security boundary. File upload uses the existing File Management service; that service has a known direct-user-permission behavior, so a role-derived UI permission alone may still receive a 403. The App must surface that failure and not claim success.
+The permission seeders register definitions but do not grant roles or users. The App PermissionGate is UX-only; API middleware/service policy is the security boundary. FileService requires `file.view` for document resolution and `file.download` for private-file byte revalidation; the App gates include both as a conservative precondition. File upload uses the existing File Management service; that service has a known direct-user-permission behavior, so a role-derived UI permission alone may still receive a 403. The App must surface that failure and not claim success.
 
 ## 3. E3.1 screen behavior
 
