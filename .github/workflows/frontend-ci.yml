@@ -8,7 +8,7 @@ on:
         required: true
         type: string
   pull_request:
-    branches: [main]
+    branches: [main, "fix/portal-shareholder-login-scope"]
   push:
     branches: [main, "feat/**", "fix/**", "test/**"]
   workflow_dispatch:
@@ -154,13 +154,10 @@ jobs:
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
       - name: Verify five-domain Finance host, shared shell and application-access contracts
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:finance-host-contract
       - name: Verify authenticated platform links and public navigation boundary
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:platform-access-links-contract
       - name: Verify launcher search, category filtering and empty states
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:launcher-grid-enhancement
       - name: Verify Calendar workspace route and E.C. API contracts
         run: npm run test:calendar-workspace-contract
@@ -204,7 +201,6 @@ jobs:
           curl --fail --silent http://127.0.0.1:4176/tests/fixtures/design-system-fonts.html >/dev/null
           ARNA_FONT_TEST_URL=http://127.0.0.1:4176 npm run test:design-system-fonts-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
@@ -253,6 +249,20 @@ jobs:
           LAUNCHER_GRID_URL=http://127.0.0.1:4175/tests/fixtures/launcher-grid.html npm run test:launcher-grid-browser
           echo "AppShell-mounted launcher gate: real desktop content width and all WCAG 2.2 AA Axe findings"
           APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:launcher-app-shell-browser
+      - name: Capture dedicated AppHeader and command-search screenshots in Amharic and English
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx vite --mode workspace --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/app-header-review-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
+          APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npx playwright test tests/app-shells-browser.spec.mjs --grep "NEXUS AppHeader and open command search screenshots"
+          test "$(find artifacts/app-header-review -type f -name '*.png' | wc -l)" -ge 32
       - name: Verify Finance workspace journal, source-mapping and responsive accessibility flows in Chromium
         shell: bash
         run: |
@@ -391,7 +401,7 @@ jobs:
         with:
           name: arna-app-header-review-${{ github.sha }}
           path: artifacts/app-header-review/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
 # Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.
