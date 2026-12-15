@@ -186,7 +186,7 @@ async function transition(): Promise<void> {
           <button class="button button-primary" type="button" :disabled="busy || !evidenceFile || !instrumentReference.trim()" @click="recordEvidence">Upload and record</button>
         </div>
       </PermissionGate>
-      <p v-else class="muted">File upload permission is required to add an authority instrument.</p>
+      <template #fallback><p class="muted">File upload and election management permissions are required to add an authority instrument.</p></template>
     </section>
 
     <section class="admin-card">
