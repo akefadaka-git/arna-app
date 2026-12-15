@@ -18,7 +18,7 @@ function captureApi(page){
   captured.review=route.request().postDataJSON();return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:{...evidenceRecord,status:'reviewed'}})});
  });
  page.route('**/api/governance/elections/41/authority-evidence/601/verify',async route=>{
-  captured.verify=route.request().postDataJSON();return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:{...evidenceRecord,status:'verified'}})});
+  captured.verify=route.request().postDataJSON();return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:{id:41,status:'draft',version:7,authority_evidence_id:601}})});
  });
  page.route('**/api/governance/elections/41/transitions',async route=>{
   captured.transition=route.request().postDataJSON();
@@ -69,7 +69,7 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
  });
 
  test('submits a versioned, evidence-backed schedule transition and handles stale-version conflict',async({page})=>{
-  const captured=captureApi(page);await mount(page);
+  const captured=captureApi(page);await mount(page,'?status=authorized');
   await page.getByLabel('Action').selectOption('schedule');
   await page.getByLabel('Reason').fill('Schedule approved by the authorized board.');
   await page.getByLabel('Transition evidence document').setInputFiles({name:'schedule.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7 schedule')});
