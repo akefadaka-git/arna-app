@@ -328,6 +328,8 @@ jobs:
             exit 1
           fi
           GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4183/ npm run test:governance-election-authority-browser
+      - name: Build all five current ARNA platforms before public preview and browser acceptance
+        run: npm run build:all
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
@@ -407,8 +409,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Build all five current ARNA platforms from their dedicated entry points
-        run: npm run build:all
       - name: Verify self-hosted font assets, licences, hashes and all five build outputs
         run: npm run test:design-system-font-assets
       - name: Verify root entry points, local assets, and deployment policy
