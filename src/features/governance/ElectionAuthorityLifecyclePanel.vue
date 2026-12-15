@@ -43,7 +43,13 @@ successRecord:t.value.successRecord, successReview:'Evidence review recorded.', 
 statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected', statusDraft:'Draft', statusScheduled:'Scheduled', statusSuspended:'Suspended', statusCancelled:'Cancelled', statusArchived:'Archived', electionVersion:'Election version', reviewPrefix:'Review', verificationPrefix:'Verification', typeGeneral:'General Assembly resolution', typeBoard:'Board resolution', typeRegulatory:'Regulatory order', typeOther:'Other authoritative instrument'
 });
 function statusLabel(status: string): string {
- return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected, draft:t.value.statusDraft, scheduled:t.value.statusScheduled, suspended:t.value.statusSuspended, cancelled:t.value.statusCancelled, archived:t.value.statusArchived} as Record<string,string>)[status] ?? status;\n}\nfunction instrumentLabel(type: string): string {\n return ({general_assembly_resolution:t.value.typeGeneral, board_resolution:t.value.typeBoard, regulatory_order:t.value.typeRegulatory, other:t.value.typeOther} as Record<string,string>)[type] ?? type;\n}\nfunction actionLabel(action: string): string {\n return ({authorize:t.value.authorize, schedule:t.value.schedule, suspend:t.value.suspend, resume:t.value.resume, cancel:t.value.cancel, archive:t.value.archive} as Record<string,string>)[action] ?? action;
+ return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected, draft:t.value.statusDraft, scheduled:t.value.statusScheduled, suspended:t.value.statusSuspended, cancelled:t.value.statusCancelled, archived:t.value.statusArchived} as Record<string,string>)[status] ?? status;
+}
+function instrumentLabel(type: string): string {
+ return ({general_assembly_resolution:t.value.typeGeneral, board_resolution:t.value.typeBoard, regulatory_order:t.value.typeRegulatory, other:t.value.typeOther} as Record<string,string>)[type] ?? type;
+}
+function actionLabel(action: string): string {
+ return ({authorize:t.value.authorize, schedule:t.value.schedule, suspend:t.value.suspend, resume:t.value.resume, cancel:t.value.cancel, archive:t.value.archive} as Record<string,string>)[action] ?? action;
 }
 
 const busy = ref(false);
@@ -239,8 +245,8 @@ async function transition(): Promise<void> {
             <button class="button button-primary" type="button" :disabled="busy || (verificationReasons[item.id] ?? '').trim().length < 10" @click="verifyEvidence(item)">{{ t.verify }}</button>
           </div>
         </PermissionGate>
-        <p v-if="item.review_reason" class="muted"">{{ t.reviewPrefix }}: {{ item.review_reason }}</p>
-        <p v-if="item.verification_reason" class="muted"">{{ t.verificationPrefix }}: {{ item.verification_reason }}</p>
+        <p v-if="item.review_reason" class="muted">{{ t.reviewPrefix }}: {{ item.review_reason }}</p>
+        <p v-if="item.verification_reason" class="muted">{{ t.verificationPrefix }}: {{ item.verification_reason }}</p>
       </article>
       <p v-if="!evidence.length" class="muted">{{ t.noEvidence }}</p>
     </section>
