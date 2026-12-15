@@ -12,7 +12,6 @@ const widths = [
 test('AppHeader brand and search remain separated at 320/360/390px in Amharic and English', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.stack || error.message));
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${baseUrl}?surface=workspace`);
 
@@ -66,5 +65,7 @@ test('AppHeader brand and search remain separated at 320/360/390px in Amharic an
       await expect(dialog).toBeHidden();
     }
   }
+  const fixtureError = await page.evaluate(() => window.__ARNA_SHELL_FIXTURE_ERROR__ ?? null);
+  expect(fixtureError, 'AppShell fixture runtime errors').toBeNull();
   expect(errors, 'AppHeader browser runtime errors').toEqual([]);
 });
