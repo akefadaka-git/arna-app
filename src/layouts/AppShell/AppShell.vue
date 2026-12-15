@@ -678,7 +678,7 @@ function onMaintenanceDismiss(): void {
 </script>
 
 <template>
-  <div
+  <ShellFrame
     class="app-shell"
     :data-has-maintenance="maintenance ? 'true' : undefined"
     data-testid="app-shell-root"
