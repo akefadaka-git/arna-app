@@ -214,8 +214,8 @@ export function verifyElectionAuthorityEvidence(
   electionId: number,
   evidenceId: number,
   reason: string,
-): Promise<ElectionAuthorityEvidence> {
-  return api.post<ElectionAuthorityEvidence>(
+): Promise<GovernanceElection> {
+  return api.post<GovernanceElection>(
     `/api/governance/elections/${electionId}/authority-evidence/${evidenceId}/verify`,
     { reason },
   );
