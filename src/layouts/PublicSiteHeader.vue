@@ -3,7 +3,7 @@ import { computed, nextTick, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import PublicSiteMobileDrawer from '@/layouts/PublicSiteMobileDrawer.vue';
-import { resolveShellNavigationLabel } from '@/layouts/shared/navigation';
+import { resolveShellNavigationLabel, type ShellNavigationDestination } from '@/layouts/shared/navigation';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -62,6 +62,12 @@ const visibleLinks = computed(() => props.navigation.filter(
 ));
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean { return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#'); }
+function navigationDestination(item: PublicLayoutLink): ShellNavigationDestination {
+  const href = publicHref(item);
+  return isInternal(href)
+    ? { kind: 'route', to: href }
+    : { kind: 'url', href, target: '_blank' };
+}
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
 }
@@ -103,8 +109,7 @@ watch(() => route.fullPath, () => { closeMenu(); });
       <div id="public-site-navigation-panel" class="public-site-layout__links">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
-            <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
+            <ShellNavigationLink :destination="navigationDestination(item)" :label="label(item.label)" tone="public" />
           </template>
         </nav>
         <slot v-else name="navigation" />
