@@ -104,27 +104,6 @@ jobs:
         run: npm run test:governance-meeting-lifecycle-contract
       - name: Verify Files permission and workflow contracts
         run: npm run test:files-permission-workflow-contract
-      - name: Build all five current ARNA platforms from their dedicated entry points
-        run: npm run build:all
-      - name: Verify self-hosted font assets, licences, hashes and all five build outputs
-        run: npm run test:design-system-font-assets
-      - name: Verify root entry points, local assets, and deployment policy
-        run: npm run verify:build
-      - name: Upload versioned five-platform build outputs before downstream test gates
-        uses: actions/upload-artifact@v4
-        with:
-          name: arna-frontend-build-${{ github.sha }}
-          path: |
-            dist/
-            dist-portal/
-            dist-admin/
-            dist-finance/
-            dist-public/
-          if-no-files-found: error
-          include-hidden-files: true
-          retention-days: 14
-      - name: Smoke-check the standalone public build artifacts
-        run: npm run test:public-build-smoke
       - name: Verify structured bilingual corporate CMS and lifecycle controls
         run: npm run test:public-cms-admin-lifecycle
       - name: Verify API-backed public layout manager and published shell contracts
@@ -427,5 +406,27 @@ jobs:
           path: artifacts/app-header-review/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Build all five current ARNA platforms from their dedicated entry points
+        run: npm run build:all
+      - name: Verify self-hosted font assets, licences, hashes and all five build outputs
+        run: npm run test:design-system-font-assets
+      - name: Verify root entry points, local assets, and deployment policy
+        run: npm run verify:build
+      - name: Upload versioned five-platform build outputs after component and browser regression gates
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-frontend-build-${{ github.sha }}
+          path: |
+            dist/
+            dist-portal/
+            dist-admin/
+            dist-finance/
+            dist-public/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+      - name: Smoke-check the standalone public build artifacts
+        run: npm run test:public-build-smoke
 
 # Keep the shared public, Finance and SSO A4 integration gates in the PR verification fan-out.
