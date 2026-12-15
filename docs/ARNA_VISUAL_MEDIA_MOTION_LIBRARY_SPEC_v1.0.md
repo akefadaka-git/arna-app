@@ -25,7 +25,7 @@ The library is presentation-only. It does not create advertising campaigns, trac
 | 3D elements | Isolated renderer, asset budget, fallback and device policy | CSS perspective panels delivered; WebGL/model rendering deferred |
 | Text effects | Controlled gradient, shimmer and outline treatments | TextEffect |
 | Panel surfaces | Reusable flat, raised, glass, split, tilted, isometric, floating and stacked surfaces | VisualPanel (2D and CSS 3D) |
-| Application integration | Live component catalogue mounted on a real application surface | VisualLibraryShowcase on the permission-aware workspace dashboard |
+| Design-system preview | Standalone bilingual component catalogue, isolated from operational workflows | VisualLibraryShowcase mounted only by the dedicated visual-library preview fixture |
 | Advertising | Clearly identified promotional/announcement banner | PromoBanner; no ad network, tracking or targeting |
 | 3D logo | Brand-approved source model, static fallback and motion policy | Deferred pending approved 3D source asset |
 
@@ -67,11 +67,11 @@ Every component must work in light and dark themes, inherit the active document 
 
 3D model rendering, 3D logo animation, advanced particle systems, video authoring, ad-network integration, audience targeting and campaign analytics are not included. CSS-based 3D panel treatments are included; they do not constitute a model viewer. They require separate architecture, asset, privacy, performance and approval gates.
 
-## 8. Workspace integration update
+## 8. Standalone design-system preview
 
-The workspace dashboard now mounts `VisualLibraryShowcase`, which consumes every visual-library component and presents 2D and CSS 3D panel variants. Chart values are explicitly identified as synthetic examples, and the KPI widget displays an em dash with a no-live-data explanation. The image preview uses a checked-in local SVG asset. Labels react to the active Amharic/English locale. The showcase does not introduce API calls, live metrics, third-party media, ad tracking or a 3D engine.
+`VisualLibraryShowcase` is preserved as a dedicated design-system preview and is mounted by `tests/fixtures/visual-library.html` through `tests/fixtures/visual-library.ts`. It consumes the visual-library components and presents 2D and CSS 3D panel variants. Chart values are explicitly identified as synthetic examples, and the KPI widget displays an em dash with a no-live-data explanation. The image preview uses a checked-in local SVG asset. Labels react to the active Amharic/English locale.
 
-The showcase is a component demonstration surface, not an operational dashboard. The remaining 3D model and 3D logo work is deferred as described above.
+The showcase is not mounted on the operational Workspace dashboard and is not part of operational dashboard content. The preview remains isolated from live metrics, API calls, permissions and business workflows. It does not introduce third-party media, ad tracking or a 3D engine. The remaining 3D model and 3D logo work is deferred as described above.
 
 ## 9. Acceptance status
 
