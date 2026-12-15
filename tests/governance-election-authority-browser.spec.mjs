@@ -108,4 +108,17 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
   await expect(page.getByRole('button',{name:'Submit lifecycle transition'})).toHaveCount(0);
  });
 
+ test('requires private-file view and download permissions for evidence-backed operations',async({page})=>{
+  await page.goto(new URL('/tests/fixtures/governance-election-authority-browser.html?missing-file-download=1',baseUrl).toString());
+  await expect(page.locator('.authority-admin')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Upload and record'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Mark reviewed'})).toBeVisible();
+  await page.goto(new URL('/tests/fixtures/governance-election-authority-browser.html?evidence=reviewed&missing-file-download=1',baseUrl).toString());
+  await expect(page.getByRole('button',{name:'Verify authority'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Submit lifecycle transition'})).toHaveCount(0);
+  await page.goto(new URL('/tests/fixtures/governance-election-authority-browser.html?missing-file-view=1',baseUrl).toString());
+  await expect(page.getByRole('button',{name:'Upload and record'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Submit lifecycle transition'})).toHaveCount(0);
+ });
+
 });
