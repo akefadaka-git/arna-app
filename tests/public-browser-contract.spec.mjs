@@ -461,4 +461,58 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
   });
 
+  test('reloads the published public shell layout when the selected locale changes', async ({ page }) => {
+    await page.unroute('**/api/public/site/layout*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/layout*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      const config = {
+        schema_version: 1,
+        header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [] },
+        sidebar: { enabled: true, position: 'start', width: 'normal', groups: [{ id: 'locale-group', title: locale === 'en' ? { en: 'English layout group' } : { am: 'የአማርኛ ቡድን' }, links: [] }] },
+        footer: { columns: [], show_contact: false, show_social: false, social_links: [], copyright: {} },
+        theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
+        components: [], page_templates: {},
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { schema_version: 1, locale, config, version: 1, published_at: null } }) });
+    });
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('የአማርኛ ቡድን');
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('English layout group');
+    expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
+  });
+
+  test('prevents a slower Amharic homepage response from replacing the newer English page', async ({ page }) => {
+    await page.unroute('**/api/public/site/home*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/home*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      if (locale === 'am') await new Promise((resolve) => setTimeout(resolve, 800));
+      const data = {
+        public_id: '00000000-0000-4000-8000-000000000001', page_key: 'home', locale,
+        slug: null, alternate_slug: null, title: 'Maale Arna Share Company',
+        summary: 'Official corporate website', body: '',
+        sections: [{ id: 'hero', type: 'hero', content: {
+          am: { eyebrow: 'ዓርና', title: 'የአማርኛ ይዘት', accent: 'የዘገየ ምላሽ', nav_label: 'መነሻ' },
+          en: { eyebrow: 'ARNA', title: 'English content', accent: 'Latest response', nav_label: 'Home' },
+        } }],
+        seo: { title: locale === 'en' ? 'English content' : 'የአማርኛ ይዘት', description: 'Locale race fixture' },
+        published_at: null,
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    });
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-language-switcher')).toBeVisible();
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    await page.waitForTimeout(1000);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
+  });
+
 });
