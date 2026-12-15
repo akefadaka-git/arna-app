@@ -184,6 +184,50 @@ export function listElectionAuthorityEvidence(electionId: number): Promise<reado
   return api.get<readonly ElectionAuthorityEvidence[]>(`/api/governance/elections/${electionId}/authority-evidence`);
 }
 
+export interface RecordElectionAuthorityEvidencePayload {
+  readonly instrument_type: string;
+  readonly instrument_reference: string;
+  readonly instrument_date?: string;
+  readonly document_id: number;
+}
+
+export function recordElectionAuthorityEvidence(
+  electionId: number,
+  payload: RecordElectionAuthorityEvidencePayload,
+): Promise<ElectionAuthorityEvidence> {
+  return api.post<ElectionAuthorityEvidence>(`/api/governance/elections/${electionId}/authority-evidence`, payload);
+}
+
+export function reviewElectionAuthorityEvidence(
+  electionId: number,
+  evidenceId: number,
+  decision: 'reviewed' | 'rejected',
+  reason: string,
+): Promise<ElectionAuthorityEvidence> {
+  return api.patch<ElectionAuthorityEvidence>(
+    `/api/governance/elections/${electionId}/authority-evidence/${evidenceId}/review`,
+    { decision, reason },
+  );
+}
+
+export function verifyElectionAuthorityEvidence(
+  electionId: number,
+  evidenceId: number,
+  reason: string,
+): Promise<GovernanceElection> {
+  return api.post<GovernanceElection>(
+    `/api/governance/elections/${electionId}/authority-evidence/${evidenceId}/verify`,
+    { reason },
+  );
+}
+
+export function transitionGovernanceElection(
+  electionId: number,
+  payload: Readonly<Record<string, unknown>>,
+): Promise<GovernanceElection> {
+  return api.post<GovernanceElection>(`/api/governance/elections/${electionId}/transitions`, payload);
+}
+
 export function listElectionCommitteeMembers(electionId: number): Promise<readonly ElectionCommitteeMember[]> {
   return api.get<readonly ElectionCommitteeMember[]>(`/api/governance/elections/${electionId}/committee/members`);
 }
