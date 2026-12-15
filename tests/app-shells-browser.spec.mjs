@@ -413,6 +413,11 @@ for (const surface of allSurfaces) {
           ));
         });
         await page.mouse.move(0, 0);
+        // The click leaves the trigger focused; blur it to dismiss its tooltip
+        // while preserving the controlled dropdown's open state.
+        await trigger.evaluate((element) => element.blur());
+        await expect(trigger).not.toBeFocused();
+        await expect(panel).toBeVisible();
         await expect(page.getByTestId('user-menu-identity')).toBeVisible();
         await expect(page.getByTestId('user-menu-tenant')).toContainText('Maale Arna Share Company');
         await expect(panel).toContainText(locale === 'am' ? 'የተጠቃሚ መለያ' : 'Account');
