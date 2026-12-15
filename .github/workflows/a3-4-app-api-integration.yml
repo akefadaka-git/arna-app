@@ -8,13 +8,14 @@ on:
       - main
       - feat/a3-4-preferences-notifications-app-2026-12-13
       - feat/arna-unified-shell-parity-a3-20261215
+      - fix/authorization-matrix-release-20261215
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  API_CONTRACT_SHA: 94814dc7016344dd99eec2867a979df421491e09
+  API_CONTRACT_SHA: a72efdf9bb8b8e8e5cadd4236854d802354e06b2
 
 jobs:
   app-api-contract:
