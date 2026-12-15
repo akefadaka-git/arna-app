@@ -935,7 +935,8 @@ function groupToggleAriaDisabled(): 'true' | undefined {
     color: LinkText;
   }
 
-  .app-sidebar__link.is-active {
+  .app-sidebar__link.is-active,
+  .app-sidebar__group-toggle.is-active {
     color: HighlightText;
     background-color: Highlight;
     border-inline-start-color: Highlight;
