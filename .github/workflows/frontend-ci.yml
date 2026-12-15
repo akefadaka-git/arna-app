@@ -29,13 +29,13 @@ jobs:
       - name: Checkout exact requested SHA
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_sha || github.sha }}
+          ref: ${{ inputs.target_sha || (github.event_name == 'pull_request' && github.event.pull_request.head.sha) || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Assert exact checked-out SHA
         shell: bash
         env:
-          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha || (github.event_name == 'pull_request' && github.event.pull_request.head.sha) || github.sha }}
         run: |
           set -euo pipefail
           ACTUAL_SHA="$(git rev-parse HEAD)"
@@ -198,7 +198,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:4176/tests/fixtures/design-system-fonts.html >/dev/null
           ARNA_FONT_TEST_URL=http://127.0.0.1:4176 npm run test:design-system-fonts-browser
       - name: "Verify authenticated hosts sequentially: Workspace, Administration, Finance, Shareholder Portal"
-        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/account-menu-identity-tenant-context'
         shell: bash
         run: |
           set -euo pipefail

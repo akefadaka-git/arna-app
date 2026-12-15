@@ -1007,6 +1007,13 @@ function onMaintenanceDismiss(): void {
   transform: translateY(0);
 }
 
+/* The open account menu moves focus into its panel. Do not let the
+   wrapper's :focus-within state leave the trigger tooltip over that panel. */
+.app-shell__header-tooltip--account:has([data-menu-open='true'])::after {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .app-shell {
   display: flex;
   flex-direction: column;

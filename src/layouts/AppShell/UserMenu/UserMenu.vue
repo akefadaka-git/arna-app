@@ -308,6 +308,8 @@ export interface UserMenuLabels {
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { useTenantStore } from '@/stores/tenant';
+import { useLocaleStore } from '@/stores/locale';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseAvatar from '@/components/primitives/BaseAvatar';
 import BaseIcon from '@/components/primitives/BaseIcon';
@@ -346,6 +348,8 @@ const emit = defineEmits<{
 // Auth store read
 // -----------------------------------------------------------------------------
 const auth = useAuthStore();
+const tenantStore = useTenantStore();
+const localeStore = useLocaleStore();
 
 /*
  * Defensive guard for the template's v-if. If the user is null
@@ -357,6 +361,14 @@ const displayEmail = computed<string>(() => {
   const email = user.value?.email;
   return typeof email === 'string' ? email : '';
 });
+const locale = computed<'am' | 'en'>(() => localeStore.locale);
+const tenant = computed(() => {
+  const tenantId = tenantStore.effectiveTenantId;
+  return tenantStore.availableTenants.find((item) => item.id === tenantId) ?? null;
+});
+const identityLabels = computed(() => locale.value === 'am'
+  ? { account: 'የተጠቃሚ መለያ', organization: 'ድርጅት', current: 'አሁን የተመረጠ', identity: 'የመለያ መረጃ' }
+  : { account: 'Account', organization: 'Organization', current: 'Current', identity: 'Account identity' });
 const triggerTitle = computed(() =>
   displayEmail.value ? `${displayName.value} · ${displayEmail.value}` : displayName.value,
 );
@@ -422,9 +434,7 @@ const dropdownItems = computed(() =>
     label: item.label,
     icon: item.icon,
     variant: item.variant,
-    group: ['profile', 'preferences', 'security'].includes(item.id)
-      ? [item.group, displayName.value, displayEmail.value].filter(Boolean).join(' · ')
-      : item.group,
+    group: item.group,
     separatorAbove: item.separatorAbove,
   })),
 );
@@ -465,8 +475,29 @@ function onMenuSelect(key: string): void {
     <DropdownMenu
       v-model:open="isMenuOpen"
       :items="dropdownItems"
+      align="end"
       @select="onMenuSelect"
     >
+      <template #header>
+        <div class="user-menu__identity" role="group" :aria-label="identityLabels.identity" data-testid="user-menu-identity">
+          <div class="user-menu__identity-main">
+            <BaseAvatar :name="displayName" :alt="displayName" size="lg" />
+            <div class="user-menu__identity-copy">
+              <span class="user-menu__identity-label">{{ identityLabels.account }}</span>
+              <strong class="user-menu__identity-name">{{ displayName }}</strong>
+              <span v-if="displayEmail" class="user-menu__identity-email">{{ displayEmail }}</span>
+            </div>
+          </div>
+          <div v-if="tenant" class="user-menu__tenant" data-testid="user-menu-tenant">
+            <BaseIcon name="building-2" size="sm" />
+            <span class="user-menu__tenant-copy">
+              <span class="user-menu__tenant-label">{{ identityLabels.organization }}</span>
+              <strong class="user-menu__tenant-name">{{ tenant.name }}</strong>
+            </span>
+            <span class="user-menu__tenant-status">{{ identityLabels.current }}</span>
+          </div>
+        </div>
+      </template>
       <template
         #default="{
           triggerId,
@@ -534,6 +565,76 @@ function onMenuSelect(key: string): void {
    A flex row inside the BaseButton. The button itself owns the padding
    and chrome; this wrapper owns the inter-element spacing.
    ============================================================================ */
+.user-menu__identity {
+  display: grid;
+  gap: var(--arna-space-3);
+  padding: var(--arna-space-3);
+  border-block-end: 1px solid var(--arna-color-border-subtle);
+  min-width: 17rem;
+}
+
+.user-menu__identity-main {
+  display: flex;
+  align-items: center;
+  gap: var(--arna-space-3);
+  min-width: 0;
+}
+
+.user-menu__identity-copy,
+.user-menu__tenant-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.user-menu__identity-label,
+.user-menu__tenant-label {
+  color: var(--arna-color-text-tertiary);
+  font-size: var(--arna-font-size-caption);
+  line-height: var(--arna-line-height-caption);
+}
+
+.user-menu__identity-name,
+.user-menu__tenant-name {
+  overflow: hidden;
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-body-sm);
+  line-height: var(--arna-line-height-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__identity-email {
+  overflow: hidden;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+  line-height: var(--arna-line-height-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__tenant {
+  display: flex;
+  align-items: center;
+  gap: var(--arna-space-2);
+  min-width: 0;
+  padding: var(--arna-space-2);
+  border-radius: var(--arna-radius-sm);
+  background: var(--arna-color-surface-raised);
+  color: var(--arna-color-icon-secondary);
+}
+
+.user-menu__tenant-copy {
+  flex: 1;
+}
+
+.user-menu__tenant-status {
+  flex-shrink: 0;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+}
+
 .user-menu__trigger-content {
   display: inline-flex;
   align-items: center;
