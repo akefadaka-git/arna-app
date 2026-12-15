@@ -284,6 +284,12 @@ export interface UserMenuItem {
    * gated on `app.app.access`.
    */
   readonly permission?: string;
+
+  /** Optional translated section heading for a consecutive group of actions. */
+  readonly group?: string;
+
+  /** Render a visual separator above this action. */
+  readonly separatorAbove?: boolean;
 }
 
 /**
@@ -347,6 +353,18 @@ const auth = useAuthStore();
  */
 const user = computed(() => auth.user);
 const displayName = computed<string>(() => auth.userName ?? '');
+const displayEmail = computed<string>(() => {
+  const email = user.value?.email;
+  return typeof email === 'string' ? email : '';
+});
+const triggerTitle = computed(() =>
+  displayEmail.value ? `${displayName.value} · ${displayEmail.value}` : displayName.value,
+);
+const triggerAriaLabel = computed(() =>
+  displayName.value
+    ? `${props.labels.triggerAriaLabel}: ${displayName.value}`
+    : props.labels.triggerAriaLabel,
+);
 
 // -----------------------------------------------------------------------------
 // Menu open state (single-instance controlled state)
@@ -404,6 +422,10 @@ const dropdownItems = computed(() =>
     label: item.label,
     icon: item.icon,
     variant: item.variant,
+    group: ['profile', 'preferences', 'security'].includes(item.id)
+      ? [item.group, displayName.value, displayEmail.value].filter(Boolean).join(' · ')
+      : item.group,
+    separatorAbove: item.separatorAbove,
   })),
 );
 
@@ -461,8 +483,8 @@ function onMenuSelect(key: string): void {
           :aria-haspopup="ariaHaspopup"
           :aria-expanded="ariaExpanded"
           :aria-controls="ariaControls"
-          :aria-label="labels.triggerAriaLabel"
-          :title="labels.triggerAriaLabel"
+          :aria-label="triggerAriaLabel"
+          :title="triggerTitle || labels.triggerAriaLabel"
           data-testid="user-menu-trigger"
           @click="toggle"
         >

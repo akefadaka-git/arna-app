@@ -19,6 +19,11 @@ import type {
 } from '@/features/account/api';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
+import type { SupportedLocale } from '@/stores/locale';
+import { saveLocalePreference } from '@/features/locale/api';
+import { getArnaShellLabels } from '@/router/shell-labels';
+import LanguageSelector from '@/layouts/AppShell/LanguageSelector/LanguageSelector.vue';
+import CalendarPreferenceControl from '@/layouts/AppShell/CalendarPreferenceControl.vue';
 
 type AccountTab = 'profile' | 'preferences' | 'security';
 
@@ -27,9 +32,11 @@ const router = useRouter();
 const auth = useAuthStore();
 const locale = useLocaleStore();
 const isAm = computed(() => locale.locale === 'am');
+const shellLabels = computed(() => getArnaShellLabels(locale.locale));
 const tab = ref<AccountTab>('profile');
 const loading = ref(true);
 const saving = ref(false);
+const localeSaving = ref(false);
 const error = ref('');
 const notice = ref('');
 const profile = ref<AccountProfile | null>(null);
@@ -46,6 +53,7 @@ const showConfirmedPassword = ref(false);
 
 const copy = computed(() => isAm.value ? {
   title: 'መለያ ማዕከል',
+  language: 'ቋንቋ',
   subtitle: 'የግል መረጃዎን፣ ምርጫዎችዎን እና የደህንነት ቅንብሮችዎን ያስተዳድሩ።',
   profile: 'የግል መረጃ',
   preferences: 'የግል ምርጫዎች',
@@ -80,6 +88,7 @@ const copy = computed(() => isAm.value ? {
   hidePassword: 'የይለፍ ቃሉን ደብቅ',
 } : {
   title: 'Account center',
+  language: 'Language',
   subtitle: 'Manage your personal information, preferences and security settings.',
   profile: 'Profile',
   preferences: 'Preferences',
@@ -113,6 +122,24 @@ const copy = computed(() => isAm.value ? {
   showPassword: 'Show password',
   hidePassword: 'Hide password',
 });
+
+async function onLanguageSelect(payload: { code: SupportedLocale }): Promise<void> {
+  if (localeSaving.value || payload.code === locale.locale) return;
+  localeSaving.value = true;
+  error.value = '';
+  notice.value = '';
+  try {
+    await saveLocalePreference(payload.code);
+    locale.setLocale(payload.code);
+    notice.value = payload.code === 'am' ? 'የቋንቋ ምርጫዎ ተቀምጧል።' : 'Language preference saved.';
+  } catch {
+    error.value = isAm.value
+      ? 'የቋንቋ ምርጫውን ማስቀመጥ አልተቻለም።'
+      : 'Language preference could not be saved.';
+  } finally {
+    localeSaving.value = false;
+  }
+}
 
 function setTab(value: AccountTab): void {
   tab.value = value;
@@ -270,6 +297,10 @@ onMounted(load);
     <section v-if="!loading && tab === 'preferences'" class="account-center__panel">
       <div class="account-center__section-heading"><h2>{{ copy.preferences }}</h2></div>
       <div class="account-center__fields">
+        <label>{{ copy.language }}
+          <LanguageSelector :labels="shellLabels.languageSelector" :disabled="localeSaving" @select="onLanguageSelect" />
+        </label>
+        <div class="account-center__field--wide"><CalendarPreferenceControl /></div>
         <label>{{ copy.density }}
           <select v-model="preferences.density">
             <option value="comfortable">{{ copy.comfortable }}</option><option value="compact">{{ copy.compact }}</option>

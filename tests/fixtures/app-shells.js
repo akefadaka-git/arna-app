@@ -1,6 +1,9 @@
 import { createApp, h } from 'vue';
 import { createPinia } from 'pinia';
 import { useLauncherStore } from '../../src/stores/launcher.ts';
+import { useAuthStore } from '../../src/stores/auth.ts';
+import { adminNavItems } from '../../src/router/admin-labels.ts';
+import { financeNavItems } from '../../src/router/shell-labels.ts';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import AuthenticatedLayout from '../../src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue';
 import PortalLayout from '../../src/features/portal/PortalLayout.vue';
@@ -54,6 +57,24 @@ app.use(router);
 
 const requested = new URLSearchParams(window.location.search).get('surface') || 'workspace';
 const surface = ['workspace', 'launcher', 'portal', 'admin', 'finance'].includes(requested) ? requested : 'workspace';
+if (surface === 'admin' || surface === 'finance') {
+  const navigation = surface === 'admin' ? adminNavItems : financeNavItems;
+  const permissions = navigation.flatMap((item) => {
+    if (item.permission === undefined) return [];
+    return typeof item.permission === 'string' ? [item.permission] : [...item.permission];
+  });
+  const displayName = surface === 'admin' ? 'ARNA Browser Test Admin' : 'ARNA Browser Test Finance';
+  useAuthStore(pinia).setUser({
+    id: surface === 'admin' ? 9001 : 9002,
+    name: displayName,
+    email: surface === 'admin' ? 'browser-test-admin@example.test' : 'browser-test-finance@example.test',
+    locale: 'am',
+    default_tenant_id: null,
+    roles: [surface === 'admin' ? 'platform-admin' : 'finance-user'],
+    permissions,
+    tenants: [],
+  });
+}
 await router.replace(`/${surface}`);
 await router.isReady();
 app.mount('#app');

@@ -22,11 +22,13 @@ const emit = defineEmits<{
 
 const locale = useLocaleStore();
 const { t } = useAppTranslations();
-const names = computed(() => ({ am: t('language.amharic'), en: t('language.english') }));
+const targetLocale = computed<SupportedLocale>(() => locale.locale === 'am' ? 'en' : 'am');
+const targetName = computed(() => locale.locale === 'am' ? `ወደ ${t('language.english')} ቀይር` : `Switch to ${t('language.amharic')}`);
+const accessibleName = computed(() => `${locale.locale.toUpperCase()} — ${targetName.value}`);
 
-function select(code: SupportedLocale): void {
-  if (props.disabled || !isSupportedLocale(code) || code === locale.locale) return;
-  emit('select', { code });
+function toggleLanguage(): void {
+  if (props.disabled || !isSupportedLocale(targetLocale.value)) return;
+  emit('select', { code: targetLocale.value });
 }
 </script>
 
@@ -39,31 +41,15 @@ function select(code: SupportedLocale): void {
   >
     <button
       type="button"
-      class="language-selector__option"
-      :class="{ 'is-active': locale.locale === 'am' }"
-      :aria-label="names.am"
-      :aria-pressed="locale.locale === 'am'"
-      :title="names.am"
+      class="language-selector__option is-active"
+      :aria-label="accessibleName"
+      :title="targetName"
       data-tooltip
-      data-testid="language-selector-am"
+      data-testid="language-selector-toggle"
       :disabled="disabled"
-      @click="select('am')"
+      @click="toggleLanguage"
     >
-      <span aria-hidden="true">🇪🇹</span>
-    </button>
-    <button
-      type="button"
-      class="language-selector__option"
-      :class="{ 'is-active': locale.locale === 'en' }"
-      :aria-label="names.en"
-      :aria-pressed="locale.locale === 'en'"
-      :title="names.en"
-      data-tooltip
-      data-testid="language-selector-en"
-      :disabled="disabled"
-      @click="select('en')"
-    >
-      <span aria-hidden="true">🇺🇸</span>
+      <span aria-hidden="true">{{ locale.locale === 'am' ? 'AM' : 'EN' }}</span>
     </button>
   </div>
 </template>

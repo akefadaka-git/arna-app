@@ -216,6 +216,8 @@
  * This interface is exported so `features/portal/labels.ts` can extend
  * it without redeclaring the twelve fields.
  */
+import { createLocaleAwareLabels } from '@/core/localization/feature-labels';
+
 export interface LoanStatusLabels {
   readonly statusDraft: string;
   readonly statusSubmitted: string;
@@ -333,7 +335,7 @@ export interface LoanListViewLabels extends LoanSharedLabels {
   readonly paginationNextLabel: string;
 }
 
-export const loanListViewLabels: LoanListViewLabels = {
+export const loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels<LoanListViewLabels>({
   ...shared,
 
   pageTitle: 'ብድሮች',
@@ -366,7 +368,7 @@ export const loanListViewLabels: LoanListViewLabels = {
   paginationAriaLabel: 'የብድሮች ዝርዝር ገጽ አሰሳ',
   paginationPrevLabel: 'ቀዳሚ',
   paginationNextLabel: 'ቀጣይ',
-};
+});
 
 // =============================================================================
 // LoanDetailViewLabels — the /loans/:id page
@@ -444,7 +446,7 @@ export interface LoanDetailViewLabels extends LoanSharedLabels {
   readonly collateralStatusReleased: string;
 }
 
-export const loanDetailViewLabels: LoanDetailViewLabels = {
+export const loanDetailViewLabels: LoanDetailViewLabels = createLocaleAwareLabels<LoanDetailViewLabels>({
   ...shared,
 
   pageDescription:
@@ -500,7 +502,8 @@ export const loanDetailViewLabels: LoanDetailViewLabels = {
   collateralTypeShareholding:   'የአክሲዮን ድርሻ',
   collateralStatusRegistered:   'የተመዘገበ',
   collateralStatusReleased:     'የተለቀቀ',
-};
+
+});;;
 
 // =============================================================================
 // LoanApplicationFormLabels — the "new loan" dialog (CR-LW2)
@@ -542,7 +545,7 @@ export interface LoanApplicationFormLabels extends LoanSharedLabels {
   readonly loadErrorRetryLabel: string;
 }
 
-export const loanApplicationFormLabels: LoanApplicationFormLabels = {
+export const loanApplicationFormLabels: LoanApplicationFormLabels = createLocaleAwareLabels<LoanApplicationFormLabels>({
   ...shared,
 
   dialogTitle: 'አዲስ ብድር',
@@ -588,7 +591,7 @@ export const loanApplicationFormLabels: LoanApplicationFormLabels = {
   productsLoadErrorMessage:
     'የብድር ዓይነቶችን ማግኘት አልቻልንም። እንደገና ይሞክሩ፣ ወይም መስኮቱን ዘግተው በኋላ ይሞክሩ።',
   loadErrorRetryLabel: 'እንደገና ይሞክሩ',
-};
+});
 
 // =============================================================================
 // LoanApproveFormLabels — the approval dialog (CR-LW2)
@@ -604,7 +607,7 @@ export interface LoanApproveFormLabels extends LoanSharedLabels {
   readonly cancelLabel: string;
 }
 
-export const loanApproveFormLabels: LoanApproveFormLabels = {
+export const loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLabels<LoanApproveFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን ጸድቅ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -614,7 +617,7 @@ export const loanApproveFormLabels: LoanApproveFormLabels = {
   submitLabel: 'ጸድቅ',
   submittingLabel: 'በማጽደቅ ላይ…',
   cancelLabel: 'ተወው',
-};
+});
 
 // =============================================================================
 // LoanRejectFormLabels — the rejection dialog (CR-LW2)
@@ -631,7 +634,7 @@ export interface LoanRejectFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanRejectFormLabels: LoanRejectFormLabels = {
+export const loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabels<LoanRejectFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን ውድቅ አድርግ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -642,7 +645,7 @@ export const loanRejectFormLabels: LoanRejectFormLabels = {
   submittingLabel: 'ውድቅ በማድረግ ላይ…',
   cancelLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+});
 
 // =============================================================================
 // LoanDisburseFormLabels — the disbursement dialog (CR-LW2)
@@ -658,7 +661,7 @@ export interface LoanDisburseFormLabels extends LoanSharedLabels {
   readonly cancelLabel: string;
 }
 
-export const loanDisburseFormLabels: LoanDisburseFormLabels = {
+export const loanDisburseFormLabels: LoanDisburseFormLabels = createLocaleAwareLabels<LoanDisburseFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን አስልፍ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -668,7 +671,7 @@ export const loanDisburseFormLabels: LoanDisburseFormLabels = {
   submitLabel: 'አስልፍ',
   submittingLabel: 'በማስለፍ ላይ…',
   cancelLabel: 'ተወው',
-};
+});
 
 // =============================================================================
 // LoanRestructureFormLabels — the restructure dialog (CR-LW2)
@@ -698,7 +701,7 @@ export interface LoanRestructureFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanRestructureFormLabels: LoanRestructureFormLabels = {
+export const loanRestructureFormLabels: LoanRestructureFormLabels = createLocaleAwareLabels<LoanRestructureFormLabels>({
   ...shared,
 
   dialogTitle: 'ብድሩን አስተካክል',
@@ -732,7 +735,7 @@ export const loanRestructureFormLabels: LoanRestructureFormLabels = {
   newPolicyVersionIdMustBePositive:
     'የፖሊሲ ቅጂ መለያው አዎንታዊ ቁጥር መሆን አለበት።',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+});
 
 // =============================================================================
 // LoanWriteOffFormLabels — the write-off dialog (CR-LW2)
@@ -750,7 +753,7 @@ export interface LoanWriteOffFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanWriteOffFormLabels: LoanWriteOffFormLabels = {
+export const loanWriteOffFormLabels: LoanWriteOffFormLabels = createLocaleAwareLabels<LoanWriteOffFormLabels>({
   ...shared,
   dialogTitle: 'ብድሩን አጥፋ',
   closeLabel: 'መስኮቱን ዝጋ',
@@ -763,7 +766,7 @@ export const loanWriteOffFormLabels: LoanWriteOffFormLabels = {
   submittingLabel: 'በማጥፋት ላይ…',
   dismissLabel: 'ተወው',
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+});
 
 // =============================================================================
 // LoanScheduleViewLabels — the /loans/:id/schedule page (CR-LW3)
@@ -808,7 +811,7 @@ export interface LoanScheduleViewLabels extends LoanSharedLabels {
   readonly backToLoanLabel: string;
 }
 
-export const loanScheduleViewLabels: LoanScheduleViewLabels = {
+export const loanScheduleViewLabels: LoanScheduleViewLabels = createLocaleAwareLabels<LoanScheduleViewLabels>({
   ...shared,
 
   pageTitle: 'የመክፈያ መርሃግብር',
@@ -834,7 +837,7 @@ export const loanScheduleViewLabels: LoanScheduleViewLabels = {
   scheduleColumnStatus:      'ሁኔታ',
 
   backToLoanLabel: 'ወደ ብድሩ ተመለስ',
-};
+});
 
 // =============================================================================
 // LoanStatementViewLabels — the /loans/:id/statement page (CR-LW3)
@@ -887,7 +890,7 @@ export interface LoanStatementViewLabels extends LoanSharedLabels {
   readonly backToLoanLabel: string;
 }
 
-export const loanStatementViewLabels: LoanStatementViewLabels = {
+export const loanStatementViewLabels: LoanStatementViewLabels = createLocaleAwareLabels<LoanStatementViewLabels>({
   ...shared,
 
   pageTitle: 'መግለጫ',
@@ -921,7 +924,7 @@ export const loanStatementViewLabels: LoanStatementViewLabels = {
   lineTypeStatusChange:      'የሁኔታ ለውጥ',
 
   backToLoanLabel: 'ወደ ብድሩ ተመለስ',
-};
+});
 
 // =============================================================================
 // LoanRepaymentFormLabels — the repayment dialog (CR-LW3)
@@ -986,7 +989,7 @@ export interface LoanRepaymentFormLabels extends LoanSharedLabels {
   readonly allocationsSumMismatch: string;
 }
 
-export const loanRepaymentFormLabels: LoanRepaymentFormLabels = {
+export const loanRepaymentFormLabels: LoanRepaymentFormLabels = createLocaleAwareLabels<LoanRepaymentFormLabels>({
   ...shared,
 
   dialogTitle: 'ክፍያ ይመዝግቡ',
@@ -1033,7 +1036,7 @@ export const loanRepaymentFormLabels: LoanRepaymentFormLabels = {
     'የምደባው መጠን አዎንታዊ ቁጥር መሆን አለበት።',
   allocationsSumMismatch:
     'የምደባዎቹ ድምር ከአጠቃላይ የክፍያ መጠን ጋር እኩል መሆን አለበት።',
-};
+});
 
 // =============================================================================
 // LoanCollateralFormLabels — the collateral register dialog (CR-LW3)
@@ -1105,7 +1108,7 @@ export interface LoanCollateralFormLabels extends LoanSharedLabels {
   readonly valuationTripleIncomplete: string;
 }
 
-export const loanCollateralFormLabels: LoanCollateralFormLabels = {
+export const loanCollateralFormLabels: LoanCollateralFormLabels = createLocaleAwareLabels<LoanCollateralFormLabels>({
   ...shared,
 
   dialogTitle: 'ዋስትና መዝግብ',
@@ -1165,7 +1168,7 @@ export const loanCollateralFormLabels: LoanCollateralFormLabels = {
     'ለዚህ ዓይነት የዋጋ ግምት ቀን ያስፈልጋል።',
   valuationTripleIncomplete:
     'የዋጋ ግምቱ ሶስቱም ክፍሎች አብረው መሰጠት አለባቸው።',
-};
+});
 
 // =============================================================================
 // LoanCollateralReleaseFormLabels — the collateral release dialog (CR-LW3)
@@ -1192,7 +1195,7 @@ export interface LoanCollateralReleaseFormLabels extends LoanSharedLabels {
   readonly reasonRequired: string;
 }
 
-export const loanCollateralReleaseFormLabels: LoanCollateralReleaseFormLabels = {
+export const loanCollateralReleaseFormLabels: LoanCollateralReleaseFormLabels = createLocaleAwareLabels<LoanCollateralReleaseFormLabels>({
   ...shared,
 
   dialogTitle: 'ዋስትናውን አስለቅ',
@@ -1210,7 +1213,7 @@ export const loanCollateralReleaseFormLabels: LoanCollateralReleaseFormLabels = 
   dismissLabel: 'ተወው',
 
   reasonRequired: 'ምክንያት ያስፈልጋል።',
-};
+});
 
 // =============================================================================
 // LoanProductListViewLabels — the /loan-products page (CR-LW3)
@@ -1248,7 +1251,7 @@ export interface LoanProductListViewLabels extends LoanSharedLabels {
   readonly emptyDescription: string;
 }
 
-export const loanProductListViewLabels: LoanProductListViewLabels = {
+export const loanProductListViewLabels: LoanProductListViewLabels = createLocaleAwareLabels<LoanProductListViewLabels>({
   ...shared,
 
   pageTitle: 'የብድር ዓይነቶች',
@@ -1271,4 +1274,4 @@ export const loanProductListViewLabels: LoanProductListViewLabels = {
   emptyTitle: 'ምንም የብድር ዓይነቶች የሉም',
   emptyDescription:
     'የአሁኑ ተቋም ምንም የብድር ዓይነት የለውም።',
-};
+});

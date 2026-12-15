@@ -80,11 +80,12 @@
  Purpose
  -----------------------------------------------------------------------------
  The ARNA AppShell header bar. Renders a normal-flow, non-sticky
- three-row composition:
+ four-row composition:
 
-   1. Application brand and compact actions
-   2. Company identity with the ARNA geometric accent and active-locale motto
-   3. Route-derived breadcrumb trail
+   1. Application identity and authenticated account actions
+   2. Company identity and Addis Ababa date/time metadata
+   3. Corporate motto and global navigation search
+   4. Route-derived Home / module / current-page breadcrumbs
 
  The mobile-menu toggle shares the first row below the desktop breakpoint.
 
@@ -126,7 +127,7 @@
       The header's visual output — which control sits where, what the
       bell shows, whether the tenant switcher renders for a given
       caller — is a composition decision. Composition belongs to the
-      shell, not to the frame. This file decides the three-region
+      shell, not to the frame. This file decides the four-row
       skeleton; the shell decides what fills it. The current fill is
       documented in AppShell.vue's §"Composition": ArnaBrand into
       #brand, breadcrumbs into #nav, and the notifications bell +
@@ -145,9 +146,9 @@
  -----------------------------------------------------------------------------
  This file owns:
    · The <header role="banner"> element and its landmark semantics.
-   · The responsive three-row grid ([brand/actions], [identity/tagline],
-     [nav]) and its breakpoint-specific layout, including the mobile
-     menu toggle.
+   · The responsive four-row grid ([brand/actions], [identity/meta],
+     [tagline/search], [nav]) and its breakpoint-specific layout,
+     including the mobile menu toggle.
    · The mobile-menu toggle's visibility rules (present when either
      a label or an override slot is supplied; hidden on desktop via
      CSS, so it does not enter the tab order there).
@@ -381,6 +382,7 @@ const emit = defineEmits<{
 defineSlots<{
   brand?(): unknown;
   identity?(): unknown;
+  meta?(): unknown;
   tagline?(): unknown;
   nav?(): unknown;
   actions?(): unknown;
@@ -520,6 +522,10 @@ function onToggleClick(): void {
       <slot name="identity" />
     </div>
 
+    <div class="app-header__meta" data-testid="app-header-meta">
+      <slot name="meta" />
+    </div>
+
     <div class="app-header__tagline" data-testid="app-header-tagline">
       <slot name="tagline" />
     </div>
@@ -556,14 +562,16 @@ function onToggleClick(): void {
    ---------------------------------------------------------------------------
    BASE LAYOUT: the shared shell-chrome padding, spacing and surface
    treatment are established here. The NEXUS A3.2 grid below defines
-   the current three-row composition and responsive region placement.
+   the current four-row composition and responsive region placement.
 
-   MOBILE: brand and actions share the first row, identity and tagline
-   share the second, and navigation occupies the third. The mobile
+   MOBILE: brand and actions share the first row; company identity and
+   Addis Ababa date/time share the second; the motto and global search
+   occupy the third; route breadcrumbs occupy the fourth. The mobile
    drawer remains the primary navigation surface.
 
-   DESKTOP: the toggle is hidden and the same three-row hierarchy is
-   retained, with the brand/actions row and identity/tagline row.
+   DESKTOP: the toggle is hidden and the same four-row hierarchy is
+   retained, with the same identity, metadata, motto/search and
+   breadcrumb ordering.
 
    The inline padding consumes --arna-shell-chrome-padding-inline-*,
    the shared chrome rhythm used by AppFooter and SkipToContent. See
@@ -768,55 +776,52 @@ function onToggleClick(): void {
 }
 
 
-/* NEXUS A3.2: compact three-row Light Fusion header composition. */
+/* NEXUS A3.3: compact two-band Light Fusion authenticated header. */
 .app-header {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
   grid-template-areas:
-    "brand actions"
-    "identity tagline"
-    "nav nav";
+    "toggle brand tagline actions"
+    "identity identity nav meta";
   align-items: center;
-  gap: var(--arna-space-2) var(--arna-space-4);
+  column-gap: var(--arna-space-3);
+  row-gap: var(--arna-space-2);
   padding-block: var(--arna-space-2);
   border-block-start-width: 2px;
   background: var(--arna-color-surface-raised);
   box-shadow: var(--arna-shadow-elevation-1);
 }
+.app-header__mobile-toggle { grid-area: toggle; }
 .app-header__brand { grid-area: brand; min-width: 0; }
-.app-header__actions {
-  grid-area: actions;
+.app-header__tagline {
+  grid-area: tagline;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--arna-space-2);
   min-width: 0;
-  max-width: min(44vw, 34rem);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
 }
 .app-header__identity {
   grid-area: identity;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 2rem;
+  min-height: 1.75rem;
   padding-inline-start: var(--arna-space-3);
   border-inline-start: 2px solid var(--arna-color-gold);
   color: var(--arna-color-text-brand);
   font-size: var(--arna-font-size-body-sm);
   font-weight: var(--arna-font-weight-semibold);
 }
-.app-header__tagline {
-  grid-area: tagline;
+.app-header__meta {
+  grid-area: meta;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--arna-space-2);
   min-width: 0;
   color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
@@ -825,22 +830,34 @@ function onToggleClick(): void {
   grid-area: nav;
   display: flex;
   align-items: center;
-  width: 100%;
   min-width: 0;
   min-height: 1.75rem;
-  padding-block-start: var(--arna-space-1);
-  border-block-start: 1px solid var(--arna-color-border-subtle);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
 }
+.app-header__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--arna-space-2);
+  min-width: 0;
+  max-width: min(42vw, 34rem);
+  overflow: visible;
+  min-height: 2.5rem;
+}
+.app-header__meta { white-space: nowrap; }
+
 @media (max-width: 899px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto;
     grid-template-areas:
-      "toggle brand actions"
-      "identity identity tagline"
-      "nav nav nav";
+      "toggle brand tagline actions"
+      "identity nav nav meta";
     column-gap: var(--arna-space-2);
   }
-  .app-header__mobile-toggle { grid-area: toggle; }
   .app-header__brand { max-width: 100%; overflow: hidden; }
   .app-header__actions {
     max-width: min(46vw, 20rem);
@@ -848,29 +865,58 @@ function onToggleClick(): void {
     justify-content: flex-end;
   }
   .app-header__identity { font-size: var(--arna-font-size-caption); }
-  .app-header__tagline { justify-content: flex-end; }
+  .app-header__meta { font-size: var(--arna-font-size-caption); }
+  .app-header__tagline { justify-content: flex-start; }
+  .app-header__nav { justify-content: flex-start; }
 }
 @media (max-width: 639px) {
   .app-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "toggle brand actions"
+      "tagline tagline tagline"
+      "identity nav meta";
     gap: var(--arna-space-2);
     padding-block: var(--arna-space-2);
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
+  /* Keep the brand and account controls in distinct grid tracks.
+     Put command search on its own row so it cannot cover the brand
+     at narrow phone widths (notably 320–390px). */
+  .app-header__brand { min-width: 0; max-width: 100%; overflow: hidden; }
   .app-header__actions {
-    max-width: 42vw;
+    max-width: 32vw;
     flex-wrap: wrap;
   }
+  .app-header__tagline {
+    grid-area: tagline;
+    min-width: 0;
+    justify-content: flex-start;
+  }
   .app-header__tagline :deep(.app-shell__motto) { display: none; }
-  .app-header__identity { overflow-wrap: anywhere; }
+  .app-header__meta { white-space: normal; justify-content: flex-end; }
+  .app-header__identity { max-width: 24vw; overflow-wrap: anywhere; }
+}
+@media (min-width: 640px) {
+  .app-header__mobile-toggle { display: none; }
 }
 @media (min-width: 900px) {
-  .app-header__mobile-toggle { display: none; }
+  .app-header {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+    grid-template-areas:
+      "brand tagline actions actions"
+      "identity nav nav meta";
+    column-gap: var(--arna-space-4);
+  }
   .app-header__actions { max-width: min(42vw, 34rem); }
+  .app-header__tagline { justify-content: flex-start; }
+  .app-header__meta { justify-content: flex-end; }
 }
 @media (min-width: 900px) and (max-width: 1199px) {
+  .app-header { column-gap: var(--arna-space-3); }
   .app-header__actions {
-    flex-wrap: wrap;
     max-width: min(44vw, 34rem);
+    flex-wrap: wrap;
   }
 }
 @media (prefers-reduced-motion: reduce) {

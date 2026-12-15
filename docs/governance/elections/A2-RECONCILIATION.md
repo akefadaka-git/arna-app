@@ -62,3 +62,14 @@ The API–App integration contract is maintained in the API repository at `docs/
 ## Non-goals
 
 This A2 record makes no runtime, schema, routing or production-data change. It does not merge PR #149 or #168, activate voting, apply migrations or authorize deployment.
+
+
+## A2 refresh — 15 December 2026
+
+This document's old pinned baseline has been refreshed to the actual current App main `de04b2836080d8385a8d67da431b6e0d1d2b7b20` and API main `dfed6d4e7c97e1913f6b374bdec39d0f56fd8681`.
+
+The older PR #186 claims that candidate self-service and candidate appeals are missing are obsolete. App PR #188 delivered persisted nomination/candidate review workflows, #189 delivered the authenticated candidate self-service portal, and #190 delivered candidate objections/appeals UI. API PR #302–#304 delivered the corresponding current-main route/service increments.
+
+The read-only election workspace remains in App #185. E3.1 now extends its authority panel with API-backed evidence recording, independent review/verification and versioned lifecycle transitions. The current exact routes and permission gates are recorded in `A3-UI-SPEC-AND-ROUTE-API-MATRIX.md`. PermissionGate is UX only; API authorization is authoritative.
+
+Voter-register approval/freeze, proxy reservation, production ballot capture, counting and certification remain blocked or missing. Synthetic voting is test-only.

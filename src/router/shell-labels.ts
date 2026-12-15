@@ -1519,19 +1519,18 @@ export const arnaShellLabels: AppShellLabels = {
   },
 };
 
-/** Return shell accessibility labels from the shared bilingual catalogue. */
+/** Return shell accessibility labels in the active UI language. */
 export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
+  const messages = coreMessages[locale];
   return {
-    skipToContent: coreMessages[locale]['shell.skipToContent'],
-    mobileMenu: coreMessages[locale]['shell.mobileMenu'],
-    userMenu: {
-      triggerAriaLabel: coreMessages[locale]['shell.userMenu'],
-    },
+    skipToContent: messages['shell.skipToContent'],
+    mobileMenu: messages['shell.mobileMenu'],
+    userMenu: { triggerAriaLabel: messages['shell.userMenu'] },
     notificationsBell: {
-      triggerAriaLabel: coreMessages[locale]['shell.notifications'],
-      triggerAriaLabelWithUnread: (count: number) => coreMessages[locale]['shell.notifications.unread']
+      triggerAriaLabel: messages['shell.notifications'],
+      triggerAriaLabelWithUnread: (count: number) => messages['shell.notifications.unread']
         .replace('{count}', String(count)),
-      disabledReason: coreMessages[locale]['shell.notifications.disabled'],
+      disabledReason: messages['shell.notifications.disabled'],
     },
     languageSelector: {
       triggerAriaLabel: {
@@ -1543,15 +1542,11 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
       am: coreMessages.am['shell.languageSaveError'],
       en: coreMessages.en['shell.languageSaveError'],
     },
-    tenantSwitcher: {
-      triggerAriaLabel: coreMessages[locale]['shell.tenantSwitcher'],
-    },
-    sidebar: {
-      navigationAriaLabel: coreMessages[locale]['shell.sidebar'],
-    },
+    tenantSwitcher: { triggerAriaLabel: messages['shell.tenantSwitcher'] },
+    sidebar: { navigationAriaLabel: messages['shell.sidebar'] },
     drawer: {
-      dialogAriaLabel: coreMessages[locale]['shell.drawer'],
-      closeButtonLabel: coreMessages[locale]['shell.drawer.close'],
+      dialogAriaLabel: messages['shell.drawer'],
+      closeButtonLabel: messages['shell.drawer.close'],
     },
   };
 }
@@ -1571,11 +1566,23 @@ export function getArnaShellLabels(locale: 'am' | 'en'): AppShellLabels {
  */
 export function getArnaUserMenuItems(locale: 'am' | 'en'): ReadonlyArray<UserMenuItem> {
   const messages = coreMessages[locale];
+  const groups = locale === 'am'
+    ? { account: 'መለያ', help: 'እገዛ እና ድጋፍ', support: 'ድጋፍ ያግኙ', session: 'ክፍለ ጊዜ' }
+    : { account: 'Account', help: 'Help & support', support: 'Contact support', session: 'Session' };
+
   return [
-    { id: 'profile', label: messages['user.profile'], icon: 'user-round' },
-    { id: 'preferences', label: messages['user.preferences'], icon: 'sliders-horizontal' },
-    { id: 'security', label: messages['user.security'], icon: 'shield-check' },
-    { id: 'logout', label: messages['user.logout'], icon: 'log-out', variant: 'danger' },
+    { id: 'profile', label: messages['user.profile'], icon: 'user-round', group: groups.account },
+    { id: 'preferences', label: messages['user.preferences'], icon: 'sliders-horizontal', group: groups.account },
+    { id: 'security', label: messages['user.security'], icon: 'shield-check', group: groups.account },
+    { id: 'support', label: groups.support, icon: 'life-buoy', group: groups.help },
+    {
+      id: 'logout',
+      label: messages['user.logout'],
+      icon: 'log-out',
+      variant: 'danger',
+      group: groups.session,
+      separatorAbove: true,
+    },
   ];
 }
 

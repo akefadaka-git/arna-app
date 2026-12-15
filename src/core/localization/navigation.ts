@@ -35,9 +35,9 @@ export function resolveNavigationLabel(
   const messageKey = NAVIGATION_MESSAGE_KEYS[id];
   if (messageKey) return translate(messageKey);
 
-  const containsEthiopic = /[\\u1200-\\u137F]/.test(fallback);
+  const containsEthiopic = /[\u1200-\u137F]/.test(fallback);
   if (locale === 'en' && containsEthiopic) {
-    return id.replace(/[-_]/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+    return id.replace(/[-_]/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
   if (locale === 'am' && !containsEthiopic) return translate('nav.page');
   return fallback;

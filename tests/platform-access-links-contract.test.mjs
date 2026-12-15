@@ -58,22 +58,29 @@ test('public brand lockup is independent of authenticated Pinia stores', () => {
   assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
 });
 
-test('shared header uses the compact three-row identity composition and locale-aware language controls', () => {
+test('shared header uses the approved compact two-band composition and locale-aware language controls', () => {
   const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
   const shellLayout = read('src/layouts/AppShell/AppShell.vue');
   const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
   assert.ok(header.includes('grid-template-areas:'));
-  assert.ok(header.includes('"brand actions"'));
-  assert.ok(header.includes('"identity tagline"'));
-  assert.ok(header.includes('"nav nav"'));
+  assert.ok(header.includes('"toggle brand tagline actions"'));
+  assert.ok(header.includes('"identity identity nav meta"'));
+  assert.ok(header.includes('"identity nav nav meta"'));
+  assert.ok(header.includes('"brand tagline actions actions"'));
   assert.ok(header.includes('data-testid="app-header-identity"'));
+  assert.ok(header.includes('data-testid="app-header-meta"'));
   assert.ok(header.includes('data-testid="app-header-tagline"'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameAm'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameEn'));
   assert.ok(shellLayout.includes('aranaBrandLabels.tagline[localeStore.locale]'));
-  assert.ok(language.includes(':aria-label="labels.triggerAriaLabel[locale.locale]"'));
-  assert.ok(language.includes(':aria-pressed="locale.locale === \'am\'"'));
-  assert.ok(language.includes(':aria-pressed="locale.locale === \'en\'"'));
+  assert.ok(shellLayout.includes('Africa/Addis_Ababa'));
+  assert.ok(shellLayout.includes('mode="search"'));
+  assert.ok(language.includes(':aria-label="accessibleName"'));
+  assert.ok(language.includes('locale.locale.toUpperCase()'));
+  assert.ok(language.includes('targetName.value'));
+  assert.ok(language.includes('data-testid="language-selector-toggle"'));
+  assert.ok(language.includes("locale.locale === 'am' ? 'AM' : 'EN'"));
+  assert.ok(language.includes('@click="toggleLanguage"'));
   assert.ok(shellLayout.includes('PlatformAccessLinks variant="sidebar"'));
   assert.ok(shellLayout.includes('PlatformAccessLinks variant="footer"'));
 });

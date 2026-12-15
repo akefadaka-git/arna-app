@@ -1,9 +1,9 @@
 # ARNA Platform Localization — A1 Route and String Inventory
 
-**Baseline:** `e20e202e7f1491341c6faf8088b728c4db2e76de`  
-**Branch:** `feat/platform-localization-foundation`  
+**Baseline:** `c9fc44b2b7be7665bd63b3e7ea8e0fef3919e2c1` (current `main` at branch creation)  
+**Branch:** `feat/platform-localization-mainline`  
 **Scope:** all five static applications in this repository: Workspace, Shareholder Portal, Administration, Finance, and Public Corporate Website.  
-**Status:** A1 CLOSED — declared route tables and primary label registries inventoried; five-entry source-wide Ethiopic-script candidate sweep executed and its exact-SHA artifact inspected. Candidate classification and English-only literal detection remain tracked implementation work, not open A1 route-inventory blockers.
+**Status:** A1 route inventory and primary registry mapping are current-mainline verified. The refreshed source sweep and shared translation foundation contract passed on the PR verification revision. Candidate classification and English-only literal detection remain implementation work.
 
 ## 1. Architecture and route inventory
 
@@ -227,13 +227,20 @@ Every rendered string must be classified as one of:
 
 **A1 source route inventory:** 16 shared routes, 35 Workspace routes, 9 Portal routes, 14 Admin routes, 3 Finance child views, and 11 Public routes. These are route-table entries, not a count of unique screens; shared routes are mounted by more than one authenticated build. Route coverage is closed at the declared route-table level.
 
-**A1 closeout evidence (exact candidate SHA `c91e674ac5a71a2216066f6e0823637c8a9a726d`):**
+**Prior A1 closeout evidence (historical baseline `e20e202e7f1491341c6faf8088b728c4db2e76de`, exact candidate SHA `c91e674ac5a71a2216066f6e0823637c8a9a726d`):**
 - Nine exact-SHA GitHub Actions runs completed successfully: `49249348762`, `49249348652`, `49249405117`, `49249405296`, `49249405318`, `49249405190`, `49249405246`, `49249405225`, and `49249405124`.
 - `tests/localization-foundation-contract.test.mjs`: 3 passed, 0 failed, 0 skipped.
 - `npm run audit:localization-strings`: scanned 423 source files; reported 3,262 Ethiopic-script candidate lines across 116 files.
 - Generated artifact: `arna-localization-inventory-c91e674ac5a71a2216066f6e0823637c8a9a726d`, artifact ID `16732913888`, containing Markdown and JSON reports. The archive was downloaded and both files inspected.
 - `vue-tsc --noEmit` and the Workspace, Portal, Admin, Finance and Public production builds passed in the frontend verification jobs.
 - All exact-SHA job conclusions were successful. Conditional skip notes: the push-triggered frontend run skipped three host/launcher-specific steps; those steps executed successfully on the pull-request frontend run. Browser suites also reported a small number of explicitly skipped tests (for environment/conditional coverage); no workflow job failed. The other workflow jobs completed their configured steps successfully.
+
+**Current-mainline refresh (PR #237):**
+- Exact branch head: `4c2f7f51d2d588aa3905b6745a2e0e337affb3a5`; frontend push verification run: `49260905191`.
+- Shared localization foundation contract passed; the source inventory audit and artifact upload completed successfully.
+- `npm run audit:localization-strings` scanned 424 source files and reported 3,273 Ethiopic-script candidate lines across 116 files: 2,653 script/comment candidates and 620 template/attribute candidates.
+- Uploaded exact-SHA artifact: `16738165886` (`arna-localization-inventory-4c2f7f51d2d588aa3905b6745a2e0e337affb3a5`), containing JSON and Markdown inventories.
+- Highest-count files include Loans labels (308), Shareholders labels (201), Governance proxy view (190), Wallet labels (190), Legal content (179), Files labels (140), Auth labels (138), Calendar workspace (124), Governance labels (113), and Portal labels (107). These counts are candidate lines, not confirmed untranslated UI strings.
 
 **A1 scope boundary:** the scanner is a line-level Ethiopic-script candidate finder, not a Vue AST/SFC semantic extractor. Its 3,262 lines include possible comments, brand strings, examples and non-rendered data. It does not identify English-only hardcoded strings. Therefore A1 is closed for route-table coverage, primary registry mapping and reproducible source-level candidate inventory; it does not certify that every rendered string has been semantically classified. Route-to-component-to-message-key mapping and English-only raw-string detection are explicit A2/A3 implementation controls.
 

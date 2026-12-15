@@ -54,9 +54,11 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
     await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
     await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
-    await expect(page.getByTestId('language-selector-am')).toBeVisible();
-    await expect(page.getByTestId('language-selector-en')).toBeVisible();
-    await expect(page.getByTestId('language-selector').locator('[aria-pressed="true"]')).toHaveCount(1);
+    const languageToggle = page.getByTestId('language-selector-toggle');
+    await expect(languageToggle).toBeVisible();
+    await expect(languageToggle).toHaveText(/^(AM|EN)$/);
+    await expect(languageToggle).toHaveAttribute('aria-label', /\S/);
+    await expect(page.getByTestId('language-selector')).toBeVisible();
     const tooltip = page.locator('.app-shell__header-tooltip').first();
     await expect(tooltip).toHaveAttribute('data-tooltip', /\S/);
     await tooltip.hover();
@@ -66,7 +68,7 @@ for (const surface of surfaces) {
 
     await expect(page.getByTestId('arna-brand-root')).toBeVisible();
     const brand = page.getByTestId('arna-brand-root');
-    const amharicSelected = await page.getByTestId('language-selector-am').getAttribute('aria-pressed') === 'true';
+    const amharicSelected = (await languageToggle.textContent())?.trim() === 'AM';
     if (amharicSelected) {
       await expect(brand).toContainText('ዓርና');
       await expect(brand).not.toContainText('Maale Arna Smart System');
@@ -97,11 +99,55 @@ for (const surface of surfaces) {
 
     for (const viewport of viewports) {
       await page.setViewportSize(viewport);
-      const dimensions = await page.evaluate(() => ({
-        viewport: document.documentElement.clientWidth,
-        document: document.documentElement.scrollWidth,
-      }));
-      expect(dimensions.document, surface.label + ' horizontal overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(dimensions.viewport + 1);
+      const dimensions = await page.evaluate(() => {
+        const elements = Array.from(document.querySelectorAll('body *'));
+        const overflow = elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            testId: element.getAttribute('data-testid'),
+            left: Math.round(rect.left * 100) / 100,
+            right: Math.round(rect.right * 100) / 100,
+            width: Math.round(rect.width * 100) / 100,
+          };
+        }).filter((element) => element.right > window.innerWidth + 1 || element.left < -1)
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 16);
+        const pseudoElements = elements.flatMap((element) => ['::before', '::after'].map((pseudo) => {
+          const style = getComputedStyle(element, pseudo);
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            testId: element.getAttribute('data-testid'),
+            pseudo,
+            content: style.content,
+            position: style.position,
+            width: style.width,
+            left: style.left,
+            right: style.right,
+            transform: style.transform,
+            hostLeft: Math.round(rect.left * 100) / 100,
+            hostRight: Math.round(rect.right * 100) / 100,
+          };
+        })).filter((item) => item.content !== 'none' && item.content !== 'normal');
+        return {
+          viewport: document.documentElement.clientWidth,
+          document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth,
+          overflow,
+          pseudoElements: pseudoElements.slice(0, 30),
+        };
+      });
+      expect(
+        dimensions.document,
+        surface.label + ' horizontal overflow at ' + viewport.width + 'px: ' + JSON.stringify({
+          body: dimensions.body,
+          overflow: dimensions.overflow,
+          pseudoElements: dimensions.pseudoElements,
+        }),
+      ).toBeLessThanOrEqual(dimensions.viewport + 1);
       const actionLayout = await page.getByTestId('app-header-actions').evaluate((element) => {
         const style = getComputedStyle(element);
         const cluster = element.querySelector('[data-testid="app-header-action-cluster"]');
@@ -137,7 +183,7 @@ for (const surface of surfaces) {
       expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
       const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
       expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
-      expect(actionLayout.overflowX, surface.label + ' header action overflow must be contained').toBe('auto');
+      expect(actionLayout.overflowX, surface.label + ' account and tenant dropdowns must not be clipped').toBe('visible');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
       expect(actionLayout.right).toBeLessThanOrEqual(actionLayout.headerRight + 1);
     }
@@ -230,15 +276,43 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
   test.skip(requestedSurface !== 'workspace', 'Capture the shared shell once on the Workspace host.');
   const widths = [320, 360, 390, 640, 768, 1024, 1280, 1440];
   await page.setViewportSize({ width: 390, height: 900 });
+  await page.route('**/api/locale', async (route) => {
+    const payload = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ data: { locale: payload.locale } }),
+    });
+  });
   await page.goto(`${baseUrl}?surface=workspace`);
   const header = page.getByTestId('app-header-root');
   await expect(header).toBeVisible();
   for (const locale of ['am', 'en']) {
-    await page.getByTestId(`language-selector-${locale}`).click();
+    const languageToggle = page.getByTestId('language-selector-toggle');
+    const activeLocale = (await languageToggle.textContent())?.trim() === 'AM' ? 'am' : 'en';
+    if (activeLocale !== locale) await languageToggle.click();
+    await expect(languageToggle).toHaveText(locale === 'am' ? 'AM' : 'EN');
     for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       await expect(header).toBeVisible();
       await page.waitForTimeout(80);
+      if (width <= 390) {
+        const brand = page.getByTestId('arna-brand-root');
+        const search = page.getByTestId('app-header-search-trigger');
+        await expect(brand).toBeVisible();
+        await expect(search).toBeVisible();
+        const [brandBounds, searchBounds] = await Promise.all([
+          brand.boundingBox(),
+          search.boundingBox(),
+        ]);
+        expect(brandBounds, `brand should have a visible box at ${width}px (${locale})`).not.toBeNull();
+        expect(searchBounds, `search should have a visible box at ${width}px (${locale})`).not.toBeNull();
+        const overlaps = brandBounds.x < searchBounds.x + searchBounds.width
+          && brandBounds.x + brandBounds.width > searchBounds.x
+          && brandBounds.y < searchBounds.y + searchBounds.height
+          && brandBounds.y + brandBounds.height > searchBounds.y;
+        expect(overlaps, `brand and search must not overlap at ${width}px (${locale})`).toBe(false);
+      }
       const base = `artifacts/app-header-review/${locale}/${width}`;
       mkdirSync(base, { recursive: true });
       await header.screenshot({ path: `${base}/app-header.png` });
@@ -252,3 +326,53 @@ test('NEXUS AppHeader and open command search screenshots cover all required wid
   }
 });
 
+
+
+for (const surface of surfaces) {
+  test(`mounted ${surface.label} AppShell opens an accessible mobile drawer and restores focus on close`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${baseUrl}?surface=${surface.key}`);
+    await expect(page.getByTestId('app-shell-root')).toBeVisible();
+
+    const toggle = page.getByTestId('app-header-mobile-toggle');
+    const drawer = page.getByTestId('app-mobile-drawer-root');
+    const close = page.getByTestId('app-mobile-drawer-close');
+    const previousOverflow = await page.evaluate(() => document.body.style.overflow);
+
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveAttribute('open', '');
+    await expect(drawer).toHaveRole('dialog');
+    await expect(close).toBeVisible();
+    await expect(drawer.getByTestId('app-mobile-drawer-body')).toBeVisible();
+    await expect(drawer.getByRole('link').first(), `${surface.label} drawer should expose permission-filtered navigation`).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    // Capture the settled modal, not the first animation frame.
+    await drawer.evaluate(async (element) => {
+      await Promise.all(element.getAnimations({ subtree: true }).map((animation) =>
+        animation.finished.catch(() => undefined),
+      ));
+    });
+    const drawerBounds = await drawer.boundingBox();
+    expect(drawerBounds?.width ?? 0, 'mobile drawer must render at its intended sidebar width').toBeGreaterThan(200);
+
+    const screenshotDirectory = 'artifacts/visual-review/app-shell-mobile-drawer';
+    mkdirSync(screenshotDirectory, { recursive: true });
+    await page.screenshot({
+      path: `${screenshotDirectory}/${surface.key}-390-open.png`,
+      fullPage: true,
+    });
+
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('body')).toHaveCSS('overflow', previousOverflow || 'visible');
+
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await close.click();
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+}

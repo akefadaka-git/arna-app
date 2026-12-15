@@ -6,6 +6,7 @@ const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta
 const nav = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
 const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
+const authorityPanel = readFileSync(new URL('../src/features/governance/ElectionAuthorityLifecyclePanel.vue', import.meta.url), 'utf8');
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
@@ -53,7 +54,8 @@ test('election client binds reads and writes to verified governance API routes',
 
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
   assert.match(page, /blocked_unverified|not an approved statutory electorate/);
-  assert.match(page, /does not conduct voting, count ballots or certify results/);
+  assert.match(page, /ElectionAuthorityLifecyclePanel/);
+  assert.match(page, /Production voting, counting and certification remain unavailable/);
   assert.match(page, /Physical blank-ballot inventory and custody only/);
   assert.doesNotMatch(page, /castVote|submitBallot|OnlineVotingTestPanel|SyntheticOnlineVotingPanel/);
   assert.doesNotMatch(page, /api\.(post|patch|put|delete)\s*\(/);
@@ -146,4 +148,70 @@ test('candidate objections and appeals use persisted API routes with authority a
   assert.match(portalCasesPage, /storageKey}:grounds/);
   assert.doesNotMatch(candidateCasesPage, /mock|fixture|sampleCase/i);
   assert.doesNotMatch(portalCasesPage, /mock|fixture|sampleCase/i);
+});
+
+test('authority evidence and lifecycle administration use current API contracts and least-privilege permissions', () => {
+  for (const endpoint of [
+    '/authority-evidence',
+    '/review',
+    '/verify',
+    '/transitions',
+  ]) assert.ok(api.includes(endpoint), `Missing authority/lifecycle API binding: ${endpoint}`);
+  for (const operation of [
+    'recordElectionAuthorityEvidence',
+    'reviewElectionAuthorityEvidence',
+    'verifyElectionAuthorityEvidence',
+    'transitionGovernanceElection',
+  ]) assert.ok(api.includes(operation), `Missing typed authority/lifecycle operation: ${operation}`);
+  for (const permission of [
+    'file.upload',
+    'file.view',
+    'file.download',
+    'governance.election.manage',
+    'governance.election.authority.review',
+    'governance.election.authority.verify',
+    'governance.election.authorize',
+    'governance.election.schedule',
+    'governance.election.suspend',
+    'governance.election.cancel',
+    'governance.election.archive',
+  ]) assert.ok(authorityPanel.includes(permission), `Missing UX permission gate: ${permission}`);
+  assert.match(authorityPanel, /uploadFile\(file\)/);
+  assert.match(authorityPanel, /crypto\.subtle\.digest\('SHA-256'/);
+  assert.match(authorityPanel, /expected_version: props\.election\.version/);
+  assert.match(authorityPanel, /selectedVerifiedEvidence/);
+  assert.match(authorityPanel, /reviewEvidence/);
+  assert.match(authorityPanel, /verifyEvidence/);
+  assert.match(authorityPanel, /emit\('refresh'\)/);
+  assert.doesNotMatch(authorityPanel, /online-voting|testing\/governance|mockElection/i);
+});
+
+
+test('authority lifecycle panel is bilingual and its dedicated browser acceptance suite is registered', () => {
+  assert.match(authorityPanel, /props\.language === 'am'/);
+  for (const label of ['የሥልጣን ማስረጃና የምርጫ ሂደት','የሥልጣን ሰነድ መዝግብ','የማስረጃ መዝገብ','የምርጫ ሂደት ለውጥ','የሂደት ለውጥ መዝገብ']) assert.ok(authorityPanel.includes(label), 'Missing Amharic authority/lifecycle translation: '+label);
+  assert.match(authorityPanel, /statusLabel\(item\.status\)/);
+  assert.match(authorityPanel, /statusLabel\(election\.status\)/);
+  assert.match(authorityPanel, /t\.value\.needReview/);
+  assert.match(authorityPanel, /t\.value\.needVerify/);
+  assert.match(authorityPanel, /t\.value\.needTransition/);
+});
+
+
+test('authority verification response, IANA schedule conversion and legal lifecycle options match the API contract', () => {
+  assert.match(api, /verifyElectionAuthorityEvidence[\s\S]*?Promise<GovernanceElection>/);
+  assert.match(authorityPanel, /localDateTimeToIso\(scheduleStart\.value, timezone\.value\.trim\(\)\)/);
+  assert.match(authorityPanel, /localDateTimeToIso\(scheduleEnd\.value, timezone\.value\.trim\(\)\)/);
+  assert.match(authorityPanel, /lifecycleActionsByStatus/);
+  assert.match(authorityPanel, /draft: \['authorize', 'cancel'\]/);
+  assert.match(authorityPanel, /authorized: \['schedule', 'suspend', 'cancel'\]/);
+  assert.match(authorityPanel, /suspended: \['resume', 'cancel'\]/);
+  assert.match(authorityPanel, /cancelled: \['archive'\]/);
+});
+
+
+test('private authority documents require view and download permissions at the UI boundary', () => {
+  assert.match(authorityPanel, /file\.upload.*file\.view.*file\.download.*governance\.election\.manage/);
+  assert.match(authorityPanel, /governance\.election\.authority\.verify.*file\.view.*file\.download/);
+  assert.match(authorityPanel, /governance\.election\.manage.*file\.view.*file\.download.*lifecyclePermission/);
 });

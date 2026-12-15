@@ -275,7 +275,9 @@ import type { HoldingEntryFormLabels } from './HoldingEntryForm';
 // =============================================================================
 // ShareholderListView
 // =============================================================================
-export const shareholderListViewLabels: ShareholderListViewLabels = {
+import { createLocaleAwareLabels } from '@/core/localization/feature-labels';
+
+export const shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels<ShareholderListViewLabels>({
   pageTitle: 'ባለአክሲዮኖች',
   pageDescription: 'የተቋሙ የተመዘገቡ ባለአክሲዮኖች።',
   newShareholderLabel: 'አዲስ ባለአክሲዮን',
@@ -311,12 +313,12 @@ export const shareholderListViewLabels: ShareholderListViewLabels = {
   paginationAriaLabel: 'የባለአክሲዮኖች ዝርዝር ገጽ አሰሳ',
   paginationPrevLabel: 'ቀዳሚ',
   paginationNextLabel: 'ቀጣይ',
-};
+});
 
 // =============================================================================
 // ShareholderDetailView
 // =============================================================================
-export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
+export const shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels<ShareholderDetailViewLabels>({
   loadingMessage: 'ባለአክሲዮኑን በመጫን ላይ…',
   errorMessage: 'ይህን ባለአክሲዮን ማምጣት አልቻልንም።',
   errorRetryLabel: 'እንደገና ይሞክሩ',
@@ -348,12 +350,13 @@ export const shareholderDetailViewLabels: ShareholderDetailViewLabels = {
   certificatesColumnActions: 'ተግባራት',
   certificatesRowActionsAriaLabel: 'የምስክር ወረቀት ተግባራት',
   certificatesActionCancel: 'ምስክር ወረቀቱን ሰርዝ',
-};
+
+});;;
 
 // =============================================================================
 // ShareholderForm
 // =============================================================================
-export const shareholderFormLabels: ShareholderFormLabels = {
+export const shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLabels<ShareholderFormLabels>({
   createTitle: 'አዲስ ባለአክሲዮን',
   editTitle: 'ባለአክሲዮን አስተካክል',
   pageDescription:
@@ -398,12 +401,12 @@ export const shareholderFormLabels: ShareholderFormLabels = {
   userHelper: 'ከዚህ ግለሰብ ጋር የተያያዘው የተጠቃሚ መለያ ቁጥር።',
   representativeLabel: 'የተወካይ መለያ',
   representativeHelper:
-    'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ለህጋዊ አካላት ያስፈልጋል።',
+    'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።',
 
   atLeastOneNameRequired:
     'ቢያንስ አንድ ስም ያስገቡ — በአማርኛ ወይም በእንግሊዝኛ።',
   representativeRequired:
-    'ለህጋዊ ያልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።',
+    'ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።',
   userRequired: 'ለግለሰብ ባለአክሲዮን የተገናኘ መለያ ያስፈልጋል።',
 
   submitCreateLabel: 'ባለአክሲዮን ፍጠር',
@@ -429,12 +432,12 @@ export const shareholderFormLabels: ShareholderFormLabels = {
   genericErrorTitle: 'የሆነ ችግር ተፈጥሯል',
   genericErrorMessage: 'እባክዎ በአጭር ጊዜ ውስጥ እንደገና ይሞክሩ።',
   requestIdPrefix: 'ማጣቀሻ፦',
-};
+});
 
 // =============================================================================
 // ShareClassListView
 // =============================================================================
-export const shareClassListViewLabels: ShareClassListViewLabels = {
+export const shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels<ShareClassListViewLabels>({
   pageTitle: 'የአክሲዮን ክፍሎች',
   pageDescription:
     'በኩባንያው የሚሰጡ የአክሲዮን ክፍሎችን የሚገልጽ ማጣቀሻ መረጃ።',
@@ -453,12 +456,12 @@ export const shareClassListViewLabels: ShareClassListViewLabels = {
   emptyTitle: 'ምንም የአክሲዮን ክፍሎች የሉም',
   emptyDescription:
     'ለዚህ ተቋም ምንም የአክሲዮን ክፍሎች አልተዋቀሩም።',
-};
+});
 
 // =============================================================================
 // CertificateIssueForm
 // =============================================================================
-export const certificateIssueFormLabels: CertificateIssueFormLabels = {
+export const certificateIssueFormLabels: CertificateIssueFormLabels = createLocaleAwareLabels<CertificateIssueFormLabels>({
   dialogTitle: 'ምስክር ወረቀት ስጥ',
   closeLabel: 'መስኮቱን ዝጋ',
   shareClassLabel: 'የአክሲዮን ክፍል',
@@ -485,12 +488,12 @@ export const certificateIssueFormLabels: CertificateIssueFormLabels = {
   genericErrorTitle: 'የሆነ ችግር ተፈጥሯል',
   genericErrorMessage: 'እባክዎ በአጭር ጊዜ ውስጥ እንደገና ይሞክሩ።',
   requestIdPrefix: 'ማጣቀሻ፦',
-};
+});
 
 // =============================================================================
 // CertificateCancelDialog
 // =============================================================================
-export const certificateCancelDialogLabels: CertificateCancelDialogLabels = {
+export const certificateCancelDialogLabels: CertificateCancelDialogLabels = createLocaleAwareLabels<CertificateCancelDialogLabels>({
   dialogTitle: 'ምስክር ወረቀት ሰርዝ',
   closeLabel: 'መስኮቱን ዝጋ',
   numberLabel: 'ቁጥር',
@@ -513,12 +516,12 @@ export const certificateCancelDialogLabels: CertificateCancelDialogLabels = {
   genericErrorTitle: 'የሆነ ችግር ተፈጥሯል',
   genericErrorMessage: 'እባክዎ በአጭር ጊዜ ውስጥ እንደገና ይሞክሩ።',
   requestIdPrefix: 'ማጣቀሻ፦',
-};
+});
 
 // =============================================================================
 // HoldingEntryForm
 // =============================================================================
-export const holdingEntryFormLabels: HoldingEntryFormLabels = {
+export const holdingEntryFormLabels: HoldingEntryFormLabels = createLocaleAwareLabels<HoldingEntryFormLabels>({
   dialogTitle: 'የይዞታ ግቤት ይመዝግቡ',
   closeLabel: 'መስኮቱን ዝጋ',
   shareClassLabel: 'የአክሲዮን ክፍል',
@@ -560,4 +563,4 @@ export const holdingEntryFormLabels: HoldingEntryFormLabels = {
   genericErrorTitle: 'የሆነ ችግር ተፈጥሯል',
   genericErrorMessage: 'እባክዎ በአጭር ጊዜ ውስጥ እንደገና ይሞክሩ።',
   requestIdPrefix: 'ማጣቀሻ፦',
-};
+});

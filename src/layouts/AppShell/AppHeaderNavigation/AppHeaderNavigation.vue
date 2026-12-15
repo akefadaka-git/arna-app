@@ -42,6 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
 const route = useRoute();
 const router = useRouter();
 const localeStore = useLocaleStore();
+
 const { t } = useAppTranslations();
 
 function displayLabel(item: SearchNavItem): string {

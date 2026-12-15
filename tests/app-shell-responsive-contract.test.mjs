@@ -68,18 +68,69 @@ test('brand lockup exposes the approved emblem, Amharic product name and platfor
   assert.match(brand, /data-testid="arna-brand-application-name"/);
 });
 
-test('NEXUS header uses a compact three-row grid and keeps mobile actions scroll-safe', () => {
+test('authenticated header uses the compact two-band hierarchy and keeps account dropdowns visible', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
-  assert.match(header, /grid-template-areas:[\s\S]*"brand actions"[\s\S]*"identity tagline"[\s\S]*"nav nav"/);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*min-width:\s*0[^}]*overflow-x:\s*auto/s);
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  const userMenu = readFileSync('src/layouts/AppShell/UserMenu/UserMenu.vue', 'utf8');
+  const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
+
+  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand tagline actions"[\s\S]*"identity nav nav meta"/);
+  assert.match(header, /grid-template-areas:[\s\S]*"brand tagline actions actions"[\s\S]*"identity nav nav meta"/);
+  assert.doesNotMatch(header.slice(header.lastIndexOf('/* NEXUS A3.3:')), /"tagline tagline tagline"[\\s\\S]*"nav nav nav"/);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*overflow:\s*visible;[^}]*min-height:/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?flex-wrap:\s*wrap/);
-  assert.match(header, /@media\s*\(min-width:\s*900px\)\s*and\s*\(max-width:\s*1199px\)[\s\S]*?\.app-header__actions\s*\{[^}]*flex-wrap:\s*wrap/s);
+  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?grid-template-areas:[\s\S]*?identity nav nav meta/);
+  assert.match(header, /@media\s*\(min-width:\s*900px\)\s*and\s*\(max-width:\s*1199px\)[\s\S]*?\.app-header__actions\s*\{[^}]*max-width:/s);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?flex-wrap:\s*wrap/);
+  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?app-shell__motto[\s\S]*?display:\s*none/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
   assert.match(header, /prefers-reduced-motion:\s*reduce/);
   assert.match(header, /forced-colors:\s*active/);
+
+  assert.match(shellLayout, /Africa\/Addis_Ababa/);
+  assert.match(shellLayout, /data-testid="app-header-addis-clock"/);
+  assert.match(shellLayout, /<template #meta>/);
+  assert.match(shellLayout, /mode="search"/);
+  assert.match(shellLayout, /:compact="false"/);
+  assert.match(shellLayout, /app-shell__header-tooltip--tenant/);
+  assert.match(shellLayout, /app-shell__header-tooltip--account/);
+  assert.ok(shellLayout.includes('.app-shell__header-tooltip--tenant::after'));
+  assert.ok(shellLayout.includes('inset-inline-end: 0;'));
+  assert.match(userMenu, /displayEmail/);
+  assert.match(userMenu, /triggerAriaLabel = computed/);
+  assert.match(userMenu, /props\.labels\.triggerAriaLabel[\s\S]*displayName\.value/);
+  assert.match(userMenu, /:aria-label="triggerAriaLabel"/);
+  assert.match(userMenu, /separatorAbove: item\.separatorAbove/);
+  assert.match(labels, /id: 'support'[\s\S]*group: groups\.help/);
+  assert.match(shellLayout, /mailto:support@maalearna\.com\.et/);
+  assert.match(labels, /id: 'logout'[\s\S]*separatorAbove: true/);
+
+  const dropdown = readFileSync('src/components/composites/DropdownMenu/DropdownMenu.vue', 'utf8');
+  assert.match(dropdown, /emit\('select', item\.key\)/);
+  assert.match(dropdown, /close\(\{ returnFocus: true \}\)/);
+  assert.match(userMenu, /emit\('select', \{ id: key \}\)/);
+
+  const layouts = [
+    'src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue',
+    'src/layouts/FinanceLayout.vue',
+    'src/layouts/AdminLayout/AdminLayout.vue',
+    'src/features/portal/PortalLayout.vue',
+  ];
+  for (const path of layouts) {
+    const layout = readFileSync(path, 'utf8');
+    assert.match(layout, /payload\.id === 'profile'[\s\S]*payload\.id === 'logout'/);
+    assert.match(layout, /await logout\(\)/);
+  }
+
+  const account = readFileSync('src/features/account/AccountCenterView.vue', 'utf8');
+  assert.match(account, /async function saveProfile/);
+  assert.match(account, /async function savePreferences/);
+  assert.match(account, /async function changePassword/);
+  assert.match(account, /async function revokeSession/);
+  assert.match(account, /<LanguageSelector/);
+  assert.match(account, /<CalendarPreferenceControl/);
+  assert.match(account, /saveLocalePreference\(payload\.code\)/);
+  assert.match(account, /locale\.setLocale\(payload\.code\)/);
 });
 
 test('notification bell is enabled with the implemented service adapter and center', () => {
@@ -155,4 +206,23 @@ test('composed AppShell footer opts into stretch without changing default single
   assert.match(footer, /:data-stretch-slot="stretchSlot \? 'true' : undefined"/);
   assert.match(footer, /\.app-footer\[data-region-count='1'\]\[data-has-slot='true'\]\[data-stretch-slot='true'\] \.app-footer__slot\s*\{[^}]*flex:\s*1 1 auto/s);
   assert.match(shellLayout, /<AppFooter[\s\S]*:stretch-slot="true"/);
+});
+
+
+test('AppShell mobile drawer preserves modal, dismissal, route and scroll-lock lifecycle', () => {
+  const drawer = readFileSync('src/layouts/AppShell/AppMobileDrawer/AppMobileDrawer.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(shellLayout, /<AppMobileDrawer[\s\S]*v-model:open="isMobileDrawerOpen"/);
+  assert.match(shellLayout, /@open-mobile-menu="openMobileDrawer"/);
+  assert.match(drawer, /<dialog[\s\S]*data-testid="app-mobile-drawer-root"/);
+  assert.match(drawer, /dialog\.showModal\(\)/);
+  assert.match(drawer, /emit\('update:open', false\)/);
+  assert.match(drawer, /emit\('close'\)/);
+  assert.match(drawer, /event\.target === dialogRef\.value/);
+  assert.match(drawer, /watch\(\s*\(\) => router\.currentRoute\.value\.fullPath/);
+  assert.match(drawer, /document\.body\.style\.overflow = 'hidden'/);
+  assert.match(drawer, /document\.body\.style\.overflow = previousBodyOverflow/);
+  assert.match(drawer, /onBeforeUnmount\(\(\) => \{\s*unlockBodyScroll\(\)/);
+  assert.match(drawer, /:aria-label="labels\.dialogAriaLabel"/);
+  assert.match(drawer, /data-testid="app-mobile-drawer-close"/);
 });

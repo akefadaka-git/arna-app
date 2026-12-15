@@ -63,6 +63,8 @@
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
     "test:a3-4-notification-contract": "node --test tests/a3-4-notification-contract.test.mjs",
     "test:account-center-contract": "node --test tests/account-center-contract.test.mjs",
+    "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs tests/auth-localization-contract.test.mjs",
+    "audit:localization-strings": "node scripts/audit-localization-strings.mjs",
     "test:admin-operations-overview-contract": "node --test tests/admin-operations-overview-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
@@ -92,8 +94,7 @@
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
     "test:portal-login-redirect-contract": "node --test tests/portal-login-redirect-contract.test.mjs",
-    "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs tests/auth-localization-contract.test.mjs",
-    "audit:localization-strings": "node scripts/audit-localization-strings.mjs"
+    "test:governance-election-authority-browser": "playwright test tests/governance-election-authority-browser.spec.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
