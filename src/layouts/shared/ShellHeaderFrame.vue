@@ -36,8 +36,6 @@ defineSlots<{
 .arna-shell-header-frame {
   position: relative;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
   min-width: 0;
   width: 100%;
 }
