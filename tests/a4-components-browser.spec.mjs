@@ -477,7 +477,7 @@ test.describe('Mounted localized shell navigation search', () => {
     await input.press('ArrowUp');
     await expect(input).toHaveAttribute('aria-activedescendant', 'app-header-search-option-1');
 
-    await input.fill('Documents');
+    await input.fill('Files');
     await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
     const documentsOption = englishDialog.getByRole('option', { name: 'Documents' });
     await expect(documentsOption).toBeVisible();

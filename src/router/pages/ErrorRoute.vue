@@ -8,29 +8,14 @@ import ErrorPage from '@/components/patterns/ErrorPage';
 import AccessDeniedPage from '@/components/patterns/AccessDeniedPage';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 
-import {
-  errorCommonActionLabels,
-  errorNotFoundStatusLabel,
-  errorNotFoundTitle,
-  errorNotFoundMessage,
-  errorNotFoundPageLabels,
-  errorNotFoundActions,
-  errorMaintenanceStatusLabel,
-  errorMaintenanceTitle,
-  errorMaintenanceMessage,
-  errorMaintenancePageLabels,
-  errorMaintenanceActions,
-  errorServerStatusLabel,
-  errorServerTitle,
-  errorServerMessage,
-  errorServerPageLabels,
-  errorServerActions,
-  errorAccessDeniedLabels,
-} from '@/router/error-labels';
+import { useTranslations } from '@/core/localization/useTranslations';
+import { createErrorRouteLabels } from '@/router/error-labels';
 
 const SUPPORT_EMAIL = 'support@maalearna.com.et';
 const route = useRoute();
 const router = useRouter();
+const { t } = useTranslations(() => route.query.locale === 'en' ? 'en' : 'am');
+const labels = computed(() => createErrorRouteLabels(t));
 
 type Variant = 'not-found' | 'maintenance' | 'access-denied' | 'server-error';
 
@@ -45,10 +30,10 @@ const variant = computed<Variant>(() => {
 
 const pageTitle = computed(() => {
   switch (variant.value) {
-    case 'maintenance': return errorMaintenanceTitle;
-    case 'access-denied': return errorAccessDeniedLabels.title;
-    case 'server-error': return errorServerTitle;
-    default: return errorNotFoundTitle;
+    case 'maintenance': return labels.value.maintenance.title;
+    case 'access-denied': return labels.value.accessDenied.title;
+    case 'server-error': return labels.value.server.title;
+    default: return labels.value.notFound.title;
   }
 });
 
@@ -90,22 +75,22 @@ const diagnosticCode = computed(() => code.value ?? ({
 
 const reportHref = computed(() => {
   const params = new URLSearchParams();
-  params.set('subject', `ARNA error report — HTTP ${httpStatus.value}`);
+  params.set('subject', `${t('error.report.subject')} — HTTP ${httpStatus.value}`);
   params.set('body', [
-    'Please describe what you were doing when this happened:',
+    t('error.report.prompt'),
     '',
-    `HTTP status: ${httpStatus.value}`,
-    `Error code: ${diagnosticCode.value}`,
-    `Request reference: ${requestId.value ?? 'Not available'}`,
-    `Timestamp: ${timestamp.value ?? 'Not available'}`,
-    `Page: ${route.path}`,
+    `${t('error.report.status')}: ${httpStatus.value}`,
+    `${t('error.report.code')}: ${diagnosticCode.value}`,
+    `${t('error.report.reference')}: ${requestId.value ?? t('error.report.unavailable')}`,
+    `${t('error.report.timestamp')}: ${timestamp.value ?? t('error.report.unavailable')}`,
+    `${t('error.report.page')}: ${route.path}`,
     '',
-    'No password, token, stack trace, or private form data is included.',
+    t('error.report.redaction'),
   ].join('\n'));
   return `mailto:${SUPPORT_EMAIL}?${params.toString()}`;
 });
 
-const contactHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('ARNA support request')}`;
+const contactHref = computed(() => `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('error.contact.subject'))}`);
 
 function onBack(): void {
   const previous = window.history.state?.back;
@@ -142,60 +127,60 @@ function onAccessDeniedLauncher(): void {
     <ErrorShell v-if="variant === 'not-found'">
       <ErrorPage
         :status="404"
-        :status-label="errorNotFoundStatusLabel"
-        :title="errorNotFoundTitle"
-        :message="errorNotFoundMessage"
+        :status-label="labels.notFound.statusLabel"
+        :title="labels.notFound.title"
+        :message="labels.notFound.message"
         :code="diagnosticCode"
         :request-id="requestId"
         :timestamp="timestamp"
-        :actions="errorNotFoundActions"
-        :labels="errorNotFoundPageLabels"
+        :actions="labels.notFound.actions"
+        :labels="labels.notFound.pageLabels"
         @action="onNotFoundAction"
       />
-      <nav class="error-route-links" :aria-label="errorCommonActionLabels.navigation">
-        <button type="button" class="error-route-links__item" @click="onBack">{{ errorCommonActionLabels.back }}</button>
-        <a class="error-route-links__item" :href="reportHref">{{ errorCommonActionLabels.report }}</a>
-        <a class="error-route-links__item" :href="contactHref">{{ errorCommonActionLabels.contact }}</a>
+      <nav class="error-route-links" :aria-label="labels.commonActions.navigation">
+        <button type="button" class="error-route-links__item" @click="onBack">{{ labels.commonActions.back }}</button>
+        <a class="error-route-links__item" :href="reportHref">{{ labels.commonActions.report }}</a>
+        <a class="error-route-links__item" :href="contactHref">{{ labels.commonActions.contact }}</a>
       </nav>
     </ErrorShell>
 
     <ErrorShell v-else-if="variant === 'maintenance'">
       <ErrorPage
         :status="503"
-        :status-label="errorMaintenanceStatusLabel"
-        :title="errorMaintenanceTitle"
-        :message="errorMaintenanceMessage"
+        :status-label="labels.maintenance.statusLabel"
+        :title="labels.maintenance.title"
+        :message="labels.maintenance.message"
         :code="diagnosticCode"
         :request-id="requestId"
         :timestamp="timestamp"
-        :actions="errorMaintenanceActions"
-        :labels="errorMaintenancePageLabels"
+        :actions="labels.maintenance.actions"
+        :labels="labels.maintenance.pageLabels"
         @action="onMaintenanceAction"
       />
-      <nav class="error-route-links" :aria-label="errorCommonActionLabels.navigation">
-        <button type="button" class="error-route-links__item" @click="onBack">{{ errorCommonActionLabels.back }}</button>
-        <a class="error-route-links__item" :href="reportHref">{{ errorCommonActionLabels.report }}</a>
-        <a class="error-route-links__item" :href="contactHref">{{ errorCommonActionLabels.contact }}</a>
+      <nav class="error-route-links" :aria-label="labels.commonActions.navigation">
+        <button type="button" class="error-route-links__item" @click="onBack">{{ labels.commonActions.back }}</button>
+        <a class="error-route-links__item" :href="reportHref">{{ labels.commonActions.report }}</a>
+        <a class="error-route-links__item" :href="contactHref">{{ labels.commonActions.contact }}</a>
       </nav>
     </ErrorShell>
 
     <ErrorShell v-else-if="variant === 'server-error'">
       <ErrorPage
         :status="500"
-        :status-label="errorServerStatusLabel"
-        :title="errorServerTitle"
-        :message="errorServerMessage"
+        :status-label="labels.server.statusLabel"
+        :title="labels.server.title"
+        :message="labels.server.message"
         :code="diagnosticCode"
         :request-id="requestId"
         :timestamp="timestamp"
-        :actions="errorServerActions"
-        :labels="errorServerPageLabels"
+        :actions="labels.server.actions"
+        :labels="labels.server.pageLabels"
         @action="onServerErrorAction"
       />
-      <nav class="error-route-links" :aria-label="errorCommonActionLabels.navigation">
-        <button type="button" class="error-route-links__item" @click="onBack">{{ errorCommonActionLabels.back }}</button>
-        <a class="error-route-links__item" :href="reportHref">{{ errorCommonActionLabels.report }}</a>
-        <a class="error-route-links__item" :href="contactHref">{{ errorCommonActionLabels.contact }}</a>
+      <nav class="error-route-links" :aria-label="labels.commonActions.navigation">
+        <button type="button" class="error-route-links__item" @click="onBack">{{ labels.commonActions.back }}</button>
+        <a class="error-route-links__item" :href="reportHref">{{ labels.commonActions.report }}</a>
+        <a class="error-route-links__item" :href="contactHref">{{ labels.commonActions.contact }}</a>
       </nav>
     </ErrorShell>
 
@@ -205,13 +190,13 @@ function onAccessDeniedLauncher(): void {
         :from="accessDeniedFrom"
         :request-id="requestId"
         :timestamp="timestamp"
-        :labels="errorAccessDeniedLabels"
+        :labels="labels.accessDenied"
         @launcher="onAccessDeniedLauncher"
       />
-      <nav class="error-route-links" :aria-label="errorCommonActionLabels.navigation">
-        <button type="button" class="error-route-links__item" @click="onBack">{{ errorCommonActionLabels.back }}</button>
-        <a class="error-route-links__item" :href="reportHref">{{ errorCommonActionLabels.report }}</a>
-        <a class="error-route-links__item" :href="contactHref">{{ errorCommonActionLabels.contact }}</a>
+      <nav class="error-route-links" :aria-label="labels.commonActions.navigation">
+        <button type="button" class="error-route-links__item" @click="onBack">{{ labels.commonActions.back }}</button>
+        <a class="error-route-links__item" :href="reportHref">{{ labels.commonActions.report }}</a>
+        <a class="error-route-links__item" :href="contactHref">{{ labels.commonActions.contact }}</a>
       </nav>
     </ErrorShell>
   </PublicSiteLayout>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { LauncherApplication } from '@/stores/launcher';
-import { platformAccessLabels } from '@/router/launcher-labels';
+import { useTranslations } from '@/core/localization/useTranslations';
 import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
 const props = defineProps<{
@@ -10,11 +10,13 @@ const props = defineProps<{
   variant: 'header' | 'sidebar' | 'footer';
 }>();
 
+const { t } = useTranslations(() => props.locale);
+
 const copy = computed(() => ({
-  heading: platformAccessLabels.heading[props.locale],
-  trigger: platformAccessLabels.trigger[props.locale],
-  navigationSidebar: platformAccessLabels.navigationSidebar[props.locale],
-  navigationFooter: platformAccessLabels.navigationFooter[props.locale],
+  heading: t('platformAccess.heading'),
+  trigger: t('platformAccess.trigger'),
+  navigationSidebar: t('platformAccess.sidebar'),
+  navigationFooter: t('platformAccess.footer'),
 }));
 
 function destination(application: LauncherApplication): string | null {

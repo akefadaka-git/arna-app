@@ -310,17 +310,21 @@
 
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AuthLayout from '@/features/auth/AuthLayout';
 import VerifyEmailResend from '@/features/auth/VerifyEmailResend';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { verifyEmailResendLabels } from '@/router/auth-labels';
+import { createVerifyEmailResendLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const verifyEmailResendLabels = computed(() => createVerifyEmailResendLabels(t));
 
 // -----------------------------------------------------------------------------
 // Page title suffix

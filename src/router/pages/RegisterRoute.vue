@@ -417,17 +417,21 @@
 
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AuthLayout from '@/features/auth/AuthLayout';
 import RegisterForm from '@/features/auth/RegisterForm';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { registerFormLabels } from '@/router/auth-labels';
+import { createRegisterFormLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const registerFormLabels = computed(() => createRegisterFormLabels(t));
 
 // -----------------------------------------------------------------------------
 // Page title suffix

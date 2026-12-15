@@ -376,13 +376,16 @@ import { useRoute, useRouter } from 'vue-router';
 import AuthLayout from '@/features/auth/AuthLayout';
 import LoginForm from '@/features/auth/LoginForm';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { loginFormLabels } from '@/router/auth-labels';
+import { createLoginFormLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const route = useRoute();
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const loginFormLabels = computed(() => createLoginFormLabels(t));
 
 // -----------------------------------------------------------------------------
 // Session-expired detection

@@ -63,7 +63,7 @@
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
     "test:a3-4-notification-contract": "node --test tests/a3-4-notification-contract.test.mjs",
     "test:account-center-contract": "node --test tests/account-center-contract.test.mjs",
-    "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs",
+    "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs tests/auth-localization-contract.test.mjs",
     "audit:localization-strings": "node scripts/audit-localization-strings.mjs",
     "test:admin-operations-overview-contract": "node --test tests/admin-operations-overview-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",

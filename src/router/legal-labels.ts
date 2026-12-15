@@ -511,3 +511,53 @@ export const legalDocumentPageLabels: LegalDocumentPageLabels = {
   notFoundTitle: 'ሰነዱ አልተገኘም',
   notFoundMessage: 'ይህ ሕጋዊ ሰነድ አልተገኘም።',
 };
+
+import type { CoreMessageKey } from '@/core/localization/messages';
+
+type LegalMessage = (key: CoreMessageKey) => string;
+
+/** Create locale-aware Legal Center chrome; legal document body text is intentionally excluded. */
+export function createLegalCenterPageLabels(t: LegalMessage): LegalCenterPageLabels {
+  return {
+    pageTitle: t('legal.title'),
+    pageIntro: t('legal.intro'),
+    hubGroups: {
+      essential: t('legal.group.essential'),
+      additional: t('legal.group.additional'),
+    },
+    backToLoginLabel: t('legal.backLogin'),
+    backToPublicHomeLabel: t('legal.backHome'),
+  };
+}
+
+/** Create locale-aware legal-document viewer chrome without translating legal clauses. */
+export function createLegalDocumentPageLabels(t: LegalMessage): LegalDocumentPageLabels {
+  return {
+    metadataHeading: t('legal.metadata'),
+    metadataFields: {
+      version: t('legal.meta.version'),
+      status: t('legal.meta.status'),
+      effectiveDate: t('legal.meta.effectiveDate'),
+      lastModified: t('legal.meta.lastModified'),
+      firstPublished: t('legal.meta.firstPublished'),
+      approvedBy: t('legal.meta.approvedBy'),
+      approvalDate: t('legal.meta.approvalDate'),
+      owner: t('legal.meta.owner'),
+      previousVersion: t('legal.meta.previousVersion'),
+    },
+    statusValues: {
+      draft: t('legal.status.draft'),
+      approved: t('legal.status.approved'),
+      superseded: t('legal.status.superseded'),
+      archived: t('legal.status.archived'),
+    },
+    approvedNotice: t('legal.approvedNotice'),
+    tocHeading: t('legal.toc'),
+    tocAriaLabel: t('legal.tocLabel'),
+    versionHistoryHeading: t('legal.versionHistory'),
+    relatedDocumentsHeading: t('legal.related'),
+    backToLegalCenterLabel: t('legal.backCenter'),
+    notFoundTitle: t('legal.notFoundTitle'),
+    notFoundMessage: t('legal.notFoundMessage'),
+  };
+}

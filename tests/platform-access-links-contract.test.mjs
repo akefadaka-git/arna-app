@@ -30,7 +30,11 @@ test('platform destinations come only from active, ready, authorized launcher re
   assert.ok(destination.includes("host.endsWith('.maalearna.com.et')"));
   assert.ok(destination.includes("host === 'www.maalearna.com.et'"));
   assert.ok(destination.includes("host === 'api.maalearna.com.et'"));
-  assert.ok(links.includes('platformAccessLabels'));
+  assert.ok(links.includes('useTranslations'));
+  for (const key of ['platformAccess.heading', 'platformAccess.trigger', 'platformAccess.sidebar', 'platformAccess.footer']) {
+    assert.ok(links.includes(`t('${key}')`), `platform access must use shared key: ${key}`);
+  }
+  assert.doesNotMatch(links, /platformAccessLabels/);
 });
 
 test('public header blocks authenticated platform hosts from CMS navigation', () => {

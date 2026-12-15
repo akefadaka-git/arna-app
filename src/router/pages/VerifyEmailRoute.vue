@@ -354,17 +354,21 @@
 
 <script setup lang="ts">
 import PublicSiteLayout from '@/layouts/PublicSiteLayout.vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
 import AuthLayout from '@/features/auth/AuthLayout';
 import VerifyEmailPanel from '@/features/auth/VerifyEmailPanel';
 import PageTitle from '@/layouts/AppShell/PageTitle';
-import { verifyEmailPanelLabels } from '@/router/auth-labels';
+import { createVerifyEmailPanelLabels, useAuthTranslations } from '@/core/localization/authMessages';
 
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
 const router = useRouter();
+
+const { t } = useAuthTranslations();
+const verifyEmailPanelLabels = computed(() => createVerifyEmailPanelLabels(t));
 
 // -----------------------------------------------------------------------------
 // Page title suffix
