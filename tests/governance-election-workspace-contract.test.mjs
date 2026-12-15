@@ -178,6 +178,6 @@ test('authority evidence and lifecycle administration use current API contracts 
   assert.match(authorityPanel, /selectedVerifiedEvidence/);
   assert.match(authorityPanel, /reviewEvidence/);
   assert.match(authorityPanel, /verifyEvidence/);
-  assert.match(authorityPanel, /@refresh/);
+  assert.match(authorityPanel, /emit\('refresh'\)/);
   assert.doesNotMatch(authorityPanel, /online-voting|testing\/governance|mockElection/i);
 });
