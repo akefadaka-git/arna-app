@@ -128,8 +128,7 @@ watch(() => route.fullPath, () => { closeMenu(); });
       >
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
-            <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
+            <ShellNavigationLink :destination="navigationDestination(item)" :label="label(item.label)" tone="public" />
           </template>
         </nav>
         <slot v-else name="navigation" />
@@ -163,7 +162,6 @@ watch(() => route.fullPath, () => { closeMenu(); });
  .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto auto;gap:.65rem}
  .public-site-layout__header--corporate .public-site-layout__menu-toggle{display:grid}
  .public-site-layout__header--corporate .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:.5rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
- .public-site-layout__header--corporate .public-site-layout__links--open{display:flex}
  .public-site-layout__header--corporate .public-site-layout__configured-navigation{align-items:stretch;flex-direction:column;gap:0}
  .public-site-layout__header--corporate .public-site-layout__configured-navigation a{padding:.8rem .25rem;border-bottom:1px solid var(--arna-public-border-subtle)}
  .public-site-layout__header--corporate .public-site-layout__locale{align-self:flex-start}
