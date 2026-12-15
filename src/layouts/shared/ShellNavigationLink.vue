@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
+defineOptions({ inheritAttrs: false });
 
 withDefaults(defineProps<{
   label: string;
@@ -23,6 +24,7 @@ defineSlots<{ default?(): unknown }>();
     custom
   >
     <a
+      v-bind="$attrs"
       :href="resolvedHref"
       :aria-label="ariaLabel"
       :aria-current="isExactActive ? 'page' : undefined"
@@ -34,6 +36,7 @@ defineSlots<{ default?(): unknown }>();
   </RouterLink>
   <a
     v-else-if="href"
+    v-bind="$attrs"
     :href="href"
     :target="target"
     :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
