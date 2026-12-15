@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 import ShellAsideFrame from '@/layouts/shared/ShellAsideFrame.vue';
@@ -41,8 +41,8 @@ function isInternal(href: string): boolean {
       <section v-for="group in groups" :key="group.id">
         <h2 v-if="label(group.title)">{{ label(group.title) }}</h2>
         <template v-for="item in group.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)) && Boolean(publicHref(entry)))" :key="item.id">
-          <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
-          <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+          <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
+          <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
         </template>
       </section>
     </nav>
