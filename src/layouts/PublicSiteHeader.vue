@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
