@@ -411,7 +411,7 @@ for (const surface of allSurfaces) {
         await expect(page.getByTestId('user-menu-tenant')).toContainText('Maale Arna Share Company');
         await expect(panel).toContainText(locale === 'am' ? 'የተጠቃሚ መለያ' : 'Account');
         await expect(panel).toContainText(locale === 'am' ? 'ድርጅት' : 'Organization');
-        await expect(panel).toContainText(locale === 'am' ? 'ውጣ' : 'Log out');
+        await expect(panel).toContainText(locale === 'am' ? 'ውጣ' : 'Sign out');
 
         const panelBounds = await panel.boundingBox();
         expect(panelBounds).not.toBeNull();
