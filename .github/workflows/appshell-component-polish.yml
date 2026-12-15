@@ -1,0 +1,114 @@
+name: AppShell component polish verification
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/layouts/AppShell/AppSidebar/**"
+      - "src/layouts/PublicSiteMobileDrawer.vue"
+      - "tests/app-sidebar-popover-browser.spec.mjs"
+      - "tests/appshell-component-polish-contract.test.mjs"
+      - "tests/public-browser-contract.spec.mjs"
+      - "tests/fixtures/app-sidebar-popover.*"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/appshell-component-polish.yml"
+  push:
+    branches: ["feat/appshell-component-polish-*"]
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact commit SHA to verify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  focused-component-browser-tests:
+    name: Focused component and browser regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact target
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - name: Assert checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run focused component contract tests
+        run: |
+          npm run test:appshell-component-polish-contract
+          npm run test:app-shell-responsive-contract
+          npm run test:shared-navigation-contract
+      - name: Start authenticated shell fixture server
+        shell: bash
+        run: |
+          npx vite --mode workspace --host 127.0.0.1 --port 4175 --strictPort > "$RUNNER_TEMP/appshell-workspace-preview.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/appshell-workspace-preview.pid"
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html >/dev/null
+      - name: Test collapsed sidebar popover interactions
+        run: APP_SIDEBAR_POPOVER_URL=http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html npm run test:app-sidebar-popover-browser
+      - name: Start public-site fixture server
+        shell: bash
+        run: |
+          npx vite --mode public --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/appshell-public-preview.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/appshell-public-preview.pid"
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4173/ >/dev/null
+      - name: Test public drawer resizing, safe-area layout and dismissal
+        run: PUBLIC_SITE_URL=http://127.0.0.1:4173/ npm run test:public-browser
+      - name: Stop preview servers
+        if: always()
+        shell: bash
+        run: |
+          for pidfile in "$RUNNER_TEMP/appshell-workspace-preview.pid" "$RUNNER_TEMP/appshell-public-preview.pid"; do
+            if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
+          done
+
+  five-platform-build-gates:
+    name: Five-platform build gates
+    needs: focused-component-browser-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact target
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - name: Assert checked-out SHA
+        env:
+          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build Workspace, Portal, Admin, Finance and Public
+        run: npm run build:all
+      - name: Verify all five static build outputs
+        run: npm run verify:build
