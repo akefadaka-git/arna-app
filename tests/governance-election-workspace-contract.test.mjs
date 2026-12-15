@@ -55,7 +55,7 @@ test('election client binds reads and writes to verified governance API routes',
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
   assert.match(page, /blocked_unverified|not an approved statutory electorate/);
   assert.match(page, /ElectionAuthorityLifecyclePanel/);
-  assert.match(authorityPanel, /Production voting, counting and certification remain unavailable/);
+  assert.match(page, /Production voting, counting and certification remain unavailable/);
   assert.match(page, /Physical blank-ballot inventory and custody only/);
   assert.doesNotMatch(page, /castVote|submitBallot|OnlineVotingTestPanel|SyntheticOnlineVotingPanel/);
   assert.doesNotMatch(page, /api\.(post|patch|put|delete)\s*\(/);
