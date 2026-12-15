@@ -674,7 +674,6 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
             :class="{ 'is-active': isGroupActive(item) }"
             :aria-controls="groupToggleAriaControls(item.id)"
             :data-sidebar-group-id="item.id"
-            aria-haspopup="true"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
