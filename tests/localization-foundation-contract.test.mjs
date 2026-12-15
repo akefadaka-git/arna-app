@@ -84,6 +84,8 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(loans, /loanRepaymentFormLabels: LoanRepaymentFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanCollateralFormLabels: LoanCollateralFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanCollateralReleaseFormLabels: LoanCollateralReleaseFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanScheduleViewLabels: LoanScheduleViewLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanStatementViewLabels: LoanStatementViewLabels = createLocaleAwareLabels/);
   const objectBody = (source, declaration, closing) => {
     const declarationIndex = source.indexOf(declaration);
     assert.notEqual(declarationIndex, -1, `Missing registry declaration: ${declaration}`);
@@ -108,6 +110,8 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'export const loanRepaymentFormLabels:', '\n});'),
     objectBody(loans, 'export const loanCollateralFormLabels:', '\n});'),
     objectBody(loans, 'export const loanCollateralReleaseFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanScheduleViewLabels:', '\n});'),
+    objectBody(loans, 'export const loanStatementViewLabels:', '\n});'),
   ];
   const shareholderBodies = [
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),
