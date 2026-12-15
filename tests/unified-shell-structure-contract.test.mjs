@@ -82,3 +82,22 @@ test('authenticated and public headers and footers use the same semantic primiti
   assert.match(appFooter, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
   assert.match(publicFooter, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
 });
+
+test('public shell stays anonymous and excludes authenticated shell dependencies', async () => {
+  const sources = await Promise.all([
+    read('../src/layouts/PublicSiteLayout.vue'),
+    read('../src/layouts/PublicSiteHeader.vue'),
+    read('../src/layouts/PublicSiteSidebar.vue'),
+    read('../src/layouts/PublicSiteFooter.vue'),
+    read('../src/layouts/shared/ShellFrame.vue'),
+    read('../src/layouts/shared/ShellHeaderFrame.vue'),
+    read('../src/layouts/shared/ShellBodyFrame.vue'),
+    read('../src/layouts/shared/ShellAsideFrame.vue'),
+    read('../src/layouts/shared/ShellMainFrame.vue'),
+    read('../src/layouts/shared/ShellFooterFrame.vue'),
+  ]);
+  const publicSource = sources.join('\n');
+  assert.doesNotMatch(publicSource, /from ['"][^'"]*(?:stores\/auth|stores\/tenant|AppMobileDrawer|NotificationsCenter|UserMenu|TenantSwitcher|NotificationsBell)/);
+  assert.match(sources[1], /AUTHENTICATED_PLATFORM_HOSTS/);
+  assert.match(sources[1], /!isAuthenticatedPlatformLink\(publicHref\(item\)\)/);
+});
