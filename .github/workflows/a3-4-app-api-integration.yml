@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  API_CONTRACT_SHA: 60b8f5040cf3eb23ebc45d979e91da6ccf839a6a
+  API_CONTRACT_SHA: 882e116704c9cbac22670c63c4150a094cbeefd8
 
 jobs:
   app-api-contract:
