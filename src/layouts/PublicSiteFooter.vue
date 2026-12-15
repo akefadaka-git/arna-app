@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
 import ShellFooterFrame from '@/layouts/shared/ShellFooterFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -48,9 +48,9 @@ function isInternal(href: string): boolean {
       <a v-for="item in visibleSocialLinks" :key="item.id" :href="publicHref(item)" target="_blank" rel="noopener noreferrer" :aria-label="label(item.label)">{{ label(item.label) }}</a>
     </nav>
     <nav :aria-label="locale === 'am' ? 'የግርጌ አሰሳ' : 'Footer navigation'">
-      <RouterLink to="/legal">{{ locale === 'am' ? 'ሕጋዊ መረጃ' : 'Legal information' }}</RouterLink>
+      <ShellNavigationLink to="/legal" :label="locale === 'am' ? 'ሕጋዊ መረጃ' : 'Legal information'" tone="public" />
       <span aria-hidden="true">·</span>
-      <RouterLink to="/verify">{{ locale === 'am' ? 'ሰነድ ማረጋገጫ' : 'Document verification' }}</RouterLink>
+      <ShellNavigationLink to="/verify" :label="locale === 'am' ? 'ሰነድ ማረጋገጫ' : 'Document verification'" tone="public" />
     </nav>
     <AranaCopyright class="public-site-layout__copyright" :locale="locale" :override="label(copyright)" />
   </ShellFooterFrame>
