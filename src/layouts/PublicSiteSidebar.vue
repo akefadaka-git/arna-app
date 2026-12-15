@@ -3,6 +3,7 @@ import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 import ShellAsideFrame from '@/layouts/shared/ShellAsideFrame.vue';
+import { resolveShellNavigationLabel } from '@/layouts/shared/navigation';
 
 type SidebarGroup = {
   readonly id: string;
@@ -22,7 +23,7 @@ const props = withDefaults(defineProps<{
   groups: () => [],
 });
 function label(value: Partial<Record<CorporateLocale, string>> | undefined): string {
-  return value?.[props.locale] || '';
+  return resolveShellNavigationLabel(value ?? '', props.locale);
 }
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean {
