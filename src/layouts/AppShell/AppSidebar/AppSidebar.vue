@@ -88,11 +88,11 @@
  -----------------------------------------------------------------------------
  Collapsed mode (Freeze §18.2 — tablet)
  -----------------------------------------------------------------------------
- collapsed=true hides labels (icon-only) and does NOT render group
- children. The group button remains in the DOM but is a no-op; it is
- marked aria-disabled="true" and does not carry aria-expanded (see
- the template below). A future CR may add an icon-only group popover;
- not delivered here.
+ collapsed=true hides top-level labels (icon-only). Group buttons remain
+ interactive and open an anchored popover containing only the already
+ permission-filtered child links. The popover is dismissible by Escape,
+ outside pointer interaction, route selection, or unmount; Escape restores
+ focus to its trigger.
 
  -----------------------------------------------------------------------------
  Border ownership
@@ -168,13 +168,9 @@
      announce it. The shared link styles the is-active class
      for the visual indicator. Leaf links carry an explicit
      :focus-visible outline (matching the group toggle's ring).
-   - Groups use a <button>. In expanded mode the button carries
-     aria-expanded="true|false"; aria-controls references the nested
-     <ul>'s id only when that <ul> is rendered (the WAI-ARIA guidance
-     for controlled elements whose target may be absent). In collapsed
-     mode the button carries aria-disabled="true" and omits both
-     aria-expanded and aria-controls, because the toggle is a no-op
-     in that state.
+   - Groups use a <button>. aria-expanded reflects the disclosure state.
+     aria-controls references the expanded nested list or the collapsed
+     popover only while that controlled element is rendered.
    - Icons are decorative (no aria-label on BaseIcon); the label is
      the accessible name.
    - In collapsed mode, labels are hidden via CSS (display: none) and
@@ -591,7 +587,7 @@ function closeCollapsedPopover(restoreFocus = false): void {
 function onDocumentPointerDown(event: PointerEvent): void {
   if (!openCollapsedGroupId.value) return;
   const target = event.target;
-  if (target instanceof Node && !document.querySelector('[data-testid="app-sidebar-root"]')?.contains(target)) {
+  if (target instanceof Node && !Array.from(document.querySelectorAll('[data-testid="app-sidebar-root"]')).some((root) => root.contains(target))) {
     closeCollapsedPopover();
   }
 }
@@ -633,7 +629,7 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
         :key="item.id"
         class="app-sidebar__item"
         :data-item-id="item.id"
-        :data-expanded="isNavGroup(item) ? String(isGroupExpanded(item.id)) : undefined"
+        :data-expanded="isNavGroup(item) ? String(collapsed ? openCollapsedGroupId === item.id : isGroupExpanded(item.id)) : undefined"
         :data-testid="isNavGroup(item) ? 'app-sidebar-group' : 'app-sidebar-leaf'"
       >
         <!-- ============================================================
@@ -643,10 +639,11 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
           <button
             type="button"
             class="app-sidebar__group-toggle"
-             :aria-expanded="groupToggleAriaExpanded(item.id)"
+            :aria-expanded="groupToggleAriaExpanded(item.id)"
             :class="{ 'is-active': isGroupActive(item) }"
-             :aria-controls="groupToggleAriaControls(item.id)"
+            :aria-controls="groupToggleAriaControls(item.id)"
             :data-sidebar-group-id="item.id"
+            aria-haspopup="true"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
