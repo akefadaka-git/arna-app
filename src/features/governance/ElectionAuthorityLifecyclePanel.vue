@@ -32,14 +32,14 @@ successRecord:'የሥልጣን ማስረጃ ተጭኖ ለገለልተኛ ግም�
 statusPending:'ግምገማ በመጠባበቅ ላይ', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል'
 } : {
 title:'Authority evidence and lifecycle', intro:'Every consequential action is checked and persisted by the Governance API.', record:'Record authority instrument', recordHelp:'Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.',
-type:'Instrument type', reference:'Instrument reference', date:'Instrument date', document:'Published document', uploadRecord:'Upload and record', uploadPermission:'File upload and election management permissions are required to add an authority instrument.',
-register:'Evidence register', review:'Mark reviewed', reject:'Reject evidence', verify:'Verify authority', reviewReason:'Independent review rationale', verifyReason:'Verification rationale', recordedBy:'Recorded by', reviewed:'Reviewed', verified:'Verified', noEvidence:'No authority evidence has been recorded for this election.',
-lifecycle:'Election lifecycle transition', lifecycleHelp:'Transitions are version-checked, evidence-backed and subject to server-side legal and authority guards.', action:'Action', authorize:'Authorize election', schedule:'Schedule election', suspend:'Suspend election', resume:'Resume election', cancel:'Cancel election', archive:'Archive cancelled election',
-reason:'Reason', transitionDocument:'Transition evidence document', authorityVersion:'Authority version', ruleSetVersion:'Rule-set version', ruleSetSource:'Published rule-set source', authorityRequirement:'Requires a separately verified authority instrument and a published, versioned election rule-set source.',
-scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA timezone', submit:'Submit lifecycle transition', status:'Current status', version:'Current version', stale:'Stale versions are rejected; reload before retrying.', audit:'Lifecycle audit trail', noTransitions:'No lifecycle transitions recorded.',
-errPublished:'The uploaded document is not published. Publish it through File Management before using it as election evidence.', errRecord:'Authority evidence could not be recorded.', errReview:'Evidence review failed.', errVerify:'Authority verification failed.', errTransition:'Lifecycle transition failed. Refresh and check the current election version.',
-needReview:'Enter a review rationale of at least 10 characters.', needVerify:'Enter a verification rationale of at least 10 characters.', needTransition:'A transition requires a supporting published document and a reason of at least 5 characters.', needAuthorize:'Authorization requires verified authority evidence, a published rule-set document, and both version identifiers.', needSchedule:'Scheduling requires start/end times and an IANA timezone.',
-successRecord:'Authority evidence uploaded and recorded for independent review.', successReview:'Evidence review recorded.', successReject:'Evidence rejected with rationale.', successVerify:'Authority verified. The API revalidated the published document digest.', successTransition:'Election lifecycle transition persisted.',
+type:'Instrument type', reference:'Instrument reference', date:'Instrument date', document:'Published document', uploadRecord:'Upload and record', uploadPermission:'{{ t.uploadPermission }}',
+register:'Evidence register', review:'Mark reviewed', reject:'Reject evidence', verify:'Verify authority', reviewReason:'Independent review rationale', verifyReason:'Verification rationale', recordedBy:'Recorded by', reviewed:'Reviewed', verified:'Verified', noEvidence:'{{ t.noEvidence }}',
+lifecycle:'Election lifecycle transition', lifecycleHelp:'{{ t.lifecycleHelp }}', action:'Action', authorize:'Authorize election', schedule:'Schedule election', suspend:'Suspend election', resume:'Resume election', cancel:'Cancel election', archive:'Archive cancelled election',
+reason:'Reason', transitionDocument:'Transition evidence document', authorityVersion:'Authority version', ruleSetVersion:'Rule-set version', ruleSetSource:'Published rule-set source', authorityRequirement:'{{ t.authorityRequirement }}',
+scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA timezone', submit:'Submit lifecycle transition', status:'Current status', version:'Current version', stale:'Stale versions are rejected; reload before retrying.', audit:'Lifecycle audit trail', noTransitions:'{{ t.noTransitions }}',
+errPublished:t.value.errPublished, errRecord:t.value.errRecord, errReview:t.value.errReview, errVerify:t.value.errVerify, errTransition:t.value.errTransition,
+needReview:t.value.needReview, needVerify:t.value.needVerify, needTransition:t.value.needTransition, needAuthorize:t.value.needAuthorize, needSchedule:t.value.needSchedule,
+successRecord:t.value.successRecord, successReview:'Evidence review recorded.', successReject:'Evidence rejected with rationale.', successVerify:t.value.successVerify, successTransition:t.value.successTransition,
 statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected'
 });
 function statusLabel(status: string): string {
@@ -84,7 +84,7 @@ function sha256Hex(bytes: ArrayBuffer): Promise<string> {
 async function uploadAndDigest(file: File): Promise<{ id: number; digest: string }> {
   const digest = await sha256Hex(await file.arrayBuffer());
   const resource = await uploadFile(file);
-  if (resource.status !== 'published') throw new Error('The uploaded document is not published. Publish it through File Management before using it as election evidence.');
+  if (resource.status !== 'published') throw new Error(t.value.errPublished);
   return { id: resource.id, digest };
 }
 
@@ -102,48 +102,48 @@ async function recordEvidence(): Promise<void> {
     evidenceFile.value = null;
     instrumentReference.value = '';
     instrumentDate.value = '';
-    success.value = 'Authority evidence uploaded and recorded for independent review.';
+    success.value = t.value.successRecord;
     emit('refresh');
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Authority evidence could not be recorded.';
+    error.value = cause instanceof Error ? cause.message : t.value.errRecord;
   } finally { busy.value = false; }
 }
 
 async function reviewEvidence(item: ElectionAuthorityEvidence, decision: 'reviewed' | 'rejected'): Promise<void> {
   const reason = (reviewReasons.value[item.id] ?? '').trim();
-  if (reason.length < 10) { error.value = 'Enter a review rationale of at least 10 characters.'; return; }
+  if (reason.length < 10) { error.value = t.value.needReview; return; }
   busy.value = true; error.value = ''; success.value = '';
   try {
     await reviewElectionAuthorityEvidence(props.election.id, item.id, decision, reason);
-    success.value = decision === 'reviewed' ? 'Evidence review recorded.' : 'Evidence rejected with rationale.';
+    success.value = decision === 'reviewed' ? t.value.successReview : t.value.successReject;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : 'Evidence review failed.'; }
+  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errReview; }
   finally { busy.value = false; }
 }
 
 async function verifyEvidence(item: ElectionAuthorityEvidence): Promise<void> {
   const reason = (verificationReasons.value[item.id] ?? '').trim();
-  if (reason.length < 10) { error.value = 'Enter a verification rationale of at least 10 characters.'; return; }
+  if (reason.length < 10) { error.value = t.value.needVerify; return; }
   busy.value = true; error.value = ''; success.value = '';
   try {
     await verifyElectionAuthorityEvidence(props.election.id, item.id, reason);
-    success.value = 'Authority verified. The API revalidated the published document digest.';
+    success.value = t.value.successVerify;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : 'Authority verification failed.'; }
+  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errVerify; }
   finally { busy.value = false; }
 }
 
 async function transition(): Promise<void> {
   if (!lifecycleEvidenceFile.value || lifecycleReason.value.trim().length < 5) {
-    error.value = 'A transition requires a supporting published document and a reason of at least 5 characters.';
+    error.value = t.value.needTransition;
     return;
   }
   if (lifecycleAction.value === 'authorize' && (!selectedVerifiedEvidence.value || !ruleSetFile.value || !authorityVersion.value.trim() || !ruleSetVersion.value.trim())) {
-    error.value = 'Authorization requires verified authority evidence, a published rule-set document, and both version identifiers.';
+    error.value = t.value.needAuthorize;
     return;
   }
   if (lifecycleAction.value === 'schedule' && (!scheduleStart.value || !scheduleEnd.value || !timezone.value.trim())) {
-    error.value = 'Scheduling requires start/end times and an IANA timezone.';
+    error.value = t.value.needSchedule;
     return;
   }
   busy.value = true; error.value = ''; success.value = '';
@@ -179,9 +179,9 @@ async function transition(): Promise<void> {
     lifecycleReason.value = '';
     lifecycleEvidenceFile.value = null;
     ruleSetFile.value = null;
-    success.value = 'Election lifecycle transition persisted.';
+    success.value = t.value.successTransition;
     emit('refresh');
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : 'Lifecycle transition failed. Refresh and check the current election version.'; }
+  } catch (cause) { error.value = cause instanceof Error ? cause.message : t.value.errTransition; }
   finally { busy.value = false; }
 }
 </script>
@@ -189,7 +189,7 @@ async function transition(): Promise<void> {
 <template>
   <div class="authority-admin">
     <header class="section-heading">
-      <div><h3>Authority evidence and lifecycle</h3><p>Every consequential action is checked and persisted by the Governance API.</p></div>
+      <div><h3>{{ t.title }}</h3><p>{{ t.intro }}</p></div>
       <span class="version-pill">Election v{{ election.version }}</span>
     </header>
 
@@ -197,11 +197,11 @@ async function transition(): Promise<void> {
     <p v-if="success" class="feedback feedback-success" role="status">{{ success }}</p>
 
     <section class="admin-card">
-      <h4>Record authority instrument</h4>
-      <p>Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.</p>
+      <h4>{{ t.record }}</h4>
+      <p>{{ t.recordHelp }}</p>
       <PermissionGate :permission="['file.upload', 'governance.election.manage']" mode="all">
         <div class="form-grid">
-          <label>Instrument type
+          <label>{{ t.type }}
             <select v-model="instrumentType" class="field">
               <option value="general_assembly_resolution">General Assembly resolution</option>
               <option value="board_resolution">Board resolution</option>
@@ -209,89 +209,89 @@ async function transition(): Promise<void> {
               <option value="other">Other authoritative instrument</option>
             </select>
           </label>
-          <label>Instrument reference<input v-model="instrumentReference" class="field" maxlength="180" required></label>
-          <label>Instrument date<input v-model="instrumentDate" class="field" type="date"></label>
-          <label>Published document<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="evidenceFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
-          <button class="button button-primary" type="button" :disabled="busy || !evidenceFile || !instrumentReference.trim()" @click="recordEvidence">Upload and record</button>
+          <label>{{ t.reference }}<input v-model="instrumentReference" class="field" maxlength="180" required></label>
+          <label>{{ t.date }}<input v-model="instrumentDate" class="field" type="date"></label>
+          <label>{{ t.document }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="evidenceFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
+          <button class="button button-primary" type="button" :disabled="busy || !evidenceFile || !instrumentReference.trim()" @click="recordEvidence">{{ t.uploadRecord }}</button>
         </div>
-        <template #fallback><p class="muted">File upload and election management permissions are required to add an authority instrument.</p></template>
+        <template #fallback><p class="muted">{{ t.uploadPermission }}</p></template>
       </PermissionGate>
     </section>
 
     <section class="admin-card">
-      <h4>Evidence register · {{ evidence.length }}</h4>
+      <h4>{{ t.register }} · {{ evidence.length }}</h4>
       <article v-for="item in evidence" :key="item.id" class="evidence-row">
         <div class="evidence-heading">
           <div><strong>#{{ item.id }} · {{ item.instrument_type }}</strong><p>{{ item.instrument_reference }} · Document #{{ item.document_id }}</p><code>{{ item.content_sha256 }}</code></div>
-          <span class="status-pill" :class="'tone-' + (item.status === 'verified' ? 'positive' : item.status === 'rejected' ? 'negative' : 'warning')">{{ item.status }}</span>
+          <span class="status-pill" :class="'tone-' + (item.status === 'verified' ? 'positive' : item.status === 'rejected' ? 'negative' : 'warning')">{{ statusLabel(item.status) }}</span>
         </div>
-        <small>Recorded by #{{ item.recorded_by }} · Reviewed {{ item.reviewed_at || '—' }} · Verified {{ item.verified_at || '—' }}</small>
+        <small>{{ t.recordedBy }} #{{ item.recorded_by }} · {{ t.reviewed }} {{ item.reviewed_at || '—' }} · {{ t.verified }} {{ item.verified_at || '—' }}</small>
         <PermissionGate v-if="item.status === 'pending_review'" permission="governance.election.authority.review">
           <div class="form-grid">
-            <label>Independent review rationale<textarea v-model="reviewReasons[item.id]" class="field" rows="2" minlength="10" maxlength="4000"></textarea></label>
-            <button class="button button-primary" type="button" :disabled="busy || (reviewReasons[item.id] ?? '').trim().length < 10" @click="reviewEvidence(item, 'reviewed')">Mark reviewed</button>
-            <button class="button button-danger" type="button" :disabled="busy || (reviewReasons[item.id] ?? '').trim().length < 10" @click="reviewEvidence(item, 'rejected')">Reject evidence</button>
+            <label>{{ t.reviewReason }}<textarea v-model="reviewReasons[item.id]" class="field" rows="2" minlength="10" maxlength="4000"></textarea></label>
+            <button class="button button-primary" type="button" :disabled="busy || (reviewReasons[item.id] ?? '').trim().length < 10" @click="reviewEvidence(item, 'reviewed')">{{ t.review }}</button>
+            <button class="button button-danger" type="button" :disabled="busy || (reviewReasons[item.id] ?? '').trim().length < 10" @click="reviewEvidence(item, 'rejected')">{{ t.reject }}</button>
           </div>
         </PermissionGate>
         <PermissionGate v-if="item.status === 'reviewed'" permission="governance.election.authority.verify">
           <div class="form-grid">
-            <label>Verification rationale<textarea v-model="verificationReasons[item.id]" class="field" rows="2" minlength="10" maxlength="4000"></textarea></label>
-            <button class="button button-primary" type="button" :disabled="busy || (verificationReasons[item.id] ?? '').trim().length < 10" @click="verifyEvidence(item)">Verify authority</button>
+            <label>{{ t.verifyReason }}<textarea v-model="verificationReasons[item.id]" class="field" rows="2" minlength="10" maxlength="4000"></textarea></label>
+            <button class="button button-primary" type="button" :disabled="busy || (verificationReasons[item.id] ?? '').trim().length < 10" @click="verifyEvidence(item)">{{ t.verify }}</button>
           </div>
         </PermissionGate>
         <p v-if="item.review_reason" class="muted">Review: {{ item.review_reason }}</p>
         <p v-if="item.verification_reason" class="muted">Verification: {{ item.verification_reason }}</p>
       </article>
-      <p v-if="!evidence.length" class="muted">No authority evidence has been recorded for this election.</p>
+      <p v-if="!evidence.length" class="muted">{{ t.noEvidence }}</p>
     </section>
 
     <section class="admin-card">
-      <h4>Election lifecycle transition</h4>
-      <p>Transitions are version-checked, evidence-backed and subject to server-side legal and authority guards.</p>
+      <h4>{{ t.lifecycle }}</h4>
+      <p>{{ t.lifecycleHelp }}</p>
       <div class="form-grid">
-        <label>Action
+        <label>{{ t.action }}
           <select v-model="lifecycleAction" class="field">
-            <option value="authorize">Authorize election</option>
-            <option value="schedule">Schedule election</option>
-            <option value="suspend">Suspend election</option>
-            <option value="resume">Resume election</option>
-            <option value="cancel">Cancel election</option>
-            <option value="archive">Archive cancelled election</option>
+            <option value="authorize">{{ t.authorize }}</option>
+            <option value="schedule">{{ t.schedule }}</option>
+            <option value="suspend">{{ t.suspend }}</option>
+            <option value="resume">{{ t.resume }}</option>
+            <option value="cancel">{{ t.cancel }}</option>
+            <option value="archive">{{ t.archive }}</option>
           </select>
         </label>
-        <label>Reason<textarea v-model="lifecycleReason" class="field" rows="2" minlength="5" maxlength="2000" required></textarea></label>
-        <label>Transition evidence document<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="lifecycleEvidenceFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
+        <label>{{ t.reason }}<textarea v-model="lifecycleReason" class="field" rows="2" minlength="5" maxlength="2000" required></textarea></label>
+        <label>{{ t.transitionDocument }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="lifecycleEvidenceFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
       </div>
       <template v-if="lifecycleAction === 'authorize'">
-        <p class="muted">Requires a separately verified authority instrument and a published, versioned election rule-set source.</p>
+        <p class="muted">{{ t.authorityRequirement }}</p>
         <div class="form-grid">
-          <label>Authority version<input v-model="authorityVersion" class="field" maxlength="80"></label>
-          <label>Rule-set version<input v-model="ruleSetVersion" class="field" maxlength="80"></label>
-          <label>Published rule-set source<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="ruleSetFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
+          <label>{{ t.authorityVersion }}<input v-model="authorityVersion" class="field" maxlength="80"></label>
+          <label>{{ t.ruleSetVersion }}<input v-model="ruleSetVersion" class="field" maxlength="80"></label>
+          <label>{{ t.ruleSetSource }}<input class="field" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="ruleSetFile = ($event.target as HTMLInputElement).files?.[0] ?? null"></label>
         </div>
       </template>
       <template v-if="lifecycleAction === 'schedule'">
         <div class="form-grid">
-          <label>Scheduled start<input v-model="scheduleStart" class="field" type="datetime-local"></label>
-          <label>Scheduled end<input v-model="scheduleEnd" class="field" type="datetime-local"></label>
-          <label>IANA timezone<input v-model="timezone" class="field" placeholder="Africa/Addis_Ababa"></label>
+          <label>{{ t.scheduledStart }}<input v-model="scheduleStart" class="field" type="datetime-local"></label>
+          <label>{{ t.scheduledEnd }}<input v-model="scheduleEnd" class="field" type="datetime-local"></label>
+          <label>{{ t.timezone }}<input v-model="timezone" class="field" placeholder="Africa/Addis_Ababa"></label>
         </div>
       </template>
       <PermissionGate :permission="['governance.election.manage', lifecyclePermission]" mode="all">
-        <button class="button button-primary" type="button" :disabled="busy || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">Submit lifecycle transition</button>
+        <button class="button button-primary" type="button" :disabled="busy || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">{{ t.submit }}</button>
       </PermissionGate>
-      <p class="muted">Current status: {{ election.status }} · Current version: {{ election.version }}. Stale versions are rejected; reload before retrying.</p>
+      <p class="muted">{{ t.status }}: {{ statusLabel(election.status) }} · {{ t.version }}: {{ election.version }}. {{ t.stale }}</p>
     </section>
 
     <section class="admin-card">
-      <h4>Lifecycle audit trail · {{ transitions.length }}</h4>
+      <h4>{{ t.audit }} · {{ transitions.length }}</h4>
       <ol v-if="transitions.length" class="audit-list">
         <li v-for="event in transitions" :key="event.id">
           <strong>{{ event.action }} · {{ event.from_status || '—' }} → {{ event.to_status }}</strong>
           <p>{{ event.reason || '—' }}</p><small>{{ event.created_at }}</small>
         </li>
       </ol>
-      <p v-else class="muted">No lifecycle transitions recorded.</p>
+      <p v-else class="muted">{{ t.noTransitions }}</p>
     </section>
   </div>
 </template>
