@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "main",
-  "api_sha": "d230052925ae57aafb5918f2ef37fad130adfade",
+  "api_sha": "edb873d58c1b9057d332799445ef52e9a6db5e40",
   "policy": "For coordinated draft-PR validation, pin the exact API candidate SHA from akefadaka-git/arna-api PR #352. Board is granted Workspace, Launcher, Portal, Calendar, Governance and Board-specific Finance entry only; Administration, HR and ARNA AI application entry are excluded by the approved policy. After API acceptance and merge, update this file to the exact resulting main SHA and rerun the App/API pair gates. Never use a moving branch reference."
 }
