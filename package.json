@@ -93,6 +93,7 @@
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
+    "test:portal-login-redirect-contract": "node --test tests/portal-login-redirect-contract.test.mjs",
     "test:governance-election-authority-browser": "playwright test tests/governance-election-authority-browser.spec.mjs"
   },
   "dependencies": {
