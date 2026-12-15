@@ -147,6 +147,8 @@ jobs:
         run: npm run test:a4-component-risk-contract
       - name: Verify responsive App Shell layout and accessibility contracts
         run: npm run test:app-shell-responsive-contract
+      - name: Verify collapsed sidebar popover and public drawer safe-area contracts
+        run: npm run test:appshell-component-polish-contract
       - name: Verify unified public and authenticated shell structure contracts
         run: npm run test:unified-shell-structure-contract
       - name: Verify shared typed navigation, active routes, drawers and accessibility contracts
@@ -219,6 +221,10 @@ jobs:
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-shells.html >/dev/null
+          curl --fail --silent http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html >/dev/null
+
+          echo "Collapsed sidebar popover browser gate"
+          APP_SIDEBAR_POPOVER_URL=http://127.0.0.1:4175/tests/fixtures/app-sidebar-popover.html npm run test:app-sidebar-popover-browser
 
           echo "Host gate 1/5: Workspace shell"
           APP_SHELL_SURFACE=workspace APP_SHELLS_URL=http://127.0.0.1:4175/tests/fixtures/app-shells.html npm run test:app-shells-browser
