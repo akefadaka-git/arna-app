@@ -22,6 +22,8 @@ test('authenticated navigation extends shared metadata but keeps permission and 
   assert.match(sidebar, /passesPermissionCheck/);
   assert.match(sidebar, /passesRoleCheck/);
   assert.match(sidebar, /auth\.hasPermission/);
+  assert.match(sidebar, /function isGroupActive/);
+  assert.match(sidebar, /'is-active': isGroupActive\(item\)/);
 });
 
 test('desktop and authenticated mobile navigation render the same sidebar component', async () => {
@@ -38,6 +40,9 @@ test('desktop and authenticated mobile navigation render the same sidebar compon
 
 test('shared navigation link exposes exact active route semantics and keyboard focus styling', async () => {
   const link = await read('../src/layouts/shared/ShellNavigationLink.vue');
+  assert.match(link, /ShellNavigationDestination/);
+  assert.match(link, /destination\?\.kind === 'route'/);
+  assert.match(link, /destination\?\.kind === 'url'/);
   assert.match(link, /isExactActive/);
   assert.match(link, /aria-current/);
   assert.match(link, /is-active/);
@@ -52,6 +57,8 @@ test('public desktop navigation uses shared links and a native modal mobile draw
     read('../src/layouts/PublicSiteMobileDrawer.vue'),
   ]);
   assert.match(header, /ShellNavigationLink/);
+  assert.match(header, /ShellNavigationDestination/);
+  assert.match(header, /navigationDestination\(item\)/);
   assert.match(header, /PublicSiteMobileDrawer/);
   assert.match(header, /aria-controls="public-site-mobile-drawer"/);
   assert.match(drawer, /<dialog/);
@@ -59,6 +66,8 @@ test('public desktop navigation uses shared links and a native modal mobile draw
   assert.match(drawer, /@close="onNativeClose"/);
   assert.match(drawer, /@click="onDialogClick"/);
   assert.match(sidebar, /ShellNavigationLink/);
+  assert.match(sidebar, /ShellNavigationDestination/);
+  assert.match(sidebar, /navigationDestination\(item\)/);
   assert.match(sidebar, /resolveShellNavigationLabel/);
 });
 
