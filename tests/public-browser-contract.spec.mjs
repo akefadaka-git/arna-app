@@ -167,17 +167,17 @@ test.describe('ARNA public site browser contract', () => {
 
   test('provides labeled primary navigation and working public routes', async ({ page }) => {
     await page.goto(baseUrl);
-    const navigation = page.getByRole('navigation', { name: 'ዋና አሰሳ' });
+    const navigation = page.getByTestId('public-site-header').getByRole('navigation', { name: 'ዋና አሰሳ' });
     await expect(navigation).toBeVisible();
     await expect(navigation.getByRole('link').first()).toBeVisible();
 
     await page.goto(new URL('/verify', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Document verification' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('a[href="/verify"]')).toHaveAttribute('aria-current', 'page');
 
     await page.goto(new URL('/legal', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Legal information' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('a[href="/legal"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('loads a legal-document deep link and provides recovery to the legal center', async ({ page }) => {
@@ -254,7 +254,7 @@ test.describe('ARNA public site browser contract', () => {
     await expect(drawer).toBeHidden();
 
     await toggle.click();
-    const navigationLink = drawer.getByRole('link').first();
+    const navigationLink = drawer.getByRole('link').nth(1);
     await expect(navigationLink).toBeVisible();
     await navigationLink.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -443,7 +443,7 @@ test.describe('ARNA public site browser contract', () => {
   test('renders homepage navigation, CMS sections, feeds and engagement as separate modules', async ({ page }) => {
     await page.goto(baseUrl);
     await expect(page.getByTestId('public-site-layout')).toBeVisible();
-    await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
+    await expect(page.getByTestId('public-site-header').getByTestId('corporate-home-navigation')).toBeVisible();
     await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
     await expect(page.getByTestId('corporate-home-feeds')).toBeVisible();
     await expect(page.getByTestId('corporate-home-engagement')).toBeVisible();
