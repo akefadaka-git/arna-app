@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "main",
-  "api_sha": "9a33781712a0a749b017525950c6c72ccbcfd7a1",
-  "policy": "Pin the exact merged API main SHA. This Calendar candidate requires the governance:meeting authorization adapter merged by API PR #335; never use a moving branch reference as the tested revision."
+  "api_sha": "c1d83b0fb3c024d718aac1e58842cd996750a998",
+  "policy": "For coordinated draft-PR validation, pin the exact API candidate SHA from akefadaka-git/arna-api PR #348. Both paired workflows assert exact App and API SHAs and verify PR-head ancestry. After API acceptance and merge, update this file to the exact resulting main SHA and rerun the pair gate. Never use a moving branch reference."
 }

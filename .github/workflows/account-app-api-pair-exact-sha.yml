@@ -17,19 +17,26 @@ jobs:
       - name: Checkout exact App candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          # Pull-request workflows default to the synthetic merge ref. Use the
+          # actual PR head so the pair manifest records the candidate commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
       - name: Validate App SHA and pinned API SHA
         id: pair
         shell: bash
+        env:
+          EXPECTED_APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           APP_SHA="$(git rev-parse HEAD)"
           API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_APP_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$APP_SHA" == "$EXPECTED_APP_SHA" ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "Expected App SHA: $EXPECTED_APP_SHA"
+          echo "Checked-out App SHA: $APP_SHA"
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App candidate: $APP_SHA"
@@ -108,7 +115,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arna-account-app-api-pair-${{ github.sha }}
+          name: arna-account-app-api-pair-${{ steps.pair.outputs.app_sha }}
           path: artifacts/
           if-no-files-found: warn
           retention-days: 14
