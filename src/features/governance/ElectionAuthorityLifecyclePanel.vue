@@ -29,7 +29,7 @@ scheduledStart:'የታቀደ መጀመሪያ', scheduledEnd:'የታቀደ መጨ
 errPublished:'የተጫነው ሰነድ ገና አልታተመም።', errRecord:'የሥልጣን ማስረጃውን መመዝገብ አልተቻለም።', errReview:'የማስረጃ ግምገማ አልተሳካም።', errVerify:'የሥልጣን ማረጋገጫ አልተሳካም።', errTransition:'የሂደት ለውጡ አልተሳካም። የምርጫውን ስሪት ያድሱና ያረጋግጡ።',
 needReview:'ቢያንስ 10 ቁምፊ ያለው የግምገማ ምክንያት ያስገቡ።', needVerify:'ቢያንስ 10 ቁምፊ ያለው የማረጋገጫ ምክንያት ያስገቡ።', needTransition:'የለውጥ ሰነድና ቢያንስ 5 ቁምፊ ያለው ምክንያት ያስፈልጋል።', needAuthorize:'የተረጋገጠ የሥልጣን ማስረጃ፣ የታተመ የደንብ ሰነድና የስሪት መለያዎች ያስፈልጋሉ።', needSchedule:'የመጀመሪያ/መጨረሻ ሰዓትና የIANA የሰዓት ክልል ያስፈልጋሉ።',
 successRecord:'የሥልጣን ማስረጃ ተጭኖ ለገለልተኛ ግምገማ ተመዝግቧል።', successReview:'የማስረጃ ግምገማ ተመዝግቧል።', successReject:'ማስረጃው ውድቅ ተደርጓል።', successVerify:'የሥልጣን ማስረጃ ተረጋግጧል።', successTransition:'የምርጫ ሂደት ለውጡ ተመዝግቧል።',
-statusPending:'ግምገማ በመጠባበቅ ላይ', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል'
+statusPending:'ግምገማ በመጠባበቅ ላይ', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል', statusDraft:'ረቂቅ', statusScheduled:'መርሐ ግብር ተይዟል', statusSuspended:'ታግዷል', statusCancelled:'ተሰርዟል', statusArchived:'ወደ ማህደር ገብቷል', electionVersion:'የምርጫ ስሪት', reviewPrefix:'ግምገማ', verificationPrefix:'ማረጋገጫ', typeGeneral:'የጠቅላላ ጉባኤ ውሳኔ', typeBoard:'የቦርድ ውሳኔ', typeRegulatory:'የቁጥጥር ትዕዛዝ', typeOther:'ሌላ የሥልጣን ሰነድ'
 } : {
 title:'Authority evidence and lifecycle', intro:'Every consequential action is checked and persisted by the Governance API.', record:'Record authority instrument', recordHelp:'Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.',
 type:'Instrument type', reference:'Instrument reference', date:'Instrument date', document:'Published document', uploadRecord:'Upload and record', uploadPermission:'{{ t.uploadPermission }}',
@@ -40,10 +40,10 @@ scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA t
 errPublished:t.value.errPublished, errRecord:t.value.errRecord, errReview:t.value.errReview, errVerify:t.value.errVerify, errTransition:t.value.errTransition,
 needReview:t.value.needReview, needVerify:t.value.needVerify, needTransition:t.value.needTransition, needAuthorize:t.value.needAuthorize, needSchedule:t.value.needSchedule,
 successRecord:t.value.successRecord, successReview:'Evidence review recorded.', successReject:'Evidence rejected with rationale.', successVerify:t.value.successVerify, successTransition:t.value.successTransition,
-statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected'
+statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected', statusDraft:'Draft', statusScheduled:'Scheduled', statusSuspended:'Suspended', statusCancelled:'Cancelled', statusArchived:'Archived', electionVersion:'Election version', reviewPrefix:'Review', verificationPrefix:'Verification', typeGeneral:'General Assembly resolution', typeBoard:'Board resolution', typeRegulatory:'Regulatory order', typeOther:'Other authoritative instrument'
 });
 function statusLabel(status: string): string {
- return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected} as Record<string,string>)[status] ?? status;
+ return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected, draft:t.value.statusDraft, scheduled:t.value.statusScheduled, suspended:t.value.statusSuspended, cancelled:t.value.statusCancelled, archived:t.value.statusArchived} as Record<string,string>)[status] ?? status;\n}\nfunction instrumentLabel(type: string): string {\n return ({general_assembly_resolution:t.value.typeGeneral, board_resolution:t.value.typeBoard, regulatory_order:t.value.typeRegulatory, other:t.value.typeOther} as Record<string,string>)[type] ?? type;\n}\nfunction actionLabel(action: string): string {\n return ({authorize:t.value.authorize, schedule:t.value.schedule, suspend:t.value.suspend, resume:t.value.resume, cancel:t.value.cancel, archive:t.value.archive} as Record<string,string>)[action] ?? action;
 }
 
 const busy = ref(false);
@@ -190,7 +190,7 @@ async function transition(): Promise<void> {
   <div class="authority-admin">
     <header class="section-heading">
       <div><h3>{{ t.title }}</h3><p>{{ t.intro }}</p></div>
-      <span class="version-pill">Election v{{ election.version }}</span>
+      <span class="version-pill">{{ t.electionVersion }} {{ election.version }}</span>
     </header>
 
     <p v-if="error" class="feedback feedback-error" role="alert">{{ error }}</p>
@@ -222,7 +222,7 @@ async function transition(): Promise<void> {
       <h4>{{ t.register }} · {{ evidence.length }}</h4>
       <article v-for="item in evidence" :key="item.id" class="evidence-row">
         <div class="evidence-heading">
-          <div><strong>#{{ item.id }} · {{ item.instrument_type }}</strong><p>{{ item.instrument_reference }} · Document #{{ item.document_id }}</p><code>{{ item.content_sha256 }}</code></div>
+          <div><strong>#{{ item.id }} · {{ instrumentLabel(item.instrument_type) }}</strong><p>{{ item.instrument_reference }} · Document #{{ item.document_id }}</p><code>{{ item.content_sha256 }}</code></div>
           <span class="status-pill" :class="'tone-' + (item.status === 'verified' ? 'positive' : item.status === 'rejected' ? 'negative' : 'warning')">{{ statusLabel(item.status) }}</span>
         </div>
         <small>{{ t.recordedBy }} #{{ item.recorded_by }} · {{ t.reviewed }} {{ item.reviewed_at || '—' }} · {{ t.verified }} {{ item.verified_at || '—' }}</small>
@@ -239,8 +239,8 @@ async function transition(): Promise<void> {
             <button class="button button-primary" type="button" :disabled="busy || (verificationReasons[item.id] ?? '').trim().length < 10" @click="verifyEvidence(item)">{{ t.verify }}</button>
           </div>
         </PermissionGate>
-        <p v-if="item.review_reason" class="muted">Review: {{ item.review_reason }}</p>
-        <p v-if="item.verification_reason" class="muted">Verification: {{ item.verification_reason }}</p>
+        <p v-if="item.review_reason" class="muted"">{{ t.reviewPrefix }}: {{ item.review_reason }}</p>
+        <p v-if="item.verification_reason" class="muted"">{{ t.verificationPrefix }}: {{ item.verification_reason }}</p>
       </article>
       <p v-if="!evidence.length" class="muted">{{ t.noEvidence }}</p>
     </section>
@@ -287,7 +287,7 @@ async function transition(): Promise<void> {
       <h4>{{ t.audit }} · {{ transitions.length }}</h4>
       <ol v-if="transitions.length" class="audit-list">
         <li v-for="event in transitions" :key="event.id">
-          <strong>{{ event.action }} · {{ event.from_status || '—' }} → {{ event.to_status }}</strong>
+          <strong>{{ actionLabel(event.action) }} · {{ statusLabel(event.from_status || '') || '—' }} → {{ statusLabel(event.to_status) }}</strong>
           <p>{{ event.reason || '—' }}</p><small>{{ event.created_at }}</small>
         </li>
       </ol>
