@@ -63,7 +63,7 @@ test('Admin modules use page permissions while Shareholder Portal retains its ap
   assert.match(guards, /record\.meta\.applicationAccess/);
   assert.match(adminRoutes, /meta: \{ requiresAuth: true \}/);
   assert.doesNotMatch(adminRoutes, /applicationAccess: 'app\.admin\.access'/);
-  assert.match(adminRoutes, /permission: 'audit\.view'/);
+  assert.match(adminRoutes, /permission: \['audit\.view', 'security-event\.view'\]/);
   assert.match(adminRoutes, /permission: 'platform\.applications\.read'/);
   assert.match(portalRoutes, /applicationAccess: 'app\.portal\.access'/);
 });
