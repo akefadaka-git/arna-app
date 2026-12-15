@@ -130,9 +130,11 @@ async function load(): Promise<void> {
     const contributorRequest = api.get<PublishedContributorContent[]>('/api/public/content', {
       params: { per_page: 3 },
     }).then((items) => {
+      if (requestVersion !== homeRequestVersion) return;
       contributorContent.value = items;
       contributorContentFailed.value = false;
     }).catch(() => {
+      if (requestVersion !== homeRequestVersion) return;
       contributorContent.value = [];
       contributorContentFailed.value = true;
     });
