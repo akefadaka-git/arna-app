@@ -298,7 +298,7 @@ let __arnaSidebarIdCounter = 0;
 </script>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -442,13 +442,18 @@ const filteredItems = computed<
 // Group expansion state (local, not persisted)
 // -----------------------------------------------------------------------------
 const expandedGroups = ref<Set<string>>(new Set());
+const openCollapsedGroupId = ref<string | null>(null);
 
 function isGroupExpanded(id: string): boolean {
   return expandedGroups.value.has(id);
 }
 
 function toggleGroup(id: string): void {
-  if (props.collapsed) return; // no-op in collapsed mode
+  if (props.collapsed) {
+    openCollapsedGroupId.value = openCollapsedGroupId.value === id ? null : id;
+    return;
+  }
+  openCollapsedGroupId.value = null;
   const next = new Set(expandedGroups.value);
   if (next.has(id)) {
     next.delete(id);
@@ -554,20 +559,61 @@ function leafAriaLabel(label: string): string | undefined {
  * present element, so it is emitted only when that condition holds.
  * See the file header comment §"Accessibility".
  */
-function groupToggleAriaExpanded(groupId: string): 'true' | 'false' | undefined {
-  if (props.collapsed) return undefined;
-  return isGroupExpanded(groupId) ? 'true' : 'false';
+function groupToggleAriaExpanded(groupId: string): 'true' | 'false' {
+  return props.collapsed
+    ? String(openCollapsedGroupId.value === groupId) as 'true' | 'false'
+    : String(isGroupExpanded(groupId)) as 'true' | 'false';
 }
 
 function groupToggleAriaControls(groupId: string): string | undefined {
-  if (props.collapsed) return undefined;
+  if (props.collapsed) return openCollapsedGroupId.value === groupId ? collapsedGroupPopoverId(groupId) : undefined;
   if (!isGroupExpanded(groupId)) return undefined;
   return groupListId(groupId);
 }
 
-function groupToggleAriaDisabled(): 'true' | undefined {
-  return props.collapsed ? 'true' : undefined;
+function collapsedGroupPopoverId(groupId: string): string {
+  return `${groupListIdPrefix}-${groupId}-popover`;
 }
+
+function closeCollapsedPopover(restoreFocus = false): void {
+  const id = openCollapsedGroupId.value;
+  if (!id) return;
+  openCollapsedGroupId.value = null;
+  if (restoreFocus) {
+    requestAnimationFrame(() => {
+      const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sidebar-group-id]'))
+        .find((element) => element.dataset.sidebarGroupId === id);
+      trigger?.focus();
+    });
+  }
+}
+
+function onDocumentPointerDown(event: PointerEvent): void {
+  if (!openCollapsedGroupId.value) return;
+  const target = event.target;
+  if (target instanceof Node && !document.querySelector('[data-testid="app-sidebar-root"]')?.contains(target)) {
+    closeCollapsedPopover();
+  }
+}
+
+function onDocumentKeyDown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape' || !openCollapsedGroupId.value) return;
+  event.preventDefault();
+  closeCollapsedPopover(true);
+}
+
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocumentPointerDown);
+  document.addEventListener('keydown', onDocumentKeyDown);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocumentPointerDown);
+  document.removeEventListener('keydown', onDocumentKeyDown);
+});
+watch(() => props.collapsed, (collapsed) => {
+  if (!collapsed) openCollapsedGroupId.value = null;
+});
+watch(() => route.fullPath, () => closeCollapsedPopover());
 </script>
 
 <template>
@@ -597,10 +643,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
           <button
             type="button"
             class="app-sidebar__group-toggle"
-            :aria-expanded="groupToggleAriaExpanded(item.id)"
+             :aria-expanded="groupToggleAriaExpanded(item.id)"
             :class="{ 'is-active': isGroupActive(item) }"
-            :aria-controls="groupToggleAriaControls(item.id)"
-            :aria-disabled="groupToggleAriaDisabled()"
+             :aria-controls="groupToggleAriaControls(item.id)"
+            :data-sidebar-group-id="item.id"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
@@ -620,6 +666,31 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               class="app-sidebar__group-chevron"
             />
           </button>
+
+          <div
+            v-if="collapsed && openCollapsedGroupId === item.id"
+            :id="collapsedGroupPopoverId(item.id)"
+            class="app-sidebar__group-popover"
+            data-testid="app-sidebar-group-popover"
+            @keydown.esc.stop.prevent="closeCollapsedPopover(true)"
+          >
+            <span class="app-sidebar__group-popover-title">{{ localizedLabel(item) }}</span>
+            <ul class="app-sidebar__group-popover-list">
+              <li v-for="child in item.visibleChildren" :key="child.id" class="app-sidebar__leaf">
+                <ShellNavigationLink
+                  class="app-sidebar__link"
+                  :to="child.to"
+                  :label="localizedLabel(child)"
+                  :aria-label="localizedLabel(child)"
+                  data-testid="app-sidebar-popover-link"
+                  @click="closeCollapsedPopover()"
+                >
+                  <BaseIcon v-if="child.icon" :name="iconName(child.icon)" size="sm" class="app-sidebar__icon" />
+                  <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
+                </ShellNavigationLink>
+              </li>
+            </ul>
+          </div>
 
           <ul
             v-if="!collapsed && isGroupExpanded(item.id)"
@@ -906,9 +977,35 @@ function groupToggleAriaDisabled(): 'true' | undefined {
   cursor: default;
 }
 
-.app-sidebar[data-collapsed='true'] .app-sidebar__group-toggle:hover {
+ .app-sidebar[data-collapsed='true'] .app-sidebar__group-toggle:hover {
   background-color: transparent;
 }
+.app-sidebar__group-popover {
+  position: absolute;
+  z-index: 60;
+  inset-block-start: 0;
+  inset-inline-start: calc(100% + var(--arna-space-2));
+  width: min(18rem, calc(100vw - 5rem));
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  padding: var(--arna-space-3);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-lg);
+  background: var(--arna-color-surface-raised);
+  color: var(--arna-color-text-primary);
+  box-shadow: var(--arna-shadow-lg, 0 12px 32px rgb(0 0 0 / 18%));
+}
+.app-sidebar__group-popover-title {
+  display: block;
+  padding: var(--arna-space-2) var(--arna-space-3);
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+}
+.app-sidebar__group-popover-list { display: flex; flex-direction: column; gap: var(--arna-space-1); margin: 0; padding: 0; list-style: none; }
+.app-sidebar__group-popover .app-sidebar__link { justify-content: flex-start; min-height: 44px; padding-inline: var(--arna-space-3); }
+.app-sidebar__group-popover .app-sidebar__label { display: inline; overflow-wrap: anywhere; }
+.app-sidebar__group-popover .app-sidebar__link:hover { transform: none; }
 
 /* ============================================================================
    Reduced motion
