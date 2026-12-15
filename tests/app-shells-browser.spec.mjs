@@ -376,3 +376,58 @@ for (const surface of surfaces) {
     await expect(toggle).toBeFocused();
   });
 }
+
+
+for (const surface of allSurfaces) {
+  test(`authenticated ${surface.label} account dropdown renders identity and tenant in Amharic and English`, async ({ page }) => {
+    const screenshotDirectory = `artifacts/account-menu-review/${surface.key}`;
+    mkdirSync(screenshotDirectory, { recursive: true });
+    await page.route('**/api/locale', async (route) => {
+      const payload = route.request().postDataJSON();
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: { locale: payload.locale } }),
+      });
+    });
+
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 960 }]) {
+      await page.setViewportSize(viewport);
+      await page.goto(`${baseUrl}?surface=${surface.key}`);
+      await expect(page.getByTestId('app-shell-root')).toBeVisible();
+      const languageToggle = page.getByTestId('language-selector-toggle');
+
+      for (const locale of ['am', 'en']) {
+        const activeLocale = (await languageToggle.textContent())?.trim() === 'AM' ? 'am' : 'en';
+        if (activeLocale !== locale) await languageToggle.click();
+        await expect(languageToggle).toHaveText(locale === 'am' ? 'AM' : 'EN');
+
+        const trigger = page.getByTestId('user-menu-trigger');
+        await expect(trigger).toBeVisible();
+        await trigger.click();
+        const panel = page.getByTestId('dropdown-menu-panel').filter({ visible: true });
+        await expect(panel).toBeVisible();
+        await expect(page.getByTestId('user-menu-identity')).toBeVisible();
+        await expect(page.getByTestId('user-menu-tenant')).toContainText('Maale Arna Share Company');
+        await expect(panel).toContainText(locale === 'am' ? 'የተጠቃሚ መለያ' : 'Account');
+        await expect(panel).toContainText(locale === 'am' ? 'ድርጅት' : 'Organization');
+        await expect(panel).toContainText(locale === 'am' ? 'ውጣ' : 'Log out');
+
+        const panelBounds = await panel.boundingBox();
+        expect(panelBounds).not.toBeNull();
+        expect(panelBounds.x).toBeGreaterThanOrEqual(0);
+        expect(panelBounds.x + panelBounds.width).toBeLessThanOrEqual(viewport.width + 1);
+        await page.evaluate(async () => {
+          await Promise.all(Array.from(document.images).map((image) => image.decode().catch(() => undefined)));
+          await document.fonts.ready;
+        });
+        await page.screenshot({
+          path: `${screenshotDirectory}/${locale}-${viewport.width}.png`,
+          fullPage: true,
+        });
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+      }
+    }
+  });
+}
