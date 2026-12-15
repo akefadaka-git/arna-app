@@ -297,7 +297,8 @@ let __arnaSidebarIdCounter = 0;
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import { useAppTranslations } from '@/core/localization/useTranslations';
@@ -618,9 +619,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               :data-item-id="child.id"
               data-testid="app-sidebar-leaf"
             >
-              <RouterLink
+              <ShellNavigationLink
                 class="app-sidebar__link"
                 :to="child.to"
+                :label="localizedLabel(child)"
                 :aria-label="leafAriaLabel(localizedLabel(child))"
                 data-testid="app-sidebar-leaf-link"
               >
@@ -632,7 +634,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
                   data-testid="app-sidebar-icon"
                 />
                 <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
-              </RouterLink>
+              </ShellNavigationLink>
             </li>
           </ul>
         </template>
@@ -641,9 +643,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
              Leaf
              ============================================================ -->
         <template v-else>
-          <RouterLink
+          <ShellNavigationLink
             class="app-sidebar__link"
             :to="item.to"
+            :label="localizedLabel(item)"
             :aria-label="leafAriaLabel(localizedLabel(item))"
             data-testid="app-sidebar-leaf-link"
           >
@@ -654,8 +657,8 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
             />
-            <span class="app-sidebar__label">{{ item.label }}</span>
-          </RouterLink>
+            <span class="app-sidebar__label">{{ localizedLabel(item) }}</span>
+          </ShellNavigationLink>
         </template>
       </li>
     </ul>
