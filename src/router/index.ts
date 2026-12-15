@@ -387,7 +387,7 @@ export function createAppRouter(scope: AppScope): Router {
    * See guards.ts for the guard's rules and for the reasoning behind
    * the 401-vs-403 distinction.
    */
-  installAuthGuards(router);
+  installAuthGuards(router, scope === 'portal' ? '/' : '/launcher');
 
   return router;
 }
