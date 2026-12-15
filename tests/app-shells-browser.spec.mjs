@@ -417,6 +417,10 @@ for (const surface of allSurfaces) {
         // while preserving the controlled dropdown's open state.
         await trigger.evaluate((element) => element.blur());
         await expect(trigger).not.toBeFocused();
+        const accountTooltip = page.locator('.app-shell__header-tooltip--account');
+        await expect.poll(() => accountTooltip.evaluate((element) =>
+          getComputedStyle(element, '::after').opacity,
+        )).toBe('0');
         await expect(panel).toBeVisible();
         await expect(page.getByTestId('user-menu-identity')).toBeVisible();
         await expect(page.getByTestId('user-menu-tenant')).toContainText('Maale Arna Share Company');
