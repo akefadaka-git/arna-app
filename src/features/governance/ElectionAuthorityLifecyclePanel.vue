@@ -209,10 +209,10 @@ async function transition(): Promise<void> {
         <div class="form-grid">
           <label>{{ t.type }}
             <select v-model="instrumentType" class="field">
-              <option value="general_assembly_resolution">General Assembly resolution</option>
-              <option value="board_resolution">Board resolution</option>
-              <option value="regulatory_order">Regulatory order</option>
-              <option value="other">Other authoritative instrument</option>
+              <option value="general_assembly_resolution">{{ t.typeGeneral }}</option>
+              <option value="board_resolution">{{ t.typeBoard }}</option>
+              <option value="regulatory_order">{{ t.typeRegulatory }}</option>
+              <option value="other">{{ t.typeOther }}</option>
             </select>
           </label>
           <label>{{ t.reference }}<input v-model="instrumentReference" class="field" maxlength="180" required></label>
