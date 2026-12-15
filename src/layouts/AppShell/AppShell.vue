@@ -422,6 +422,9 @@ import { saveLocalePreference } from '@/features/locale/api';
 
 import SkipToContent from '@/layouts/AppShell/SkipToContent';
 import ShellFrame from '@/layouts/shared/ShellFrame.vue';
+import ShellBodyFrame from '@/layouts/shared/ShellBodyFrame.vue';
+import ShellAsideFrame from '@/layouts/shared/ShellAsideFrame.vue';
+import ShellMainFrame from '@/layouts/shared/ShellMainFrame.vue';
 import MaintenanceBanner from '@/layouts/AppShell/MaintenanceBanner';
 import AppHeader from '@/layouts/AppShell/AppHeader';
 import AppHeaderNavigation from '@/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue';
@@ -806,14 +809,16 @@ function onMaintenanceDismiss(): void {
     <!-- ============================================================
          Body: sidebar + main
          ============================================================ -->
-    <div
+    <ShellBodyFrame
       class="app-shell__body"
       data-testid="app-shell-body"
+      sidebar-position="start"
     >
+      <template #sidebar>
       <!-- ==========================================================
            Aside (sidebar + calendar)
            ========================================================== -->
-      <aside
+      <ShellAsideFrame
         class="app-shell__aside"
         data-testid="app-shell-aside"
       >
@@ -832,12 +837,13 @@ function onMaintenanceDismiss(): void {
           <CalendarPreferenceControl />
           <CalendarContext />
         </div>
-      </aside>
+      </ShellAsideFrame>
+      </template>
 
       <!-- ==========================================================
            Main (page content)
            ========================================================== -->
-      <main
+      <ShellMainFrame
         :id="skipToContentTargetId"
         class="app-shell__main"
         tabindex="-1"
@@ -849,8 +855,8 @@ function onMaintenanceDismiss(): void {
         >
           <slot />
         </div>
-      </main>
-    </div>
+      </ShellMainFrame>
+    </ShellBodyFrame>
 
     <NotificationsCenter
       :open="isNotificationsOpen"
