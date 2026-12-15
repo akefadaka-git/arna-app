@@ -45,7 +45,7 @@ test('known authenticated applications use their identity artwork without changi
   assert.match(tile, /isAuthenticatedApplicationIdentity\(candidate\)/);
   assert.match(tile, /:src="identity\.icon"/);
   assert.match(tile, /props\.application\.is_active && props\.application\.is_frontend_ready/);
-  assert.match(tile, /https:\/\//);
+  assert.match(tile, /resolvePlatformApplicationDestination\(props\.application\.domain\)/);
   assert.match(identities, /public:[\s\S]*?access: 'public'/);
   assert.match(identities, /export function isAuthenticatedApplicationIdentity/);
 });
