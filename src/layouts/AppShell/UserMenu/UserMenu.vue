@@ -367,8 +367,8 @@ const tenant = computed(() => {
   return tenantStore.availableTenants.find((item) => item.id === tenantId) ?? null;
 });
 const identityLabels = computed(() => locale.value === 'am'
-  ? { account: 'የተጠቃሚ መለያ', organization: 'ድርጅት', current: 'አሁን የተመረጠ' }
-  : { account: 'Account', organization: 'Organization', current: 'Current' });
+  ? { account: 'የተጠቃሚ መለያ', organization: 'ድርጅት', current: 'አሁን የተመረጠ', identity: 'የመለያ መረጃ' }
+  : { account: 'Account', organization: 'Organization', current: 'Current', identity: 'Account identity' });
 const triggerTitle = computed(() =>
   displayEmail.value ? `${displayName.value} · ${displayEmail.value}` : displayName.value,
 );
@@ -479,7 +479,7 @@ function onMenuSelect(key: string): void {
       @select="onMenuSelect"
     >
       <template #header>
-        <div class="user-menu__identity" data-testid="user-menu-identity">
+        <div class="user-menu__identity" role="group" :aria-label="identityLabels.identity" data-testid="user-menu-identity">
           <div class="user-menu__identity-main">
             <BaseAvatar :name="displayName" :alt="displayName" size="lg" />
             <div class="user-menu__identity-copy">
