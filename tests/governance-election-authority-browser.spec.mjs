@@ -29,6 +29,7 @@ function captureApi(page){
 }
 
 test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
+ test.use({timezoneId:'UTC'});
  test('renders complete authority/lifecycle controls in Amharic and English',async({page})=>{
   await mount(page,'?lang=am');
   await expect(page.getByRole('heading',{name:'የሥልጣን ማስረጃና የምርጫ ሂደት'})).toBeVisible();
@@ -74,7 +75,7 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
   await page.getByLabel('Scheduled end').fill('2027-01-10T17:00');
   await page.getByRole('button',{name:'Submit lifecycle transition'}).click();
   await expect.poll(()=>captured.transition).not.toBeNull();
-  expect(captured.transition).toMatchObject({action:'schedule',expected_version:7,reason:'Schedule approved by the authorized board.',schedule:{timezone:'Africa/Addis_Ababa'}});
+  expect(captured.transition).toMatchObject({action:'schedule',expected_version:7,reason:'Schedule approved by the authorized board.',schedule:{timezone:'Africa/Addis_Ababa',scheduled_start_at:'2027-01-10T06:00:00.000Z',scheduled_end_at:'2027-01-10T14:00:00.000Z'}});
   expect(captured.transition.evidence_references[0]).toMatch(/^file:501:[a-f0-9]{64}$/);
   await page.route('**/api/governance/elections/41/transitions',async route=>route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({success:false,message:'Election version conflict. Refresh the election before retrying.'})}));
   await page.getByLabel('Reason').fill('Retry after a stale version conflict.');
