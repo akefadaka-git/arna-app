@@ -30,7 +30,6 @@ const route = useRoute();
 const slots = useSlots();
 const menuOpen = ref(false);
 const menuToggleRef = ref<HTMLButtonElement | null>(null);
-const navigationPanelRef = ref<HTMLDivElement | null>(null);
 const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
@@ -101,7 +100,7 @@ watch(() => route.fullPath, () => { closeMenu(); });
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links">
+      <div id="public-site-navigation-panel" class="public-site-layout__links">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
@@ -110,8 +109,8 @@ watch(() => route.fullPath, () => { closeMenu(); });
         </nav>
         <slot v-else name="navigation" />
         <nav v-if="!corporate && !visibleLinks.length && !slots.navigation" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
-          <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
-          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+          <ShellNavigationLink to="/verify" :label="copy.verification" tone="public" />
+          <ShellNavigationLink to="/legal" :label="copy.legal" tone="public" />
         </nav>
       </div>
       <PublicSiteMobileDrawer
