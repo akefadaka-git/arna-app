@@ -90,7 +90,7 @@ onMounted(async () => {
       :social-links="layoutConfig?.footer.social_links ?? []"
       :show-social="layoutConfig?.footer.show_social === true"
     />
-  </div>
+  </ShellFrame>
 </template>
 
 <style scoped>
