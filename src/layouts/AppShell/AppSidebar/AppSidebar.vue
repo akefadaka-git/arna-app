@@ -202,7 +202,9 @@ export type NavPermissionMode = 'any' | 'all';
 /**
  * A navigation leaf — a single routable item.
  */
-export interface NavLeaf {
+import type { ShellNavigationMetadata } from '@/layouts/shared/navigation';
+
+export interface NavLeaf extends ShellNavigationMetadata {
   readonly id: string;
   readonly label: string;
   /**
@@ -239,7 +241,7 @@ export interface NavLeaf {
 /**
  * A navigation group — a non-navigating container of leaves.
  */
-export interface NavGroup {
+export interface NavGroup extends ShellNavigationMetadata {
   readonly id: string;
   readonly label: string;
   /**
