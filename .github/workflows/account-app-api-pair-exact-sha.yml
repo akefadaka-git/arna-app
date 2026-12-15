@@ -17,7 +17,7 @@ jobs:
       - name: Checkout exact App candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -27,8 +27,11 @@ jobs:
         run: |
           set -euo pipefail
           APP_SHA="$(git rev-parse HEAD)"
+          EXPECTED_APP_SHA="${{ github.event.pull_request.head.sha || github.sha }}"
           API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$APP_SHA" = "$EXPECTED_APP_SHA"
+          echo "Verified exact App head SHA: $APP_SHA"
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
