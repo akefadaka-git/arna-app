@@ -93,4 +93,19 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
   await expect(page.getByRole('button',{name:'Mark reviewed'})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Submit lifecycle transition'})).toHaveCount(0);
  });
+ test('exposes only lifecycle actions permitted by the current election state',async({page})=>{
+  await mount(page);
+  await expect(page.getByLabel('Action').locator('option')).toHaveCount(2);
+  expect(await page.getByLabel('Action').locator('option').evaluateAll(nodes=>nodes.map(node=>node.value))).toEqual(['authorize','cancel']);
+  await mount(page,'?status=authorized');
+  expect(await page.getByLabel('Action').locator('option').evaluateAll(nodes=>nodes.map(node=>node.value))).toEqual(['schedule','suspend','cancel']);
+  await mount(page,'?status=suspended');
+  expect(await page.getByLabel('Action').locator('option').evaluateAll(nodes=>nodes.map(node=>node.value))).toEqual(['resume','cancel']);
+  await mount(page,'?status=cancelled');
+  expect(await page.getByLabel('Action').locator('option').evaluateAll(nodes=>nodes.map(node=>node.value))).toEqual(['archive']);
+  await mount(page,'?status=archived');
+  await expect(page.getByText('No lifecycle actions are available for the current election state.')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Submit lifecycle transition'})).toHaveCount(0);
+ });
+
 });
