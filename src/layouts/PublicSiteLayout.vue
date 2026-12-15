@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import PublicSiteHeader from '@/layouts/PublicSiteHeader.vue';
+import ShellFrame from '@/layouts/shared/ShellFrame.vue';
 import PublicSiteSidebar from '@/layouts/PublicSiteSidebar.vue';
 import PublicSiteFooter from '@/layouts/PublicSiteFooter.vue';
 import PublicSitePageComponents from '@/layouts/PublicSitePageComponents.vue';
@@ -51,7 +52,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="public-site-layout" data-testid="public-site-layout" :lang="locale" :class="[widthClass, densityClass, radiusClass]">
+  <ShellFrame class="public-site-layout" data-testid="public-site-layout" :lang="locale" :class="[widthClass, densityClass, radiusClass]">
     <a class="public-site-layout__skip-link" href="#public-site-main">
       {{ locale === 'am' ? 'ወደ ዋናው ይዘት ዝለል' : 'Skip to main content' }}
     </a>

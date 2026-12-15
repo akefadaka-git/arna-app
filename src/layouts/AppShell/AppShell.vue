@@ -421,6 +421,7 @@ import type { SupportedLocale } from '@/stores/locale';
 import { saveLocalePreference } from '@/features/locale/api';
 
 import SkipToContent from '@/layouts/AppShell/SkipToContent';
+import ShellFrame from '@/layouts/shared/ShellFrame.vue';
 import MaintenanceBanner from '@/layouts/AppShell/MaintenanceBanner';
 import AppHeader from '@/layouts/AppShell/AppHeader';
 import AppHeaderNavigation from '@/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue';

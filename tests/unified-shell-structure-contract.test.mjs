@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
+
+test('authenticated and public layouts share the canonical ARNA shell frame', async () => {
+  const [authenticated, publicLayout] = await Promise.all([
+    read('../src/layouts/AppShell/AppShell.vue'),
+    read('../src/layouts/PublicSiteLayout.vue'),
+  ]);
+
+  assert.match(authenticated, /import ShellFrame from ['"]@\/layouts\/shared\/ShellFrame\.vue['"]/);
+  assert.match(publicLayout, /import ShellFrame from ['"]@\/layouts\/shared\/ShellFrame\.vue['"]/);
+  assert.match(authenticated, /<ShellFrame[\s\S]*class="app-shell"/);
+  assert.match(publicLayout, /<ShellFrame[^>]*class="public-site-layout"/);
+  assert.match(authenticated, /<\/ShellFrame>\s*<\/template>/);
+  assert.match(publicLayout, /<\/ShellFrame>\s*<\/template>/);
+});
+
+test('shared shell structural primitives expose consistent semantic regions', async () => {
+  const [header, body, aside, main, footer] = await Promise.all([
+    read('../src/layouts/shared/ShellHeaderFrame.vue'),
+    read('../src/layouts/shared/ShellBodyFrame.vue'),
+    read('../src/layouts/shared/ShellAsideFrame.vue'),
+    read('../src/layouts/shared/ShellMainFrame.vue'),
+    read('../src/layouts/shared/ShellFooterFrame.vue'),
+  ]);
+
+  assert.match(header, /<header[\s\S]*<slot name="brand"/);
+  assert.match(header, /<slot name="navigation"/);
+  assert.match(body, /<slot name="sidebar"/);
+  assert.match(aside, /<aside[\s\S]*<slot \/>/);
+  assert.match(main, /<main[\s\S]*:tabindex="tabindex"/);
+  assert.match(footer, /<footer[\s\S]*<slot \/>/);
+});
+
+test('the common frame is presentation-only and contains no auth or tenant dependencies', async () => {
+  const frame = await read('../src/layouts/shared/ShellFrame.vue');
+  assert.match(frame, /data-arna-shell-frame/);
+  assert.doesNotMatch(frame, /useAuthStore|useTenantStore|authStore|tenantStore|permission/i);
+});
