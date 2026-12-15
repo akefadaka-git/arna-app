@@ -58,5 +58,5 @@ test('document viewer presents approved status without changing legal body conte
   assert.match(viewer, /const isApproved = computed<boolean>/);
   assert.match(viewer, /v-if="isApproved"/);
   assert.match(viewer, /data-testid="legal-document-approved-notice"/);
-  assert.match(viewer, /legalDocumentPageLabels\.approvedNotice/);
+  assert.match(viewer, /legalDocumentLabels\.approvedNotice/);
 });
