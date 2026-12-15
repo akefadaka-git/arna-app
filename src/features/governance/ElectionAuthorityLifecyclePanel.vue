@@ -14,8 +14,37 @@ const props = defineProps<{
   election: GovernanceElection;
   evidence: readonly ElectionAuthorityEvidence[];
   transitions: readonly ElectionTransition[];
+  language: 'en' | 'am';
 }>();
 const emit = defineEmits<{ refresh: [] }>();
+
+const t = computed(() => props.language === 'am' ? {
+title:'የሥልጣን ማስረጃና የምርጫ ሂደት', intro:'እያንዳንዱ አስፈላጊ እርምጃ በGovernance API ይረጋገጣል እና ይመዘገባል።',
+record:'የሥልጣን ሰነድ መዝግብ', recordHelp:'የታተመና የተፈቀደ ምንጭ ሰነድ ይጫኑ።', type:'የሰነድ ዓይነት', reference:'የሰነድ ማጣቀሻ', date:'የሰነድ ቀን', document:'የታተመ ሰነድ', uploadRecord:'ጫንና መዝግብ', uploadPermission:'የፋይል ጭነትና የምርጫ አስተዳደር ፈቃድ ያስፈልጋል။',
+register:'የማስረጃ መዝገብ', review:'ገምግም', reject:'ውድቅ አድርግ', verify:'የሥልጣን ማስረጃ አረጋግጥ', reviewReason:'የገምጋሚ ምክንያት', verifyReason:'የማረጋገጫ ምክንያት', recordedBy:'የመዘገበው', reviewed:'የተገመገመበት', verified:'የተረጋገጠበት', noEvidence:'የሥልጣን ማስረጃ አልተመዘገበም።',
+lifecycle:'የምርጫ ሂደት ለውጥ', lifecycleHelp:'ለውጦች በስሪት ቁጥጥርና በማስረጃ የተደገፉ ሲሆኑ በአገልጋዩ ይፈተሻሉ።',
+action:'እርምጃ', authorize:'ምርጫውን ፍቀድ', schedule:'ምርጫውን መርሐ ግብር አውጣ', suspend:'ምርጫውን አግድ', resume:'ምርጫውን አስቀጥል', cancel:'ምርጫውን ሰርዝ', archive:'ወደ ማህደር አስገባ',
+reason:'ምክንያት', transitionDocument:'የለውጥ ደጋፊ ሰነድ', authorityVersion:'የሥልጣን ስሪት', ruleSetVersion:'የደንብ ስብስብ ስሪት', ruleSetSource:'የታተመ የደንብ ምንጭ', authorityRequirement:'የተለየ የተረጋገጠ የሥልጣን ማስረጃና የታተመ የምርጫ ደንብ ምንጭ ያስፈልጋል።',
+scheduledStart:'የታቀደ መጀመሪያ', scheduledEnd:'የታቀደ መጨረሻ', timezone:'የIANA የሰዓት ክልል', submit:'የሂደት ለውጡን አስገባ', status:'የአሁኑ ሁኔታ', version:'የአሁኑ ስሪት', stale:'ያለፈ ስሪት ይከለከላል፤ እንደገና ከመሞከርዎ በፊት ያድሱ።', audit:'የሂደት ለውጥ መዝገብ', noTransitions:'የሂደት ለውጥ አልተመዘገበም።',
+errPublished:'የተጫነው ሰነድ ገና አልታተመም።', errRecord:'የሥልጣን ማስረጃውን መመዝገብ አልተቻለም።', errReview:'የማስረጃ ግምገማ አልተሳካም።', errVerify:'የሥልጣን ማረጋገጫ አልተሳካም።', errTransition:'የሂደት ለውጡ አልተሳካም። የምርጫውን ስሪት ያድሱና ያረጋግጡ።',
+needReview:'ቢያንስ 10 ቁምፊ ያለው የግምገማ ምክንያት ያስገቡ።', needVerify:'ቢያንስ 10 ቁምፊ ያለው የማረጋገጫ ምክንያት ያስገቡ።', needTransition:'የለውጥ ሰነድና ቢያንስ 5 ቁምፊ ያለው ምክንያት ያስፈልጋል።', needAuthorize:'የተረጋገጠ የሥልጣን ማስረጃ፣ የታተመ የደንብ ሰነድና የስሪት መለያዎች ያስፈልጋሉ።', needSchedule:'የመጀመሪያ/መጨረሻ ሰዓትና የIANA የሰዓት ክልል ያስፈልጋሉ።',
+successRecord:'የሥልጣን ማስረጃ ተጭኖ ለገለልተኛ ግምገማ ተመዝግቧል።', successReview:'የማስረጃ ግምገማ ተመዝግቧል።', successReject:'ማስረጃው ውድቅ ተደርጓል።', successVerify:'የሥልጣን ማስረጃ ተረጋግጧል።', successTransition:'የምርጫ ሂደት ለውጡ ተመዝግቧል።',
+statusPending:'ግምገማ በመጠባበቅ ላይ', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል'
+} : {
+title:'Authority evidence and lifecycle', intro:'Every consequential action is checked and persisted by the Governance API.', record:'Record authority instrument', recordHelp:'Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.',
+type:'Instrument type', reference:'Instrument reference', date:'Instrument date', document:'Published document', uploadRecord:'Upload and record', uploadPermission:'File upload and election management permissions are required to add an authority instrument.',
+register:'Evidence register', review:'Mark reviewed', reject:'Reject evidence', verify:'Verify authority', reviewReason:'Independent review rationale', verifyReason:'Verification rationale', recordedBy:'Recorded by', reviewed:'Reviewed', verified:'Verified', noEvidence:'No authority evidence has been recorded for this election.',
+lifecycle:'Election lifecycle transition', lifecycleHelp:'Transitions are version-checked, evidence-backed and subject to server-side legal and authority guards.', action:'Action', authorize:'Authorize election', schedule:'Schedule election', suspend:'Suspend election', resume:'Resume election', cancel:'Cancel election', archive:'Archive cancelled election',
+reason:'Reason', transitionDocument:'Transition evidence document', authorityVersion:'Authority version', ruleSetVersion:'Rule-set version', ruleSetSource:'Published rule-set source', authorityRequirement:'Requires a separately verified authority instrument and a published, versioned election rule-set source.',
+scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA timezone', submit:'Submit lifecycle transition', status:'Current status', version:'Current version', stale:'Stale versions are rejected; reload before retrying.', audit:'Lifecycle audit trail', noTransitions:'No lifecycle transitions recorded.',
+errPublished:'The uploaded document is not published. Publish it through File Management before using it as election evidence.', errRecord:'Authority evidence could not be recorded.', errReview:'Evidence review failed.', errVerify:'Authority verification failed.', errTransition:'Lifecycle transition failed. Refresh and check the current election version.',
+needReview:'Enter a review rationale of at least 10 characters.', needVerify:'Enter a verification rationale of at least 10 characters.', needTransition:'A transition requires a supporting published document and a reason of at least 5 characters.', needAuthorize:'Authorization requires verified authority evidence, a published rule-set document, and both version identifiers.', needSchedule:'Scheduling requires start/end times and an IANA timezone.',
+successRecord:'Authority evidence uploaded and recorded for independent review.', successReview:'Evidence review recorded.', successReject:'Evidence rejected with rationale.', successVerify:'Authority verified. The API revalidated the published document digest.', successTransition:'Election lifecycle transition persisted.',
+statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected'
+});
+function statusLabel(status: string): string {
+ return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected} as Record<string,string>)[status] ?? status;
+}
 
 const busy = ref(false);
 const error = ref('');
