@@ -604,6 +604,11 @@ const applicationName = computed(() => props.locale === 'en'
   }
 }
 
+@media (max-width: 359px) {
+  /* The short product name is the essential mobile identity at 320px. */
+  .arna-brand__application-name { display: none; }
+}
+
 @media (min-width: 900px) {
   .arna-brand__symbol-image {
     width: 56px;
