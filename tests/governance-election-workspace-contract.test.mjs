@@ -194,3 +194,15 @@ test('authority lifecycle panel is bilingual and its dedicated browser acceptanc
   assert.match(authorityPanel, /t\.value\.needVerify/);
   assert.match(authorityPanel, /t\.value\.needTransition/);
 });
+
+
+test('authority verification response, IANA schedule conversion and legal lifecycle options match the API contract', () => {
+  assert.match(api, /verifyElectionAuthorityEvidence[\\s\\S]*?Promise<GovernanceElection>/);
+  assert.match(authorityPanel, /localDateTimeToIso\(scheduleStart\.value, timezone\.value\.trim\(\)\)/);
+  assert.match(authorityPanel, /localDateTimeToIso\(scheduleEnd\.value, timezone\.value\.trim\(\)\)/);
+  assert.match(authorityPanel, /lifecycleActionsByStatus/);
+  assert.match(authorityPanel, /draft: \['authorize', 'cancel'\]/);
+  assert.match(authorityPanel, /authorized: \['schedule', 'suspend', 'cancel'\]/);
+  assert.match(authorityPanel, /suspended: \['resume', 'cancel'\]/);
+  assert.match(authorityPanel, /cancelled: \['archive'\]/);
+});
