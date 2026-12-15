@@ -380,7 +380,7 @@ for (const surface of surfaces) {
 
 for (const surface of allSurfaces) {
   test(`authenticated ${surface.label} account dropdown renders identity and tenant in Amharic and English`, async ({ page }) => {
-    const screenshotDirectory = `artifacts/account-menu-review/${surface.key}`;
+    const screenshotDirectory = `artifacts/visual-review/account-menu-review/${surface.key}`;
     mkdirSync(screenshotDirectory, { recursive: true });
     await page.route('**/api/locale', async (route) => {
       const payload = route.request().postDataJSON();
