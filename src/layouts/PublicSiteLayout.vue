@@ -72,19 +72,21 @@ onMounted(async () => {
         <slot name="navigation" />
       </template>
     </PublicSiteHeader>
-    <div class="public-site-layout__body" :class="{ 'public-site-layout__body--sidebar-end': layoutConfig?.sidebar.position === 'end' }">
-      <PublicSiteSidebar
+    <ShellBodyFrame class="public-site-layout__body" :sidebar-position="layoutConfig?.sidebar.position === 'end' ? 'end' : 'start'">
+      <template #sidebar>
+        <PublicSiteSidebar
         :locale="locale"
         :enabled="sidebarEnabled"
         :position="layoutConfig?.sidebar.position ?? 'start'"
         :width="layoutConfig?.sidebar.width ?? 'normal'"
         :groups="visibleSidebarGroups"
-      />
-      <main id="public-site-main" class="public-site-layout__content" tabindex="-1">
+        />
+      </template>
+      <ShellMainFrame id="public-site-main" class="public-site-layout__content" test-id="public-site-main">
         <slot />
         <PublicSitePageComponents :components="pageComponents" :locale="locale" />
-      </main>
-    </div>
+      </ShellMainFrame>
+    </ShellBodyFrame>
     <PublicSiteFooter
       :locale="locale"
       :columns="layoutConfig?.footer.columns ?? []"

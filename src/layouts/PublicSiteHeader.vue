@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </RouterLink>
     </div>
-  </header>
+  </ShellHeaderFrame>
 </template>
 
 <style scoped>

@@ -31,7 +31,7 @@ function isInternal(href: string): boolean {
 </script>
 
 <template>
-  <aside
+  <ShellAsideFrame
     v-if="enabled && groups.length"
     class="public-site-layout__sidebar"
     :class="[`public-site-layout__sidebar--${width}`, `public-site-layout__sidebar--position-${position}`]"
@@ -46,7 +46,7 @@ function isInternal(href: string): boolean {
         </template>
       </section>
     </nav>
-  </aside>
+  </ShellAsideFrame>
 </template>
 
 <style scoped>
