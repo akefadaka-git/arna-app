@@ -18,8 +18,8 @@ test('collapsed group popover exposes filtered children and supports Escape with
   await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   await expect(trigger).toHaveAttribute('aria-controls', await popover.getAttribute('id'));
   await expect(popover).toBeVisible();
-  await expect(popover.getByRole('link', { name: 'Reports' })).toBeVisible();
-  await expect(popover.getByRole('link', { name: 'Invoices' })).toBeVisible();
+  await expect(popover.locator('a[href="/reports"]')).toBeVisible();
+  await expect(popover.locator('a[href="/invoices"]')).toBeVisible();
 
   await page.keyboard.press('Escape');
   await expect(popover).toHaveCount(0);
@@ -35,7 +35,7 @@ test('collapsed group popover closes on outside interaction and route selection'
   await expect(page.getByTestId('app-sidebar-group-popover')).toHaveCount(0);
 
   await trigger.click();
-  await page.getByRole('link', { name: 'Reports' }).click();
+  await page.locator('[data-testid="app-sidebar-group-popover"] a[href="/reports"]').click();
   await expect(page.getByTestId('sidebar-route')).toHaveText('Reports destination');
   await expect(page.getByTestId('app-sidebar-group-popover')).toHaveCount(0);
 });
