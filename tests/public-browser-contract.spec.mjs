@@ -173,11 +173,11 @@ test.describe('ARNA public site browser contract', () => {
 
     await page.goto(new URL('/verify', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('a[href="/verify"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('public-site-footer').locator('a[href="/verify"]')).toHaveAttribute('aria-current', 'page');
 
     await page.goto(new URL('/legal', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('a[href="/legal"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('public-site-footer').locator('a[href="/legal"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('loads a legal-document deep link and provides recovery to the legal center', async ({ page }) => {
@@ -254,7 +254,11 @@ test.describe('ARNA public site browser contract', () => {
     await expect(drawer).toBeHidden();
 
     await toggle.click();
-    const navigationLink = drawer.getByRole('link').nth(1);
+    const navigationLinks = drawer.locator('a[href]');
+    const currentPath = new URL(page.url()).pathname;
+    const routeLinkIndex = await navigationLinks.evaluateAll((links, path) => links.findIndex((link) => new URL(link.href).pathname !== path), currentPath);
+    expect(routeLinkIndex).toBeGreaterThanOrEqual(0);
+    const navigationLink = navigationLinks.nth(routeLinkIndex);
     await expect(navigationLink).toBeVisible();
     await navigationLink.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
