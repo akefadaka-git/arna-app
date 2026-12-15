@@ -846,7 +846,7 @@ function onMaintenanceDismiss(): void {
       <ShellMainFrame
         :id="skipToContentTargetId"
         class="app-shell__main"
-        tabindex="-1"
+        :tabindex="-1"
         data-testid="app-shell-main"
       >
         <div
