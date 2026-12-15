@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
+import { computed, nextTick, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
+import PublicSiteMobileDrawer from '@/layouts/PublicSiteMobileDrawer.vue';
+import { resolveShellNavigationLabel } from '@/layouts/shared/navigation';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
 import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
@@ -46,7 +48,7 @@ const copy = computed(() => props.locale === 'en' ? {
   closeMenu: 'የአሰሳ ምናሌ ዝጋ',
 });
 function label(value: Partial<Record<CorporateLocale, string>>): string {
-  return value[props.locale] || '';
+  return resolveShellNavigationLabel(value, props.locale);
 }
 function isAuthenticatedPlatformLink(href: string): boolean {
   try {
@@ -73,42 +75,12 @@ function closeMenu(restoreFocus = false): void {
     });
   }
 }
-
-function onNavigationPanelClick(event: MouseEvent): void {
-  const target = event.target;
-  if (target instanceof Element && target.closest('a')) closeMenu();
+function restoreMenuFocus(): void {
+  void nextTick(() => {
+    if (menuToggleRef.value?.isConnected) menuToggleRef.value.focus();
+  });
 }
-
-function onDocumentPointerDown(event: PointerEvent): void {
-  if (!menuOpen.value) return;
-  const target = event.target;
-  if (!(target instanceof Node)) return;
-  if (navigationPanelRef.value?.contains(target) || menuToggleRef.value?.contains(target)) return;
-  closeMenu();
-}
-
-function onDocumentKeydown(event: KeyboardEvent): void {
-  if (!menuOpen.value || event.key !== 'Escape') return;
-  event.preventDefault();
-  closeMenu(true);
-}
-
-watch(menuOpen, (isOpen) => {
-  if (isOpen) {
-    document.addEventListener('pointerdown', onDocumentPointerDown);
-    document.addEventListener('keydown', onDocumentKeydown);
-  } else {
-    document.removeEventListener('pointerdown', onDocumentPointerDown);
-    document.removeEventListener('keydown', onDocumentKeydown);
-  }
-});
-
 watch(() => route.fullPath, () => { closeMenu(); });
-
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', onDocumentPointerDown);
-  document.removeEventListener('keydown', onDocumentKeydown);
-});
 </script>
 
 <template>
@@ -129,7 +101,7 @@ onBeforeUnmount(() => {
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="onNavigationPanelClick">
+      <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
             <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
@@ -142,6 +114,26 @@ onBeforeUnmount(() => {
           <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
         </nav>
       </div>
+      <PublicSiteMobileDrawer
+        v-if="corporate"
+        :open="menuOpen"
+        :label="copy.navigation"
+        :close-label="copy.closeMenu"
+        @update:open="menuOpen = $event"
+        @close="restoreMenuFocus"
+      >
+        <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
+          <template v-for="item in visibleLinks" :key="item.id">
+            <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
+            <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
+          </template>
+        </nav>
+        <slot v-else name="navigation" />
+        <nav v-if="!corporate && !visibleLinks.length && !slots.navigation" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
+          <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
+          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+        </nav>
+      </PublicSiteMobileDrawer>
       <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher" @click="emit('switch-locale')">
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </button>
