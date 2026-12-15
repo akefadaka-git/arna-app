@@ -256,7 +256,7 @@ async function transition(): Promise<void> {
     <section class="admin-card">
       <h4>{{ t.record }}</h4>
       <p>{{ t.recordHelp }}</p>
-      <PermissionGate :permission="['file.upload', 'governance.election.manage']" mode="all">
+      <PermissionGate :permission="['file.upload', 'file.view', 'file.download', 'governance.election.manage']" mode="all">
         <div class="form-grid">
           <label>{{ t.type }}
             <select v-model="instrumentType" class="field">
@@ -290,7 +290,7 @@ async function transition(): Promise<void> {
             <button class="button button-danger" type="button" :disabled="busy || (reviewReasons[item.id] ?? '').trim().length < 10" @click="reviewEvidence(item, 'rejected')">{{ t.reject }}</button>
           </div>
         </PermissionGate>
-        <PermissionGate v-if="item.status === 'reviewed'" permission="governance.election.authority.verify">
+        <PermissionGate v-if="item.status === 'reviewed'" :permission="['governance.election.authority.verify', 'file.view', 'file.download']" mode="all">
           <div class="form-grid">
             <label>{{ t.verifyReason }}<textarea v-model="verificationReasons[item.id]" class="field" rows="2" minlength="10" maxlength="4000"></textarea></label>
             <button class="button button-primary" type="button" :disabled="busy || (verificationReasons[item.id] ?? '').trim().length < 10" @click="verifyEvidence(item)">{{ t.verify }}</button>
@@ -330,7 +330,7 @@ async function transition(): Promise<void> {
         </div>
       </template>
       <p v-if="!allowedLifecycleActions.length" class="muted">{{ t.noActions }}</p>
-      <PermissionGate v-else :permission="['governance.election.manage', lifecyclePermission]" mode="all">
+      <PermissionGate v-else :permission="['governance.election.manage', 'file.view', 'file.download', lifecyclePermission]" mode="all">
         <button class="button button-primary" type="button"  :disabled="busy || !allowedLifecycleActions.includes(lifecycleAction) || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">{{ t.submit }}</button>
       </PermissionGate>
       <p class="muted">{{ t.status }}: {{ statusLabel(election.status) }} · {{ t.version }}: {{ election.version }}. {{ t.stale }}</p>
