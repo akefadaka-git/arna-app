@@ -53,7 +53,7 @@ function isInternal(href: string): boolean {
       <RouterLink to="/verify">{{ locale === 'am' ? 'ሰነድ ማረጋገጫ' : 'Document verification' }}</RouterLink>
     </nav>
     <AranaCopyright class="public-site-layout__copyright" :locale="locale" :override="label(copyright)" />
-  </footer>
+  </ShellFooterFrame>
 </template>
 
 <style scoped>
