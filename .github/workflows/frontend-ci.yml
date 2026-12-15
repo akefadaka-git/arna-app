@@ -147,6 +147,10 @@ jobs:
         run: npm run test:a4-component-risk-contract
       - name: Verify responsive App Shell layout and accessibility contracts
         run: npm run test:app-shell-responsive-contract
+      - name: Verify unified public and authenticated shell structure contracts
+        run: npm run test:unified-shell-structure-contract
+      - name: Verify shared typed navigation, active routes, drawers and accessibility contracts
+        run: npm run test:shared-navigation-contract
       - name: Verify wallet opening form integration
         run: npm run test:wallet-open-form-contract
       - name: Verify workspace dashboard route integration
@@ -397,6 +401,18 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html >/dev/null
           A4_FILE_UPLOADER_URL=http://127.0.0.1:4177/tests/fixtures/a4-file-uploader.html npm run test:a4-file-uploader-browser
+      - name: Capture bilingual AppHeader at 320, 360 and 390px and verify no clipping or overlap
+        shell: bash
+        run: |
+          npx vite --mode workspace --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/app-header-preview.log" 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/app-shells.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4178/tests/fixtures/app-shells.html >/dev/null
+          APP_SHELLS_URL=http://127.0.0.1:4178/tests/fixtures/app-shells.html npx playwright test tests/app-header-responsive-visual.spec.mjs
       - name: Upload responsive AppHeader and open command-search screenshots
         if: always()
         uses: actions/upload-artifact@v4

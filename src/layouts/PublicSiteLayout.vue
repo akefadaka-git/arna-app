@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PublicSiteHeader from '@/layouts/PublicSiteHeader.vue';
+import ShellFrame from '@/layouts/shared/ShellFrame.vue';
+import ShellBodyFrame from '@/layouts/shared/ShellBodyFrame.vue';
+import ShellMainFrame from '@/layouts/shared/ShellMainFrame.vue';
 import PublicSiteSidebar from '@/layouts/PublicSiteSidebar.vue';
 import PublicSiteFooter from '@/layouts/PublicSiteFooter.vue';
 import PublicSitePageComponents from '@/layouts/PublicSitePageComponents.vue';
@@ -39,19 +42,26 @@ const widthClass = computed(() => `public-site-layout--width-${layoutConfig.valu
 const densityClass = computed(() => `public-site-layout--density-${layoutConfig.value?.theme.density ?? 'comfortable'}`);
 const radiusClass = computed(() => `public-site-layout--radius-${layoutConfig.value?.theme.radius ?? 'medium'}`);
 
-onMounted(async () => {
+let layoutRequestVersion = 0;
+
+async function loadLayout(): Promise<void> {
+  const requestVersion = ++layoutRequestVersion;
   try {
     const published = await fetchPublishedPublicLayout(locale.value);
+    if (requestVersion !== layoutRequestVersion) return;
     layoutConfig.value = published?.config ?? null;
   } catch {
     // A missing/unavailable layout service deliberately falls back to the accessible built-in shell.
-    layoutConfig.value = null;
+    if (requestVersion === layoutRequestVersion) layoutConfig.value = null;
   }
-});
+}
+
+onMounted(() => void loadLayout());
+watch(locale, () => void loadLayout());
 </script>
 
 <template>
-  <div class="public-site-layout" data-testid="public-site-layout" :lang="locale" :class="[widthClass, densityClass, radiusClass]">
+  <ShellFrame class="public-site-layout" data-testid="public-site-layout" :lang="locale" :class="[widthClass, densityClass, radiusClass]">
     <a class="public-site-layout__skip-link" href="#public-site-main">
       {{ locale === 'am' ? 'ወደ ዋናው ይዘት ዝለል' : 'Skip to main content' }}
     </a>
@@ -69,19 +79,21 @@ onMounted(async () => {
         <slot name="navigation" />
       </template>
     </PublicSiteHeader>
-    <div class="public-site-layout__body" :class="{ 'public-site-layout__body--sidebar-end': layoutConfig?.sidebar.position === 'end' }">
-      <PublicSiteSidebar
+    <ShellBodyFrame class="public-site-layout__body" :sidebar-position="layoutConfig?.sidebar.position === 'end' ? 'end' : 'start'">
+      <template #sidebar>
+        <PublicSiteSidebar
         :locale="locale"
         :enabled="sidebarEnabled"
         :position="layoutConfig?.sidebar.position ?? 'start'"
         :width="layoutConfig?.sidebar.width ?? 'normal'"
         :groups="visibleSidebarGroups"
-      />
-      <main id="public-site-main" class="public-site-layout__content" tabindex="-1">
+        />
+      </template>
+      <ShellMainFrame id="public-site-main" class="public-site-layout__content" test-id="public-site-main">
         <slot />
         <PublicSitePageComponents :components="pageComponents" :locale="locale" />
-      </main>
-    </div>
+      </ShellMainFrame>
+    </ShellBodyFrame>
     <PublicSiteFooter
       :locale="locale"
       :columns="layoutConfig?.footer.columns ?? []"
@@ -89,7 +101,7 @@ onMounted(async () => {
       :social-links="layoutConfig?.footer.social_links ?? []"
       :show-social="layoutConfig?.footer.show_social === true"
     />
-  </div>
+  </ShellFrame>
 </template>
 
 <style scoped>

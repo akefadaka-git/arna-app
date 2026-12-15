@@ -165,7 +165,7 @@
      AppShell's wrapper element.
    - Leaves are <RouterLink> rendered as <a>. Vue Router applies
      aria-current="page" on the exact-active link; screen readers
-     announce it. The component styles the router-link-active class
+     announce it. The shared link styles the is-active class
      for the visual indicator. Leaf links carry an explicit
      :focus-visible outline (matching the group toggle's ring).
    - Groups use a <button>. In expanded mode the button carries
@@ -202,7 +202,9 @@ export type NavPermissionMode = 'any' | 'all';
 /**
  * A navigation leaf — a single routable item.
  */
-export interface NavLeaf {
+import type { ShellNavigationMetadata } from '@/layouts/shared/navigation';
+
+export interface NavLeaf extends ShellNavigationMetadata {
   readonly id: string;
   readonly label: string;
   /**
@@ -239,7 +241,7 @@ export interface NavLeaf {
 /**
  * A navigation group — a non-navigating container of leaves.
  */
-export interface NavGroup {
+export interface NavGroup extends ShellNavigationMetadata {
   readonly id: string;
   readonly label: string;
   /**
@@ -297,7 +299,8 @@ let __arnaSidebarIdCounter = 0;
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import { useAppTranslations } from '@/core/localization/useTranslations';
@@ -483,6 +486,18 @@ function routeParamsMatch(
   });
 }
 
+function isGroupActive(group: NavGroup): boolean {
+  const currentRecord = route.matched[route.matched.length - 1];
+  return group.children.some((child) => {
+    if (!isLeafVisible(child)) return false;
+    const target = router.resolve(child.to);
+    const targetRecord = target.matched[target.matched.length - 1];
+    return Boolean(targetRecord)
+      && targetRecord === currentRecord
+      && routeParamsMatch(target.params, route.params);
+  });
+}
+
 watch(
   () => route.fullPath,
   () => {
@@ -583,6 +598,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             type="button"
             class="app-sidebar__group-toggle"
             :aria-expanded="groupToggleAriaExpanded(item.id)"
+            :class="{ 'is-active': isGroupActive(item) }"
             :aria-controls="groupToggleAriaControls(item.id)"
             :aria-disabled="groupToggleAriaDisabled()"
             :aria-label="collapsed ? localizedLabel(item) : undefined"
@@ -618,9 +634,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               :data-item-id="child.id"
               data-testid="app-sidebar-leaf"
             >
-              <RouterLink
+              <ShellNavigationLink
                 class="app-sidebar__link"
                 :to="child.to"
+                :label="localizedLabel(child)"
                 :aria-label="leafAriaLabel(localizedLabel(child))"
                 data-testid="app-sidebar-leaf-link"
               >
@@ -632,7 +649,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
                   data-testid="app-sidebar-icon"
                 />
                 <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
-              </RouterLink>
+              </ShellNavigationLink>
             </li>
           </ul>
         </template>
@@ -641,9 +658,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
              Leaf
              ============================================================ -->
         <template v-else>
-          <RouterLink
+          <ShellNavigationLink
             class="app-sidebar__link"
             :to="item.to"
+            :label="localizedLabel(item)"
             :aria-label="leafAriaLabel(localizedLabel(item))"
             data-testid="app-sidebar-leaf-link"
           >
@@ -654,8 +672,8 @@ function groupToggleAriaDisabled(): 'true' | undefined {
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
             />
-            <span class="app-sidebar__label">{{ item.label }}</span>
-          </RouterLink>
+            <span class="app-sidebar__label">{{ localizedLabel(item) }}</span>
+          </ShellNavigationLink>
         </template>
       </li>
     </ul>
@@ -710,7 +728,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
    Leaf link
    ---------------------------------------------------------------------------
    RouterLink renders as <a>. The component styles the auto-applied
-   router-link-active class for the current-section indicator.
+   shared `is-active` class for the current-section indicator.
 
    :focus-visible — parallel to the group toggle's own ring. Without
    this rule, focus lands on leaf links with only the UA default
@@ -747,13 +765,13 @@ function groupToggleAriaDisabled(): 'true' | undefined {
 }
 
 /*
- * Active state — Vue Router applies `router-link-active` on prefix
+ * Active state — The shared link applies `is-active` on prefix
  * match (parent stays active while a child route is shown), and
  * `router-link-exact-active` on exact match. We style the broader
- * `router-link-active` so a section stays highlighted while the user
+ * `is-active` so a section stays highlighted while the user
  * navigates within it.
  */
-.app-sidebar__link.router-link-active {
+.app-sidebar__link.is-active {
   border-inline-start-color: var(--arna-color-state-selected-accent);
   background-color: var(--arna-color-state-selected);
   color: var(--arna-color-text-brand);
@@ -792,6 +810,11 @@ function groupToggleAriaDisabled(): 'true' | undefined {
   line-height: var(--arna-line-height-body-sm);
   font-weight: var(--arna-font-weight-semibold);
   transition: background-color var(--arna-duration-fast) var(--arna-easing-standard);
+}
+
+.app-sidebar__group-toggle.is-active {
+  background-color: var(--arna-color-state-selected);
+  color: var(--arna-color-text-brand);
 }
 
 .app-sidebar__group-toggle:hover {
@@ -912,7 +935,8 @@ function groupToggleAriaDisabled(): 'true' | undefined {
     color: LinkText;
   }
 
-  .app-sidebar__link.router-link-active {
+  .app-sidebar__link.is-active,
+  .app-sidebar__group-toggle.is-active {
     color: HighlightText;
     background-color: Highlight;
     border-inline-start-color: Highlight;
@@ -951,11 +975,11 @@ function groupToggleAriaDisabled(): 'true' | undefined {
 .app-sidebar__group-toggle:hover {
   transform: translateX(2px);
 }
-.app-sidebar__link.router-link-active {
+.app-sidebar__link.is-active {
   box-shadow: inset 0 0 0 1px var(--arna-color-border-brand);
   font-weight: var(--arna-font-weight-semibold);
 }
-.app-sidebar__link.router-link-active .app-sidebar__icon {
+.app-sidebar__link.is-active .app-sidebar__icon {
   color: var(--arna-color-action-primary);
 }
 .app-sidebar__group-toggle {

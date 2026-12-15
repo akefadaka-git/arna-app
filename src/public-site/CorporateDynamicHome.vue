@@ -38,6 +38,7 @@ const contributorContent = ref<PublishedContributorContent[]>([]);
 const contributorContentFailed = ref(false);
 const entryCollections = ref<Record<string, CorporatePublicEntry[]>>({});
 const feedFailures = ref<Record<string, boolean>>({});
+let homeRequestVersion = 0;
 
 const feedTypes = [
   'news', 'announcement', 'publication', 'media', 'business',
@@ -107,11 +108,13 @@ function applyHomepageSeo(home: CorporateSitePage | null): void {
 }
 
 async function load(): Promise<void> {
+  const requestVersion = ++homeRequestVersion;
   loading.value = true;
   error.value = false;
   document.documentElement.lang = locale.value;
   try {
     const home = await fetchCorporateHome(locale.value);
+    if (requestVersion !== homeRequestVersion) return;
     page.value = home;
 
     if (!home) {
@@ -127,9 +130,11 @@ async function load(): Promise<void> {
     const contributorRequest = api.get<PublishedContributorContent[]>('/api/public/content', {
       params: { per_page: 3 },
     }).then((items) => {
+      if (requestVersion !== homeRequestVersion) return;
       contributorContent.value = items;
       contributorContentFailed.value = false;
     }).catch(() => {
+      if (requestVersion !== homeRequestVersion) return;
       contributorContent.value = [];
       contributorContentFailed.value = true;
     });
@@ -138,6 +143,7 @@ async function load(): Promise<void> {
       Promise.allSettled(feedTypes.map((type) => fetchCorporateEntries(type, locale.value))),
       contributorRequest,
     ]);
+    if (requestVersion !== homeRequestVersion) return;
     pages.value = publishedPages.filter((item) => item.page_key !== 'home' && Boolean(item.slug));
     entryCollections.value = Object.fromEntries(feedTypes.map((type, index) => [
       type,
@@ -149,10 +155,12 @@ async function load(): Promise<void> {
     ]));
     applyHomepageSeo(home);
   } catch {
-    error.value = true;
-    page.value = null;
+    if (requestVersion === homeRequestVersion) {
+      error.value = true;
+      page.value = null;
+    }
   } finally {
-    loading.value = false;
+    if (requestVersion === homeRequestVersion) loading.value = false;
   }
 }
 

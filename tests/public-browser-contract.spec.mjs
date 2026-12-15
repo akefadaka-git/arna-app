@@ -167,15 +167,17 @@ test.describe('ARNA public site browser contract', () => {
 
   test('provides labeled primary navigation and working public routes', async ({ page }) => {
     await page.goto(baseUrl);
-    const navigation = page.getByRole('navigation', { name: 'ዋና አሰሳ' });
+    const navigation = page.getByTestId('public-site-header').getByRole('navigation', { name: 'ዋና አሰሳ' });
     await expect(navigation).toBeVisible();
     await expect(navigation.getByRole('link').first()).toBeVisible();
 
     await page.goto(new URL('/verify', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByTestId('public-site-footer').locator('a[href="/verify"]')).toHaveAttribute('aria-current', 'page');
 
     await page.goto(new URL('/legal', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByTestId('public-site-footer').locator('a[href="/legal"]')).toHaveAttribute('aria-current', 'page');
   });
 
   test('loads a legal-document deep link and provides recovery to the legal center', async ({ page }) => {
@@ -208,11 +210,14 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    await expect(page.getByTestId('public-site-mobile-drawer')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
     await expect(page.locator('#about-title')).toContainText('About Maale Arna');
     await expect(page.locator('#community-responsibility-title')).toContainText('Community Responsibility');
     await expect(page).toHaveTitle('ዓርና — የድርጅት ድረ-ገጽ — Maale Arna | Official Website');
     await expectNoSeriousAccessibilityViolations(page, 'English CMS homepage');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('public-site-mobile-drawer')).toBeHidden();
 
     await page.getByRole('button', { name: 'Switch language to Amharic' }).click();
     await expect(page).toHaveURL(/locale=am/);
@@ -225,36 +230,39 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.getByRole('navigation', { name: 'ዋና አሰሳ' })).toBeVisible();
   });
 
-  test('public navigation closes on Escape and outside pointer interaction with correct focus behavior', async ({ page }) => {
+  test('public mobile drawer traps focus, closes on Escape/backdrop and dismisses after route navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(new URL('/?locale=en', baseUrl).toString());
 
     const toggle = page.locator('.public-site-layout__menu-toggle');
-    const panel = page.locator('#public-site-navigation-panel');
+    const drawer = page.getByTestId('public-site-mobile-drawer');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(panel).toBeVisible();
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toHaveAttribute('open', '');
+    await expect(drawer.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toBeFocused();
-    await expect(panel).toBeHidden();
+    await expect(drawer).toBeHidden();
 
     await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    const outsideTarget = page.getByTestId('public-language-switcher');
-    await outsideTarget.click();
+    await expect(drawer).toBeVisible();
+    await drawer.evaluate((element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
-    await expect(outsideTarget).toBeFocused();
-    await expect(toggle).not.toBeFocused();
+    await expect(drawer).toBeHidden();
 
     await toggle.click();
-    const navigationLink = panel.getByRole('link').first();
+    const navigationLinks = drawer.locator('a[href]');
+    const currentPath = new URL(page.url()).pathname;
+    const routeLinkIndex = await navigationLinks.evaluateAll((links, path) => links.findIndex((link) => new URL(link.href).pathname !== path), currentPath);
+    expect(routeLinkIndex).toBeGreaterThanOrEqual(0);
+    const navigationLink = navigationLinks.nth(routeLinkIndex);
     await expect(navigationLink).toBeVisible();
     await navigationLink.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(panel).toBeHidden();
+    await expect(drawer).toBeHidden();
   });
 
   test('loads independent published feeds and submits consented public forms', async ({ page }) => {
@@ -439,7 +447,7 @@ test.describe('ARNA public site browser contract', () => {
   test('renders homepage navigation, CMS sections, feeds and engagement as separate modules', async ({ page }) => {
     await page.goto(baseUrl);
     await expect(page.getByTestId('public-site-layout')).toBeVisible();
-    await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
+    await expect(page.getByTestId('public-site-header').getByTestId('corporate-home-navigation')).toBeVisible();
     await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
     await expect(page.getByTestId('corporate-home-feeds')).toBeVisible();
     await expect(page.getByTestId('corporate-home-engagement')).toBeVisible();
@@ -447,10 +455,64 @@ test.describe('ARNA public site browser contract', () => {
     await expect(page.locator('#hero-title')).toContainText('የጋራ እድገት');
     await expect(page.getByRole('heading', { name: 'Careers & opportunity submissions' })).toHaveCount(0);
     await page.getByTestId('public-language-switcher').click();
-    await expect(page.getByTestId('corporate-home-navigation')).toBeVisible();
+    await expect(page.getByTestId('public-site-header').getByTestId('corporate-home-navigation')).toBeVisible();
     await expect(page.getByTestId('corporate-home-page-content')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#hero-title')).toContainText('Shared progress.');
+  });
+
+  test('reloads the published public shell layout when the selected locale changes', async ({ page }) => {
+    await page.unroute('**/api/public/site/layout*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/layout*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      const config = {
+        schema_version: 1,
+        header: { sticky: false, show_brand: true, show_locale_switcher: true, show_search: false, navigation: [] },
+        sidebar: { enabled: true, position: 'start', width: 'normal', groups: [{ id: 'locale-group', title: locale === 'en' ? { en: 'English layout group' } : { am: 'የአማርኛ ቡድን' }, links: [] }] },
+        footer: { columns: [], show_contact: false, show_social: false, social_links: [], copyright: {} },
+        theme: { content_width: 'wide', density: 'comfortable', radius: 'medium' },
+        components: [], page_templates: {},
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { schema_version: 1, locale, config, version: 1, published_at: null } }) });
+    });
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('የአማርኛ ቡድን');
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.getByTestId('public-site-sidebar')).toContainText('English layout group');
+    expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
+  });
+
+  test('prevents a slower Amharic homepage response from replacing the newer English page', async ({ page }) => {
+    await page.unroute('**/api/public/site/home*');
+    const requestedLocales = [];
+    await page.route('**/api/public/site/home*', async (route) => {
+      const locale = new URL(route.request().url()).searchParams.get('locale') === 'en' ? 'en' : 'am';
+      requestedLocales.push(locale);
+      if (locale === 'am') await new Promise((resolve) => setTimeout(resolve, 800));
+      const data = {
+        public_id: '00000000-0000-4000-8000-000000000001', page_key: 'home', locale,
+        slug: null, alternate_slug: null, title: 'Maale Arna Share Company',
+        summary: 'Official corporate website', body: '',
+        sections: [{ id: 'hero', type: 'hero', content: {
+          am: { eyebrow: 'ዓርና', title: 'የአማርኛ ይዘት', accent: 'የዘገየ ምላሽ', nav_label: 'መነሻ' },
+          en: { eyebrow: 'ARNA', title: 'English content', accent: 'Latest response', nav_label: 'Home' },
+        } }],
+        seo: { title: locale === 'en' ? 'English content' : 'የአማርኛ ይዘት', description: 'Locale race fixture' },
+        published_at: null,
+      };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
+    });
+    await page.goto(baseUrl);
+    await expect(page.getByTestId('public-language-switcher')).toBeVisible();
+    await page.getByTestId('public-language-switcher').click();
+    await expect(page).toHaveURL(/locale=en/);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    await page.waitForTimeout(1000);
+    await expect(page.locator('#hero-title')).toContainText('English content');
+    expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
   });
 
 });

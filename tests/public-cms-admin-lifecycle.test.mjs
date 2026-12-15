@@ -280,12 +280,14 @@ test('Admin CMS edits structured widget data and previews the exact shared publi
 });
 
 test('public corporate navigation and footer never fall back to mixed-language labels', () => {
-  assert.match(header, /return value\[props\.locale\] \|\| ''/);
+  assert.match(header, /resolveShellNavigationLabel\(value, props\.locale\)/);
+  assert.match(header, /import \{ resolveShellNavigationLabel/);
   assert.match(header, /menuOpen/);
   assert.match(header, /aria-expanded="menuOpen"/);
   assert.match(footer, /return value\?\.\[props\.locale\] \|\| ''/);
   assert.match(footer, /Boolean\(label\(entry\.label\)\)/);
-  assert.match(sidebar, /return value\?\.\[props\.locale\] \|\| ''/);
+  assert.match(sidebar, /resolveShellNavigationLabel\(value \?\? '', props\.locale\)/);
+  assert.match(sidebar, /import \{ resolveShellNavigationLabel/);
   assert.match(sidebar, /Boolean\(label\(entry\.label\)\)/);
   assert.match(footer, /resolvePublicNavigationHref/);
   assert.match(sidebar, /resolvePublicNavigationHref/);

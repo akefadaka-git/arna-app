@@ -15,6 +15,7 @@ const pages = ref<CorporateSitePage[]>([]);
 const loading = ref(true);
 const failed = ref(false);
 const locale = ref<CorporateLocale>('am');
+let pageRequestVersion = 0;
 
 async function switchLocale(): Promise<void> {
   const nextLocale: CorporateLocale = locale.value === 'am' ? 'en' : 'am';
@@ -23,6 +24,7 @@ async function switchLocale(): Promise<void> {
 }
 
 async function loadPage(): Promise<void> {
+  const requestVersion = ++pageRequestVersion;
   const routeLocale = route.params.locale;
   const slug = route.params.slug;
   if ((routeLocale !== 'am' && routeLocale !== 'en') || typeof slug !== 'string') {
@@ -32,6 +34,8 @@ async function loadPage(): Promise<void> {
   }
 
   locale.value = routeLocale;
+  document.documentElement.lang = locale.value;
+  page.value = null;
   loading.value = true;
   failed.value = false;
   pages.value = [];
@@ -40,6 +44,7 @@ async function loadPage(): Promise<void> {
       fetchCorporatePage(locale.value, slug),
       fetchCorporatePages(locale.value).catch(() => []),
     ]);
+    if (requestVersion !== pageRequestVersion) return;
     page.value = loadedPage;
     pages.value = publishedPages.filter((item) => item.page_key !== 'home' && item.slug);
     const seo = page.value.seo;
@@ -70,10 +75,12 @@ async function loadPage(): Promise<void> {
       canonical.href = seo.canonical_url;
     }
   } catch {
-    page.value = null;
-    failed.value = true;
+    if (requestVersion === pageRequestVersion) {
+      page.value = null;
+      failed.value = true;
+    }
   } finally {
-    loading.value = false;
+    if (requestVersion === pageRequestVersion) loading.value = false;
   }
 }
 

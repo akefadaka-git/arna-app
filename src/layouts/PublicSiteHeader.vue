@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
+import { computed, nextTick, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
+import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
+import PublicSiteMobileDrawer from '@/layouts/PublicSiteMobileDrawer.vue';
+import { resolveShellNavigationLabel, type ShellNavigationDestination } from '@/layouts/shared/navigation';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
+import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
@@ -26,7 +30,6 @@ const route = useRoute();
 const slots = useSlots();
 const menuOpen = ref(false);
 const menuToggleRef = ref<HTMLButtonElement | null>(null);
-const navigationPanelRef = ref<HTMLDivElement | null>(null);
 const AUTHENTICATED_PLATFORM_HOSTS = new Set(['app.maalearna.com.et', 'portal.maalearna.com.et', 'admin.maalearna.com.et', 'finance.maalearna.com.et', 'api.maalearna.com.et']);
 const copy = computed(() => props.locale === 'en' ? {
   navigation: 'Main navigation',
@@ -44,7 +47,7 @@ const copy = computed(() => props.locale === 'en' ? {
   closeMenu: 'የአሰሳ ምናሌ ዝጋ',
 });
 function label(value: Partial<Record<CorporateLocale, string>>): string {
-  return value[props.locale] || '';
+  return resolveShellNavigationLabel(value, props.locale);
 }
 function isAuthenticatedPlatformLink(href: string): boolean {
   try {
@@ -59,6 +62,12 @@ const visibleLinks = computed(() => props.navigation.filter(
 ));
 function publicHref(item: PublicLayoutLink): string { return resolvePublicNavigationHref(item.href); }
 function isInternal(href: string): boolean { return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#'); }
+function navigationDestination(item: PublicLayoutLink): ShellNavigationDestination {
+  const href = publicHref(item);
+  return isInternal(href)
+    ? { kind: 'route', to: href }
+    : { kind: 'url', href, target: '_blank' };
+}
 function switchLocaleRoute(): Record<string, unknown> {
   return { path: route.path, query: { ...route.query, locale: props.locale === 'am' ? 'en' : undefined } };
 }
@@ -71,46 +80,16 @@ function closeMenu(restoreFocus = false): void {
     });
   }
 }
-
-function onNavigationPanelClick(event: MouseEvent): void {
-  const target = event.target;
-  if (target instanceof Element && target.closest('a')) closeMenu();
+function restoreMenuFocus(): void {
+  void nextTick(() => {
+    if (menuToggleRef.value?.isConnected) menuToggleRef.value.focus();
+  });
 }
-
-function onDocumentPointerDown(event: PointerEvent): void {
-  if (!menuOpen.value) return;
-  const target = event.target;
-  if (!(target instanceof Node)) return;
-  if (navigationPanelRef.value?.contains(target) || menuToggleRef.value?.contains(target)) return;
-  closeMenu();
-}
-
-function onDocumentKeydown(event: KeyboardEvent): void {
-  if (!menuOpen.value || event.key !== 'Escape') return;
-  event.preventDefault();
-  closeMenu(true);
-}
-
-watch(menuOpen, (isOpen) => {
-  if (isOpen) {
-    document.addEventListener('pointerdown', onDocumentPointerDown);
-    document.addEventListener('keydown', onDocumentKeydown);
-  } else {
-    document.removeEventListener('pointerdown', onDocumentPointerDown);
-    document.removeEventListener('keydown', onDocumentKeydown);
-  }
-});
-
 watch(() => route.fullPath, () => { closeMenu(); });
-
-onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', onDocumentPointerDown);
-  document.removeEventListener('keydown', onDocumentKeydown);
-});
 </script>
 
 <template>
-  <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
+  <ShellHeaderFrame class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
       <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="closeMenu()">
         <AranaBrand :locale="locale" />
@@ -120,26 +99,40 @@ onBeforeUnmount(() => {
         type="button"
         class="public-site-layout__menu-toggle"
         :aria-expanded="menuOpen"
-        aria-controls="public-site-navigation-panel"
+        aria-controls="public-site-mobile-drawer"
         ref="menuToggleRef"
         :aria-label="menuOpen ? copy.closeMenu : copy.openMenu"
         @click="menuOpen = !menuOpen"
       >
         <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
       </button>
-      <div id="public-site-navigation-panel" ref="navigationPanelRef" class="public-site-layout__links" :class="{ 'public-site-layout__links--open': menuOpen }" @click="onNavigationPanelClick">
+      <div id="public-site-navigation-panel" class="public-site-layout__links">
         <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
           <template v-for="item in visibleLinks" :key="item.id">
-            <RouterLink v-if="isInternal(publicHref(item))" :to="publicHref(item)">{{ label(item.label) }}</RouterLink>
-            <a v-else :href="publicHref(item)" target="_blank" rel="noopener noreferrer">{{ label(item.label) }}</a>
+            <ShellNavigationLink :destination="navigationDestination(item)" :label="label(item.label)" tone="public" />
           </template>
         </nav>
         <slot v-else name="navigation" />
         <nav v-if="!corporate && !visibleLinks.length && !slots.navigation" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
-          <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
-          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
+          <ShellNavigationLink to="/verify" :label="copy.verification" tone="public" />
+          <ShellNavigationLink to="/legal" :label="copy.legal" tone="public" />
         </nav>
       </div>
+      <PublicSiteMobileDrawer
+        v-if="corporate"
+        :open="menuOpen"
+        :label="copy.navigation"
+        :close-label="copy.closeMenu"
+        @update:open="menuOpen = $event"
+        @close="restoreMenuFocus"
+      >
+        <nav v-if="!slots.navigation && (visibleLinks.length || corporate)" class="public-site-layout__configured-navigation" :aria-label="copy.navigation">
+          <template v-for="item in visibleLinks" :key="item.id">
+            <ShellNavigationLink :destination="navigationDestination(item)" :label="label(item.label)" tone="public" />
+          </template>
+        </nav>
+        <slot v-else name="navigation" />
+      </PublicSiteMobileDrawer>
       <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher" @click="emit('switch-locale')">
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </button>
@@ -147,7 +140,7 @@ onBeforeUnmount(() => {
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
       </RouterLink>
     </div>
-  </header>
+  </ShellHeaderFrame>
 </template>
 
 <style scoped>
@@ -169,7 +162,6 @@ onBeforeUnmount(() => {
  .public-site-layout__header--corporate .public-site-layout__nav{grid-template-columns:minmax(0,1fr) auto auto;gap:.65rem}
  .public-site-layout__header--corporate .public-site-layout__menu-toggle{display:grid}
  .public-site-layout__header--corporate .public-site-layout__links{display:none;position:absolute;inset-block-start:calc(100% + 1px);inset-inline:0;align-items:stretch;flex-direction:column;gap:.5rem;padding:1rem clamp(1rem,4vw,2rem) 1.4rem;border-bottom:1px solid var(--arna-public-border-subtle);background:var(--arna-public-page-surface);box-shadow:0 18px 35px rgb(20 38 52 / 9%)}
- .public-site-layout__header--corporate .public-site-layout__links--open{display:flex}
  .public-site-layout__header--corporate .public-site-layout__configured-navigation{align-items:stretch;flex-direction:column;gap:0}
  .public-site-layout__header--corporate .public-site-layout__configured-navigation a{padding:.8rem .25rem;border-bottom:1px solid var(--arna-public-border-subtle)}
  .public-site-layout__header--corporate .public-site-layout__locale{align-self:flex-start}

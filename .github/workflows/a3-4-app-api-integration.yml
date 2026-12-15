@@ -7,13 +7,14 @@ on:
     branches:
       - main
       - feat/a3-4-preferences-notifications-app-2026-12-13
+      - feat/arna-unified-shell-parity-a3-20261215
   workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
-  API_CONTRACT_SHA: 2312d3684b195f5870e1dec6993922075779dc86
+  API_CONTRACT_SHA: 94814dc7016344dd99eec2867a979df421491e09
 
 jobs:
   app-api-contract:
