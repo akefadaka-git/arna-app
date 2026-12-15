@@ -811,7 +811,7 @@ export interface LoanScheduleViewLabels extends LoanSharedLabels {
   readonly backToLoanLabel: string;
 }
 
-export const loanScheduleViewLabels: LoanScheduleViewLabels = {
+export const loanScheduleViewLabels: LoanScheduleViewLabels = createLocaleAwareLabels<LoanScheduleViewLabels>({
   ...shared,
 
   pageTitle: 'የመክፈያ መርሃግብር',
@@ -837,7 +837,7 @@ export const loanScheduleViewLabels: LoanScheduleViewLabels = {
   scheduleColumnStatus:      'ሁኔታ',
 
   backToLoanLabel: 'ወደ ብድሩ ተመለስ',
-};
+});
 
 // =============================================================================
 // LoanStatementViewLabels — the /loans/:id/statement page (CR-LW3)
@@ -890,7 +890,7 @@ export interface LoanStatementViewLabels extends LoanSharedLabels {
   readonly backToLoanLabel: string;
 }
 
-export const loanStatementViewLabels: LoanStatementViewLabels = {
+export const loanStatementViewLabels: LoanStatementViewLabels = createLocaleAwareLabels<LoanStatementViewLabels>({
   ...shared,
 
   pageTitle: 'መግለጫ',
@@ -924,7 +924,7 @@ export const loanStatementViewLabels: LoanStatementViewLabels = {
   lineTypeStatusChange:      'የሁኔታ ለውጥ',
 
   backToLoanLabel: 'ወደ ብድሩ ተመለስ',
-};
+});
 
 // =============================================================================
 // LoanRepaymentFormLabels — the repayment dialog (CR-LW3)
