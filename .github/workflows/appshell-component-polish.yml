@@ -69,6 +69,7 @@ jobs:
       - name: Start public-site fixture server
         shell: bash
         run: |
+          sed 's#src="./main.ts"#src="/public-entry/main.ts"#' public-entry/index.html > index.html
           npx vite --mode public --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/appshell-public-preview.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/appshell-public-preview.pid"
           for attempt in $(seq 1 40); do
@@ -85,6 +86,7 @@ jobs:
           for pidfile in "$RUNNER_TEMP/appshell-workspace-preview.pid" "$RUNNER_TEMP/appshell-public-preview.pid"; do
             if [ -f "$pidfile" ]; then kill "$(cat "$pidfile")" 2>/dev/null || true; fi
           done
+          rm -f index.html
 
   five-platform-build-gates:
     name: Five-platform build gates
