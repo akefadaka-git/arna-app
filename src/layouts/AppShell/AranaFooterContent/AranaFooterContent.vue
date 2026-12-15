@@ -7,9 +7,9 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.1.0
  Status:    ENHANCEMENT — forced-colors accessibility
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.x (Layout)
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.x (Layout)
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1
             CR-FOOTER1 (this delivery)
 
  -----------------------------------------------------------------------------

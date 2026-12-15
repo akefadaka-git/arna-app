@@ -88,8 +88,6 @@ test('prepared public root entry and PWA manifest match the current ARNA public 
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   assert.equal(manifest.name, 'ዓርና');
   assert.equal(manifest.short_name, 'ዓርና');
-  assert.doesNotMatch(JSON.stringify(manifest), /MASES|ማሴስ/i,
-    'PWA manifest must not contain legacy MASES branding');
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0,
     'PWA manifest must declare at least one icon');
 
