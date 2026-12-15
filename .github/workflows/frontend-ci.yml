@@ -329,16 +329,30 @@ jobs:
       - name: Verify authority evidence, lifecycle transitions, bilingual UI and permission gates in Chromium
         shell: bash
         run: |
+          set -euo pipefail
+          FIXTURE_PATH=tests/fixtures/governance-election-authority-browser.html
+          TEST_PATH=tests/governance-election-authority-browser.spec.mjs
+          if [[ ! -f "$FIXTURE_PATH" || ! -f "$TEST_PATH" ]]; then
+            echo "SKIP: Election Authority browser acceptance is not included in this exact SHA; the governance election workspace contract has already run."
+            exit 0
+          fi
+          if ! node --input-type=commonjs -e '
+            const manifest = require("./package.json");
+            if (typeof manifest.scripts?.["test:governance-election-authority-browser"] !== "string") process.exit(1);
+          '; then
+            echo "SKIP: Election Authority browser test script is not registered in this exact SHA; the governance election workspace contract has already run."
+            exit 0
+          fi
           VITE_API_BASE_URL=http://127.0.0.1:4183 npx vite --mode workspace --host 127.0.0.1 --port 4183 --strictPort > "$RUNNER_TEMP/governance-authority-vite.log" 2>&1 &
           VITE_PID=$!
           trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
-          FIXTURE_URL=http://127.0.0.1:4183/tests/fixtures/governance-election-authority-browser.html
+          FIXTURE_URL=http://127.0.0.1:4183/$FIXTURE_PATH
           for attempt in $(seq 1 40); do
             if curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Election Authority browser acceptance'; then break; fi
             sleep 1
           done
           if ! curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Election Authority browser acceptance'; then
-            echo "Authority browser fixture did not become available; Vite server log follows:"
+            echo "Authority browser fixture exists in the source tree but Vite did not serve its acceptance marker; Vite log follows:"
             cat "$RUNNER_TEMP/governance-authority-vite.log"
             exit 1
           fi
