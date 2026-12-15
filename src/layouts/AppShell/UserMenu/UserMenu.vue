@@ -367,8 +367,8 @@ const tenant = computed(() => {
   return tenantStore.availableTenants.find((item) => item.id === tenantId) ?? null;
 });
 const identityLabels = computed(() => locale.value === 'am'
-  ? { account: 'የተጠቃሚ መለያ', organization: 'ድርጅት', signedIn: 'ገብተዋል' }
-  : { account: 'Account', organization: 'Organization', signedIn: 'Signed in' });
+  ? { account: 'የተጠቃሚ መለያ', organization: 'ድርጅት', current: 'አሁን የተመረጠ' }
+  : { account: 'Account', organization: 'Organization', current: 'Current' });
 const triggerTitle = computed(() =>
   displayEmail.value ? `${displayName.value} · ${displayEmail.value}` : displayName.value,
 );
@@ -479,7 +479,7 @@ function onMenuSelect(key: string): void {
       @select="onMenuSelect"
     >
       <template #header>
-        <section class="user-menu__identity" aria-label="Account identity">
+        <div class="user-menu__identity" data-testid="user-menu-identity">
           <div class="user-menu__identity-main">
             <BaseAvatar :name="displayName" :alt="displayName" size="lg" />
             <div class="user-menu__identity-copy">
@@ -494,9 +494,9 @@ function onMenuSelect(key: string): void {
               <span class="user-menu__tenant-label">{{ identityLabels.organization }}</span>
               <strong class="user-menu__tenant-name">{{ tenant.name }}</strong>
             </span>
-            <span class="user-menu__tenant-status">{{ identityLabels.signedIn }}</span>
+            <span class="user-menu__tenant-status">{{ identityLabels.current }}</span>
           </div>
-        </section>
+        </div>
       </template>
       <template
         #default="{
