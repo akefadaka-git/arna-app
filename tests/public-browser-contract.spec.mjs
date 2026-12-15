@@ -173,9 +173,11 @@ test.describe('ARNA public site browser contract', () => {
 
     await page.goto(new URL('/verify', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Document verification' })).toHaveAttribute('aria-current', 'page');
 
     await page.goto(new URL('/legal', baseUrl).toString());
     await expect(page.locator('h1')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Legal information' })).toHaveAttribute('aria-current', 'page');
   });
 
   test('loads a legal-document deep link and provides recovery to the legal center', async ({ page }) => {
