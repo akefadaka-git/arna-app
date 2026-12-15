@@ -795,7 +795,9 @@ async function onSubmit(): Promise<void> {
       persistRememberedIdentifier('');
     }
 
-    const target = resolveSafeRedirect(route.query.redirect);
+    const fallbackTarget = router.hasRoute('portal-home') ? '/' : '/launcher';
+    const safeTarget = resolveSafeRedirect(route.query.redirect, fallbackTarget);
+    const target = router.resolve(safeTarget).name === 'catch-all' ? fallbackTarget : safeTarget;
     await router.push(target);
   } catch (err) {
     const hasFieldErrors = setFieldErrorsFromError(err);
