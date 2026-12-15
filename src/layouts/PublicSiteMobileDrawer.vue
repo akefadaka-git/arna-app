@@ -54,6 +54,7 @@ onBeforeUnmount(unlockScroll);
 <template>
   <Teleport to="body">
     <dialog
+      id="public-site-mobile-drawer"
       ref="dialog"
       class="public-site-mobile-drawer"
       :aria-label="label"
