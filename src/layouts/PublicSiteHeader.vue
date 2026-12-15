@@ -94,7 +94,7 @@ watch(() => route.fullPath, () => { closeMenu(); });
         type="button"
         class="public-site-layout__menu-toggle"
         :aria-expanded="menuOpen"
-        aria-controls="public-site-navigation-panel"
+        aria-controls="public-site-mobile-drawer"
         ref="menuToggleRef"
         :aria-label="menuOpen ? copy.closeMenu : copy.openMenu"
         @click="menuOpen = !menuOpen"
@@ -129,10 +129,6 @@ watch(() => route.fullPath, () => { closeMenu(); });
           </template>
         </nav>
         <slot v-else name="navigation" />
-        <nav v-if="!corporate && !visibleLinks.length && !slots.navigation" class="public-site-layout__utility-navigation" :aria-label="copy.navigation">
-          <RouterLink to="/verify" :aria-label="copy.verification">{{ copy.verification }}</RouterLink>
-          <RouterLink to="/legal" :aria-label="copy.legal">{{ copy.legal }}</RouterLink>
-        </nav>
       </PublicSiteMobileDrawer>
       <button v-if="showLocaleSwitcher && corporate && localeControl" type="button" class="public-site-layout__locale" :aria-label="copy.switchLocale" :title="copy.switchLocale" data-testid="public-language-switcher" @click="emit('switch-locale')">
         {{ locale === 'am' ? '🇺🇸' : '🇪🇹' }}
