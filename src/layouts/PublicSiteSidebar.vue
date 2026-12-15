@@ -3,7 +3,7 @@ import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 import ShellAsideFrame from '@/layouts/shared/ShellAsideFrame.vue';
-import { resolveShellNavigationLabel } from '@/layouts/shared/navigation';
+import { resolveShellNavigationLabel, type ShellNavigationDestination } from '@/layouts/shared/navigation';
 
 type SidebarGroup = {
   readonly id: string;
@@ -29,6 +29,12 @@ function publicHref(item: PublicLayoutLink): string { return resolvePublicNaviga
 function isInternal(href: string): boolean {
   return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#');
 }
+function navigationDestination(item: PublicLayoutLink): ShellNavigationDestination {
+  const href = publicHref(item);
+  return isInternal(href)
+    ? { kind: 'route', to: href }
+    : { kind: 'url', href, target: '_blank' };
+}
 </script>
 
 <template>
@@ -42,8 +48,7 @@ function isInternal(href: string): boolean {
       <section v-for="group in groups" :key="group.id">
         <h2 v-if="label(group.title)">{{ label(group.title) }}</h2>
         <template v-for="item in group.links.filter((entry) => entry.visible !== false && Boolean(label(entry.label)) && Boolean(publicHref(entry)))" :key="item.id">
-          <ShellNavigationLink v-if="isInternal(publicHref(item))" :to="publicHref(item)" :label="label(item.label)" tone="public" />
-          <ShellNavigationLink v-else :href="publicHref(item)" :label="label(item.label)" tone="public" target="_blank" />
+          <ShellNavigationLink :destination="navigationDestination(item)" :label="label(item.label)" tone="public" />
         </template>
       </section>
     </nav>
