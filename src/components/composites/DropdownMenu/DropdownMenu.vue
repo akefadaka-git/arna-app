@@ -266,6 +266,7 @@ defineSlots<{
     ariaExpanded: 'true' | 'false';
     ariaControls: string;
   }): unknown;
+  header?(): unknown;
 }>();
 
 // -----------------------------------------------------------------------------
@@ -606,6 +607,8 @@ function iconName(value: string): IconName {
       data-testid="dropdown-menu-panel"
       @keydown="onMenuKeydown"
     >
+      <slot name="header" />
+
       <template
         v-for="(item, index) in items"
         :key="item.key"
@@ -782,6 +785,10 @@ html[dir='rtl'] .dropdown-menu[data-align='end'] {
 /* ============================================================================
    Separator
    ============================================================================ */
+.dropdown-menu__header:empty {
+  display: none;
+}
+
 .dropdown-menu__separator {
   height: 0;
   margin-block: var(--arna-space-1);
