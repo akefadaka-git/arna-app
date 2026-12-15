@@ -96,7 +96,7 @@ jobs:
         run: npm run test:owner-governed-lifecycle-workflow-contract
       - name: Verify shareholder proxy authorization API and UI contract
         run: npm run test:proxy-authorization-contract
-      - name: Verify read-only governance election workspace contract
+      - name: Verify bilingual election authority and lifecycle API/UI contract
         run: npm run test:governance-election-workspace-contract
       - name: Verify Governance meeting lifecycle API and UI contract
         run: npm run test:governance-meeting-lifecycle-contract
@@ -319,6 +319,19 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4181/tests/fixtures/governance-meetings-browser.html >/dev/null
           GOVERNANCE_MEETINGS_APP_URL=http://127.0.0.1:4181/ npm run test:governance-meetings-browser
+
+      - name: Verify authority evidence, lifecycle transitions, bilingual UI and permission gates in Chromium
+        shell: bash
+        run: |
+          VITE_API_BASE_URL=http://127.0.0.1:4182 npx vite --mode workspace --host 127.0.0.1 --port 4182 --strictPort > "$RUNNER_TEMP/governance-authority-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-authority-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4182/tests/fixtures/governance-election-authority-browser.html >/dev/null
+          GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4182/ npm run test:governance-election-authority-browser
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
