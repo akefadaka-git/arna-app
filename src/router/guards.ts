@@ -532,8 +532,11 @@ const BLOCKED_REDIRECT_TARGETS: ReadonlySet<string> = new Set([
  * the workspace and portal builds have distinct routers, and each
  * installs its own guard on its own instance.
  */
-export function installAuthGuards(router: Router): void {
-  router.beforeEach(authGuard);
+export function installAuthGuards(
+  router: Router,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
+): void {
+  router.beforeEach((to) => authGuard(to, fallbackPath));
 }
 
 /**
@@ -550,7 +553,8 @@ export function installAuthGuards(router: Router): void {
  * access — and is therefore unit-testable without mounting the router
  * or Pinia. See the file header §"Testability" for the test surface.
  *
- * Rejection cases (all fall back to /launcher):
+ * Rejection cases (all use the configured scope fallback — /launcher
+ * for workspace builds and / for the portal build):
  *   · value is not a string (arrays, undefined)
  *   · value is empty
  *   · value does not begin with a single "/"
@@ -558,11 +562,14 @@ export function installAuthGuards(router: Router): void {
  *   · the path portion is on the block list
  *
  * Return value: the original `value` unchanged when it passes every
- * rule, otherwise `SAFE_REDIRECT_FALLBACK` (which is `/launcher`).
+ * rule, otherwise the configured `fallbackPath`.
  */
-export function resolveSafeRedirect(value: unknown): string {
-  if (typeof value !== 'string') return SAFE_REDIRECT_FALLBACK;
-  if (value === '') return SAFE_REDIRECT_FALLBACK;
+export function resolveSafeRedirect(
+  value: unknown,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
+): string {
+  if (typeof value !== 'string') return fallbackPath;
+  if (value === '') return fallbackPath;
 
   /*
    * Only internal absolute paths are accepted. A path must begin with
@@ -572,7 +579,7 @@ export function resolveSafeRedirect(value: unknown): string {
    * external URL.
    */
   if (!value.startsWith('/') || value.startsWith('//')) {
-    return SAFE_REDIRECT_FALLBACK;
+    return fallbackPath;
   }
 
   /*
@@ -582,7 +589,7 @@ export function resolveSafeRedirect(value: unknown): string {
    */
   const path = value.split('?')[0].split('#')[0];
   if (BLOCKED_REDIRECT_TARGETS.has(path)) {
-    return SAFE_REDIRECT_FALLBACK;
+    return fallbackPath;
   }
 
   return value;
@@ -610,6 +617,7 @@ export function resolveSafeRedirect(value: unknown): string {
  */
 function authGuard(
   to: RouteLocationNormalized,
+  fallbackPath: string = SAFE_REDIRECT_FALLBACK,
 ): true | { path: string; query?: Record<string, string> } {
   const auth = useAuthStore();
 
@@ -628,7 +636,7 @@ function authGuard(
    */
   if (to.meta.guestOnly === true && auth.isAuthenticated) {
     return {
-      path: resolveSafeRedirect(to.query.redirect),
+      path: resolveSafeRedirect(to.query.redirect, fallbackPath),
     };
   }
 
