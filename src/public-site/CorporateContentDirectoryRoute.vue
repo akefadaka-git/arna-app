@@ -13,6 +13,7 @@ const locale = ref<CorporateLocale>('am');
 const entries = ref<CorporatePublicEntry[]>([]);
 const loading = ref(true);
 const failed = ref(false);
+let directoryRequestVersion = 0;
 const collection = computed(() => String(route.params.collection ?? 'media') as Collection);
 const isMediaCollection = computed(() => ['media', 'gallery', 'slides', 'videos'].includes(collection.value));
 const copy = computed(() => {
@@ -51,23 +52,26 @@ async function switchLocale(): Promise<void> {
   await router.push({ path: route.path.replace(/^\/(am|en)/, `/${nextLocale}`) });
 }
 async function load(): Promise<void> {
+  const requestVersion = ++directoryRequestVersion;
   const lang = route.params.locale;
   if (lang !== 'am' && lang !== 'en') { failed.value = true; loading.value = false; return; }
   locale.value = lang;
+  document.documentElement.lang = locale.value;
   loading.value = true;
   failed.value = false;
   entries.value = [];
   try {
     const type = isMediaCollection.value ? 'media' : collection.value === 'announcements' ? 'announcement' : collection.value;
-    entries.value = await fetchCorporateEntries(type, locale.value, isMediaCollection.value ? 50 : 24);
-    document.documentElement.lang = locale.value;
+    const loadedEntries = await fetchCorporateEntries(type, locale.value, isMediaCollection.value ? 50 : 24);
+    if (requestVersion !== directoryRequestVersion) return;
+    entries.value = loadedEntries;
     document.title = composeDocumentTitle(copy.value.title);
     const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (meta) meta.content = copy.value.intro;
   } catch {
-    failed.value = true;
+    if (requestVersion === directoryRequestVersion) failed.value = true;
   } finally {
-    loading.value = false;
+    if (requestVersion === directoryRequestVersion) loading.value = false;
   }
 }
 watch(() => [route.params.locale, route.params.collection], () => void load());
