@@ -52,7 +52,11 @@ function actionLabel(action: string): string {
  return ({authorize:t.value.authorize, schedule:t.value.schedule, suspend:t.value.suspend, resume:t.value.resume, cancel:t.value.cancel, archive:t.value.archive} as Record<string,string>)[action] ?? action;
 }
 function localizedError(cause: unknown, fallback: string): string {
- return props.language === 'am' ? fallback : cause instanceof Error ? cause.message : fallback;
+ const apiError = cause as { fieldErrors?: Record<string, string[]>; httpStatus?: number; code?: string };
+ const versionError = apiError.fieldErrors?.version?.[0];
+ if (versionError) return props.language === 'am' ? t.value.stale : versionError;
+ if (props.language === 'am') return fallback;
+ return cause instanceof Error ? cause.message : fallback;
 }
 
 const busy = ref(false);
