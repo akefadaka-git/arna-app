@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ARNA Election Authority browser acceptance</title></head>
+<body>
+<div id="authority-test-root"></div>
+<script type="module">
+import { createApp, h, ref } from 'vue';
+import { createPinia } from 'pinia';
+import ElectionAuthorityLifecyclePanel from '/src/features/governance/ElectionAuthorityLifecyclePanel.vue';
+import { useAuthStore } from '/src/stores/auth.ts';
+const pinia=createPinia();
+const auth=useAuthStore(pinia);
+const permissions=['file.upload','governance.election.manage','governance.election.authority.review','governance.election.authority.verify','governance.election.authorize','governance.election.schedule','governance.election.suspend','governance.election.cancel','governance.election.archive'];
+auth.setUser({id:9001,name:'Election Authority Browser QA',email:'election-authority-qa@example.invalid',locale:'en',default_tenant_id:9001,roles:[],permissions,tenants:[]});
+const election=ref({id:41,code:'ELECT-2026-01',title_am:'የ2026 ምርጫ',title_en:'2026 Election',election_scope:'shareholder',election_type:'annual',status:'draft',version:7,timezone:'Africa/Addis_Ababa',created_at:'2026-12-01T00:00:00Z',updated_at:'2026-12-01T00:00:00Z'});
+const evidence=ref([{id:601,instrument_type:'general_assembly_resolution',instrument_reference:'GA-2026-01',instrument_date:'2026-12-01',document_id:501,content_sha256:'a'.repeat(64),status:new URLSearchParams(location.search).get('evidence')||'pending_review',recorded_by:7001,reviewed_by:null,reviewed_at:null,review_reason:null,verified_by:null,verified_at:null,verification_reason:null}]);
+const transitions=ref([]);
+let refreshes=0;
+const app=createApp({setup(){return()=>h(ElectionAuthorityLifecyclePanel,{election:election.value,evidence:evidence.value,transitions:transitions.value,language:new URLSearchParams(location.search).get('lang')==='am'?'am':'en',onRefresh:()=>{refreshes++;window.__authorityRefreshes=refreshes;}})}});
+app.use(pinia);app.mount('#authority-test-root');window.__authorityApp=app;window.__authorityEvidence=evidence;
+</script>
+</body></html>
