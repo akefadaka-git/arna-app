@@ -38,3 +38,9 @@ test('Admin modules are independently gated by their specific permissions', () =
   assert.match(admin, /path: 'admin\/integrations\/tenant',[\s\S]{0,400}integration\.connection\.view/);
   assert.match(admin, /path: 'account',[\s\S]{0,300}permission: 'user\.profile\.view'/);
 });
+
+test('Board application entry excludes Administration, HR and ARNA AI', () => {
+  const matrix = read('../docs/security/ARNA-APPLICATION-ROLE-MATRIX.md');
+  assert.match(matrix, /\| `board` \| X \| X \| X \| X \| X \| X \| — \| — \| — \|/);
+  assert.match(matrix, /Board-specific Finance entry only\. No Administration, HR, or ARNA AI application-entry grants/);
+});
