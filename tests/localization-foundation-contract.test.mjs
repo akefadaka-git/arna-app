@@ -63,14 +63,27 @@ test('Loans and Shareholders list registries resolve complete English labels rea
   assert.match(loans, /loanListViewLabels: LoanListViewLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanProductListViewLabels: LoanProductListViewLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanDetailViewLabels: LoanDetailViewLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanApplicationFormLabels: LoanApplicationFormLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderListViewLabels: ShareholderListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareClassListViewLabels: ShareClassListViewLabels = createLocaleAwareLabels/);
   assert.match(shareholders, /shareholderDetailViewLabels: ShareholderDetailViewLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል/);
+  assert.match(shareholders, /ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል/);
+  assert.match(helper, /'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።': 'User ID of the assigned representative. Required for non-individual shareholders.'/);
+  assert.match(helper, /'ግለሰብ ላልሆነ ባለአክሲዮን ተወካይ ያስፈልጋል።': 'A representative is required for a non-individual shareholder.'/);
+  assert.match(shareholders, /certificateIssueFormLabels: CertificateIssueFormLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /certificateCancelDialogLabels: CertificateCancelDialogLabels = createLocaleAwareLabels/);
+  assert.match(shareholders, /holdingEntryFormLabels: HoldingEntryFormLabels = createLocaleAwareLabels/);
 
   assert.match(loans, /loanApproveFormLabels: LoanApproveFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanRejectFormLabels: LoanRejectFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanDisburseFormLabels: LoanDisburseFormLabels = createLocaleAwareLabels/);
   assert.match(loans, /loanWriteOffFormLabels: LoanWriteOffFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanRestructureFormLabels: LoanRestructureFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanRepaymentFormLabels: LoanRepaymentFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanCollateralFormLabels: LoanCollateralFormLabels = createLocaleAwareLabels/);
+  assert.match(loans, /loanCollateralReleaseFormLabels: LoanCollateralReleaseFormLabels = createLocaleAwareLabels/);
   const objectBody = (source, declaration, closing) => {
     const declarationIndex = source.indexOf(declaration);
     assert.notEqual(declarationIndex, -1, `Missing registry declaration: ${declaration}`);
@@ -86,15 +99,24 @@ test('Loans and Shareholders list registries resolve complete English labels rea
     objectBody(loans, 'export const loanListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanProductListViewLabels:', '\n});'),
     objectBody(loans, 'export const loanDetailViewLabels:', '\n});'),
+    objectBody(loans, 'export const loanApplicationFormLabels:', '\n});'),
     objectBody(loans, 'export const loanApproveFormLabels:', '\n});'),
     objectBody(loans, 'export const loanRejectFormLabels:', '\n});'),
     objectBody(loans, 'export const loanDisburseFormLabels:', '\n});'),
     objectBody(loans, 'export const loanWriteOffFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRestructureFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanRepaymentFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanCollateralFormLabels:', '\n});'),
+    objectBody(loans, 'export const loanCollateralReleaseFormLabels:', '\n});'),
   ];
   const shareholderBodies = [
     objectBody(shareholders, 'export const shareholderListViewLabels:', '\n});'),
     objectBody(shareholders, 'export const shareClassListViewLabels:', '\n});'),
     objectBody(shareholders, 'export const shareholderDetailViewLabels:', '\n});'),
+    objectBody(shareholders, 'export const shareholderFormLabels:', '\n});'),
+    objectBody(shareholders, 'export const certificateIssueFormLabels:', '\n});'),
+    objectBody(shareholders, 'export const certificateCancelDialogLabels:', '\n});'),
+    objectBody(shareholders, 'export const holdingEntryFormLabels:', '\n});'),
   ];
   const sourceLabels = [...new Set([...loanBodies.flatMap(values), ...shareholderBodies.flatMap(values)].filter((value) => /[\u1200-\u137F]/.test(value)))];
   const englishMap = helper.slice(helper.indexOf('export const featureLabelEnglish'), helper.indexOf('\n};', helper.indexOf('export const featureLabelEnglish')));
