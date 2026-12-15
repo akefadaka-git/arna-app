@@ -22,7 +22,6 @@ function captureApi(page){
  });
  page.route('**/api/governance/elections/41/transitions',async route=>{
   captured.transition=route.request().postDataJSON();
-  if(route.request().headers()['x-test-stale']==='true') return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({success:false,error:{code:'VALIDATION_ERROR',message:'The given data was invalid.',validation_errors:{version:['The election was changed by another request. Reload and retry with the current version.']}}})});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:{id:41,status:'scheduled',version:8}})});
  });
  return captured;
@@ -79,7 +78,7 @@ test.describe('ARNA E3.1 authority and lifecycle browser acceptance',()=>{
   await expect.poll(()=>captured.transition).not.toBeNull();
   expect(captured.transition).toMatchObject({action:'schedule',expected_version:7,reason:'Schedule approved by the authorized board.',schedule:{timezone:'Africa/Addis_Ababa',scheduled_start_at:'2027-01-10T06:00:00.000Z',scheduled_end_at:'2027-01-10T14:00:00.000Z'}});
   expect(captured.transition.evidence_references[0]).toMatch(/^file:501:[a-f0-9]{64}$/);
-  await page.route('**/api/governance/elections/41/transitions',async route=>route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({success:false,message:'Election version conflict. Refresh the election before retrying.'})}));
+  await page.route('**/api/governance/elections/41/transitions',async route=>route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({success:false,error:{code:'VALIDATION_ERROR',message:'The given data was invalid.',validation_errors:{version:['The election was changed by another request. Reload and retry with the current version.']}}})}));
   await page.getByLabel('Reason').fill('Retry after a stale version conflict.');
   await page.getByLabel('Transition evidence document').setInputFiles({name:'retry.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.7 retry')});
   await page.getByRole('button',{name:'Submit lifecycle transition'}).click();
