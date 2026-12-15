@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
 const nav = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
-const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');\nconst authorityPanel = readFileSync(new URL('../src/features/governance/ElectionAuthorityLifecyclePanel.vue', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
+const authorityPanel = readFileSync(new URL('../src/features/governance/ElectionAuthorityLifecyclePanel.vue', import.meta.url), 'utf8');
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
@@ -53,7 +54,8 @@ test('election client binds reads and writes to verified governance API routes',
 
 test('workspace keeps source snapshots blocked and voting/certification out of scope', () => {
   assert.match(page, /blocked_unverified|not an approved statutory electorate/);
-  assert.match(page, /ElectionAuthorityLifecyclePanel/);\n  assert.match(authorityPanel, /Production voting, counting and certification remain unavailable/);
+  assert.match(page, /ElectionAuthorityLifecyclePanel/);
+  assert.match(authorityPanel, /Production voting, counting and certification remain unavailable/);
   assert.match(page, /Physical blank-ballot inventory and custody only/);
   assert.doesNotMatch(page, /castVote|submitBallot|OnlineVotingTestPanel|SyntheticOnlineVotingPanel/);
   assert.doesNotMatch(page, /api\.(post|patch|put|delete)\s*\(/);
