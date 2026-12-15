@@ -147,6 +147,8 @@ jobs:
         run: npm run test:a4-component-risk-contract
       - name: Verify responsive App Shell layout and accessibility contracts
         run: npm run test:app-shell-responsive-contract
+      - name: Verify unified public and authenticated shell structure contracts
+        run: npm run test:unified-shell-structure-contract
       - name: Verify wallet opening form integration
         run: npm run test:wallet-open-form-contract
       - name: Verify workspace dashboard route integration
