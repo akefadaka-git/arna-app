@@ -883,7 +883,7 @@ function onMaintenanceDismiss(): void {
       <CalendarPreferenceControl />
       <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
     </AppMobileDrawer>
-  </div>
+  </ShellFrame>
 </template>
 
 <style scoped>
