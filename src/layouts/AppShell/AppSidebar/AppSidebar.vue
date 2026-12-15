@@ -165,7 +165,7 @@
      AppShell's wrapper element.
    - Leaves are <RouterLink> rendered as <a>. Vue Router applies
      aria-current="page" on the exact-active link; screen readers
-     announce it. The component styles the router-link-active class
+     announce it. The shared link styles the is-active class
      for the visual indicator. Leaf links carry an explicit
      :focus-visible outline (matching the group toggle's ring).
    - Groups use a <button>. In expanded mode the button carries
