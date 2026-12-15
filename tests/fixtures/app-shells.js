@@ -57,24 +57,33 @@ app.use(router);
 
 const requested = new URLSearchParams(window.location.search).get('surface') || 'workspace';
 const surface = ['workspace', 'launcher', 'portal', 'admin', 'finance'].includes(requested) ? requested : 'workspace';
-if (surface === 'admin' || surface === 'finance') {
-  const navigation = surface === 'admin' ? adminNavItems : financeNavItems;
-  const permissions = navigation.flatMap((item) => {
-    if (item.permission === undefined) return [];
-    return typeof item.permission === 'string' ? [item.permission] : [...item.permission];
-  });
-  const displayName = surface === 'admin' ? 'ARNA Browser Test Admin' : 'ARNA Browser Test Finance';
-  useAuthStore(pinia).setUser({
-    id: surface === 'admin' ? 9001 : 9002,
-    name: displayName,
-    email: surface === 'admin' ? 'browser-test-admin@example.test' : 'browser-test-finance@example.test',
-    locale: 'am',
-    default_tenant_id: null,
-    roles: [surface === 'admin' ? 'platform-admin' : 'finance-user'],
-    permissions,
-    tenants: [],
-  });
-}
+const navigation = surface === 'admin' ? adminNavItems : surface === 'finance' ? financeNavItems : [];
+const permissions = navigation.flatMap((item) => {
+  if (item.permission === undefined) return [];
+  return typeof item.permission === 'string' ? [item.permission] : [...item.permission];
+});
+const displayName = surface === 'admin'
+  ? 'ARNA Browser Test Admin'
+  : surface === 'finance'
+    ? 'ARNA Browser Test Finance'
+    : 'ARNA Browser Test User';
+useAuthStore(pinia).setUser({
+  id: surface === 'admin' ? 9001 : surface === 'finance' ? 9002 : 9000,
+  name: displayName,
+  email: surface === 'admin'
+    ? 'browser-test-admin@example.test'
+    : surface === 'finance'
+      ? 'browser-test-finance@example.test'
+      : 'browser-test-user@example.test',
+  locale: 'am',
+  default_tenant_id: 4101,
+  roles: [surface === 'admin' ? 'platform-admin' : surface === 'finance' ? 'finance-user' : 'workspace-user'],
+  permissions,
+  tenants: [
+    { id: 4101, slug: 'maale-arna', name: 'Maale Arna Share Company', is_active: true },
+    { id: 4102, slug: 'maale-arna-training', name: 'Maale Arna Training Tenant', is_active: false },
+  ],
+});
 await router.replace(`/${surface}`);
 await router.isReady();
 app.mount('#app');
