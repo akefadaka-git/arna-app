@@ -237,7 +237,7 @@ test.describe('ARNA public site browser contract', () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(drawer).toBeVisible();
-    await expect(drawer).toHaveAttribute('aria-modal', 'true');
+    await expect(drawer).toHaveAttribute('open', '');
     await expect(drawer.getByRole('button', { name: 'Close navigation menu' })).toBeFocused();
 
     await page.keyboard.press('Escape');
