@@ -85,14 +85,15 @@ const lifecyclePermission = computed(() => ({
   archive: 'governance.election.archive',
 }[lifecycleAction.value]));
 
-const allowedLifecycleActions = computed<readonly LifecycleAction[]>(() => ({
+const lifecycleActionsByStatus: Record<string, readonly LifecycleAction[]> = {
   draft: ['authorize', 'cancel'],
   authorized: ['schedule', 'suspend', 'cancel'],
   scheduled: ['suspend', 'cancel'],
   suspended: ['resume', 'cancel'],
   cancelled: ['archive'],
   archived: [],
-}[props.election.status] ?? []));
+};
+const allowedLifecycleActions = computed(() => lifecycleActionsByStatus[props.election.status] ?? []);
 
 watch(() => props.election.status, () => {
   if (!allowedLifecycleActions.value.includes(lifecycleAction.value)) {
@@ -101,7 +102,7 @@ watch(() => props.election.status, () => {
 }, { immediate: true });
 
 function localDateTimeToIso(value: string, timeZone: string): string {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!match) throw new Error(t.value.scheduleInvalid);
   const [, year, month, day, hour, minute] = match;
   const target = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
