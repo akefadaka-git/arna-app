@@ -294,7 +294,7 @@ let __arnaSidebarIdCounter = 0;
 </script>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ShellNavigationLink from '@/layouts/shared/ShellNavigationLink.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -439,6 +439,7 @@ const filteredItems = computed<
 // -----------------------------------------------------------------------------
 const expandedGroups = ref<Set<string>>(new Set());
 const openCollapsedGroupId = ref<string | null>(null);
+const collapsedPopoverPosition = ref({ top: 8, left: 8 });
 
 function isGroupExpanded(id: string): boolean {
   return expandedGroups.value.has(id);
@@ -447,6 +448,7 @@ function isGroupExpanded(id: string): boolean {
 function toggleGroup(id: string): void {
   if (props.collapsed) {
     openCollapsedGroupId.value = openCollapsedGroupId.value === id ? null : id;
+    if (openCollapsedGroupId.value) void positionCollapsedPopover(id);
     return;
   }
   openCollapsedGroupId.value = null;
@@ -571,6 +573,26 @@ function collapsedGroupPopoverId(groupId: string): string {
   return `${groupListIdPrefix}-${groupId}-popover`;
 }
 
+async function positionCollapsedPopover(id: string): Promise<void> {
+  await nextTick();
+  if (openCollapsedGroupId.value !== id) return;
+  const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sidebar-group-id]'))
+    .find((element) => element.dataset.sidebarGroupId === id
+      && element.closest('[data-testid="app-sidebar-root"]')?.getAttribute('data-sidebar-instance') === groupListIdPrefix);
+  if (!trigger) return;
+  const rect = trigger.getBoundingClientRect();
+  const maxPopoverHeight = Math.min(window.innerHeight * 0.7, 512);
+  collapsedPopoverPosition.value = {
+    top: Math.min(Math.max(8, rect.top), Math.max(8, window.innerHeight - maxPopoverHeight - 8)),
+    left: Math.min(Math.max(8, rect.right + 8), Math.max(8, window.innerWidth - 296)),
+  };
+}
+
+function updateCollapsedPopoverPosition(): void {
+  const id = openCollapsedGroupId.value;
+  if (id) void positionCollapsedPopover(id);
+}
+
 function closeCollapsedPopover(restoreFocus = false): void {
   const id = openCollapsedGroupId.value;
   if (!id) return;
@@ -578,7 +600,8 @@ function closeCollapsedPopover(restoreFocus = false): void {
   if (restoreFocus) {
     requestAnimationFrame(() => {
       const trigger = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sidebar-group-id]'))
-        .find((element) => element.dataset.sidebarGroupId === id);
+        .find((element) => element.dataset.sidebarGroupId === id
+          && element.closest('[data-testid="app-sidebar-root"]')?.getAttribute('data-sidebar-instance') === groupListIdPrefix);
       trigger?.focus();
     });
   }
@@ -587,7 +610,10 @@ function closeCollapsedPopover(restoreFocus = false): void {
 function onDocumentPointerDown(event: PointerEvent): void {
   if (!openCollapsedGroupId.value) return;
   const target = event.target;
-  if (target instanceof Node && !Array.from(document.querySelectorAll('[data-testid="app-sidebar-root"]')).some((root) => root.contains(target))) {
+  const insideSidebar = target instanceof Node
+    && Array.from(document.querySelectorAll('[data-testid="app-sidebar-root"]')).some((root) => root.contains(target));
+  const insidePopover = target instanceof Element && Boolean(target.closest('[data-testid="app-sidebar-group-popover"]'));
+  if (target instanceof Node && !insideSidebar && !insidePopover) {
     closeCollapsedPopover();
   }
 }
@@ -601,10 +627,14 @@ function onDocumentKeyDown(event: KeyboardEvent): void {
 onMounted(() => {
   document.addEventListener('pointerdown', onDocumentPointerDown);
   document.addEventListener('keydown', onDocumentKeyDown);
+  document.addEventListener('scroll', updateCollapsedPopoverPosition, true);
+  window.addEventListener('resize', updateCollapsedPopoverPosition);
 });
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown);
   document.removeEventListener('keydown', onDocumentKeyDown);
+  document.removeEventListener('scroll', updateCollapsedPopoverPosition, true);
+  window.removeEventListener('resize', updateCollapsedPopoverPosition);
 });
 watch(() => props.collapsed, (collapsed) => {
   if (!collapsed) openCollapsedGroupId.value = null;
@@ -618,6 +648,7 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
     role="navigation"
     :aria-label="labels.navigationAriaLabel"
     :data-collapsed="collapsed ? 'true' : undefined"
+    :data-sidebar-instance="groupListIdPrefix"
     data-testid="app-sidebar-root"
   >
     <ul
@@ -664,15 +695,17 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
             />
           </button>
 
-          <div
-            v-if="collapsed && openCollapsedGroupId === item.id"
-            :id="collapsedGroupPopoverId(item.id)"
-            class="app-sidebar__group-popover"
-            role="group"
-            :aria-label="localizedLabel(item)"
-            data-testid="app-sidebar-group-popover"
-            @keydown.esc.stop.prevent="closeCollapsedPopover(true)"
-          >
+          <Teleport to="body">
+            <div
+              v-if="collapsed && openCollapsedGroupId === item.id"
+              :id="collapsedGroupPopoverId(item.id)"
+              class="app-sidebar__group-popover"
+              :style="{ top: collapsedPopoverPosition.top + 'px', left: collapsedPopoverPosition.left + 'px' }"
+              role="group"
+              :aria-label="localizedLabel(item)"
+              data-testid="app-sidebar-group-popover"
+              @keydown.esc.stop.prevent="closeCollapsedPopover(true)"
+            >
             <span class="app-sidebar__group-popover-title">{{ localizedLabel(item) }}</span>
             <ul class="app-sidebar__group-popover-list">
               <li v-for="child in item.visibleChildren" :key="child.id" class="app-sidebar__leaf">
@@ -689,7 +722,8 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
                 </ShellNavigationLink>
               </li>
             </ul>
-          </div>
+            </div>
+          </Teleport>
 
           <ul
             v-if="!collapsed && isGroupExpanded(item.id)"
@@ -981,10 +1015,8 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
   background-color: transparent;
 }
 .app-sidebar__group-popover {
-  position: absolute;
-  z-index: 60;
-  inset-block-start: 0;
-  inset-inline-start: calc(100% + var(--arna-space-2));
+  position: fixed;
+  z-index: 1000;
   width: min(18rem, calc(100vw - 5rem));
   max-height: min(70vh, 32rem);
   overflow: auto;
