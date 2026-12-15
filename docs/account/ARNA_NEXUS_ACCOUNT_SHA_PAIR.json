@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "main",
-  "api_sha": "9a33781712a0a749b017525950c6c72ccbcfd7a1",
+  "api_sha": "b319c27f3a995630c042acafbaddd094ac21e98d",
   "policy": "Pin the exact merged API main SHA. This Calendar candidate requires the governance:meeting authorization adapter merged by API PR #335; never use a moving branch reference as the tested revision."
 }
