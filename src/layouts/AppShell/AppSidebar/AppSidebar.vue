@@ -728,7 +728,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
    Leaf link
    ---------------------------------------------------------------------------
    RouterLink renders as <a>. The component styles the auto-applied
-   router-link-active class for the current-section indicator.
+   shared `is-active` class for the current-section indicator.
 
    :focus-visible — parallel to the group toggle's own ring. Without
    this rule, focus lands on leaf links with only the UA default
@@ -765,10 +765,10 @@ function groupToggleAriaDisabled(): 'true' | undefined {
 }
 
 /*
- * Active state — Vue Router applies `router-link-active` on prefix
+ * Active state — The shared link applies `is-active` on prefix
  * match (parent stays active while a child route is shown), and
  * `router-link-exact-active` on exact match. We style the broader
- * `router-link-active` so a section stays highlighted while the user
+ * `is-active` so a section stays highlighted while the user
  * navigates within it.
  */
 .app-sidebar__link.is-active {
@@ -935,7 +935,7 @@ function groupToggleAriaDisabled(): 'true' | undefined {
     color: LinkText;
   }
 
-  .app-sidebar__link.router-link-active {
+  .app-sidebar__link.is-active {
     color: HighlightText;
     background-color: Highlight;
     border-inline-start-color: Highlight;
@@ -974,11 +974,11 @@ function groupToggleAriaDisabled(): 'true' | undefined {
 .app-sidebar__group-toggle:hover {
   transform: translateX(2px);
 }
-.app-sidebar__link.router-link-active {
+.app-sidebar__link.is-active {
   box-shadow: inset 0 0 0 1px var(--arna-color-border-brand);
   font-weight: var(--arna-font-weight-semibold);
 }
-.app-sidebar__link.router-link-active .app-sidebar__icon {
+.app-sidebar__link.is-active .app-sidebar__icon {
   color: var(--arna-color-action-primary);
 }
 .app-sidebar__group-toggle {
