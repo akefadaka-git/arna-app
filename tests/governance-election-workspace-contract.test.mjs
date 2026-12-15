@@ -165,6 +165,8 @@ test('authority evidence and lifecycle administration use current API contracts 
   ]) assert.ok(api.includes(operation), `Missing typed authority/lifecycle operation: ${operation}`);
   for (const permission of [
     'file.upload',
+    'file.view',
+    'file.download',
     'governance.election.manage',
     'governance.election.authority.review',
     'governance.election.authority.verify',
@@ -205,4 +207,11 @@ test('authority verification response, IANA schedule conversion and legal lifecy
   assert.match(authorityPanel, /authorized: \['schedule', 'suspend', 'cancel'\]/);
   assert.match(authorityPanel, /suspended: \['resume', 'cancel'\]/);
   assert.match(authorityPanel, /cancelled: \['archive'\]/);
+});
+
+
+test('private authority documents require view and download permissions at the UI boundary', () => {
+  assert.match(authorityPanel, /file\.upload.*file\.view.*file\.download.*governance\.election\.manage/);
+  assert.match(authorityPanel, /governance\.election\.authority\.verify.*file\.view.*file\.download/);
+  assert.match(authorityPanel, /governance\.election\.manage.*file\.view.*file\.download.*lifecyclePermission/);
 });
