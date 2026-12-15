@@ -152,8 +152,9 @@ onBeforeUnmount(() => {
 .public-site-mobile-drawer :focus-visible { outline: 3px solid var(--arna-public-action); outline-offset: 3px; }
 @media (min-width: 981px) { .public-site-mobile-drawer { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
+  /* Keep the drawer's measured viewport bounds stable while it enters. */
   .public-site-mobile-drawer[open] { animation: public-drawer-enter 160ms ease-out; }
-  @keyframes public-drawer-enter { from { transform: translateX(1rem); opacity: .8; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes public-drawer-enter { from { opacity: .8; } to { opacity: 1; } }
 }
 @media (forced-colors: active) {
   .public-site-mobile-drawer { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
