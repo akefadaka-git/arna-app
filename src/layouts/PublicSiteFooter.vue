@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import AranaCopyright from '@/layouts/shared/AranaCopyright.vue';
+import ShellFooterFrame from '@/layouts/shared/ShellFooterFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
@@ -33,7 +34,7 @@ function isInternal(href: string): boolean {
 </script>
 
 <template>
-  <footer class="public-site-layout__footer" data-testid="public-site-footer">
+  <ShellFooterFrame class="public-site-layout__footer" data-testid="public-site-footer">
     <div v-if="columns.length" class="public-site-layout__footer-columns">
       <section v-for="column in columns" :key="column.id">
         <h2 v-if="label(column.title)">{{ label(column.title) }}</h2>

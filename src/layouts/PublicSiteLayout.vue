@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import PublicSiteHeader from '@/layouts/PublicSiteHeader.vue';
 import ShellFrame from '@/layouts/shared/ShellFrame.vue';
+import ShellBodyFrame from '@/layouts/shared/ShellBodyFrame.vue';
+import ShellMainFrame from '@/layouts/shared/ShellMainFrame.vue';
 import PublicSiteSidebar from '@/layouts/PublicSiteSidebar.vue';
 import PublicSiteFooter from '@/layouts/PublicSiteFooter.vue';
 import PublicSitePageComponents from '@/layouts/PublicSitePageComponents.vue';

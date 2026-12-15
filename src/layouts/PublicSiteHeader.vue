@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AranaBrand from '@/layouts/AppShell/AranaBrand/AranaBrand.vue';
+import ShellHeaderFrame from '@/layouts/shared/ShellHeaderFrame.vue';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
 
@@ -110,7 +111,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
+  <ShellHeaderFrame class="public-site-layout__header" :class="{ 'public-site-layout__header--sticky': sticky, 'public-site-layout__header--corporate': corporate }" data-testid="public-site-header">
     <div class="public-site-layout__nav">
       <RouterLink v-if="showBrand" class="public-site-layout__brand" :to="{ path: '/', query: locale === 'en' ? { locale: 'en' } : {} }" @click="closeMenu()">
         <AranaBrand :locale="locale" />

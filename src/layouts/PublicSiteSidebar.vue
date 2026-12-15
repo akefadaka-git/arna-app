@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router';
 import type { CorporateLocale, PublicLayoutLink } from '@/features/public-site/api';
 import { resolvePublicNavigationHref } from '@/features/public-site/public-links';
+import ShellAsideFrame from '@/layouts/shared/ShellAsideFrame.vue';
 
 type SidebarGroup = {
   readonly id: string;

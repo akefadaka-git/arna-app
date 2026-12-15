@@ -40,3 +40,22 @@ test('the common frame is presentation-only and contains no auth or tenant depen
   assert.match(frame, /data-arna-shell-frame/);
   assert.doesNotMatch(frame, /useAuthStore|useTenantStore|authStore|tenantStore|permission/i);
 });
+
+test('public shell composes the shared header, body, aside, main and footer primitives', async () => {
+  const [layout, header, sidebar, footer] = await Promise.all([
+    read('../src/layouts/PublicSiteLayout.vue'),
+    read('../src/layouts/PublicSiteHeader.vue'),
+    read('../src/layouts/PublicSiteSidebar.vue'),
+    read('../src/layouts/PublicSiteFooter.vue'),
+  ]);
+
+  assert.match(layout, /import ShellBodyFrame from ['"]@\/layouts\/shared\/ShellBodyFrame\.vue['"]/);
+  assert.match(layout, /import ShellMainFrame from ['"]@\/layouts\/shared\/ShellMainFrame\.vue['"]/);
+  assert.match(layout, /<ShellBodyFrame[\s\S]*#sidebar[\s\S]*<ShellMainFrame[\s\S]*<\/ShellBodyFrame>/);
+  assert.match(header, /import ShellHeaderFrame from ['"]@\/layouts\/shared\/ShellHeaderFrame\.vue['"]/);
+  assert.match(header, /<ShellHeaderFrame[\s\S]*<\/ShellHeaderFrame>/);
+  assert.match(sidebar, /import ShellAsideFrame from ['"]@\/layouts\/shared\/ShellAsideFrame\.vue['"]/);
+  assert.match(sidebar, /<ShellAsideFrame[\s\S]*<\/ShellAsideFrame>/);
+  assert.match(footer, /import ShellFooterFrame from ['"]@\/layouts\/shared\/ShellFooterFrame\.vue['"]/);
+  assert.match(footer, /<ShellFooterFrame[\s\S]*<\/ShellFooterFrame>/);
+});
