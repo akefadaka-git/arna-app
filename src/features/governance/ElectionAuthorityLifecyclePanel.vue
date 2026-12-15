@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import PermissionGate from '@/components/patterns/PermissionGate';
 import { uploadFile } from '@/features/files/service';
 import {
@@ -25,25 +25,25 @@ register:'የማስረጃ መዝገብ', review:'ገምግም', reject:'ውድ�
 lifecycle:'የምርጫ ሂደት ለውጥ', lifecycleHelp:'ለውጦች በስሪት ቁጥጥርና በማስረጃ የተደገፉ ሲሆኑ በአገልጋዩ ይፈተሻሉ።',
 action:'እርምጃ', authorize:'ምርጫውን ፍቀድ', schedule:'ምርጫውን መርሐ ግብር አውጣ', suspend:'ምርጫውን አግድ', resume:'ምርጫውን አስቀጥል', cancel:'ምርጫውን ሰርዝ', archive:'ወደ ማህደር አስገባ',
 reason:'ምክንያት', transitionDocument:'የለውጥ ደጋፊ ሰነድ', authorityVersion:'የሥልጣን ስሪት', ruleSetVersion:'የደንብ ስብስብ ስሪት', ruleSetSource:'የታተመ የደንብ ምንጭ', authorityRequirement:'የተለየ የተረጋገጠ የሥልጣን ማስረጃና የታተመ የምርጫ ደንብ ምንጭ ያስፈልጋል።',
-scheduledStart:'የታቀደ መጀመሪያ', scheduledEnd:'የታቀደ መጨረሻ', timezone:'የIANA የሰዓት ክልል', submit:'የሂደት ለውጡን አስገባ', status:'የአሁኑ ሁኔታ', version:'የአሁኑ ስሪት', stale:'ያለፈ ስሪት ይከለከላል፤ እንደገና ከመሞከርዎ በፊት ያድሱ።', audit:'የሂደት ለውጥ መዝገብ', noTransitions:'የሂደት ለውጥ አልተመዘገበም።',
+scheduledStart:'የታቀደ መጀመሪያ', scheduledEnd:'የታቀደ መጨረሻ', timezone:'የIANA የሰዓት ክልል', submit:'የሂደት ለውጡን አስገባ', status:'የአሁኑ ሁኔታ', version:'የአሁኑ ስሪት', stale:'ያለፈ ስሪት ይከለከላል፤ እንደገና ከመሞከርዎ በፊት ያድሱ።', audit:'የሂደት ለውጥ መዝገብ', noTransitions:'የሂደት ለውጥ አልተመዘገበም።', noActions:'ከአሁኑ የምርጫ ሁኔታ ጋር የሚስማማ የሂደት እርምጃ የለም።',
 errPublished:'የተጫነው ሰነድ ገና አልታተመም።', errRecord:'የሥልጣን ማስረጃውን መመዝገብ አልተቻለም።', errReview:'የማስረጃ ግምገማ አልተሳካም።', errVerify:'የሥልጣን ማረጋገጫ አልተሳካም።', errTransition:'የሂደት ለውጡ አልተሳካም። የምርጫውን ስሪት ያድሱና ያረጋግጡ።',
 needReview:'ቢያንስ 10 ቁምፊ ያለው የግምገማ ምክንያት ያስገቡ።', needVerify:'ቢያንስ 10 ቁምፊ ያለው የማረጋገጫ ምክንያት ያስገቡ።', needTransition:'የለውጥ ሰነድና ቢያንስ 5 ቁምፊ ያለው ምክንያት ያስፈልጋል።', needAuthorize:'የተረጋገጠ የሥልጣን ማስረጃ፣ የታተመ የደንብ ሰነድና የስሪት መለያዎች ያስፈልጋሉ።', needSchedule:'የመጀመሪያ/መጨረሻ ሰዓትና የIANA የሰዓት ክልል ያስፈልጋሉ።', scheduleInvalid:'የተመረጠው የሰዓት ክልል ይህን የአካባቢ ሰዓት አይቀበልም። ቀኑን፣ ሰዓቱንና የሰዓት ክልሉን ያረጋግጡ።',
 successRecord:'የሥልጣን ማስረጃ ተጭኖ ለገለልተኛ ግምገማ ተመዝግቧል።', successReview:'የማስረጃ ግምገማ ተመዝግቧል።', successReject:'ማስረጃው ውድቅ ተደርጓል።', successVerify:'የሥልጣን ማስረጃ ተረጋግጧል።', successTransition:'የምርጫ ሂደት ለውጡ ተመዝግቧል።',
-statusPending:'ግምገማ በመጠባበቅ ላይ', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል', statusDraft:'ረቂቅ', statusScheduled:'መርሐ ግብር ተይዟል', statusSuspended:'ታግዷል', statusCancelled:'ተሰርዟል', statusArchived:'ወደ ማህደር ገብቷል', electionVersion:'የምርጫ ስሪት', reviewPrefix:'ግምገማ', verificationPrefix:'ማረጋገጫ', typeGeneral:'የጠቅላላ ጉባኤ ውሳኔ', typeBoard:'የቦርድ ውሳኔ', typeRegulatory:'የቁጥጥር ትዕዛዝ', typeOther:'ሌላ የሥልጣን ሰነድ', documentNumber:'የሰነድ ቁጥር'
+statusPending:'ግምገማ በመጠባበቅ ላይ', statusAuthorized:'ተፈቅዷል', statusReviewed:'ተገምግሟል', statusVerified:'ተረጋግጧል', statusRejected:'ውድቅ ተደርጓል', statusDraft:'ረቂቅ', statusScheduled:'መርሐ ግብር ተይዟል', statusSuspended:'ታግዷል', statusCancelled:'ተሰርዟል', statusArchived:'ወደ ማህደር ገብቷል', electionVersion:'የምርጫ ስሪት', reviewPrefix:'ግምገማ', verificationPrefix:'ማረጋገጫ', typeGeneral:'የጠቅላላ ጉባኤ ውሳኔ', typeBoard:'የቦርድ ውሳኔ', typeRegulatory:'የቁጥጥር ትዕዛዝ', typeOther:'ሌላ የሥልጣን ሰነድ', documentNumber:'የሰነድ ቁጥር'
 } : {
 title:'Authority evidence and lifecycle', intro:'Every consequential action is checked and persisted by the Governance API.', record:'Record authority instrument', recordHelp:'Upload a published, tenant-owned source document. The API records its digest and requires a different reviewer and verifier.',
 type:'Instrument type', reference:'Instrument reference', date:'Instrument date', document:'Published document', uploadRecord:'Upload and record', uploadPermission:'File upload and election management permissions are required to add an authority instrument.',
 register:'Evidence register', review:'Mark reviewed', reject:'Reject evidence', verify:'Verify authority', reviewReason:'Independent review rationale', verifyReason:'Verification rationale', recordedBy:'Recorded by', reviewed:'Reviewed', verified:'Verified', noEvidence:'No authority evidence has been recorded for this election.',
 lifecycle:'Election lifecycle transition', lifecycleHelp:'Transitions are version-checked, evidence-backed and subject to server-side legal and authority guards.', action:'Action', authorize:'Authorize election', schedule:'Schedule election', suspend:'Suspend election', resume:'Resume election', cancel:'Cancel election', archive:'Archive cancelled election',
 reason:'Reason', transitionDocument:'Transition evidence document', authorityVersion:'Authority version', ruleSetVersion:'Rule-set version', ruleSetSource:'Published rule-set source', authorityRequirement:'Requires a separately verified authority instrument and a published, versioned election rule-set source.',
-scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA timezone', submit:'Submit lifecycle transition', status:'Current status', version:'Current version', stale:'Stale versions are rejected; reload before retrying.', audit:'Lifecycle audit trail', noTransitions:'No lifecycle transitions recorded.',
+scheduledStart:'Scheduled start', scheduledEnd:'Scheduled end', timezone:'IANA timezone', submit:'Submit lifecycle transition', status:'Current status', version:'Current version', stale:'Stale versions are rejected; reload before retrying.', audit:'Lifecycle audit trail', noTransitions:'No lifecycle transitions recorded.', noActions:'No lifecycle actions are available for the current election state.',
 errPublished:'The uploaded document is not published. Publish it through File Management before using it as election evidence.', errRecord:'Authority evidence could not be recorded.', errReview:'Evidence review failed.', errVerify:'Authority verification failed.', errTransition:'Lifecycle transition failed. Refresh and check the current election version.',
 needReview:'Enter a review rationale of at least 10 characters.', needVerify:'Enter a verification rationale of at least 10 characters.', needTransition:'A transition requires a supporting published document and a reason of at least 5 characters.', needAuthorize:'Authorization requires verified authority evidence, a published rule-set document, and both version identifiers.', needSchedule:'Scheduling requires start/end times and an IANA timezone.', scheduleInvalid:'The selected timezone does not support this local time. Check the date, time and timezone.',
 successRecord:'Authority evidence uploaded and recorded for independent review.', successReview:'Evidence review recorded.', successReject:'Evidence rejected with rationale.', successVerify:'Authority verified. The API revalidated the published document digest.', successTransition:'Election lifecycle transition persisted.',
-statusPending:'Pending review', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected', statusDraft:'Draft', statusScheduled:'Scheduled', statusSuspended:'Suspended', statusCancelled:'Cancelled', statusArchived:'Archived', electionVersion:'Election version', reviewPrefix:'Review', verificationPrefix:'Verification', typeGeneral:'General Assembly resolution', typeBoard:'Board resolution', typeRegulatory:'Regulatory order', typeOther:'Other authoritative instrument', documentNumber:'Document'
+statusPending:'Pending review', statusAuthorized:'Authorized', statusReviewed:'Reviewed', statusVerified:'Verified', statusRejected:'Rejected', statusDraft:'Draft', statusScheduled:'Scheduled', statusSuspended:'Suspended', statusCancelled:'Cancelled', statusArchived:'Archived', electionVersion:'Election version', reviewPrefix:'Review', verificationPrefix:'Verification', typeGeneral:'General Assembly resolution', typeBoard:'Board resolution', typeRegulatory:'Regulatory order', typeOther:'Other authoritative instrument', documentNumber:'Document'
 });
 function statusLabel(status: string): string {
- return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected, draft:t.value.statusDraft, scheduled:t.value.statusScheduled, suspended:t.value.statusSuspended, cancelled:t.value.statusCancelled, archived:t.value.statusArchived} as Record<string,string>)[status] ?? status;
+ return ({pending_review:t.value.statusPending, reviewed:t.value.statusReviewed, verified:t.value.statusVerified, rejected:t.value.statusRejected, draft:t.value.statusDraft, authorized:t.value.statusAuthorized, scheduled:t.value.statusScheduled, suspended:t.value.statusSuspended, cancelled:t.value.statusCancelled, archived:t.value.statusArchived} as Record<string,string>)[status] ?? status;
 }
 function instrumentLabel(type: string): string {
  return ({general_assembly_resolution:t.value.typeGeneral, board_resolution:t.value.typeBoard, regulatory_order:t.value.typeRegulatory, other:t.value.typeOther} as Record<string,string>)[type] ?? type;
@@ -64,7 +64,8 @@ const instrumentDate = ref('');
 const evidenceFile = ref<File | null>(null);
 const reviewReasons = ref<Record<number, string>>({});
 const verificationReasons = ref<Record<number, string>>({});
-const lifecycleAction = ref<'authorize' | 'schedule' | 'suspend' | 'resume' | 'cancel' | 'archive'>('authorize');
+type LifecycleAction = 'authorize' | 'schedule' | 'suspend' | 'resume' | 'cancel' | 'archive';
+const lifecycleAction = ref<LifecycleAction>('authorize');
 const lifecycleReason = ref('');
 const lifecycleEvidenceFile = ref<File | null>(null);
 const authorityVersion = ref('');
@@ -83,6 +84,21 @@ const lifecyclePermission = computed(() => ({
   cancel: 'governance.election.cancel',
   archive: 'governance.election.archive',
 }[lifecycleAction.value]));
+
+const allowedLifecycleActions = computed<readonly LifecycleAction[]>(() => ({
+  draft: ['authorize', 'cancel'],
+  authorized: ['schedule', 'suspend', 'cancel'],
+  scheduled: ['suspend', 'cancel'],
+  suspended: ['resume', 'cancel'],
+  cancelled: ['archive'],
+  archived: [],
+}[props.election.status] ?? []));
+
+watch(() => props.election.status, () => {
+  if (!allowedLifecycleActions.value.includes(lifecycleAction.value)) {
+    lifecycleAction.value = allowedLifecycleActions.value[0] ?? 'authorize';
+  }
+}, { immediate: true });
 
 function localDateTimeToIso(value: string, timeZone: string): string {
   const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
@@ -169,6 +185,7 @@ async function verifyEvidence(item: ElectionAuthorityEvidence): Promise<void> {
 }
 
 async function transition(): Promise<void> {
+  if (!allowedLifecycleActions.value.includes(lifecycleAction.value)) { error.value = t.value.noActions; return; }
   if (!lifecycleEvidenceFile.value || lifecycleReason.value.trim().length < 5) {
     error.value = t.value.needTransition;
     return;
@@ -286,12 +303,7 @@ async function transition(): Promise<void> {
       <div class="form-grid">
         <label>{{ t.action }}
           <select v-model="lifecycleAction" class="field">
-            <option value="authorize">{{ t.authorize }}</option>
-            <option value="schedule">{{ t.schedule }}</option>
-            <option value="suspend">{{ t.suspend }}</option>
-            <option value="resume">{{ t.resume }}</option>
-            <option value="cancel">{{ t.cancel }}</option>
-            <option value="archive">{{ t.archive }}</option>
+            <option v-for="action in allowedLifecycleActions" :key="action" :value="action">{{ t[action] }}</option>
           </select>
         </label>
         <label>{{ t.reason }}<textarea v-model="lifecycleReason" class="field" rows="2" minlength="5" maxlength="2000" required></textarea></label>
@@ -312,8 +324,9 @@ async function transition(): Promise<void> {
           <label>{{ t.timezone }}<input v-model="timezone" class="field" placeholder="Africa/Addis_Ababa"></label>
         </div>
       </template>
-      <PermissionGate :permission="['governance.election.manage', lifecyclePermission]" mode="all">
-        <button class="button button-primary" type="button" :disabled="busy || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">{{ t.submit }}</button>
+      <p v-if="!allowedLifecycleActions.length" class="muted">{{ t.noActions }}</p>
+      <PermissionGate v-else :permission="['governance.election.manage', lifecyclePermission]" mode="all">
+        <button class="button button-primary" type="button"  :disabled="busy || !allowedLifecycleActions.includes(lifecycleAction) || !lifecycleEvidenceFile || lifecycleReason.trim().length < 5" @click="transition">{{ t.submit }}</button>
       </PermissionGate>
       <p class="muted">{{ t.status }}: {{ statusLabel(election.status) }} · {{ t.version }}: {{ election.version }}. {{ t.stale }}</p>
     </section>
