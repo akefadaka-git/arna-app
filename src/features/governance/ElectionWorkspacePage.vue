@@ -398,6 +398,7 @@ onMounted(loadElections);
               :election="selected"
               :evidence="authorityEvidence"
               :transitions="transitions"
+              :language="language"
               @refresh="refreshSelected"
             />
           </section>
