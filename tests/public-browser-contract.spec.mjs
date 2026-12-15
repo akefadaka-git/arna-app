@@ -515,4 +515,51 @@ test.describe('ARNA public site browser contract', () => {
     expect(requestedLocales).toEqual(expect.arrayContaining(['am', 'en']));
   });
 
+  test('public mobile drawer remains within 320–390px viewports and recalculates width while open', async ({ page }) => {
+    const toggle = page.locator('.public-site-layout__menu-toggle');
+    const drawer = page.getByTestId('public-site-mobile-drawer');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(new URL('/?locale=en', baseUrl).toString());
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+
+    for (const viewport of [
+      { width: 320, height: 740 },
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect(drawer).toBeVisible();
+      const geometry = await drawer.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const panel = element.querySelector('.public-site-mobile-drawer__panel');
+        const panelStyle = panel ? getComputedStyle(panel) : null;
+        return {
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          viewport: document.documentElement.clientWidth,
+          boxSizing: style.boxSizing,
+          panelPaddingTop: panelStyle?.paddingTop,
+          panelPaddingBottom: panelStyle?.paddingBottom,
+          panelPaddingLeft: panelStyle?.paddingLeft,
+          panelPaddingRight: panelStyle?.paddingRight,
+        };
+      });
+      expect(geometry.boxSizing).toBe('border-box');
+      expect(geometry.width).toBeLessThanOrEqual(viewport.width + 1);
+      expect(geometry.left).toBeGreaterThanOrEqual(-1);
+      expect(geometry.right).toBeLessThanOrEqual(geometry.viewport + 1);
+      expect(geometry.panelPaddingTop).toContain('px');
+      expect(geometry.panelPaddingBottom).toContain('px');
+      expect(geometry.panelPaddingLeft).toContain('px');
+      expect(geometry.panelPaddingRight).toContain('px');
+      const documentWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(documentWidth).toBeLessThanOrEqual(viewport.width + 1);
+    }
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+  });
+
 });
