@@ -82,7 +82,7 @@ const linkTarget = computed(() => props.destination?.kind === 'url' ? (props.des
   inset-inline-start: 0;
   width: 3px;
   border-radius: 3px;
-  background: var(--arna-color-action);
+  background: var(--arna-color-state-selected-accent);
   content: '';
 }
 .shell-navigation-link--public {
@@ -103,7 +103,7 @@ const linkTarget = computed(() => props.destination?.kind === 'url' ? (props.des
   text-underline-offset: .35em;
 }
 .shell-navigation-link:focus-visible {
-  outline: 3px solid var(--arna-color-focus-ring, var(--arna-public-action));
+  outline: 3px solid var(--arna-focus-ring-color, var(--arna-public-action));
   outline-offset: 3px;
 }
 @media (forced-colors: active) {
