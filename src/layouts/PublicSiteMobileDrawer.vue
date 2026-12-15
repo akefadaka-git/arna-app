@@ -77,7 +77,8 @@ onBeforeUnmount(unlockScroll);
 .public-site-mobile-drawer {
   position: fixed;
   inset-block: 0;
-  inset-inline: auto 0;
+  left: auto;
+  right: 0;
   box-sizing: border-box;
   width: min(28rem, 100vw);
   max-width: 100vw;
