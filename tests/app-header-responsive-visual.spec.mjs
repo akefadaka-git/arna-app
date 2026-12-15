@@ -41,10 +41,18 @@ test('AppHeader brand and search remain separated at 320/360/390px in Amharic an
           const box = element.getBoundingClientRect();
           return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
         };
+        const brandElement = document.querySelector('[data-testid="arna-brand-root"]');
+        const brandLabel = document.querySelector('[data-testid="arna-brand-application"]');
+        const range = document.createRange();
+        range.selectNodeContents(brandLabel);
+        const labelRect = range.getBoundingClientRect();
+        const brandRect = brandElement.getBoundingClientRect();
         return {
           viewport: document.documentElement.clientWidth,
           document: document.documentElement.scrollWidth,
           brand: rect('[data-testid="arna-brand-root"]'),
+          brandLabel: { left: labelRect.left, right: labelRect.right, width: labelRect.width, text: brandLabel.textContent.trim() },
+          brandClip: { left: brandRect.left, right: brandRect.right },
           search: rect('[data-testid="app-header-search-trigger"]'),
         };
       });
@@ -52,6 +60,9 @@ test('AppHeader brand and search remain separated at 320/360/390px in Amharic an
       await expect(search).toBeVisible();
       await expect(symbol).toBeHidden();
       expect(geometry.document, `${locale} horizontal overflow at ${viewport.width}px`).toBeLessThanOrEqual(geometry.viewport + 1);
+      expect(geometry.brandLabel.width, `${locale} brand label missing at ${viewport.width}px`).toBeGreaterThan(0);
+      expect(geometry.brandLabel.left, `${locale} brand label clipped at its start: ${JSON.stringify(geometry)}`).toBeGreaterThanOrEqual(geometry.brandClip.left - 1);
+      expect(geometry.brandLabel.right, `${locale} brand label clipped at its end: ${JSON.stringify(geometry)}`).toBeLessThanOrEqual(geometry.brandClip.right + 1);
       const horizontalOverlap = Math.min(geometry.brand.right, geometry.search.right) - Math.max(geometry.brand.left, geometry.search.left);
       const verticalOverlap = Math.min(geometry.brand.bottom, geometry.search.bottom) - Math.max(geometry.brand.top, geometry.search.top);
       expect(horizontalOverlap > 0 && verticalOverlap > 0, `${locale} brand/search overlap at ${viewport.width}px: ${JSON.stringify(geometry)}`).toBe(false);
