@@ -551,11 +551,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'launcher',
         name: 'launcher',
         component: () => import('./pages/LauncherRoute.vue'),
+        meta: { permission: 'app.launcher.access' },
       },
       {
         path: 'communications',
         name: 'communications',
         component: () => import('@/features/communications/CommunicationHubView.vue'),
+        meta: { permission: 'notifications.view' },
       },
 
       // -----------------------------------------------------------------------
@@ -565,6 +567,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'announcements',
         name: 'announcements',
         component: () => import('@/features/communications/AnnouncementsView.vue'),
+        meta: { permission: 'announcement.view' },
       },
 
       // -----------------------------------------------------------------------
@@ -755,7 +758,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'governance-overview',
         component: () => import('@/features/governance/GovernanceOverviewView.vue'),
         props: { labels: governanceOverviewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
       },
 
       //
@@ -782,13 +785,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'governance/meetings',
         name: 'governance-meetings',
         component: () => import('@/features/governance/GovernanceMeetingsView.vue'),
-        meta: { permission: 'governance.meeting.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.meeting.view' },
       },
       {
         path: 'governance/attendance',
         name: 'governance-attendance',
         component: () => import('@/features/governance/GovernanceAttendanceView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.attendance.view' },
       },
 
       {
@@ -796,46 +799,46 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'governance-proxy-authorizations',
         component: () => import('@/features/governance/ProxyAuthorizationView.vue'),
         props: { reviewMode: true },
-        meta: { permission: 'governance.proxy.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.proxy.view' },
       },
       {
         path: 'governance/bodies',
         name: 'governance-bodies',
         component: () => import('@/features/governance/GovernanceBodyListView.vue'),
         props: { labels: governanceBodyListViewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
       },
       {
         path: 'governance/bodies/:id',
         name: 'governance-body-detail',
         component: () => import('@/features/governance/GovernanceBodyDetailView.vue'),
         props: { labels: governanceBodyDetailViewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
       },
       {
         path: 'governance/people',
         name: 'governance-people',
         component: () => import('@/features/governance/GovernancePeopleDirectoryView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.member.view' },
       },
       {
         path: 'governance/people/:bodyId/:membershipId',
         name: 'governance-person-profile',
         component: () => import('@/features/governance/GovernancePersonProfileView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.member.view' },
       },
       {
         path: 'governance/attendance-finance',
         name: 'governance-attendance-finance',
         component: () => import('@/features/governance/GovernanceFinanceSettlementView.vue'),
-        meta: { permission: 'finance.account.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'finance.account.view' },
       },
       {
         path: 'appointments',
         name: 'appointments',
         component: () => import('@/features/appointments/AppointmentWorkspaceView.vue'),
         props: { labels: appointmentWorkspaceLabels },
-        meta: { permission: 'calendar.view' },
+        meta: { applicationAccess: 'app.calendar.access', permission: 'calendar.view' },
       },
       {
         path: 'tasks',
@@ -848,12 +851,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'calendar',
         name: 'calendar',
         component: () => import('@/features/calendar/CalendarWorkspaceView.vue'),
-        meta: { permission: 'calendar.view' },
+        meta: { applicationAccess: 'app.calendar.access', permission: 'calendar.view' },
       },
       {
         path: 'account',
         name: 'account-center',
         component: () => import('@/features/account/AccountCenterView.vue'),
+        meta: { permission: 'user.profile.view' },
       },
     ],
   },

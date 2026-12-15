@@ -99,6 +99,8 @@ $fixture = DB::transaction(function (): array {
         'finance.dimension.manage', 'finance.document.view',
     ]));
     [, $limitedToken] = $makeUser('Finance Limited', $limited);
+    $withoutApplication = array_values(array_diff($full, ['app.finance.access']));
+    [, $noAppToken] = $makeUser('Finance Without App', $withoutApplication);
 
     $main = LegalEntity::query()->create([
         'tenant_id' => $tenant->id, 'code' => 'A-MAIN',
@@ -238,7 +240,8 @@ $fixture = DB::transaction(function (): array {
     return [
         'tenant_id' => (int) $tenant->id, 'owner_id' => (int) $owner->id,
         'owner_token' => $ownerToken, 'approver_token' => $approverToken,
-        'limited_token' => $limitedToken, 'main_entity_id' => (int) $main->id,
+        'limited_token' => $limitedToken, 'no_app_token' => $noAppToken,
+        'main_entity_id' => (int) $main->id,
         'branch_entity_id' => (int) $branch->id, 'foreign_entity_id' => (int) $foreign->id,
         'main_cash_id' => (int) $mainCash->id, 'main_equity_id' => (int) $mainEquity->id,
         'branch_cash_id' => (int) $branchCash->id, 'branch_equity_id' => (int) $branchEquity->id,

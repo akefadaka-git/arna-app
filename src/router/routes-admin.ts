@@ -233,7 +233,8 @@ export const routesAdmin: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('@/layouts/AdminLayout'),
-    meta: { requiresAuth: true, applicationAccess: 'app.admin.access' },
+    // Each Admin module is gated by its own page permission; app.admin.access is not a blanket parent gate.
+    meta: { requiresAuth: true },
     children: [
       // -----------------------------------------------------------------------
       // Subdomain root — / → /admin
@@ -375,6 +376,7 @@ export const routesAdmin: RouteRecordRaw[] = [
         path: 'account',
         name: 'admin-account-center',
         component: () => import('@/features/account/AccountCenterView.vue'),
+        meta: { permission: 'user.profile.view' },
       },
     ],
   },
