@@ -74,7 +74,7 @@ const t = computed(() => language.value === 'am' ? {
   loading: 'በመጫን ላይ…',
   failed: 'መረጃውን ማምጣት አልተቻለም። ፈቃድዎን ያረጋግጡና እንደገና ይሞክሩ።',
   blocked: 'ያልተረጋገጠ የቴክኒክ ምንጭ ቅጽበታዊ መዝገብ — የተፈቀደ የምርጫ መዝገብ አይደለም።',
-  readOnly: 'ይህ የመጀመሪያ የሥራ ክፍል ለማየት ብቻ ነው። የምርጫ ድምፅ መስጠት፣ ቆጠራ ወይም ማረጋገጫ አያከናውንም።',
+  readOnly: 'የሥልጣን ማስረጃና የሂደት እርምጃዎች በAPI ይመዘገባሉ። የምርጫ ድምፅ መስጠት፣ ቆጠራና ማረጋገጫ አሁንም አልተከፈቱም።',
 } : {
   title: 'Election Governance',
   subtitle: 'Election lifecycle and supporting records · permission-scoped workspace',
@@ -101,7 +101,7 @@ const t = computed(() => language.value === 'am' ? {
   loading: 'Loading…',
   failed: 'Election data could not be loaded. Check your access and retry.',
   blocked: 'Unverified technical source snapshot — not an approved statutory electorate.',
-  readOnly: 'This first workspace slice is read-only. It does not conduct voting, count ballots or certify results.',
+  readOnly: 'Authority evidence and lifecycle actions are API-backed. Production voting, counting and certification remain unavailable.',
 });
 
 const filteredElections = computed(() => {
@@ -233,6 +233,15 @@ async function inspectSnapshot(snapshot: ElectionSourceSnapshot): Promise<void> 
   } finally {
     snapshotLoading.value = false;
   }
+}
+
+async function refreshSelected(): Promise<void> {
+  if (!selected.value) return;
+  const row = selected.value;
+  const panel = activePanel.value;
+  await openElection(row);
+  activePanel.value = panel;
+  await loadElections();
 }
 
 function backToRegister(): void {
@@ -383,14 +392,13 @@ onMounted(loadElections);
 
           <section v-else-if="activePanel === 'authority'" class="panel-content">
             <p v-if="panelErrors.authority" class="inline-error">{{ panelErrors.authority }}</p>
-            <div v-else-if="authorityEvidence.length" class="record-list">
-              <article v-for="item in authorityEvidence" :key="item.id" class="record-item">
-                <div><strong>{{ pretty(item.instrument_type) }} · {{ item.instrument_reference }}</strong><p>Document #{{ item.document_id }} · SHA-256 {{ shortDigest(item.content_sha256) }}</p></div>
-                <span class="status-pill" :class="'tone-' + statusTone(item.status)">{{ pretty(item.status) }}</span>
-                <small>Reviewed: {{ dateTime(item.reviewed_at) }} · Verified: {{ dateTime(item.verified_at) }}</small>
-              </article>
-            </div>
-            <p v-else class="state-message">{{ t.noRecords }}</p>
+            <ElectionAuthorityLifecyclePanel
+              v-else
+              :election="selected"
+              :evidence="authorityEvidence"
+              :transitions="transitions"
+              @refresh="refreshSelected"
+            />
           </section>
 
           <section v-else-if="activePanel === 'committee'" class="panel-content">
