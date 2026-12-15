@@ -309,6 +309,7 @@ export interface UserMenuLabels {
 import { computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTenantStore } from '@/stores/tenant';
+import { useLocaleStore } from '@/stores/locale';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseAvatar from '@/components/primitives/BaseAvatar';
 import BaseIcon from '@/components/primitives/BaseIcon';
@@ -348,6 +349,7 @@ const emit = defineEmits<{
 // -----------------------------------------------------------------------------
 const auth = useAuthStore();
 const tenantStore = useTenantStore();
+const localeStore = useLocaleStore();
 
 /*
  * Defensive guard for the template's v-if. If the user is null
@@ -359,7 +361,7 @@ const displayEmail = computed<string>(() => {
   const email = user.value?.email;
   return typeof email === 'string' ? email : '';
 });
-const locale = computed<'am' | 'en'>(() => auth.userLocale === 'en' ? 'en' : 'am');
+const locale = computed<'am' | 'en'>(() => localeStore.locale);
 const tenant = computed(() => {
   const tenantId = tenantStore.effectiveTenantId;
   return tenantStore.availableTenants.find((item) => item.id === tenantId) ?? null;
