@@ -13,11 +13,11 @@ import {
   openElectionNominationWindow,
   recordElectionCandidateConsent,
   recordElectionCandidateDeclarations,
-  submitElectionNomination,
   withdrawElectionNomination,
 } from './election-api';
 import type { ElectionCandidate, ElectionNominationWindow, GovernanceElection } from './election-api';
 import { uploadFile } from '@/features/files/service';
+import DirectorCandidateNominationForm from './DirectorCandidateNominationForm.vue';
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
@@ -36,9 +36,6 @@ const expandedCandidate = ref<number | null>(null);
 const opensAt = ref('');
 const closesAt = ref('');
 const closeReason = ref('');
-const candidatePersonId = ref('');
-const nominationStatement = ref('');
-const nominationIdempotencyKey = ref('');
 const correctionStatements = ref<Record<number, string>>({});
 const correctionReasons = ref<Record<number, string>>({});
 const withdrawalReasons = ref<Record<number, string>>({});
@@ -257,22 +254,6 @@ async function closeWindow(): Promise<void> {
   if (!nominationWindow.value || closeReason.value.trim().length < 5) return;
   await perform(() => closeElectionNominationWindow(electionId, nominationWindow.value!.version, closeReason.value), 'Nomination window closed.');
 }
-async function submitNomination(): Promise<void> {
-  const personId = Number(candidatePersonId.value);
-  if (!Number.isSafeInteger(personId) || personId < 1) {
-    error.value = 'Enter a valid canonical Person ID.';
-    return;
-  }
-  const completed = await perform(() => submitElectionNomination(electionId, {
-    candidate_person_id: personId,
-    idempotency_key: nominationIdempotencyKey.value || (nominationIdempotencyKey.value = crypto.randomUUID()),
-    statement: nominationStatement.value.trim() || undefined,
-  }), 'Nomination submitted and receipt persisted.');
-  if (!completed) return;
-  nominationIdempotencyKey.value = '';
-  candidatePersonId.value = '';
-  nominationStatement.value = '';
-}
 async function correctNomination(submissionId: number): Promise<void> {
   const statement = correctionStatements.value[submissionId] ?? '';
   const reason = correctionReasons.value[submissionId] ?? '';
@@ -425,13 +406,11 @@ onMounted(load);
       </section>
 
       <section class="candidate-card">
-        <h2>{{ labels.nomination }}</h2>
-        <p class="subtitle">Submission is accepted only for an active canonical Person and an authorized shareholder identity while the API confirms the authoritative window is open.</p>
-        <div class="form-grid">
-          <label>{{ labels.personId }}<input v-model="candidatePersonId" class="field" type="number" min="1" step="1" required></label>
-          <label>{{ labels.statement }}<textarea v-model="nominationStatement" class="field" rows="3" maxlength="10000"></textarea></label>
-          <button class="button button-primary" :disabled="busy || nominationWindow?.status !== 'open'" @click="submitNomination">{{ labels.submit }}</button>
-        </div>
+        <DirectorCandidateNominationForm
+          :election-id="electionId"
+          :election-label="election?.title_en || election?.title_am || election?.code || ''"
+          :language="language"
+        />
       </section>
 
       <section class="candidate-card">
