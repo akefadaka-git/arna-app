@@ -4,15 +4,13 @@ import {
   getMyElectionCandidacies,
   recordMyElectionConsent,
   recordMyElectionDeclarations,
-  submitMyElectionNomination,
 } from '@/features/governance/election-api';
 import type { MyElectionCandidacy } from '@/features/governance/election-api';
+import DirectorCandidateNominationForm from '@/features/governance/DirectorCandidateNominationForm.vue';
 
 const language = ref<'en' | 'am'>('en');
 const rows = ref<readonly MyElectionCandidacy[]>([]);
 const declarationsJson = ref<Record<number, string>>({});
-const idempotencyKeys = ref<Record<string, string>>({});
-const statements = ref<Record<number, string>>({});
 const loading = ref(true);
 const busy = ref(false);
 const error = ref('');
@@ -60,22 +58,6 @@ const labels = computed(() => language.value === 'am' ? {
   error: 'The request could not be completed.',
 });
 
-function idempotencyKey(electionId: number, personId: number): string {
-  const storageKey = `arna:election:self-nomination:${electionId}:${personId}`;
-  if (idempotencyKeys.value[storageKey]) return idempotencyKeys.value[storageKey];
-  try {
-    const existing = localStorage.getItem(storageKey);
-    if (existing) { idempotencyKeys.value[storageKey] = existing; return existing; }
-    const created = crypto.randomUUID();
-    idempotencyKeys.value[storageKey] = created;
-    localStorage.setItem(storageKey, created);
-    return created;
-  } catch {
-    const created = crypto.randomUUID();
-    idempotencyKeys.value[storageKey] = created;
-    return created;
-  }
-}
 async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
@@ -105,21 +87,6 @@ async function run(action: () => Promise<unknown>, message: string): Promise<voi
   } finally {
     busy.value = false;
   }
-}
-async function nominate(row: MyElectionCandidacy): Promise<void> {
-  if (!row.can_self_nominate || !row.nomination_window) return;
-  const key = idempotencyKey(row.election.id, row.person_id);
-  await run(async () => {
-    await submitMyElectionNomination(
-      row.election.id,
-      row.person_id,
-      key,
-      statements.value[row.election.id]?.trim() || undefined,
-    );
-    const storageKey = `arna:election:self-nomination:${row.election.id}:${row.person_id}`;
-    delete idempotencyKeys.value[storageKey];
-    try { localStorage.removeItem(storageKey); } catch { /* optional browser persistence */ }
-  }, 'Your nomination was submitted and saved.');
 }
 async function consent(row: MyElectionCandidacy): Promise<void> {
   if (!row.candidacy) return;
@@ -171,11 +138,12 @@ onMounted(load);
           <p>{{ labels.closes }}: {{ row.nomination_window.closes_at }}</p>
         </section>
 
-        <section v-if="row.can_self_nominate && !row.candidacy" class="workflow">
-          <label>{{ labels.statement }}
-            <textarea v-model="statements[row.election.id]" rows="4" maxlength="10000"></textarea>
-          </label>
-          <button type="button" :disabled="busy" @click="nominate(row)">{{ labels.submit }}</button>
+        <section v-if="row.can_self_nominate && row.nomination_window" class="workflow">
+          <DirectorCandidateNominationForm
+            :election-id="row.election.id"
+            :election-label="row.election.title_en || row.election.title_am || row.election.code"
+            :language="language"
+          />
         </section>
         <p v-else-if="!row.candidacy && row.nomination_window" class="notice">{{ labels.blocked }}</p>
         <p v-else-if="!row.candidacy" class="empty">{{ labels.noCandidate }}</p>
