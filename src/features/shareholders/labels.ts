@@ -398,10 +398,14 @@ export const shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLab
   entityNameEnLabel: 'የድርጅት ስም (በእንግሊዝኛ)',
 
   userLabel: 'የተገናኘ መለያ',
-  userHelper: 'ከዚህ ግለሰብ ጋር የተያያዘው የተጠቃሚ መለያ ቁጥር።',
+  userHelper: 'የግለሰቡን ንቁ የተጠቃሚ መለያ ከዚህ ይምረጡ። ማገናኘት አማራጭ ነው።',
+  userPickerPlaceholder: 'የተጠቃሚ መለያ ይምረጡ (አማራጭ)',
   representativeLabel: 'የተወካይ መለያ',
   representativeHelper:
-    'የተመደበው ተወካይ የተጠቃሚ መለያ ቁጥር። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።',
+    'በዚህ ቴናንት ውስጥ ንቁ የሆነውን የተወካይ መለያ ይምረጡ። ግለሰብ ላልሆኑ ባለአክሲዮኖች ያስፈልጋል።',
+  representativePickerPlaceholder: 'የተወካይ መለያ ይምረጡ',
+  userLookupError: 'የተጠቃሚ መለያዎችን ማምጣት አልተቻለም። ፈቃድዎን እና የቴናንት ግንኙነትዎን ያረጋግጡ።',
+
 
   atLeastOneNameRequired:
     'ቢያንስ አንድ ስም ያስገቡ — በአማርኛ ወይም በእንግሊዝኛ።',
