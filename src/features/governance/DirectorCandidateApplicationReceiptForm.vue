@@ -54,6 +54,8 @@ const labels = computed(() => props.language === 'am' ? {
   received: 'ተቀብሏል',
   evidence: 'ተጨማሪ ማስረጃ ያስፈልጋል',
   notAccepted: 'አልተቀበለም',
+  ineligible: 'ብቁ አይደለም',
+  approved: 'ተረጋግጦ ለምርጫ ቀርቧል',
   receivedBy: 'የተቀባይ ሙሉ ስም',
   signature: 'ፊርማ',
   date: 'ቀን',
@@ -79,6 +81,8 @@ const labels = computed(() => props.language === 'am' ? {
   received: 'Received',
   evidence: 'Additional evidence required',
   notAccepted: 'Not accepted',
+  ineligible: 'Not eligible',
+  approved: 'Approved for election',
   receivedBy: 'Receiving official',
   signature: 'Signature (type full name)',
   date: 'Date',
@@ -98,6 +102,8 @@ const statusLabel = computed(() => {
   if (current === 'received') return labels.value.received;
   if (current === 'evidence_required') return labels.value.evidence;
   if (current === 'not_accepted') return labels.value.notAccepted;
+  if (current === 'ineligible') return labels.value.ineligible;
+  if (current === 'approved_for_election') return labels.value.approved;
   return labels.value.pending;
 });
 const applicationNumber = computed(() => receipt.value.application_number || `#${receipt.value.id}`);
