@@ -226,7 +226,11 @@ function previewForm(): void {
 }
 
 async function saveForm(): Promise<void> {
-  if (!candidate.value || !nominator.value || !canPreview.value) return;
+  if (!candidate.value || !candidate.value.id || !nominator.value || !canPreview.value) return;
+  if (canSelectNominator.value && !nominator.value.shareholder_id) {
+    error.value = 'Select an active shareholder as the nominator.';
+    return;
+  }
   busy.value = true;
   error.value = '';
   success.value = '';
@@ -382,8 +386,8 @@ onMounted(loadContext);
           <h3>{{ labels.committee }}</h3>
           <dl>
             <dt>{{ labels.applicationNo }}</dt><dd>{{ receipt.application_number || receipt.id }}</dd>
-            <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.submitted_at }}</dd>
-            <dt>{{ labels.receivedBy }}</dt><dd>{{ (receipt as any).committee_received_by_name || '—' }}</dd>
+            <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.committee_received_at || receipt.submitted_at }}</dd>
+            <dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd>
             <dt>{{ labels.status }}</dt><dd>{{ receipt.committee_status || 'received' }}</dd>
           </dl>
         </section>
