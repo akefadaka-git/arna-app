@@ -114,8 +114,11 @@ export interface ShareholderFormLabels {
   /* Access fields */
   readonly userLabel: string;
   readonly userHelper: string;
+  readonly userPickerPlaceholder: string;
   readonly representativeLabel: string;
   readonly representativeHelper: string;
+  readonly representativePickerPlaceholder: string;
+  readonly userLookupError: string;
 
   /* Client-side validation messages */
   readonly atLeastOneNameRequired: string;
@@ -168,11 +171,13 @@ import PrimaryButton from '@/components/primitives/PrimaryButton';
 import {
   createShareholder,
   getShareholder,
+  listShareholderUserLinks,
   updateShareholder,
 } from '@/features/shareholders/service';
 import type {
   StoreShareholderPayload,
   UpdateShareholderPayload,
+  ShareholderUserLinkOption,
 } from '@/features/shareholders/api';
 
 interface Props {
@@ -226,6 +231,9 @@ const entityNameEn = ref<string>('');
 
 const userId = ref<string>('');
 const representativeUserId = ref<string>('');
+const userLinks = ref<readonly ShareholderUserLinkOption[]>([]);
+const isLoadingUserLinks = ref<boolean>(false);
+const userLinksError = ref<boolean>(false);
 
 // -----------------------------------------------------------------------------
 // View state
@@ -262,7 +270,6 @@ const serverFieldErrors = ref<Record<string, string[]>>({});
  */
 const nameRequiredError = ref<string | undefined>(undefined);
 const representativeRequiredError = ref<string | undefined>(undefined);
-const userRequiredError = ref<string | undefined>(undefined);
 
 // -----------------------------------------------------------------------------
 // Derived form state
@@ -282,6 +289,11 @@ const typeOptions = computed(() => [
   { value: 'government', label: props.labels.typeGovernment },
   { value: 'religious_body', label: props.labels.typeReligiousBody },
 ]);
+
+const userLinkOptions = computed(() => userLinks.value.map((user) => ({
+  value: String(user.id),
+  label: `${user.display_name} — ${user.email}`,
+})));
 
 // -----------------------------------------------------------------------------
 // Per-field error getters
@@ -322,11 +334,7 @@ const entityNameEnError = computed<string | undefined>(
   () => serverError('entity_name_en'),
 );
 
-const userError = computed<string | undefined>(
-  () =>
-    (isIndividual.value ? userRequiredError.value : undefined) ??
-    serverError('user_id'),
-);
+const userError = computed<string | undefined>(() => serverError('user_id'));
 
 const representativeError = computed<string | undefined>(
   () =>
@@ -398,10 +406,27 @@ async function load(): Promise<void> {
 }
 
 onMounted(() => {
+  void loadUserLinks();
   if (mode.value === 'edit') {
     void load();
   }
 });
+
+async function loadUserLinks(): Promise<void> {
+  isLoadingUserLinks.value = true;
+  userLinksError.value = false;
+  try {
+    userLinks.value = await listShareholderUserLinks({
+      ...(routeId.value !== null ? { for_shareholder: routeId.value } : {}),
+      per_page: 50,
+    });
+  } catch {
+    userLinks.value = [];
+    userLinksError.value = true;
+  } finally {
+    isLoadingUserLinks.value = false;
+  }
+}
 
 // -----------------------------------------------------------------------------
 // Submission
@@ -449,15 +474,11 @@ async function onSubmit(): Promise<void> {
   serverFieldErrors.value = {};
   nameRequiredError.value = undefined;
   representativeRequiredError.value = undefined;
-  userRequiredError.value = undefined;
 
   // Client-side D11 invariant checks.
   if (isIndividual.value) {
     if (firstNameAm.value.trim() === '' && firstNameEn.value.trim() === '') {
       nameRequiredError.value = props.labels.atLeastOneNameRequired;
-    }
-    if (userId.value.trim() === '') {
-      userRequiredError.value = props.labels.userRequired;
     }
   } else {
     if (entityNameAm.value.trim() === '' && entityNameEn.value.trim() === '') {
@@ -471,7 +492,6 @@ async function onSubmit(): Promise<void> {
   if (
     nameRequiredError.value !== undefined ||
     representativeRequiredError.value !== undefined ||
-    userRequiredError.value !== undefined
   ) {
     return;
   }
@@ -666,6 +686,18 @@ const submitLabel = computed<string>(() => {
               v-if="banner.requestId"
               class="shareholder-form__banner-reference"
             >{{ labels.requestIdPrefix }} {{ banner.requestId }}</p>
+          </Alert>
+
+          <Alert
+            v-if="userLinksError"
+            variant="danger"
+            :title="labels.genericErrorTitle"
+            data-testid="shareholder-user-links-error"
+          >
+            <p class="shareholder-form__banner-message">{{ labels.userLookupError }}</p>
+            <BaseButton type="button" variant="secondary" @click="loadUserLinks">
+              {{ labels.loadErrorRetryLabel }}
+            </BaseButton>
           </Alert>
 
           <!-- ====================================================
@@ -893,12 +925,12 @@ const submitLabel = computed<string>(() => {
                 :disabled="isSubmitting"
                 required
               >
-                <BaseInput
+                <BaseSelect
                   id="shareholder-user"
                   v-model="userId"
-                  type="text"
-                  inputmode="numeric"
-                  :disabled="isSubmitting"
+                  :options="userLinkOptions"
+                  :placeholder="labels.userPickerPlaceholder"
+                  :disabled="isSubmitting || isLoadingUserLinks"
                   data-testid="shareholder-form-user"
                 />
               </FormField>
@@ -912,12 +944,13 @@ const submitLabel = computed<string>(() => {
                 :disabled="isSubmitting"
                 :required="!isIndividual"
               >
-                <BaseInput
+                <BaseSelect
                   id="shareholder-representative"
                   v-model="representativeUserId"
-                  type="text"
-                  inputmode="numeric"
-                  :disabled="isSubmitting"
+                  :options="userLinkOptions"
+                  :placeholder="labels.representativePickerPlaceholder"
+                  :disabled="isSubmitting || isLoadingUserLinks"
+                  :required="!isIndividual"
                   data-testid="shareholder-form-representative"
                 />
               </FormField>
