@@ -491,7 +491,7 @@ async function onSubmit(): Promise<void> {
 
   if (
     nameRequiredError.value !== undefined ||
-    representativeRequiredError.value !== undefined ||
+    representativeRequiredError.value !== undefined
   ) {
     return;
   }
