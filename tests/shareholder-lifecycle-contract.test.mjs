@@ -41,6 +41,7 @@ test('account picker labels explain optional direct links and required represent
 
 test('shareholder lifecycle notifications use allow-listed internal domain routes and typed resource IDs', () => {
   assert.match(notifications, /'shareholder-detail'/);
+  assert.match(notifications, /'portal-my-holdings'/);
   assert.match(notifications, /'governance-people'/);
   assert.match(notifications, /'finance-workspace'/);
   assert.match(notifications, /NOTIFICATION_LIST_ROUTES\.has\(action\.route_name\)/);
