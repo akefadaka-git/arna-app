@@ -141,6 +141,20 @@ export interface ShareholderUserSummary {
   readonly locale: string;
 }
 
+/** Minimal active tenant-member account option for shareholder links. */
+export interface ShareholderUserLinkOption {
+  readonly id: number;
+  readonly display_name: string;
+  readonly email: string;
+  readonly locale: string | null;
+}
+
+export interface ListShareholderUserLinksQuery {
+  readonly search?: string;
+  readonly for_shareholder?: number;
+  readonly per_page?: number;
+}
+
 /**
  * A shareholder, as returned by the four shareholder endpoints.
  *
@@ -547,6 +561,20 @@ export function getShareholder(id: number): Promise<Shareholder> {
  */
 export function getMyShareholder(): Promise<MyShareholderResponse> {
   return api.get<MyShareholderResponse>('/api/shareholders/me');
+}
+
+/**
+ * GET /api/shareholders/user-links — permission-gated active tenant accounts
+ * available for direct shareholder or representative relationships.
+ */
+export async function listShareholderUserLinks(
+  query: ListShareholderUserLinksQuery = {},
+): Promise<readonly ShareholderUserLinkOption[]> {
+  const result = await api.get<{ readonly items: readonly ShareholderUserLinkOption[] }>(
+    '/api/shareholders/user-links',
+    { params: query },
+  );
+  return result.items;
 }
 
 export function createShareholder(
