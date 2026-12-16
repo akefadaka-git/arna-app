@@ -1,0 +1,113 @@
+name: Form 02 App-API exact-SHA integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - a3/form02-application-receipt-20261216
+
+permissions:
+  contents: read
+
+jobs:
+  form02-exact-pair:
+    name: Form 02 receipt contract on immutable App-API pair
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out exact App PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Read and validate immutable API pin
+        id: pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_SHA="$(git rev-parse HEAD)"
+          API_REPO="$(jq -r '.api_repository' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
+          API_REF="$(jq -r '.api_ref' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
+          API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
+          test "$API_REPO" = "akefadaka-git/arna-api"
+          test "$API_REF" = "main"
+          [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$API_SHA" = "c9e9061a16757a322852808503a95ab3ed3db769"
+          echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
+          echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
+          echo "App PR head SHA: $APP_SHA"
+          echo "Pinned merged API SHA: $API_SHA"
+
+      - name: Check out exact API revision
+        env:
+          API_SHA: ${{ steps.pair.outputs.api_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/akefadaka-git/arna-api.git "$RUNNER_TEMP/arna-api"
+          git -C "$RUNNER_TEMP/arna-api" fetch --depth=1 origin "$API_SHA"
+          git -C "$RUNNER_TEMP/arna-api" checkout --detach FETCH_HEAD
+          ACTUAL_API_SHA="$(git -C "$RUNNER_TEMP/arna-api" rev-parse HEAD)"
+          echo "Requested API SHA: $API_SHA"
+          echo "Checked-out API SHA: $ACTUAL_API_SHA"
+          test "$ACTUAL_API_SHA" = "$API_SHA"
+          test -f "$RUNNER_TEMP/arna-api/arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionCandidateIntakeTest.php"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked App dependencies
+        run: npm ci
+
+      - name: Run Form 02 App governance receipt contract
+        run: node --test tests/governance-election-workspace-contract.test.mjs
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+          coverage: none
+
+      - name: Prepare exact API test environment
+        working-directory: ${{ runner.temp }}/arna-api
+        run: |
+          cp .env.example .env
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run focused Form 02 API receipt regression
+        working-directory: ${{ runner.temp }}/arna-api
+        run: vendor/bin/phpunit --colors=never arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionCandidateIntakeTest.php
+
+      - name: Publish exact-SHA integration evidence
+        if: always()
+        env:
+          APP_SHA: ${{ steps.pair.outputs.app_sha }}
+          API_SHA: ${{ steps.pair.outputs.api_sha }}
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          {
+            echo "app_repository=akefadaka-git/arna-app"
+            echo "app_sha=$APP_SHA"
+            echo "api_repository=akefadaka-git/arna-api"
+            echo "api_sha=$API_SHA"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > artifacts/form02-app-api-exact-sha.txt
+
+      - name: Upload exact-SHA integration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: form02-app-api-exact-sha-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
