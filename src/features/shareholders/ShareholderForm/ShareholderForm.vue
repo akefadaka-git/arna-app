@@ -923,7 +923,6 @@ const submitLabel = computed<string>(() => {
                 :helper-text="labels.userHelper"
                 :error="userError"
                 :disabled="isSubmitting"
-                required
               >
                 <BaseSelect
                   id="shareholder-user"
