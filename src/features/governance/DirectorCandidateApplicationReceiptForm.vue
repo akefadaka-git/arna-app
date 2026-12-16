@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import { getNominationFormContext, updateElectionNominationCommitteeStatus } from './election-api';
+import { computed, ref, watch } from 'vue';
+import { updateElectionNominationCommitteeStatus } from './election-api';
 import type { ElectionCandidate } from './election-api';
 
 type NominationRow = ElectionCandidate['nominations'][number];
@@ -10,6 +10,7 @@ const props = defineProps<{
   electionId: number;
   candidateName: string;
   candidate: ElectionCandidate;
+  canManageReceipt: boolean;
   nominatorName: string;
   electionLabel?: string;
   nomination: NominationRow;
@@ -22,7 +23,6 @@ const status = ref<ReceiptStatus>('received');
 const signature = ref('');
 const signedDate = ref(localDate());
 const busy = ref(false);
-const canManageReceipt = ref(false);
 const error = ref('');
 const success = ref('');
 
@@ -137,20 +137,10 @@ async function saveReceipt(): Promise<void> {
   }
 }
 
-async function loadReceiptPermission(): Promise<void> {
-  try {
-    const context = await getNominationFormContext(props.electionId);
-    canManageReceipt.value = context.can_select_nominator === true;
-  } catch {
-    canManageReceipt.value = false;
-  }
-}
-
 function printReceipt(): void {
   window.print();
 }
 
-onMounted(loadReceiptPermission);
 </script>
 
 <template>
