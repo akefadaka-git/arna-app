@@ -227,6 +227,34 @@ const canPreview = computed(() => Boolean(
   && form.value.nominator_signed_date,
 ));
 
+function nominationIdempotencyStorageKey(): string {
+  return `arna:governance:election:${props.electionId}:nomination:${candidate.value?.id ?? 'candidate'}:${nominator.value?.shareholder_id ?? 'self'}`;
+}
+
+function getNominationIdempotencyKey(payload: Record<string, unknown>): string {
+  const storageKey = nominationIdempotencyStorageKey();
+  const fingerprint = JSON.stringify(payload);
+  try {
+    if (typeof window === 'undefined') return crypto.randomUUID();
+    const stored = window.localStorage.getItem(storageKey);
+    const previous = stored ? JSON.parse(stored) as { key?: unknown; fingerprint?: unknown } : null;
+    if (typeof previous?.key === 'string' && previous.fingerprint === fingerprint) return previous.key;
+    const key = crypto.randomUUID();
+    window.localStorage.setItem(storageKey, JSON.stringify({ key, fingerprint }));
+    return key;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+function clearNominationIdempotencyKey(): void {
+  try {
+    if (typeof window !== 'undefined') window.localStorage.removeItem(nominationIdempotencyStorageKey());
+  } catch {
+    // Storage can be unavailable in restricted browser contexts; the API remains authoritative.
+  }
+}
+
 function previewForm(): void {
   if (!canPreview.value) {
     error.value = labels.value.signedName;
@@ -246,7 +274,7 @@ async function saveForm(): Promise<void> {
   error.value = '';
   success.value = '';
   try {
-    const payload = {
+    const nominationPayload = {
       candidate_person_id: Number(candidate.value.id),
       ...(canSelectNominator.value ? { nominator_shareholder_id: Number(nominator.value.shareholder_id) } : {}),
       candidate_phone: form.value.candidate_phone,
@@ -258,12 +286,16 @@ async function saveForm(): Promise<void> {
       nominator_phone: form.value.nominator_phone,
       nominator_signature: form.value.nominator_signature.trim(),
       nominator_signed_date: form.value.nominator_signed_date,
-      idempotency_key: crypto.randomUUID(),
+    };
+    const payload = {
+      ...nominationPayload,
+      idempotency_key: getNominationIdempotencyKey(nominationPayload),
     };
     receipt.value = await submitElectionNomination(props.electionId, payload);
     success.value = receipt.value.application_number
       ? `Application saved: ${receipt.value.application_number}`
       : 'Application saved.';
+    clearNominationIdempotencyKey();
     preview.value = false;
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : 'The application could not be saved.';
