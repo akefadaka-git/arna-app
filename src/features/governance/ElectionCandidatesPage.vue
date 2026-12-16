@@ -18,6 +18,7 @@ import {
 import type { ElectionCandidate, ElectionNominationWindow, GovernanceElection } from './election-api';
 import { uploadFile } from '@/features/files/service';
 import DirectorCandidateNominationForm from './DirectorCandidateNominationForm.vue';
+import DirectorCandidateApplicationReceiptForm from './DirectorCandidateApplicationReceiptForm.vue';
 
 const route = useRoute();
 const electionId = Number(route.params.electionId);
@@ -171,6 +172,13 @@ function displayName(candidate: ElectionCandidate): string {
 }
 function pretty(value: string | null | undefined): string {
   return value ? value.split('_').map((part) => part ? part.charAt(0).toUpperCase() + part.slice(1) : part).join(' ') : '—';
+}
+
+function nominatorName(nomination: ElectionCandidate['nominations'][number]): string {
+  const person = nomination.nominator?.person;
+  const am = [person?.first_name_am, person?.father_name_am, person?.grandfather_name_am].filter(Boolean).join(' ');
+  const en = [person?.first_name_en, person?.father_name_en, person?.grandfather_name_en].filter(Boolean).join(' ');
+  return (language.value === 'am' ? am || en : en || am) || `Shareholder #${nomination.nominated_by_shareholder_id}`;
 }
 function errorMessage(reason: unknown): string {
   return reason instanceof Error ? reason.message : labels.value.reloadError;
@@ -476,6 +484,17 @@ onMounted(load);
 
             <section v-for="nomination in candidate.nominations" :key="nomination.id" class="operation-panel">
               <h3>Nomination #{{ nomination.id }} · {{ pretty(nomination.status) }}</h3>
+              <DirectorCandidateApplicationReceiptForm
+                :election-id="electionId"
+                :candidate-name="displayName(candidate)"
+                :candidate="candidate"
+                :can-manage-receipt="candidate.can_record_receipt === true"
+                :nominator-name="nominatorName(nomination)"
+                :election-label="election?.title_en || election?.title_am || election?.code || ''"
+                :nomination="nomination"
+                :language="language"
+                @saved="load"
+              />
               <label>{{ labels.statement }}<textarea v-model="correctionStatements[nomination.id]" class="field" rows="2" maxlength="10000"></textarea></label>
               <label>{{ labels.correctionReason }}<input v-model="correctionReasons[nomination.id]" class="field" minlength="5" maxlength="2000" required></label>
               <button class="button button-quiet" :disabled="busy || nominationWindow?.status !== 'open'" @click="correctNomination(nomination.id)">{{ labels.correct }}</button>
