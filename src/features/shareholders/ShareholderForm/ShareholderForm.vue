@@ -416,20 +416,36 @@ onMounted(() => {
   }
 });
 
+let userLinksRequestId = 0;
+
 async function loadUserLinks(): Promise<void> {
+  const requestId = ++userLinksRequestId;
   isLoadingUserLinks.value = true;
   userLinksError.value = false;
   try {
-    userLinks.value = await listShareholderUserLinks({
+    const selectedIds = new Set(
+      [userId.value, representativeUserId.value]
+        .filter((value) => value.trim() !== '')
+        .map((value) => Number.parseInt(value, 10)),
+    );
+    const selectedOptions = userLinks.value.filter((option) => selectedIds.has(option.id));
+    const fetchedOptions = await listShareholderUserLinks({
       ...(routeId.value !== null ? { for_shareholder: routeId.value } : {}),
       ...(userSearch.value.trim() !== '' ? { search: userSearch.value.trim() } : {}),
       per_page: 50,
     });
+
+    if (requestId !== userLinksRequestId) return;
+
+    const mergedOptions = new Map<number, ShareholderUserLinkOption>();
+    for (const option of [...selectedOptions, ...fetchedOptions]) {
+      mergedOptions.set(option.id, option);
+    }
+    userLinks.value = [...mergedOptions.values()];
   } catch {
-    userLinks.value = [];
-    userLinksError.value = true;
+    if (requestId === userLinksRequestId) userLinksError.value = true;
   } finally {
-    isLoadingUserLinks.value = false;
+    if (requestId === userLinksRequestId) isLoadingUserLinks.value = false;
   }
 }
 
