@@ -9,6 +9,7 @@ type ReceiptStatus = 'received' | 'evidence_required' | 'not_accepted';
 const props = defineProps<{
   electionId: number;
   candidateName: string;
+  candidate: ElectionCandidate;
   nominatorName: string;
   nomination: NominationRow;
   language: 'am' | 'en';
@@ -19,7 +20,6 @@ const receipt = ref<NominationRow>({ ...props.nomination });
 const status = ref<ReceiptStatus>('received');
 const signature = ref('');
 const signedDate = ref(localDate());
-const remarks = ref('');
 const busy = ref(false);
 const error = ref('');
 const success = ref('');
@@ -35,7 +35,6 @@ watch(() => props.nomination, (value) => {
   status.value = 'received';
   signature.value = '';
   signedDate.value = localDate();
-  remarks.value = value.committee_remarks ?? '';
 }, { immediate: true });
 
 const labels = computed(() => props.language === 'am' ? {
@@ -51,7 +50,6 @@ const labels = computed(() => props.language === 'am' ? {
   receivedBy: 'የተቀባይ ሙሉ ስም',
   signature: 'ፊርማ',
   date: 'ቀን',
-  remarks: 'ማስታወሻ',
   save: 'መቀበያውን መዝግብ',
   print: 'ቅጹን አትም',
   pending: 'የኮሚቴ መቀበያ ይጠበቃል',
@@ -71,7 +69,6 @@ const labels = computed(() => props.language === 'am' ? {
   receivedBy: 'Receiving official',
   signature: 'Signature (type full name)',
   date: 'Date',
-  remarks: 'Remarks',
   save: 'Record receipt',
   print: 'Print receipt',
   pending: 'Awaiting Election Committee receipt',
@@ -106,7 +103,6 @@ async function saveReceipt(): Promise<void> {
   try {
     const updated = await updateElectionNominationCommitteeStatus(props.electionId, receipt.value.id, {
       committee_status: status.value,
-      committee_remarks: remarks.value.trim() || undefined,
       committee_signature: signature.value.trim(),
       committee_signed_date: signedDate.value,
     });
@@ -141,12 +137,13 @@ function printReceipt(): void {
         <div><dt>{{ labels.number }}</dt><dd>{{ applicationNumber }}</dd></div>
         <div><dt>{{ labels.submitted }}</dt><dd>{{ formatDate(receipt.submitted_at) }}</dd></div>
         <div><dt>{{ labels.candidate }}</dt><dd>{{ candidateName }}</dd></div>
+        <div><dt>የተገለጸ ብቃት / የሙያ መረጃ</dt><dd>{{ [candidate.education_level, candidate.work_experience].filter(Boolean).join(' · ') || '—' }}</dd></div>
         <div><dt>{{ labels.nominator }}</dt><dd>{{ nominatorName }}</dd></div>
+        <div><dt>ስልክ / መለያ መረጃ</dt><dd>{{ nomination.nominator_phone || '—' }}</dd></div>
         <div><dt>{{ labels.status }}</dt><dd>{{ statusLabel }}</dd></div>
         <div><dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd></div>
         <div><dt>{{ labels.signature }}</dt><dd>{{ receipt.committee_signature || '____________________________' }}</dd></div>
         <div><dt>{{ labels.date }}</dt><dd>{{ receipt.committee_signed_date || '________________' }}</dd></div>
-        <div v-if="receipt.committee_remarks"><dt>{{ labels.remarks }}</dt><dd>{{ receipt.committee_remarks }}</dd></div>
       </dl>
     </div>
 
@@ -164,15 +161,14 @@ function printReceipt(): void {
       <label>{{ labels.date }}
         <input v-model="signedDate" class="field" type="date" required>
       </label>
-      <label>{{ labels.remarks }}
-        <textarea v-model="remarks" class="field" rows="2" maxlength="4000"></textarea>
-      </label>
       <button class="button-primary" type="button" :disabled="busy || signature.trim().length < 2 || !signedDate" @click="saveReceipt">
         {{ busy ? '…' : labels.save }}
       </button>
     </div>
     <div class="receipt-actions no-print">
       <p v-if="!canRecord" class="receipt-locked">{{ labels.locked }}</p>
+      <p class="receipt-note">ይህ ቅጽ ማመልከቻው መቅረቡንና መቀበሉን ብቻ ያረጋግጣል፤ የዕጩን ብቁነት ወይም ለምርጫ መፍቀድን አያረጋግጥም።</p>
+      <p class="receipt-note">የመቀበያ ቅጹ ቅጂ ለአቅራቢው ይሰጥ።</p>
       <button type="button" class="button-quiet" @click="printReceipt">{{ labels.print }}</button>
     </div>
   </section>
@@ -193,7 +189,7 @@ function printReceipt(): void {
 .field { width:100%; min-width:0; }
 .receipt-error { color:var(--color-danger,#a32626); }
 .receipt-success { color:var(--color-success,#176b3a); }
-.receipt-locked { margin:0; color:var(--color-text-muted,#68717b); }
+.receipt-locked,.receipt-note { margin:0; color:var(--color-text-muted,#68717b); }
 .button-quiet { border:1px solid var(--color-border,#cfd5dc); border-radius:.5rem; padding:.5rem .8rem; background:transparent; }
 @media(max-width:640px) { .receipt-fields,.receipt-editor { grid-template-columns:1fr; } }
 @media print {
