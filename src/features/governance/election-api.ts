@@ -309,7 +309,19 @@ export interface ElectionCandidate {
   } | null;
   readonly nominations: readonly {
     readonly id: number;
+    readonly nominated_by_shareholder_id: number;
     readonly status: string;
+    readonly nominator?: {
+      readonly id: number;
+      readonly person?: {
+        readonly first_name_am?: string | null;
+        readonly father_name_am?: string | null;
+        readonly grandfather_name_am?: string | null;
+        readonly first_name_en?: string | null;
+        readonly father_name_en?: string | null;
+        readonly grandfather_name_en?: string | null;
+      } | null;
+    } | null;
     readonly self_nomination: boolean;
     readonly statement?: string | null;
     readonly submitted_at: string | null;
@@ -427,9 +439,9 @@ export function updateElectionNominationCommitteeStatus(
   electionId: number,
   submissionId: number,
   payload: {
-    committee_status: 'received' | 'evidence_required' | 'ineligible' | 'approved_for_election';
+    committee_status: 'received' | 'evidence_required' | 'not_accepted' | 'ineligible' | 'approved_for_election';
     committee_remarks?: string;
-    committee_head_name: string;
+    committee_head_name?: string;
     committee_signature: string;
     committee_signed_date: string;
   },
