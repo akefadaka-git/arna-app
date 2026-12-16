@@ -114,6 +114,9 @@ export interface ShareholderFormLabels {
   /* Access fields */
   readonly userLabel: string;
   readonly userHelper: string;
+  readonly userSearchLabel: string;
+  readonly userSearchPlaceholder: string;
+  readonly userSearchAction: string;
   readonly userPickerPlaceholder: string;
   readonly representativeLabel: string;
   readonly representativeHelper: string;
@@ -231,6 +234,7 @@ const entityNameEn = ref<string>('');
 
 const userId = ref<string>('');
 const representativeUserId = ref<string>('');
+const userSearch = ref<string>('');
 const userLinks = ref<readonly ShareholderUserLinkOption[]>([]);
 const isLoadingUserLinks = ref<boolean>(false);
 const userLinksError = ref<boolean>(false);
@@ -418,6 +422,7 @@ async function loadUserLinks(): Promise<void> {
   try {
     userLinks.value = await listShareholderUserLinks({
       ...(routeId.value !== null ? { for_shareholder: routeId.value } : {}),
+      ...(userSearch.value.trim() !== '' ? { search: userSearch.value.trim() } : {}),
       per_page: 50,
     });
   } catch {
@@ -915,6 +920,30 @@ const submitLabel = computed<string>(() => {
             </h2>
 
             <div class="shareholder-form__subsection-fields">
+              <FormField
+                :label="labels.userSearchLabel"
+                html-for="shareholder-user-search"
+              >
+                <div class="shareholder-form__inline-actions">
+                  <BaseInput
+                    id="shareholder-user-search"
+                    v-model="userSearch"
+                    type="search"
+                    :placeholder="labels.userSearchPlaceholder"
+                    :disabled="isSubmitting || isLoadingUserLinks"
+                    data-testid="shareholder-form-user-search"
+                  />
+                  <BaseButton
+                    type="button"
+                    variant="secondary"
+                    :disabled="isSubmitting || isLoadingUserLinks"
+                    @click="loadUserLinks"
+                  >
+                    {{ labels.userSearchAction }}
+                  </BaseButton>
+                </div>
+              </FormField>
+
               <!-- User link: only for individuals (D11) -->
               <FormField
                 v-if="isIndividual"
