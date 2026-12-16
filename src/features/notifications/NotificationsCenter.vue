@@ -137,6 +137,8 @@ const NOTIFICATION_LIST_ROUTES = new Set([
   'governance-overview',
   'governance-attendance',
   'governance-bodies',
+  'governance-people',
+  'finance-workspace',
 ]);
 
 function resolveNotificationTarget(
