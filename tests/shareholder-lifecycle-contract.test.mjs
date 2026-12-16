@@ -8,6 +8,7 @@ const form = read('../src/features/shareholders/ShareholderForm/ShareholderForm.
 const api = read('../src/features/shareholders/api.ts');
 const service = read('../src/features/shareholders/service.ts');
 const labels = read('../src/features/shareholders/labels.ts');
+const notifications = read('../src/features/notifications/NotificationsCenter.vue');
 
 test('shareholder form uses tenant-scoped account pickers instead of raw numeric IDs', () => {
   assert.match(form, /listShareholderUserLinks/);
@@ -36,4 +37,13 @@ test('account picker labels explain optional direct links and required represent
   assert.match(labels, /userPickerPlaceholder/);
   assert.match(labels, /representativePickerPlaceholder/);
   assert.match(labels, /userLookupError/);
+});
+
+test('shareholder lifecycle notifications use allow-listed internal domain routes and typed resource IDs', () => {
+  assert.match(notifications, /'shareholder-detail'/);
+  assert.match(notifications, /'governance-people'/);
+  assert.match(notifications, /'finance-workspace'/);
+  assert.match(notifications, /NOTIFICATION_LIST_ROUTES\.has\(action\.route_name\)/);
+  assert.match(notifications, /const rawId = \(resource as Record<string, unknown>\)\.id/);
+  assert.match(notifications, /router\.hasRoute\(action\.route_name\)/);
 });
