@@ -10,7 +10,6 @@ const authorityPanel = readFileSync(new URL('../src/features/governance/Election
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
 const receiptForm = readFileSync(new URL('../src/features/governance/DirectorCandidateApplicationReceiptForm.vue', import.meta.url), 'utf8');
-const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
 const candidateCasesPage = readFileSync(new URL('../src/features/governance/ElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
