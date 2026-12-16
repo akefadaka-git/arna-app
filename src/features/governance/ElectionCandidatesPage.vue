@@ -487,6 +487,7 @@ onMounted(load);
               <DirectorCandidateApplicationReceiptForm
                 :election-id="electionId"
                 :candidate-name="displayName(candidate)"
+                :candidate="candidate"
                 :nominator-name="nominatorName(nomination)"
                 :nomination="nomination"
                 :language="language"
