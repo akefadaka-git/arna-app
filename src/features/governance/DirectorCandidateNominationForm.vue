@@ -5,7 +5,6 @@ import {
   searchNominationCandidates,
   searchNominationShareholders,
   submitElectionNomination,
-  updateElectionNominationCommitteeStatus,
 } from './election-api';
 import type {
   ElectionNominationReceipt,
@@ -51,11 +50,6 @@ const form = ref({
   nominator_phone: '',
   nominator_signature: '',
   nominator_signed_date: localDate(),
-  committee_status: 'received' as 'received' | 'evidence_required' | 'ineligible' | 'approved_for_election',
-  committee_remarks: '',
-  committee_head_name: '',
-  committee_signature: '',
-  committee_signed_date: localDate(),
 });
 
 const labels = computed(() => props.language === 'am' ? {
@@ -87,9 +81,6 @@ const labels = computed(() => props.language === 'am' ? {
   evidence: 'ተጨማሪ ማስረጃ ያስፈልጋል',
   ineligible: 'ብቁ አይደለም',
   approved: 'ተረጋግጦ ለምርጫ ቀርቧል',
-  remarks: 'የተጨማሪ ማስታወሻ',
-  chair: 'የኮሚቴ ኃላፊ ስም',
-  updateStatus: 'የኮሚቴ ሁኔታን አስቀምጥ',
   loading: 'በመጫን ላይ…',
   noIdentity: 'የእርስዎ የአክሲዮን መለያ አልተረጋገጠም።',
   signedName: 'እባክዎ ፊርማዎን በሙሉ ስም ያስገቡ።',
@@ -122,9 +113,6 @@ const labels = computed(() => props.language === 'am' ? {
   evidence: 'Additional evidence required',
   ineligible: 'Not eligible',
   approved: 'Verified and approved for election',
-  remarks: 'Additional remarks',
-  chair: 'Committee chairperson name',
-  updateStatus: 'Save committee status',
   loading: 'Loading…',
   noIdentity: 'Your shareholder identity could not be verified.',
   signedName: 'Enter your full name as your signature.',
@@ -304,27 +292,6 @@ async function saveForm(): Promise<void> {
   }
 }
 
-async function saveCommitteeStatus(): Promise<void> {
-  if (!receipt.value || !form.value.committee_head_name.trim() || !form.value.committee_signature.trim()) return;
-  busy.value = true;
-  error.value = '';
-  success.value = '';
-  try {
-    const updated = await updateElectionNominationCommitteeStatus(props.electionId, receipt.value.id, {
-      committee_status: form.value.committee_status,
-      committee_remarks: form.value.committee_remarks,
-      committee_head_name: form.value.committee_head_name.trim(),
-      committee_signature: form.value.committee_signature.trim(),
-      committee_signed_date: form.value.committee_signed_date,
-    });
-    receipt.value = { ...receipt.value, ...updated };
-    success.value = 'Committee status saved.';
-  } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : 'Committee status could not be saved.';
-  } finally {
-    busy.value = false;
-  }
-}
 
 watch(() => props.electionId, () => {
   context.value = null;
@@ -434,22 +401,7 @@ onMounted(loadContext);
             <dt>{{ labels.status }}</dt><dd>{{ committeeStatusLabel(receipt.committee_status) }}</dd>
           </dl>
         </section>
-        <section v-if="canSelectNominator" class="form-section">
-          <h3>{{ labels.committee }}</h3>
-          <label>{{ labels.status }}
-            <select v-model="form.committee_status">
-              <option value="received">{{ labels.received }}</option>
-              <option value="evidence_required">{{ labels.evidence }}</option>
-              <option value="ineligible">{{ labels.ineligible }}</option>
-              <option value="approved_for_election">{{ labels.approved }}</option>
-            </select>
-          </label>
-          <label>{{ labels.remarks }}<textarea v-model="form.committee_remarks" rows="2"></textarea></label>
-          <label>{{ labels.chair }}<input v-model="form.committee_head_name" maxlength="160"></label>
-          <label>{{ labels.signature }}<input v-model="form.committee_signature" maxlength="160"></label>
-          <label>{{ labels.date }}<input v-model="form.committee_signed_date" type="date"></label>
-          <button class="button-primary" type="button" :disabled="busy || !form.committee_head_name.trim() || !form.committee_signature.trim()" @click="saveCommitteeStatus">{{ labels.updateStatus }}</button>
-        </section>
+
       </template>
     </template>
   </section>
