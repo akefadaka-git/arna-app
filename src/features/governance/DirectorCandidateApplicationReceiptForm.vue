@@ -11,6 +11,7 @@ const props = defineProps<{
   candidateName: string;
   candidate: ElectionCandidate;
   nominatorName: string;
+  electionLabel?: string;
   nomination: NominationRow;
   language: 'am' | 'en';
 }>();
@@ -38,7 +39,13 @@ watch(() => props.nomination, (value) => {
 }, { immediate: true });
 
 const labels = computed(() => props.language === 'am' ? {
+  company: 'የማሌ ዓርና አክሲዮን ማኅበር',
+  election: 'የዳይሬክተር ምርጫ',
   title: 'ቅጽ 02፡ የዕጩ ማመልከቻ መቀበያ ቅጽ',
+  qualification: 'የተገለጸ ብቃት / የሙያ መረጃ',
+  phoneIdentifier: 'ስልክ / መለያ መረጃ',
+  note: 'ይህ ቅጽ ማመልከቻው መቅረቡንና መቀበሉን ብቻ ያረጋግጣል፤ የዕጩን ብቁነት ወይም ለምርጫ መፍቀድን አያረጋግጥም።',
+  copyNote: 'የመቀበያ ቅጹ ቅጂ ለአቅራቢው ይሰጥ።',
   number: 'የማመልከቻ ቁጥር',
   submitted: 'የቀረበበት ቀን',
   candidate: 'የዕጩ ሙሉ ስም',
@@ -57,7 +64,13 @@ const labels = computed(() => props.language === 'am' ? {
   signedBy: 'የተፈረመው በ',
   error: 'የመቀበያ መዝገቡን ማስቀመጥ አልተቻለም።',
 } : {
+  company: 'Maale Arna Share Company',
+  election: 'Director Election',
   title: 'Form 02: Candidate Application Receipt',
+  qualification: 'Stated qualifications / professional information',
+  phoneIdentifier: 'Phone / identifier information',
+  note: 'This form confirms submission and receipt only; it does not confirm candidate eligibility or approval for election.',
+  copyNote: 'A copy of this receipt must be given to the applicant.',
   number: 'Application number',
   submitted: 'Date submitted',
   candidate: 'Candidate full name',
@@ -132,14 +145,14 @@ function printReceipt(): void {
     <p v-if="success" class="receipt-success no-print" role="status">{{ success }}</p>
 
     <div class="receipt-print">
-      <h2 class="print-title">{{ labels.title }}</h2>
+      <div class="print-header"><h3>{{ labels.company }}</h3><p>{{ labels.election }}<span v-if="electionLabel"> · {{ electionLabel }}</span></p><h2 class="print-title">{{ labels.title }}</h2></div>
       <dl class="receipt-fields">
         <div><dt>{{ labels.number }}</dt><dd>{{ applicationNumber }}</dd></div>
         <div><dt>{{ labels.submitted }}</dt><dd>{{ formatDate(receipt.submitted_at) }}</dd></div>
         <div><dt>{{ labels.candidate }}</dt><dd>{{ candidateName }}</dd></div>
-        <div><dt>የተገለጸ ብቃት / የሙያ መረጃ</dt><dd>{{ [candidate.education_level, candidate.work_experience].filter(Boolean).join(' · ') || '—' }}</dd></div>
+        <div><dt>{{ labels.qualification }}</dt><dd>{{ [candidate.education_level, candidate.work_experience].filter(Boolean).join(' · ') || '—' }}</dd></div>
         <div><dt>{{ labels.nominator }}</dt><dd>{{ nominatorName }}</dd></div>
-        <div><dt>ስልክ / መለያ መረጃ</dt><dd>{{ nomination.nominator_phone || '—' }}</dd></div>
+        <div><dt>{{ labels.phoneIdentifier }}</dt><dd>{{ nomination.nominator_phone || '—' }}</dd></div>
         <div><dt>{{ labels.status }}</dt><dd>{{ statusLabel }}</dd></div>
         <div><dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd></div>
         <div><dt>{{ labels.signature }}</dt><dd>{{ receipt.committee_signature || '____________________________' }}</dd></div>
@@ -167,8 +180,8 @@ function printReceipt(): void {
     </div>
     <div class="receipt-actions no-print">
       <p v-if="!canRecord" class="receipt-locked">{{ labels.locked }}</p>
-      <p class="receipt-note">ይህ ቅጽ ማመልከቻው መቅረቡንና መቀበሉን ብቻ ያረጋግጣል፤ የዕጩን ብቁነት ወይም ለምርጫ መፍቀድን አያረጋግጥም።</p>
-      <p class="receipt-note">የመቀበያ ቅጹ ቅጂ ለአቅራቢው ይሰጥ።</p>
+      <p class="receipt-note">{{ labels.note }}</p>
+      <p class="receipt-note">{{ labels.copyNote }}</p>
       <button type="button" class="button-quiet" @click="printReceipt">{{ labels.print }}</button>
     </div>
   </section>
@@ -178,6 +191,8 @@ function printReceipt(): void {
 .form02-receipt { display:grid; gap:.75rem; padding:.9rem; border:1px solid var(--color-border,#dce1e6); border-radius:.65rem; background:var(--color-surface-muted,#f8f9fa); }
 .receipt-heading,.receipt-actions { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
 .receipt-heading h4,.print-title { margin:0; }
+.print-header { text-align:center; margin-bottom:1rem; }
+.print-header h3,.print-header p { margin:.2rem 0; }
 .receipt-state { font-size:.82rem; font-weight:650; }
 .receipt-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem 1rem; margin:0; }
 .receipt-fields div { min-width:0; }
