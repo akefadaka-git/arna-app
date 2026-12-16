@@ -488,6 +488,7 @@ onMounted(load);
                 :election-id="electionId"
                 :candidate-name="displayName(candidate)"
                 :candidate="candidate"
+                :can-manage-receipt="candidate.can_record_receipt === true"
                 :nominator-name="nominatorName(nomination)"
                 :election-label="election?.title_en || election?.title_am || election?.code || ''"
                 :nomination="nomination"
