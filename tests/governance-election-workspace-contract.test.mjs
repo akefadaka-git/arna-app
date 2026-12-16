@@ -8,6 +8,7 @@ const api = readFileSync(new URL('../src/features/governance/election-api.ts', i
 const page = readFileSync(new URL('../src/features/governance/ElectionWorkspacePage.vue', import.meta.url), 'utf8');
 const authorityPanel = readFileSync(new URL('../src/features/governance/ElectionAuthorityLifecyclePanel.vue', import.meta.url), 'utf8');
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
+const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
 const candidateCasesPage = readFileSync(new URL('../src/features/governance/ElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
@@ -100,7 +101,7 @@ test('shareholder candidate portal is routed to identity-scoped persisted API wo
   assert.match(portalRoutes, /path: 'my\/candidacy'/);
   assert.match(portalRoutes, /portal-my-candidacy/);
   assert.match(portalPage, /getMyElectionCandidacies/);
-  assert.match(portalPage, /submitMyElectionNomination/);
+  assert.match(portalPage, /DirectorCandidateNominationForm/);
   assert.match(portalPage, /recordMyElectionConsent/);
   assert.match(portalPage, /recordMyElectionDeclarations/);
   assert.match(portalPage, /localStorage\.getItem/);
@@ -109,6 +110,37 @@ test('shareholder candidate portal is routed to identity-scoped persisted API wo
   assert.doesNotMatch(portalPage, /mock|fixture|sampleCandidate/i);
 });
 
+
+
+test('Form 01 uses canonical candidate search, authenticated or committee-selected nominator, preview and receipt workflow', () => {
+  for (const endpoint of [
+    '/nomination-form-context',
+    '/nomination-candidates/search',
+    '/nomination-shareholders/search',
+    '/nominations',
+    '/committee-status',
+  ]) assert.ok(api.includes(endpoint), `Missing director nomination form API endpoint: ${endpoint}`);
+  for (const operation of [
+    'getNominationFormContext',
+    'searchNominationCandidates',
+    'searchNominationShareholders',
+    'submitElectionNomination',
+    'updateElectionNominationCommitteeStatus',
+  ]) assert.ok(api.includes(operation), `Missing director nomination client operation: ${operation}`);
+  assert.match(nominationForm, /lookupCandidates/);
+  assert.match(nominationForm, /lookupNominators/);
+  assert.match(nominationForm, /context\\.value\\.can_select_nominator/);
+  assert.match(nominationForm, /getNominationFormContext/);
+  assert.match(nominationForm, /previewForm/);
+  assert.match(nominationForm, /saveForm/);
+  assert.match(nominationForm, /application_number/);
+  assert.match(nominationForm, /committee_status/);
+  assert.match(nominationForm, /candidate_signed_date/);
+  assert.match(nominationForm, /nominator_signed_date/);
+  assert.doesNotMatch(nominationForm, /candidate_person_id.*type=.?number/);
+  assert.match(candidatePage, /DirectorCandidateNominationForm/);
+  assert.match(portalPage, /DirectorCandidateNominationForm/);
+});
 
 test('candidate objections and appeals use persisted API routes with authority and evidence contracts', () => {
   for (const endpoint of [
