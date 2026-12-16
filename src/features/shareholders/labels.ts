@@ -399,6 +399,9 @@ export const shareholderFormLabels: ShareholderFormLabels = createLocaleAwareLab
 
   userLabel: 'የተገናኘ መለያ',
   userHelper: 'የግለሰቡን ንቁ የተጠቃሚ መለያ ከዚህ ይምረጡ። ማገናኘት አማራጭ ነው።',
+  userSearchLabel: 'የተጠቃሚ መለያ ፈልግ',
+  userSearchPlaceholder: 'ስም፣ ኢሜይል ወይም የተጠቃሚ ስም ያስገቡ',
+  userSearchAction: 'ፈልግ',
   userPickerPlaceholder: 'የተጠቃሚ መለያ ይምረጡ (አማራጭ)',
   representativeLabel: 'የተወካይ መለያ',
   representativeHelper:
