@@ -489,6 +489,7 @@ onMounted(load);
                 :candidate-name="displayName(candidate)"
                 :candidate="candidate"
                 :nominator-name="nominatorName(nomination)"
+                :election-label="election?.title_en || election?.title_am || election?.code || ''"
                 :nomination="nomination"
                 :language="language"
                 @saved="load"
