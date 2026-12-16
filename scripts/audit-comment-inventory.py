@@ -3,10 +3,10 @@
 import re, subprocess
 from pathlib import Path
 EXTS={".php",".js",".jsx",".ts",".tsx",".vue",".css",".scss",".sql",".sh",".py",".go",".java",".kt",".swift",".rb"}
-START=re.compile(r"^\\s*(?://|#|--|/\\*|\\*|<!--)")
-TAG=re.compile(r"@(?:param|return|throws|template|var|property|deprecated|see|since|inheritdoc|phpstan|psalm)\\b",re.I)
+START=re.compile(r"^\s*(?://|#|--|/\*|\*|<!--)")
+TAG=re.compile(r"@(?:param|return|throws|template|var|property|deprecated|see|since|inheritdoc|phpstan|psalm)\b",re.I)
 def main():
- files=subprocess.run(["git","ls-files","-z"],check=True,capture_output=True).stdout.split(b"\\0")
+ files=subprocess.run(["git","ls-files","-z"],check=True,capture_output=True).stdout.split(b"\0")
  findings=[]
  for raw in files:
   if not raw: continue
@@ -29,7 +29,7 @@ def main():
   if len(block)>3 and not TAG.search(joined) and "Copyright" not in joined: findings.append((str(path),start,len(lines),joined[:180]))
  report=["# Source comment inventory",f"Long comment blocks over three lines: {len(findings)}",""]
  report += [f"- {p}:{a}-{b}: {sample}" for p,a,b,sample in findings]
- text="\\n".join(report)+"\\n"
+ text="\n".join(report)+"\n"
  Path("comment-inventory.md").write_text(text,encoding="utf-8")
  print(text)
 if __name__=="__main__": main()
