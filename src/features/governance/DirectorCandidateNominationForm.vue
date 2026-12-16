@@ -82,6 +82,7 @@ const labels = computed(() => props.language === 'am' ? {
   receivedAt: 'የተቀበለበት ቀን',
   receivedBy: 'የተቀባይ ሙሉ ስም',
   status: 'የማመልከቻ ሁኔታ',
+  pendingReceipt: 'የምርጫ ኮሚቴ መቀበያ ይጠበቃል',
   received: 'ተቀባይነት አግኝቷል',
   evidence: 'ተጨማሪ ማስረጃ ያስፈልጋል',
   ineligible: 'ብቁ አይደለም',
@@ -116,6 +117,7 @@ const labels = computed(() => props.language === 'am' ? {
   receivedAt: 'Date received',
   receivedBy: 'Received by',
   status: 'Application status',
+  pendingReceipt: 'Awaiting Election Committee receipt',
   received: 'Received',
   evidence: 'Additional evidence required',
   ineligible: 'Not eligible',
@@ -133,6 +135,15 @@ function personName(person: NominationFormPerson | null): string {
   const am = [person.first_name_am, person.father_name_am, person.grandfather_name_am].filter(Boolean).join(' ');
   const en = [person.first_name_en, person.father_name_en, person.grandfather_name_en].filter(Boolean).join(' ');
   return (props.language === 'am' ? am || en : en || am) || person.public_id || '';
+}
+
+function committeeStatusLabel(status?: string | null): string {
+  if (status === 'pending_receipt') return labels.value.pendingReceipt;
+  if (status === 'received') return labels.value.received;
+  if (status === 'evidence_required') return labels.value.evidence;
+  if (status === 'ineligible') return labels.value.ineligible;
+  if (status === 'approved_for_election') return labels.value.approved;
+  return status || '—';
 }
 
 async function loadContext(): Promise<void> {
@@ -155,11 +166,11 @@ async function loadContext(): Promise<void> {
 async function lookupCandidates(): Promise<void> {
   const query = candidateQuery.value.trim();
   candidate.value = null;
+  const sequence = ++candidateSearchSequence;
   if (query.length < 2) {
     candidateOptions.value = [];
     return;
   }
-  const sequence = ++candidateSearchSequence;
   try {
     const results = await searchNominationCandidates(props.electionId, query);
     if (sequence === candidateSearchSequence) candidateOptions.value = results;
@@ -171,11 +182,11 @@ async function lookupCandidates(): Promise<void> {
 async function lookupNominators(): Promise<void> {
   const query = nominatorQuery.value.trim();
   nominator.value = null;
+  const sequence = ++nominatorSearchSequence;
   if (query.length < 2) {
     nominatorOptions.value = [];
     return;
   }
-  const sequence = ++nominatorSearchSequence;
   try {
     const results = await searchNominationShareholders(props.electionId, query);
     if (sequence === nominatorSearchSequence) nominatorOptions.value = results;
@@ -386,9 +397,9 @@ onMounted(loadContext);
           <h3>{{ labels.committee }}</h3>
           <dl>
             <dt>{{ labels.applicationNo }}</dt><dd>{{ receipt.application_number || receipt.id }}</dd>
-            <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.committee_received_at || receipt.submitted_at }}</dd>
+            <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.committee_received_at || '—' }}</dd>
             <dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd>
-            <dt>{{ labels.status }}</dt><dd>{{ receipt.committee_status || 'received' }}</dd>
+            <dt>{{ labels.status }}</dt><dd>{{ committeeStatusLabel(receipt.committee_status) }}</dd>
           </dl>
         </section>
         <section v-if="canSelectNominator" class="form-section">
