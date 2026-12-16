@@ -9,6 +9,8 @@ const page = readFileSync(new URL('../src/features/governance/ElectionWorkspaceP
 const authorityPanel = readFileSync(new URL('../src/features/governance/ElectionAuthorityLifecyclePanel.vue', import.meta.url), 'utf8');
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
+const receiptForm = readFileSync(new URL('../src/features/governance/DirectorCandidateApplicationReceiptForm.vue', import.meta.url), 'utf8');
+const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
 const candidateCasesPage = readFileSync(new URL('../src/features/governance/ElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
@@ -250,4 +252,19 @@ test('private authority documents require view and download permissions at the U
   assert.match(authorityPanel, /file\.upload.*file\.view.*file\.download.*governance\.election\.manage/);
   assert.match(authorityPanel, /governance\.election\.authority\.verify.*file\.view.*file\.download/);
   assert.match(authorityPanel, /governance\.election\.manage.*file\.view.*file\.download.*lifecyclePermission/);
+});
+test('Form 02 is a separate committee-authorized application receipt workflow', () => {
+  assert.ok(candidatePage.includes('DirectorCandidateApplicationReceiptForm'));
+  assert.ok(candidatePage.includes('nominatorName(nomination)'));
+  assert.ok(receiptForm.includes('updateElectionNominationCommitteeStatus'));
+  assert.ok(receiptForm.includes('committee_received_by_name'));
+  assert.ok(receiptForm.includes('value="evidence_required"'));
+  assert.ok(receiptForm.includes('value="not_accepted"'));
+  assert.ok(receiptForm.includes('window.print()'));
+});
+
+test('Form 01 submission no longer exposes committee receipt mutation controls', () => {
+  assert.ok(nominationForm.includes('submitElectionNomination'));
+  assert.ok(!nominationForm.includes('updateElectionNominationCommitteeStatus'));
+  assert.ok(!nominationForm.includes('saveCommitteeStatus'));
 });
