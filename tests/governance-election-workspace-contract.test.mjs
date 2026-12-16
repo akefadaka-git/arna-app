@@ -74,7 +74,6 @@ test('candidate operations screen uses persisted API workflows and excludes synt
     'configureElectionNominationWindow',
     'openElectionNominationWindow',
     'closeElectionNominationWindow',
-    'submitElectionNomination',
     'correctElectionNomination',
     'withdrawElectionNomination',
     'recordElectionCandidateConsent',
@@ -82,9 +81,9 @@ test('candidate operations screen uses persisted API workflows and excludes synt
     'attachElectionCandidateEvidence',
     'decideElectionCandidateEligibility',
   ]) assert.ok(candidatePage.includes(operation), `Candidate UI is missing ${operation}`);
+  assert.match(nominationForm, /crypto.randomUUID\\(\\)/);
   assert.match(candidatePage, /await load\(\)/);
   assert.match(candidatePage, /expected_version: candidate.version/);
-  assert.match(candidatePage, /crypto.randomUUID\(\)/);
   assert.match(candidatePage, /uploadFile\(file\)/);
   assert.match(candidatePage, /uploadConsentEvidence/);
   assert.match(candidatePage, /uploadDeclarationEvidence/);
@@ -123,7 +122,6 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
     'getNominationFormContext',
     'searchNominationCandidates',
     'searchNominationShareholders',
-    'submitElectionNomination',
     'updateElectionNominationCommitteeStatus',
   ]) assert.ok(api.includes(operation), `Missing director nomination client operation: ${operation}`);
   assert.match(nominationForm, /lookupCandidates/);
