@@ -41,7 +41,6 @@ test('election client binds reads and writes to verified governance API routes',
     'configureElectionNominationWindow',
     'openElectionNominationWindow',
     'closeElectionNominationWindow',
-    'submitElectionNomination',
     'correctElectionNomination',
     'withdrawElectionNomination',
     'recordElectionCandidateConsent',
@@ -137,6 +136,7 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /committee_status/);
   assert.match(nominationForm, /pending_receipt/);
   assert.match(nominationForm, /committeeStatusLabel/);
+  assert.match(nominationForm, /getNominationIdempotencyKey/);
   assert.match(nominationForm, /const sequence = \+\+candidateSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
   assert.match(nominationForm, /const sequence = \+\+nominatorSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
   assert.match(nominationForm, /candidate_signed_date/);
