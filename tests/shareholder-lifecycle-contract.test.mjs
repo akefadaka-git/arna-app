@@ -14,6 +14,8 @@ test('shareholder form uses tenant-scoped account pickers instead of raw numeric
   assert.match(form, /listShareholderUserLinks/);
   assert.match(form, /:options="userLinkOptions"/);
   assert.match(form, /data-testid="shareholder-form-user"/);
+  assert.match(form, /data-testid="shareholder-form-user-search"/);
+  assert.match(form, /search: userSearch\.value\.trim\(\)/);
   assert.match(form, /data-testid="shareholder-form-representative"/);
   assert.doesNotMatch(form, /inputmode="numeric"/);
 });
