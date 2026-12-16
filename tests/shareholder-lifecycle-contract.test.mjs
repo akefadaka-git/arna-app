@@ -21,6 +21,11 @@ test('shareholder form uses tenant-scoped account pickers instead of raw numeric
 test('individual direct account link is optional while legal-entity representative remains required', () => {
   assert.match(form, /user_id\s*=\s*\n\s*userId\.value !== '' \? Number\.parseInt\(userId\.value, 10\) : null/);
   assert.doesNotMatch(form, /userRequiredError/);
+  const userFieldStart = form.indexOf('id="shareholder-user"');
+  const userFieldStartTag = form.lastIndexOf('<FormField', userFieldStart);
+  const userFieldEnd = form.indexOf('</FormField>', userFieldStart);
+  assert.ok(userFieldStart >= 0 && userFieldStartTag >= 0 && userFieldEnd > userFieldStart);
+  assert.doesNotMatch(form.slice(userFieldStartTag, userFieldEnd), /:required|\brequired\b/);
   assert.match(form, /:required="!isIndividual"/);
   assert.match(form, /if \(representativeUserId\.value\.trim\(\) === ''\)/);
 });
