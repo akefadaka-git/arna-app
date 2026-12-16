@@ -286,6 +286,7 @@ export interface ElectionNominationReceipt {
 
 export interface ElectionCandidate {
   readonly id: number;
+  readonly can_record_receipt?: boolean;
   readonly person_id: number;
   readonly candidate_phone?: string | null;
   readonly candidate_address?: string | null;
