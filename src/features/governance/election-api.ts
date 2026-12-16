@@ -280,6 +280,8 @@ export interface ElectionNominationReceipt {
   readonly submitted_at: string;
   readonly application_number?: string | null;
   readonly committee_status?: 'received' | 'evidence_required' | 'ineligible' | 'approved_for_election' | string;
+  readonly committee_received_at?: string | null;
+  readonly committee_received_by_name?: string | null;
 }
 
 export interface ElectionCandidate {
@@ -290,6 +292,7 @@ export interface ElectionCandidate {
   readonly education_level?: string | null;
   readonly work_experience?: string | null;
   readonly candidate_signature?: string | null;
+  readonly candidate_signed_date?: string | null;
   readonly candidate_confirmed_at?: string | null;
   readonly status: string;
   readonly consent_status: string | null;
@@ -313,13 +316,16 @@ export interface ElectionCandidate {
     readonly application_number?: string | null;
     readonly nominator_phone?: string | null;
     readonly nominator_signature?: string | null;
+    readonly nominator_signed_date?: string | null;
     readonly nominator_signed_at?: string | null;
     readonly committee_status?: string;
     readonly committee_received_at?: string | null;
     readonly committee_received_by_user_id?: number | null;
+    readonly committee_received_by_name?: string | null;
     readonly committee_remarks?: string | null;
     readonly committee_head_name?: string | null;
     readonly committee_signature?: string | null;
+    readonly committee_signed_date?: string | null;
     readonly committee_signed_at?: string | null;
   }[];
   readonly evidence: readonly { readonly id: number; readonly evidence_type: string; readonly attached_at: string }[];
@@ -391,8 +397,10 @@ export interface DirectorNominationFormPayload {
   readonly education_level?: string;
   readonly work_experience?: string;
   readonly candidate_signature: string;
+  readonly candidate_signed_date: string;
   readonly nominator_phone: string;
   readonly nominator_signature: string;
+  readonly nominator_signed_date: string;
   readonly idempotency_key: string;
 }
 
@@ -423,6 +431,7 @@ export function updateElectionNominationCommitteeStatus(
     committee_remarks?: string;
     committee_head_name: string;
     committee_signature: string;
+    committee_signed_date: string;
   },
 ): Promise<ElectionNominationReceipt> {
   return api.patch<ElectionNominationReceipt>(
