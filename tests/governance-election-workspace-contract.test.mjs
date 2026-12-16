@@ -81,7 +81,7 @@ test('candidate operations screen uses persisted API workflows and excludes synt
     'attachElectionCandidateEvidence',
     'decideElectionCandidateEligibility',
   ]) assert.ok(candidatePage.includes(operation), `Candidate UI is missing ${operation}`);
-  assert.match(nominationForm, /crypto.randomUUID\\(\\)/);
+  assert.match(nominationForm, /crypto\.randomUUID\(\)/);
   assert.match(candidatePage, /await load\(\)/);
   assert.match(candidatePage, /expected_version: candidate.version/);
   assert.match(candidatePage, /uploadFile\(file\)/);
@@ -102,8 +102,6 @@ test('shareholder candidate portal is routed to identity-scoped persisted API wo
   assert.match(portalPage, /DirectorCandidateNominationForm/);
   assert.match(portalPage, /recordMyElectionConsent/);
   assert.match(portalPage, /recordMyElectionDeclarations/);
-  assert.match(portalPage, /localStorage\.getItem/);
-  assert.match(portalPage, /localStorage\.setItem/);
   assert.match(portalPage, /await load\(\)/);
   assert.doesNotMatch(portalPage, /mock|fixture|sampleCandidate/i);
 });
@@ -122,11 +120,12 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
     'getNominationFormContext',
     'searchNominationCandidates',
     'searchNominationShareholders',
+    'submitElectionNomination',
     'updateElectionNominationCommitteeStatus',
   ]) assert.ok(api.includes(operation), `Missing director nomination client operation: ${operation}`);
   assert.match(nominationForm, /lookupCandidates/);
   assert.match(nominationForm, /lookupNominators/);
-  assert.match(nominationForm, /context\\.value\\.can_select_nominator/);
+  assert.match(nominationForm, /context\.value\?\.can_select_nominator/);
   assert.match(nominationForm, /getNominationFormContext/);
   assert.match(nominationForm, /previewForm/);
   assert.match(nominationForm, /saveForm/);
@@ -135,6 +134,9 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /pending_receipt/);
   assert.match(nominationForm, /committeeStatusLabel/);
   assert.match(nominationForm, /getNominationIdempotencyKey/);
+  assert.match(nominationForm, /localStorage\.getItem/);
+  assert.match(nominationForm, /localStorage\.setItem/);
+  assert.match(nominationForm, /localStorage\.removeItem/);
   assert.match(nominationForm, /const sequence = \+\+candidateSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
   assert.match(nominationForm, /const sequence = \+\+nominatorSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
   assert.match(nominationForm, /candidate_signed_date/);
