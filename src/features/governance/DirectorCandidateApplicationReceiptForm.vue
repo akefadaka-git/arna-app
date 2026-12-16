@@ -107,6 +107,7 @@ const statusLabel = computed(() => {
   return labels.value.pending;
 });
 const applicationNumber = computed(() => receipt.value.application_number || `#${receipt.value.id}`);
+const hasRecordedReceipt = computed(() => Boolean(receipt.value.committee_received_at));
 
 function formatDate(value?: string | null): string {
   if (!value) return '—';
@@ -188,7 +189,7 @@ function printReceipt(): void {
       <p v-if="!canRecord" class="receipt-locked">{{ labels.locked }}</p>
       <p class="receipt-note">{{ labels.note }}</p>
       <p class="receipt-note">{{ labels.copyNote }}</p>
-      <button type="button" class="button-quiet" @click="printReceipt">{{ labels.print }}</button>
+      <button v-if="hasRecordedReceipt" type="button" class="button-quiet" @click="printReceipt">{{ labels.print }}</button>
     </div>
   </section>
 </template>
