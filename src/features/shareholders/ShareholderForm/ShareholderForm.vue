@@ -1061,6 +1061,25 @@ const submitLabel = computed<string>(() => {
   overflow-wrap: anywhere;
 }
 
+.shareholder-form__inline-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--arna-space-2);
+  width: 100%;
+}
+
+.shareholder-form__inline-actions > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 36rem) {
+  .shareholder-form__inline-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 /* ============================================================================
    Sections
    ============================================================================ */
