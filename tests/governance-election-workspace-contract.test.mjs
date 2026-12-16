@@ -137,8 +137,8 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /committee_status/);
   assert.match(nominationForm, /pending_receipt/);
   assert.match(nominationForm, /committeeStatusLabel/);
-  assert.match(nominationForm, /const sequence = \+\+candidateSearchSequence;[\\s\\S]*?if \(query\.length < 2\)/);
-  assert.match(nominationForm, /const sequence = \+\+nominatorSearchSequence;[\\s\\S]*?if \(query\.length < 2\)/);
+  assert.match(nominationForm, /const sequence = \+\+candidateSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
+  assert.match(nominationForm, /const sequence = \+\+nominatorSearchSequence;[\s\S]*?if \(query\.length < 2\)/);
   assert.match(nominationForm, /candidate_signed_date/);
   assert.match(nominationForm, /nominator_signed_date/);
   assert.doesNotMatch(nominationForm, /candidate_person_id.*type=.?number/);
