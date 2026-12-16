@@ -278,11 +278,19 @@ export interface ElectionNominationReceipt {
   readonly submission_channel: string;
   readonly source_reference: string;
   readonly submitted_at: string;
+  readonly application_number?: string | null;
+  readonly committee_status?: 'received' | 'evidence_required' | 'ineligible' | 'approved_for_election' | string;
 }
 
 export interface ElectionCandidate {
   readonly id: number;
   readonly person_id: number;
+  readonly candidate_phone?: string | null;
+  readonly candidate_address?: string | null;
+  readonly education_level?: string | null;
+  readonly work_experience?: string | null;
+  readonly candidate_signature?: string | null;
+  readonly candidate_confirmed_at?: string | null;
   readonly status: string;
   readonly consent_status: string | null;
   readonly declarations: Readonly<Record<string, unknown>> | null;
@@ -302,6 +310,17 @@ export interface ElectionCandidate {
     readonly self_nomination: boolean;
     readonly statement?: string | null;
     readonly submitted_at: string | null;
+    readonly application_number?: string | null;
+    readonly nominator_phone?: string | null;
+    readonly nominator_signature?: string | null;
+    readonly nominator_signed_at?: string | null;
+    readonly committee_status?: string;
+    readonly committee_received_at?: string | null;
+    readonly committee_received_by_user_id?: number | null;
+    readonly committee_remarks?: string | null;
+    readonly committee_head_name?: string | null;
+    readonly committee_signature?: string | null;
+    readonly committee_signed_at?: string | null;
   }[];
   readonly evidence: readonly { readonly id: number; readonly evidence_type: string; readonly attached_at: string }[];
   readonly decisions: readonly {
@@ -344,11 +363,72 @@ export function closeElectionNominationWindow(electionId: number, expectedVersio
   return api.post<ElectionNominationWindow>(`/api/governance/elections/${electionId}/nomination-window/close`, { expected_version: expectedVersion, reason });
 }
 
+export interface NominationFormPerson {
+  readonly id?: number;
+  readonly person_id?: number;
+  readonly shareholder_id?: number;
+  readonly public_id?: string | null;
+  readonly first_name_am?: string | null;
+  readonly father_name_am?: string | null;
+  readonly grandfather_name_am?: string | null;
+  readonly first_name_en?: string | null;
+  readonly father_name_en?: string | null;
+  readonly grandfather_name_en?: string | null;
+  readonly phone?: string | null;
+  readonly address?: string | null;
+}
+
+export interface NominationFormContext {
+  readonly can_select_nominator: boolean;
+  readonly nominator: NominationFormPerson | null;
+}
+
+export interface DirectorNominationFormPayload {
+  readonly candidate_person_id: number;
+  readonly nominator_shareholder_id?: number;
+  readonly candidate_phone?: string;
+  readonly candidate_address?: string;
+  readonly education_level?: string;
+  readonly work_experience?: string;
+  readonly candidate_signature: string;
+  readonly nominator_phone: string;
+  readonly nominator_signature: string;
+  readonly idempotency_key: string;
+}
+
+export function getNominationFormContext(electionId: number): Promise<NominationFormContext> {
+  return api.get<NominationFormContext>(`/api/governance/elections/${electionId}/nomination-form-context`);
+}
+
+export function searchNominationCandidates(electionId: number, q: string): Promise<readonly NominationFormPerson[]> {
+  return api.get<readonly NominationFormPerson[]>(`/api/governance/elections/${electionId}/nomination-candidates/search`, { params: { q } });
+}
+
+export function searchNominationShareholders(electionId: number, q: string): Promise<readonly NominationFormPerson[]> {
+  return api.get<readonly NominationFormPerson[]>(`/api/governance/elections/${electionId}/nomination-shareholders/search`, { params: { q } });
+}
+
 export function submitElectionNomination(
   electionId: number,
-  payload: { candidate_person_id: number; idempotency_key: string; statement?: string },
+  payload: DirectorNominationFormPayload | { candidate_person_id: number; idempotency_key: string; statement?: string },
 ): Promise<ElectionNominationReceipt> {
   return api.post<ElectionNominationReceipt>(`/api/governance/elections/${electionId}/nominations`, payload);
+}
+
+export function updateElectionNominationCommitteeStatus(
+  electionId: number,
+  submissionId: number,
+  payload: {
+    committee_status: 'received' | 'evidence_required' | 'ineligible' | 'approved_for_election';
+    committee_remarks?: string;
+    committee_head_name: string;
+    committee_signature: string;
+  },
+): Promise<ElectionNominationReceipt> {
+  return api.patch<ElectionNominationReceipt>(
+    `/api/governance/elections/${electionId}/nominations/${submissionId}/committee-status`,
+    payload,
+  );
 }
 
 export function correctElectionNomination(
