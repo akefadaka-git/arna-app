@@ -256,7 +256,8 @@ test('Form 02 is a separate committee-authorized application receipt workflow', 
   assert.ok(candidatePage.includes('DirectorCandidateApplicationReceiptForm'));
   assert.ok(candidatePage.includes('nominatorName(nomination)'));
   assert.ok(candidatePage.includes('candidate.can_record_receipt === true'));
-  assert.ok(receiptForm.includes('props.canManageReceipt'));
+  assert.match(receiptForm, /canManageReceipt: boolean/);
+  assert.match(receiptForm, /v-if="canRecord && canManageReceipt"/);
   assert.ok(receiptForm.includes('updateElectionNominationCommitteeStatus'));
   assert.ok(receiptForm.includes('committee_received_by_name'));
   assert.ok(receiptForm.includes('value="evidence_required"'));
