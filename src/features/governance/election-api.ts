@@ -662,16 +662,29 @@ export interface FinalCandidateListApproval {
   readonly recorded_at: string;
 }
 
+export interface FinalCandidateListRegisterRow {
+  readonly candidate_id: number;
+  readonly person_id: number;
+  readonly candidate_version: number;
+  readonly candidate_status: string;
+  readonly person_public_id: string | null;
+  readonly first_name_am: string | null;
+  readonly father_name_am: string | null;
+  readonly grandfather_name_am: string | null;
+  readonly application_number: string | null;
+  readonly eligibility_decision_id: number | null;
+  readonly eligibility_outcome: string | null;
+  readonly eligibility_rationale: string | null;
+  readonly eligibility_version: number | null;
+  readonly eligibility_decided_at: string | null;
+  readonly included: boolean;
+  readonly exclusion_reason: string | null;
+}
+
 export interface FinalCandidateListApprovalState {
   readonly approval: FinalCandidateListApproval | null;
-  readonly eligible_candidates: readonly {
-    readonly candidate_id: number;
-    readonly person_id: number;
-    readonly candidate_version: number;
-    readonly eligibility_decision_id: number;
-    readonly eligibility_version: number;
-    readonly eligibility_decided_at: string;
-  }[];
+  readonly eligible_candidates: readonly FinalCandidateListRegisterRow[];
+  readonly excluded_candidates: readonly FinalCandidateListRegisterRow[];
   readonly latest_version: number;
 }
 
