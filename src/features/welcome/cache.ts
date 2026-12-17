@@ -1,7 +1,7 @@
 import type { WelcomeSnapshot } from './api';
 
 interface EncryptedRecord {
-  readonly iv: Uint8Array;
+  readonly iv: ArrayBuffer;
   readonly ciphertext: ArrayBuffer;
   readonly savedAt: string;
 }
@@ -102,7 +102,7 @@ export async function loadWelcomeSnapshotCache(userId: string, tenantId: string)
     const record = await requestValue(transaction.objectStore(SNAPSHOTS).get(scope)) as EncryptedRecord | undefined;
     if (!record) return null;
     const key = await encryptionKey(db, scope);
-    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: record.iv }, key, record.ciphertext);
+    const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(record.iv) }, key, record.ciphertext);
     const parsed: unknown = JSON.parse(decoder.decode(plaintext));
     return isWelcomeSnapshot(parsed) && parsed.user.id === userId && parsed.tenant.id === tenantId ? parsed : null;
   } catch {
