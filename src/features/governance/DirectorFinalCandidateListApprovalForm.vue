@@ -8,6 +8,7 @@ import {
   type GovernanceElection,
   type FinalCandidateListApproval,
   type FinalCandidateListApprovalState,
+  type FinalCandidateListRegisterRow,
 } from '@/features/governance/election-api';
 
 const route = useRoute();
@@ -35,9 +36,17 @@ const saving = ref(false);
 const error = ref('');
 const success = ref('');
 const latestVersion = computed(() => approvalState.value?.latest_version ?? 0);
-const eligible = computed(() => approvalState.value?.eligible_candidates ?? []);
-const excluded = computed(() => approvalState.value?.excluded_candidates ?? []);
 const finalized = computed(() => approval.value?.decision === 'approved');
+const savedSnapshot = computed(() => approval.value?.candidate_snapshot as {
+  candidates?: readonly FinalCandidateListRegisterRow[];
+  excluded_candidates?: readonly FinalCandidateListRegisterRow[];
+} | undefined);
+const eligible = computed(() => finalized.value && savedSnapshot.value?.candidates
+  ? savedSnapshot.value.candidates
+  : approvalState.value?.eligible_candidates ?? []);
+const excluded = computed(() => finalized.value && savedSnapshot.value?.excluded_candidates
+  ? savedSnapshot.value.excluded_candidates
+  : approvalState.value?.excluded_candidates ?? []);
 const canSubmit = computed(() => !loading.value && !saving.value && !finalized.value && eligible.value.length > 0);
 const name = (row: { first_name_am: string | null; father_name_am: string | null; grandfather_name_am: string | null }) => [row.first_name_am,row.father_name_am,row.grandfather_name_am].filter(Boolean).join(' ') || 'ስም አልተገኘም';
 
