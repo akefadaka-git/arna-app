@@ -36,7 +36,7 @@ jobs:
           test "$API_REF" = "main"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
-          test "$API_SHA" = "d41b9f7d3127fa75e41e8d77c16bbbddca042262"
+          test "$API_SHA" = "7f0c88ec25fcb014e003a1808815b15beb7b4a6a"
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App PR head SHA: $APP_SHA"
