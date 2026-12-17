@@ -54,6 +54,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify Form 03 candidate eligibility contract
+        run: node --test tests/governance-election-form03-contract.test.mjs
       - name: Verify canonical ARNA brand identity and favicon contract
         run: npm run test:brand-identity-contract
       - name: Verify five application identity assets
