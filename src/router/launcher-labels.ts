@@ -243,6 +243,11 @@ export const launcherGridLabels: LauncherGridLabels = {
   },
   noResultsTitle: 'የሚዛመዱ አፕሊኬሽኖች የሉም',
   noResultsDescription: 'የፍለጋ ቃልዎን ወይም የምድብ ምርጫዎን ይቀይሩ።',
+  customizeLabel: 'የመተግበሪያ ዝርዝርን አስተካክል',
+  pinnedLabel: 'የተመረጡ መተግበሪያዎች',
+  preferencesHint: 'በተደጋጋሚ የሚጠቀሙባቸውን መተግበሪያዎች ይምረጡ።',
+  pinAppLabel: 'ወደ ተመረጡ መተግበሪያዎች አክል',
+  unpinAppLabel: 'ከተመረጡ መተግበሪያዎች አስወግድ',
 };
 
 /** Bilingual labels for links to applications in the authenticated launcher catalogue. */
