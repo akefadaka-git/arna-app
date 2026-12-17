@@ -185,12 +185,11 @@ export function fetchLauncherApplications(): Promise<void> {
     store.setApplications(apps);
   })();
 
-  launcherRequests.set(requestKey, request);
-  try {
-    await request;
-  } finally {
-    if (launcherRequests.get(requestKey) === request) launcherRequests.delete(requestKey);
-  }
+  const shared = request.finally(() => {
+    if (launcherRequests.get(requestKey) === shared) launcherRequests.delete(requestKey);
+  });
+  launcherRequests.set(requestKey, shared);
+  return shared;
 }
 
 /**
