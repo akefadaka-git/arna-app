@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: form04-app-api-\${{ github.event.pull_request.head.sha || github.sha }}
+  group: form04-app-api-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -33,12 +33,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      APP_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+      APP_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - name: Check out exact App candidate
         uses: actions/checkout@v4
         with:
-          ref: \${{ env.APP_SHA }}
+          ref: ${{ env.APP_SHA }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -60,7 +60,7 @@ jobs:
       - name: Check out exact companion API SHA
         shell: bash
         env:
-          API_SHA: \${{ steps.pin.outputs.api_sha }}
+          API_SHA: ${{ steps.pin.outputs.api_sha }}
         run: |
           set -euo pipefail
           git clone --filter=blob:none --no-checkout https://github.com/akefadaka-git/arna-api.git "$RUNNER_TEMP/arna-api"
@@ -97,7 +97,7 @@ jobs:
           coverage: none
 
       - name: Install pinned API dependencies
-        working-directory: \${{ runner.temp }}/arna-api
+        working-directory: ${{ runner.temp }}/arna-api
         run: |
           touch .env
           composer validate --no-check-publish
@@ -105,14 +105,14 @@ jobs:
           php artisan package:discover --ansi
 
       - name: Run Form 04 API persistence and security feature test
-        working-directory: \${{ runner.temp }}/arna-api
+        working-directory: ${{ runner.temp }}/arna-api
         run: vendor/bin/phpunit --colors=never arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionFinalCandidateListApprovalTest.php
 
       - name: Write exact App-API pair evidence
         if: always()
         shell: bash
         env:
-          API_SHA: \${{ steps.pin.outputs.api_sha }}
+          API_SHA: ${{ steps.pin.outputs.api_sha }}
         run: |
           mkdir -p artifacts/form04-pair
           {
@@ -128,7 +128,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: form04-app-api-pair-\${{ github.sha }}
+          name: form04-app-api-pair-${{ github.sha }}
           path: artifacts/form04-pair/
           if-no-files-found: warn
           retention-days: 14
