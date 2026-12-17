@@ -19,7 +19,7 @@ test('Form 03 is permission-gated and reuses the existing eligibility decision A
 });
 
 test('Form 03 printable and digital versions contain the frozen fields and all API outcomes', () => {
-  for (const field of ['criteria', 'legalBasis', 'notes', 'recusal', 'recusalDetails', 'evidenceIds', 'reason']) {
+  for (const field of ['criteria', 'legalBasis', 'notes', 'reviewerRole', 'minutesReference', 'recusal', 'recusalDetails', 'evidenceIds', 'reason']) {
     assert.ok(page.includes(field), 'Digital Form 03 missing ' + field);
   }
   for (const outcome of ['eligible', 'ineligible', 'deferred_unresolved']) {
