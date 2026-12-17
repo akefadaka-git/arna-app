@@ -8,15 +8,17 @@ const api = readFileSync(new URL('../src/features/governance/election-api.ts', i
 const printable = readFileSync(new URL('../docs/governance/elections/forms/FORM-03-CANDIDATE-ELIGIBILITY.md', import.meta.url), 'utf8');
 
 test('Form 03 is permission-gated and reuses the existing eligibility decision API', () => {
-  assert.match(routes, /admin\\/elections\\/:electionId\\/candidate-eligibility/);
-  assert.match(routes, /admin-election-candidate-eligibility/);
-  assert.match(routes, /DirectorCandidateEligibilityForm\\.vue/);
-  assert.match(routes, /governance\\.election\\.committee\\.decide/);
-  assert.match(page, /listElectionCandidates/);
-  assert.match(page, /decideElectionCandidateEligibility/);
-  assert.match(api, /eligibility-decision/);
-  assert.match(page, /expected_version: row\\.version/);
-  assert.match(api, /evidence_ids: number\\[\\]/);
+  for (const contract of [
+    'admin/elections/:electionId/candidate-eligibility',
+    'admin-election-candidate-eligibility',
+    'DirectorCandidateEligibilityForm.vue',
+    'governance.election.committee.decide',
+  ]) assert.ok(routes.includes(contract), 'Admin route missing ' + contract);
+  assert.ok(page.includes('listElectionCandidates'));
+  assert.ok(page.includes('decideElectionCandidateEligibility'));
+  assert.ok(api.includes('/eligibility-decision'));
+  assert.ok(api.includes('evidence_ids: number[]'));
+  assert.ok(page.includes('expected_version: row.version'));
 });
 
 test('Form 03 printable and digital versions contain the frozen fields and all API outcomes', () => {
@@ -35,21 +37,23 @@ test('Form 03 printable and digital versions contain the frozen fields and all A
     assert.ok(page.includes(field), 'Digital Form 03 missing ' + field);
     assert.ok(printable.includes(field), 'Printable Form 03 missing ' + field);
   }
-  assert.match(page, /@media print/);
-  assert.match(page, /window\\.print\\(\\)/);
-  assert.match(page, /አዲስ የብቁነት መስፈርት/);
+  assert.ok(page.includes('@media print'));
+  assert.ok(page.includes('window.print()'));
+  assert.ok(page.includes('አዲስ የብቁነት መስፈርት'));
 });
 
 test('Form 03 blocks unsafe decisions and preserves the existing API validation boundary', () => {
-  assert.match(page, /if \\(!decidable\\(row\\)\\)/);
-  assert.match(page, /if \\(d\\.recusal !== 'no'\\)/);
-  assert.match(page, /!d\\.criteria\\.trim\\(\\)/);
-  assert.match(page, /!d\\.legalBasis\\.trim\\(\\)/);
-  assert.match(page, /!d\\.reviewerRole\\.trim\\(\\)/);
-  assert.match(page, /d\\.reason\\.trim\\(\\)\\.length < 10/);
-  assert.match(page, /!d\\.evidenceIds\\.length/);
-  assert.match(page, /rationale\\.length > 2000/);
-  assert.match(page, /selected\\.decisions\\?\\.length/);
-  assert.match(page, /Final decision recorded/);
-  assert.match(page, /expected_version: row\\.version/);
+  for (const guard of [
+    'if (!decidable(row))',
+    "if (d.recusal !== 'no')",
+    '!d.criteria.trim()',
+    '!d.legalBasis.trim()',
+    '!d.reviewerRole.trim()',
+    'd.reason.trim().length < 10',
+    '!d.evidenceIds.length',
+    'rationale.length > 2000',
+    'selected.decisions?.length',
+    'Final decision recorded',
+    'expected_version: row.version',
+  ]) assert.ok(page.includes(guard), 'Missing Form 03 safety/decision guard: ' + guard);
 });
