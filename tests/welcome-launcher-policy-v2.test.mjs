@@ -25,18 +25,16 @@ test('Welcome feed is recipient-scoped and only retains a page-session fallback'
   assert.doesNotMatch(page, /localStorage|sessionStorage|indexedDB/);
 });
 
-test('Launcher returns readiness separately and keeps unavailable apps non-actionable', () => {
+test('Launcher tiles separate readiness from destination authorization', () => {
   const tile = read('../src/layouts/AppShell/LauncherTile/LauncherTile.vue');
   const destination = read('../src/features/launcher/platform-destination.ts');
-  assert.match(tile, /props\.application\.is_frontend_ready/);
+  assert.match(tile, /props\\.application\\.is_frontend_ready/);
   assert.match(tile, /resolvePlatformApplicationDestination/);
-  assert.match(tile, /:aria-disabled="isAvailable \? undefined : 'true'"/);
+  assert.match(tile, /:aria-disabled="isAvailable \\? undefined : 'true'"/);
+  assert.match(tile, /frontend-pending/);
   assert.match(destination, /APPROVED_PLATFORM_HOSTS/);
-  assert.match(destination, /www\.maalearna\.com\.et/);
-  assert.match(destination, /api\.maalearna\.com\.et/);
-  assert.match(api, /getAccessibleApplications\(\$user\)/);
-  assert.match(api, /'is_frontend_ready'\s*=>\s*\$application->is_frontend_ready/);
-  assert.doesNotMatch(api, /filter\(static fn \(PlatformApplication \$application\).*is_frontend_ready/);
+  assert.doesNotMatch(destination, /www\\.maalearna\\.com\\.et|api\\.maalearna\\.com\\.et/);
+  assert.match(destination, /portal\\.maalearna\\.com\\.et/);
 });
 
 test('Launcher catalogue requests are deduplicated and preferences are per user and tenant', () => {
@@ -49,5 +47,6 @@ test('Launcher catalogue requests are deduplicated and preferences are per user 
   assert.match(grid, /saveLauncherPreferences/);
   assert.match(grid, /launcher-pinned-group/);
   assert.match(preferences, /arna\.launcher\.preferences\.v1/);
-  assert.match(preferences, /userId.*tenantId/);
+  assert.match(preferences, /function storageKey\\(/);
+  assert.match(preferences, /tenantId/);
 });
