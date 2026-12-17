@@ -142,10 +142,10 @@ onMounted(load);
 </section>
 <section><h4 class="font-semibold">ሐ. ያልተካተቱ / የተገደቡ መዝገቦች</h4><ul class="list-disc pl-5 text-sm"><li v-for="row in excluded" :key="row.candidate_id">{{ name(row) }} — {{ row.exclusion_reason || row.eligibility_outcome || row.candidate_status }}</li></ul></section>
 <section class="space-y-2"><h4 class="font-semibold">መ. የኮሚቴ ማረጋገጫ</h4>
-<label class="flex items-start gap-2"><input v-model="attestations.eligibility_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የተካተቱት ዕጩዎች በቅጽ 03 የተመዘገበ ብቁነት ተረጋግጧል።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.cases_resolved" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የተቃውሞና ይግባኝ መዝገቦች ተዘግተው የተረጋገጡ ናቸው።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.recusals_checked" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የጥቅም ግጭት፣ መታቀብ፣ የዕጩነትና የአቅራቢነት ግንኙነቶች ተፈትሸዋል።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.authority_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የምርጫው ሥልጣንና የሕግ ማጣቀሻ ተረጋግጧል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.eligibility_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span class="print-only">{{ attestations.eligibility_verified ? '☑' : '☐' }}</span><span>የተካተቱት ዕጩዎች በቅጽ 03 የተመዘገበ ብቁነት ተረጋግጧል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.cases_resolved" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span class="print-only">{{ attestations.cases_resolved ? '☑' : '☐' }}</span><span>የተቃውሞና ይግባኝ መዝገቦች ተዘግተው የተረጋገጡ ናቸው።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.recusals_checked" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span class="print-only">{{ attestations.recusals_checked ? '☑' : '☐' }}</span><span>የጥቅም ግጭት፣ መታቀብ፣ የዕጩነትና የአቅራቢነት ግንኙነቶች ተፈትሸዋል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.authority_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span class="print-only">{{ attestations.authority_verified ? '☑' : '☐' }}</span><span>የምርጫው ሥልጣንና የሕግ ማጣቀሻ ተረጋግጧል።</span></label>
 </section>
 <section class="space-y-2"><h4 class="font-semibold">ሠ. የኮሚቴ ውሳኔ</h4>
 <div class="screen-only flex flex-wrap gap-4"><label><input v-model="decision" type="radio" value="approved" :disabled="finalized"/> ጸድቋል</label><label><input v-model="decision" type="radio" value="returned" :disabled="finalized"/> ለማስተካከያ ተመልሷል</label><label><input v-model="decision" type="radio" value="deferred" :disabled="finalized"/> ውሳኔው ተላልፏል</label></div>
