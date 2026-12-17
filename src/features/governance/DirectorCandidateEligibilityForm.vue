@@ -113,6 +113,7 @@ onMounted(load);
           <h3 class="mt-2 text-lg font-semibold">የዕጩ ብቁነት ማረጋገጫ ቅጽ</h3>
         </header>
         <section class="grid gap-3 sm:grid-cols-2 text-sm">
+          <h4 class="col-span-full font-semibold">ሀ. የዕጩ መረጃ</h4>
           <div><span class="field-label">የምርጫ ዓመት / መለያ</span><p>{{ election?.code || electionId }}</p></div>
           <div><span class="field-label">የማመልከቻ ቁጥር</span><p>{{ selected.nominations?.[0]?.application_number || '—' }}</p></div>
           <div><span class="field-label">የዕጩ ሙሉ ስም</span><p>{{ selectedName }}</p></div>
