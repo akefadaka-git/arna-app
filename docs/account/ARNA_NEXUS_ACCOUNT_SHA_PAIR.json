@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "work/a3.1-authz-policy-v2-20261217",
-  "api_sha": "d41b9f7d3127fa75e41e8d77c16bbbddca042262",
+  "api_sha": "7f0c88ec25fcb014e003a1808815b15beb7b4a6a",
   "policy": "Pin the exact API A3.1 candidate SHA for the paired App verification. Never use a moving branch reference as the tested revision."
 }
