@@ -5,18 +5,21 @@ const routes=readFileSync(new URL('../src/router/routes-admin.ts',import.meta.ur
 const page=readFileSync(new URL('../src/features/governance/DirectorFinalCandidateListApprovalForm.vue',import.meta.url),'utf8');
 const api=readFileSync(new URL('../src/features/governance/election-api.ts',import.meta.url),'utf8');
 const printable=readFileSync(new URL('../docs/governance/elections/forms/FORM-04-FINAL-CANDIDATE-LIST-APPROVAL.md',import.meta.url),'utf8');
-test('Form 04 uses the permission-gated admin route and existing election/candidate read APIs',()=>{
+test('Form 04 is permission-gated and connected to persisted API read/write operations',()=>{
  assert.ok(routes.includes('admin-election-final-candidate-list-approval'));
  assert.ok(routes.includes('governance.election.committee.decide'));
- assert.ok(page.includes('getGovernanceElection')); assert.ok(page.includes('listElectionCandidates')); assert.ok(api.includes('/candidates'));
+ assert.ok(page.includes('getElectionFinalCandidateListApproval'));
+ assert.ok(page.includes('recordElectionFinalCandidateListApproval'));
+ assert.ok(api.includes('/final-candidate-list-approval'));
 });
-test('Form 04 printable and digital records share the approval fields and sections',()=>{
+test('Form 04 printable and digital surfaces preserve the same approval sections and references',()=>{
  for(const h of ['የመጨረሻ ዝርዝሩ መሠረት','ለድምፅ መስጫ የቀረቡ ዕጩዎች','ያልተካተቱ','የኮሚቴ ማረጋገጫ','የኮሚቴ ውሳኔ','የአባላት ማረጋገጫ']){assert.ok(printable.includes(h));assert.ok(page.includes(h));}
- for(const f of ['meetingDate','minutesReference','resolutionNumber','authorityReference','rationale'])assert.ok(page.includes(f));
+ for(const f of ['meetingDate','minutesReference','resolutionNumber','authorityReference','nominationClosureReference','eligibilityReference','casesReference','rationale'])assert.ok(page.includes(f));
 });
-test('Form 04 includes only candidates with an eligible Form 03 decision and does not claim persistence',()=>{
- assert.ok(page.includes("latest(row)?.outcome === 'eligible'"));
- assert.ok(page.includes("latest(row)?.outcome !== 'eligible'"));
- assert.ok(page.includes('ውሳኔ እንደተመዘገበ አይቆጠርም'));
- assert.ok(!page.includes('decideElectionCandidateEligibility'));
+test('Digital Form 04 submits the server-derived eligible candidate set and displays immutable recorded decisions',()=>{
+ assert.ok(page.includes('approvalState.value.eligible_candidates.map'));
+ assert.ok(page.includes('expected_version: latestVersion.value'));
+ assert.ok(page.includes("approval.value?.decision === 'approved'"));
+ assert.ok(page.includes('recorded_by_user_id'));
+ assert.ok(page.includes('የሌሎች አባላትን ፊርማ በስማቸው አይፈጥርም'));
 });
