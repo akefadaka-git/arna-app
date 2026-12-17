@@ -18,6 +18,8 @@ test('Form 04 printable and digital surfaces preserve the same approval sections
 });
 test('Digital Form 04 submits the server-derived eligible candidate set and displays immutable recorded decisions',()=>{
  assert.ok(page.includes('approvalState.value.eligible_candidates.map'));
+ assert.ok(page.includes('approvalState.value?.excluded_candidates'));
+ assert.ok(page.includes('row.exclusion_reason'));
  assert.ok(page.includes('expected_version: latestVersion.value'));
  assert.ok(page.includes("approval.value?.decision === 'approved'"));
  assert.ok(page.includes('recorded_by_user_id'));
