@@ -3,11 +3,14 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useLocaleStore } from '@/stores/locale';
 import { useTenantStore } from '@/stores/tenant';
+import { useAuthStore } from '@/stores/auth';
 import { fetchWelcomeSnapshot, type WelcomeSnapshot, type LocalizedWelcomeText } from './api';
+import { clearWelcomeSnapshotCache, loadWelcomeSnapshotCache, saveWelcomeSnapshotCache } from './cache';
 
 const router = useRouter();
 const localeStore = useLocaleStore();
 const tenantStore = useTenantStore();
+const authStore = useAuthStore();
 const snapshot = ref<WelcomeSnapshot | null>(null);
 const loading = ref(true);
 const failed = ref(false);
@@ -80,8 +83,17 @@ function formatDate(value: string | null): string {
   }).format(date);
 }
 
+function cacheIdentity(): { userId: string; tenantId: string } | null {
+  const userId = authStore.user?.id;
+  const tenantId = tenantStore.effectiveTenantId;
+  if (userId === undefined || userId === null || tenantId === undefined || tenantId === null) return null;
+  return { userId: String(userId), tenantId: String(tenantId) };
+}
+
 async function load(): Promise<void> {
+  const identity = cacheIdentity();
   if (!online.value) {
+    if (identity) snapshot.value = await loadWelcomeSnapshotCache(identity.userId, identity.tenantId);
     stale.value = snapshot.value !== null;
     loading.value = false;
     return;
@@ -90,10 +102,19 @@ async function load(): Promise<void> {
   loading.value = snapshot.value === null;
   failed.value = false;
   try {
-    snapshot.value = await fetchWelcomeSnapshot();
+    const fresh = await fetchWelcomeSnapshot();
+    const current = cacheIdentity();
+    if (!current || fresh.user.id !== current.userId || fresh.tenant.id !== current.tenantId) {
+      throw new Error('The Welcome response no longer matches the active account and tenant.');
+    }
+    snapshot.value = fresh;
     stale.value = false;
+    await saveWelcomeSnapshotCache(current.userId, current.tenantId, fresh).catch(() => undefined);
   } catch {
     failed.value = true;
+    if (snapshot.value === null && identity) {
+      snapshot.value = await loadWelcomeSnapshotCache(identity.userId, identity.tenantId);
+    }
     stale.value = snapshot.value !== null;
   } finally {
     loading.value = false;
@@ -102,17 +123,23 @@ async function load(): Promise<void> {
 
 function updateOnlineState(): void {
   online.value = navigator.onLine;
-  if (online.value) void load();
+  void load();
 }
 
-watch(() => tenantStore.effectiveTenantId, (next, previous) => {
-  if (next !== previous) {
+watch(
+  [() => authStore.user?.id, () => tenantStore.effectiveTenantId],
+  async ([nextUser, nextTenant], [previousUser, previousTenant]) => {
+    if (String(nextUser ?? '') === String(previousUser ?? '') && String(nextTenant ?? '') === String(previousTenant ?? '')) return;
+    if (previousUser !== undefined && previousUser !== null && previousTenant !== undefined && previousTenant !== null) {
+      await clearWelcomeSnapshotCache(String(previousUser), String(previousTenant)).catch(() => undefined);
+    }
     snapshot.value = null;
     stale.value = false;
     failed.value = false;
+    loading.value = true;
     void load();
-  }
-});
+  },
+);
 
 onMounted(() => {
   void load();
@@ -186,6 +213,7 @@ onUnmounted(() => {
           </div>
           <h3>{{ localized(item.title) }}</h3>
           <p v-if="item.body">{{ localized(item.body) }}</p>
+          <button v-if="item.action && item.action.route_name === 'announcements'" class="welcome-secondary" type="button" @click="openUpdate(item.action.route_name)">{{ labels.openUpdate }}</button>
         </article>
       </section>
     </div>
