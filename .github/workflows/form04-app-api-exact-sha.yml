@@ -1,0 +1,134 @@
+name: Form 04 App-API exact-SHA integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/governance/elections/FORM-04-API-SHA.json"
+      - "docs/governance/elections/forms/FORM-04-FINAL-CANDIDATE-LIST-APPROVAL.md"
+      - "src/features/governance/DirectorFinalCandidateListApprovalForm.vue"
+      - "src/features/governance/election-api.ts"
+      - "tests/governance-election-form04-contract.test.mjs"
+      - ".github/workflows/form04-app-api-exact-sha.yml"
+  push:
+    branches:
+      - feat/form-04-final-candidate-list-approval
+    paths:
+      - "docs/governance/elections/FORM-04-API-SHA.json"
+      - "src/features/governance/DirectorFinalCandidateListApprovalForm.vue"
+      - "src/features/governance/election-api.ts"
+      - "tests/governance-election-form04-contract.test.mjs"
+      - ".github/workflows/form04-app-api-exact-sha.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: form04-app-api-\${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  form04-app-api:
+    name: Verify paired Form 04 App and API revisions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check out exact App candidate
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ env.APP_SHA }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Assert exact App SHA and load immutable API pin
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_app="$(git rev-parse HEAD)"
+          echo "Requested App SHA: $APP_SHA"
+          echo "Checked-out App SHA: $actual_app"
+          test "$actual_app" = "$APP_SHA"
+          API_SHA="$(node -e "const p=require('./docs/governance/elections/FORM-04-API-SHA.json');process.stdout.write(p.api_sha)")"
+          [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
+          echo "App SHA: $APP_SHA"
+          echo "Pinned API SHA: $API_SHA"
+
+      - name: Check out exact companion API SHA
+        shell: bash
+        env:
+          API_SHA: \${{ steps.pin.outputs.api_sha }}
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/akefadaka-git/arna-api.git "$RUNNER_TEMP/arna-api"
+          git -C "$RUNNER_TEMP/arna-api" fetch --depth=1 origin "$API_SHA"
+          git -C "$RUNNER_TEMP/arna-api" checkout --detach FETCH_HEAD
+          actual_api="$(git -C "$RUNNER_TEMP/arna-api" rev-parse HEAD)"
+          echo "Requested API SHA: $API_SHA"
+          echo "Checked-out API SHA: $actual_api"
+          test "$actual_api" = "$API_SHA"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked App dependencies
+        run: npm ci
+
+      - name: Verify paired Form 04 digital and printable contracts
+        run: node --test tests/governance-election-form04-contract.test.mjs
+
+      - name: Build all five App experiences
+        run: |
+          npm run build:all
+          npm run verify:build
+
+      - name: Set up PHP 8.3 for the pinned API feature test
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_sqlite, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install pinned API dependencies
+        working-directory: \${{ runner.temp }}/arna-api
+        run: |
+          touch .env
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress --no-scripts
+          php artisan package:discover --ansi
+
+      - name: Run Form 04 API persistence and security feature test
+        working-directory: \${{ runner.temp }}/arna-api
+        run: vendor/bin/phpunit --colors=never arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionFinalCandidateListApprovalTest.php
+
+      - name: Write exact App-API pair evidence
+        if: always()
+        shell: bash
+        env:
+          API_SHA: \${{ steps.pin.outputs.api_sha }}
+        run: |
+          mkdir -p artifacts/form04-pair
+          {
+            echo "app_repository=akefadaka-git/arna-app"
+            echo "app_sha=$APP_SHA"
+            echo "api_repository=akefadaka-git/arna-api"
+            echo "api_sha=$API_SHA"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
+          } > artifacts/form04-pair/form04-app-api-sha-pair.txt
+
+      - name: Upload exact pair evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: form04-app-api-pair-\${{ github.sha }}
+          path: artifacts/form04-pair/
+          if-no-files-found: warn
+          retention-days: 14
