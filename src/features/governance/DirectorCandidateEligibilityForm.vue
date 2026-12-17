@@ -12,7 +12,7 @@ const loading = ref(true);
 const busy = ref(false);
 const error = ref('');
 const success = ref('');
-type Draft = { criteria: string; legalBasis: string; notes: string; outcome: 'eligible' | 'ineligible' | 'deferred_unresolved'; reason: string; recusal: 'no' | 'yes' | ''; recusalDetails: string; evidenceIds: number[] };
+type Draft = { criteria: string; legalBasis: string; notes: string; reviewerRole: string; minutesReference: string; outcome: 'eligible' | 'ineligible' | 'deferred_unresolved'; reason: string; recusal: 'no' | 'yes' | ''; recusalDetails: string; evidenceIds: number[] };
 const drafts = reactive<Record<number, Draft>>({});
 const selected = computed(() => candidates.value.find((row) => row.id === selectedId.value) ?? null);
 const draft = computed(() => selected.value ? drafts[selected.value.id] : null);
@@ -27,7 +27,7 @@ const finalDecision = (row: ElectionCandidate) => ['eligible', 'ineligible'].inc
 
 function initDraft(row: ElectionCandidate) {
   if (!drafts[row.id]) drafts[row.id] = {
-    criteria: '', legalBasis: '', notes: '', outcome: 'deferred_unresolved', reason: '',
+    criteria: '', legalBasis: '', notes: '', reviewerRole: '', minutesReference: '', outcome: 'deferred_unresolved', reason: '',
     recusal: '', recusalDetails: '', evidenceIds: row.evidence.map((e) => e.id),
   };
 }
@@ -52,6 +52,8 @@ function compiledRationale() {
     'Applicable criteria reviewed: ' + (d.criteria.trim() || 'Not itemized'),
     'Applicable legal/bylaw basis: ' + (d.legalBasis.trim() || 'Not specified'),
     'Committee review notes: ' + (d.notes.trim() || 'None'),
+    'Reviewer committee role: ' + (d.reviewerRole.trim() || 'Not specified'),
+    'Committee minutes reference: ' + (d.minutesReference.trim() || 'Not supplied'),
     'Conflict / recusal declaration: ' + (d.recusal === 'no' ? 'No conflict declared; no recusal required.' : d.recusalDetails.trim()),
     'Decision reason: ' + d.reason.trim(),
   ].join('\n');
@@ -61,7 +63,7 @@ async function submitDecision() {
   if (!row || !d) return;
   if (!decidable(row)) { error.value = 'This candidate is not awaiting an eligibility decision.'; return; }
   if (d.recusal !== 'no') { error.value = d.recusal === 'yes' ? 'A recused reviewer must not decide. Assign an independent authorized reviewer.' : 'Complete the conflict and recusal declaration.'; return; }
-  if (!d.criteria.trim() || !d.legalBasis.trim() || d.reason.trim().length < 10) { error.value = 'Enter the criteria reviewed, applicable legal/bylaw clause, and a reasoned decision of at least 10 characters.'; return; }
+  if (!d.criteria.trim() || !d.legalBasis.trim() || !d.reviewerRole.trim() || d.reason.trim().length < 10) { error.value = 'Enter the criteria reviewed, legal/bylaw clause, committee role, and a reasoned decision of at least 10 characters.'; return; }
   if (!d.evidenceIds.length) { error.value = 'Select at least one evidence item belonging to this candidate.'; return; }
   const rationale = compiledRationale();
   if (rationale.length > 2000) { error.value = 'Combined review record exceeds the API 2,000-character limit. Shorten the notes.'; return; }
@@ -123,28 +125,30 @@ onMounted(load);
           <label class="block text-sm">የተመረመሩ የብቁነት መስፈርቶች<textarea v-model="draft.criteria" rows="3" maxlength="450" class="form-control" placeholder="በተፈጻሚ ሕግና የማኅበሩ ደንብ የተቀመጡትን መስፈርቶች ይጻፉ።" /></label>
           <label class="block text-sm">የሕግ / የመመሥረቻ ሰነድ / የመተዳደሪያ ደንብ አንቀጽ<textarea v-model="draft.legalBasis" rows="2" maxlength="300" class="form-control" placeholder="የሕግ ስም፣ አንቀጽ፣ የሰነድ ማጣቀሻ።" /></label>
           <label class="block text-sm">የኮሚቴ ግምገማ ማስታወሻ<textarea v-model="draft.notes" rows="2" maxlength="300" class="form-control" /></label>
+          <label class="block text-sm">የገምጋሚው የኮሚቴ ሚና<input v-model="draft.reviewerRole" maxlength="100" class="form-control" /></label>
+          <label class="block text-sm">የስብሰባ ቃለ ጉባኤ ማጣቀሻ<input v-model="draft.minutesReference" maxlength="120" class="form-control" /></label>
         </section>
         <section class="space-y-2">
           <h4 class="font-semibold">ሐ. የተመረጡ ማስረጃዎች</h4>
           <p v-if="!selected.evidence.length" class="text-sm text-amber-700">ለዚህ ዕጩ የተያያዘ ማስረጃ የለም። ውሳኔ ከመስጠት በፊት በተፈቀደው ሂደት ማስረጃ ያያይዙ።</p>
           <label v-for="item in selected.evidence" :key="item.id" class="flex items-center gap-2 text-sm">
             <input type="checkbox" class="screen-only" :checked="draft.evidenceIds.includes(item.id)" @change="toggleEvidence(item.id, ($event.target as HTMLInputElement).checked)" />
-            <span>ማስረጃ #{{ item.id }} · {{ item.evidence_type }} · {{ new Date(item.attached_at).toLocaleDateString() }}</span>
+            <span>{{ draft.evidenceIds.includes(item.id) ? "☑" : "☐" }} ማስረጃ #{{ item.id }} · {{ item.evidence_type }} · {{ new Date(item.attached_at).toLocaleDateString() }}</span>
           </label>
         </section>
         <section class="space-y-2">
           <h4 class="font-semibold">መ. የጥቅም ግጭት / ከግምገማ መታቀብ</h4>
           <p class="text-xs text-slate-500">የጥቅም ግጭት ወይም የመታቀብ ምክንያት ካለ ውሳኔውን ሌላ ሥልጣን ያለው ገምጋሚ ይወስን።</p>
-          <label class="flex items-center gap-2 text-sm"><input v-model="draft.recusal" type="radio" value="no" class="screen-only" /> የጥቅም ግጭት / የመታቀብ ምክንያት የለም</label>
-          <label class="flex items-center gap-2 text-sm"><input v-model="draft.recusal" type="radio" value="yes" class="screen-only" /> የጥቅም ግጭት / የመታቀብ ምክንያት አለ</label>
+          <label class="flex items-center gap-2 text-sm"><input v-model="draft.recusal" type="radio" value="no" class="screen-only" /> {{ draft.recusal === "no" ? "☑" : "☐" }} የጥቅም ግጭት / የመታቀብ ምክንያት የለም</label>
+          <label class="flex items-center gap-2 text-sm"><input v-model="draft.recusal" type="radio" value="yes" class="screen-only" /> {{ draft.recusal === "yes" ? "☑" : "☐" }} የጥቅም ግጭት / የመታቀብ ምክንያት አለ</label>
           <label v-if="draft.recusal === 'yes'" class="block text-sm">ዝርዝር ማብራሪያ<textarea v-model="draft.recusalDetails" rows="2" maxlength="250" class="form-control" /></label>
         </section>
         <section class="space-y-2">
           <h4 class="font-semibold">ሠ. የኮሚቴ ውሳኔ</h4>
           <div class="grid gap-2 sm:grid-cols-3">
-            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="eligible" class="screen-only" /> ብቁ ነው</label>
-            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="ineligible" class="screen-only" /> ብቁ አይደለም</label>
-            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="deferred_unresolved" class="screen-only" /> ውሳኔው ተላልፏል</label>
+            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="eligible" class="screen-only" /> {{ draft.outcome === "eligible" ? "☑" : "☐" }} ብቁ ነው</label>
+            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="ineligible" class="screen-only" /> {{ draft.outcome === "ineligible" ? "☑" : "☐" }} ብቁ አይደለም</label>
+            <label class="flex items-center gap-2 text-sm"><input v-model="draft.outcome" type="radio" value="deferred_unresolved" class="screen-only" /> {{ draft.outcome === "deferred_unresolved" ? "☑" : "☐" }} ውሳኔው ተላልፏል</label>
           </div>
           <label class="block text-sm">የውሳኔ ምክንያት<textarea v-model="draft.reason" rows="3" maxlength="500" class="form-control" placeholder="የውሳኔውን ሕጋዊና ማስረጃ-ተኮር ምክንያት ይጻፉ።" /></label>
         </section>
