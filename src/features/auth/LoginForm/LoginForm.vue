@@ -436,7 +436,6 @@ import BaseLink from '@/components/primitives/BaseLink';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
 
 import { completeMfaLogin, completeOtpLogin, login, requestLoginOtp } from '@/features/auth/service';
-import { resolveSafeRedirect } from '@/router/guards';
 
 interface Props {
   /** Consumer-supplied, translated labels. Required. */
@@ -795,10 +794,14 @@ async function onSubmit(): Promise<void> {
       persistRememberedIdentifier('');
     }
 
-    const fallbackTarget = router.hasRoute('portal-home') ? '/' : '/launcher';
-    const safeTarget = resolveSafeRedirect(route.query.redirect, fallbackTarget);
-    const target = router.resolve(safeTarget).name === 'catch-all' ? fallbackTarget : safeTarget;
-    await router.push(target);
+    // Login always enters the shared Welcome experience first. Other
+    // authenticated hosts use the existing first-party Sanctum SSO cookie
+    // to continue at the canonical Workspace host.
+    if (router.hasRoute('welcome')) {
+      await router.replace({ name: 'welcome' });
+    } else {
+      window.location.assign('https://app.maalearna.com.et/welcome');
+    }
   } catch (err) {
     const hasFieldErrors = setFieldErrorsFromError(err);
     if (!hasFieldErrors) {
