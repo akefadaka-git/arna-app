@@ -156,7 +156,9 @@ export interface LauncherFetchState {
  * composable; a fire-and-forget refresh can call this function
  * directly.
  */
-export async function fetchLauncherApplications(): Promise<void> {
+const launcherRequests = new Map<string, Promise<void>>();
+
+export function fetchLauncherApplications(): Promise<void> {
   const store = useLauncherStore();
   const authStore = useAuthStore();
   const tenantStore = useTenantStore();
@@ -165,19 +167,30 @@ export async function fetchLauncherApplications(): Promise<void> {
   const requestedAccess = authStore.user
     ? authStore.user.roles.join('|') + ':' + authStore.user.permissions.join('|')
     : '';
+  const requestKey = `${requestedUserId ?? 'anonymous'}:${requestedTenantId ?? 'default'}:${requestedAccess}`;
 
-  const apps = await api.get<readonly LauncherApplication[]>(
-    '/api/launcher',
-  );
-  const currentAccess = authStore.user
-    ? authStore.user.roles.join('|') + ':' + authStore.user.permissions.join('|')
-    : '';
-  if (
-    authStore.user?.id !== requestedUserId
-    || tenantStore.effectiveTenantId !== requestedTenantId
-    || currentAccess !== requestedAccess
-  ) return;
-  store.setApplications(apps);
+  const existing = launcherRequests.get(requestKey);
+  if (existing) return existing;
+
+  const request = (async (): Promise<void> => {
+    const apps = await api.get<readonly LauncherApplication[]>('/api/launcher');
+    const currentAccess = authStore.user
+      ? authStore.user.roles.join('|') + ':' + authStore.user.permissions.join('|')
+      : '';
+    if (
+      authStore.user?.id !== requestedUserId
+      || tenantStore.effectiveTenantId !== requestedTenantId
+      || currentAccess !== requestedAccess
+    ) return;
+    store.setApplications(apps);
+  })();
+
+  launcherRequests.set(requestKey, request);
+  try {
+    await request;
+  } finally {
+    if (launcherRequests.get(requestKey) === request) launcherRequests.delete(requestKey);
+  }
 }
 
 /**
