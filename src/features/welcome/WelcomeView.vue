@@ -23,6 +23,7 @@ const labels = computed(() => locale.value === 'am'
       openLauncher: 'መተግበሪያዎችን ክፈት',
       openUpdate: 'ዝርዝሩን ክፈት',
       allUpdates: 'ሁሉንም ዝመናዎች ይመልከቱ',
+      acknowledged: 'ተቀብለው አረጋግጠዋል',
       updates: 'የመረጃ ዝመናዎች',
       notifications: 'ማሳወቂያዎች',
       unread: 'ያልተነበቡ',
@@ -42,6 +43,7 @@ const labels = computed(() => locale.value === 'am'
       openLauncher: 'Open applications',
       openUpdate: 'Open details',
       allUpdates: 'View all updates',
+      acknowledged: 'Acknowledged',
       updates: 'Information updates',
       notifications: 'Notifications',
       unread: 'unread',
@@ -55,8 +57,9 @@ const labels = computed(() => locale.value === 'am'
       lastSync: 'Last synchronized',
     });
 
-function localized(value: LocalizedWelcomeText | null | undefined): string {
+function localized(value: LocalizedWelcomeText | string | null | undefined): string {
   if (!value) return '';
+  if (typeof value === 'string') return value;
   return value[locale.value] ?? value.am ?? value.en ?? '';
 }
 
@@ -163,7 +166,9 @@ onUnmounted(() => {
             <time v-if="item.published_at" :datetime="item.published_at">{{ formatDate(item.published_at) }}</time>
           </div>
           <h3>{{ localized(item.title) }}</h3>
+          <p class="welcome-update__content" :lang="item.content_locale">{{ item.content }}</p>
           <p v-if="item.reference" class="welcome-reference">{{ item.reference }}</p>
+          <p v-if="item.acknowledged_at" class="welcome-update__acknowledged">{{ labels.acknowledged }}</p>
           <button class="welcome-secondary" type="button" @click="openUpdate(item.action.route_name)">{{ labels.openUpdate }}</button>
         </article>
       </section>
