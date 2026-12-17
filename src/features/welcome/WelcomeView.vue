@@ -21,6 +21,8 @@ const labels = computed(() => locale.value === 'am'
       title: 'እንኳን ወደ ዓርና በደህና መጡ',
       subtitle: 'የድርጅት መረጃዎችዎን፣ ማሳወቂያዎችዎን እና የሚጠቀሙባቸውን መተግበሪያዎች ከዚህ ይመልከቱ።',
       openLauncher: 'መተግበሪያዎችን ክፈት',
+      openUpdate: 'ዝርዝሩን ክፈት',
+      allUpdates: 'ሁሉንም ዝመናዎች ይመልከቱ',
       updates: 'የመረጃ ዝመናዎች',
       notifications: 'ማሳወቂያዎች',
       unread: 'ያልተነበቡ',
@@ -38,6 +40,8 @@ const labels = computed(() => locale.value === 'am'
       title: 'Welcome to Maale Arna',
       subtitle: 'Your organization updates, notifications and available applications in one place.',
       openLauncher: 'Open applications',
+      openUpdate: 'Open details',
+      allUpdates: 'View all updates',
       updates: 'Information updates',
       notifications: 'Notifications',
       unread: 'unread',
@@ -54,6 +58,14 @@ const labels = computed(() => locale.value === 'am'
 function localized(value: LocalizedWelcomeText | null | undefined): string {
   if (!value) return '';
   return value[locale.value] ?? value.am ?? value.en ?? '';
+}
+
+function openUpdate(routeName: string): void {
+  // Never navigate to a server-supplied URL. Only the fixed announcements
+  // route is accepted, and the current application build must own it.
+  if (routeName === 'announcements' && router.hasRoute('announcements')) {
+    void router.push({ name: 'announcements' });
+  }
 }
 
 function formatDate(value: string | null): string {
@@ -142,6 +154,7 @@ onUnmounted(() => {
       <section class="welcome-panel">
         <div class="welcome-panel__heading">
           <h2>{{ labels.updates }}</h2>
+          <button class="welcome-secondary" type="button" @click="openUpdate('announcements')">{{ labels.allUpdates }}</button>
         </div>
         <p v-if="snapshot.updates.length === 0" class="welcome-empty">{{ labels.emptyUpdates }}</p>
         <article v-for="item in snapshot.updates" :key="item.id" class="welcome-item">
@@ -151,6 +164,7 @@ onUnmounted(() => {
           </div>
           <h3>{{ localized(item.title) }}</h3>
           <p v-if="item.reference" class="welcome-reference">{{ item.reference }}</p>
+          <button class="welcome-secondary" type="button" @click="openUpdate(item.action.route_name)">{{ labels.openUpdate }}</button>
         </article>
       </section>
 
