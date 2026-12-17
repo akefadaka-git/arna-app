@@ -3,9 +3,9 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   getGovernanceElection,
-    getElectionFinalCandidateListApproval,
+  getElectionFinalCandidateListApproval,
   recordElectionFinalCandidateListApproval,
-    type GovernanceElection,
+  type GovernanceElection,
   type FinalCandidateListApproval,
   type FinalCandidateListApprovalState,
 } from '@/features/governance/election-api';
@@ -93,8 +93,8 @@ async function submitApproval() {
       rationale: rationale.value.trim(),
     });
     approval.value = saved;
-    success.value = 'የቅጽ 04 ውሳኔ በማኅደር ተመዝግቧል።';
     await load();
+    success.value = 'የቅጽ 04 ውሳኔ በማኅደር ተመዝግቧል።';
   } catch (e) {
     error.value = e instanceof Error ? e.message : 'ውሳኔውን ማስቀመጥ አልተቻለም። መረጃውን አድስና እንደገና አረጋግጥ።';
   } finally { saving.value = false; }
@@ -117,31 +117,31 @@ onMounted(load);
 <section class="grid gap-3 text-sm sm:grid-cols-2">
 <h4 class="col-span-full font-semibold">ሀ. የመጨረሻ ዝርዝሩ መሠረት</h4>
 <div><label>የምርጫ መለያ</label><p>{{ election?.code || electionId }}</p></div><div><label>የምርጫ ወሰን / መደብ</label><p>{{ election?.election_scope || election?.election_type }}</p></div>
-<label>የስብሰባ ቀን<input v-model="meetingDate" type="date" class="field screen-only"/><span class="print-only">{{ meetingDate || '________________' }}</span></label>
-<label>የቃለ ጉባኤ ቁጥር<input v-model="minutesReference" class="field screen-only"/><span class="print-only">{{ minutesReference || '________________' }}</span></label>
-<label>የውሳኔ ቁጥር<input v-model="resolutionNumber" class="field screen-only"/><span class="print-only">{{ resolutionNumber || '________________' }}</span></label>
-<label>የሥልጣን / ሕግ ማጣቀሻ<input v-model="authorityReference" class="field screen-only" readonly/><span class="print-only">{{ authorityReference || '________________' }}</span></label>
-<label>የእጩ ማቅረቢያ መዝጊያ ማጣቀሻ<input v-model="nominationClosureReference" class="field screen-only"/><span class="print-only">{{ nominationClosureReference || '________________' }}</span></label>
-<label>የቅጽ 03 ብቁነት መዝገብ ማጣቀሻ<input v-model="eligibilityReference" class="field screen-only"/><span class="print-only">{{ eligibilityReference || '________________' }}</span></label>
-<label>የተቃውሞ / ይግባኝ መዝገብ ማጣቀሻ<input v-model="casesReference" class="field screen-only"/><span class="print-only">{{ casesReference || '________________' }}</span></label>
+<label>የስብሰባ ቀን<input v-model="meetingDate" type="date" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ meetingDate || '________________' }}</span></label>
+<label>የቃለ ጉባኤ ቁጥር<input v-model="minutesReference" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ minutesReference || '________________' }}</span></label>
+<label>የውሳኔ ቁጥር<input v-model="resolutionNumber" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ resolutionNumber || '________________' }}</span></label>
+<label>የሥልጣን / ሕግ ማጣቀሻ<input v-model="authorityReference" class="field screen-only" readonly :disabled="finalized"/><span class="print-only">{{ authorityReference || '________________' }}</span></label>
+<label>የእጩ ማቅረቢያ መዝጊያ ማጣቀሻ<input v-model="nominationClosureReference" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ nominationClosureReference || '________________' }}</span></label>
+<label>የቅጽ 03 ብቁነት መዝገብ ማጣቀሻ<input v-model="eligibilityReference" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ eligibilityReference || '________________' }}</span></label>
+<label>የተቃውሞ / ይግባኝ መዝገብ ማጣቀሻ<input v-model="casesReference" class="field screen-only" :disabled="finalized"/><span class="print-only">{{ casesReference || '________________' }}</span></label>
 </section>
 <section class="space-y-2">
 <h4 class="font-semibold">ለ. ለድምፅ መስጫ የቀረቡ ዕጩዎች</h4>
 <p class="text-xs text-slate-500">የAPI መዝገቡ የመጨረሻ የብቁነት ውሳኔ “eligible” የሆኑትን ብቻ ያቀርባል፤ ዝርዝሩ በማስቀመጫ ጊዜ ከአገልጋዩ መዝገብ ጋር ይወዳደራል።</p>
-<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th>ተካትቷል</th><th>ሙሉ ስም</th><th>መለያ</th><th>ማመልከቻ</th><th>የብቁነት ውሳኔ</th><th>የውሳኔ ማጣቀሻ</th></tr></thead><tbody><tr v-for="row in eligible" :key="row.id" class="border-t"><td>☑</td><td>{{ name(row) }}</td><td>{{ row.person_public_id || row.person_id }}</td><td>{{ row.application_number || '—' }}</td><td>{{ row.eligibility_outcome }}</td><td>#{{ row.eligibility_decision_id }} · {{ row.eligibility_decided_at }}</td></tr></tbody></table></div>
+<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th>ተካትቷል</th><th>ሙሉ ስም</th><th>መለያ</th><th>ማመልከቻ</th><th>የብቁነት ውሳኔ</th><th>የውሳኔ ማጣቀሻ</th></tr></thead><tbody><tr v-for="row in eligible" :key="row.candidate_id" class="border-t"><td>☑</td><td>{{ name(row) }}</td><td>{{ row.person_public_id || row.person_id }}</td><td>{{ row.application_number || '—' }}</td><td>{{ row.eligibility_outcome }}</td><td>#{{ row.eligibility_decision_id }} · {{ row.eligibility_decided_at }}</td></tr></tbody></table></div>
 <p>በዝርዝሩ የተካተቱ ዕጩዎች ብዛት፦ <strong>{{ eligible.length }}</strong></p><p v-if="!eligible.length" class="text-amber-700">በአገልጋዩ መዝገብ የተረጋገጠ ብቁ ዕጩ የለም፤ ማጽደቅ አይቻልም።</p>
 </section>
 <section><h4 class="font-semibold">ሐ. ያልተካተቱ / የተገደቡ መዝገቦች</h4><ul class="list-disc pl-5 text-sm"><li v-for="row in excluded" :key="row.candidate_id">{{ name(row) }} — {{ row.exclusion_reason || row.eligibility_outcome || row.candidate_status }}</li></ul></section>
 <section class="space-y-2"><h4 class="font-semibold">መ. የኮሚቴ ማረጋገጫ</h4>
-<label class="flex items-start gap-2"><input v-model="attestations.eligibility_verified" type="checkbox" class="mt-1 screen-only"/><span>የተካተቱት ዕጩዎች በቅጽ 03 የተመዘገበ ብቁነት ተረጋግጧል።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.cases_resolved" type="checkbox" class="mt-1 screen-only"/><span>የተቃውሞና ይግባኝ መዝገቦች ተዘግተው የተረጋገጡ ናቸው።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.recusals_checked" type="checkbox" class="mt-1 screen-only"/><span>የጥቅም ግጭት፣ መታቀብ፣ የዕጩነትና የአቅራቢነት ግንኙነቶች ተፈትሸዋል።</span></label>
-<label class="flex items-start gap-2"><input v-model="attestations.authority_verified" type="checkbox" class="mt-1 screen-only"/><span>የምርጫው ሥልጣንና የሕግ ማጣቀሻ ተረጋግጧል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.eligibility_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የተካተቱት ዕጩዎች በቅጽ 03 የተመዘገበ ብቁነት ተረጋግጧል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.cases_resolved" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የተቃውሞና ይግባኝ መዝገቦች ተዘግተው የተረጋገጡ ናቸው።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.recusals_checked" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የጥቅም ግጭት፣ መታቀብ፣ የዕጩነትና የአቅራቢነት ግንኙነቶች ተፈትሸዋል።</span></label>
+<label class="flex items-start gap-2"><input v-model="attestations.authority_verified" type="checkbox" class="mt-1 screen-only" :disabled="finalized"/><span>የምርጫው ሥልጣንና የሕግ ማጣቀሻ ተረጋግጧል።</span></label>
 </section>
 <section class="space-y-2"><h4 class="font-semibold">ሠ. የኮሚቴ ውሳኔ</h4>
-<div class="screen-only flex flex-wrap gap-4"><label><input v-model="decision" type="radio" value="approved"/> ጸድቋል</label><label><input v-model="decision" type="radio" value="returned"/> ለማስተካከያ ተመልሷል</label><label><input v-model="decision" type="radio" value="deferred"/> ውሳኔው ተላልፏል</label></div>
+<div class="screen-only flex flex-wrap gap-4"><label><input v-model="decision" type="radio" value="approved" :disabled="finalized"/> ጸድቋል</label><label><input v-model="decision" type="radio" value="returned" :disabled="finalized"/> ለማስተካከያ ተመልሷል</label><label><input v-model="decision" type="radio" value="deferred" :disabled="finalized"/> ውሳኔው ተላልፏል</label></div>
 <p class="print-only">ውሳኔ፦ {{ decision === 'approved' ? 'ጸድቋል' : decision === 'returned' ? 'ለማስተካከያ ተመልሷል' : 'ውሳኔው ተላልፏል' }}</p>
-<label>የውሳኔ ምክንያት<textarea v-model="rationale" rows="3" maxlength="2000" class="field screen-only"/><span class="print-only whitespace-pre-wrap">{{ rationale || '____________________________' }}</span></label>
+<label>የውሳኔ ምክንያት<textarea v-model="rationale" rows="3" maxlength="2000" class="field screen-only" :disabled="finalized"/><span class="print-only whitespace-pre-wrap">{{ rationale || '____________________________' }}</span></label>
 </section>
 <section class="grid gap-3 border-t pt-3 text-sm sm:grid-cols-2"><h4 class="col-span-full font-semibold">ረ. የአባላት ማረጋገጫና ፊርማ</h4><p>የሰብሳቢ ስምና ፊርማ፦ __________________</p><p>የጸሐፊ ስምና ፊርማ፦ __________________</p><p>የአባላት ማረጋገጫ / ፊርማ፦ _____________</p><p>የማጽደቂያ ቀን፦ __________________</p></section>
 <section v-if="approval" class="rounded-lg border p-3 text-sm"><h4 class="font-semibold">የተመዘገበ የዲጂታል ውሳኔ</h4><p>የውሳኔ ቁጥር፦ {{ approval.version }} · ውሳኔ፦ {{ approval.decision }} · የተመዘገበበት ቀን፦ {{ approval.recorded_at }}</p><p>የተመዘገበው በተጠቃሚ መለያ፦ {{ approval.recorded_by_user_id }}</p><p class="break-all">የዕጩ ማኅደር ዲጂታል ማረጋገጫ፦ {{ approval.candidate_snapshot_digest }}</p><p v-if="finalized" class="font-semibold">ይህ የጸደቀ ውሳኔ የማይቀየር ነው።</p></section>
