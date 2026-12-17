@@ -81,8 +81,8 @@
  Purpose
  -----------------------------------------------------------------------------
  The login page's form. Authenticates via the auth service (Unit 12.3
- v1.1.0) and, on success, navigates the user to the ?redirect target
- (validated by resolveSafeRedirect, Unit 12.5) or to /launcher.
+ v1.1.0) and, on success, navigates the user to the shared Welcome experience before
+ the Launcher; a mandatory password-change route remains the exception.
 
  Rendered inside AuthLayout (Unit 12.1 v1.2.0) by the /login route
  (delivered by Unit 12.6).
@@ -206,9 +206,9 @@
  -----------------------------------------------------------------------------
  Navigation is the router guard's concern, not this form's
  -----------------------------------------------------------------------------
- The form uses resolveSafeRedirect() (Unit 12.5) to validate the
- ?redirect query and navigates via useRouter().push(). The router
- guard, not this form, is the authority on post-login destination.
+ Successful authentication always enters Welcome first. Deep-link
+ redirects are not allowed to bypass the required Welcome → Launcher
+ journey; the API remains authoritative for all destination access.
 
  -----------------------------------------------------------------------------
  No hardcoded user-facing string
@@ -426,7 +426,7 @@ export interface LoginFormLabels {
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 import { Eye, EyeOff } from 'lucide-vue-next';
 
 import FormField from '@/components/composites/FormField';
@@ -436,7 +436,6 @@ import BaseLink from '@/components/primitives/BaseLink';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
 
 import { completeMfaLogin, completeOtpLogin, login, requestLoginOtp } from '@/features/auth/service';
-import { resolveSafeRedirect } from '@/router/guards';
 
 interface Props {
   /** Consumer-supplied, translated labels. Required. */
@@ -464,7 +463,6 @@ const emit = defineEmits<{
 // -----------------------------------------------------------------------------
 // Router
 // -----------------------------------------------------------------------------
-const route = useRoute();
 const router = useRouter();
 
 // -----------------------------------------------------------------------------
@@ -795,10 +793,14 @@ async function onSubmit(): Promise<void> {
       persistRememberedIdentifier('');
     }
 
-    const fallbackTarget = router.hasRoute('portal-home') ? '/' : '/launcher';
-    const safeTarget = resolveSafeRedirect(route.query.redirect, fallbackTarget);
-    const target = router.resolve(safeTarget).name === 'catch-all' ? fallbackTarget : safeTarget;
-    await router.push(target);
+    // Login always enters the shared Welcome experience first. Other
+    // authenticated hosts use the existing first-party Sanctum SSO cookie
+    // to continue at the canonical Workspace host.
+    if (router.hasRoute('welcome')) {
+      await router.replace({ name: 'welcome' });
+    } else {
+      window.location.assign('https://app.maalearna.com.et/welcome');
+    }
   } catch (err) {
     const hasFieldErrors = setFieldErrorsFromError(err);
     if (!hasFieldErrors) {
