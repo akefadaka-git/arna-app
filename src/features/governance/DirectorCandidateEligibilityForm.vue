@@ -27,7 +27,7 @@ const finalDecision = (row: ElectionCandidate) => ['eligible', 'ineligible'].inc
 
 function initDraft(row: ElectionCandidate) {
   if (!drafts[row.id]) drafts[row.id] = {
-    criteria: '', legalBasis: '', notes: '', reviewerRole: '', minutesReference: '', outcome: 'deferred_unresolved', reason: '',
+    criteria: '', legalBasis: '', notes: '', reviewerRole: '', minutesReference: '', outcome: row.status === 'eligible' ? 'eligible' : row.status === 'ineligible' ? 'ineligible' : 'deferred_unresolved', reason: '',
     recusal: '', recusalDetails: '', evidenceIds: row.evidence.map((e) => e.id),
   };
 }
@@ -119,6 +119,11 @@ onMounted(load);
           <div><span class="field-label">የዕጩ / የሰው መለያ</span><p>{{ selected.person?.public_id || selected.person_id }}</p></div>
           <div><span class="field-label">የቀረበበት የዳይሬክተር መደብ / የምርጫ ወሰን</span><p>{{ election?.election_scope || election?.election_type || 'በማኅበሩ ሰነድ መሠረት ይሙሉ' }}</p></div>
           <div><span class="field-label">የዕጩ መዝገብ ሁኔታ</span><p>{{ selected.status }} · v{{ selected.version }}</p></div>
+        </section>
+        <section v-if="selected.decisions?.length" class="rounded-lg border p-3 text-sm">
+          <h4 class="font-semibold">የቀድሞ የብቁነት ውሳኔ</h4>
+          <p>{{ selected.decisions[selected.decisions.length - 1].outcome }} · {{ selected.decisions[selected.decisions.length - 1].decided_at }}</p>
+          <p class="mt-1 whitespace-pre-wrap text-slate-600 dark:text-slate-300">{{ selected.decisions[selected.decisions.length - 1].rationale }}</p>
         </section>
         <section class="space-y-2">
           <h4 class="font-semibold">ለ. የብቁነት ማስረጃ ግምገማ</h4>
