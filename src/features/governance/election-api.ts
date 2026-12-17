@@ -640,3 +640,68 @@ export function decideElectionCandidateCase(
     `/api/governance/elections/${electionId}/candidate-cases/${caseId}/decision`, payload,
   );
 }
+
+
+export interface FinalCandidateListApproval {
+  readonly id: number;
+  readonly version: number;
+  readonly decision: 'approved' | 'returned' | 'deferred';
+  readonly meeting_date: string;
+  readonly minutes_reference: string;
+  readonly resolution_number: string;
+  readonly authority_reference: string;
+  readonly nomination_closure_reference: string;
+  readonly eligibility_reference: string;
+  readonly cases_reference: string;
+  readonly candidate_ids: readonly number[];
+  readonly candidate_snapshot: Readonly<Record<string, unknown>>;
+  readonly candidate_snapshot_digest: string;
+  readonly attestations: Readonly<Record<string, boolean>>;
+  readonly rationale: string;
+  readonly recorded_by_user_id: number;
+  readonly recorded_at: string;
+}
+
+export interface FinalCandidateListApprovalState {
+  readonly approval: FinalCandidateListApproval | null;
+  readonly eligible_candidates: readonly {
+    readonly candidate_id: number;
+    readonly person_id: number;
+    readonly candidate_version: number;
+    readonly eligibility_decision_id: number;
+    readonly eligibility_version: number;
+    readonly eligibility_decided_at: string;
+  }[];
+  readonly latest_version: number;
+}
+
+export interface RecordFinalCandidateListApprovalPayload {
+  readonly expected_version: number;
+  readonly decision: 'approved' | 'returned' | 'deferred';
+  readonly meeting_date: string;
+  readonly minutes_reference: string;
+  readonly resolution_number: string;
+  readonly authority_reference: string;
+  readonly nomination_closure_reference: string;
+  readonly eligibility_reference: string;
+  readonly cases_reference: string;
+  readonly candidate_ids: readonly number[];
+  readonly attestations: {
+    readonly eligibility_verified: boolean;
+    readonly cases_resolved: boolean;
+    readonly recusals_checked: boolean;
+    readonly authority_verified: boolean;
+  };
+  readonly rationale: string;
+}
+
+export function getElectionFinalCandidateListApproval(electionId: number): Promise<FinalCandidateListApprovalState> {
+  return api.get<FinalCandidateListApprovalState>('/api/governance/elections/' + electionId + '/final-candidate-list-approval');
+}
+
+export function recordElectionFinalCandidateListApproval(
+  electionId: number,
+  payload: RecordFinalCandidateListApprovalPayload,
+): Promise<FinalCandidateListApproval> {
+  return api.post<FinalCandidateListApproval>('/api/governance/elections/' + electionId + '/final-candidate-list-approval', payload);
+}
