@@ -26,6 +26,7 @@ export interface WelcomeUpdate {
   readonly published_at: string | null;
   readonly expires_at: string | null;
   readonly requires_acknowledgement: boolean;
+  readonly action: { readonly route_name: string; readonly resource_ref: unknown };
 }
 
 export interface WelcomeSnapshot {
