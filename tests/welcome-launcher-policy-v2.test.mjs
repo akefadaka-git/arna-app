@@ -28,7 +28,6 @@ test('Welcome feed is recipient-scoped and only retains a page-session fallback'
 test('Launcher returns readiness separately and keeps unavailable apps non-actionable', () => {
   const tile = read('../src/layouts/AppShell/LauncherTile/LauncherTile.vue');
   const destination = read('../src/features/launcher/platform-destination.ts');
-  const api = read('../../arna-api/app/Http/Controllers/ApplicationController.php');
   assert.match(tile, /props\.application\.is_frontend_ready/);
   assert.match(tile, /resolvePlatformApplicationDestination/);
   assert.match(tile, /:aria-disabled="isAvailable \? undefined : 'true'"/);
