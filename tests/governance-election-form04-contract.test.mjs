@@ -21,7 +21,7 @@ test('Form 04 printable and digital surfaces preserve the same approval sections
 test('Form 04 CI pins and checks out an exact companion API SHA',()=>{
  assert.match(apiPin.api_sha,/^[0-9a-f]{40}$/);
  assert.ok(pairWorkflow.includes('test "$actual_api" = "$API_SHA"'));
- assert.ok(pairWorkflow.includes('GovernanceFinalCandidateListApprovalTest.php'));
+ assert.ok(pairWorkflow.includes('GovernanceElectionFinalCandidateListApprovalTest.php'));
  assert.ok(pairWorkflow.includes('npm run build:all'));
 });
 test('Digital Form 04 submits the server-derived eligible candidate set and displays immutable recorded decisions',()=>{
