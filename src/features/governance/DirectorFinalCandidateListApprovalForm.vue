@@ -41,7 +41,7 @@ onMounted(load);
 <p v-if="error" role="alert" class="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{{ error }}</p><p v-if="loading" class="text-sm text-slate-500">Loading candidate register…</p>
 <section v-if="!loading && candidates.length" id="form04-print" class="space-y-5 rounded-xl border p-4">
 <header class="border-b pb-3 text-center"><h2 class="font-semibold">ማሌ ዓርና አክሲዮን ማኅበር</h2><p class="text-sm">የዳይሬክተር ምርጫ — ቅጽ 04</p><h3 class="mt-2 text-lg font-semibold">የዕጩ የመጨረሻ ዝርዝር ማጽደቂያ ቅጽ</h3></header>
-<section class="grid gap-3 text-sm sm:grid-cols-2"><div><label>የምርጫ መለያ</label><p>{{ election?.code || electionId }}</p></div><div><label>የምርጫ ወሰን / መደብ</label><p>{{ election?.election_scope || election?.election_type }}</p></div>
+<section class="grid gap-3 text-sm sm:grid-cols-2"><h4 class="col-span-full font-semibold">ሀ. የመጨረሻ ዝርዝሩ መሠረት</h4><div><label>የምርጫ መለያ</label><p>{{ election?.code || electionId }}</p></div><div><label>የምርጫ ወሰን / መደብ</label><p>{{ election?.election_scope || election?.election_type }}</p></div>
 <label>የስብሰባ ቀን<input v-model="meetingDate" type="date" class="field screen-only"/><span class="print-only">{{ meetingDate || '________________' }}</span></label>
 <label>የቃለ ጉባኤ ቁጥር<input v-model="minutesReference" class="field screen-only"/><span class="print-only">{{ minutesReference || '________________' }}</span></label>
 <label>የውሳኔ ቁጥር<input v-model="resolutionNumber" class="field screen-only"/><span class="print-only">{{ resolutionNumber || '________________' }}</span></label>
@@ -51,7 +51,7 @@ onMounted(load);
 <section><h4 class="font-semibold">ለ. ያልተካተቱ / የተገደቡ መዝገቦች</h4><ul class="list-disc pl-5 text-sm"><li v-for="row in excluded" :key="row.id">{{ name(row) }} — {{ latest(row)?.outcome || 'የብቁነት ውሳኔ የለም' }}</li></ul></section>
 <section class="space-y-2"><h4 class="font-semibold">ሐ. የኮሚቴ ማረጋገጫ</h4><p>☐ የተካተቱት ዕጩዎች ብቁነታቸው ተረጋግጧል።</p><p>☐ የተቃውሞና ይግባኝ ጉዳዮች ተመርምረዋል።</p><p>☐ የጥቅም ግጭት ያለባቸው አባላት ተቆጥበዋል።</p><p>☐ ዝርዝሩ ከተረጋገጡ ሕጎችና የማኅበሩ ሰነዶች ጋር ተጣጥሟል።</p></section>
 <section class="space-y-2"><h4 class="font-semibold">መ. የኮሚቴ ውሳኔ</h4><p>☐ ጸድቋል　 ☐ ለማስተካከያ ተመልሷል　 ☐ ውሳኔው ተላልፏል</p><label>የውሳኔ ምክንያት<textarea v-model="rationale" rows="3" maxlength="2000" class="field screen-only"/></label><p class="print-only whitespace-pre-wrap">{{ rationale || '____________________________' }}</p></section>
-<section class="grid gap-3 border-t pt-3 text-sm sm:grid-cols-2"><p>የሰብሳቢ ስምና ፊርማ፦ __________________</p><p>የጸሐፊ ስምና ፊርማ፦ __________________</p><p>የአባላት ማረጋገጫ / ፊርማ፦ _____________</p><p>የማጽደቂያ ቀን፦ __________________</p></section>
+<section class="grid gap-3 border-t pt-3 text-sm sm:grid-cols-2"><h4 class="col-span-full font-semibold">ረ. የአባላት ማረጋገጫና ፊርማ</h4><p>የሰብሳቢ ስምና ፊርማ፦ __________________</p><p>የጸሐፊ ስምና ፊርማ፦ __________________</p><p>የአባላት ማረጋገጫ / ፊርማ፦ _____________</p><p>የማጽደቂያ ቀን፦ __________________</p></section>
 <p class="text-xs text-slate-500">ይህ የዲጂታል ቅጽ ረቂቅ ነው። የመጨረሻ ማጽደቂያ ማስቀመጫ የAPI አገልግሎት እስኪጠናቀቅና እስኪረጋገጥ ድረስ ውሳኔ እንደተመዘገበ አይቆጠርም።</p>
 </section><p v-if="!loading && !candidates.length && !error" class="rounded-xl border p-4 text-sm">No candidate records are available.</p>
 </main></template>
