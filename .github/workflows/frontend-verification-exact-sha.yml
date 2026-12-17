@@ -1,0 +1,16 @@
+name: Frontend verification (exact SHA)
+
+on:
+  push:
+    branches:
+      - verification/frontend-067744452c44f69e
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Reuse Frontend verification on the pinned merge SHA
+    uses: ./.github/workflows/frontend-ci.yml
+    with:
+      target_sha: 067744452c44f69ef69e7b9eda70ac119032fda9
