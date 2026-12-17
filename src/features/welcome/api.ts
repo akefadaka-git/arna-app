@@ -9,7 +9,7 @@ export interface WelcomeNotification {
   readonly id: string;
   readonly event_key?: string;
   readonly title: LocalizedWelcomeText;
-  readonly body: LocalizedWelcomeText | null;
+  readonly body: LocalizedWelcomeText | string | null;
   readonly category: string;
   readonly priority: 'low' | 'normal' | 'high';
   readonly is_read: boolean;
@@ -21,11 +21,14 @@ export interface WelcomeUpdate {
   readonly id: string;
   readonly reference: string | null;
   readonly title: LocalizedWelcomeText;
-  readonly locale: string;
+  readonly content: string;
+  readonly content_locale: 'am' | 'en';
   readonly priority: string;
   readonly published_at: string | null;
   readonly expires_at: string | null;
   readonly requires_acknowledgement: boolean;
+  readonly read_at: string | null;
+  readonly acknowledged_at: string | null;
   readonly action: { readonly route_name: string; readonly resource_ref: unknown };
 }
 
