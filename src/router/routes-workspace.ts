@@ -519,7 +519,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
       {
         path: '',
         name: 'home',
-        redirect: { name: 'launcher' },
+        redirect: { name: 'welcome' },
       },
 
       // -----------------------------------------------------------------------
@@ -547,6 +547,12 @@ export const routesWorkspace: RouteRecordRaw[] = [
       // -----------------------------------------------------------------------
       // Launcher
       // -----------------------------------------------------------------------
+      {
+        path: 'welcome',
+        name: 'welcome',
+        component: () => import('@/features/welcome/WelcomeView.vue'),
+        meta: { requiresAuth: true },
+      },
       {
         path: 'launcher',
         name: 'launcher',

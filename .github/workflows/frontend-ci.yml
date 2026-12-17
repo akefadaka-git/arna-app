@@ -92,6 +92,10 @@ jobs:
         run: npm run test:account-center-contract
       - name: Verify portal-scoped login redirect contract
         run: npm run test:portal-login-redirect-contract
+      - name: Verify Welcome and Launcher policy v2 contract
+        run: npm run test:welcome-launcher-policy-v2
+      - name: Verify encrypted Welcome offline cache contract
+        run: npm run test:welcome-cache-contract
       - name: Verify permission-scoped administration operations overview
         run: npm run test:admin-operations-overview-contract
       - name: Verify tenant-scoped administration task operations and stale-response handling

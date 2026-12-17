@@ -7,6 +7,7 @@ import { computed } from 'vue';
 import { useLocaleStore } from '@/stores/locale';
 import type { LauncherApplication } from '@/stores/launcher';
 import { getApplicationIdentity, isAuthenticatedApplicationIdentity } from '@/brand/application-identities';
+import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import type { IconName } from '@/components/primitives/BaseIcon';
 
@@ -38,12 +39,16 @@ const displayDescription = computed<string>(() => {
   if (locale.locale === 'am') return am !== '' ? am : en;
   return en !== '' ? en : am;
 });
-const isAvailable = computed<boolean>(
-  () => props.application.is_active && props.application.is_frontend_ready,
+const destinationUrl = computed<string | null>(() =>
+  resolvePlatformApplicationDestination(props.application.domain),
 );
-const unavailableReason = computed<'inactive' | 'frontend-pending' | null>(() => {
+const isAvailable = computed<boolean>(
+  () => props.application.is_active && props.application.is_frontend_ready && destinationUrl.value !== null,
+);
+const unavailableReason = computed<'inactive' | 'frontend-pending' | 'invalid-destination' | null>(() => {
   if (props.application.is_active === false) return 'inactive';
   if (props.application.is_frontend_ready === false) return 'frontend-pending';
+  if (destinationUrl.value === null) return 'invalid-destination';
   return null;
 });
 function iconName(value: string): IconName {
@@ -53,7 +58,6 @@ const resolvedIcon = computed<IconName>(() => {
   const key = props.application.icon_key;
   return key !== null && key !== '' ? iconName(key) : props.icon;
 });
-const destinationUrl = computed<string>(() => `https://${props.application.domain}`);
 const href = computed<string | null>(() => (isAvailable.value ? destinationUrl.value : null));
 const rel = computed<string | null>(() => (
   isAvailable.value && props.destinationTarget === '_blank' ? 'noopener' : null
@@ -71,6 +75,7 @@ function onClick(event: MouseEvent): void {
     :is="isAvailable ? 'a' : 'div'"
     class="launcher-tile"
     :href="href ?? undefined"
+    :title="displayDescription || displayName"
     :target="target ?? undefined"
     :rel="rel ?? undefined"
     :data-available="String(isAvailable)"

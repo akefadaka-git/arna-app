@@ -378,7 +378,7 @@ export interface AuthGuardRouteMeta {
    * Whether the route is for anonymous users only. When `true` and
    * the user IS authenticated, the guard redirects them to their
    * session — the `?redirect` target if it passes
-   * `resolveSafeRedirect()`, otherwise /launcher.
+   * `resolveSafeRedirect()`, otherwise /welcome.
    *
    * Used for /login, /register, /forgot-password, and
    * /reset-password/:token. It is deliberately NOT set on the two
@@ -456,6 +456,7 @@ const LOGIN_PATH = '/login';
  * `?redirect` mechanism when a caller was bounced off a deep link.
  */
 const LAUNCHER_PATH = '/launcher';
+const WELCOME_PATH = '/welcome';
 
 /**
  * The access-denied path — the destination for an authenticated user
@@ -479,7 +480,7 @@ const ACCESS_DENIED_PATH = '/access-denied';
  * notifications page) changes one line here without touching the
  * launcher constant's other uses.
  */
-const SAFE_REDIRECT_FALLBACK = LAUNCHER_PATH;
+const SAFE_REDIRECT_FALLBACK = WELCOME_PATH;
 
 /**
  * Paths that must NEVER appear in a `?redirect` target.
@@ -628,7 +629,7 @@ function authGuard(
   /*
    * guestOnly: an authenticated user must not see the login,
    * register, or password-reset forms. Bounce them to their session —
-   * the ?redirect target if it is safe, otherwise /launcher.
+   * the ?redirect target if it is safe, otherwise /welcome.
    *
    * The redirect value comes from the URL and is therefore
    * user-controllable; resolveSafeRedirect() validates it before the

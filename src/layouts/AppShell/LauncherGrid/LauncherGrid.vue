@@ -15,12 +15,20 @@ export interface LauncherGridLabels {
   readonly categoryLabels: Readonly<Record<string, string>>;
   readonly noResultsTitle: string;
   readonly noResultsDescription: string;
+  readonly customizeLabel?: string;
+  readonly pinnedLabel?: string;
+  readonly preferencesHint?: string;
+  readonly pinAppLabel?: string;
+  readonly unpinAppLabel?: string;
 }
 export type { IconName };
 </script>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
+import { useTenantStore } from '@/stores/tenant';
+import { loadLauncherPreferences, saveLauncherPreferences } from '@/features/launcher/preferences';
 import { useLauncherStore } from '@/stores/launcher';
 import LauncherTile from '@/layouts/AppShell/LauncherTile';
 import LoadingState from '@/components/composites/LoadingState';
@@ -40,7 +48,33 @@ const props = withDefaults(defineProps<Props>(), {
 });
 const emit = defineEmits<{ (event: 'retry'): void }>();
 const launcher = useLauncherStore();
+const authStore = useAuthStore();
+const tenantStore = useTenantStore();
 const applications = computed(() => launcher.applications);
+const pinnedSlugs = ref<string[]>([]);
+const preferencesOpen = ref(false);
+
+watch(
+  () => [authStore.user?.id ?? null, tenantStore.effectiveTenantId] as const,
+  ([userId, tenantId]) => {
+    pinnedSlugs.value = [...loadLauncherPreferences(userId, tenantId).pinnedSlugs];
+  },
+  { immediate: true },
+);
+
+function isPinned(slug: string): boolean {
+  return pinnedSlugs.value.includes(slug);
+}
+
+function onPreferenceChange(event: Event, slug: string): void {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  const next = target.checked
+    ? [...pinnedSlugs.value.filter((item) => item !== slug), slug]
+    : pinnedSlugs.value.filter((item) => item !== slug);
+  pinnedSlugs.value = next;
+  saveLauncherPreferences(authStore.user?.id ?? null, tenantStore.effectiveTenantId, { pinnedSlugs: next });
+}
 const searchQuery = ref('');
 const selectedCategory = ref('all');
 
@@ -75,9 +109,14 @@ const filteredApplications = computed(() => {
 
 /* Groups preserve API display order: category order follows its first API
    occurrence and each group's applications retain their original order. */
+const pinnedApplications = computed(() => pinnedSlugs.value
+  .map((slug) => filteredApplications.value.find((application) => application.slug === slug))
+  .filter((application): application is NonNullable<typeof application> => application !== undefined));
+const unpinnedApplications = computed(() => filteredApplications.value.filter((application) => !isPinned(application.slug)));
+
 const groupedApplications = computed(() => {
   const groups = new Map<string, typeof filteredApplications.value>();
-  for (const application of filteredApplications.value) {
+  for (const application of unpinnedApplications.value) {
     const key = application.category?.trim() || 'platform';
     const group = groups.get(key) ?? [];
     group.push(application);
@@ -135,6 +174,26 @@ function onRetry(): void {
           data-testid="launcher-grid-search"
         />
       </div>
+      <div v-if="labels.customizeLabel" class="launcher-grid__preferences">
+        <button
+          type="button"
+          class="launcher-grid__customize"
+          :aria-expanded="preferencesOpen"
+          @click="preferencesOpen = !preferencesOpen"
+        >{{ labels.customizeLabel }}</button>
+        <div v-if="preferencesOpen" class="launcher-grid__preference-panel">
+          <p v-if="labels.preferencesHint">{{ labels.preferencesHint }}</p>
+          <label v-for="app in applications" :key="app.slug" class="launcher-grid__preference-item">
+            <input
+              type="checkbox"
+              :checked="isPinned(app.slug)"
+              :aria-label="isPinned(app.slug) ? labels.unpinAppLabel : labels.pinAppLabel"
+              @change="onPreferenceChange($event, app.slug)"
+            />
+            <span>{{ app.name_am || app.name_en }}</span>
+          </label>
+        </div>
+      </div>
       <div
         v-if="categories.length > 0"
         class="launcher-grid__categories"
@@ -170,6 +229,14 @@ function onRetry(): void {
     />
 
     <div v-if="state === 'ready'" class="launcher-grid__groups" data-testid="launcher-grid-grid">
+      <section v-if="pinnedApplications.length > 0" class="launcher-grid__group" data-testid="launcher-pinned-group">
+        <h2 class="launcher-grid__group-title">{{ labels.pinnedLabel }}</h2>
+        <ul class="launcher-grid__list">
+          <li v-for="app in pinnedApplications" :key="app.slug" class="launcher-grid__item" data-testid="launcher-grid-item">
+            <LauncherTile :application="app" :icon="resolveIcon(app.slug)" />
+          </li>
+        </ul>
+      </section>
       <section
         v-for="group in groupedApplications"
         :key="group.key"
@@ -235,6 +302,12 @@ function onRetry(): void {
   outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
   outline-offset: var(--arna-focus-ring-offset);
 }
+.launcher-grid__preferences { display: flex; flex-direction: column; align-items: flex-start; gap: var(--arna-space-2); }
+.launcher-grid__customize { min-height: 40px; padding-inline: var(--arna-space-3); border: 1px solid var(--arna-color-border-subtle); border-radius: var(--arna-radius-md); background: var(--arna-color-surface-page); color: var(--arna-color-text-secondary); cursor: pointer; font: inherit; font-size: var(--arna-font-size-body-sm); }
+.launcher-grid__preference-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--arna-space-2); width: 100%; padding: var(--arna-space-3); border: 1px solid var(--arna-color-border-subtle); border-radius: var(--arna-radius-md); background: var(--arna-color-surface-page); }
+.launcher-grid__preference-panel p { grid-column: 1 / -1; margin: 0; color: var(--arna-color-text-secondary); font-size: var(--arna-font-size-body-sm); }
+.launcher-grid__preference-item { display: flex; align-items: center; gap: var(--arna-space-2); min-height: 40px; color: var(--arna-color-text-primary); font-size: var(--arna-font-size-body-sm); }
+.launcher-grid__preference-item input { width: 18px; height: 18px; accent-color: var(--arna-color-accent); }
 .launcher-grid__categories {
   display: flex;
   flex-wrap: wrap;
