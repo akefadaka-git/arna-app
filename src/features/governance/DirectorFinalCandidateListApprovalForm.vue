@@ -3,11 +3,9 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   getGovernanceElection,
-  listElectionCandidates,
-  getElectionFinalCandidateListApproval,
+    getElectionFinalCandidateListApproval,
   recordElectionFinalCandidateListApproval,
-  type ElectionCandidate,
-  type GovernanceElection,
+    type GovernanceElection,
   type FinalCandidateListApproval,
   type FinalCandidateListApprovalState,
 } from '@/features/governance/election-api';
@@ -15,7 +13,6 @@ import {
 const route = useRoute();
 const electionId = Number(route.params.electionId);
 const election = ref<GovernanceElection | null>(null);
-const candidates = ref<readonly ElectionCandidate[]>([]);
 const approvalState = ref<FinalCandidateListApprovalState | null>(null);
 const approval = ref<FinalCandidateListApproval | null>(null);
 const meetingDate = ref('');
@@ -38,25 +35,21 @@ const saving = ref(false);
 const error = ref('');
 const success = ref('');
 const latestVersion = computed(() => approvalState.value?.latest_version ?? 0);
-const eligibleIds = computed(() => new Set((approvalState.value?.eligible_candidates ?? []).map(row => row.candidate_id)));
-const eligible = computed(() => candidates.value.filter(row => eligibleIds.value.has(row.id)));
-const excluded = computed(() => candidates.value.filter(row => !eligibleIds.value.has(row.id)));
+const eligible = computed(() => approvalState.value?.eligible_candidates ?? []);
+const excluded = computed(() => approvalState.value?.excluded_candidates ?? []);
 const finalized = computed(() => approval.value?.decision === 'approved');
 const canSubmit = computed(() => !loading.value && !saving.value && !finalized.value && eligible.value.length > 0);
-const latest = (row: ElectionCandidate) => row.decisions?.[row.decisions.length - 1] ?? null;
-const name = (row: ElectionCandidate) => [row.person?.first_name_am,row.person?.father_name_am,row.person?.grandfather_name_am].filter(Boolean).join(' ') || 'ስም አልተገኘም';
+const name = (row: { first_name_am: string | null; father_name_am: string | null; grandfather_name_am: string | null }) => [row.first_name_am,row.father_name_am,row.grandfather_name_am].filter(Boolean).join(' ') || 'ስም አልተገኘም';
 
 async function load() {
   if (!Number.isInteger(electionId) || electionId < 1) { error.value = 'Invalid election identifier.'; return; }
   loading.value = true; error.value = ''; success.value = '';
   try {
-    const [detail, rows, state] = await Promise.all([
+    const [detail, state] = await Promise.all([
       getGovernanceElection(electionId),
-      listElectionCandidates(electionId),
       getElectionFinalCandidateListApproval(electionId),
     ]);
     election.value = detail.election;
-    candidates.value = rows;
     approvalState.value = state;
     approval.value = state.approval;
     authorityReference.value = state.approval?.authority_reference || detail.election.authority_reference || '';
@@ -119,7 +112,7 @@ onMounted(load);
 <p v-if="error" role="alert" class="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{{ error }}</p>
 <p v-if="success" role="status" class="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">{{ success }}</p>
 <p v-if="loading" class="text-sm text-slate-500">Loading election, eligibility, appeal and approval records…</p>
-<section v-if="!loading && candidates.length" id="form04-print" class="space-y-5 rounded-xl border p-4">
+<section v-if="!loading && approvalState" id="form04-print" class="space-y-5 rounded-xl border p-4">
 <header class="border-b pb-3 text-center"><h2 class="font-semibold">ማሌ ዓርና አክሲዮን ማኅበር</h2><p class="text-sm">የዳይሬክተር ምርጫ — ቅጽ 04</p><h3 class="mt-2 text-lg font-semibold">የዕጩ የመጨረሻ ዝርዝር ማጽደቂያ ቅጽ</h3></header>
 <section class="grid gap-3 text-sm sm:grid-cols-2">
 <h4 class="col-span-full font-semibold">ሀ. የመጨረሻ ዝርዝሩ መሠረት</h4>
@@ -135,10 +128,10 @@ onMounted(load);
 <section class="space-y-2">
 <h4 class="font-semibold">ለ. ለድምፅ መስጫ የቀረቡ ዕጩዎች</h4>
 <p class="text-xs text-slate-500">የAPI መዝገቡ የመጨረሻ የብቁነት ውሳኔ “eligible” የሆኑትን ብቻ ያቀርባል፤ ዝርዝሩ በማስቀመጫ ጊዜ ከአገልጋዩ መዝገብ ጋር ይወዳደራል።</p>
-<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th>ተካትቷል</th><th>ሙሉ ስም</th><th>መለያ</th><th>ማመልከቻ</th><th>የብቁነት ውሳኔ</th><th>የውሳኔ ማጣቀሻ</th></tr></thead><tbody><tr v-for="row in eligible" :key="row.id" class="border-t"><td>☑</td><td>{{ name(row) }}</td><td>{{ row.person?.public_id || row.person_id }}</td><td>{{ row.nominations?.[0]?.application_number || '—' }}</td><td>{{ latest(row)?.outcome }}</td><td>#{{ latest(row)?.id }} · {{ latest(row)?.decided_at }}</td></tr></tbody></table></div>
+<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr><th>ተካትቷል</th><th>ሙሉ ስም</th><th>መለያ</th><th>ማመልከቻ</th><th>የብቁነት ውሳኔ</th><th>የውሳኔ ማጣቀሻ</th></tr></thead><tbody><tr v-for="row in eligible" :key="row.id" class="border-t"><td>☑</td><td>{{ name(row) }}</td><td>{{ row.person_public_id || row.person_id }}</td><td>{{ row.application_number || '—' }}</td><td>{{ row.eligibility_outcome }}</td><td>#{{ row.eligibility_decision_id }} · {{ row.eligibility_decided_at }}</td></tr></tbody></table></div>
 <p>በዝርዝሩ የተካተቱ ዕጩዎች ብዛት፦ <strong>{{ eligible.length }}</strong></p><p v-if="!eligible.length" class="text-amber-700">በአገልጋዩ መዝገብ የተረጋገጠ ብቁ ዕጩ የለም፤ ማጽደቅ አይቻልም።</p>
 </section>
-<section><h4 class="font-semibold">ሐ. ያልተካተቱ / የተገደቡ መዝገቦች</h4><ul class="list-disc pl-5 text-sm"><li v-for="row in excluded" :key="row.id">{{ name(row) }} — {{ latest(row)?.outcome || 'የብቁነት ውሳኔ የለም' }}</li></ul></section>
+<section><h4 class="font-semibold">ሐ. ያልተካተቱ / የተገደቡ መዝገቦች</h4><ul class="list-disc pl-5 text-sm"><li v-for="row in excluded" :key="row.candidate_id">{{ name(row) }} — {{ row.exclusion_reason || row.eligibility_outcome || row.candidate_status }}</li></ul></section>
 <section class="space-y-2"><h4 class="font-semibold">መ. የኮሚቴ ማረጋገጫ</h4>
 <label class="flex items-start gap-2"><input v-model="attestations.eligibility_verified" type="checkbox" class="mt-1 screen-only"/><span>የተካተቱት ዕጩዎች በቅጽ 03 የተመዘገበ ብቁነት ተረጋግጧል።</span></label>
 <label class="flex items-start gap-2"><input v-model="attestations.cases_resolved" type="checkbox" class="mt-1 screen-only"/><span>የተቃውሞና ይግባኝ መዝገቦች ተዘግተው የተረጋገጡ ናቸው።</span></label>
@@ -155,7 +148,7 @@ onMounted(load);
 <p class="text-xs text-slate-500">ዲጂታል ውሳኔው በተጠቀመው የተረጋገጠ የኮሚቴ አባል መለያ ይመዘገባል፤ የሌሎች አባላትን ፊርማ በስማቸው አይፈጥርም። የሕግ ወይም የማኅበሩ ሰነዶች የሚጠይቁት የኮሚቴ ድምፅ/ኮረም ማረጋገጫ በተለየ የሥልጣን ሂደት መረጋገጥ አለበት።</p>
 </section>
 <div class="screen-only flex flex-wrap items-center gap-3"><button class="rounded-lg bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50" :disabled="!canSubmit" @click="submitApproval">{{ saving ? 'Saving…' : 'Record committee decision' }}</button><span v-if="finalized" class="text-sm text-slate-600">Final approval is locked against replacement.</span><span class="text-xs text-slate-500">Expected approval version: {{ latestVersion }}</span></div>
-<p v-if="!loading && !candidates.length && !error" class="rounded-xl border p-4 text-sm">No candidate records are available.</p>
+<p v-if="!loading && approvalState && !eligible.length && !excluded.length && !error" class="rounded-xl border p-4 text-sm">No candidate records are available.</p>
 </main>
 </template>
 <style scoped>
