@@ -146,3 +146,12 @@
 - Draft PRs are included as development sources, not assumed merge-ready.
 - API/App paired changes must be reconciled against immutable exact-SHA contracts.
 - All acceptance evidence must be rerun against the final integration SHA.
+
+## Integrated into this branch
+- [x] App PR #264 — Form 04 final candidate-list approval; integrated through unified PR #267. Integration merge SHA: `302a98d8590a69468ce912bc34e64e576d9c3366`.
+- [x] App PR #266 — Welcome-first authenticated journey and Launcher; integrated through unified PR #269. Integration merge SHA: `de5f7072601f7523c75fe2723a291ce40efcf345`.
+- [x] App PR #257 — concise-comment policy gate; integrated through unified PR #268. Integration merge SHA: `8fd0bc37cf1644fd2d0a5cccaecc367f86eaae44`.
+
+## Pending reconciliation
+- App PR #255 and #251 are older exact-SHA/API-matrix candidates; reconcile their pinned API revisions against Policy v2 and current integration before selecting any unique changes.
+- Original source PRs remain preserved as references; unified integration PRs #267, #269 and #268 are merged.
