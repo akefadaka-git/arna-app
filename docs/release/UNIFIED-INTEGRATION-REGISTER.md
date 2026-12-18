@@ -165,3 +165,11 @@
 - [ ] App PR #255/#251 carry old exact-SHA API pins; reconcile against Policy v2 and the final API candidate before retaining their changes.
 
 Current integration head: `e6dc741bc2d18d1c96de3590858ffaa0964ec4f8`. Current `main`: `a1bcafe76d179f5d13278017b9603952f97cc285` (unchanged).
+
+
+## Canonical access-matrix enhancement — 2026-12-18
+- [x] Added `docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md` as the identical cross-repository contract. Blob SHA: `8dc4fd15fbba0e62f207840678d503620f644c39`.
+- API contract commit: `5268d4cd0bdf20ab135541cf5b691c7f3fa63a2c`.
+- App contract commit: `b2af4eecb67a0cfbf22a145f4107b253413c3603`.
+- Contract covers platform entry, page/action permission and data scope; corrects Board application entry to exclude Administration, HR and ARNA AI; preserves shareholder own-record/proxy scope; separates Finance entry from ledger/report permissions; and defines notification recipient, idempotency and destination controls.
+- This is a normative specification, not proof that all API seeders, routes, frontend guards, launcher readiness flags or runtime behavior already conform. Implementation parity and exact-SHA tests remain open.
