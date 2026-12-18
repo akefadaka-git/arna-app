@@ -40,3 +40,8 @@ An internal assessment, passing CI, or an implementation report is not an indepe
 ## Reporting
 
 For each material milestone, report exact base/head SHAs, PR and branch references, changed files, workflow run links and conclusions, dependent PR references, test/migration status where applicable, and unresolved risks. Use clear evidence labels such as `PASS`, `VERIFIED`, `VERIFIED-CLOSED`, `PARTIAL`, `MISSING`, `UNRESOLVED`, `UNKNOWN`, and `NOT RUN`. State the next authorized action. Never imply that a deployment gate has been met before it has.
+
+
+## Source comment standard
+
+Apply [the source comment standard](docs/engineering/comment-policy.md) to all code changes. Use short numbered logical-section headers, remove redundant and commented-out code, and preserve essential API, security, business-rule, legal, and machine-readable documentation. The `Concise source comment policy` PR check must pass before merge.
