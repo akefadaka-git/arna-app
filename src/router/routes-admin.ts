@@ -311,6 +311,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         meta: { permission: 'governance.election.committee.decide' },
       },
       {
+        path: 'admin/elections/:electionId/final-candidate-list-approval',
+        name: 'admin-election-final-candidate-list-approval',
+        component: () => import('@/features/governance/DirectorFinalCandidateListApprovalForm.vue'),
+        meta: { permission: 'governance.election.committee.decide' },
+      },
+      {
         path: 'admin/elections/:electionId/candidate-eligibility',
         name: 'admin-election-candidate-eligibility',
         component: () => import('@/features/governance/DirectorCandidateEligibilityForm.vue'),
