@@ -155,3 +155,13 @@
 ## Pending reconciliation
 - App PR #255 and #251 are older exact-SHA/API-matrix candidates; reconcile their pinned API revisions against Policy v2 and current integration before selecting any unique changes.
 - Original source PRs remain preserved as references; unified integration PRs #267, #269 and #268 are merged.
+
+## Consolidation ledger — 2026-12-18
+- [x] Source App PR #264 → unified PR #267 → integration commit `302a98d8590a69468ce912bc34e64e576d9c3366`.
+- [x] Source App PR #266 → unified PR #269 → integration commit `de5f7072601f7523c75fe2723a291ce40efcf345`.
+- [x] Source App PR #257 → unified PR #268 → integration commit `8fd0bc37cf1644fd2d0a5cccaecc367f86eaae44`.
+- [x] Source App PR #259 → unified PR #271 → integration commit `e6dc741bc2d18d1c96de3590858ffaa0964ec4f8`.
+- [ ] Source App PR #149 → unified PR #270; source branch is deeply behind current App main and must be ported/reconciled rather than merged wholesale.
+- [ ] App PR #255/#251 carry old exact-SHA API pins; reconcile against Policy v2 and the final API candidate before retaining their changes.
+
+Current integration head: `e6dc741bc2d18d1c96de3590858ffaa0964ec4f8`. Current `main`: `a1bcafe76d179f5d13278017b9603952f97cc285` (unchanged).
