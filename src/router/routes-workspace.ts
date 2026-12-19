@@ -746,6 +746,12 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'people-profile',
         component: () => import('@/features/people/PeopleProfileView.vue'),
       },
+      {
+        path: 'organization-management',
+        name: 'organization-management',
+        component: () => import('@/features/organization/OrganizationManagementView.vue'),
+        meta: { permission: 'organization.employee.view' },
+      },
 
       // -----------------------------------------------------------------------
       // Governance
