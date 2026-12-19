@@ -33,10 +33,10 @@ jobs:
           API_REF="$(jq -r '.api_ref' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
           API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
           test "$API_REPO" = "akefadaka-git/arna-api"
-          test "$API_REF" = "main"
+          test "$API_REF" = "a3/integrated-role-assignment-lifecycle-20261219"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
-          test "$API_SHA" = "c9e9061a16757a322852808503a95ab3ed3db769"
+          test "$API_SHA" = "a9c38d838025332c393ec3d9b160f1572aa66d20"
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App PR head SHA: $APP_SHA"
