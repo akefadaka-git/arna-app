@@ -67,7 +67,7 @@ export async function listProjects(): Promise<readonly OrganizationProject[]> {
 }
 
 export function createDepartment(payload: {
-  catalogue_code: string; parent_id: number; reason: string;
+  catalogue_code: string; parent_id: number; legal_entity_id: number; reason: string;
 }): Promise<OrganizationDepartment> {
   return api.post<OrganizationDepartment>('/organization/management/departments', payload);
 }
