@@ -750,7 +750,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'organization-management',
         name: 'organization-management',
         component: () => import('@/features/organization/OrganizationManagementView.vue'),
-        meta: { permission: 'organization.employee.view' },
+        meta: { permission: 'organization.management.access' },
       },
 
       // -----------------------------------------------------------------------
