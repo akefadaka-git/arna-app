@@ -87,3 +87,17 @@ test('meeting creation and lifecycle controls are gated by their dedicated permi
   assert.ok(view.includes("@click=\"transition('start')\""));
   assert.ok(view.includes("@click=\"transition('cancel')\""));
 });
+
+
+const recordEventsApi = readFileSync(new URL('../src/features/governance/record-events-api.ts', import.meta.url), 'utf8');
+
+test('shared governance record-event client exposes read-only meeting history', () => {
+  assert.ok(recordEventsApi.includes('GovernanceRecordEvent'));
+  assert.ok(recordEventsApi.includes('/api/governance/meetings/'));
+  assert.ok(recordEventsApi.includes('/record-events'));
+  assert.ok(recordEventsApi.includes('listGovernanceMeetingRecordEvents'));
+  assert.ok(recordEventsApi.includes('record_version'));
+  assert.ok(recordEventsApi.includes('event_type'));
+  assert.ok(!recordEventsApi.includes('api.post'));
+  assert.ok(!recordEventsApi.includes('api.patch'));
+});
