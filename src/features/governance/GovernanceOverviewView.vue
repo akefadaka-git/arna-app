@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { RouterLink } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
@@ -18,6 +19,7 @@ interface Props {
 
 defineProps<Props>();
 const appName: string = import.meta.env.VITE_APP_NAME;
+const auth = useAuthStore();
 const isLoading = ref(true);
 const loadError = ref<unknown | null>(null);
 const meta = ref<GovernanceBodiesPaginationMeta | null>(null);
@@ -57,15 +59,15 @@ onMounted(() => {
           {{ labels.browseBodies }}
           <span aria-hidden="true">↗</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/meetings">
+        <RouterLink v-if="auth.hasPermission('governance.meeting.view')" class="governance-overview__people-link" to="/governance/meetings">
           የስብሰባ አስተዳደር / Meeting lifecycle
           <span aria-hidden="true">→</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/attendance">
+        <RouterLink v-if="auth.hasPermission('governance.attendance.view')" class="governance-overview__people-link" to="/governance/attendance">
           የጉባኤ መገኘትና ውክልና / Meeting attendance
           <span aria-hidden="true">→</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/people">
+        <RouterLink v-if="auth.hasPermission('governance.member.view')" class="governance-overview__people-link" to="/governance/people">
           የሰዎች ዝርዝር / People directory
           <span aria-hidden="true">→</span>
         </RouterLink>
