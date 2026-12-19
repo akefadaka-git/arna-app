@@ -1,6 +1,6 @@
 {
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "a3/integrated-role-assignment-lifecycle-20261219",
-  "api_sha": "429365ceff9874e0e31de8cd9333161da213792a",
+  "api_sha": "6cfce8af31c2fe6fd2b588e413205430f249980a",
   "matrix_document": "docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md"
 }
