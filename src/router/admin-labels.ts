@@ -262,6 +262,19 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     permission: 'platform.overview.read',
   },
 {
+    id: 'identity-access-center',
+    label: 'ማንነት፣ መዳረሻና ቴናንት',
+    to: '/admin/identity-access',
+    icon: 'users',
+    permission: [
+      'platform.users.read',
+      'platform.tenants.read',
+      'platform.access.roles.read',
+      'platform.access.permissions.read',
+    ],
+    permissionMode: 'any',
+  },
+{
     id: 'platform-applications',
     label: 'የመድረክ መተግበሪያዎች',
     to: '/admin/platforms',
