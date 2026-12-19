@@ -45,33 +45,33 @@ const search = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderN
 const messages = readFileSync('src/core/localization/messages.ts', 'utf8');
 
 test('the header follows the five-band A–J composition with a separate command-search row', () => {
-  assert.match(header, /grid-template-areas:[\\s\\S]*"toggle brand actions"[\\s\\S]*"identity identity meta"[\\s\\S]*"tagline tagline tagline"[\\s\\S]*"nav nav nav"[\\s\\S]*"motif search search"/);
+  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"[\s\S]*"motif search search"/);
   assert.match(header, /<slot name="search" \/>/);
   assert.match(header, /data-testid="app-header-motif"/);
-  assert.match(shell, /<template #tagline>[\\s\\S]*app-shell__motto/);
-  assert.match(shell, /<template #search>[\\s\\S]*mode="search"/);
-  assert.match(shell, /<template #nav>[\\s\\S]*mode="breadcrumbs"/);
+  assert.match(shell, /<template #tagline>[\s\S]*app-shell__motto/);
+  assert.match(shell, /<template #search>[\s\S]*mode="search"/);
+  assert.match(shell, /<template #nav>[\s\S]*mode="breadcrumbs"/);
 });
 
 test('the app identity uses the official circular emblem and remains visible on mobile', () => {
-  assert.match(brand, /src="\\/logo\\.png"/);
-  assert.match(brand, /border-radius: 50%/);
-  assert.match(brand, /@media \\(max-width: 639px\\)[\\s\\S]*display: inline-flex/);
-  assert.match(header, /app-header__brand :deep\\(\\.arna-brand__symbol-image\\)/);
+  assert.match(brand, /src="\/logo\.png"/);
+  assert.match(brand, /border-radius:\s*50%/);
+  assert.match(brand, /@media \(max-width: 639px\)[\s\S]*display: inline-flex/);
+  assert.match(header, /app-header__brand :deep\(\.arna-brand__symbol-image\)/);
 });
 
 test('communications action links to the existing workspace Communication Hub only', () => {
-  assert.match(shell, /router\\.hasRoute\\('communications'\\)/);
-  assert.match(shell, /:to="\\{ name: 'communications' \\}"/);
+  assert.match(shell, /router\.hasRoute\('communications'\)/);
+  assert.match(shell, /:to="\{ name: 'communications' \}"/);
   assert.match(shell, /data-testid="app-header-communications-link"/);
   assert.match(shell, /name="message-square"/);
-  assert.match(messages, /'shell\\.communications': 'Communications'/);
-  assert.match(messages, /'shell\\.communications': 'ግንኙነት'/);
+  assert.match(messages, /'shell\.communications': 'Communications'/);
+  assert.match(messages, /'shell\.communications': 'ግንኙነት'/);
 });
 
 test('global search is styled as a full-width command bar with keyboard hint', () => {
   assert.match(search, /app-header-navigation__search-shortcut/);
   assert.match(search, /app-header-navigation__search-label/);
-  assert.match(search, /aria-keyshortcuts="Control\\+K Meta\\+K"/);
-  assert.match(header, /app-header__search[\\s\\S]*min-height: 2\\.75rem/);
+  assert.match(search, /aria-keyshortcuts="Control\+K Meta\+K"/);
+  assert.match(header, /app-header__search[\s\S]*min-height: 2\.75rem/);
 });
