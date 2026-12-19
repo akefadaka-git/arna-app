@@ -97,6 +97,9 @@ test('shared governance record-event client exposes read-only meeting history', 
   assert.ok(recordEventsApi.includes('/record-events'));
   assert.ok(recordEventsApi.includes('listGovernanceMeetingRecordEvents'));
   assert.ok(recordEventsApi.includes('record_version'));
+  assert.ok(recordEventsApi.includes('history_coverage'));
+  assert.ok(recordEventsApi.includes('complete_history: false'));
+  assert.ok(recordEventsApi.includes('getWithMeta'));
   assert.ok(recordEventsApi.includes('event_type'));
   assert.ok(!recordEventsApi.includes('api.post'));
   assert.ok(!recordEventsApi.includes('api.patch'));
