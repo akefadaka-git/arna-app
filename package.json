@@ -98,7 +98,8 @@
     "test:unified-shell-structure-contract": "node --test tests/unified-shell-structure-contract.test.mjs",
     "test:shared-navigation-contract": "node --test tests/shared-navigation-contract.test.mjs",
     "test:appshell-component-polish-contract": "node --test tests/appshell-component-polish-contract.test.mjs",
-    "test:app-sidebar-popover-browser": "playwright test tests/app-sidebar-popover-browser.spec.mjs"
+    "test:app-sidebar-popover-browser": "playwright test tests/app-sidebar-popover-browser.spec.mjs",
+    "test:admin-identity-access-contract": "node --test tests/admin-identity-access-contract.test.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
