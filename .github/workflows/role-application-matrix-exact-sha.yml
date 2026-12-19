@@ -1,0 +1,116 @@
+name: ARNA role application matrix exact-SHA integration
+
+on:
+  push:
+    branches: [fix/role-application-entry-matrix-20261219]
+    paths:
+      - src/router/routes-workspace.ts
+      - src/features/governance/**
+      - tests/platform-access-links-contract.test.mjs
+      - docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md
+      - docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json
+      - .github/workflows/role-application-matrix-exact-sha.yml
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - src/router/routes-workspace.ts
+      - src/features/governance/**
+      - tests/platform-access-links-contract.test.mjs
+      - docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md
+      - docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json
+      - .github/workflows/role-application-matrix-exact-sha.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-role-matrix-pair-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  exact-pair:
+    name: Exact App/API SHA and role-matrix contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out exact App event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Read and validate immutable API pin
+        id: api
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_sha="$(git rev-parse HEAD)"
+          expected_app="${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$app_sha" = "$expected_app"
+          api_repo="$(jq -r '.api_repository' docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json)"
+          api_sha="$(jq -r '.api_sha' docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json)"
+          matrix_doc="$(jq -r '.matrix_document' docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json)"
+          [[ "$api_sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "app_sha=$app_sha" >> "$GITHUB_OUTPUT"
+          echo "api_repo=$api_repo" >> "$GITHUB_OUTPUT"
+          echo "api_sha=$api_sha" >> "$GITHUB_OUTPUT"
+          echo "matrix_doc=$matrix_doc" >> "$GITHUB_OUTPUT"
+          echo "App candidate: $app_sha"
+          echo "API candidate: $api_sha"
+
+      - name: Check out immutable API candidate
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.api.outputs.api_repo }}
+          ref: ${{ steps.api.outputs.api_sha }}
+          path: api
+          persist-credentials: false
+
+      - name: Verify exact API checkout and matrix parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_api="$(git -C api rev-parse HEAD)"
+          test "$actual_api" = "${{ steps.api.outputs.api_sha }}"
+          cmp docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md "api/${{ steps.api.outputs.matrix_doc }}"
+          grep -q "governance.member.view" api/arna_core/src/Domains/Governance/Policies/GovernanceMembershipPolicy.php
+          grep -q "application_ids" api/app/Http/Controllers/Admin/AccessControlManagementController.php
+          grep -q "app.governance.access" api/arna_core/src/Domains/Governance/Database/Seeders/GovernanceRolesSeeder.php
+          echo "Verified App SHA: ${{ steps.api.outputs.app_sha }}"
+          echo "Verified API SHA: $actual_api"
+          echo "Canonical matrix documents are byte-identical."
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked App dependencies
+        run: npm ci
+
+      - name: Run role/application and Governance route contracts
+        run: npm run test:platform-access-links-contract
+
+      - name: Build all five App experiences
+        run: npm run build:all
+
+      - name: Publish exact App/API pair evidence
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          {
+            echo "app_sha=${{ steps.api.outputs.app_sha }}"
+            echo "api_sha=${{ steps.api.outputs.api_sha }}"
+          } > artifacts/role-application-matrix-sha-pair.txt
+
+      - name: Upload exact-pair evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-role-matrix-pair-${{ steps.api.outputs.app_sha }}
+          path: artifacts/role-application-matrix-sha-pair.txt
+          if-no-files-found: error
+          retention-days: 14
