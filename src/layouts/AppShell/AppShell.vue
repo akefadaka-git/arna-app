@@ -146,7 +146,7 @@
    │                    LanguageSelector, TenantSwitcher, UserMenu │
    ├──────────────────────┬──────────────────────────┤
    │ AppSidebar           │ <main>                   │
-   │ + CalendarContext    │   <slot />               │
+   │ + PlatformAccessLinks│   <slot />               │
    ├──────────────────────┴──────────────────────────┤
    │ AppFooter (full width)                          │
    │   ├── start      → footerCopyright prop         │
@@ -256,7 +256,7 @@
  colon, and the reasons social link labels are deferred.
 
  -----------------------------------------------------------------------------
- Placement of CalendarContext — see the response preamble
+ Calendar date presentation is owned by the shared header; sidebar retains preference control only
  -----------------------------------------------------------------------------
  At the bottom of the sidebar column, in a dedicated sub-region.
 
@@ -273,7 +273,7 @@
                                  disabled per §20.2
    TenantSwitcher      (11.14) — in the header's actions region
    AppSidebar          (11.16) — in the aside column
-   CalendarContext     (11.15) — below the sidebar
+   CalendarPreferenceControl — sidebar preference only; date remains in header
    AppFooter           (11.2)  — bottom
    AranaFooterContent
                    (CR-FOOTER1)— default content of the #footer slot
@@ -315,7 +315,7 @@
  data-testid="app-shell-root"           on the outer <div>
  data-testid="app-shell-body"           on the body grid (aside + main)
  data-testid="app-shell-aside"          on the <aside>
- data-testid="app-shell-aside-calendar" on the CalendarContext wrapper
+ CalendarPreferenceControl remains in the sidebar; no date is rendered there
  data-testid="app-shell-main"           on the <main>
  data-testid="app-shell-content"        on the inner content wrapper
 
@@ -436,7 +436,6 @@ import LanguageSelector from '@/layouts/AppShell/LanguageSelector/LanguageSelect
 import CalendarPreferenceControl from '@/layouts/AppShell/CalendarPreferenceControl.vue';
 import TenantSwitcher from '@/layouts/AppShell/TenantSwitcher';
 import AppSidebar from '@/layouts/AppShell/AppSidebar';
-import CalendarContext from '@/layouts/AppShell/CalendarContext';
 import AppFooter from '@/layouts/AppShell/AppFooter';
 import AranaFooterContent from '@/layouts/AppShell/AranaFooterContent';
 import AppMobileDrawer from '@/layouts/AppShell/AppMobileDrawer';
@@ -578,23 +577,31 @@ const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => 
 const addisClockNow = ref(new Date());
 let addisClockTimer: ReturnType<typeof setInterval> | undefined;
 const addisDateTime = computed(() => new Intl.DateTimeFormat(
-  localeStore.locale === 'am' ? 'am-ET' : 'en-ET',
+  localeStore.locale === 'am' ? 'am-ET-u-ca-ethiopic' : 'en-ET-u-ca-ethiopic',
   {
+    calendar: 'ethiopic',
     timeZone: 'Africa/Addis_Ababa',
     dateStyle: 'medium',
     timeStyle: 'short',
+    hourCycle: 'h23',
   },
 ).format(addisClockNow.value));
+
+function refreshAddisClockOnVisibility(): void {
+  if (document.visibilityState === 'visible') addisClockNow.value = new Date();
+}
 
 onMounted(() => {
   void ensurePlatformApplicationsLoaded();
   addisClockTimer = setInterval(() => {
     addisClockNow.value = new Date();
-  }, 60_000);
+  }, 30_000);
+  document.addEventListener('visibilitychange', refreshAddisClockOnVisibility);
 });
 
 onBeforeUnmount(() => {
   if (addisClockTimer !== undefined) clearInterval(addisClockTimer);
+  document.removeEventListener('visibilitychange', refreshAddisClockOnVisibility);
 });
 watch(
   () => [authStore.user?.id ?? null, authStore.user?.roles.join('|') ?? '', authStore.user?.permissions.join('|') ?? ''],
@@ -731,7 +738,7 @@ function onMaintenanceDismiss(): void {
       <template #meta>
         <div class="app-shell__clock" data-testid="app-header-addis-clock">
           <time :datetime="addisClockNow.toISOString()">{{ addisDateTime }}</time>
-          <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ' : 'Addis Ababa' }} · EAT</span>
+          <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ · ኢ.ካ.' : 'Addis Ababa · EAT · E.C.' }}</span>
         </div>
       </template>
 
@@ -816,7 +823,7 @@ function onMaintenanceDismiss(): void {
     >
       <template #sidebar>
       <!-- ==========================================================
-           Aside (sidebar + calendar)
+           Aside (sidebar and authorized platform links)
            ========================================================== -->
       <ShellAsideFrame
         class="app-shell__aside"
@@ -828,14 +835,7 @@ function onMaintenanceDismiss(): void {
             :labels="labels.sidebar"
           />
           <PlatformAccessLinks variant="sidebar" :applications="launcherStore.applications" :locale="localeStore.locale" />
-        </div>
-
-        <div
-          class="app-shell__aside-calendar"
-          data-testid="app-shell-aside-calendar"
-        >
           <CalendarPreferenceControl />
-          <CalendarContext />
         </div>
       </ShellAsideFrame>
       </template>
@@ -1038,7 +1038,7 @@ function onMaintenanceDismiss(): void {
 }
 
 /* ============================================================================
-   Aside (sidebar + calendar)
+   Aside (sidebar)
    ---------------------------------------------------------------------------
    MOBILE BASE: not rendered. The AppMobileDrawer replaces the aside on
    phones (opened by the header's toggle); the shell reserves no space
@@ -1118,16 +1118,6 @@ function onMaintenanceDismiss(): void {
   .app-shell__aside-nav :deep(.app-sidebar) {
     width: 100%;
   }
-}
-
-.app-shell__aside-calendar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--arna-space-2);
-  flex-shrink: 0;
-  padding-block: var(--arna-space-3);
-  padding-inline: var(--arna-space-3);
-  border-block-start: 1px solid var(--arna-color-border-subtle);
 }
 
 /* ============================================================================
