@@ -102,7 +102,7 @@ test('public language control exposes locale-aware accessible action and flag', 
 
 test('Governance routes require Governance application entry as well as feature permissions', () => {
   const routes = [
-    ['governance', 'governance.body.view'],
+    ['governance', 'governance.view'],
     ['governance/meetings', 'governance.meeting.view'],
     ['governance/attendance', 'governance.attendance.view'],
     ['governance/proxies', 'governance.proxy.view'],
@@ -162,4 +162,15 @@ test('Governance body detail omits officer and roster requests without member-vi
   assert.match(governanceService, /includeMemberDetails === true/);
   assert.match(governanceService, /listGovernanceAppointments/);
   assert.match(governanceService, /listGovernanceMemberships/);
+});
+
+
+test('Governance landing is distinct from body-directory access', () => {
+  const start = workspaceRoutes.indexOf("path: 'governance'");
+  const end = workspaceRoutes.indexOf('\n      },', start);
+  const route = workspaceRoutes.slice(start, end);
+  assert.ok(route.includes("applicationAccess: 'app.governance.access'"));
+  assert.ok(route.includes("permission: 'governance.view'"));
+  assert.match(governanceOverview, /auth\.hasPermission\('governance\.body\.view'\)/);
+  assert.match(governanceOverview, /v-if="canViewBodies"/);
 });
