@@ -9,6 +9,9 @@ const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const publicLinks = read('src/features/public-site/public-links.ts');
 const launcherService = read('src/features/launcher/service.ts');
 const workspaceRoutes = read('src/router/routes-workspace.ts');
+const governanceOverview = read('src/features/governance/GovernanceOverviewView.vue');
+const governanceBodyDetail = read('src/features/governance/GovernanceBodyDetailView.vue');
+const governanceService = read('src/features/governance/service.ts');
 
 test('all authenticated applications receive platform links in the shared shell', () => {
   for (const path of ['src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue','src/features/portal/PortalLayout.vue','src/layouts/AdminLayout/AdminLayout.vue','src/layouts/FinanceLayout.vue']) {
@@ -141,4 +144,22 @@ test('Governance attendance-finance requires both Governance entry and Finance a
   assert.ok(block.includes("'app.finance.access'"));
   assert.ok(block.includes("'finance.account.view'"));
   assert.ok(block.includes("permissionMode: 'all'"));
+});
+
+
+test('Governance overview hides links to member and meeting records without their permissions', () => {
+  assert.match(governanceOverview, /auth\.hasPermission\('governance\.meeting\.view'\)/);
+  assert.match(governanceOverview, /auth\.hasPermission\('governance\.attendance\.view'\)/);
+  assert.match(governanceOverview, /auth\.hasPermission\('governance\.member\.view'\)/);
+});
+
+test('Governance body detail omits officer and roster requests without member-view permission', () => {
+  assert.match(governanceBodyDetail, /auth\.hasPermission\('governance\.member\.view'\)/);
+  assert.match(governanceBodyDetail, /includeMemberDetails: canViewMemberDetails\.value/);
+  assert.match(governanceBodyDetail, /v-if="canViewMemberDetails" data-testid="governance-body-detail-view-officers"/);
+  assert.match(governanceBodyDetail, /v-if="canViewMemberDetails" data-testid="governance-body-detail-view-roster"/);
+  assert.match(governanceBodyDetail, /watch\(\[routeId, auth\.userId, auth\.defaultTenantId, canViewMemberDetails\]/);
+  assert.match(governanceService, /includeMemberDetails === true/);
+  assert.match(governanceService, /listGovernanceAppointments/);
+  assert.match(governanceService, /listGovernanceMemberships/);
 });
