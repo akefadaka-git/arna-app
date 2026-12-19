@@ -755,7 +755,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'governance-overview',
         component: () => import('@/features/governance/GovernanceOverviewView.vue'),
         props: { labels: governanceOverviewLabels },
-        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.view' },
       },
 
       //
