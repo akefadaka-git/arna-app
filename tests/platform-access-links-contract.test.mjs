@@ -8,6 +8,7 @@ const destination = read('src/features/launcher/platform-destination.ts');
 const publicHeader = read('src/layouts/PublicSiteHeader.vue');
 const publicLinks = read('src/features/public-site/public-links.ts');
 const launcherService = read('src/features/launcher/service.ts');
+const workspaceRoutes = read('src/router/routes-workspace.ts');
 
 test('all authenticated applications receive platform links in the shared shell', () => {
   for (const path of ['src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue','src/features/portal/PortalLayout.vue','src/layouts/AdminLayout/AdminLayout.vue','src/layouts/FinanceLayout.vue']) {
@@ -93,4 +94,51 @@ test('public language control exposes locale-aware accessible action and flag', 
   assert.ok(header.includes('Switch language to Amharic'));
   assert.ok(header.includes('ወደ እንግሊዝኛ ቀይር'));
   assert.ok(!header.includes('{{ copy.switchLocale }}'));
+});
+
+
+test('Governance routes require Governance application entry as well as feature permissions', () => {
+  const routes = [
+    ['governance', 'governance.body.view'],
+    ['governance/meetings', 'governance.meeting.view'],
+    ['governance/attendance', 'governance.attendance.view'],
+    ['governance/proxies', 'governance.proxy.view'],
+    ['governance/bodies', 'governance.body.view'],
+    ['governance/bodies/:id', 'governance.body.view'],
+    ['governance/people', 'governance.member.view'],
+    ['governance/people/:bodyId/:membershipId', 'governance.member.view'],
+  ];
+
+  for (const [path, permission] of routes) {
+    const start = workspaceRoutes.indexOf("path: '" + path + "'");
+    assert.notEqual(start, -1, 'missing Governance route: ' + path);
+    const end = workspaceRoutes.indexOf('\n      },', start);
+    const block = workspaceRoutes.slice(start, end === -1 ? workspaceRoutes.length : end);
+    assert.ok(block.includes("applicationAccess: 'app.governance.access'"), path + ' must require Governance entry');
+    assert.ok(block.includes("permission: '" + permission + "'"), path + ' must require its feature permission');
+  }
+});
+
+test('shareholder-safe Governance routes do not reuse body-view permission for restricted records', () => {
+  const attendanceStart = workspaceRoutes.indexOf("path: 'governance/attendance'");
+  const attendanceEnd = workspaceRoutes.indexOf('\n      },', attendanceStart);
+  const attendance = workspaceRoutes.slice(attendanceStart, attendanceEnd);
+  assert.ok(attendance.includes("permission: 'governance.attendance.view'"));
+  assert.ok(!attendance.includes("governance.body.view"));
+
+  const peopleStart = workspaceRoutes.indexOf("path: 'governance/people'");
+  const peopleEnd = workspaceRoutes.indexOf('\n      },', peopleStart);
+  const people = workspaceRoutes.slice(peopleStart, peopleEnd);
+  assert.ok(people.includes("permission: 'governance.member.view'"));
+  assert.ok(!people.includes("governance.body.view"));
+});
+
+test('Governance attendance-finance requires both Governance entry and Finance access', () => {
+  const start = workspaceRoutes.indexOf("path: 'governance/attendance-finance'");
+  const end = workspaceRoutes.indexOf('\n      },', start);
+  const block = workspaceRoutes.slice(start, end);
+  assert.ok(block.includes("applicationAccess: 'app.governance.access'"));
+  assert.ok(block.includes("'app.finance.access'"));
+  assert.ok(block.includes("'finance.account.view'"));
+  assert.ok(block.includes("permissionMode: 'all'"));
 });
