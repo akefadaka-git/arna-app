@@ -17,6 +17,8 @@ test('Organization Management is a Workspace route gated by workforce authorizat
 test('the UI preserves the approved catalogue and evidence-gated activation lifecycle', () => {
   assert.match(api, /\/organization\/management\/department-catalogue/);
   assert.match(api, /\/activate/);
+  assert.match(api, /legal_entity_id: number/);
+  assert.match(view, /departmentDraft\.legal_entity_id/);
   assert.match(view, /pending_activation/);
   assert.match(view, /evidence_reference/);
   assert.match(view, /Department activated with evidence reference/);
