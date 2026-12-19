@@ -5,8 +5,12 @@ on:
     branches: [fix/role-application-entry-matrix-20261219]
     paths:
       - src/router/routes-workspace.ts
+      - src/router/shell-labels.ts
       - src/features/governance/**
+      - src/features/organization/**
       - tests/platform-access-links-contract.test.mjs
+      - tests/organization-management-contract.test.mjs
+      - package.json
       - docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md
       - docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json
       - .github/workflows/role-application-matrix-exact-sha.yml
@@ -15,8 +19,12 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - src/router/routes-workspace.ts
+      - src/router/shell-labels.ts
       - src/features/governance/**
+      - src/features/organization/**
       - tests/platform-access-links-contract.test.mjs
+      - tests/organization-management-contract.test.mjs
+      - package.json
       - docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md
       - docs/security/ARNA_ROLE_MATRIX_SHA_PAIR.json
       - .github/workflows/role-application-matrix-exact-sha.yml
@@ -91,7 +99,7 @@ jobs:
         run: npm ci
 
       - name: Run role/application and Governance route contracts
-        run: npm run test:platform-access-links-contract
+        run: npm run test:platform-access-links-contract && npm run test:organization-management-contract
 
       - name: Build all five App experiences
         run: npm run build:all
