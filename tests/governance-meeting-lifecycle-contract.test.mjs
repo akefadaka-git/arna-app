@@ -13,6 +13,8 @@ test('meeting API exposes versioned lifecycle transitions against canonical endp
     assert.ok(view.includes("transition('" + action + "')"));
   }
   assert.ok(api.includes('expected_version: expectedVersion'));
+  assert.ok(api.includes("'Idempotency-Key'"));
+  assert.ok(api.includes('meeting:${meetingId}:${action}:${expectedVersion}'));
   assert.ok(api.includes('actual_started_at'));
   assert.ok(api.includes('actual_ended_at'));
   assert.ok(api.includes('adjourned_at'));
