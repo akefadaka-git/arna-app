@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { api } from '@/core/api/client';
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -106,6 +106,10 @@ const lastPage = ref(1);
 const total = ref(0);
 const loading = ref(false);
 const error = ref('');
+const userRows = computed(() => rows.value as UserRow[]);
+const tenantRows = computed(() => rows.value as TenantRow[]);
+const roleRows = computed(() => rows.value as RoleRow[]);
+const permissionRows = computed(() => rows.value as PermissionRow[]);
 
 const selectedTab = () => tabs.find((tab) => tab.id === activeTab.value)!;
 
@@ -225,7 +229,7 @@ onMounted(() => { void load(); });
         <table v-if="activeTab === 'users'">
           <thead><tr><th>{{ labels.name }}</th><th>{{ labels.email }}</th><th>{{ labels.identifier }}</th><th>{{ labels.memberships }}</th><th>{{ labels.roles }}</th><th>{{ labels.state }}</th></tr></thead>
           <tbody>
-            <tr v-for="row in rows as UserRow[]" :key="row.id">
+            <tr v-for="row in userRows" :key="row.id">
               <td>{{ userName(row) }}</td>
               <td>{{ row.email }}</td>
               <td>{{ row.username || '—' }}</td>
@@ -239,7 +243,7 @@ onMounted(() => { void load(); });
         <table v-else-if="activeTab === 'tenants'">
           <thead><tr><th>{{ labels.name }}</th><th>{{ labels.identifier }}</th><th>{{ labels.domain }}</th><th>{{ labels.memberships }}</th><th>{{ labels.state }}</th></tr></thead>
           <tbody>
-            <tr v-for="row in rows as TenantRow[]" :key="row.id">
+            <tr v-for="row in tenantRows" :key="row.id">
               <td>{{ row.name_am || row.name_en || row.slug }}</td>
               <td>{{ row.slug }}</td>
               <td>{{ row.domain || '—' }}</td>
@@ -252,7 +256,7 @@ onMounted(() => { void load(); });
         <table v-else-if="activeTab === 'roles'">
           <thead><tr><th>{{ labels.name }}</th><th>{{ labels.identifier }}</th><th>{{ labels.scope }}</th><th>{{ labels.permissions }}</th><th>{{ labels.assignedUsers }}</th><th>{{ labels.state }}</th></tr></thead>
           <tbody>
-            <tr v-for="row in rows as RoleRow[]" :key="row.id">
+            <tr v-for="row in roleRows" :key="row.id">
               <td>{{ row.name_am || row.name_en }}</td>
               <td>{{ row.slug }}</td>
               <td>{{ row.scope }}</td>
@@ -266,7 +270,7 @@ onMounted(() => { void load(); });
         <table v-else>
           <thead><tr><th>{{ labels.name }}</th><th>{{ labels.identifier }}</th><th>{{ labels.category }}</th><th>{{ labels.scope }}</th><th>{{ labels.system }}</th></tr></thead>
           <tbody>
-            <tr v-for="row in rows as PermissionRow[]" :key="row.id">
+            <tr v-for="row in permissionRows" :key="row.id">
               <td>{{ row.name_am || row.name_en }}</td>
               <td>{{ row.slug }}</td>
               <td>{{ row.category || '—' }}</td>
