@@ -36,7 +36,7 @@
 
    The page reads its data through the composite fetcher
    `fetchGovernanceBodyDetail(id)` — G3 file 2 amendment (v1.1.0) —
-   which fans out to the five body-scoped endpoints in parallel and
+   which fetches structural records for body viewers and only requests officer/roster collections when `governance.member.view` is granted, and
    returns a filtered, sorted shape.
 
    No wrapper file. This is a pure view that receives its labels via
