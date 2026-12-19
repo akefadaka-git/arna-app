@@ -25,6 +25,9 @@ test('the UI preserves the approved catalogue and evidence-gated activation life
 });
 
 test('leadership, transfers and project team assignments use dedicated API contracts', () => {
+  assert.match(api, /executive-scopes/);
+  assert.match(view, /submitExecutiveScope/);
+  assert.match(view, /Assign CEO \/ COO executive scope/);
   assert.match(api, /\/leadership/);
   assert.match(api, /employee-transfers/);
   assert.match(api, /permission_slugs/);
