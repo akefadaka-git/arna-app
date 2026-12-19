@@ -78,6 +78,13 @@ export function activateDepartment(id: number, payload: {
   return api.post<OrganizationDepartment>(`/organization/management/departments/${id}/activate`, payload);
 }
 
+export function assignExecutiveScope(payload: {
+  person_id: number; executive_role: 'ceo' | 'coo'; organization_unit_id: number;
+  starts_on: string; ends_on?: string | null; reason: string;
+}): Promise<unknown> {
+  return api.post('/organization/management/executive-scopes', payload);
+}
+
 export function assignDepartmentRole(id: number, payload: {
   person_id: number; assignment_type: 'department_head' | 'department_coordinator';
   starts_on: string; ends_on?: string | null; title_am?: string; title_en?: string; reason: string;
