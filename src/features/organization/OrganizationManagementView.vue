@@ -4,8 +4,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import {
   PROJECT_PERMISSION_OPTIONS, activateDepartment, addProjectMember, assignDepartmentRole, assignExecutiveScope, endProjectMember, getProject,
-  createDepartment, createProject, listDepartmentCatalogue, listDepartments, listProjects,
-  transferEmployee, type DepartmentCatalogueEntry, type OrganizationDepartment, type OrganizationProject,
+  createDepartment, createProject, listDepartmentCatalogue, listDepartments, listEmployeeAssignments, listProjects,
+  transferEmployee, type DepartmentCatalogueEntry, type OrganizationDepartment, type OrganizationEmployeeAssignment, type OrganizationProject,
 } from './api';
 
 const auth = useAuthStore();
@@ -18,6 +18,7 @@ const notice = ref('');
 const catalogue = ref<readonly DepartmentCatalogueEntry[]>([]);
 const departments = ref<readonly OrganizationDepartment[]>([]);
 const projects = ref<readonly OrganizationProject[]>([]);
+const employeeAssignments = ref<readonly OrganizationEmployeeAssignment[]>([]);
 const projectDetail = ref<OrganizationProject | null>(null);
 const teamEndReason = ref('');
 const hasExecutiveProfile = computed(() => auth.hasRole('ceo') || auth.hasRole('coo'));
@@ -46,11 +47,12 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [catalogueResult, departmentResult, projectResult] = await Promise.all([
-      listDepartmentCatalogue(), listDepartments(), listProjects(),
+    const [catalogueResult, departmentResult, assignmentResult, projectResult] = await Promise.all([
+      listDepartmentCatalogue(), listDepartments(), listEmployeeAssignments(), listProjects(),
     ]);
     catalogue.value = catalogueResult;
     departments.value = departmentResult;
+    employeeAssignments.value = assignmentResult;
     projects.value = projectResult;
   } catch {
     error.value = label('የድርጅት መረጃዎችን መጫን አልተቻለም። ፈቃድና የቴናንት ግንኙነት ያረጋግጡ።', 'Could not load Organization Management data. Check tenant access and permissions.');
@@ -194,7 +196,7 @@ onMounted(load);
       <article v-if="canTransfer" class="organization-page__panel">
         <h2>{{ label('የሠራተኛ ዝውውር', 'Employee transfer') }}</h2>
         <form class="organization-page__form" @submit.prevent="submitTransfer">
-          <label><span>{{ label('የአሁኑ የምደባ መዝገብ ID', 'Source assignment ID') }}</span><input v-model="transferDraft.source_assignment_id" type="number" min="1" required /></label>
+          <label><span>{{ label('የአሁኑ የሠራተኛ ምደባ', 'Current employee assignment') }}</span><select v-model="transferDraft.source_assignment_id" required><option value="" disabled>{{ label('ምደባ ይምረጡ', 'Select assignment') }}</option><option v-for="assignment in employeeAssignments" :key="assignment.id" :value="String(assignment.id)">#{{ assignment.id }} · Person {{ assignment.person_id }} · {{ assignment.unit.catalogue_code }} {{ isAm ? assignment.unit.name_am : assignment.unit.name_en }}</option></select></label>
           <label><span>{{ label('መድረሻ ክፍል', 'Destination department') }}</span><select v-model="transferDraft.destination_department_id" required><option value="" disabled>{{ label('ክፍል ይምረጡ', 'Select department') }}</option><option v-for="item in departmentOptions" :key="item.id" :value="String(item.id)">{{ item.catalogue_code }} · {{ item.name_en || item.name_am }}</option></select></label>
           <label><span>{{ label('የዝውውር ቀን', 'Effective date') }}</span><input v-model="transferDraft.effective_on" type="date" required /></label>
           <label><span>{{ label('ምክንያት', 'Reason') }}</span><textarea v-model="transferDraft.reason" minlength="5" required /></label>
