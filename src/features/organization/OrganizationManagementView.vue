@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import {
-  PROJECT_PERMISSION_OPTIONS, activateDepartment, addProjectMember, assignDepartmentRole,
+  PROJECT_PERMISSION_OPTIONS, activateDepartment, addProjectMember, assignDepartmentRole, endProjectMember, getProject,
   createDepartment, createProject, listDepartmentCatalogue, listDepartments, listProjects,
   transferEmployee, type DepartmentCatalogueEntry, type OrganizationDepartment, type OrganizationProject,
 } from './api';
@@ -18,6 +18,8 @@ const notice = ref('');
 const catalogue = ref<readonly DepartmentCatalogueEntry[]>([]);
 const departments = ref<readonly OrganizationDepartment[]>([]);
 const projects = ref<readonly OrganizationProject[]>([]);
+const projectDetail = ref<OrganizationProject | null>(null);
+const teamEndReason = ref('');
 const canCreateDepartment = computed(() => auth.hasPermission('organization.department.create'));
 const canActivateDepartment = computed(() => auth.hasPermission('organization.department.activate'));
 const canAssignLeadership = computed(() => auth.hasPermission('organization.department.leadership.manage'));
@@ -30,7 +32,7 @@ const activationDraft = ref({ department_id: '', legal_entity_id: '', evidence_r
 const leadershipDraft = ref({ department_id: '', person_id: '', assignment_type: 'department_head' as 'department_head' | 'department_coordinator', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
 const transferDraft = ref({ source_assignment_id: '', destination_department_id: '', effective_on: new Date().toISOString().slice(0, 10), reason: '' });
 const projectDraft = ref({ owning_department_id: '', code: '', title: '', purpose: '', manager_person_id: '', coordinator_person_id: '', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', budget_amount: '', currency_code: 'ETB', reason: '' });
-const teamDraft = ref({ project_id: '', person_id: '', member_role: 'member' as 'manager' | 'coordinator' | 'member' | 'observer', permission_slugs: ['project.view'] as string[], starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
+const teamDraft = ref({ project_id: '', person_id: '', member_role: 'member' as 'coordinator' | 'member' | 'observer', permission_slugs: ['project.view'] as string[], starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
 
 const departmentOptions = computed(() => departments.value.filter((item) => item.status === 'active'));
 
@@ -84,6 +86,13 @@ function submitProject(): Promise<void> {
     reason: projectDraft.value.reason,
   }), label('ፕሮጀክቱ በረቂቅ ሁኔታ ተፈጥሯል።', 'Project created in draft status.'));
 }
+async function endTeamMember(memberId: number): Promise<void> {
+  if (!teamDraft.value.project_id || !teamEndReason.value.trim()) return;
+  await run(() => endProjectMember(Number(teamDraft.value.project_id), memberId, teamEndReason.value), label('የቡድን አባልነቱ ተጠናቋል።', 'Project team membership ended.'));
+  teamEndReason.value = '';
+  if (teamDraft.value.project_id) projectDetail.value = await getProject(Number(teamDraft.value.project_id)).catch(() => null);
+}
+
 function submitTeam(): Promise<void> {
   return run(() => addProjectMember(Number(teamDraft.value.project_id), {
     person_id: Number(teamDraft.value.person_id), member_role: teamDraft.value.member_role,
@@ -91,6 +100,10 @@ function submitTeam(): Promise<void> {
     ends_on: teamDraft.value.ends_on || null, reason: teamDraft.value.reason,
   }), label('የፕሮጀክት ቡድን አባልነት ተመዝግቧል።', 'Project team membership recorded.'));
 }
+
+watch(() => teamDraft.value.project_id, async (id) => {
+  projectDetail.value = id ? await getProject(Number(id)).catch(() => null) : null;
+});
 
 onMounted(load);
 </script>
@@ -190,13 +203,21 @@ onMounted(load);
         <form class="organization-page__form" @submit.prevent="submitTeam">
           <label><span>{{ label('ፕሮጀክት', 'Project') }}</span><select v-model="teamDraft.project_id" required><option value="" disabled>{{ label('ፕሮጀክት ይምረጡ', 'Select project') }}</option><option v-for="item in projects" :key="item.id" :value="String(item.id)">{{ item.code }} · {{ item.title }}</option></select></label>
           <label><span>{{ label('Person ID', 'Person ID') }}</span><input v-model="teamDraft.person_id" type="number" min="1" required /></label>
-          <label><span>{{ label('የቡድን ሚና', 'Team role') }}</span><select v-model="teamDraft.member_role"><option value="manager">Manager</option><option value="coordinator">Coordinator</option><option value="member">Member</option><option value="observer">Observer</option></select></label>
+          <label><span>{{ label('የቡድን ሚና', 'Team role') }}</span><select v-model="teamDraft.member_role"><option value="coordinator">Coordinator</option><option value="member">Member</option><option value="observer">Observer</option></select></label>
           <fieldset class="organization-page__permissions"><legend>{{ label('በዚህ ፕሮጀክት ብቻ የሚሰሩ ፈቃዶች', 'Permissions limited to this project') }}</legend><label v-for="permission in PROJECT_PERMISSION_OPTIONS" :key="permission"><input v-model="teamDraft.permission_slugs" type="checkbox" :value="permission" />{{ permission }}</label></fieldset>
           <label><span>{{ label('የሚጀምርበት ቀን', 'Start date') }}</span><input v-model="teamDraft.starts_on" type="date" required /></label>
           <label><span>{{ label('የሚያበቃበት ቀን', 'End date') }}</span><input v-model="teamDraft.ends_on" type="date" /></label>
           <label><span>{{ label('ምክንያት', 'Reason') }}</span><textarea v-model="teamDraft.reason" minlength="5" required /></label>
           <button class="organization-page__primary" type="submit" :disabled="saving || teamDraft.permission_slugs.length === 0">{{ label('የቡድን አባል መድብ', 'Assign team member') }}</button>
         </form>
+        <div v-if="projectDetail?.members" class="organization-page__team-list">
+          <h3>{{ label('የአሁኑ የቡድን አባላት', 'Current project team') }}</h3>
+          <label><span>{{ label('የምደባ ማቋረጫ ምክንያት', 'Membership end reason') }}</span><textarea v-model="teamEndReason" minlength="5" /></label>
+          <div class="organization-page__table-wrap"><table><thead><tr><th>Person ID</th><th>{{ label('ሚና', 'Role') }}</th><th>{{ label('ፈቃዶች', 'Permissions') }}</th><th>{{ label('ሁኔታ', 'Status') }}</th><th></th></tr></thead><tbody>
+            <tr v-for="member in projectDetail.members" :key="member.id"><td>{{ member.person_id }}</td><td>{{ member.member_role }}</td><td>{{ member.permission_slugs.join(', ') }}</td><td>{{ member.status }}</td><td><button type="button" class="organization-page__secondary" :disabled="saving || !teamEndReason.trim() || !['active','scheduled'].includes(member.status)" @click="endTeamMember(member.id)">{{ label('ምደባ አቁም', 'End assignment') }}</button></td></tr>
+            <tr v-if="projectDetail.members.length === 0"><td colspan="5">{{ label('አባላት የሉም።', 'No team members yet.') }}</td></tr>
+          </tbody></table></div>
+        </div>
       </article>
     </section>
 
