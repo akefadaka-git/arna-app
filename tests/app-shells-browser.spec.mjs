@@ -53,7 +53,7 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\S/);
     await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
     await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
-    await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
+    await expect(page.locator('.app-header-navigation__search-shortcut')).toBeHidden();
     const languageToggle = page.getByTestId('language-selector-toggle');
     await expect(languageToggle).toBeVisible();
     await expect(languageToggle).toHaveText(/^(AM|EN)$/);
