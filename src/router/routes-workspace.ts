@@ -746,6 +746,12 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'people-profile',
         component: () => import('@/features/people/PeopleProfileView.vue'),
       },
+      {
+        path: 'organization-management',
+        name: 'organization-management',
+        component: () => import('@/features/organization/OrganizationManagementView.vue'),
+        meta: { permission: 'organization.management.access' },
+      },
 
       // -----------------------------------------------------------------------
       // Governance
@@ -755,7 +761,7 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'governance-overview',
         component: () => import('@/features/governance/GovernanceOverviewView.vue'),
         props: { labels: governanceOverviewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.view' },
       },
 
       //
@@ -782,13 +788,13 @@ export const routesWorkspace: RouteRecordRaw[] = [
         path: 'governance/meetings',
         name: 'governance-meetings',
         component: () => import('@/features/governance/GovernanceMeetingsView.vue'),
-        meta: { permission: 'governance.meeting.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.meeting.view' },
       },
       {
         path: 'governance/attendance',
         name: 'governance-attendance',
         component: () => import('@/features/governance/GovernanceAttendanceView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.attendance.view' },
       },
 
       {
@@ -796,39 +802,43 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'governance-proxy-authorizations',
         component: () => import('@/features/governance/ProxyAuthorizationView.vue'),
         props: { reviewMode: true },
-        meta: { permission: 'governance.proxy.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.proxy.view' },
       },
       {
         path: 'governance/bodies',
         name: 'governance-bodies',
         component: () => import('@/features/governance/GovernanceBodyListView.vue'),
         props: { labels: governanceBodyListViewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
       },
       {
         path: 'governance/bodies/:id',
         name: 'governance-body-detail',
         component: () => import('@/features/governance/GovernanceBodyDetailView.vue'),
         props: { labels: governanceBodyDetailViewLabels },
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.body.view' },
       },
       {
         path: 'governance/people',
         name: 'governance-people',
         component: () => import('@/features/governance/GovernancePeopleDirectoryView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.member.view' },
       },
       {
         path: 'governance/people/:bodyId/:membershipId',
         name: 'governance-person-profile',
         component: () => import('@/features/governance/GovernancePersonProfileView.vue'),
-        meta: { permission: 'governance.body.view' },
+        meta: { applicationAccess: 'app.governance.access', permission: 'governance.member.view' },
       },
       {
         path: 'governance/attendance-finance',
         name: 'governance-attendance-finance',
         component: () => import('@/features/governance/GovernanceFinanceSettlementView.vue'),
-        meta: { permission: 'finance.account.view' },
+        meta: {
+          applicationAccess: 'app.governance.access',
+          permission: ['app.finance.access', 'finance.account.view'],
+          permissionMode: 'all',
+        },
       },
       {
         path: 'appointments',
