@@ -30,7 +30,7 @@ const canCreateProject = computed(() => auth.hasPermission('organization.project
 const canAssignProjectTeam = computed(() => auth.hasPermission('organization.project.member.assign') || hasExecutiveProfile.value);
 
 const executiveDraft = ref({ person_id: '', executive_role: 'coo' as 'ceo' | 'coo', organization_unit_id: '', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
-const departmentDraft = ref({ catalogue_code: '01', parent_id: '', reason: '' });
+const departmentDraft = ref({ catalogue_code: '01', parent_id: '', legal_entity_id: '', reason: '' });
 const activationDraft = ref({ department_id: '', legal_entity_id: '', evidence_reference: '', reason: '' });
 const leadershipDraft = ref({ department_id: '', person_id: '', assignment_type: 'department_head' as 'department_head' | 'department_coordinator', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
 const transferDraft = ref({ source_assignment_id: '', destination_department_id: '', effective_on: new Date().toISOString().slice(0, 10), reason: '' });
@@ -71,7 +71,7 @@ function submitExecutiveScope(): Promise<void> {
 }
 
 function submitDepartment(): Promise<void> {
-  return run(() => createDepartment({ catalogue_code: departmentDraft.value.catalogue_code, parent_id: Number(departmentDraft.value.parent_id), reason: departmentDraft.value.reason }), label('ክፍሉ በጊዜያዊ ሁኔታ ተፈጥሯል። ሕጋዊ ድርጅት እስኪገናኝ አይሰራም።', 'Department created pending legal-entity activation.'));
+  return run(() => createDepartment({ catalogue_code: departmentDraft.value.catalogue_code, parent_id: Number(departmentDraft.value.parent_id), legal_entity_id: Number(departmentDraft.value.legal_entity_id), reason: departmentDraft.value.reason }), label('ክፍሉ በጊዜያዊ ሁኔታ ተፈጥሯል። ሕጋዊ ድርጅት እስኪገናኝ አይሰራም።', 'Department created pending legal-entity activation.'));
 }
 function submitActivation(): Promise<void> {
   return run(() => activateDepartment(Number(activationDraft.value.department_id), { legal_entity_id: Number(activationDraft.value.legal_entity_id), evidence_reference: activationDraft.value.evidence_reference, reason: activationDraft.value.reason }), label('ክፍሉ ከማስረጃ ጋር ተነቃቅቷል።', 'Department activated with evidence reference.'));
@@ -161,6 +161,7 @@ onMounted(load);
         <form class="organization-page__form" @submit.prevent="submitDepartment">
           <label><span>{{ label('የክፍል ዝርዝር ኮድ', 'Catalogue entry') }}</span><select v-model="departmentDraft.catalogue_code" required><option v-for="item in catalogue" :key="item.code" :value="item.code">{{ item.code }} · {{ isAm ? item.name_am : item.name_en }}</option></select></label>
           <label><span>{{ label('የወላጅ ድርጅት ክፍል ID', 'Parent organization unit ID') }}</span><input v-model="departmentDraft.parent_id" type="number" min="1" required /></label>
+          <label><span>{{ label('Legal Entity ID', 'Legal entity ID') }}</span><input v-model="departmentDraft.legal_entity_id" type="number" min="1" required /></label>
           <label><span>{{ label('ምክንያት', 'Reason') }}</span><textarea v-model="departmentDraft.reason" minlength="5" required /></label>
           <button class="organization-page__primary" type="submit" :disabled="saving">{{ label('በጊዜያዊነት ፍጠር', 'Create pending activation') }}</button>
         </form>
