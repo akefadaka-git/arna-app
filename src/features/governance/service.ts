@@ -345,18 +345,14 @@ const DETAIL_COLLECTION_PER_PAGE = 200;
  */
 export async function fetchGovernanceBodyDetail(
   id: number,
+  options: { readonly includeMemberDetails?: boolean } = {},
 ): Promise<GovernanceBodyDetail> {
+  const includeMemberDetails = options.includeMemberDetails === true;
   /*
    * All five reads are issued in parallel. The order of the
    * destructured results matches the order of the array literals.
    */
-  const [
-    body,
-    termsResult,
-    positionsResult,
-    appointmentsResult,
-    membershipsResult,
-  ] = await Promise.all([
+  const [body, termsResult, positionsResult] = await Promise.all([
     governanceApi.getGovernanceBody(id),
     governanceApi.listGovernanceTerms(id, {
       per_page: DETAIL_COLLECTION_PER_PAGE,
@@ -364,13 +360,21 @@ export async function fetchGovernanceBodyDetail(
     governanceApi.listGovernancePositions(id, {
       per_page: DETAIL_COLLECTION_PER_PAGE,
     }),
-    governanceApi.listGovernanceAppointments(id, {
-      per_page: DETAIL_COLLECTION_PER_PAGE,
-    }),
-    governanceApi.listGovernanceMemberships(id, {
-      per_page: DETAIL_COLLECTION_PER_PAGE,
-    }),
   ]);
+
+  // Officer appointments and the member roster are sensitive identity
+  // collections. Do not request them unless the caller has the dedicated
+  // governance.member.view permission; the API independently enforces it.
+  const [appointmentsResult, membershipsResult] = includeMemberDetails
+    ? await Promise.all([
+        governanceApi.listGovernanceAppointments(id, {
+          per_page: DETAIL_COLLECTION_PER_PAGE,
+        }),
+        governanceApi.listGovernanceMemberships(id, {
+          per_page: DETAIL_COLLECTION_PER_PAGE,
+        }),
+      ])
+    : [{ items: [] as GovernanceAppointment[] }, { items: [] as GovernanceMembership[] }];
 
   /*
    * Current term: the first term whose computed `is_current` boolean
