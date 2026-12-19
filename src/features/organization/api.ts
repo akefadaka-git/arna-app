@@ -131,7 +131,7 @@ export function createProject(payload: {
 }
 
 export const PROJECT_PERMISSION_OPTIONS = [
-  'project.view', 'project.task.view', 'project.task.create', 'project.task.update',
+  'project.view', 'project.team.view', 'project.member.assign', 'project.task.view', 'project.task.create', 'project.task.update',
   'project.task.assign', 'project.milestone.view', 'project.milestone.manage',
   'project.document.view', 'project.document.upload', 'project.risk.view',
   'project.risk.manage', 'project.budget.view', 'project.cost.record',
