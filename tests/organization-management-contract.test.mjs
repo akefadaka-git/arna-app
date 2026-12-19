@@ -9,8 +9,8 @@ const view = read('src/features/organization/OrganizationManagementView.vue');
 const api = read('src/features/organization/api.ts');
 
 test('Organization Management is a Workspace route gated by workforce authorization', () => {
-  assert.match(route, /path: 'organization-management'[\s\S]*?OrganizationManagementView\.vue[\s\S]*?permission: 'organization\.employee\.view'/);
-  assert.match(navigation, /id: 'organization-management'[\s\S]*?to: '\/organization-management'[\s\S]*?permission: 'organization\.employee\.view'/);
+  assert.match(route, /path: 'organization-management'[\s\S]*?OrganizationManagementView\.vue[\s\S]*?permission: 'organization\.management\.access'/);
+  assert.match(navigation, /id: 'organization-management'[\s\S]*?to: '\/organization-management'[\s\S]*?permission: 'organization\.management\.access'/);
   assert.doesNotMatch(route.match(/path: 'organization-management'[\s\S]*?\n      },/)?.[0] ?? '', /app\.admin\.access|app\.finance\.access/);
 });
 
