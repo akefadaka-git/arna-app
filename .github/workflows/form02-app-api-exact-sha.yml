@@ -36,7 +36,7 @@ jobs:
           test "$API_REF" = "a3/integrated-role-assignment-lifecycle-20261219"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
-          test "$API_SHA" = "a9c38d838025332c393ec3d9b160f1572aa66d20"
+          test "$API_SHA" = "073273b793808e69cdf7e4d56792645fb265155b"
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App PR head SHA: $APP_SHA"
