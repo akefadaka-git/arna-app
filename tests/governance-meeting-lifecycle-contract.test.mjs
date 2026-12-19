@@ -13,6 +13,8 @@ test('meeting API exposes versioned lifecycle transitions against canonical endp
     assert.ok(view.includes("transition('" + action + "')"));
   }
   assert.ok(api.includes('expected_version: expectedVersion'));
+  assert.ok(api.includes("'Idempotency-Key'"));
+  assert.ok(api.includes('meeting:${meetingId}:${action}:${expectedVersion}'));
   assert.ok(api.includes('actual_started_at'));
   assert.ok(api.includes('actual_ended_at'));
   assert.ok(api.includes('adjourned_at'));
@@ -86,4 +88,21 @@ test('meeting creation and lifecycle controls are gated by their dedicated permi
   assert.ok(routes.includes("permission: 'governance.meeting.view'"));
   assert.ok(view.includes("@click=\"transition('start')\""));
   assert.ok(view.includes("@click=\"transition('cancel')\""));
+});
+
+
+const recordEventsApi = readFileSync(new URL('../src/features/governance/record-events-api.ts', import.meta.url), 'utf8');
+
+test('shared governance record-event client exposes read-only meeting history', () => {
+  assert.ok(recordEventsApi.includes('GovernanceRecordEvent'));
+  assert.ok(recordEventsApi.includes('/api/governance/meetings/'));
+  assert.ok(recordEventsApi.includes('/record-events'));
+  assert.ok(recordEventsApi.includes('listGovernanceMeetingRecordEvents'));
+  assert.ok(recordEventsApi.includes('record_version'));
+  assert.ok(recordEventsApi.includes('history_coverage'));
+  assert.ok(recordEventsApi.includes('complete_history: false'));
+  assert.ok(recordEventsApi.includes('getWithMeta'));
+  assert.ok(recordEventsApi.includes('event_type'));
+  assert.ok(!recordEventsApi.includes('api.post'));
+  assert.ok(!recordEventsApi.includes('api.patch'));
 });
