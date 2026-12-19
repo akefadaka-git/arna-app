@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import {
-  PROJECT_PERMISSION_OPTIONS, activateDepartment, addProjectMember, assignDepartmentRole, endProjectMember, getProject,
+  PROJECT_PERMISSION_OPTIONS, activateDepartment, addProjectMember, assignDepartmentRole, assignExecutiveScope, endProjectMember, getProject,
   createDepartment, createProject, listDepartmentCatalogue, listDepartments, listProjects,
   transferEmployee, type DepartmentCatalogueEntry, type OrganizationDepartment, type OrganizationProject,
 } from './api';
@@ -20,13 +20,16 @@ const departments = ref<readonly OrganizationDepartment[]>([]);
 const projects = ref<readonly OrganizationProject[]>([]);
 const projectDetail = ref<OrganizationProject | null>(null);
 const teamEndReason = ref('');
-const canCreateDepartment = computed(() => auth.hasPermission('organization.department.create'));
-const canActivateDepartment = computed(() => auth.hasPermission('organization.department.activate'));
-const canAssignLeadership = computed(() => auth.hasPermission('organization.department.leadership.manage'));
-const canTransfer = computed(() => auth.hasPermission('organization.employee.transfer'));
-const canCreateProject = computed(() => auth.hasPermission('organization.project.create'));
-const canAssignProjectTeam = computed(() => auth.hasPermission('organization.project.member.assign'));
+const hasExecutiveProfile = computed(() => auth.hasRole('ceo') || auth.hasRole('coo'));
+const canAssignExecutiveScope = computed(() => auth.hasPermission('organization.assignment.manage'));
+const canCreateDepartment = computed(() => auth.hasPermission('organization.department.create') || hasExecutiveProfile.value);
+const canActivateDepartment = computed(() => auth.hasPermission('organization.department.activate') || hasExecutiveProfile.value);
+const canAssignLeadership = computed(() => auth.hasPermission('organization.department.leadership.manage') || hasExecutiveProfile.value);
+const canTransfer = computed(() => auth.hasPermission('organization.employee.transfer') || hasExecutiveProfile.value);
+const canCreateProject = computed(() => auth.hasPermission('organization.project.create') || hasExecutiveProfile.value);
+const canAssignProjectTeam = computed(() => auth.hasPermission('organization.project.member.assign') || hasExecutiveProfile.value);
 
+const executiveDraft = ref({ person_id: '', executive_role: 'coo' as 'ceo' | 'coo', organization_unit_id: '', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
 const departmentDraft = ref({ catalogue_code: '01', parent_id: '', reason: '' });
 const activationDraft = ref({ department_id: '', legal_entity_id: '', evidence_reference: '', reason: '' });
 const leadershipDraft = ref({ department_id: '', person_id: '', assignment_type: 'department_head' as 'department_head' | 'department_coordinator', starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
@@ -61,6 +64,10 @@ async function run(action: () => Promise<unknown>, successMessage: string): Prom
   try { await action(); notice.value = successMessage; await load(); }
   catch { error.value = label('ለውጡን ማስቀመጥ አልተቻለም። የግዴታ መስኮችን፣ የሥልጣን ወሰንንና የማጽደቅ ሁኔታን ያረጋግጡ።', 'The change was rejected. Check required fields, authority scope and lifecycle state.'); }
   finally { saving.value = false; }
+}
+
+function submitExecutiveScope(): Promise<void> {
+  return run(() => assignExecutiveScope({ person_id: Number(executiveDraft.value.person_id), executive_role: executiveDraft.value.executive_role, organization_unit_id: Number(executiveDraft.value.organization_unit_id), starts_on: executiveDraft.value.starts_on, ends_on: executiveDraft.value.ends_on || null, reason: executiveDraft.value.reason }), label('የCEO/COO የሥልጣን ወሰን ተመዝግቧል።', 'Executive scope appointment recorded.'));
 }
 
 function submitDepartment(): Promise<void> {
@@ -135,6 +142,20 @@ onMounted(load);
     </section>
 
     <section class="organization-page__grid">
+      <article v-if="canAssignExecutiveScope" class="organization-page__panel">
+        <h2>{{ label('የCEO / COO የሥልጣን ወሰን መመደብ', 'Assign CEO / COO executive scope') }}</h2>
+        <p>{{ label('ይህን ምደባ የቴናንት አስተዳዳሪ ብቻ ያደርጋል፤ ሥልጣኑ በተመረጠው ድርጅታዊ ክፍልና በቀን ወሰን ብቻ ይሰራል።', 'Only a tenant administrator can issue this appointment. Authority is limited to the selected organization unit and dates.') }}</p>
+        <form class="organization-page__form" @submit.prevent="submitExecutiveScope">
+          <label><span>{{ label('Person ID', 'Person ID') }}</span><input v-model="executiveDraft.person_id" type="number" min="1" required /></label>
+          <label><span>{{ label('የሥራ መደብ', 'Executive profile') }}</span><select v-model="executiveDraft.executive_role"><option value="ceo">CEO</option><option value="coo">COO</option></select></label>
+          <label><span>{{ label('የሥልጣን ወሰን ድርጅት ID', 'Organization scope unit ID') }}</span><input v-model="executiveDraft.organization_unit_id" type="number" min="1" required /></label>
+          <label><span>{{ label('የሚጀምርበት ቀን', 'Start date') }}</span><input v-model="executiveDraft.starts_on" type="date" required /></label>
+          <label><span>{{ label('የሚያበቃበት ቀን', 'End date') }}</span><input v-model="executiveDraft.ends_on" type="date" /></label>
+          <label><span>{{ label('ምክንያት / የሹመት ማጣቀሻ', 'Reason / appointment reference') }}</span><textarea v-model="executiveDraft.reason" minlength="5" required /></label>
+          <button class="organization-page__primary" type="submit" :disabled="saving">{{ label('የሥልጣን ወሰን መድብ', 'Assign executive scope') }}</button>
+        </form>
+      </article>
+
       <article v-if="canCreateDepartment" class="organization-page__panel">
         <h2>{{ label('አዲስ ክፍል መፍጠር', 'Create department') }}</h2>
         <form class="organization-page__form" @submit.prevent="submitDepartment">
