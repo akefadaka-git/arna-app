@@ -198,7 +198,7 @@ export type { GovernanceBodyDetailViewLabels } from './labels';
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
@@ -218,6 +218,7 @@ import type {
   GovernancePosition,
 } from '@/features/governance/api';
 import type { GovernanceBodyDetailViewLabels } from '@/features/governance/labels';
+import { useAuthStore } from '@/stores/auth';
 
 interface Props {
   /**
@@ -232,6 +233,8 @@ const props = defineProps<Props>();
 // Router
 // -----------------------------------------------------------------------------
 const route = useRoute();
+const auth = useAuthStore();
+const canViewMemberDetails = computed(() => auth.hasPermission('governance.member.view'));
 
 // -----------------------------------------------------------------------------
 // Route id
@@ -302,7 +305,7 @@ async function load(): Promise<void> {
   notFound.value = false;
 
   try {
-    detail.value = await fetchGovernanceBodyDetail(id);
+    detail.value = await fetchGovernanceBodyDetail(id, { includeMemberDetails: canViewMemberDetails.value });
   } catch (err) {
     if (isNotFoundError(err)) {
       notFound.value = true;
@@ -319,6 +322,16 @@ async function load(): Promise<void> {
 
 onMounted(() => {
   void load();
+});
+
+// Clear tenant/user-specific data and reload whenever the identity, tenant,
+// route body or member-directory permission changes. This prevents a prior
+// privileged session's roster from remaining in component memory.
+watch([routeId, auth.userId, auth.defaultTenantId, canViewMemberDetails], () => {
+  detail.value = null;
+  loadError.value = null;
+  notFound.value = false;
+  if (routeId.value !== null) void load();
 });
 
 // -----------------------------------------------------------------------------
@@ -767,7 +780,7 @@ function bodyStatusLabel(isActive: boolean): string {
       <!-- ============================================================
            Officers card
            ============================================================ -->
-      <Card data-testid="governance-body-detail-view-officers">
+      <Card v-if="canViewMemberDetails" data-testid="governance-body-detail-view-officers">
         <template #header>
           <h2 class="governance-body-detail-view__section-title">
             {{ labels.officersSectionTitle }}
@@ -808,7 +821,7 @@ function bodyStatusLabel(isActive: boolean): string {
       <!-- ============================================================
            Roster card
            ============================================================ -->
-      <Card data-testid="governance-body-detail-view-roster">
+      <Card v-if="canViewMemberDetails" data-testid="governance-body-detail-view-roster">
         <template #header>
           <h2 class="governance-body-detail-view__section-title">
             {{ labels.rosterSectionTitle }}
