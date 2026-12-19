@@ -33,7 +33,6 @@ const projectDraft = ref({ owning_department_id: '', code: '', title: '', purpos
 const teamDraft = ref({ project_id: '', person_id: '', member_role: 'member' as 'manager' | 'coordinator' | 'member' | 'observer', permission_slugs: ['project.view'] as string[], starts_on: new Date().toISOString().slice(0, 10), ends_on: '', reason: '' });
 
 const departmentOptions = computed(() => departments.value.filter((item) => item.status === 'active'));
-const selectedProject = computed(() => projects.value.find((item) => String(item.id) === teamDraft.value.project_id));
 
 function label(am: string, en: string): string { return isAm.value ? am : en; }
 function parseOptionalNumber(value: string): number | null { return value.trim() ? Number(value) : null; }
