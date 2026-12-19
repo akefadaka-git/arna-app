@@ -170,7 +170,7 @@
  *     consume.
  *
  *   · One composite fetcher — `fetchGovernanceBodyDetail(id)` — that
- *     fans out to all five body-scoped reads and returns a stable,
+ *     fetches structural reads and, when authorized, member-detail reads; it returns a stable,
  *     filtered detail shape for the detail view.
  *
  * -----------------------------------------------------------------------------
@@ -332,7 +332,8 @@ const DETAIL_COLLECTION_PER_PAGE = 200;
  * Fetch a governance body's full detail: identity, current term,
  * defined positions, active appointments, and active memberships.
  *
- * Fans out to all five body-scoped endpoints in parallel. If any
+ * Fetches body, terms and positions in parallel; appointments and memberships
+ * are requested only when `includeMemberDetails` is true. If any authorized read
  * one rejects, the composite rejects with the first failure — the
  * all-or-nothing semantic the wallet composite fetcher uses.
  *
@@ -349,7 +350,8 @@ export async function fetchGovernanceBodyDetail(
 ): Promise<GovernanceBodyDetail> {
   const includeMemberDetails = options.includeMemberDetails === true;
   /*
-   * All five reads are issued in parallel. The order of the
+   * Core structural reads are issued in parallel; the two sensitive identity
+   * reads are added only for authorized viewers. The order of the
    * destructured results matches the order of the array literals.
    */
   const [body, termsResult, positionsResult] = await Promise.all([
