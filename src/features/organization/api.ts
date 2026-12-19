@@ -19,6 +19,16 @@ export interface OrganizationDepartment {
   readonly parent_id: number | null;
 }
 
+export interface OrganizationEmployeeAssignment {
+  readonly id: number;
+  readonly person_id: number;
+  readonly assignment_type: string;
+  readonly starts_on: string;
+  readonly ends_on: string | null;
+  readonly status: string;
+  readonly unit: { readonly id: number; readonly name_am: string | null; readonly name_en: string | null; readonly catalogue_code: string | null };
+}
+
 export interface OrganizationProject {
   readonly id: number;
   readonly code: string;
@@ -58,6 +68,11 @@ export function listDepartmentCatalogue(): Promise<readonly DepartmentCatalogueE
 
 export async function listDepartments(): Promise<readonly OrganizationDepartment[]> {
   const page = await api.get<Page<OrganizationDepartment>>('/organization/management/departments');
+  return page.data;
+}
+
+export async function listEmployeeAssignments(): Promise<readonly OrganizationEmployeeAssignment[]> {
+  const page = await api.get<Page<OrganizationEmployeeAssignment>>('/organization/management/employee-assignments');
   return page.data;
 }
 
