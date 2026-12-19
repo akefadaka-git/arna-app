@@ -62,34 +62,43 @@ test('brand lockup exposes the approved emblem, Amharic product name and platfor
   const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
   assert.match(brand, /src="\/logo\.png"/);
   assert.match(brand, /border-radius:\s*50%/);
-  assert.match(brand, /width:\s*56px/);
+  assert.match(brand, /width:\s*44px/);
+  assert.match(brand, /@media \(max-width: 639px\)[\s\S]*width:\s*34px/);
+  assert.match(brand, /@media \(max-width: 359px\)[\s\S]*width:\s*30px/);
   assert.match(brand, /aranaBrandLabels\.applicationShortNameAm/);
   assert.match(brand, /aranaBrandLabels\.applicationNameEn/);
   assert.match(brand, /data-testid="arna-brand-application-name"/);
 });
 
-test('authenticated header uses the compact two-band hierarchy and keeps account dropdowns visible', () => {
+test('authenticated header uses the five-band A–J hierarchy and preserves account actions', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
   const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
   const userMenu = readFileSync('src/layouts/AppShell/UserMenu/UserMenu.vue', 'utf8');
   const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
 
-  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand tagline actions"[\s\S]*"identity nav nav meta"/);
-  assert.match(header, /grid-template-areas:[\s\S]*"brand tagline actions actions"[\s\S]*"identity nav nav meta"/);
-  assert.doesNotMatch(header.slice(header.lastIndexOf('/* NEXUS A3.3:')), /"tagline tagline tagline"[\\s\\S]*"nav nav nav"/);
+  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"[\s\S]*"motif search search"/);
+  assert.match(header, /<slot name="search" \/>/);
+  assert.match(header, /data-testid="app-header-motif"/);
+  assert.match(header, /\.app-header__search\s*\{[^}]*min-height:\s*2\.75rem/s);
   assert.match(header, /\.app-header__actions\s*\{[^}]*overflow:\s*visible;[^}]*min-height:/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?grid-template-areas:[\s\S]*?identity nav nav meta/);
-  assert.match(header, /@media\s*\(min-width:\s*900px\)\s*and\s*\(max-width:\s*1199px\)[\s\S]*?\.app-header__actions\s*\{[^}]*max-width:/s);
+  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?overflow-x:\s*auto/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?app-shell__motto[\s\S]*?display:\s*none/);
+  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?\.app-header__tagline\s*\{[^}]*min-height:/s);
+  assert.doesNotMatch(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?app-shell__motto[\s\S]*?display:\s*none/);
+  assert.match(header, /@media\s*\(max-width:\s*359px\)/);
+  assert.match(header, /@media\s*\(min-width:\s*640px\)/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
+  assert.match(header, /@media\s*\(min-width:\s*1200px\)/);
   assert.match(header, /prefers-reduced-motion:\s*reduce/);
   assert.match(header, /forced-colors:\s*active/);
 
   assert.match(shellLayout, /Africa\/Addis_Ababa/);
   assert.match(shellLayout, /data-testid="app-header-addis-clock"/);
   assert.match(shellLayout, /<template #meta>/);
+  assert.match(shellLayout, /<template #tagline>/);
+  assert.match(shellLayout, /<template #search>/);
+  assert.match(shellLayout, /<template #nav>/);
   assert.match(shellLayout, /mode="search"/);
   assert.match(shellLayout, /:compact="false"/);
   assert.match(shellLayout, /app-shell__header-tooltip--tenant/);
