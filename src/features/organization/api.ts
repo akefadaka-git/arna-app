@@ -32,6 +32,17 @@ export interface OrganizationProject {
   readonly status: string;
   readonly budget_amount: string | null;
   readonly currency_code: string | null;
+  readonly members?: readonly ProjectTeamMember[];
+}
+
+export interface ProjectTeamMember {
+  readonly id: number;
+  readonly person_id: number;
+  readonly member_role: string;
+  readonly permission_slugs: readonly string[];
+  readonly starts_on: string;
+  readonly ends_on: string | null;
+  readonly status: string;
 }
 
 interface Page<T> {
@@ -80,6 +91,14 @@ export function transferEmployee(payload: {
   return api.post('/organization/management/employee-transfers', payload);
 }
 
+export function getProject(id: number): Promise<OrganizationProject> {
+  return api.get<OrganizationProject>(`/organization/management/projects/${id}`);
+}
+
+export function endProjectMember(projectId: number, memberId: number, reason: string): Promise<unknown> {
+  return api.post(`/organization/management/projects/${projectId}/members/${memberId}/end`, { reason });
+}
+
 export function createProject(payload: {
   owning_department_id: number; code: string; title: string; purpose?: string;
   sponsor_person_id?: number | null; manager_person_id: number; coordinator_person_id?: number | null;
@@ -97,7 +116,7 @@ export const PROJECT_PERMISSION_OPTIONS = [
 ] as const;
 
 export function addProjectMember(id: number, payload: {
-  person_id: number; member_role: 'manager' | 'coordinator' | 'member' | 'observer';
+  person_id: number; member_role: 'coordinator' | 'member' | 'observer';
   permission_slugs: readonly string[]; starts_on: string; ends_on?: string | null; reason: string;
 }): Promise<unknown> {
   return api.post(`/organization/management/projects/${id}/members`, payload);
