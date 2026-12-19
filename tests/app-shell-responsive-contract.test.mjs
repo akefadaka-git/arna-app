@@ -80,7 +80,7 @@ test('authenticated header uses the five-band A–J hierarchy and preserves acco
   assert.match(header, /<slot name="search" \/>/);
   assert.match(header, /data-testid="app-header-motif"/);
   assert.match(header, /\.app-header__search\s*\{[^}]*min-height:\s*2\.75rem/s);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*overflow:\s*visible;[^}]*min-height:/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*min-height:[^}]*overflow:\s*visible/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
   assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?overflow-x:\s*auto/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
