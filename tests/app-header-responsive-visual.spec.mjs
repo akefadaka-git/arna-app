@@ -15,7 +15,7 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.stack || error.message));
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(\`\${baseUrl}?surface=workspace\`);
+  await page.goto(baseUrl + '?surface=workspace');
 
   const output = 'artifacts/app-header-review';
   mkdirSync(output, { recursive: true });
@@ -70,25 +70,25 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
       await expect(brand).toBeVisible();
       await expect(search).toBeVisible();
       await expect(symbol).toBeVisible();
-      expect(geometry.document, \`\${locale} horizontal page overflow at \${viewport.width}px\`).toBeLessThanOrEqual(geometry.viewport + 1);
-      expect(geometry.brandLabel.width, \`\${locale} brand label missing at \${viewport.width}px\`).toBeGreaterThan(0);
-      expect(geometry.brandLabel.left, \`\${locale} brand label clipped at its start: \${JSON.stringify(geometry)}\`).toBeGreaterThanOrEqual(geometry.brandClip.left - 1);
-      expect(geometry.brandLabel.right, \`\${locale} brand label clipped at its end: \${JSON.stringify(geometry)}\`).toBeLessThanOrEqual(geometry.brandClip.right + 1);
-      expect(geometry.symbol.right, \`\${locale} emblem clipped at \${viewport.width}px: \${JSON.stringify(geometry)}\`).toBeLessThanOrEqual(geometry.brandClip.right + 1);
-      expect(geometry.actions.left, \`\${locale} action rail starts outside viewport at \${viewport.width}px\`).toBeGreaterThanOrEqual(-1);
-      expect(geometry.actions.right, \`\${locale} action rail ends outside viewport at \${viewport.width}px\`).toBeLessThanOrEqual(geometry.viewport + 1);
+      expect(geometry.document, locale + ' horizontal page overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
+      expect(geometry.brandLabel.width, locale + ' brand label missing at ' + viewport.width + 'px').toBeGreaterThan(0);
+      expect(geometry.brandLabel.left, locale + ' brand label clipped at its start: ' + JSON.stringify(geometry)).toBeGreaterThanOrEqual(geometry.brandClip.left - 1);
+      expect(geometry.brandLabel.right, locale + ' brand label clipped at its end: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
+      expect(geometry.symbol.right, locale + ' emblem clipped at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
+      expect(geometry.actions.left, locale + ' action rail starts outside viewport at ' + viewport.width + 'px').toBeGreaterThanOrEqual(-1);
+      expect(geometry.actions.right, locale + ' action rail ends outside viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
       if (geometry.actions.scrollWidth > geometry.actions.clientWidth + 1) {
-        expect(['auto', 'scroll'], \`\${locale} action rail overflows without a scroll affordance at \${viewport.width}px\`).toContain(geometry.actions.overflowX);
+        expect(['auto', 'scroll'], locale + ' action rail overflows without a scroll affordance at ' + viewport.width + 'px').toContain(geometry.actions.overflowX);
       }
       const horizontalOverlap = Math.min(geometry.brand.right, geometry.search.right) - Math.max(geometry.brand.left, geometry.search.left);
       const verticalOverlap = Math.min(geometry.brand.bottom, geometry.search.bottom) - Math.max(geometry.brand.top, geometry.search.top);
-      expect(horizontalOverlap > 0 && verticalOverlap > 0, \`\${locale} brand/search overlap at \${viewport.width}px: \${JSON.stringify(geometry)}\`).toBe(false);
+      expect(horizontalOverlap > 0 && verticalOverlap > 0, locale + ' brand/search overlap at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBe(false);
 
-      await page.screenshot({ path: \`\${output}/header-\${locale}-\${viewport.label}-\${viewport.width}.png\`, fullPage: false });
+      await page.screenshot({ path: output + '/header-' + locale + '-' + viewport.label + '-' + viewport.width + '.png', fullPage: false });
       await search.click();
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
-      await page.screenshot({ path: \`\${output}/search-\${locale}-\${viewport.label}-\${viewport.width}.png\`, fullPage: false });
+      await page.screenshot({ path: output + '/search-' + locale + '-' + viewport.label + '-' + viewport.width + '.png', fullPage: false });
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
     }
