@@ -188,7 +188,7 @@ for (const surface of surfaces) {
       if (actionLayout.clusterScrollWidth > actionLayout.clusterClientWidth + 1) {
         expect(['auto', 'scroll'], surface.label + ' narrow action rail must remain horizontally scrollable').toContain(actionLayout.clusterOverflowX);
       }
-      const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
+      const expectedActionWrap = 'nowrap';
       expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
       expect(actionLayout.overflowX, surface.label + ' account and tenant dropdowns must not be clipped').toBe('visible');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);
