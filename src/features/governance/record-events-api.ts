@@ -29,6 +29,6 @@ export function listGovernanceMeetingRecordEvents(
   }
 
   return api.get<readonly GovernanceRecordEvent[]>(
-    \`/api/governance/meetings/\${meetingId}/record-events\`,
+    '/api/governance/meetings/' + meetingId + '/record-events',
   );
 }
