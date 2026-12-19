@@ -411,6 +411,7 @@ export type {
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 import { useTenantStore } from '@/stores/tenant';
 import { useAuthStore } from '@/stores/auth';
 import { useLauncherStore } from '@/stores/launcher';
@@ -440,6 +441,7 @@ import AppFooter from '@/layouts/AppShell/AppFooter';
 import AranaFooterContent from '@/layouts/AppShell/AranaFooterContent';
 import AppMobileDrawer from '@/layouts/AppShell/AppMobileDrawer';
 import PlatformAccessLinks from '@/layouts/AppShell/PlatformAccessLinks.vue';
+import BaseIcon from '@/components/primitives/BaseIcon';
 import { aranaBrandLabels } from '@/router/shell-labels';
 
 interface Props {
@@ -563,6 +565,8 @@ const tenantStore = useTenantStore();
 const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const { t } = useAppTranslations();
+const router = useRouter();
+const hasCommunicationsRoute = computed(() => router.hasRoute('communications'));
 const launcherStore = useLauncherStore();
 const {
   ensureLoaded: ensurePlatformApplicationsLoaded,
@@ -743,15 +747,16 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #tagline>
-        <div class="app-shell__tagline-row">
-          <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
-          <AppHeaderNavigation
-            :items="navItems"
-            :applications="launcherStore.applications"
-            :application-catalogue-state="applicationCatalogueState"
-            mode="search"
-          />
-        </div>
+        <span class="app-shell__motto">{{ aranaBrandLabels.tagline[localeStore.locale] }}</span>
+      </template>
+
+      <template #search>
+        <AppHeaderNavigation
+          :items="navItems"
+          :applications="launcherStore.applications"
+          :application-catalogue-state="applicationCatalogueState"
+          mode="search"
+        />
       </template>
 
       <template #nav>
@@ -771,6 +776,22 @@ function onMaintenanceDismiss(): void {
             :labels="labels.notificationsBell"
             @open="onNotificationsOpen"
           />
+        </span>
+
+        <span
+          v-if="hasCommunicationsRoute"
+          class="app-shell__header-tooltip"
+          :data-tooltip="t('shell.communications')"
+        >
+          <RouterLink
+            class="app-shell__communications-link"
+            :to="{ name: 'communications' }"
+            :aria-label="t('shell.communications')"
+            :title="t('shell.communications')"
+            data-testid="app-header-communications-link"
+          >
+            <BaseIcon name="message-square" size="md" />
+          </RouterLink>
         </span>
 
         <span
