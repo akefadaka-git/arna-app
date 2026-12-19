@@ -21,14 +21,29 @@ export interface GovernanceRecordEvent {
   readonly occurred_at: string;
 }
 
-export function listGovernanceMeetingRecordEvents(
+export interface GovernanceRecordEventHistory {
+  readonly items: readonly GovernanceRecordEvent[];
+  readonly meta: {
+    readonly history_coverage: 'incremental_since_a3_1';
+    readonly complete_history: false;
+    readonly limit: number;
+  };
+}
+
+export async function listGovernanceMeetingRecordEvents(
   meetingId: number,
-): Promise<readonly GovernanceRecordEvent[]> {
+): Promise<GovernanceRecordEventHistory> {
   if (!Number.isInteger(meetingId) || meetingId < 1) {
     throw new TypeError('A valid Governance meeting ID is required.');
   }
 
-  return api.get<readonly GovernanceRecordEvent[]>(
+  const response = await api.getWithMeta<readonly GovernanceRecordEvent[]>(
     '/api/governance/meetings/' + meetingId + '/record-events',
+    {},
   );
+
+  return {
+    items: response.data,
+    meta: response.meta as GovernanceRecordEventHistory['meta'],
+  };
 }
