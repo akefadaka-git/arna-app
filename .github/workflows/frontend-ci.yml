@@ -79,6 +79,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Verify notification route, tenant and locale security contracts
         run: npm run test:notifications-locale-contract
+      - name: Verify Communications Hub role routes and conversation client contracts
+        run: npm run test:communications-hub-contract
       - name: Verify shared Amharic and English localization foundation
         run: npm run test:localization-foundation-contract
       - name: Generate five-platform Amharic string candidate inventory
