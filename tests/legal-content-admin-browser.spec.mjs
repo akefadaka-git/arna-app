@@ -69,7 +69,7 @@ async function mountLegalContent(page) {
       lifecycle = 'rejected';
       return respond({ lifecycle_state: lifecycle });
     }
-    if (path === '/api/admin/legal-content/41/evidence' && method === 'POST') {
+    if (path === '/api/admin/legal-content/41/evidence-links' && method === 'POST') {
       links = [evidenceLink];
       return respond(evidenceLink, 201);
     }
@@ -137,7 +137,7 @@ test.describe('ARNA Legal Content Admin browser acceptance', () => {
     await evidence.getByLabel('Evidence kind').fill('supporting_instrument');
     await evidence.getByLabel('Description').fill('Verified source record');
     await evidence.getByRole('button', { name: 'የማይለወጥ ማስረጃ አገናኝ' }).click();
-    await expect.poll(() => calls.some((call) => call.path.endsWith('/evidence'))).toBe(true);
+    await expect.poll(() => calls.some((call) => call.path.endsWith('/evidence-links'))).toBe(true);
 
     await page.getByTestId('legal-compliance-section-navigation').getByRole('button', { name: 'ስሪትና ማህደር' }).click();
     await expect(page.getByTestId('legal-compliance-version-archive')).toContainText('version_created');
