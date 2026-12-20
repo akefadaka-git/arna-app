@@ -45,9 +45,11 @@ test('pinned API exposes matching route methods, controller actions and permissi
   assert.match(legalRoutes, /tenant\.membership/);
   assert.match(legalRoutes, /auth\.permission:app\.admin\.access/);
   for (const item of cases) {
-    const escapedPath = item.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const route = new RegExp(`Route::${item.method}\\('${escapedPath}',\\s*\\[\\$controller, '${item.controller}'\\]\\)[^\\n]*auth\\.permission:${item.permission.replaceAll('.', '\\.')}`);
-    assert.match(legalRoutes, route, `Pinned API route or permission mismatch: ${item.method.toUpperCase()} ${item.path}`);
+    const routeLine = legalRoutes.split('\n').find((line) =>
+      line.includes(`Route::${item.method}('${item.path}', [$controller, '${item.controller}'])`),
+    );
+    assert.ok(routeLine, `Pinned API route missing: ${item.method.toUpperCase()} ${item.path}`);
+    assert.ok(routeLine.includes(`auth.permission:${item.permission}`), `Route permission mismatch: ${item.method.toUpperCase()} ${item.path}`);
     assert.ok(permissionCatalogue.includes(`'slug' => '${item.permission}'`), `Permission catalogue missing ${item.permission}`);
   }
 });
