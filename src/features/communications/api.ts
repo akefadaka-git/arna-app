@@ -72,3 +72,75 @@ export function markNotificationRead(id: string): Promise<{ id: string; is_read:
 export function markAllNotificationsRead(): Promise<{ updated: number; unread_count: number }> {
   return api.post<{ updated: number; unread_count: number }>('/api/notifications/read-all');
 }
+
+export interface ConversationParticipant {
+  readonly id: number;
+  readonly first_name_am: string | null;
+  readonly first_name_en: string | null;
+}
+
+export interface ConversationMessage {
+  readonly id: string;
+  readonly sender_id: number;
+  readonly first_name_am?: string | null;
+  readonly first_name_en?: string | null;
+  readonly body: string;
+  readonly created_at: string;
+}
+
+export interface ConversationSummary {
+  readonly id: string;
+  readonly kind: 'direct' | 'group';
+  readonly title: string | null;
+  readonly participants: readonly ConversationParticipant[];
+  readonly last_message: ConversationMessage | null;
+  readonly unread_count: number;
+  readonly last_message_at: string | null;
+}
+
+export interface ConversationInbox {
+  readonly can_create_conversation: boolean;
+  readonly items: readonly ConversationSummary[];
+  readonly pagination: { readonly page: number; readonly per_page: number; readonly total: number };
+}
+
+export interface ConversationDetail {
+  readonly can_send_messages: boolean;
+  readonly can_manage_participants: boolean;
+  readonly conversation: { readonly id: string; readonly kind: 'direct' | 'group'; readonly title: string | null };
+  readonly participants: readonly ConversationParticipant[];
+  readonly messages: readonly ConversationMessage[];
+  readonly pagination: { readonly page: number; readonly per_page: number; readonly total: number };
+}
+
+export function listConversations(): Promise<ConversationInbox> {
+  return api.get<ConversationInbox>('/api/conversations');
+}
+
+export function getConversation(id: string): Promise<ConversationDetail> {
+  return api.get<ConversationDetail>(`/api/conversations/${encodeURIComponent(id)}`);
+}
+
+export function createConversation(input: {
+  kind: 'direct' | 'group';
+  title?: string;
+  participant_ids: number[];
+}): Promise<{ id: string; kind: 'direct' | 'group' }> {
+  return api.post<{ id: string; kind: 'direct' | 'group' }>('/api/conversations', input);
+}
+
+export function sendConversationMessage(id: string, body: string): Promise<ConversationMessage> {
+  return api.post<ConversationMessage>(`/api/conversations/${encodeURIComponent(id)}/messages`, { body });
+}
+
+export function markConversationRead(id: string): Promise<{ read: boolean }> {
+  return api.post<{ read: boolean }>(`/api/conversations/${encodeURIComponent(id)}/read`);
+}
+
+export function addConversationParticipants(id: string, participantIds: number[]): Promise<{ added: number }> {
+  return api.post<{ added: number }>(`/api/conversations/${encodeURIComponent(id)}/participants`, { participant_ids: participantIds });
+}
+
+export function leaveConversation(id: string): Promise<{ left: boolean }> {
+  return api.post<{ left: boolean }>(`/api/conversations/${encodeURIComponent(id)}/leave`);
+}
