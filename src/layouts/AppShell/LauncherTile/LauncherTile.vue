@@ -39,13 +39,11 @@ const displayDescription = computed<string>(() => {
   return en !== '' ? en : am;
 });
 const isAvailable = computed<boolean>(
-  () => props.application.is_active && props.application.is_frontend_ready,
+  () => props.application.is_active,
 );
-const unavailableReason = computed<'inactive' | 'frontend-pending' | null>(() => {
-  if (props.application.is_active === false) return 'inactive';
-  if (props.application.is_frontend_ready === false) return 'frontend-pending';
-  return null;
-});
+const unavailableReason = computed<'inactive' | null>(() => (
+  props.application.is_active ? null : 'inactive'
+));
 function iconName(value: string): IconName {
   return value as IconName;
 }
