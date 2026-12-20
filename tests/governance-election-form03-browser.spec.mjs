@@ -78,7 +78,8 @@ test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
     expect(captured.decision.rationale).toContain('Applicable criteria reviewed / የተመረመሩ መስፈርቶች: Review the criteria');
     expect(captured.decision.rationale).toContain('Conflict / recusal declaration / የጥቅም ግጭትና መታቀብ: No conflict declared');
     await expect(page.getByRole('heading', { name: 'የቀድሞ የብቁነት ውሳኔ' })).toBeVisible();
-    await expect(page.getByText('eligible · 2026-12-20T10:00:00Z', { exact: true })).toBeVisible();
+    await expect(page.getByText('የውሳኔ ውጤት · Decision outcome: eligible', { exact: true })).toBeVisible();
+    await expect(page.getByText('የውሳኔ ቀንና ሰዓት · Decision date and time: 2026-12-20T10:00:00Z', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Record committee decision' })).toBeDisabled();
   });
 
