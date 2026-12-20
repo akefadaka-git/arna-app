@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ARNA Form 02 browser acceptance</title></head>
+<body>
+<div id="form02-root"></div>
+<script type="module">
+import { createApp, h } from 'vue';
+import DirectorCandidateApplicationReceiptForm from '/src/features/governance/DirectorCandidateApplicationReceiptForm.vue';
+const params = new URLSearchParams(location.search);
+const language = params.get('lang') === 'am' ? 'am' : 'en';
+const canManageReceipt = params.get('manage') !== 'false';
+const candidate = {
+  id: 301,
+  education_level: 'University degree',
+  work_experience: 'Five years of management experience',
+};
+const nomination = {
+  id: 501,
+  application_number: 'ARNA-EL-41-000501',
+  submitted_at: '2026-12-20T06:00:00Z',
+  nominator_phone: '+251911000202',
+  committee_status: 'pending_receipt',
+  committee_received_at: null,
+  committee_received_by_name: null,
+  committee_signature: null,
+  committee_signed_date: null,
+};
+createApp({
+  render: () => h(DirectorCandidateApplicationReceiptForm, {
+    electionId: 41,
+    candidateName: 'Akefa Daka Gebre',
+    candidate,
+    canManageReceipt,
+    nominatorName: 'Mariam Alemu Tesfa',
+    electionLabel: '2026 Board Election',
+    nomination,
+    language,
+  }),
+}).mount('#form02-root');
+</script>
+</body>
+</html>
