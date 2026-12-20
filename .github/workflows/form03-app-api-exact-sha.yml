@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  API_SHA: b11ad02edb35c79c9fa90e744031cb1f1093dcbb
+  API_SHA: 71098573efc05cbf6d7a89e5eaf13ad87cafc66f
 
 jobs:
   exact-pair:
