@@ -1,47 +1,32 @@
-name: ARNA isolated MySQL browser SSO
+name: ARNA Communications Hub isolated browser acceptance
 
 on:
-  push:
-    branches: [feat/forced-first-login-password-reset]
-    paths:
-      - "tests/auth-sso-mysql-browser.spec.mjs"
-      - "tests/communications-hub-browser.spec.mjs"
-      - ".github/workflows/arna-auth-sso-browser.yml"
   pull_request:
     branches: [main]
     paths:
-      - "tests/auth-sso-mysql-browser.spec.mjs"
-      - "tests/integration/arna-auth-sso-seed.php"
       - "tests/communications-hub-browser.spec.mjs"
+      - "tests/integration/arna-auth-sso-seed.php"
       - "src/features/communications/**"
-      - "tests/integration/arna-auth-sso-proxy.mjs"
+      - "src/router/routes-workspace.ts"
+      - "src/layouts/AppShell/AppShell.vue"
       - "tests/fixtures/auth-login.html"
       - "tests/fixtures/auth-login.js"
-      - "src/features/auth/**"
-      - "src/router/**"
-      - "src/layouts/**"
-      - "src/public-site/**"
-      - "public-entry/**"
-      - "workspace-entry/**"
-      - "admin-entry/**"
-      - "finance-entry/**"
-      - "portal-entry/**"
-      - "vite.config.ts"
-      - "src/core/**"
-      - "src/stores/auth.ts"
+      - "tests/integration/arna-auth-sso-proxy.mjs"
       - "package.json"
       - "package-lock.json"
-      - ".github/workflows/arna-auth-sso-browser.yml"
-      - ".github/workflows/frontend-ci.yml"
   workflow_dispatch:
     inputs:
       target_app_sha:
         description: "Exact App commit SHA to test against the pinned API commit"
-        required: false
+        required: true
         type: string
 
 permissions:
   contents: read
+
+concurrency:
+  group: arna-communications-browser-${{ github.event.pull_request.number || inputs.target_app_sha || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   isolated-mysql-browser-sso:
@@ -189,37 +174,24 @@ jobs:
             -subj "/CN=*.maalearna.com.et" \
             -addext "subjectAltName=DNS:app.maalearna.com.et,DNS:admin.maalearna.com.et,DNS:finance.maalearna.com.et,DNS:portal.maalearna.com.et,DNS:www.maalearna.com.et,DNS:api.maalearna.com.et"
 
-      - name: Build all five production application outputs
+      - name: Build only the Workspace production output required by Communications Hub
         working-directory: app
         env:
           VITE_API_BASE_URL: https://api.maalearna.com.et:8443
-        run: npm run build:all
+        run: npm run build:workspace
 
-      - name: Start five independent production-build preview hosts
+      - name: Start isolated Workspace production-build preview
         working-directory: app
         shell: bash
         run: |
           set -euo pipefail
-          start_preview() {
-            local output="$1"
-            local port="$2"
-            local name="$3"
-            npx vite preview --outDir "$output" --host 127.0.0.1 --port "$port" --strictPort > "$RUNNER_TEMP/arna-$name-preview.log" 2>&1 &
-            echo $! > "$RUNNER_TEMP/arna-$name-preview.pid"
-          }
-          start_preview dist 4180 workspace
-          start_preview dist-admin 4181 admin
-          start_preview dist-finance 4182 finance
-          start_preview dist-portal 4183 portal
-          start_preview dist-public 4184 public
-          for spec in "4180 workspace" "4181 admin" "4182 finance" "4183 portal" "4184 public"; do
-            read -r port name <<< "$spec"
-            for attempt in $(seq 1 60); do
-              if curl --fail --silent "http://127.0.0.1:$port/" >/dev/null; then break; fi
-              sleep 1
-            done
-            curl --fail --silent "http://127.0.0.1:$port/" >/dev/null
+          npx vite preview --outDir dist --host 127.0.0.1 --port 4180 --strictPort > "$RUNNER_TEMP/arna-workspace-preview.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/arna-workspace-preview.pid"
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4180/ >/dev/null; then break; fi
+            sleep 1
           done
+          curl --fail --silent http://127.0.0.1:4180/ >/dev/null
 
       - name: Start test-only login fixture server
         working-directory: app
@@ -255,16 +227,13 @@ jobs:
         env:
           ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
           ARNA_API_ROOT: ${{ github.workspace }}/api
-        run: npx playwright test tests/auth-sso-mysql-browser.spec.mjs
+        run: npx playwright test tests/communications-hub-browser.spec.mjs
 
       - name: Stop isolated services
         if: always()
         shell: bash
         run: |
-          for name in workspace admin finance portal public; do
-            preview_pid="$RUNNER_TEMP/arna-$name-preview.pid"
-            if [ -f "$preview_pid" ]; then kill "$(cat "$preview_pid")" 2>/dev/null || true; fi
-          done
+          if [ -f "$RUNNER_TEMP/arna-workspace-preview.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-workspace-preview.pid")" 2>/dev/null || true; fi
           if [ -f "$RUNNER_TEMP/arna-auth-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-auth-vite.pid")" 2>/dev/null || true; fi
           if [ -f "$RUNNER_TEMP/arna-auth-proxy.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-auth-proxy.pid")" 2>/dev/null || true; fi
           if [ -f "$RUNNER_TEMP/arna-auth-api.pid" ]; then kill "$(cat "$RUNNER_TEMP/arna-auth-api.pid")" 2>/dev/null || true; fi
@@ -279,10 +248,6 @@ jobs:
             ${{ runner.temp }}/arna-auth-vite.log
             ${{ runner.temp }}/arna-auth-proxy.log
             ${{ runner.temp }}/arna-workspace-preview.log
-            ${{ runner.temp }}/arna-admin-preview.log
-            ${{ runner.temp }}/arna-finance-preview.log
-            ${{ runner.temp }}/arna-portal-preview.log
-            ${{ runner.temp }}/arna-public-preview.log
             app/test-results/
           if-no-files-found: warn
           retention-days: 7
