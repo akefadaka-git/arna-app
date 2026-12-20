@@ -25,7 +25,7 @@ test('bilingual snapshots, review, immutable evidence and append-only events use
   assert.match(route, /legalContentApi\.reject/);
   assert.match(route, /legalContentApi\.linkEvidence/);
   assert.match(route, /legalContentApi\.events/);
-  assert.match(api, /\$\{root\}\/\$\{documentId\}\/evidence/);
+  assert.match(api, /\$\{root\}\/\$\{documentId\}\/evidence-links/);
   assert.match(api, /\$\{root\}\/\$\{documentId\}\/events/);
 });
 
