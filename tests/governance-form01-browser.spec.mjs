@@ -63,9 +63,9 @@ test.describe('ARNA Form 01 nomination and consent browser acceptance', () => {
     await page.getByLabel('Type the nominator full name').fill('Mariam');
     await page.getByRole('option').filter({ hasText: 'Mariam Alemu Tesfa' }).click();
     await page.getByLabel('Signature (full name)').nth(0).fill('Mariam Alemu');
-    await page.getByLabel('Date').nth(0).fill('2026-12-20');
+    await page.locator('input[type="date"]').nth(0).fill('2026-12-20');
     await page.getByLabel('Signature (full name)').nth(1).fill('Akefa Daka');
-    await page.getByLabel('Date').nth(1).fill('2026-12-20');
+    await page.locator('input[type="date"]').nth(1).fill('2026-12-20');
     await page.getByRole('button', { name: 'Preview form' }).click();
     await expect(page.getByRole('heading', { name: 'Director Candidate Nomination and Consent Form — Completed form preview' })).toBeVisible();
     await expect(page.getByText('I accept my nomination as a director candidate and confirm that the information in this form is accurate.')).toBeVisible();
