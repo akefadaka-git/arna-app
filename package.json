@@ -90,6 +90,7 @@
     "test:launcher-grid-browser": "playwright test tests/launcher-grid-browser.spec.mjs",
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
+    "test:organization-management-contract": "node --test tests/organization-management-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",

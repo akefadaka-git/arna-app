@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      API_SHA: b319c27f3a995630c042acafbaddd094ac21e98d
+      API_SHA: 073273b793808e69cdf7e4d56792645fb265155b
       APP_SHA: ${{ inputs.target_app_sha || github.event.pull_request.head.sha || github.sha }}
       APP_ENV: testing
       APP_DEBUG: "false"
@@ -94,7 +94,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: akefadaka-git/arna-api
-          ref: b319c27f3a995630c042acafbaddd094ac21e98d
+          ref: 073273b793808e69cdf7e4d56792645fb265155b
           path: api
           persist-credentials: false
 
