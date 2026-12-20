@@ -47,7 +47,7 @@ async function mount(page) {
 test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
   test('loads the candidate, renders the review contract and gates the route by committee permission', async ({ page }) => {
     await mount(page);
-    await expect(page.getByRole('heading', { name: 'የዕጩ ብቁነት ማረጋገጫ ቅጽ' })).toBeVisible();
+    await expect(page.locator('#form03-print').getByRole('heading', { name: 'የዕጩ ብቁነት ማረጋገጫ ቅጽ', exact: true })).toBeVisible();
     await expect(page.getByText('ARNA-EL-41-001')).toBeVisible();
     await expect(page.getByText('ሙሉ ስም የአባት ስም የአያት ስም')).toBeVisible();
     await expect(page.getByText('የተመረመሩ የብቁነት መስፈርቶች')).toBeVisible();
