@@ -22,9 +22,9 @@ test('all authenticated applications receive platform links in the shared shell'
   assert.ok(launcherService.includes("'/api/launcher'"));
 });
 
-test('platform destinations come only from active, ready, authorized launcher records', () => {
+test('platform destinations come only from active, authorized launcher records', () => {
   assert.ok(links.includes('application.is_active'));
-  assert.ok(links.includes('application.is_frontend_ready'));
+  assert.doesNotMatch(links, /is_frontend_ready/);
   assert.ok(links.includes('application.domain'));
   assert.ok(links.includes('resolvePlatformApplicationDestination(application.domain)'));
   assert.ok(destination.includes("host.endsWith('.maalearna.com.et')"));
