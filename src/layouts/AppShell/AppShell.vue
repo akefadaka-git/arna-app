@@ -566,7 +566,7 @@ const authStore = useAuthStore();
 const localeStore = useLocaleStore();
 const { t } = useAppTranslations();
 const router = useRouter();
-const hasCommunicationsRoute = computed(() => router.hasRoute('communications'));
+const hasCommunicationsRoute = computed(() => router.hasRoute('communications') && authStore.hasPermission('notifications.view'));
 const launcherStore = useLauncherStore();
 const {
   ensureLoaded: ensurePlatformApplicationsLoaded,
