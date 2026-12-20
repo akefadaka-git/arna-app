@@ -11,6 +11,7 @@ const isAmharic = computed(() => localeStore.locale === 'am');
 const documents = ref<readonly LegalContentDocument[]>([]);
 const selectedId = ref<number | null>(null);
 const detail = ref<LegalContentDocumentDetail | null>(null);
+const lifecycleEvents = ref<readonly Record<string, unknown>[]>([]);
 const activeSection = ref<Section>('library');
 const loading = ref(true);
 const saving = ref(false);
@@ -93,7 +94,9 @@ async function loadDocuments(): Promise<void> {
 
 async function loadDetail(id: number): Promise<void> {
   selectedId.value = id;
-  detail.value = await legalContentApi.get(id);
+  const [documentDetail, events] = await Promise.all([legalContentApi.get(id), legalContentApi.events(id)]);
+  detail.value = documentDetail;
+  lifecycleEvents.value = events;
 }
 
 async function runAction(action: () => Promise<unknown>, refresh = true): Promise<void> {
@@ -298,7 +301,7 @@ onMounted(loadDocuments);
           </table>
         </Card>
         <Card><template #header><h2>{{ labels.events }}</h2></template>
-          <ol v-if="detail"><li v-for="event in detail.events ?? []" :key="String(event.id)">{{ event.sequence }} · {{ event.event_type }} · {{ event.from_state ?? '—' }} → {{ event.to_state ?? '—' }} · {{ event.occurred_at }}</li></ol>
+          <ol v-if="detail"><li v-for="event in lifecycleEvents" :key="String(event.id)">{{ event.sequence }} · {{ event.event_type }} · {{ event.from_state ?? '—' }} → {{ event.to_state ?? '—' }} · {{ event.occurred_at }}</li></ol>
           <p v-else>{{ labels.noSelection }}</p>
         </Card>
       </section>
