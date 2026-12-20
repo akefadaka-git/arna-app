@@ -130,6 +130,9 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /getNominationFormContext/);
   assert.match(nominationForm, /previewForm/);
   assert.match(nominationForm, /printForm/);
+  assert.match(nominationForm, /printBlankForm/);
+  assert.match(nominationForm, /blank-print-preview/);
+  assert.match(nominationForm, /labels\.printBlank/);
   assert.match(nominationForm, /labels\.print/);
   assert.match(nominationForm, /@media print/);
   assert.match(nominationForm, /window\.print\(\)/);
