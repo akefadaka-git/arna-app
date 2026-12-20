@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ARNA Form 01 browser acceptance</title></head>
+<body>
+<div id="form01-root"></div>
+<script type="module">
+import { createApp, h } from 'vue';
+import DirectorCandidateNominationForm from '/src/features/governance/DirectorCandidateNominationForm.vue';
+const lang = new URLSearchParams(location.search).get('lang') === 'am' ? 'am' : 'en';
+createApp({ render: () => h(DirectorCandidateNominationForm, { electionId: 41, electionLabel: '2026 Board Election', language: lang }) }).mount('#form01-root');
+</script>
+</body>
+</html>
