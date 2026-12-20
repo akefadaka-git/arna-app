@@ -768,6 +768,7 @@ function onMaintenanceDismiss(): void {
         <div class="app-shell__header-action-cluster" data-testid="app-header-action-cluster">
           <slot name="header-actions" />
         <span
+          v-if="authStore.hasPermission('notifications.view')"
           class="app-shell__header-tooltip"
           :data-tooltip="t('shell.tooltip.notifications')"
         >
