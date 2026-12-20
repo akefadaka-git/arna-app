@@ -91,7 +91,7 @@ const results = computed<readonly SearchResult[]>(() => {
       keywords: `${item.id} ${item.label}`,
     }));
   const applications: SearchResult[] = props.applications
-    .filter((application) => application.is_active && application.is_frontend_ready)
+    .filter((application) => application.is_active)
     .flatMap((application) => {
       const href = resolvePlatformApplicationDestination(application.domain);
       if (!href) return [];
