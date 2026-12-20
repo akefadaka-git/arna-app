@@ -1,0 +1,187 @@
+name: ARNA Form 03 App and API exact-SHA acceptance
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/features/governance/**"
+      - "src/router/routes-admin.ts"
+      - "tests/governance-election-form03-browser.spec.mjs"
+      - "tests/fixtures/governance-election-form03-browser.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/form03-app-api-exact-sha.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-form03-pair-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: false
+
+env:
+  API_SHA: e4fcfd07ca922f8b4afaa0b589021c29947df65f
+
+jobs:
+  exact-pair:
+    name: Exact App/API pair — MySQL, browser and print
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: arna_form03_pair_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      APP_ENV: testing
+      APP_DEBUG: "false"
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_DATABASE: arna_form03_pair_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      LOG_CHANNEL: stderr
+    steps:
+      - name: Check out exact App candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: app
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check out pinned exact API candidate
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_SHA }}
+          path: api
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Assert exact App and API SHAs and cross-repository endpoint contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_app="${{ github.event.pull_request.head.sha }}"
+          actual_app="$(git -C app rev-parse HEAD)"
+          actual_api="$(git -C api rev-parse HEAD)"
+          echo "Expected App SHA: $expected_app"
+          echo "Actual App SHA:   $actual_app"
+          echo "Expected API SHA: $API_SHA"
+          echo "Actual API SHA:   $actual_api"
+          test "$actual_app" = "$expected_app"
+          test "$actual_api" = "$API_SHA"
+          grep -Fq '/eligibility-decision' app/src/features/governance/election-api.ts
+          grep -Fq "eligibility-decision" api/arna_core/src/Domains/Governance/Routes/api.php
+          grep -Fq 'function decide(' api/arna_core/src/Domains/Governance/Http/Controllers/GovernanceElectionCandidateController.php
+          grep -Fq 'function decideEligibility(' api/arna_core/src/Domains/Governance/Services/GovernanceElectionCandidateService.php
+          mkdir -p evidence
+          {
+            echo "form=BOARD-FORM-03"
+            echo "app_sha=$actual_app"
+            echo "api_sha=$actual_api"
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+          } > evidence/form03-exact-pair.txt
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, pcntl, ctype, curl, dom, fileinfo, filter, hash, iconv, json, libxml, mbstring, mysqli, openssl, pcre, pdo_mysql, session, tokenizer, xml, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Install locked API dependencies
+        working-directory: api
+        run: |
+          composer validate --no-check-publish
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run fresh API MySQL migrations
+        working-directory: api
+        run: php artisan migrate --force -vvv
+
+      - name: Run focused Form 03 API authorization and persistence tests
+        working-directory: api
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p storage/logs
+          php artisan test --compact \
+            --log-junit=storage/logs/form03-api-junit.xml \
+            --filter='(candidate_consent_and_eligibility_decision|candidate_tenant_access_is_revalidated|form03_http_decision_is_authorized)' \
+            arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionCandidateIntakeTest.php \
+            2>&1 | tee storage/logs/form03-api-tests.txt
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install locked App dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Verify Form 03 App contract
+        working-directory: app
+        run: node --test tests/governance-election-form03-contract.test.mjs
+
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Form 03 Chromium decision and print acceptance
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4184 npx vite --mode workspace --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/form03-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4184/tests/fixtures/governance-election-form03-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4184/tests/fixtures/governance-election-form03-browser.html >/dev/null
+          FORM03_APP_URL=http://127.0.0.1:4184/ npm run test:governance-election-form03-browser
+
+      - name: Verify API migration idempotence
+        if: always()
+        working-directory: api
+        run: |
+          if [[ -f vendor/autoload.php ]]; then
+            php artisan migrate --force -vvv
+            pending="$(php artisan migrate:status --pending --no-ansi | grep -c 'Pending' || true)"
+            test "$pending" -eq 0
+          fi
+
+      - name: Upload exact-pair, JUnit and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-form03-exact-pair-evidence-${{ github.run_id }}
+          path: |
+            evidence/form03-exact-pair.txt
+            api/storage/logs/form03-api-junit.xml
+            api/storage/logs/form03-api-tests.txt
+            api/storage/logs/laravel.log
+            app/test-results/
+            app/playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
