@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>ARNA Form 03 browser acceptance</title></head>
+<body>
+<div id="form03-test-root"></div>
+<script type="module">
+import { createApp, h } from 'vue';
+import { createPinia } from 'pinia';
+import { createRouter, createWebHistory, RouterView } from 'vue-router';
+import DirectorCandidateEligibilityForm from '/src/features/governance/DirectorCandidateEligibilityForm.vue';
+import { useAuthStore } from '/src/stores/auth.ts';
+
+const pinia = createPinia();
+const auth = useAuthStore(pinia);
+const query = new URLSearchParams(location.search);
+const permissions = query.has('no-permissions') ? [] : ['governance.election.view','governance.election.committee.decide'];
+auth.setUser({
+  id: 9103, name: 'Form 03 Browser QA', email: 'form03-browser-qa@example.invalid',
+  locale: 'am', default_tenant_id: 91, roles: ['committee_member'], permissions, tenants: [],
+});
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/admin/elections/:electionId/candidate-eligibility', name: 'admin-election-candidate-eligibility', component: DirectorCandidateEligibilityForm, meta: { permission: 'governance.election.committee.decide' } },
+    { path: '/forbidden', name: 'forbidden', component: { render: () => h('p', { role: 'alert' }, 'Permission denied') } },
+  ],
+});
+router.beforeEach((to) => {
+  const permission = to.meta.permission;
+  if (typeof permission === 'string' && !auth.hasPermission(permission)) return { name: 'forbidden' };
+});
+const app = createApp({ render: () => h(RouterView) });
+app.use(pinia);
+app.use(router);
+await router.push('/admin/elections/41/candidate-eligibility');
+await router.isReady();
+app.mount('#form03-test-root');
+window.__form03Router = router;
+</script>
+</body>
+</html>
