@@ -54,7 +54,7 @@ const form = ref({
 });
 
 const labels = computed(() => props.language === 'am' ? {
-  title: 'የዳይሬክተር ዕጩ ማቅረቢያ ቅጽ',
+  title: 'የዳይሬክተር ዕጩ ማቅረቢያና ስምምነት ቅጽ',
   election: 'የምርጫ ዘመን',
   candidate: '1. የዕጩ መረጃ',
   candidateSearch: 'የዕጩን ሙሉ ስም ይጻፉ',
@@ -89,7 +89,7 @@ const labels = computed(() => props.language === 'am' ? {
   noIdentity: 'የእርስዎ የአክሲዮን መለያ አልተረጋገጠም።',
   signedName: 'እባክዎ ፊርማዎን በሙሉ ስም ያስገቡ።',
 } : {
-  title: 'Director Candidate Nomination Form',
+  title: 'Director Candidate Nomination and Consent Form',
   election: 'Election period',
   candidate: '1. Candidate information',
   candidateSearch: 'Type the candidate full name',
