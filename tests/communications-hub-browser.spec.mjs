@@ -49,13 +49,13 @@ test('Communications Hub supports two-user group messaging, recipient inbox deli
     const message = 'Exact-SHA Communications browser acceptance message';
     await sender.getByPlaceholder('Write a message…').fill(message);
     await sender.getByRole('button', { name: 'Send' }).click();
-    await expect(sender.getByText(message)).toBeVisible();
+    await expect(sender.getByRole('region', { name: 'Conversation messages' }).getByText(message, { exact: true })).toBeVisible();
 
     await signIn(recipient, ids.peer_email, ids.peer_password);
     const thread = recipient.getByRole('button', { name: /Browser acceptance group/ });
     await expect(thread).toBeVisible();
     await thread.click();
-    await expect(recipient.getByText(message)).toBeVisible();
+    await expect(recipient.getByRole('region', { name: 'Conversation messages' }).getByText(message, { exact: true })).toBeVisible();
     await expect(recipient.getByText('New message')).toBeVisible();
     await expect(recipient.getByText(/Unread notifications/)).toBeVisible();
 
