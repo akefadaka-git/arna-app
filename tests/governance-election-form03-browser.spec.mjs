@@ -49,7 +49,7 @@ test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
     await mount(page);
     await expect(page.locator('#form03-print').getByRole('heading', { name: 'የዕጩ ብቁነት ማረጋገጫ ቅጽ', exact: true })).toBeVisible();
     await expect(page.getByText('ARNA-EL-41-001')).toBeVisible();
-    await expect(page.getByText('ሙሉ ስም የአባት ስም የአያት ስም')).toBeVisible();
+    await expect(page.locator('#form03-print').getByText('ሙሉ ስም የአባት ስም የአያት ስም', { exact: true })).toBeVisible();
     await expect(page.getByText('የተመረመሩ የብቁነት መስፈርቶች')).toBeVisible();
     await page.goto(new URL('/tests/fixtures/governance-election-form03-browser.html?no-permissions=1', baseUrl).toString());
     await expect(page.getByRole('alert')).toHaveText('Permission denied');
