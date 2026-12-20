@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARNA Legal Content Admin browser verification</title>
+</head>
+<body>
+  <div id="legal-content-test-root"></div>
+  <script type="module">
+    import { createApp } from 'vue';
+    import { createPinia } from 'pinia';
+    import LegalComplianceRoute from '/src/features/legal-compliance/LegalComplianceRoute.vue';
+    import { useAuthStore } from '/src/stores/auth.ts';
+
+    const pinia = createPinia();
+    const app = createApp(LegalComplianceRoute);
+    app.use(pinia);
+    const auth = useAuthStore(pinia);
+    auth.setUser({
+      id: 9001,
+      name: 'Legal Content Browser QA',
+      email: 'legal-content-qa@example.invalid',
+      locale: 'am',
+      default_tenant_id: 9001,
+      roles: [],
+      permissions: [
+        'legal.content.view', 'legal.content.create', 'legal.content.update',
+        'legal.content.submit', 'legal.content.review', 'legal.content.version',
+        'legal.content.evidence.link', 'legal.content.events.view', 'file.view',
+      ],
+      tenants: [],
+    });
+    app.mount('#legal-content-test-root');
+    window.__legalContentBrowserHarness = app;
+  </script>
+</body>
+</html>
