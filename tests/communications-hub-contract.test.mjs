@@ -16,11 +16,8 @@ test('Communications Hub and announcement routes require their canonical read pe
 });
 
 test('conversation client exposes tenant-scoped list, detail, create, send, membership and read APIs', () => {
-  for (const path of [
-    "'/api/conversations'",
-    "'/api/conversations'",
-    '/api/conversations/\\$\\{encodeURIComponent\\(id\\)\\}',
-  ]) assert.ok(api.includes(path), `missing API path pattern: ${path}`);
+  assert.match(api, /api\\.get<ConversationInbox>\\('\\/api\\/conversations'\\)/);
+  assert.match(api, /api\\.get<ConversationDetail>\\(\\`\\/api\\/conversations\\/\\$\\{encodeURIComponent\\(id\\)\\}\\`\\)/);
   assert.match(api, /sendConversationMessage/);
   assert.match(api, /addConversationParticipants/);
   assert.match(api, /markConversationRead/);
