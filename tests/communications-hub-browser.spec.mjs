@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test.use({ ignoreHTTPSErrors: true });
 
@@ -19,7 +19,7 @@ function fixture(): Record<string, string> {
   return values;
 }
 
-async function signIn(page: Page, email: string, password: string): Promise<void> {
+async function signIn(page, email: string, password: string): Promise<void> {
   await page.goto(workspace+'/tests/fixtures/auth-login.html');
   await page.locator('#login-identifier').fill(email);
   await page.locator('#login-password').fill(password);
@@ -30,7 +30,7 @@ async function signIn(page: Page, email: string, password: string): Promise<void
   await expect(page.getByRole('heading', { name: /Communication Hub/ })).toBeVisible();
 }
 
-test('Communications Hub supports two-user group messaging, recipient inbox delivery and unread state', async ({ browser }: { browser: Browser }) => {
+test('Communications Hub supports two-user group messaging, recipient inbox delivery and unread state', async ({ browser }) => {
   const ids = fixture();
   const senderContext = await browser.newContext({ ignoreHTTPSErrors: true });
   const recipientContext = await browser.newContext({ ignoreHTTPSErrors: true });
