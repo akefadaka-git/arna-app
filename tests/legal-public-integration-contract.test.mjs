@@ -94,7 +94,7 @@ test('API source cannot replace static routes without parity, security and expli
 test('all eight documents require a matching bilingual structural and version set', () => {
   const am = expectedSlugs.map((slug) => parityDocument(slug, 'am'));
   const en = expectedSlugs.map((slug) => parityDocument(slug, 'en'));
-  assert.deepEqual(contract.validateBilingualLegalSet(am, en, expectedSlugs), { valid: true, errors: [] });
+  assert.equal(JSON.stringify(contract.validateBilingualLegalSet(am, en, expectedSlugs)), JSON.stringify({ valid: true, errors: [] }));
 });
 
 test('bilingual parity fails closed for missing translations, manifest drift and section drift', () => {
