@@ -5,7 +5,7 @@
 | Specification ID | ARNA-LEGAL-A1-001 |
 | Version | 1.1 |
 | Stage | A1 — Specification |
-| Status | Revised after A2; pending Owner approval; not frozen |
+| Status | OWNER APPROVED — A1 FROZEN v1.1; A3 planning authorized |
 | Product | Maale Arna Smart System |
 | Company | Maale Arna Share Company |
 | Language policy | Amharic-first; English supported |
@@ -499,7 +499,7 @@ No legal text is amended or approved by this specification. No missing fact is t
 - **A4:** Exact-SHA CI proof, complete logs, JUnit and artifacts; only necessary workflows, no redundant reruns.
 - **A5:** Deployment readiness package. Production/Plesk/migrations remain under the user's control and require separate authorization.
 
-**Current disposition:** A2 is complete. This A1 v1.1 revision incorporates the reuse and authority corrections identified by A2. It remains pending Owner approval and is not frozen. A3 implementation, merge, deployment, migration, production signing-key provisioning and legal-content changes are not authorized.
+**Current disposition:** The Owner approved A1 v1.1 on 2026-12-20. A1 is frozen as the approved product/architecture baseline. A3 planning and implementation preparation are authorized subject to the authority, legal-validation, key-custody and retention gates in this specification. This approval does not authorize production migration, public content cutover, merge, deployment, production signing-key provisioning or legal-content amendments.
 
 
 ## 18. A2 reconciliation record
@@ -515,3 +515,15 @@ The current authority matrix leaves business approver/signer/publisher assignmen
 **A1 result:** REVISED TO v1.1 — PENDING OWNER APPROVAL; NOT FROZEN.
 
 **A3 result:** BLOCKED pending Owner approval, authoritative company instruments, and qualified legal validation.
+
+
+## 19. Owner approval record
+
+- Decision: **APPROVED**.
+- Approved baseline: **ARNA-LEGAL-A1-001 v1.1**.
+- Approval date: **2026-12-20**.
+- Approval recorded from the Owner's explicit instruction in the project conversation.
+- Scope: specification, architecture direction, permission boundaries, separation-of-duties controls, evidence model, publication contract and A3 planning.
+- A1 status: **FROZEN**.
+- A3 status: planning and implementation preparation authorized, with unresolved corporate authority and legal validation remaining fail-closed.
+- Not included: approval of any specific legal clause, statutory interpretation, named corporate approver, signing delegation, production key, production migration, public cutover, merge or deployment.
