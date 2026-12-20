@@ -73,6 +73,6 @@ export const legalContentApi = {
   reject: (documentId: number, reason: string) =>
     api.post<Record<string, unknown>>(`${root}/${documentId}/reject`, { reason }),
   linkEvidence: (documentId: number, payload: { file_id: number; file_version: number; immutable_file_version_id: number; evidence_kind: string; description: string }) =>
-    api.post<Record<string, unknown>>(`${root}/${documentId}/evidence`, payload),
+    api.post<Record<string, unknown>>(`${root}/${documentId}/evidence-links`, payload),
   events: (documentId: number) => api.get<Record<string, unknown>[]>(`${root}/${documentId}/events`),
 };
