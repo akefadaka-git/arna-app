@@ -344,6 +344,30 @@ jobs:
             exit 1
           fi
           GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4183/ npm run test:governance-election-authority-browser
+      - name: Verify Form 01 nomination, consent, print parity and saved receipt in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          FIXTURE_PATH=tests/fixtures/governance-form01-browser.html
+          TEST_PATH=tests/governance-form01-browser.spec.mjs
+          if [[ ! -f "$FIXTURE_PATH" || ! -f "$TEST_PATH" ]]; then
+            echo "Form 01 browser fixture or test is missing from this exact SHA."
+            exit 1
+          fi
+          npx vite --mode workspace --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/governance-form01-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          FIXTURE_URL=http://127.0.0.1:4184/$FIXTURE_PATH
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Form 01 browser acceptance'; then break; fi
+            sleep 1
+          done
+          if ! curl --fail --silent "$FIXTURE_URL" | grep -Fq 'ARNA Form 01 browser acceptance'; then
+            echo "Form 01 browser fixture exists but Vite did not serve its acceptance marker; Vite log follows:"
+            cat "$RUNNER_TEMP/governance-form01-vite.log"
+            exit 1
+          fi
+          GOVERNANCE_FORM01_APP_URL=http://127.0.0.1:4184/ npm run test:governance-form01-browser
       - name: Build all five current ARNA platforms before public preview and browser acceptance
         run: npm run build:all
       - name: Verify public browser and WCAG 2.2 accessibility contracts
