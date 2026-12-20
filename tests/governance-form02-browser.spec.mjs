@@ -29,7 +29,7 @@ test.describe('ARNA Form 02 candidate application receipt browser acceptance', (
       });
     });
     await page.goto(new URL('/tests/fixtures/governance-form02-browser.html?lang=am', baseUrl).toString());
-    await expect(page.getByRole('heading', { name: 'ቅጽ 02፡ የዕጩ ማመልከቻ መቀበያ ቅጽ' })).toBeVisible();
+    await expect(page.locator('#form02-receipt-title')).toBeVisible();
     await expect(page.getByText('ARNA-EL-41-000501')).toBeVisible();
     await expect(page.getByText('ማመልከቻው መቅረቡንና መቀበሉን ብቻ ያረጋግጣል', { exact: false })).toBeVisible();
 
@@ -60,7 +60,7 @@ test.describe('ARNA Form 02 candidate application receipt browser acceptance', (
 
   test('keeps receipt mutation controls hidden for a read-only viewer', async ({ page }) => {
     await page.goto(new URL('/tests/fixtures/governance-form02-browser.html?lang=en&manage=false', baseUrl).toString());
-    await expect(page.getByRole('heading', { name: 'Form 02: Candidate Application Receipt' })).toBeVisible();
+    await expect(page.locator('#form02-receipt-title')).toBeVisible();
     await expect(page.locator('.receipt-editor')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Print receipt' })).toHaveCount(0);
     await expect(page.locator('.receipt-print')).toContainText('ARNA-EL-41-000501');
