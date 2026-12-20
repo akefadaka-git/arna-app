@@ -784,6 +784,7 @@ function onMaintenanceDismiss(): void {
           :data-tooltip="t('shell.communications')"
         >
           <RouterLink
+            v-if="authStore.hasPermission('notifications.view')"
             class="app-shell__communications-link"
             :to="{ name: 'communications' }"
             :aria-label="t('shell.communications')"
