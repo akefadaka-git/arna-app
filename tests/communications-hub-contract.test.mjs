@@ -23,6 +23,9 @@ test('conversation client exposes tenant-scoped list, detail, create, send, memb
   assert.match(api, /markConversationRead/);
   assert.match(api, /leaveConversation/);
   assert.match(api, /participant_ids: number\[\]/);
+  assert.match(api, /can_create_conversation: boolean/);
+  assert.match(api, /can_send_messages: boolean/);
+  assert.match(api, /can_manage_participants: boolean/);
 });
 
 test('Hub supports direct and group conversations, message send, participant management and unread state', () => {
@@ -34,6 +37,9 @@ test('Hub supports direct and group conversations, message send, participant man
   assert.match(hub, /markConversationRead/);
   assert.match(hub, /unread_count/);
   assert.match(hub, /maxlength="10000"/);
+  assert.match(hub, /v-if="canCreateConversation"/);
+  assert.match(hub, /v-if="active.can_send_messages"/);
+  assert.match(hub, /v-if="active.can_manage_participants"/);
 });
 
 test('client validates participant IDs and presents failures without leaking tenant records', () => {
