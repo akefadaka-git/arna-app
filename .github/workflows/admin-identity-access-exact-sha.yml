@@ -1,0 +1,72 @@
+name: Admin identity access exact-SHA verification
+
+on:
+  push:
+    branches: [feat/admin-identity-rbac-tenant-20261219]
+    paths:
+      - src/router/pages/AdminIdentityAccessRoute.vue
+      - src/router/routes-admin.ts
+      - src/router/admin-labels.ts
+      - tests/admin-identity-access-contract.test.mjs
+      - package.json
+      - .github/workflows/admin-identity-access-exact-sha.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - src/router/pages/AdminIdentityAccessRoute.vue
+      - src/router/routes-admin.ts
+      - src/router/admin-labels.ts
+      - tests/admin-identity-access-contract.test.mjs
+      - package.json
+      - .github/workflows/admin-identity-access-exact-sha.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-admin-identity-access-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  admin-directory:
+    name: Exact-SHA Admin directory contract and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out exact event SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Assert exact checked-out SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="${{ github.event.pull_request.head.sha || github.sha }}"
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$expected"
+          echo "Verified exact App SHA: $actual"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run Admin identity and access contract
+        run: npm run test:admin-identity-access-contract
+
+      - name: Build Administration static output
+        run: npm run build:admin
+
+      - name: Upload exact-SHA Administration build
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-admin-identity-access-${{ github.sha }}
+          path: dist-admin/
+          if-no-files-found: error
+          retention-days: 14
