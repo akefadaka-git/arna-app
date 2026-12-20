@@ -43,7 +43,7 @@ test.describe('ARNA Form 02 candidate application receipt browser acceptance', (
       committee_signature: 'Election Committee Secretary',
       committee_signed_date: '2026-12-20',
     });
-    await expect(page.getByText('የመቀበያ ውሳኔ ተመዝግቧል')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'የመቀበያ ውሳኔ ተመዝግቧል' })).toBeVisible();
     await expect(page.locator('.receipt-fields')).toContainText('Election Committee Secretary');
     await expect(page.locator('.receipt-fields')).toContainText('2026-12-20');
     await expect(page.getByRole('button', { name: 'ቅጹን አትም' })).toBeVisible();
