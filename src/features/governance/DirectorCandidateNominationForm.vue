@@ -55,6 +55,7 @@ const form = ref({
 
 const labels = computed(() => props.language === 'am' ? {
   title: 'የዳይሬክተር ዕጩ ማቅረቢያና ስምምነት ቅጽ',
+  previewLabel: 'የቅጽ ቅድመ እይታ',
   election: 'የምርጫ ዘመን',
   candidate: '1. የዕጩ መረጃ',
   candidateSearch: 'የዕጩን ሙሉ ስም ይጻፉ',
@@ -90,6 +91,7 @@ const labels = computed(() => props.language === 'am' ? {
   signedName: 'እባክዎ ፊርማዎን በሙሉ ስም ያስገቡ።',
 } : {
   title: 'Director Candidate Nomination and Consent Form',
+  previewLabel: 'Completed form preview',
   election: 'Election period',
   candidate: '1. Candidate information',
   candidateSearch: 'Type the candidate full name',
@@ -426,7 +428,7 @@ onMounted(loadContext);
         </template>
 
         <section v-else class="form-preview">
-          <h3>{{ labels.title }} — የቅጽ ቅድመ እይታ</h3>
+          <h3>{{ labels.title }} — {{ labels.previewLabel }}</h3>
           <p><strong>{{ labels.election }}:</strong> {{ electionLabel || electionId }}</p>
           <h4>{{ labels.candidate }}</h4>
           <p>{{ personName(candidate) }} · {{ form.candidate_phone }} · {{ form.candidate_address }}</p>
@@ -438,6 +440,11 @@ onMounted(loadContext);
           <h4>{{ labels.confirmation }}</h4>
           <p>{{ labels.confirmationText }}</p>
           <p>{{ personName(candidate) }} · {{ form.candidate_signature }} · {{ form.candidate_signed_date }}</p>
+          <h4>{{ labels.committee }}</h4>
+          <p>{{ labels.applicationNo }}: __________________________</p>
+          <p>{{ labels.receivedAt }}: __________________________</p>
+          <p>{{ labels.receivedBy }}: __________________________</p>
+          <p>{{ labels.status }}: __________________________</p>
           <div class="form-actions">
             <button type="button" @click="printForm">{{ labels.print }}</button>
             <button type="button" @click="preview = false">{{ labels.edit }}</button>
@@ -447,14 +454,29 @@ onMounted(loadContext);
       </template>
 
       <template v-else>
-        <section class="form-section">
-          <h3>{{ labels.committee }}</h3>
+        <section class="form-preview">
+          <h3>{{ labels.title }} — {{ labels.previewLabel }}</h3>
+          <p><strong>{{ labels.election }}:</strong> {{ electionLabel || electionId }}</p>
+          <h4>{{ labels.candidate }}</h4>
+          <p>{{ personName(candidate) }} · {{ form.candidate_phone }} · {{ form.candidate_address }}</p>
+          <p>{{ labels.education }}: {{ form.education_level || '—' }}</p>
+          <p>{{ labels.experience }}: {{ form.work_experience || '—' }}</p>
+          <h4>{{ labels.nominator }}</h4>
+          <p>{{ personName(nominator) }} · {{ form.nominator_phone }}</p>
+          <p>{{ labels.signature }}: {{ form.nominator_signature }} · {{ form.nominator_signed_date }}</p>
+          <h4>{{ labels.confirmation }}</h4>
+          <p>{{ labels.confirmationText }}</p>
+          <p>{{ personName(candidate) }} · {{ form.candidate_signature }} · {{ form.candidate_signed_date }}</p>
+          <h4>{{ labels.committee }}</h4>
           <dl>
             <dt>{{ labels.applicationNo }}</dt><dd>{{ receipt.application_number || receipt.id }}</dd>
             <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.committee_received_at || '—' }}</dd>
             <dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd>
             <dt>{{ labels.status }}</dt><dd>{{ committeeStatusLabel(receipt.committee_status) }}</dd>
           </dl>
+          <div class="form-actions">
+            <button type="button" @click="printForm">{{ labels.print }}</button>
+          </div>
         </section>
 
       </template>
