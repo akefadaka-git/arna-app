@@ -12,6 +12,9 @@ const routeEnd = apiRoutes.indexOf('Route::fallback', routeStart);
 assert.notEqual(routeStart, -1, 'Pinned API must define the Legal Content route group');
 assert.notEqual(routeEnd, -1, 'Pinned API route group must terminate before fallback');
 const legalRoutes = apiRoutes.slice(routeStart, routeEnd);
+const middlewareStart = apiRoutes.lastIndexOf('Route::middleware([', routeStart);
+assert.notEqual(middlewareStart, -1, 'Legal Content route group must declare inherited middleware');
+const legalGroupMiddleware = apiRoutes.slice(middlewareStart, routeStart);
 
 const cases = [
   { name: 'list', method: 'get', path: '/', permission: 'legal.content.view' },
