@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const shell = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+
+test('shared header formats its date with the Ethiopian calendar in Addis Ababa', () => {
+  assert.match(shell, /calendar:\s*'ethiopic'/);
+  assert.match(shell, /timeZone:\s*'Africa\/Addis_Ababa'/);
+  assert.match(shell, /am-ET-u-ca-ethiopic/);
+  assert.match(shell, /en-ET-u-ca-ethiopic/);
+  assert.match(shell, /hourCycle:\s*'h23'/);
+  assert.match(shell, /EAT\s*·\s*E\.C\./);
+});
+
+test('the sidebar does not render a second date or CalendarContext', () => {
+  assert.doesNotMatch(shell, /CalendarContext/);
+  assert.doesNotMatch(shell, /app-shell-aside-calendar/);
+  assert.match(shell, /<CalendarPreferenceControl\s*\/>/);
+});
+
+test('the header clock refreshes after background-tab suspension and is cleaned up', () => {
+  assert.match(shell, /setInterval\([\s\S]*?30_000\)/);
+  assert.match(shell, /document\.addEventListener\('visibilitychange', refreshAddisClockOnVisibility\)/);
+  assert.match(shell, /document\.removeEventListener\('visibilitychange', refreshAddisClockOnVisibility\)/);
+});
+
+test('the runtime Intl implementation resolves the requested E.C. calendar and timezone', () => {
+  const formatter = new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
+    calendar: 'ethiopic',
+    timeZone: 'Africa/Addis_Ababa',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  });
+  const options = formatter.resolvedOptions();
+  assert.equal(options.calendar, 'ethiopic');
+  assert.equal(options.timeZone, 'Africa/Addis_Ababa');
+  assert.match(formatter.format(new Date('2026-12-19T18:22:00.000Z')), /\d/);
+});
+
+const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
+const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'utf8');
+const search = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+const messages = readFileSync('src/core/localization/messages.ts', 'utf8');
+
+test('the header follows the five-band A–J composition with a separate command-search row', () => {
+  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"[\s\S]*"motif search search"/);
+  assert.match(header, /<slot name="search" \/>/);
+  assert.match(header, /data-testid="app-header-motif"/);
+  assert.match(shell, /<template #tagline>[\s\S]*app-shell__motto/);
+  assert.match(shell, /<template #search>[\s\S]*mode="search"/);
+  assert.match(shell, /<template #nav>[\s\S]*mode="breadcrumbs"/);
+});
+
+test('the app identity uses the official circular emblem and remains visible on mobile', () => {
+  assert.match(brand, /src="\/logo\.png"/);
+  assert.match(brand, /border-radius:\s*50%/);
+  assert.match(brand, /@media \(max-width: 639px\)[\s\S]*display: inline-flex/);
+  assert.match(header, /app-header__brand :deep\(\.arna-brand__symbol-image\)/);
+});
+
+test('communications action links to the existing workspace Communication Hub only', () => {
+  assert.match(shell, /router\.hasRoute\('communications'\)/);
+  assert.match(shell, /:to="\{ name: 'communications' \}"/);
+  assert.match(shell, /data-testid="app-header-communications-link"/);
+  assert.match(shell, /name="message-square"/);
+  assert.match(messages, /'shell\.communications': 'Communications'/);
+  assert.match(messages, /'shell\.communications': 'ግንኙነት'/);
+});
+
+test('global search is styled as a full-width command bar with keyboard hint', () => {
+  assert.match(search, /app-header-navigation__search-shortcut/);
+  assert.ok(search.includes('aria-hidden="true">Ctrl K'));
+  assert.doesNotMatch(search, /:aria-label="labels\\.triggerText"/);
+  assert.match(search, /app-header-navigation__search-label/);
+  assert.match(search, /aria-keyshortcuts="Control\+K Meta\+K"/);
+  assert.match(header, /app-header__search[\s\S]*min-height: 2\.75rem/);
+});

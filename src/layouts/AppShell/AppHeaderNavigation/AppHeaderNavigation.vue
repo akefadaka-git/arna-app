@@ -274,7 +274,6 @@ function navigate(item: SearchResult): void {
         variant="ghost"
         size="sm"
         class="app-header-navigation__search-trigger"
-        :aria-label="labels.triggerText"
         :title="labels.triggerText"
         :data-tooltip="labels.triggerText"
         data-testid="app-header-search-trigger"
@@ -283,6 +282,8 @@ function navigate(item: SearchResult): void {
         @click="openSearch"
       >
         <BaseIcon name="search" size="sm" />
+        <span class="app-header-navigation__search-label">{{ labels.triggerText }}</span>
+        <kbd class="app-header-navigation__search-shortcut" aria-hidden="true">Ctrl K</kbd>
       </BaseButton>
     </div>
 
@@ -367,7 +368,8 @@ function navigate(item: SearchResult): void {
   justify-content: space-between;
 }
 .app-header-navigation--search {
-  justify-content: flex-end;
+  justify-content: stretch;
+  width: 100%;
 }
 .app-header-navigation--breadcrumbs {
   justify-content: flex-start;
@@ -406,14 +408,46 @@ function navigate(item: SearchResult): void {
   display: flex;
   align-items: center;
   gap: var(--arna-space-2);
-  margin-inline-start: auto;
-  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+  margin-inline-start: 0;
+  flex: 1 1 auto;
 }
 .app-header-navigation__search-trigger {
-  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--arna-space-3);
+  width: 100%;
+  min-height: 2.65rem;
+  padding-inline: var(--arna-space-3);
+  flex: 1 1 auto;
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-lg);
+  background: color-mix(in srgb, var(--arna-color-surface-page) 78%, var(--arna-color-gold));
+  color: var(--arna-color-text-secondary);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 38%, transparent);
+  text-align: start;
 }
 .app-header-navigation__search-label {
-  display: none;
+  display: inline;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--arna-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-header-navigation__search-shortcut {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-sm);
+  background: var(--arna-color-surface-raised);
+  color: var(--arna-color-text-tertiary);
+  font-family: inherit;
+  font-size: var(--arna-font-size-caption);
+  line-height: 1.3;
 }
 .app-header-navigation__dialog {
   width: min(42rem, calc(100vw - 2rem));
@@ -504,6 +538,12 @@ function navigate(item: SearchResult): void {
     overflow-x: auto;
   }
 }
+
+@media (max-width: 420px) {
+  .app-header-navigation__search-shortcut { display: none; }
+  .app-header-navigation__search-trigger { min-height: 2.4rem; }
+}
+
 @media (forced-colors: active) {
   .app-header-navigation__dialog {
     border: 1px solid CanvasText;

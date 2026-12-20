@@ -386,6 +386,7 @@ defineSlots<{
   meta?(): unknown;
   tagline?(): unknown;
   nav?(): unknown;
+  search?(): unknown;
   actions?(): unknown;
   'mobile-menu-trigger'?(): unknown;
 }>();
@@ -466,6 +467,9 @@ function onToggleClick(): void {
     :data-sticky="sticky ? 'true' : undefined"
     data-testid="app-header-root"
   >
+    <span class="app-header__motif" aria-hidden="true" data-testid="app-header-motif">
+      <span></span><span></span><span></span>
+    </span>
     <!-- ============================================================
          Mobile menu toggle
 
@@ -536,6 +540,10 @@ function onToggleClick(): void {
       data-testid="app-header-nav"
     >
       <slot name="nav" />
+    </div>
+
+    <div class="app-header__search" data-testid="app-header-search">
+      <slot name="search" />
     </div>
 
     <!-- ============================================================
@@ -726,10 +734,10 @@ function onToggleClick(): void {
 /* ---------------------------------------------------------------------------
    Actions region
    ---------------------------------------------------------------------------
-   MOBILE: a full-width horizontal scroller beneath the brand row.
-   Its min-width: 0 and max-width: 100% constrain the scrollport to
-   the viewport; controls retain their intrinsic hit areas and remain
-   reachable by touch, trackpad, mouse wheel and keyboard focus.
+   MOBILE: a full-width wrapping action row beneath the brand row.
+   Overflow remains visible so profile and tenant dropdown panels are
+   never clipped; controls retain their intrinsic touch targets and
+   wrap into additional lines when needed.
    DESKTOP AND UP (900px+): returns to its intrinsic width at the trailing edge.
    --------------------------------------------------------------------------- */
 .app-header__actions {
@@ -738,15 +746,11 @@ function onToggleClick(): void {
   align-items: center;
   gap: var(--arna-space-2);
   flex: 1 1 100%;
+  flex-wrap: wrap;
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: var(--arna-space-2);
-  scrollbar-color: var(--arna-color-border-strong) transparent;
-  scrollbar-width: thin;
+  overflow: visible;
 }
 
 /* ============================================================================
@@ -777,46 +781,50 @@ function onToggleClick(): void {
 }
 
 
-/* NEXUS A3.3: compact two-band Light Fusion authenticated header. */
+/* NEXUS A3.4 — layered command header, mapped to the approved A–J layout. */
 .app-header {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
   grid-template-areas:
-    "toggle brand tagline actions"
-    "identity identity nav meta";
+    "toggle brand actions"
+    "identity identity meta"
+    "tagline tagline tagline"
+    "nav nav nav"
+    "motif search search";
   align-items: center;
   column-gap: var(--arna-space-3);
   row-gap: var(--arna-space-2);
-  padding-block: var(--arna-space-2);
-  border-block-start-width: 2px;
-  background: var(--arna-color-surface-raised);
+  min-height: 0;
+  padding-block: var(--arna-space-3);
+  padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
+  border-block-start: 2px solid var(--arna-color-gold);
+  border-block-end: 1px solid var(--arna-color-border-brand);
+  background:
+    linear-gradient(112deg, color-mix(in srgb, var(--arna-color-gold) 7%, transparent), transparent 34%),
+    var(--arna-color-surface-raised);
   box-shadow: var(--arna-shadow-elevation-1);
 }
 .app-header__mobile-toggle { grid-area: toggle; }
-.app-header__brand { grid-area: brand; min-width: 0; }
-.app-header__tagline {
-  grid-area: tagline;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--arna-space-2);
+.app-header__brand {
+  grid-area: brand;
   min-width: 0;
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
+  max-width: 100%;
+  overflow: hidden;
 }
 .app-header__identity {
   grid-area: identity;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 1.75rem;
+  min-height: 2rem;
   padding-inline-start: var(--arna-space-3);
   border-inline-start: 2px solid var(--arna-color-gold);
   color: var(--arna-color-text-brand);
-  font-size: var(--arna-font-size-body-sm);
+  font-size: var(--arna-font-size-body);
   font-weight: var(--arna-font-weight-semibold);
+  letter-spacing: .01em;
 }
 .app-header__meta {
   grid-area: meta;
@@ -824,109 +832,245 @@ function onToggleClick(): void {
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
+  white-space: nowrap;
   color: var(--arna-color-text-secondary);
   font-size: var(--arna-font-size-caption);
+}
+.app-header__tagline {
+  grid-area: tagline;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 1.65rem;
+  padding-inline-start: var(--arna-space-3);
+  border-inline-start: 2px solid color-mix(in srgb, var(--arna-color-gold) 55%, transparent);
+  color: var(--arna-color-text-secondary);
+  font-size: var(--arna-font-size-caption);
+  letter-spacing: .025em;
 }
 .app-header__nav {
   grid-area: nav;
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 1.75rem;
+  min-height: 2rem;
+  padding-inline-start: var(--arna-space-3);
+  border-inline-start: 2px solid var(--arna-color-border-subtle);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--arna-color-border-strong) transparent;
+}
+.app-header__search {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+}
+.app-header__search :deep(.app-header-navigation) {
+  width: 100%;
+  min-width: 0;
+}
+.app-header__search :deep(.app-header-navigation__search-trigger) {
+  width: 100%;
+  justify-content: flex-start;
+}
+.app-header__motif {
+  grid-area: motif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--arna-space-1);
+  align-self: stretch;
+  min-width: 2.5rem;
+  min-height: 2.75rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+.app-header__motif span {
+  display: block;
+  width: 3px;
+  height: 1.65rem;
+  border-radius: var(--arna-radius-full);
+  background: var(--arna-color-gold);
+  transform: skew(-24deg);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--arna-color-gold) 24%, transparent);
+}
+.app-header__motif span:nth-child(2) {
+  height: 2rem;
+  background: var(--arna-color-text-brand);
+  opacity: .8;
+}
+.app-header__motif span:nth-child(3) {
+  height: 1.25rem;
+  background: var(--arna-color-border-strong);
+  opacity: .9;
 }
 .app-header__actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--arna-space-2);
   min-width: 0;
-  max-width: min(42vw, 34rem);
+  max-width: min(48vw, 38rem);
+  min-height: 2.75rem;
   overflow: visible;
-  min-height: 2.5rem;
 }
-.app-header__meta { white-space: nowrap; }
-
+.app-header__actions :deep(a),
+.app-header__actions :deep(button) {
+  flex: 0 0 auto;
+}
+.app-header__brand :deep(.arna-brand__symbol-image) {
+  border: 2px solid var(--arna-color-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--arna-color-gold) 13%, transparent), var(--arna-shadow-elevation-1);
+}
+.app-header__brand :deep(.arna-brand__application strong) {
+  letter-spacing: .09em;
+}
+.app-header__brand :deep(.arna-brand__application-name) {
+  font-size: var(--arna-font-size-caption);
+}
+.app-header__actions :deep(.app-shell__communications-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--arna-color-border-subtle);
+  border-radius: var(--arna-radius-lg);
+  background: color-mix(in srgb, var(--arna-color-surface-raised) 82%, var(--arna-color-gold));
+  color: var(--arna-color-text-brand);
+  text-decoration: none;
+  transition: border-color var(--arna-duration-fast) var(--arna-easing-standard),
+    background-color var(--arna-duration-fast) var(--arna-easing-standard),
+    transform var(--arna-duration-fast) var(--arna-easing-standard);
+}
+.app-header__actions :deep(.app-shell__communications-link:hover) {
+  border-color: var(--arna-color-gold);
+  background: var(--arna-color-surface-overlay);
+  transform: translateY(-1px);
+}
+.app-header__actions :deep(.app-shell__communications-link:focus-visible) {
+  outline: 2px solid var(--arna-color-state-focus-ring);
+  outline-offset: 2px;
+}
 @media (max-width: 899px) {
   .app-header {
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto) auto;
-    grid-template-areas:
-      "toggle brand tagline actions"
-      "identity nav nav meta";
     column-gap: var(--arna-space-2);
+    row-gap: var(--arna-space-2);
+    padding-block: var(--arna-space-2);
   }
-  .app-header__brand { max-width: 100%; overflow: hidden; }
+  .app-header__identity { font-size: var(--arna-font-size-body-sm); }
   .app-header__actions {
-    max-width: min(46vw, 20rem);
+    max-width: min(48vw, 22rem);
     flex-wrap: wrap;
-    justify-content: flex-end;
+    overflow: visible;
   }
-  .app-header__identity { font-size: var(--arna-font-size-caption); }
-  .app-header__meta { font-size: var(--arna-font-size-caption); }
-  .app-header__tagline { justify-content: flex-start; }
-  .app-header__nav { justify-content: flex-start; }
 }
 @media (max-width: 639px) {
   .app-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "toggle brand actions"
+      "toggle brand brand"
+      "actions actions actions"
+      "identity identity meta"
       "tagline tagline tagline"
-      "identity nav meta";
-    gap: var(--arna-space-2);
-    padding-block: var(--arna-space-2);
+      "nav nav nav"
+      "motif search search";
     padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
   }
-  /* Keep the brand and account controls in distinct grid tracks.
-     Put command search on its own row so it cannot cover the brand
-     at narrow phone widths (notably 320–390px). */
-  .app-header__brand { min-width: 0; max-width: 100%; overflow: hidden; }
-  .app-header__actions {
-    max-width: 32vw;
-    flex-wrap: wrap;
+  .app-header__brand { max-width: 100%; }
+  .app-header__identity {
+    min-height: 1.65rem;
+    padding-inline-start: var(--arna-space-2);
+    font-size: var(--arna-font-size-caption);
+  }
+  .app-header__meta {
+    white-space: normal;
+    max-width: 38vw;
+    text-align: end;
+    font-size: 0.68rem;
   }
   .app-header__tagline {
-    grid-area: tagline;
-    min-width: 0;
-    justify-content: flex-start;
+    min-height: 1.4rem;
+    padding-inline-start: var(--arna-space-2);
+    font-size: 0.68rem;
+    line-height: 1.3;
   }
-  .app-header__tagline :deep(.app-shell__motto) { display: none; }
-  .app-header__meta { white-space: normal; justify-content: flex-end; }
-  .app-header__identity { max-width: 24vw; overflow-wrap: anywhere; }
+  .app-header__nav {
+    min-height: 1.7rem;
+    padding-inline-start: var(--arna-space-2);
+  }
+  .app-header__search { min-height: 2.5rem; }
+  .app-header__motif { min-width: 2rem; min-height: 2.5rem; }
+  .app-header__motif span { height: 1.35rem; }
+  .app-header__motif span:nth-child(2) { height: 1.7rem; }
+  .app-header__actions {
+    width: 100%;
+    max-width: none;
+    min-height: 2.35rem;
+    gap: var(--arna-space-1);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    overflow: visible;
+  }
+  .app-header__actions :deep(.app-shell__communications-link) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .app-header__actions :deep(.user-menu__name) { display: none; }
 }
 @media (max-width: 359px) {
-  /* Reserve enough of the first row for the complete ARNA wordmark. */
-  .app-header { grid-template-columns: auto minmax(3.5rem, 1fr) auto; }
-  .app-header__brand { min-width: 3.5rem; }
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--arna-space-1);
+  }
+  .app-header__meta { font-size: .62rem; }
+  .app-header__actions { max-width: none; }
 }
 @media (min-width: 640px) {
   .app-header__mobile-toggle { display: none; }
+  .app-header { padding-inline: var(--arna-shell-chrome-padding-inline-tablet); }
 }
 @media (min-width: 900px) {
   .app-header {
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, auto);
     grid-template-areas:
-      "brand tagline actions actions"
-      "identity nav nav meta";
+      "brand brand actions"
+      "identity identity meta"
+      "tagline tagline tagline"
+      "nav nav nav"
+      "motif search search";
     column-gap: var(--arna-space-4);
+    row-gap: var(--arna-space-2);
+    padding-block: var(--arna-space-3);
+    padding-inline: var(--arna-shell-chrome-padding-inline-tablet);
   }
-  .app-header__actions { max-width: min(42vw, 34rem); }
-  .app-header__tagline { justify-content: flex-start; }
-  .app-header__meta { justify-content: flex-end; }
+  .app-header__actions { max-width: none; flex-wrap: wrap; overflow: visible; }
+  .app-header__search { min-height: 2.85rem; }
 }
-@media (min-width: 900px) and (max-width: 1199px) {
-  .app-header { column-gap: var(--arna-space-3); }
-  .app-header__actions {
-    max-width: min(44vw, 34rem);
-    flex-wrap: wrap;
+@media (min-width: 1200px) {
+  .app-header {
+    padding-inline: var(--arna-shell-chrome-padding-inline-desktop);
+    row-gap: var(--arna-space-2);
   }
+  .app-header__identity { min-height: 2.2rem; }
+  .app-header__tagline { min-height: 1.85rem; }
+  .app-header__actions { flex-wrap: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-header { scroll-behavior: auto; }
+  .app-header,
+  .app-header__actions :deep(.app-shell__communications-link) {
+    scroll-behavior: auto;
+    transition: none;
+    transform: none;
+  }
 }
 @media (forced-colors: active) {
   .app-header {
@@ -936,6 +1080,13 @@ function onToggleClick(): void {
     border-block-end-color: CanvasText;
     box-shadow: none;
   }
-  .app-header__identity, .app-header__tagline { color: CanvasText; }
+  .app-header__identity,
+  .app-header__tagline { color: CanvasText; }
+  .app-header__motif span { background: Highlight; box-shadow: none; }
+  .app-header__actions :deep(.app-shell__communications-link) {
+    border-color: ButtonText;
+    background: Canvas;
+    color: LinkText;
+  }
 }
 </style>
