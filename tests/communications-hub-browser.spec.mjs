@@ -5,10 +5,10 @@ test.use({ ignoreHTTPSErrors: true });
 
 const workspace = 'https://app.maalearna.com.et:8443';
 
-function fixture(): Record<string, string> {
+function fixture() {
   const file = process.env.ARNA_AUTH_FIXTURE_FILE;
   if (!file || !fs.existsSync(file)) throw new Error('Missing isolated browser fixture.');
-  const values = Object.fromEntries(fs.readFileSync(file, 'utf8').split(/\\r?\\n/).filter(Boolean).map((line) => {
+  const values = Object.fromEntries(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map((line) => {
     const i = line.indexOf('=');
     if (i < 1) throw new Error('Malformed browser fixture.');
     return [line.slice(0, i), Buffer.from(line.slice(i + 1), 'base64').toString('utf8')];
@@ -19,7 +19,7 @@ function fixture(): Record<string, string> {
   return values;
 }
 
-async function signIn(page, email: string, password: string): Promise<void> {
+async function signIn(page, email, password) {
   await page.goto(workspace+'/tests/fixtures/auth-login.html');
   await page.locator('#login-identifier').fill(email);
   await page.locator('#login-password').fill(password);
