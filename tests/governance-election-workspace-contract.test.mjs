@@ -129,6 +129,10 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /context\.value\?\.can_select_nominator/);
   assert.match(nominationForm, /getNominationFormContext/);
   assert.match(nominationForm, /previewForm/);
+  assert.match(nominationForm, /printForm/);
+  assert.match(nominationForm, /labels\.print/);
+  assert.match(nominationForm, /@media print/);
+  assert.match(nominationForm, /window\.print\(\)/);
   assert.match(nominationForm, /saveForm/);
   assert.match(nominationForm, /application_number/);
   assert.match(nominationForm, /committee_status/);
