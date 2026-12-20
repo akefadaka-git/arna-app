@@ -274,7 +274,6 @@ function navigate(item: SearchResult): void {
         variant="ghost"
         size="sm"
         class="app-header-navigation__search-trigger"
-        :aria-label="labels.triggerText"
         :title="labels.triggerText"
         :data-tooltip="labels.triggerText"
         data-testid="app-header-search-trigger"
