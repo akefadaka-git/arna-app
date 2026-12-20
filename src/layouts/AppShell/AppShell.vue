@@ -985,17 +985,14 @@ function onMaintenanceDismiss(): void {
 
 .app-shell__header-action-cluster {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--arna-space-2);
-  width: auto;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
+  overflow: visible;
 }
 .app-shell__header-tooltip::after {
   content: attr(data-tooltip);

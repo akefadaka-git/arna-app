@@ -80,9 +80,11 @@ test('authenticated header uses the five-band A–J hierarchy and preserves acco
   assert.match(header, /<slot name="search" \/>/);
   assert.match(header, /data-testid="app-header-motif"/);
   assert.match(header, /\.app-header__search\s*\{[^}]*min-height:\s*2\.75rem/s);
-  assert.match(header, /\.app-header__actions\s*\{[^}]*min-height:[^}]*overflow:\s*visible/s);
+  assert.match(header, /\.app-header__actions\s*\{[^}]*flex-wrap:\s*wrap;[^}]*overflow:\s*visible/s);
+  assert.match(shellLayout, /\.app-shell__header-action-cluster\s*\{[^}]*flex-wrap:\s*wrap;[^}]*overflow:\s*visible/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?overflow-x:\s*auto/);
+  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?overflow:\s*visible/);
+  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?"toggle brand brand"[\s\S]*?"actions actions actions"/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?\.app-header__tagline\s*\{[^}]*min-height:/s);
   assert.doesNotMatch(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?app-shell__motto[\s\S]*?display:\s*none/);

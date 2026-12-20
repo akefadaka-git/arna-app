@@ -159,9 +159,8 @@ for (const surface of surfaces) {
               return { left: itemRect.left, right: itemRect.right };
             })
           : [];
-        const clusterContentRight = clusterRect ? clusterRect.left + cluster.scrollWidth : 0;
-        const itemsWithinScrollableCluster = Boolean(clusterRect) && itemRects.every((item) =>
-          item.left >= clusterRect.left - 1 && item.right <= clusterContentRight + 1,
+        const itemsWithinCluster = Boolean(clusterRect) && itemRects.every((item) =>
+          item.left >= clusterRect.left - 1 && item.right <= clusterRect.right + 1,
         );
         const rect = element.getBoundingClientRect();
         const headerRect = element.closest('[data-testid="app-header-root"]').getBoundingClientRect();
@@ -174,7 +173,7 @@ for (const surface of surfaces) {
           clusterOverflowX: clusterStyle?.overflowX ?? 'visible',
           clusterClientWidth: cluster?.clientWidth ?? 0,
           clusterScrollWidth: cluster?.scrollWidth ?? 0,
-          itemsWithinScrollableCluster,
+          itemsWithinCluster,
           left: rect.left,
           right: rect.right,
           headerLeft: headerRect.left,
@@ -183,12 +182,11 @@ for (const surface of surfaces) {
       });
       expect(actionLayout.display).toBe('flex');
       expect(actionLayout.clusterDisplay).toBe('flex');
-      expect(actionLayout.clusterFlexWrap, surface.label + ' action rail should remain a single horizontal row at ' + viewport.width + 'px').toBe('nowrap');
-      expect(actionLayout.itemsWithinScrollableCluster, surface.label + ' header controls should remain inside the scrollable action rail').toBe(true);
-      if (actionLayout.clusterScrollWidth > actionLayout.clusterClientWidth + 1) {
-        expect(['auto', 'scroll'], surface.label + ' narrow action rail must remain horizontally scrollable').toContain(actionLayout.clusterOverflowX);
-      }
-      const expectedActionWrap = 'nowrap';
+      expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap without clipping at ' + viewport.width + 'px').toBe('wrap');
+      expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the visible action cluster').toBe(true);
+      expect(actionLayout.clusterOverflowX, surface.label + ' dropdown panels must not be clipped by an action scrollport').toBe('visible');
+      expect(actionLayout.clusterScrollWidth, surface.label + ' action cluster must not overflow horizontally').toBeLessThanOrEqual(actionLayout.clusterClientWidth + 1);
+      const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
       expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
       expect(actionLayout.overflowX, surface.label + ' account and tenant dropdowns must not be clipped').toBe('visible');
       expect(actionLayout.left).toBeGreaterThanOrEqual(actionLayout.headerLeft - 1);

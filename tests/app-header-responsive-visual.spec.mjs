@@ -46,11 +46,13 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
         const brandElement = document.querySelector('[data-testid="arna-brand-root"]');
         const brandLabel = document.querySelector('[data-testid="arna-brand-application"]');
         const actions = document.querySelector('.app-header__actions');
+        const actionCluster = document.querySelector('.app-shell__header-action-cluster');
         const range = document.createRange();
         range.selectNodeContents(brandLabel);
         const labelRect = range.getBoundingClientRect();
         const brandRect = brandElement.getBoundingClientRect();
         const actionStyle = getComputedStyle(actions);
+        const clusterStyle = getComputedStyle(actionCluster);
         return {
           viewport: document.documentElement.clientWidth,
           document: document.documentElement.scrollWidth,
@@ -60,9 +62,14 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
           symbol: rect('[data-testid="arna-brand-symbol"]'),
           actions: {
             ...rect('.app-header__actions'),
-            clientWidth: actions.clientWidth,
-            scrollWidth: actions.scrollWidth,
             overflowX: actionStyle.overflowX,
+          },
+          actionCluster: {
+            ...rect('.app-shell__header-action-cluster'),
+            clientWidth: actionCluster.clientWidth,
+            scrollWidth: actionCluster.scrollWidth,
+            overflowX: clusterStyle.overflowX,
+            flexWrap: clusterStyle.flexWrap,
           },
           search: rect('[data-testid="app-header-search-trigger"]'),
         };
@@ -77,9 +84,10 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
       expect(geometry.symbol.right, locale + ' emblem clipped at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
       expect(geometry.actions.left, locale + ' action rail starts outside viewport at ' + viewport.width + 'px').toBeGreaterThanOrEqual(-1);
       expect(geometry.actions.right, locale + ' action rail ends outside viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
-      if (geometry.actions.scrollWidth > geometry.actions.clientWidth + 1) {
-        expect(['auto', 'scroll'], locale + ' action rail overflows without a scroll affordance at ' + viewport.width + 'px').toContain(geometry.actions.overflowX);
-      }
+      expect(geometry.actions.overflowX, locale + ' action region must not clip dropdown panels').toBe('visible');
+      expect(geometry.actionCluster.flexWrap, locale + ' action cluster must wrap at ' + viewport.width + 'px').toBe('wrap');
+      expect(geometry.actionCluster.overflowX, locale + ' action cluster must not clip dropdown panels').toBe('visible');
+      expect(geometry.actionCluster.scrollWidth, locale + ' action cluster must not overflow horizontally').toBeLessThanOrEqual(geometry.actionCluster.clientWidth + 1);
       const horizontalOverlap = Math.min(geometry.brand.right, geometry.search.right) - Math.max(geometry.brand.left, geometry.search.left);
       const verticalOverlap = Math.min(geometry.brand.bottom, geometry.search.bottom) - Math.max(geometry.brand.top, geometry.search.top);
       expect(horizontalOverlap > 0 && verticalOverlap > 0, locale + ' brand/search overlap at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBe(false);

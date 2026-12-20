@@ -734,10 +734,10 @@ function onToggleClick(): void {
 /* ---------------------------------------------------------------------------
    Actions region
    ---------------------------------------------------------------------------
-   MOBILE: a full-width horizontal scroller beneath the brand row.
-   Its min-width: 0 and max-width: 100% constrain the scrollport to
-   the viewport; controls retain their intrinsic hit areas and remain
-   reachable by touch, trackpad, mouse wheel and keyboard focus.
+   MOBILE: a full-width wrapping action row beneath the brand row.
+   Overflow remains visible so profile and tenant dropdown panels are
+   never clipped; controls retain their intrinsic touch targets and
+   wrap into additional lines when needed.
    DESKTOP AND UP (900px+): returns to its intrinsic width at the trailing edge.
    --------------------------------------------------------------------------- */
 .app-header__actions {
@@ -746,15 +746,11 @@ function onToggleClick(): void {
   align-items: center;
   gap: var(--arna-space-2);
   flex: 1 1 100%;
+  flex-wrap: wrap;
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: var(--arna-space-2);
-  scrollbar-color: var(--arna-color-border-strong) transparent;
-  scrollbar-width: thin;
+  overflow: visible;
 }
 
 /* ============================================================================
@@ -916,6 +912,7 @@ function onToggleClick(): void {
 .app-header__actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--arna-space-2);
@@ -972,18 +969,16 @@ function onToggleClick(): void {
   .app-header__identity { font-size: var(--arna-font-size-body-sm); }
   .app-header__actions {
     max-width: min(48vw, 22rem);
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }
 @media (max-width: 639px) {
   .app-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "toggle brand actions"
+      "toggle brand brand"
+      "actions actions actions"
       "identity identity meta"
       "tagline tagline tagline"
       "nav nav nav"
@@ -1017,9 +1012,13 @@ function onToggleClick(): void {
   .app-header__motif span { height: 1.35rem; }
   .app-header__motif span:nth-child(2) { height: 1.7rem; }
   .app-header__actions {
-    max-width: 45vw;
+    width: 100%;
+    max-width: none;
     min-height: 2.35rem;
     gap: var(--arna-space-1);
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    overflow: visible;
   }
   .app-header__actions :deep(.app-shell__communications-link) {
     width: 2rem;
@@ -1033,7 +1032,7 @@ function onToggleClick(): void {
     column-gap: var(--arna-space-1);
   }
   .app-header__meta { font-size: .62rem; }
-  .app-header__actions { max-width: 42vw; }
+  .app-header__actions { max-width: none; }
 }
 @media (min-width: 640px) {
   .app-header__mobile-toggle { display: none; }
@@ -1053,7 +1052,7 @@ function onToggleClick(): void {
     padding-block: var(--arna-space-3);
     padding-inline: var(--arna-shell-chrome-padding-inline-tablet);
   }
-  .app-header__actions { max-width: none; overflow: visible; }
+  .app-header__actions { max-width: none; flex-wrap: wrap; overflow: visible; }
   .app-header__search { min-height: 2.85rem; }
 }
 @media (min-width: 1200px) {
@@ -1063,6 +1062,7 @@ function onToggleClick(): void {
   }
   .app-header__identity { min-height: 2.2rem; }
   .app-header__tagline { min-height: 1.85rem; }
+  .app-header__actions { flex-wrap: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-header,
