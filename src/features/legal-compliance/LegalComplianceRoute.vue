@@ -51,7 +51,7 @@ const labels = computed(() => isAmharic.value ? {
     ['evidence', 'የማስረጃ መዝገብ'], ['archive', 'ስሪትና ማህደር'], ['configuration', 'ውቅር'],
   ] as [Section, string][],
   library: 'የሕጋዊ ይዘት መዝገብ', create: 'አዲስ ረቂቅ ፍጠር', key: 'መለያ', type: 'ዓይነት',
-  state: 'ሁኔታ', sequence: 'የክስተት ቁጥር', empty: 'ምንም ሰነድ አልተገኘም።',
+  state: 'ሁኔታ', sequence: 'የክስተት ቁጥር', action: 'እርምጃ', empty: 'ምንም ሰነድ አልተገኘም።',
   loading: 'በመጫን ላይ…', failed: 'መረጃውን መጫን አልተቻለም።', save: 'አስቀምጥ',
   select: 'ሰነድ ይምረጡ', authority: 'የድርጅት ማጽደቅና ህትመት ሥልጣን እስኪረጋገጥ ድረስ ተዘግቷል።',
   blocked: 'ይህ ተግባር በዚህ ደረጃ አልተነቃም። የሥልጣን ማረጋገጫና የተለየ ፈቃድ ያስፈልጋል።',
@@ -68,7 +68,7 @@ const labels = computed(() => isAmharic.value ? {
     ['evidence', 'Evidence Register'], ['archive', 'Version and Archive Manager'], ['configuration', 'Configuration'],
   ] as [Section, string][],
   library: 'Legal Content Library', create: 'Create draft', key: 'Document key', type: 'Class',
-  state: 'Lifecycle state', sequence: 'Event sequence', empty: 'No legal-content documents were found.',
+  state: 'Lifecycle state', sequence: 'Event sequence', action: 'Actions', empty: 'No legal-content documents were found.',
   loading: 'Loading…', failed: 'Legal-content records could not be loaded.', save: 'Save',
   select: 'Select a document', authority: 'Corporate approval and publication remain unavailable until authority is verified.',
   blocked: 'This capability is not enabled in this implementation stage. Verified corporate authority and a separate permission are required.',
@@ -206,7 +206,7 @@ onMounted(loadDocuments);
           <template #header><h2>{{ labels.library }}</h2></template>
           <p v-if="documents.length === 0">{{ labels.empty }}</p>
           <div v-else class="legal-compliance-route__table-wrap">
-            <table><thead><tr><th>{{ labels.key }}</th><th>{{ labels.type }}</th><th>{{ labels.state }}</th><th>{{ labels.sequence }}</th><th></th></tr></thead>
+            <table><thead><tr><th>{{ labels.key }}</th><th>{{ labels.type }}</th><th>{{ labels.state }}</th><th>{{ labels.sequence }}</th><th scope="col">{{ labels.action }}</th></tr></thead>
               <tbody><tr v-for="document in documents" :key="document.id" :data-testid="'legal-content-row-' + document.id">
                 <td>{{ document.document_key }}</td><td>{{ document.document_class }}</td><td>{{ document.lifecycle_state }}</td><td>{{ document.last_event_sequence }}</td>
                 <td><button type="button" @click="loadDetail(document.id); activeSection = 'editor'">{{ labels.choose }}</button></td>
