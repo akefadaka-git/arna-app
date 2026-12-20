@@ -16,8 +16,8 @@ test('Communications Hub and announcement routes require their canonical read pe
 });
 
 test('conversation client exposes tenant-scoped list, detail, create, send, membership and read APIs', () => {
-  assert.match(api, /api\\.get<ConversationInbox>\\('\\/api\\/conversations'\\)/);
-  assert.match(api, /api\\.get<ConversationDetail>\\(\\`\\/api\\/conversations\\/\\$\\{encodeURIComponent\\(id\\)\\}\\`\\)/);
+  assert.match(api, /api\.get<ConversationInbox>\('\/api\/conversations'\)/);
+  assert.match(api, /api\.get<ConversationDetail>\(\`\/api\/conversations\/\$\{encodeURIComponent\(id\)\}\`\)/);
   assert.match(api, /sendConversationMessage/);
   assert.match(api, /addConversationParticipants/);
   assert.match(api, /markConversationRead/);
@@ -39,6 +39,6 @@ test('Hub supports direct and group conversations, message send, participant man
 test('client validates participant IDs and presents failures without leaking tenant records', () => {
   assert.match(hub, /Number\.isSafeInteger/);
   assert.match(hub, /new Set\(ids\)\.size !== ids\.length/);
-  assert.match(hub, /active tenant/);
+  assert.match(hub, /active user IDs from this tenant/);
   assert.match(hub, /role=\"alert\"/);
 });
