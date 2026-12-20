@@ -85,7 +85,7 @@ test.describe('ARNA Form 01 nomination and consent browser acceptance', () => {
       nominator_signature: 'Mariam Alemu',
       nominator_signed_date: '2026-12-20',
     });
-    await expect(page.getByText('ARNA-EL-41-000501')).toBeVisible();
+    await expect(page.getByText('ARNA-EL-41-000501', { exact: true })).toBeVisible();
     await expect(page.getByText('Awaiting Election Committee receipt')).toBeVisible();
     await expect(page.locator('.form-preview')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Print completed form' })).toBeVisible();
