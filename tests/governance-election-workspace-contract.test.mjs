@@ -10,6 +10,8 @@ const authorityPanel = readFileSync(new URL('../src/features/governance/Election
 const candidatePage = readFileSync(new URL('../src/features/governance/ElectionCandidatesPage.vue', import.meta.url), 'utf8');
 const nominationForm = readFileSync(new URL('../src/features/governance/DirectorCandidateNominationForm.vue', import.meta.url), 'utf8');
 const receiptForm = readFileSync(new URL('../src/features/governance/DirectorCandidateApplicationReceiptForm.vue', import.meta.url), 'utf8');
+const form02Browser = readFileSync(new URL('./governance-form02-browser.spec.mjs', import.meta.url), 'utf8');
+const frontendWorkflow = readFileSync(new URL('../.github/workflows/frontend-ci.yml', import.meta.url), 'utf8');
 const portalRoutes = readFileSync(new URL('../src/router/routes-portal.ts', import.meta.url), 'utf8');
 const portalPage = readFileSync(new URL('../src/features/portal/MyElectionCandidacyPage.vue', import.meta.url), 'utf8');
 const candidateCasesPage = readFileSync(new URL('../src/features/governance/ElectionCandidateCasesPage.vue', import.meta.url), 'utf8');
@@ -262,7 +264,17 @@ test('Form 02 is a separate committee-authorized application receipt workflow', 
   assert.ok(receiptForm.includes('committee_received_by_name'));
   assert.ok(receiptForm.includes('value="evidence_required"'));
   assert.ok(receiptForm.includes('value="not_accepted"'));
+  assert.ok(receiptForm.includes('committee_signature'));
+  assert.ok(receiptForm.includes('committee_signed_date'));
+  assert.ok(receiptForm.includes('receipt-print'));
+  assert.ok(receiptForm.includes('receipt-fields'));
   assert.ok(receiptForm.includes('window.print()'));
+  assert.doesNotMatch(receiptForm, /<option value="(?:ineligible|approved_for_election)"/);
+  assert.match(form02Browser, /records the bilingual committee receipt/);
+  assert.match(form02Browser, /read-only viewer/);
+  assert.match(form02Browser, /isolated print output/);
+  assert.match(frontendWorkflow, /Verify Form 02 committee receipt, bilingual rendering, permissions and print output in Chromium/);
+  assert.match(frontendWorkflow, /npm run test:governance-form02-browser/);
 });
 
 test('Form 01 submission no longer exposes committee receipt mutation controls', () => {
