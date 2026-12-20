@@ -56,7 +56,10 @@ test('Communications Hub supports two-user group messaging, recipient inbox deli
     await expect(thread).toBeVisible();
     await thread.click();
     await expect(recipient.getByRole('region', { name: 'Conversation messages' }).getByText(message, { exact: true })).toBeVisible();
-    await expect(recipient.getByText('New message')).toBeVisible();
+    const deliveredNotification = recipient.locator('article.notification.unread').filter({ hasText: message });
+    await expect(deliveredNotification).toBeVisible();
+    await expect(deliveredNotification.locator('.notification-copy strong')).toHaveText(/.+/);
+    await expect(deliveredNotification.getByRole('button', { name: 'Mark read' })).toBeVisible();
     await expect(recipient.getByText(/Unread notifications/)).toBeVisible();
 
     // Recipient acknowledgement must clear its notification unread count.
