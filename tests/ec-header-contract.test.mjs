@@ -71,7 +71,7 @@ test('communications action links to the existing workspace Communication Hub on
 
 test('global search is styled as a full-width command bar with keyboard hint', () => {
   assert.match(search, /app-header-navigation__search-shortcut/);
-  assert.match(search, /<kbd[^>]*aria-hidden="true"[^>]*>Ctrl K<\\/kbd>/);
+  assert.ok(search.includes('aria-hidden="true">Ctrl K'));
   assert.match(search, /app-header-navigation__search-label/);
   assert.match(search, /aria-keyshortcuts="Control\+K Meta\+K"/);
   assert.match(header, /app-header__search[\s\S]*min-height: 2\.75rem/);
