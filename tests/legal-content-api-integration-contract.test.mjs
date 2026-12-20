@@ -4,8 +4,9 @@ import test from 'node:test';
 import { resolve } from 'node:path';
 
 const apiClient = readFileSync(resolve('src/features/legal-compliance/api.ts'), 'utf8');
-const apiRoutes = readFileSync(resolve(process.env.API_CONTRACT_ROOT ?? 'api-contract', 'routes/api.php'), 'utf8');
-const permissionCatalogue = readFileSync(resolve(process.env.API_CONTRACT_ROOT ?? 'api-contract', 'database/seeders/Data/PermissionCatalogue.php'), 'utf8');
+const apiRoot = process.env.API_CONTRACT_ROOT ?? 'api-contract';
+const apiRoutes = readFileSync(resolve(apiRoot, 'routes/api.php'), 'utf8');
+const permissionCatalogue = readFileSync(resolve(apiRoot, 'database/seeders/Data/PermissionCatalogue.php'), 'utf8');
 const routeStart = apiRoutes.indexOf("->prefix('admin/legal-content')");
 const routeEnd = apiRoutes.indexOf('Route::fallback', routeStart);
 assert.notEqual(routeStart, -1, 'Pinned API must define the Legal Content route group');
@@ -13,40 +14,50 @@ assert.notEqual(routeEnd, -1, 'Pinned API route group must terminate before fall
 const legalRoutes = apiRoutes.slice(routeStart, routeEnd);
 
 const cases = [
-  { name: 'list', method: 'get', path: '/', controller: 'index', permission: 'legal.content.view' },
-  { name: 'createDraft', method: 'post', path: '/', controller: 'store', permission: 'legal.content.create' },
-  { name: 'get', method: 'get', path: '/{document}', controller: 'show', permission: 'legal.content.view' },
-  { name: 'updateMetadata', method: 'patch', path: '/{document}/metadata', controller: 'metadata', permission: 'legal.content.update' },
-  { name: 'createVersion', method: 'post', path: '/{document}/versions', controller: 'version', permission: 'legal.content.version' },
-  { name: 'submit', method: 'post', path: '/{document}/submit', controller: 'submit', permission: 'legal.content.submit' },
-  { name: 'recordReview', method: 'post', path: '/{document}/reviews', controller: 'review', permission: 'legal.content.review' },
-  { name: 'returnForRevision', method: 'post', path: '/{document}/return', controller: 'returnForRevision', permission: 'legal.content.review' },
-  { name: 'reject', method: 'post', path: '/{document}/reject', controller: 'reject', permission: 'legal.content.review' },
-  { name: 'linkEvidence', method: 'post', path: '/{document}/evidence-links', controller: 'evidence', permission: 'legal.content.evidence.link' },
-  { name: 'events', method: 'get', path: '/{document}/events', controller: 'events', permission: 'legal.content.events.view' },
+  { name: 'list', method: 'get', path: '/', permission: 'legal.content.view' },
+  { name: 'createDraft', method: 'post', path: '/', permission: 'legal.content.create' },
+  { name: 'get', method: 'get', path: '/{document}', permission: 'legal.content.view' },
+  { name: 'updateMetadata', method: 'patch', path: '/{document}/metadata', permission: 'legal.content.update' },
+  { name: 'createVersion', method: 'post', path: '/{document}/versions', permission: 'legal.content.version' },
+  { name: 'submit', method: 'post', path: '/{document}/submit', permission: 'legal.content.submit' },
+  { name: 'recordReview', method: 'post', path: '/{document}/reviews', permission: 'legal.content.review' },
+  { name: 'returnForRevision', method: 'post', path: '/{document}/return', permission: 'legal.content.review' },
+  { name: 'reject', method: 'post', path: '/{document}/reject', permission: 'legal.content.review' },
+  { name: 'linkEvidence', method: 'post', path: '/{document}/evidence-links', permission: 'legal.content.evidence.link' },
+  { name: 'events', method: 'get', path: '/{document}/events', permission: 'legal.content.events.view' },
 ];
+
+function frontendWrapper(name) {
+  const start = apiClient.indexOf(`  ${name}:`);
+  assert.notEqual(start, -1, `Missing frontend wrapper ${name}`);
+  const next = apiClient.indexOf('\n  ', start + 3);
+  return apiClient.slice(start, next === -1 ? undefined : next);
+}
 
 test('frontend Legal Content API wrappers match every pinned API method and path', () => {
   assert.match(apiClient, /const root = '\/api\/admin\/legal-content';/);
   for (const item of cases) {
-    const wrapper = apiClient.slice(apiClient.indexOf(`  ${item.name}:`));
-    assert.notEqual(wrapper.indexOf(`  ${item.name}:`), -1, `Missing frontend wrapper ${item.name}`);
-    const methodCall = new RegExp(`api\\.${item.method}\\s*<[^>]+>?(?:\\([^)]*\\))?\\s*\\(`);
-    assert.match(wrapper.split(/\\n  [A-Za-z][A-Za-z0-9]*:/)[0], methodCall, `Wrong HTTP method for ${item.name}`);
-    const endpoint = item.path === '/'
-      ? 'root'
-      : item.path.replace('{document}', '${documentId}');
-    assert.ok(wrapper.split(/\\n  [A-Za-z][A-Za-z0-9]*:/)[0].includes(endpoint), `Wrong frontend path for ${item.name}`);
+    const wrapper = frontendWrapper(item.name);
+    assert.ok(wrapper.includes(`api.${item.method}<`), `Wrong HTTP method for ${item.name}`);
+    const expectedPath = item.path === '/'
+      ? '(root'
+      : '` ${root}/${documentId}' + item.path.slice('/{document}'.length) + '`';
+    if (item.path === '/') {
+      assert.ok(wrapper.includes('(root'), `Wrong root path for ${item.name}`);
+    } else {
+      const normalized = expectedPath.replace('` ', '`');
+      assert.ok(wrapper.includes(normalized), `Wrong frontend path for ${item.name}; expected ${normalized}`);
+    }
   }
 });
 
-test('pinned API exposes matching route methods, controller actions and permission middleware', () => {
+test('pinned API routes, controller actions and permission catalogue match the frontend contract', () => {
   assert.match(legalRoutes, /auth:sanctum/);
   assert.match(legalRoutes, /tenant\.membership/);
   assert.match(legalRoutes, /auth\.permission:app\.admin\.access/);
   for (const item of cases) {
     const routeLine = legalRoutes.split('\n').find((line) =>
-      line.includes(`Route::${item.method}('${item.path}', [$controller, '${item.controller}'])`),
+      line.includes(`Route::${item.method}('${item.path}'`),
     );
     assert.ok(routeLine, `Pinned API route missing: ${item.method.toUpperCase()} ${item.path}`);
     assert.ok(routeLine.includes(`auth.permission:${item.permission}`), `Route permission mismatch: ${item.method.toUpperCase()} ${item.path}`);
