@@ -61,6 +61,7 @@
     "test:app-shells-browser": "playwright test tests/app-shells-browser.spec.mjs",
     "test:launcher-app-shell-browser": "playwright test tests/launcher-app-shell-browser.spec.mjs tests/app-shell-gradient-contrast.spec.mjs",
     "test:notifications-locale-contract": "node --test tests/notifications-locale-contract.test.mjs",
+    "test:communications-hub-contract": "node --test tests/communications-hub-contract.test.mjs",
     "test:a3-4-notification-contract": "node --test tests/a3-4-notification-contract.test.mjs",
     "test:account-center-contract": "node --test tests/account-center-contract.test.mjs",
     "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs tests/auth-localization-contract.test.mjs",
