@@ -135,6 +135,12 @@ test('Form 01 uses canonical candidate search, authenticated or committee-select
   assert.match(nominationForm, /labels\.printBlank/);
   assert.match(nominationForm, /labels\.print/);
   assert.match(nominationForm, /@media print/);
+  assert.match(nominationForm, /Director Candidate Nomination and Consent Form/);
+  assert.match(nominationForm, /I accept my nomination as a director candidate/);
+  assert.match(nominationForm, /candidate_signature/);
+  assert.match(nominationForm, /candidate_signed_date/);
+  assert.match(nominationForm, /nominator_signature/);
+  assert.match(nominationForm, /nominator_signed_date/);
   assert.match(nominationForm, /window\.print\(\)/);
   assert.match(nominationForm, /saveForm/);
   assert.match(nominationForm, /application_number/);
