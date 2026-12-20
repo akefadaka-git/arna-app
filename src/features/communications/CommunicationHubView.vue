@@ -11,6 +11,7 @@ import {
 const router = useRouter();
 const notifications = ref<readonly CommunicationNotification[]>([]);
 const conversations = ref<readonly ConversationSummary[]>([]);
+const canCreateConversation = ref(false);
 const active = ref<ConversationDetail | null>(null);
 const activeId = ref('');
 const unreadCount = ref(0);
@@ -56,6 +57,8 @@ async function load(): Promise<void> {
     notifications.value = inbox.items;
     unreadCount.value = inbox.unread_count;
     conversations.value = chatList.items;
+    canCreateConversation.value = chatList.can_create_conversation;
+    if (!canCreateConversation.value) composerOpen.value = false;
     if (activeId.value && conversations.value.some((item) => item.id === activeId.value)) {
       await openConversation(activeId.value, false);
     } else if (activeId.value) {
@@ -171,7 +174,7 @@ onMounted(() => { void load(); });
 
     <section class="messaging">
       <aside class="conversation-list">
-        <div class="section-head"><div><h2>ውይይቶች</h2><p>Conversations</p></div><button class="primary" type="button" @click="composerOpen = !composerOpen">＋ New</button></div>
+        <div class="section-head"><div><h2>ውይይቶች</h2><p>Conversations</p></div><button v-if="canCreateConversation" class="primary" type="button" @click="composerOpen = !composerOpen">＋ New</button></div>
         <form v-if="composerOpen" class="new-chat" @submit.prevent="createChat">
           <label>Conversation type<select v-model="kind"><option value="group">Group</option><option value="direct">Direct</option></select></label>
           <label v-if="kind === 'group'">Group name<input v-model="title" maxlength="180" placeholder="Optional group name" /></label>
@@ -190,7 +193,7 @@ onMounted(() => { void load(); });
       <section class="thread" aria-label="Conversation messages">
         <template v-if="active">
           <header class="thread-head"><div><h2>{{ activeTitle }}</h2><p>{{ active.participants.length }} participants · {{ active.conversation.kind }}</p></div>
-            <div class="thread-actions"><button v-if="active.conversation.kind === 'group'" type="button" @click="addParticipantsOpen = !addParticipantsOpen">Add people</button><button type="button" @click="leaveChat">Leave</button></div>
+            <div class="thread-actions"><button v-if="active.can_manage_participants" type="button" @click="addParticipantsOpen = !addParticipantsOpen">Add people</button><button type="button" @click="leaveChat">Leave</button></div>
           </header>
           <form v-if="addParticipantsOpen" class="add-people" @submit.prevent="addParticipants"><input v-model="additionalIds" placeholder="User IDs, comma separated" required /><button class="primary" type="submit">Add</button></form>
           <div class="messages" aria-live="polite">
@@ -199,7 +202,8 @@ onMounted(() => { void load(); });
               <strong>{{ item.first_name_am || item.first_name_en || ('User ' + item.sender_id) }}</strong><p>{{ item.body }}</p><small>{{ new Date(item.created_at).toLocaleString() }}</small>
             </article>
           </div>
-          <form class="send-box" @submit.prevent="send"><textarea v-model="message" rows="2" maxlength="10000" placeholder="Write a message…" required /><button class="primary" type="submit" :disabled="sending || !message.trim()">{{ sending ? 'Sending…' : 'Send' }}</button></form>
+          <form v-if="active.can_send_messages" class="send-box" @submit.prevent="send"><textarea v-model="message" rows="2" maxlength="10000" placeholder="Write a message…" required /><button class="primary" type="submit" :disabled="sending || !message.trim()">{{ sending ? 'Sending…' : 'Send' }}</button></form>
+          <p v-else class="empty">You have read-only access to this conversation.</p>
         </template>
         <div v-else class="thread-placeholder"><span>✉</span><h2>Choose a conversation</h2><p>Select a thread or start a new direct or group conversation.</p></div>
       </section>
