@@ -57,8 +57,8 @@ test('frontend Legal Content API wrappers match every pinned API method and path
 
 test('pinned API routes, controller actions and permission catalogue match the frontend contract', () => {
   assert.match(legalGroupMiddleware, /auth:sanctum/);
-  assert.match(legalRoutes, /tenant\.membership/);
-  assert.match(legalRoutes, /auth\.permission:app\.admin\.access/);
+  assert.match(legalGroupMiddleware, /tenant\.membership/);
+  assert.match(legalGroupMiddleware, /auth\.permission:app\.admin\.access/);
   for (const item of cases) {
     const routeLine = legalRoutes.split('\n').find((line) =>
       line.includes(`Route::${item.method}('${item.path}'`),
