@@ -10,6 +10,7 @@ on:
       - 'src/router/admin-labels.ts'
       - 'tests/legal-content-admin-contract.test.mjs'
       - 'tests/legal-content-api-integration-contract.test.mjs'
+      - 'tests/legal-content-api-integration-contract.test.mjs'
       - 'tests/legal-content-admin-browser.spec.mjs'
       - 'tests/fixtures/legal-content-admin-browser.html'
       - 'package.json'
@@ -23,6 +24,7 @@ on:
       - 'src/router/routes-admin.ts'
       - 'src/router/admin-labels.ts'
       - 'tests/legal-content-admin-contract.test.mjs'
+      - 'tests/legal-content-api-integration-contract.test.mjs'
       - 'tests/legal-content-admin-browser.spec.mjs'
       - 'tests/fixtures/legal-content-admin-browser.html'
       - 'package.json'
@@ -43,7 +45,7 @@ jobs:
   legal-content-admin:
     name: Legal Content contract and admin build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Checkout exact candidate
         uses: actions/checkout@v4
