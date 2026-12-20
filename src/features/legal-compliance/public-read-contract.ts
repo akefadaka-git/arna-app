@@ -94,6 +94,61 @@ export function parsePublicLegalDocument(value: unknown): PublicLegalDocument | 
 }
 
 /**
+ * Validate a complete Amharic/English publication set before the API parity
+ * gate can be accepted. This checks structural parity and shared immutable
+ * version identity; it does not certify translation accuracy or legal meaning.
+ */
+export function validateBilingualLegalSet(
+  amharic: readonly PublicLegalDocument[],
+  english: readonly PublicLegalDocument[],
+  expectedSlugs: readonly string[],
+): { readonly valid: boolean; readonly errors: readonly string[] } {
+  const errors: string[] = [];
+  const expected = [...new Set(expectedSlugs)].sort();
+  if (expected.length !== expectedSlugs.length || expected.length !== 8) {
+    errors.push('The publication set must declare exactly eight unique document slugs.');
+  }
+
+  const index = (documents: readonly PublicLegalDocument[], locale: PublicLegalLocale) => {
+    const result = new Map<string, PublicLegalDocument>();
+    for (const document of documents) {
+      if (document.locale !== locale) errors.push(`Unexpected locale in ${locale} set: ${document.slug}`);
+      if (result.has(document.slug)) errors.push(`Duplicate ${locale} document: ${document.slug}`);
+      result.set(document.slug, document);
+    }
+    return result;
+  };
+
+  const am = index(amharic, 'am');
+  const en = index(english, 'en');
+  for (const slug of expected) {
+    const left = am.get(slug);
+    const right = en.get(slug);
+    if (!left) errors.push(`Missing Amharic document: ${slug}`);
+    if (!right) errors.push(`Missing English document: ${slug}`);
+    if (!left || !right) continue;
+    if (left.version !== right.version) errors.push(`Version mismatch: ${slug}`);
+    if (left.manifestSha256 !== right.manifestSha256) errors.push(`Manifest mismatch: ${slug}`);
+    if (left.publishedAt !== right.publishedAt || left.effectiveAt !== right.effectiveAt) {
+      errors.push(`Publication lifecycle mismatch: ${slug}`);
+    }
+    const amSections = left.sections.map((section) => section.id);
+    const enSections = right.sections.map((section) => section.id);
+    if (JSON.stringify(amSections) !== JSON.stringify(enSections)) {
+      errors.push(`Section structure mismatch: ${slug}`);
+    }
+    if (JSON.stringify(left.relatedSlugs) !== JSON.stringify(right.relatedSlugs)) {
+      errors.push(`Related-document parity mismatch: ${slug}`);
+    }
+  }
+
+  for (const slug of am.keys()) if (!expected.includes(slug)) errors.push(`Unexpected Amharic document: ${slug}`);
+  for (const slug of en.keys()) if (!expected.includes(slug)) errors.push(`Unexpected English document: ${slug}`);
+
+  return { valid: errors.length === 0, errors };
+}
+
+/**
  * Static is the only permitted source until all three gates are affirmative.
  * Missing, false, or partial evidence always keeps the static path.
  */
