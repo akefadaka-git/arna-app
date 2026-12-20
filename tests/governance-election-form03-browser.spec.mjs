@@ -78,7 +78,7 @@ test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
     expect(captured.decision.rationale).toContain('Applicable criteria reviewed: Review the criteria');
     expect(captured.decision.rationale).toContain('Conflict / recusal declaration: No conflict declared');
     await expect(page.getByRole('heading', { name: 'የቀድሞ የብቁነት ውሳኔ' })).toBeVisible();
-    await expect(page.getByText('eligible', { exact: true })).toBeVisible();
+    await expect(page.getByText('eligible · 2026-12-20T10:00:00Z', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Record committee decision' })).toBeDisabled();
   });
 
@@ -93,15 +93,17 @@ test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
       visibility: getComputedStyle(node).visibility,
       display: getComputedStyle(node).display,
       text: node.textContent,
-      controls: [...node.querySelectorAll('button, input, textarea')].map(control => ({
+      controls: [...node.querySelectorAll('button, input[type="checkbox"], input[type="radio"]')].map(control => ({
         tag: control.tagName, display: getComputedStyle(control).display,
       })),
+      textareaDisplay: getComputedStyle(node.querySelector('textarea')).display,
       candidateRegister: getComputedStyle(document.querySelector('aside')).display,
     }));
     expect(printState.visibility).toBe('visible');
     expect(printState.display).not.toBe('none');
     expect(printState.text).toContain('የዕጩ ብቁነት ማረጋገጫ ቅጽ');
     expect(printState.controls.every(control => control.display === 'none')).toBe(true);
+    expect(printState.textareaDisplay).not.toBe('none');
     expect(printState.candidateRegister).toBe('none');
   });
 });
