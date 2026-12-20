@@ -95,6 +95,7 @@
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
     "test:portal-login-redirect-contract": "node --test tests/portal-login-redirect-contract.test.mjs",
     "test:governance-election-authority-browser": "playwright test tests/governance-election-authority-browser.spec.mjs",
+    "test:governance-election-form03-browser": "playwright test tests/governance-election-form03-browser.spec.mjs",
     "test:unified-shell-structure-contract": "node --test tests/unified-shell-structure-contract.test.mjs",
     "test:shared-navigation-contract": "node --test tests/shared-navigation-contract.test.mjs",
     "test:appshell-component-polish-contract": "node --test tests/appshell-component-polish-contract.test.mjs",

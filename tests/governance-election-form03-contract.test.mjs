@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
-const page = readFileSync(new URL('../src/features/governance/DirectorCandidateEligibilityForm.vue', import.meta.url), 'utf8');
+const wrapper = readFileSync(new URL('../src/features/governance/DirectorCandidateEligibilityForm.vue', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../src/features/governance/DirectorCandidateEligibilityFormBilingual.vue', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../src/features/governance/election-api.ts', import.meta.url), 'utf8');
 const printable = readFileSync(new URL('../docs/governance/elections/forms/FORM-03-CANDIDATE-ELIGIBILITY.md', import.meta.url), 'utf8');
 
@@ -14,6 +15,7 @@ test('Form 03 is permission-gated and reuses the existing eligibility decision A
     'DirectorCandidateEligibilityForm.vue',
     'governance.election.committee.decide',
   ]) assert.ok(routes.includes(contract), 'Admin route missing ' + contract);
+  assert.ok(wrapper.includes('DirectorCandidateEligibilityFormBilingual'));
   assert.ok(page.includes('listElectionCandidates'));
   assert.ok(page.includes('decideElectionCandidateEligibility'));
   assert.ok(api.includes('/eligibility-decision'));

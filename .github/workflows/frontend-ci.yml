@@ -171,6 +171,19 @@ jobs:
             sudo grep -rl "packages.microsoft.com" /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
           fi
           npx playwright install --with-deps chromium
+      - name: Verify Form 03 decision flow, recusal, permission gate and print in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4184 npx vite --mode workspace --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/form03-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4184/tests/fixtures/governance-election-form03-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4184/tests/fixtures/governance-election-form03-browser.html >/dev/null
+          FORM03_APP_URL=http://127.0.0.1:4184/ npm run test:governance-election-form03-browser
       - name: Verify self-hosted bilingual fonts in Chromium
         shell: bash
         run: |
