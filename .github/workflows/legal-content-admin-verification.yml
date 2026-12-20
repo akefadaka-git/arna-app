@@ -1,0 +1,58 @@
+name: Legal Content Admin Console verification
+
+on:
+  push:
+    branches:
+      - feat/legal-content-a3-admin-console
+    paths:
+      - 'src/features/legal-compliance/**'
+      - 'src/router/routes-admin.ts'
+      - 'src/router/admin-labels.ts'
+      - 'tests/legal-content-admin-contract.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/legal-content-admin-verification.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/features/legal-compliance/**'
+      - 'src/router/routes-admin.ts'
+      - 'src/router/admin-labels.ts'
+      - 'tests/legal-content-admin-contract.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/legal-content-admin-verification.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legal-content-admin-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  legal-content-admin:
+    name: Legal Content contract and admin build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact candidate SHA
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Legal Content Admin contract tests
+        run: npm run test:legal-content-admin-contract
+      - name: Type-check and build Administration
+        run: npm run build:admin
