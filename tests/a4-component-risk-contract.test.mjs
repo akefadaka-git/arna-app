@@ -250,7 +250,8 @@ test('AppHeaderNavigation search chrome follows the active Amharic or English lo
   }
   assert.match(source, /function applicationLabel\(application: LauncherApplication\): string/);
   assert.match(source, /resolvePlatformApplicationDestination\(application\.domain\)/);
-  assert.match(source, /application\.is_active && application\.is_frontend_ready/);
+  assert.match(source, /\.filter\(\(application\) => application\.is_active\)/);
+  assert.doesNotMatch(source, /is_frontend_ready/);
   assert.match(source, /item\.keywords/);
   assert.match(source, /window\.location\.assign\(item\.href\)/);
   for (const key of [
