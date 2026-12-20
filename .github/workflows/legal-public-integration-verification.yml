@@ -1,0 +1,56 @@
+name: Legal Public Center integration verification
+
+on:
+  push:
+    branches:
+      - feat/legal-center-a3-5-public-integration
+    paths:
+      - 'src/features/legal-compliance/public-read-contract.ts'
+      - 'src/router/routes-base.ts'
+      - 'src/router/legal-content.ts'
+      - 'tests/legal-public-integration-contract.test.mjs'
+      - 'docs/legal/ARNA_LEGAL_COMPLIANCE_MANAGEMENT_A3_5_PUBLIC_LEGAL_CENTER_INTEGRATION_CONTRACT.md'
+      - '.github/workflows/legal-public-integration-verification.yml'
+  pull_request:
+    branches:
+      - feat/legal-content-a3-admin-console
+    paths:
+      - 'src/features/legal-compliance/public-read-contract.ts'
+      - 'src/router/routes-base.ts'
+      - 'src/router/legal-content.ts'
+      - 'tests/legal-public-integration-contract.test.mjs'
+      - 'docs/legal/ARNA_LEGAL_COMPLIANCE_MANAGEMENT_A3_5_PUBLIC_LEGAL_CENTER_INTEGRATION_CONTRACT.md'
+      - '.github/workflows/legal-public-integration-verification.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legal-public-integration-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  public-legal-contract:
+    name: Public Legal Center contract and static-route preservation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact candidate SHA
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run public Legal Center contract tests
+        run: node --test tests/legal-public-integration-contract.test.mjs
+      - name: Type-check and build the public website
+        run: npm run build:public
