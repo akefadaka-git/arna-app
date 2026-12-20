@@ -262,7 +262,7 @@ function previewForm(): void {
 }
 
 function printForm(): void {
-  if (typeof window !== 'undefined' && preview.value) window.print();
+  if (typeof window !== 'undefined' && (preview.value || receipt.value !== null)) window.print();
 }
 
 function printBlankForm(): void {
