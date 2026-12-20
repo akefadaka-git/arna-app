@@ -30,8 +30,9 @@ const cases = [
 function frontendWrapper(name) {
   const start = apiClient.indexOf(`  ${name}:`);
   assert.notEqual(start, -1, `Missing frontend wrapper ${name}`);
-  const next = apiClient.indexOf('\n  ', start + 3);
-  return apiClient.slice(start, next === -1 ? undefined : next);
+  const remainder = apiClient.slice(start + 3);
+  const next = remainder.search(/\n  [A-Za-z][A-Za-z0-9]*:/);
+  return apiClient.slice(start, next === -1 ? undefined : start + 3 + next);
 }
 
 test('frontend Legal Content API wrappers match every pinned API method and path', () => {
