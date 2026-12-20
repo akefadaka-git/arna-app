@@ -13,7 +13,7 @@ on:
       - '.github/workflows/legal-public-integration-verification.yml'
   pull_request:
     branches:
-      - main
+      - feat/legal-content-a3-admin-console
     paths:
       - 'src/features/legal-compliance/public-read-contract.ts'
       - 'src/router/routes-base.ts'
