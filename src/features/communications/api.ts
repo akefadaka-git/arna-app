@@ -99,11 +99,14 @@ export interface ConversationSummary {
 }
 
 export interface ConversationInbox {
+  readonly can_create_conversation: boolean;
   readonly items: readonly ConversationSummary[];
   readonly pagination: { readonly page: number; readonly per_page: number; readonly total: number };
 }
 
 export interface ConversationDetail {
+  readonly can_send_messages: boolean;
+  readonly can_manage_participants: boolean;
   readonly conversation: { readonly id: string; readonly kind: 'direct' | 'group'; readonly title: string | null };
   readonly participants: readonly ConversationParticipant[];
   readonly messages: readonly ConversationMessage[];
