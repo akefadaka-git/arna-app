@@ -17,10 +17,10 @@ const routes = read('../src/router/routes-base.ts');
 const legalContent = read('../src/router/legal-content.ts');
 
 test('existing public /legal routes remain mounted on the static Legal Center pages', () => {
-  assert.match(routes, /path:\s*'\\/legal'[\\s\\S]*?LegalCenterRoute/);
-  assert.match(routes, /path:\s*'\\/legal\\/:slug'[\\s\\S]*?LegalDocumentRoute/);
-  assert.match(routes, /LegalCenterRoute/);
-  assert.match(routes, /LegalDocumentRoute/);
+  assert.ok(routes.includes("path: '/legal'"));
+  assert.ok(routes.includes("path: '/legal/:slug'"));
+  assert.ok(routes.includes("component: () => import('./pages/LegalCenterRoute.vue')"));
+  assert.ok(routes.includes("component: () => import('./pages/LegalDocumentRoute.vue')"));
 });
 
 test('the protected static baseline still contains the original eight stable slugs', () => {
