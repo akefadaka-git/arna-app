@@ -145,11 +145,11 @@ test.describe('ARNA Legal Content Admin browser acceptance', () => {
 
     await page.getByTestId('legal-compliance-section-navigation').getByRole('button', { name: 'የማጽደቅ ቦታ' }).click();
     const approval = page.getByTestId('legal-compliance-approval-workspace');
-    await expect(approval).toContainText('not enabled');
+    await expect(approval).toContainText('አልተነቃም');
     await expect(approval.getByRole('button')).toHaveCount(0);
     await page.getByTestId('legal-compliance-section-navigation').getByRole('button', { name: 'የህትመት አስተዳደር' }).click();
     const publication = page.getByTestId('legal-compliance-publication-manager');
-    await expect(publication).toContainText('not enabled');
+    await expect(publication).toContainText('አልተነቃም');
     await expect(publication.getByRole('button')).toHaveCount(0);
   });
 
