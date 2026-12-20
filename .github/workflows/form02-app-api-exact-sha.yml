@@ -3,9 +3,6 @@ name: Form 02 App-API exact-SHA integration
 on:
   pull_request:
     branches: [main]
-  push:
-    branches:
-      - a3/form02-application-receipt-20261216
 
 permissions:
   contents: read
@@ -23,26 +20,24 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Read and validate immutable API pin
+      - name: Validate immutable Form 02 API candidate pin
         id: pair
         shell: bash
         run: |
           set -euo pipefail
           APP_SHA="$(git rev-parse HEAD)"
-          API_REPO="$(jq -r '.api_repository' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          API_REF="$(jq -r '.api_ref' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          test "$API_REPO" = "akefadaka-git/arna-api"
-          test "$API_REF" = "main"
+          API_REPO="akefadaka-git/arna-api"
+          # Pin the API PR #396 candidate directly; do not substitute main or a moving branch.
+          API_SHA="56f26a0a394606d24c1d3ed1092efd3e15ba3dbc"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
-          test "$API_SHA" = "c9e9061a16757a322852808503a95ab3ed3db769"
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
+          echo "api_repository=$API_REPO" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App PR head SHA: $APP_SHA"
-          echo "Pinned merged API SHA: $API_SHA"
+          echo "Pinned Form 02 API candidate SHA: $API_SHA"
 
-      - name: Check out exact API revision
+      - name: Check out exact API candidate revision
         env:
           API_SHA: ${{ steps.pair.outputs.api_sha }}
         shell: bash
@@ -90,6 +85,7 @@ jobs:
         if: always()
         env:
           APP_SHA: ${{ steps.pair.outputs.app_sha }}
+          API_REPO: ${{ steps.pair.outputs.api_repository }}
           API_SHA: ${{ steps.pair.outputs.api_sha }}
         shell: bash
         run: |
@@ -97,7 +93,7 @@ jobs:
           {
             echo "app_repository=akefadaka-git/arna-app"
             echo "app_sha=$APP_SHA"
-            echo "api_repository=akefadaka-git/arna-api"
+            echo "api_repository=$API_REPO"
             echo "api_sha=$API_SHA"
             echo "workflow_run_id=$GITHUB_RUN_ID"
             echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
