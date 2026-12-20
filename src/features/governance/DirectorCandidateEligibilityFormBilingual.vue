@@ -16,11 +16,13 @@ type Draft = { criteria: string; legalBasis: string; notes: string; reviewerRole
 const drafts = reactive<Record<number, Draft>>({});
 const selected = computed(() => candidates.value.find((row) => row.id === selectedId.value) ?? null);
 const draft = computed(() => selected.value ? drafts[selected.value.id] : null);
-const selectedName = computed(() => {
+const selectedNameAm = computed(() => {
   const p = selected.value?.person;
-  return [p?.first_name_am, p?.father_name_am, p?.grandfather_name_am].filter(Boolean).join(' ')
-    || [p?.first_name_en, p?.father_name_en, p?.grandfather_name_en].filter(Boolean).join(' ')
-    || ('Person #' + (selected.value?.person_id ?? ''));
+  return [p?.first_name_am, p?.father_name_am, p?.grandfather_name_am].filter(Boolean).join(' ') || '—';
+});
+const selectedNameEn = computed(() => {
+  const p = selected.value?.person;
+  return [p?.first_name_en, p?.father_name_en, p?.grandfather_name_en].filter(Boolean).join(' ') || '—';
 });
 const decidable = (row: ElectionCandidate) => ['eligibility_pending', 'deferred_unresolved'].includes(row.status);
 const finalDecision = (row: ElectionCandidate) => ['eligible', 'ineligible'].includes(row.status);
@@ -86,7 +88,8 @@ onMounted(load);
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Maale Arna Share Company · Director Election · Form 03 / ማሌ ዓርና አክሲዮን ማኅበር · የዳይሬክተር ምርጫ · ቅጽ 03</p>
         <h1 class="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">የዕጩ ብቁነት ማረጋገጫ ቅጽ</h1>
         <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Candidate Eligibility Verification Form</p>
-        <p class="mt-1 text-sm text-slate-500">{{ election?.title_am || election?.title_en || election?.code }} · Election #{{ electionId }}</p>
+        <p class="mt-1 text-sm text-slate-700 dark:text-slate-200">{{ election?.title_am || '—' }} · የምርጫ ርዕስ</p>
+        <p class="text-sm text-slate-500">{{ election?.title_en || election?.code }} · Election title · #{{ electionId }}</p>
       </div>
       <div class="screen-only flex gap-2">
         <button type="button" class="rounded-lg border px-3 py-2 text-sm" :disabled="loading || busy" @click="load">Refresh / አድስ</button>
@@ -116,14 +119,15 @@ onMounted(load);
           <h4 class="col-span-full font-semibold">ሀ. የዕጩ መረጃ / A. Candidate Information</h4>
           <div><span class="field-label">የምርጫ ዓመት / መለያ · Election year / identifier</span><p>{{ election?.code || electionId }}</p></div>
           <div><span class="field-label">የማመልከቻ ቁጥር · Application number</span><p>{{ selected.nominations?.[0]?.application_number || '—' }}</p></div>
-          <div><span class="field-label">የዕጩ ሙሉ ስም · Candidate full name</span><p>{{ selectedName }}</p></div>
+          <div><span class="field-label">የዕጩ ሙሉ ስም · Candidate full name</span><p>{{ selectedNameAm }}</p><p class="text-slate-600">{{ selectedNameEn }}</p></div>
           <div><span class="field-label">የዕጩ / የሰው መለያ · Candidate / person ID</span><p>{{ selected.person?.public_id || selected.person_id }}</p></div>
           <div><span class="field-label">የቀረበበት የዳይሬክተር መደብ / የምርጫ ወሰን · Director position / election scope</span><p>{{ election?.election_scope || election?.election_type || 'በማኅበሩ ሰነድ መሠረት ይሙሉ / Complete from governing company record' }}</p></div>
           <div><span class="field-label">የዕጩ መዝገብ ሁኔታ · Candidate record status</span><p>{{ selected.status }} · v{{ selected.version }}</p></div>
         </section>
         <section v-if="selected.decisions?.length" class="rounded-lg border p-3 text-sm">
           <h4 class="font-semibold">የቀድሞ የብቁነት ውሳኔ / Previous eligibility decision</h4>
-          <p>{{ selected.decisions[selected.decisions.length - 1].outcome }} · {{ selected.decisions[selected.decisions.length - 1].decided_at }}</p>
+          <p>የውሳኔ ውጤት · Decision outcome: {{ selected.decisions[selected.decisions.length - 1].outcome }}</p>
+          <p>የውሳኔ ቀንና ሰዓት · Decision date and time: {{ selected.decisions[selected.decisions.length - 1].decided_at }}</p>
           <p class="mt-1 whitespace-pre-wrap text-slate-600 dark:text-slate-300">{{ selected.decisions[selected.decisions.length - 1].rationale }}</p>
         </section>
         <section class="space-y-2">
