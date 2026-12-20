@@ -330,7 +330,7 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     id: 'legal-compliance',
     label: 'ሕግና ተገዢነት',
     to: '/admin/legal-compliance',
-    icon: 'scale',
+    icon: 'file-check',
     permission: 'legal.content.view',
   },
   {
