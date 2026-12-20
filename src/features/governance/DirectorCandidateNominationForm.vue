@@ -68,6 +68,7 @@ const labels = computed(() => props.language === 'am' ? {
   confirmation: '3. የዕጩ ማረጋገጫ',
   confirmationText: 'እኔ ከላይ የተጠቀሰሁት ዕጩ በዳይሬክተርነት ለመወዳደር መቅረቤን ተቀብያለሁ። በዚህ ቅጽ የተሰጠው መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ።',
   preview: 'ቅጹን ቅድሚያ አሳይ',
+  print: 'ቅጹን አትም',
   edit: 'ወደ ቅጹ ተመለስ',
   save: 'ቅጹን አስቀምጥ',
   noResults: 'ስም አልተገኘም።',
@@ -100,6 +101,7 @@ const labels = computed(() => props.language === 'am' ? {
   confirmation: '3. Candidate confirmation',
   confirmationText: 'I accept my nomination as a director candidate and confirm that the information in this form is accurate.',
   preview: 'Preview form',
+  print: 'Print form',
   edit: 'Back to form',
   save: 'Save application',
   noResults: 'No matching names found.',
@@ -252,6 +254,10 @@ function previewForm(): void {
   preview.value = true;
 }
 
+function printForm(): void {
+  if (typeof window !== 'undefined' && preview.value) window.print();
+}
+
 async function saveForm(): Promise<void> {
   if (!candidate.value || !candidate.value.id || !nominator.value || !canPreview.value) return;
   if (canSelectNominator.value && !nominator.value.shareholder_id) {
@@ -385,6 +391,7 @@ onMounted(loadContext);
           <p>{{ labels.confirmationText }}</p>
           <p>{{ personName(candidate) }} · {{ form.candidate_signature }} · {{ form.candidate_signed_date }}</p>
           <div class="form-actions">
+            <button type="button" @click="printForm">{{ labels.print }}</button>
             <button type="button" @click="preview = false">{{ labels.edit }}</button>
             <button class="button-primary" type="button" :disabled="busy" @click="saveForm">{{ labels.save }}</button>
           </div>
@@ -429,4 +436,21 @@ onMounted(loadContext);
 dl { display: grid; grid-template-columns: minmax(9rem, auto) 1fr; gap: .4rem .75rem; margin: 0; }
 dt { font-weight: 600; }
 dd { margin: 0; overflow-wrap: anywhere; }
+
+@media print {
+  :global(body *) { visibility: hidden !important; }
+  .director-nomination-form .form-preview,
+  .director-nomination-form .form-preview * { visibility: visible !important; }
+  .director-nomination-form .form-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+  .director-nomination-form .form-actions { display: none !important; }
+}
 </style>
