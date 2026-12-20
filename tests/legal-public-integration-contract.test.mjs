@@ -12,6 +12,13 @@ const compiled = ts.transpileModule(contractSource, {
 const contractModule = { exports: {} };
 vm.runInNewContext(compiled, { exports: contractModule.exports });
 const contract = contractModule.exports;
+const expectedSlugs = ['terms', 'privacy', 'cookies', 'security', 'electronic-records', 'intellectual-property', 'arna-ai', 'legal-notice'];
+const parityDocument = (slug, locale, manifest = 'c'.repeat(64), sectionIds = ['intro', 'scope']) => ({
+  slug, locale, title: locale === 'am' ? 'ርዕስ' : 'Title', summary: locale === 'am' ? 'ማጠቃለያ' : 'Summary',
+  version: '1.0', contentSha256: (locale === 'am' ? 'a' : 'b').repeat(64), manifestSha256: manifest,
+  publishedAt: '2026-12-20T10:00:00Z', effectiveAt: '2026-12-20T10:00:00Z',
+  sections: sectionIds.map((id) => ({ id, heading: id, paragraphs: ['text'] })), relatedSlugs: [],
+});
 
 const routes = read('../src/router/routes-base.ts');
 const legalContent = read('../src/router/legal-content.ts');
@@ -81,4 +88,34 @@ test('API source cannot replace static routes without parity, security and expli
   assert.equal(contract.resolveLegalCenterSource({
     apiParityAccepted: true, securityAccepted: true, explicitOwnerCutoverAuthorized: true,
   }), 'api');
+});
+
+
+test('all eight documents require a matching bilingual structural and version set', () => {
+  const am = expectedSlugs.map((slug) => parityDocument(slug, 'am'));
+  const en = expectedSlugs.map((slug) => parityDocument(slug, 'en'));
+  assert.deepEqual(contract.validateBilingualLegalSet(am, en, expectedSlugs), { valid: true, errors: [] });
+});
+
+test('bilingual parity fails closed for missing translations, manifest drift and section drift', () => {
+  const am = expectedSlugs.map((slug) => parityDocument(slug, 'am'));
+  const en = expectedSlugs.map((slug) => parityDocument(slug, 'en'));
+  en.pop();
+  en[0] = parityDocument('terms', 'en', 'd'.repeat(64), ['scope', 'intro']);
+  const result = contract.validateBilingualLegalSet(am, en, expectedSlugs);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes('Missing English document: legal-notice')));
+  assert.ok(result.errors.some((error) => error.includes('Manifest mismatch: terms')));
+  assert.ok(result.errors.some((error) => error.includes('Section structure mismatch: terms')));
+});
+
+test('bilingual parity rejects duplicate or unexpected document slugs', () => {
+  const am = expectedSlugs.map((slug) => parityDocument(slug, 'am'));
+  const en = expectedSlugs.map((slug) => parityDocument(slug, 'en'));
+  en.push(parityDocument('terms', 'en'));
+  en.push(parityDocument('extra-policy', 'en'));
+  const result = contract.validateBilingualLegalSet(am, en, expectedSlugs);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes('Duplicate en document: terms')));
+  assert.ok(result.errors.some((error) => error.includes('Unexpected English document: extra-policy')));
 });
