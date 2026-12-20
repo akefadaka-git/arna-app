@@ -284,7 +284,7 @@ function navigate(item: SearchResult): void {
       >
         <BaseIcon name="search" size="sm" />
         <span class="app-header-navigation__search-label">{{ labels.triggerText }}</span>
-        <kbd class="app-header-navigation__search-shortcut">Ctrl K</kbd>
+        <kbd class="app-header-navigation__search-shortcut" aria-hidden="true">Ctrl K</kbd>
       </BaseButton>
     </div>
 
