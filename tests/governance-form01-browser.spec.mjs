@@ -47,12 +47,12 @@ test.describe('ARNA Form 01 nomination and consent browser acceptance', () => {
     await page.getByRole('button', { name: 'ባዶ ቅጹን አትም' }).click();
     await expect(page.locator('.blank-print-preview')).toBeVisible();
     await page.evaluate(() => { window.__printCalls = 0; window.print = () => { window.__printCalls += 1; }; });
+    await page.getByRole('button', { name: 'ባዶ ቅጹን አትም' }).click();
+    expect(await page.evaluate(() => window.__printCalls)).toBe(1);
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.blank-print-preview')).toHaveCSS('visibility', 'visible');
     await expect(page.locator('.blank-print-preview .form-actions')).toHaveCSS('display', 'none');
     await expect(page.locator('.director-nomination-form > header')).toHaveCSS('visibility', 'hidden');
-    await page.getByRole('button', { name: 'ባዶ ቅጹን አትም' }).click();
-    expect(await page.evaluate(() => window.__printCalls)).toBe(1);
   });
 
   test('prints the completed bilingual form, persists the signed fields, and prints committee receipt state after save', async ({ page }) => {
