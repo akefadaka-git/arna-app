@@ -327,6 +327,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     permission: 'public-content.review',
   },
   {
+    id: 'legal-compliance',
+    label: 'ሕግና ተገዢነት',
+    to: '/admin/legal-compliance',
+    icon: 'file-check',
+    permission: 'legal.content.view',
+  },
+  {
     id: 'public-site-layout',
     label: 'የድረ-ገጽ አቀማመጥ አስተዳዳሪ',
     to: '/admin/public-site-layout',

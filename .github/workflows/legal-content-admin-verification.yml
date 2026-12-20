@@ -1,0 +1,105 @@
+name: Legal Content Admin Console verification
+
+on:
+  push:
+    branches:
+      - feat/legal-content-a3-admin-console
+    paths:
+      - 'src/features/legal-compliance/**'
+      - 'src/router/routes-admin.ts'
+      - 'src/router/admin-labels.ts'
+      - 'tests/legal-content-admin-contract.test.mjs'
+      - 'tests/legal-content-api-integration-contract.test.mjs'
+      - 'tests/legal-content-api-integration-contract.test.mjs'
+      - 'tests/legal-content-admin-browser.spec.mjs'
+      - 'tests/fixtures/legal-content-admin-browser.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/legal-content-admin-verification.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/features/legal-compliance/**'
+      - 'src/router/routes-admin.ts'
+      - 'src/router/admin-labels.ts'
+      - 'tests/legal-content-admin-contract.test.mjs'
+      - 'tests/legal-content-api-integration-contract.test.mjs'
+      - 'tests/legal-content-admin-browser.spec.mjs'
+      - 'tests/fixtures/legal-content-admin-browser.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/legal-content-admin-verification.yml'
+
+permissions:
+  contents: read
+
+env:
+  API_CONTRACT_SHA: 62b5ee5e5af591fc4ef3e1ebdfb58bb44519d056
+
+concurrency:
+  group: legal-content-admin-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  legal-content-admin:
+    name: Legal Content contract and admin build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Assert exact candidate SHA
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+      - name: Checkout immutable Legal Content API contract
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_CONTRACT_SHA }}
+          path: api-contract
+          persist-credentials: false
+      - name: Assert exact API contract SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C api-contract rev-parse HEAD)"
+          test "$actual" = "$API_CONTRACT_SHA"
+          test -f api-contract/routes/api.php
+          test -f api-contract/database/seeders/Data/PermissionCatalogue.php
+          echo "Verified Legal Content API SHA: $actual"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify frontend methods, endpoint paths and permissions against pinned API
+        env:
+          API_CONTRACT_ROOT: api-contract
+        run: npm run test:legal-content-api-integration-contract
+      - name: Run Legal Content Admin contract tests
+        run: npm run test:legal-content-admin-contract
+      - name: Type-check and build all five App experiences
+        run: npm run build:all
+      - name: Install Chromium for browser acceptance
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Administration Vite server
+        shell: bash
+        run: |
+          VITE_API_BASE_URL=http://127.0.0.1:4187 npm run dev:admin -- --host 127.0.0.1 --port 4187 --strictPort > /tmp/legal-content-vite.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4187/admin-entry/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/legal-content-vite.log
+          exit 1
+      - name: Run Legal Content Admin browser and accessibility tests
+        env:
+          LEGAL_CONTENT_APP_URL: http://127.0.0.1:4187/admin-entry/
+          VITE_API_BASE_URL: http://127.0.0.1:4187
+        run: npm run test:legal-content-admin-browser

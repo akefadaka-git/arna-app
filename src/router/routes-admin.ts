@@ -374,6 +374,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'admin/legal-compliance',
+        name: 'admin-legal-compliance',
+        component: () => import('@/features/legal-compliance/LegalComplianceRoute.vue'),
+        meta: { permission: 'legal.content.view' },
+      },
+      {
         path: 'launcher',
         redirect: '/admin',
       },
