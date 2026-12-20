@@ -2,7 +2,7 @@ name: Admin identity access exact-SHA verification
 
 on:
   push:
-    branches: [feat/admin-identity-rbac-tenant-20261219]
+    branches: [feat/admin-identity-rbac-tenant-20261219, "integration/**"]
     paths:
       - src/router/pages/AdminIdentityAccessRoute.vue
       - src/router/routes-admin.ts
