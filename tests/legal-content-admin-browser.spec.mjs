@@ -112,6 +112,8 @@ test.describe('ARNA Legal Content Admin browser acceptance', () => {
   test('records review and return decision with a reason', async ({ page }) => {
     const calls = await mountLegalContent(page);
     await page.getByTestId('legal-content-row-41').getByRole('button').click();
+    await page.getByTestId('legal-compliance-version-editor').getByRole('button', { name: 'ለግምገማ አስገባ' }).click();
+    await expect.poll(() => calls.some((call) => call.path.endsWith('/submit'))).toBe(true);
     await page.getByTestId('legal-compliance-section-navigation').getByRole('button', { name: 'የግምገማ ቦታ' }).click();
     const review = page.getByTestId('legal-compliance-review-workspace');
     await review.getByLabel('Review dimension').fill('content');
