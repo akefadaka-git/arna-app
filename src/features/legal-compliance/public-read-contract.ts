@@ -1,8 +1,9 @@
 /**
  * A3.5 public Legal Center read contract.
- * This module does not fetch data or alter router behavior. The pinned API
- * has no public Legal Content read endpoint or publication transition yet.
- * Existing /legal routes therefore remain static.
+ * This module does not fetch data or alter router behavior. The API now has
+ * a default-deny public GET foundation, but no content is eligible until a
+ * complete approval/authority/publication chain exists. Existing /legal routes
+ * therefore remain static until parity, security, and owner cutover gates pass.
  */
 export type PublicLegalLocale = 'am' | 'en';
 
