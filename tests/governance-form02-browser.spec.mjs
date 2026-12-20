@@ -46,12 +46,13 @@ test.describe('ARNA Form 02 candidate application receipt browser acceptance', (
     await expect(page.getByRole('status').filter({ hasText: 'የመቀበያ ውሳኔ ተመዝግቧል' })).toBeVisible();
     await expect(page.locator('.receipt-fields')).toContainText('Election Committee Secretary');
     await expect(page.locator('.receipt-fields')).toContainText('2026-12-20');
+    await expect(page.locator('.receipt-editor')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'ቅጹን አትም' })).toBeVisible();
 
     await page.evaluate(() => { window.__printCalls = 0; window.print = () => { window.__printCalls += 1; }; });
     await page.emulateMedia({ media: 'print' });
     await expect(page.locator('.receipt-print')).toHaveCSS('visibility', 'visible');
-    await expect(page.locator('.receipt-editor')).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('.receipt-editor')).toHaveCount(0);
     await expect(page.locator('.receipt-heading')).toHaveCSS('visibility', 'hidden');
     await page.emulateMedia({ media: 'screen' });
     await page.getByRole('button', { name: 'ቅጹን አትም' }).click();
