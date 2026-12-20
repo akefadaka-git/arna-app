@@ -22,6 +22,8 @@ on:
       - 'src/router/routes-admin.ts'
       - 'src/router/admin-labels.ts'
       - 'tests/legal-content-admin-contract.test.mjs'
+      - 'tests/legal-content-admin-browser.spec.mjs'
+      - 'tests/fixtures/legal-content-admin-browser.html'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/legal-content-admin-verification.yml'
@@ -63,15 +65,15 @@ jobs:
       - name: Start isolated Administration Vite server
         shell: bash
         run: |
-          VITE_API_BASE_URL=http://127.0.0.1:4187 npm run dev:admin -- --host 127.0.0.1 --port 4187 > /tmp/legal-content-vite.log 2>&1 &
+          VITE_API_BASE_URL=http://127.0.0.1:4187 npm run dev:admin -- --host 127.0.0.1 --port 4187 --strictPort > /tmp/legal-content-vite.log 2>&1 &
           for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:4187/ > /dev/null; then exit 0; fi
+            if curl --fail --silent http://127.0.0.1:4187/admin-entry/ > /dev/null; then exit 0; fi
             sleep 2
           done
           cat /tmp/legal-content-vite.log
           exit 1
       - name: Run Legal Content Admin browser and accessibility tests
         env:
-          LEGAL_CONTENT_APP_URL: http://127.0.0.1:4187/
+          LEGAL_CONTENT_APP_URL: http://127.0.0.1:4187/admin-entry/
           VITE_API_BASE_URL: http://127.0.0.1:4187
         run: npm run test:legal-content-admin-browser
