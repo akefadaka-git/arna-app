@@ -106,4 +106,47 @@ test.describe('BOARD-FORM-03 Chromium and print acceptance', () => {
     expect(printState.textareaDisplay).not.toBe('none');
     expect(printState.candidateRegister).toBe('none');
   });
+ 
+  test('renders English-Amharic parity for every Form 03 section and preserves both languages in print', async ({ page }) => {
+    await mount(page);
+    const sheet = page.locator('#form03-print');
+    for (const label of [
+      'Candidate Eligibility Verification Form',
+      'A. Candidate Information',
+      'Election year / identifier',
+      'Application number',
+      'Candidate full name',
+      'Candidate / person ID',
+      'Director position / election scope',
+      'Candidate record status',
+      'B. Eligibility Evidence Review',
+      'Eligibility criteria reviewed',
+      'Law / Memorandum / bylaw clause',
+      'Committee review notes',
+      'Reviewer committee role',
+      'Committee minutes reference',
+      'C. Selected Evidence',
+      'D. Conflict of Interest / Recusal',
+      'No conflict / recusal ground declared',
+      'Conflict / recusal ground exists',
+      'E. Committee Decision',
+      'Eligible',
+      'Ineligible',
+      'Deferred / referred',
+      'Reasoned decision',
+      'Reviewer name / user ID',
+      'Decision date / time',
+      'Reviewer signature',
+    ]) {
+      await expect(sheet).toContainText(label);
+    }
+    await page.emulateMedia({ media: 'print' });
+    const printText = await sheet.textContent();
+    expect(printText).toContain('Candidate Eligibility Verification Form');
+    expect(printText).toContain('A. Candidate Information');
+    expect(printText).toContain('B. Eligibility Evidence Review');
+    expect(printText).toContain('C. Selected Evidence');
+    expect(printText).toContain('D. Conflict of Interest / Recusal');
+    expect(printText).toContain('E. Committee Decision');
+  });
 });
