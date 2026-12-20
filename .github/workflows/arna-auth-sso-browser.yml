@@ -2,10 +2,11 @@ name: ARNA isolated MySQL browser SSO
 
 on:
   push:
-    branches: [feat/forced-first-login-password-reset]
+    branches: [feat/forced-first-login-password-reset, "integration/**"]
     paths:
       - "tests/auth-sso-mysql-browser.spec.mjs"
       - ".github/workflows/arna-auth-sso-browser.yml"
+      - "package.json"
   pull_request:
     branches: [main]
     paths:
