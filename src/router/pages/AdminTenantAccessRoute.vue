@@ -59,6 +59,7 @@ const labels = {
   status: 'ሁኔታ',
   all: 'ሁሉም',
   active: 'ንቁ',
+  inactive: 'የቦዘነ',
   suspended: 'የታገደ',
   revoked: 'የተሰረዘ',
   refresh: 'አድስ',
