@@ -269,7 +269,9 @@ function assignmentPayload(): { reason: string; starts_at?: string; ends_at?: st
 }
 
 async function refreshSelected(): Promise<void> {
+  const success = actionSuccess.value;
   if (selectedMembership.value) await openMembership(selectedMembership.value);
+  actionSuccess.value = success;
   await load();
 }
 
@@ -574,6 +576,11 @@ onMounted(() => {
           </div>
         </section>
 
+        <label v-if="canManageMemberships || canManageAssignments" class="reason-field action-reason">
+          <span>Reason for the next change (required; at least 3 characters)</span>
+          <textarea v-model="changeReason" rows="3" minlength="3" maxlength="2000" placeholder="Record the business justification…" />
+        </label>
+
         <section v-if="canReadAssignments" class="workflow-section">
           <h3>Role and permission assignments</h3>
           <p v-if="!selectedIsActive()" class="section-note">Assignments are read-only while the tenant membership or account is inactive.</p>
@@ -616,10 +623,6 @@ onMounted(() => {
                 </select>
               </label>
               <button type="button" :disabled="mutationBusy || !selectedPermissionId" @click="assignPermission">Grant permission</button>
-              <label class="reason-field">
-                <span>Reason for the next change (required for grant and revoke)</span>
-                <textarea v-model="changeReason" rows="3" minlength="3" maxlength="2000" placeholder="Record the business justification…" />
-              </label>
               <div class="date-fields">
                 <label><span>Starts at (optional)</span><input v-model="startsAt" type="datetime-local" /></label>
                 <label><span>Ends at (optional)</span><input v-model="endsAt" type="datetime-local" /></label>
@@ -690,7 +693,10 @@ td code { font-size: .82rem; }
 .assignment-list small, .audit-list small { color: var(--text-muted); }
 .assignment-list strong, .audit-list strong { overflow-wrap: anywhere; }
 .assignment-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: .75rem; margin-top: 1rem; }
-.assignment-forms h4, .assignment-forms p, .reason-field, .date-fields { grid-column: 1 / -1; }
+.assignment-forms h4, .assignment-forms p, .date-fields { grid-column: 1 / -1; }
+.action-reason { display: grid; gap: .35rem; margin-top: 1rem; }
+.action-reason span { font-size: .82rem; color: var(--text-muted); }
+.action-reason textarea { width: 100%; min-height: 5rem; padding: .45rem .65rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--surface-base); color: var(--text-primary); resize: vertical; }
 .assignment-forms .reason-field textarea { width: 100%; resize: vertical; }
 .date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .danger-action { border-color: var(--status-danger, #b42318) !important; color: var(--status-danger, #b42318) !important; }
@@ -700,7 +706,7 @@ td code { font-size: .82rem; }
   .section-heading, .access-toolbar, .access-pagination { align-items: flex-start; flex-direction: column; }
   .access-filters, .assignment-forms, .date-fields { align-items: stretch; grid-template-columns: 1fr; flex-direction: column; }
   .access-filters label, .access-filters button { width: 100%; }
-  .assignment-forms h4, .assignment-forms p, .reason-field, .date-fields { grid-column: 1; }
+  .assignment-forms h4, .assignment-forms p, .date-fields { grid-column: 1; }
   .assignment-list li { align-items: flex-start; flex-direction: column; }
 }
 </style>
