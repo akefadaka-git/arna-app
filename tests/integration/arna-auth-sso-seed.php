@@ -124,37 +124,6 @@ $fixture = DB::transaction(function (): array {
         'assigned_by' => null,
     ]);
 
-    // Give the browser acceptance test a second, separately authenticated
-    // tenant member so message delivery and recipient inbox behavior are
-    // exercised through two real browser sessions.
-    foreach ([
-        'notifications.view',
-        'communications.conversation.create',
-        'communications.message.send',
-        'communications.group.manage',
-    ] as $permissionSlug) {
-        $applicationAccessRole->givePermissionTo($permissionSlug);
-        if (!$applicationAccessRole->hasPermission($permissionSlug)) {
-            throw new RuntimeException('Required Communications browser permission was not seeded: '.$permissionSlug);
-        }
-    }
-
-    $peerEmail = 'browser-sso-peer-'.$suffix.'@example.test';
-    $peerPassword = bin2hex(random_bytes(24));
-    $peerUser = User::factory()->create([
-        'email' => $peerEmail,
-        'password' => Hash::make($peerPassword),
-        'is_active' => true,
-        'email_verified_at' => now(),
-        'default_tenant_id' => $tenant->id,
-        'locale' => 'en',
-    ]);
-    $peerUser->tenants()->attach($tenant->id);
-    $applicationAccessRole->users()->attach($peerUser->id, [
-        'assigned_at' => now(),
-        'assigned_by' => null,
-    ]);
-
     // Keep the public homepage fixture available without adding authenticated-app CTAs.
     Artisan::call('db:seed', [
         '--class' => 'Database\\Seeders\\CorporateSiteBaselineSeeder',
@@ -169,9 +138,6 @@ $fixture = DB::transaction(function (): array {
         'first_login_password' => $firstLoginPassword,
         'authorized_email' => $authorizedEmail,
         'authorized_password' => $authorizedPassword,
-        'peer_email' => $peerEmail,
-        'peer_password' => $peerPassword,
-        'peer_id' => (string) $peerUser->id,
         'tenant_id' => (string) $tenant->id,
     ];
 });
