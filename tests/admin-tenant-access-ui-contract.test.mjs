@@ -6,7 +6,7 @@ const page = readFileSync(new URL('../src/router/pages/AdminTenantAccessRoute.vu
 const routes = readFileSync(new URL('../src/router/routes-admin.ts', import.meta.url), 'utf8');
 const navigation = readFileSync(new URL('../src/router/admin-labels.ts', import.meta.url), 'utf8');
 
-test('tenant access oversight is registered behind tenant access read permissions', () => {
+test('tenant access route and navigation are gated by tenant read permissions', () => {
   assert.match(routes, /path: 'admin\/tenant-access'/);
   assert.match(routes, /name: 'admin-tenant-access'/);
   assert.match(routes, /AdminTenantAccessRoute\.vue/);
@@ -16,11 +16,36 @@ test('tenant access oversight is registered behind tenant access read permission
   assert.match(navigation, /to: '\/admin\/tenant-access'/);
 });
 
-test('tenant access view reads only tenant-scoped groups, memberships and audit endpoints', () => {
-  assert.match(page, /\/api\/admin\/tenant-access\/groups/);
-  assert.match(page, /\/api\/admin\/tenant-access\/memberships/);
-  assert.match(page, /\/api\/admin\/tenant-access\/audit/);
-  assert.match(page, /READ ONLY/);
-  assert.match(page, /labels\.readOnly/);
-  assert.doesNotMatch(page, /api\.(post|put|patch|delete)\(/);
+test('membership detail is tenant-scoped and assignment catalogs are read only until explicitly authorized', () => {
+  assert.match(page, /\/api\/admin\/tenant-access\/memberships\/\$\{row\.user_id\}/);
+  assert.match(page, /\/api\/admin\/tenant-access\/users\/\$\{row\.user_id\}\/assignments/);
+  assert.match(page, /\/api\/admin\/tenant-access\/roles/);
+  assert.match(page, /\/api\/admin\/tenant-access\/permissions/);
+  assert.match(page, /auth\.hasPermission\('platform\.access\.assignments\.read'\)/);
+  assert.match(page, /auth\.hasPermission\('platform\.access\.overrides\.manage'\)/);
+  assert.match(page, /auth\.hasPermission\('platform\.access\.memberships\.manage'\)/);
+});
+
+test('role and permission changes require a reason, explicit confirmation and audited API mutations', () => {
+  assert.match(page, /window\.confirm/);
+  assert.match(page, /changeReason\.value\.trim\(\)\.length < 3/);
+  assert.match(page, /api\.post\(.*\/roles/);
+  assert.match(page, /api\.post\(.*\/permissions/);
+  assert.match(page, /api\.delete\(.*\/roles/);
+  assert.match(page, /api\.delete\(.*\/permissions/);
+  assert.match(page, /recorded in the tenant audit trail/);
+  assert.match(page, /Member audit history/);
+});
+
+test('membership lifecycle controls remain permission-gated and expose last-administrator safeguards', () => {
+  assert.match(page, /canManageMemberships/);
+  assert.match(page, /memberships\/\$\{selectedMembership\.value\.user_id\}\/\$\{action\}/);
+  assert.match(page, /last-administrator safeguards/);
+  assert.match(page, /api\.post/);
+});
+
+test('no direct write is possible while a membership or account is inactive', () => {
+  assert.match(page, /function selectedIsActive\(\)/);
+  assert.match(page, /!selectedIsActive\(\)/);
+  assert.match(page, /Assignments are read-only while the tenant membership or account is inactive/);
 });
