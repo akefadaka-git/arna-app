@@ -112,7 +112,7 @@ async function load(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const params: Record<string, string | number | undefined> = { page: page.value, per_page: 25 };
+    const params: Record<string, string | number | undefined> = { page: page.value, per_page: 50 };
     if (activeSection.value === 'memberships') {
       if (search.value.trim()) params.search = search.value.trim();
       if (status.value !== 'all') params.status = status.value;
