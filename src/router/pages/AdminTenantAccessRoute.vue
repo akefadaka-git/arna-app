@@ -228,7 +228,9 @@ async function openMembership(row: MembershipRow): Promise<void> {
 
     if (canReadAssignments.value && detail.status === 'active' && detail.account_is_active) {
       try {
-        assignments.value = await api.get<AssignmentResponse>(`/api/admin/tenant-access/users/${row.user_id}/assignments`);
+        const currentAssignments = await api.get<AssignmentResponse>(`/api/admin/tenant-access/users/${row.user_id}/assignments`);
+        if (requestId !== detailRequest.value) return;
+        assignments.value = currentAssignments;
       } catch {
         assignments.value = null;
       }
@@ -237,6 +239,7 @@ async function openMembership(row: MembershipRow): Promise<void> {
     if (canReadAudit.value) {
       try {
         const audit = await api.get<PageResult<AuditRow>>('/api/admin/tenant-access/audit', { params: { user_id: row.user_id, per_page: 50 } });
+        if (requestId !== detailRequest.value) return;
         memberAudit.value = audit.data;
       } catch {
         memberAudit.value = [];
