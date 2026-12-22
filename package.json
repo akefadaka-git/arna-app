@@ -66,6 +66,7 @@
     "test:localization-foundation-contract": "node --test tests/localization-foundation-contract.test.mjs tests/auth-localization-contract.test.mjs",
     "audit:localization-strings": "node scripts/audit-localization-strings.mjs",
     "test:admin-operations-overview-contract": "node --test tests/admin-operations-overview-contract.test.mjs",
+    "test:admin-tenant-access-ui-contract": "node --test tests/admin-tenant-access-ui-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
     "test:task-workspace-contract": "node --test tests/task-workspace-contract.test.mjs",
