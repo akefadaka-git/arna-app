@@ -3,6 +3,13 @@ name: Form 02 App-API exact-SHA integration
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "src/features/governance/DirectorCandidateApplicationReceiptForm.vue"
+      - "src/features/governance/DirectorCandidateEligibilityForm.vue"
+      - "src/features/governance/DirectorCandidateNominationForm.vue"
+      - "src/features/portal/MyElectionCandidacyPage.vue"
+      - "tests/governance-election-form03-contract.test.mjs"
+      - "tests/form02-application-receipt-contract.test.mjs"
   push:
     branches:
       - a3/form02-application-receipt-20261216

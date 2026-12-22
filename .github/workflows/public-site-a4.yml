@@ -21,8 +21,6 @@ on:
       - "package.json"
       - "package-lock.json"
       - "vite.config.*"
-      - ".github/workflows/public-site-a4.yml"
-      - ".github/workflows/frontend-ci.yml"
       - ".github/workflows/finance-api-integration.yml"
       - ".github/workflows/public-site-a4.yml"
 

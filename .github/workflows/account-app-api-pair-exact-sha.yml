@@ -5,6 +5,13 @@ on:
     branches: ["feat/account-nexus-a3-*", "feat/preferences-notifications-a3-4-*", "reconcile/calendar-*"]
   pull_request:
     branches: [main]
+    paths:
+      - "src/features/account/**"
+      - "src/features/auth/**"
+      - "tests/account-center-contract.test.mjs"
+      - "tests/account-api-integration.spec.mjs"
+      - "tests/fixtures/account-api-integration.html"
+      - "tests/integration/account-api-seed.php"
 
 permissions:
   contents: read

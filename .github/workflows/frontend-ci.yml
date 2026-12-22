@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/**", "fix/**", "test/**", "a3.1/**"]
+    branches: [main, "feat/**", "!feat/universal-dashboard-w0-w1-app-current-main", "fix/**", "test/**", "a3.1/**"]
   workflow_dispatch:
     inputs:
       target_sha:
@@ -29,13 +29,13 @@ jobs:
       - name: Checkout exact requested SHA
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_sha || github.sha }}
+          ref: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Assert exact checked-out SHA
         shell: bash
         env:
-          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           ACTUAL_SHA="$(git rev-parse HEAD)"
@@ -138,6 +138,18 @@ jobs:
         run: npm run test:wallet-open-form-contract
       - name: Verify workspace dashboard route integration
         run: npm run test:workspace-dashboard-route-contract
+      - name: Verify dashboard family manifest schema and permissions contract
+        run: node --test tests/dashboard-family-manifest-contract.test.mjs
+      - name: Verify dashboard family runtime contract and response states
+        run: node --test tests/dashboard-family-runtime-contract.test.mjs
+      - name: Verify dashboard family discovery route contract
+        run: node --test tests/dashboard-family-discovery-route-contract.test.mjs
+      - name: Verify dashboard family request race and stale-response protection
+        run: node --test tests/dashboard-family-request-race.test.mjs
+      - name: Verify universal dashboard v2 node graph and composition contracts
+        run: node --test tests/dashboard-v2-contract.test.mjs
+      - name: Verify platform registry dashboard integration contract
+        run: node --test tests/admin-platform-registry-contract.test.mjs
       - name: Verify Finance workspace route, API, ledger and source-mapping contracts
         run: npm run test:finance-workspace-contract
       - name: Verify five-domain Finance host, shared shell and application-access contracts

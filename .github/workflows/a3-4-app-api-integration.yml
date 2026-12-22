@@ -3,6 +3,14 @@ name: A3.4 App and API exact-SHA integration
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "src/features/notifications/**"
+      - "src/features/preferences/**"
+      - "tests/a3-4-notification-contract.test.mjs"
+      - "tests/preferences-notifications-contract.test.mjs"
+      - "tests/notifications-*.test.mjs"
+      - "tests/fixtures/notification*"
+      - "tests/fixtures/preferences*"
   push:
     branches:
       - main

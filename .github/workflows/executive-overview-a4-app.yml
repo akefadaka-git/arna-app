@@ -3,8 +3,15 @@ name: ARNA Executive Overview A4 frontend verification
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "src/features/executive-overview/**"
+      - "tests/executive-overview-route-contract.test.mjs"
+      - "tests/executive-overview-security.spec.mjs"
+      - "tests/fixtures/executive-overview-harness.html"
+      - "tests/fixtures/executive-overview-harness.js"
+      - "docs/dashboard/ARNA-EXECUTIVE-OVERVIEW-A4-FRONTEND-VERIFICATION.md"
   push:
-    branches: ["feat/**"]
+    branches: ["feat/**", "!feat/universal-dashboard-w0-w1-app-current-main"]
     paths:
       - ".github/workflows/executive-overview-a4-app.yml"
       - ".github/workflows/frontend-ci.yml"
