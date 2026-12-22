@@ -90,6 +90,7 @@
     "test:launcher-grid-browser": "playwright test tests/launcher-grid-browser.spec.mjs",
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
+    "test:organization-management-contract": "node --test tests/organization-management-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
@@ -98,7 +99,11 @@
     "test:unified-shell-structure-contract": "node --test tests/unified-shell-structure-contract.test.mjs",
     "test:shared-navigation-contract": "node --test tests/shared-navigation-contract.test.mjs",
     "test:appshell-component-polish-contract": "node --test tests/appshell-component-polish-contract.test.mjs",
-    "test:app-sidebar-popover-browser": "playwright test tests/app-sidebar-popover-browser.spec.mjs"
+    "test:app-sidebar-popover-browser": "playwright test tests/app-sidebar-popover-browser.spec.mjs",
+    "test:ec-header-contract": "node --test tests/ec-header-contract.test.mjs",
+    "test:admin-identity-access-contract": "node --test tests/admin-identity-access-contract.test.mjs",
+    "test:communications-hub-contract": "node --test tests/communications-hub-contract.test.mjs",
+    "test:integration:ui": "npm run test:admin-identity-access-contract && npm run test:communications-hub-contract"
   },
   "dependencies": {
     "axios": "1.21.0",

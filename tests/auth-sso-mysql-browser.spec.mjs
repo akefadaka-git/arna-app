@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+// Load the Communications Hub browser acceptance in this same isolated MySQL run.
 
 test.use({ ignoreHTTPSErrors: true });
 
