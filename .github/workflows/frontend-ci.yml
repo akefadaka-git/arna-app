@@ -10,7 +10,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "feat/**", "fix/**", "test/**", "a3.1/**"]
+    branches: [main, "feat/**", "fix/**", "test/**", "a3.1/**", "ci/membership-detail-validation-2026-12-22"]
   workflow_dispatch:
     inputs:
       target_sha:
@@ -54,6 +54,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify tenant membership detail UI contract
+        run: npm run test:admin-tenant-access-ui-contract
       - name: Verify Form 03 candidate eligibility contract
         run: node --test tests/governance-election-form03-contract.test.mjs
       - name: Verify canonical ARNA brand identity and favicon contract
