@@ -35,6 +35,7 @@ test('role and permission changes require a reason, explicit confirmation and au
   assert.match(page, /api\.delete\(.*\/permissions/);
   assert.match(page, /recorded in the tenant audit trail/);
   assert.match(page, /Member audit history/);
+  assert.match(page, /params: \{ user_id: row\.user_id, per_page: 50 \}/);
 });
 
 test('membership lifecycle controls remain permission-gated and expose last-administrator safeguards', () => {
