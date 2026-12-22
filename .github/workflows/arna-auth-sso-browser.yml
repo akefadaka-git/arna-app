@@ -143,10 +143,16 @@ jobs:
 
       - name: Provision disposable identities with least-privilege application roles
         working-directory: app
+        shell: bash
         env:
           ARNA_API_ROOT: ${{ github.workspace }}/api
           ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
-        run: php tests/integration/arna-auth-sso-seed.php
+        run: |
+          set -euo pipefail
+          php tests/integration/arna-auth-sso-seed.php
+          test -s "$ARNA_AUTH_FIXTURE_FILE"
+          chmod 0600 "$ARNA_AUTH_FIXTURE_FILE"
+          echo "Verified runner-local SSO fixture exists and is non-empty."
 
       - name: Start pinned Laravel API
         working-directory: api
@@ -247,6 +253,14 @@ jobs:
           done
           curl --insecure --fail --silent https://app.maalearna.com.et:8443/tests/fixtures/auth-login.html >/dev/null
           curl --insecure --fail --silent https://api.maalearna.com.et:8443/api/health >/dev/null
+
+      - name: Verify browser fixture before SSO acceptance
+        shell: bash
+        env:
+          ARNA_AUTH_FIXTURE_FILE: ${{ runner.temp }}/arna-auth-fixture.env
+        run: |
+          set -euo pipefail
+          test -s "$ARNA_AUTH_FIXTURE_FILE"
 
       - name: Verify browser login, five-host builds, cross-platform SSO, authorization and revocation
         working-directory: app
