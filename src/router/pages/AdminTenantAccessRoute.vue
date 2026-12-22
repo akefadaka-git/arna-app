@@ -222,18 +222,26 @@ async function openMembership(row: MembershipRow): Promise<void> {
   actionSuccess.value = '';
   detailLoading.value = true;
   try {
-    const detailPromise = api.get<MembershipDetail>(`/api/admin/tenant-access/memberships/${row.user_id}`);
-    const assignmentPromise = canReadAssignments.value && row.status === 'active' && row.account_is_active
-      ? api.get<AssignmentResponse>(`/api/admin/tenant-access/users/${row.user_id}/assignments`)
-      : Promise.resolve(null);
-    const auditPromise = canReadAudit.value
-      ? api.get<PageResult<AuditRow>>('/api/admin/tenant-access/audit', { params: { user_id: row.user_id, per_page: 50 } })
-      : Promise.resolve(null);
-    const [detail, currentAssignments, audit] = await Promise.all([detailPromise, assignmentPromise, auditPromise]);
+    const detail = await api.get<MembershipDetail>(`/api/admin/tenant-access/memberships/${row.user_id}`);
     if (requestId !== detailRequest.value) return;
     membershipDetail.value = detail;
-    assignments.value = currentAssignments;
-    memberAudit.value = audit?.data ?? [];
+
+    if (canReadAssignments.value && detail.status === 'active' && detail.account_is_active) {
+      try {
+        assignments.value = await api.get<AssignmentResponse>(`/api/admin/tenant-access/users/${row.user_id}/assignments`);
+      } catch {
+        assignments.value = null;
+      }
+    }
+
+    if (canReadAudit.value) {
+      try {
+        const audit = await api.get<PageResult<AuditRow>>('/api/admin/tenant-access/audit', { params: { user_id: row.user_id, per_page: 50 } });
+        memberAudit.value = audit.data;
+      } catch {
+        memberAudit.value = [];
+      }
+    }
   } catch {
     if (requestId === detailRequest.value) detailError.value = labels.error;
   } finally {
