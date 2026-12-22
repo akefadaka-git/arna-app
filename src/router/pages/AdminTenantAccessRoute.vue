@@ -163,12 +163,12 @@ function selectedName(): string {
 }
 
 function roleName(id: number): string {
-  const role = roleOptions.value.find((item) => item.id === id);
+  const role = roleOptions.value.find((item) => Number(item.id) === Number(id));
   return role ? (role.name_am || role.name_en || role.slug) : `Role #${id}`;
 }
 
 function permissionName(id: number): string {
-  const permission = permissionOptions.value.find((item) => item.id === id);
+  const permission = permissionOptions.value.find((item) => Number(item.id) === Number(id));
   return permission ? (permission.name_am || permission.name_en || permission.slug) : `Permission #${id}`;
 }
 
@@ -601,7 +601,7 @@ onMounted(() => {
             <ul v-if="assignments.roles.length" class="assignment-list">
               <li v-for="(item, index) in assignments.roles" :key="`${item.source_type}-${item.role_id}-${index}`">
                 <span><strong>{{ roleName(item.role_id ?? 0) }}</strong><small>{{ item.source_type }} assignment</small></span>
-                <button v-if="item.source_type === 'user' && canManageAssignments && item.role_id" type="button" class="danger-action" :disabled="mutationBusy" @click="revokeRole(item.role_id)">Revoke direct role</button>
+                <button v-if="item.source_type === 'user' && canManageAssignments && item.role_id" type="button" class="danger-action" :disabled="mutationBusy" @click="revokeRole(Number(item.role_id))">Revoke direct role</button>
               </li>
             </ul>
             <p v-else class="section-note">No effective roles were returned.</p>
@@ -610,7 +610,7 @@ onMounted(() => {
             <ul v-if="assignments.permissions.length" class="assignment-list">
               <li v-for="(item, index) in assignments.permissions" :key="`${item.source_type}-${item.permission_id}-${index}`">
                 <span><strong>{{ permissionName(item.permission_id ?? 0) }}</strong><small>{{ item.source_type }} permission</small></span>
-                <button v-if="item.source_type === 'user' && canManageAssignments && item.permission_id" type="button" class="danger-action" :disabled="mutationBusy" @click="revokePermission(item.permission_id)">Revoke direct permission</button>
+                <button v-if="item.source_type === 'user' && canManageAssignments && item.permission_id" type="button" class="danger-action" :disabled="mutationBusy" @click="revokePermission(Number(item.permission_id))">Revoke direct permission</button>
               </li>
             </ul>
             <p v-else class="section-note">No effective permissions were returned.</p>
