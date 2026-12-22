@@ -46,13 +46,19 @@ async function load(): Promise<void> {
   state.value = 'loading';
   try {
     const options = { signal: controller.signal };
-    const [nodes, composed] = await Promise.all([
-      fetchDashboardNodesV2(options),
-      nodeId.value ? fetchDashboardCompositionV2(nodeId.value, options) : Promise.resolve(null),
-    ]);
+    const nodes = await fetchDashboardNodesV2(options);
     if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
     discovery.value = nodes;
-    composition.value = composed;
+    if (nodeId.value) {
+      const selected = nodes.nodes.find(node => node.node_id === nodeId.value);
+      if (!selected || selected.lifecycle_state !== 'active') {
+        state.value = 'forbidden';
+        return;
+      }
+      const composed = await fetchDashboardCompositionV2(nodeId.value, options);
+      if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
+      composition.value = composed;
+    }
     state.value = nodes.nodes.length === 0 ? 'empty' : 'ready';
   } catch (error) {
     if (!isDashboardRequestCurrent(sequence, requestSequence, controller.signal)) return;
