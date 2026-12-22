@@ -43,7 +43,7 @@ interface AuditRow {
   readonly user_id: number | null;
   readonly created_at: string | null;
   readonly description: string | null;
-  readonly metadata: unknown;
+  readonly event_data: unknown;
 }
 
 const sections: ReadonlyArray<{ id: Section; label: string; english: string; endpoint: string }> = [
@@ -244,7 +244,7 @@ onMounted(() => { void load(); });
               <td><code>{{ row.event_type }}</code></td>
               <td>{{ row.user_id ?? '—' }}</td>
               <td>{{ displayDate(row.created_at) }}</td>
-              <td>{{ row.description || (row.metadata ? JSON.stringify(row.metadata) : '—') }}</td>
+              <td>{{ row.description || (row.event_data ? JSON.stringify(row.event_data) : '—') }}</td>
             </tr>
           </tbody>
         </table>
