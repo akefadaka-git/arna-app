@@ -570,9 +570,14 @@ export function getMyShareholder(): Promise<MyShareholderResponse> {
 export async function listShareholderUserLinks(
   query: ListShareholderUserLinksQuery = {},
 ): Promise<readonly ShareholderUserLinkOption[]> {
+  const params: Record<string, string | number | boolean | undefined> = {};
+  if (query.search !== undefined) params.search = query.search;
+  if (query.for_shareholder !== undefined) params.for_shareholder = query.for_shareholder;
+  if (query.per_page !== undefined) params.per_page = query.per_page;
+
   const result = await api.get<{ readonly items: readonly ShareholderUserLinkOption[] }>(
     '/api/shareholders/user-links',
-    { params: query },
+    { params },
   );
   return result.items;
 }
