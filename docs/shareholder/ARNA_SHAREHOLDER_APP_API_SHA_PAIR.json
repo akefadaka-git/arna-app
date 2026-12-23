@@ -1,6 +1,6 @@
 {
   "app_repository": "akefadaka-git/arna-app",
   "api_repository": "akefadaka-git/arna-api",
-  "api_sha": "231e0d3ad1d6ec562cb643a362ec680ae7ff20e0",
-  "purpose": "A3.2 shareholder registration, profile account-linking, and cross-domain notification contract; exact API mainline reconciliation"
+  "api_sha": "7747f33c4a898526b46ee59f4fd76316469bb039",
+  "purpose": "A3.2 shareholder registration, profile account-linking, and cross-domain notification contract; reconciled API mainline baseline"
 }
