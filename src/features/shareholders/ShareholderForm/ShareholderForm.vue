@@ -938,7 +938,7 @@ const submitLabel = computed<string>(() => {
             <div class="shareholder-form__subsection-fields">
               <FormField
                 :label="labels.userSearchLabel"
-                for="shareholder-user-search"
+                html-for="shareholder-user-search"
               >
                 <div class="shareholder-form__inline-actions">
                   <BaseInput
