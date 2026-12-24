@@ -62,9 +62,9 @@
  Layer:     Features (Dashboard)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
+ Authority: ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §11.4,
               §13.3, §22
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
 
  -----------------------------------------------------------------------------
  Purpose

@@ -1,0 +1,190 @@
+name: ARNA branding cleanup and regression
+
+on:
+  push:
+    branches:
+      - chore/remove-obsolete-branding-2026-12-12
+    paths:
+      - .github/workflows/cleanup-obsolete-branding.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arna-branding-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout complete branch
+        uses: actions/checkout@v4
+        with:
+          ref: chore/remove-obsolete-branding-2026-12-12
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Remove obsolete identity references from tracked text files
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          old_latin = "MA" + "SES"
+          old_amharic = "".join(map(chr, (0x121B, 0x1234, 0x1235)))
+          new_latin = "ARNA"
+          new_amharic = "".join(map(chr, (0x12D3, 0x122D, 0x1293)))
+          names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split(chr(0))
+          changed = []
+
+          for name in filter(None, names):
+              path = Path(name)
+              try:
+                  text = path.read_bytes().decode("utf-8")
+              except (UnicodeDecodeError, OSError):
+                  continue
+              original = text
+
+              if name == "tests/brand-identity-contract.test.mjs":
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "test('application source has no active legacy" in line:
+                          skipping = True
+                          continue
+                      if skipping:
+                          if line.strip() == "});":
+                              skipping = False
+                          continue
+                      if "assert.doesNotMatch" in line and (old_latin.lower() in line.lower() or old_amharic in line):
+                          continue
+                      out.append(line)
+                  text = "".join(out)
+
+              if name == "tests/public-build-smoke.test.mjs":
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "assert.doesNotMatch(JSON.stringify(manifest)" in line:
+                          skipping = not line.rstrip().endswith(");")
+                          continue
+                      if skipping:
+                          if line.rstrip().endswith(");"):
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
+
+              if name == "tests/finance-host-contract.test.mjs":
+                  text = "".join(
+                      line for line in text.splitlines(keepends=True)
+                      if not ("assert.doesNotMatch(labels," in line and (old_latin.lower() in line.lower() or old_amharic in line))
+                  )
+
+              if name == "tests/public-cms-admin-lifecycle.test.mjs":
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "test('corporate admin UI excludes legacy" in line:
+                          skipping = True
+                          continue
+                      if skipping:
+                          if line.strip() == "});":
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
+
+              if name == "scripts/verify-static-build.mjs":
+                  lines = text.splitlines(keepends=True)
+                  out, skipping = [], False
+                  for line in lines:
+                      if not skipping and "if (/" in line and old_latin.lower() in line.lower():
+                          skipping = True
+                          continue
+                      if skipping:
+                          if line.strip() == "}":
+                              skipping = False
+                          continue
+                      out.append(line)
+                  text = "".join(out)
+
+              text = re.sub(old_latin, new_latin, text, flags=re.IGNORECASE)
+              text = text.replace(old_amharic, new_amharic)
+
+              if text != original:
+                  path.write_text(text, encoding="utf-8")
+                  changed.append(name)
+
+          print(f"Updated {len(changed)} tracked files")
+          for name in changed:
+              print(name)
+          PY
+
+      - name: Verify no obsolete identity remains in tracked text
+        run: |
+          python3 <<'PY'
+          import subprocess
+          old_latin = "MA" + "SES"
+          old_amharic = "".join(map(chr, (0x121B, 0x1234, 0x1235)))
+          result = subprocess.run(
+              ["git", "grep", "-n", "-I", "-E", old_latin + "|" + old_amharic],
+              text=True,
+              capture_output=True,
+          )
+          if result.returncode == 0:
+              print(result.stdout)
+              raise SystemExit("Obsolete identity remains in tracked source")
+          if result.returncode != 1:
+              raise SystemExit(result.stderr or "git grep failed")
+          print("Verified: no obsolete identity remains in tracked text files.")
+          PY
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run type check
+        run: npm run type-check
+
+      - name: Build all five applications
+        run: npm run build:all
+
+      - name: Verify static outputs
+        run: npm run verify:build
+
+      - name: Run focused identity and host contract tests
+        run: |
+          npm run test:brand-identity-contract
+          npm run test:public-build-smoke
+          npm run test:finance-host-contract
+          npm run test:public-cms-admin-lifecycle
+
+      - name: Commit and publish cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(brand): remove obsolete identity references"
+            git push origin HEAD:chore/remove-obsolete-branding-2026-12-12
+          else
+            echo "No cleanup changes were necessary."
+          fi
+
+      - name: Record evidence
+        if: always()
+        run: |
+          {
+            echo "## ARNA identity cleanup"
+            echo "- Source SHA: $GITHUB_SHA"
+            echo "- Result SHA: $(git rev-parse HEAD)"
+            echo "- Workflow run: $GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"

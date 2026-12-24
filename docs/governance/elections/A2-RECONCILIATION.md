@@ -9,7 +9,7 @@
 
 The current App main has shareholder proxy authorization capability, including the shareholder portal route `/my/proxies` and the proxy authorization view/API client. The election administration workspace and the election-specific screens inspected in historical PR work are not integrated into current App main.
 
-The API is materially ahead of the App for election-domain capabilities. The App must integrate against the canonical API domain at `arna_core/src/Domains/Governance/`; it must not revive the historical `mases_core` namespace or copy stale route assumptions.
+The API is materially ahead of the App for election-domain capabilities. The App must integrate against the canonical API domain at `arna_core/src/Domains/Governance/`; it must not revive the historical `ARNA_core` namespace or copy stale route assumptions.
 
 ## Reusable App foundation
 
