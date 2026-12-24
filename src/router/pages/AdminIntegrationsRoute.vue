@@ -37,6 +37,7 @@ interface Registration {
   readonly id: number;
   readonly integration_key: string;
   readonly provider_key: string;
+  readonly adapter_id: number | null;
   readonly name: string;
   readonly category: string;
   readonly environment: string;
@@ -53,6 +54,28 @@ interface RegistryPage {
   readonly last_page: number;
   readonly total: number;
 }
+interface ProviderAdapter {
+  readonly id: number;
+  readonly adapter_key: string;
+  readonly name: string;
+  readonly version: string;
+  readonly transport: string;
+  readonly health_check_path: string;
+  readonly allowed_hosts: string[];
+  readonly lifecycle_state: 'draft' | 'active' | 'suspended';
+  readonly approved_by: number | null;
+}
+interface HealthCheck {
+  readonly id: number;
+  readonly integration_id: number;
+  readonly adapter_id: number;
+  readonly outcome: string;
+  readonly http_status: number | null;
+  readonly latency_ms: number | null;
+  readonly error_code: string | null;
+  readonly evidence_sha256: string | null;
+  readonly checked_at: string;
+}
 
 const rows = ref<IntegrationItem[]>([]);
 const search = ref('');
@@ -68,6 +91,13 @@ const registryError = ref('');
 const registryLoading = ref(false);
 const form = ref({ integration_key: '', provider_key: '', name: '', category: 'external_provider', environment: 'production', endpoint_url: '', credential_reference: '' });
 const suspensionReason = ref('');
+const adapters = ref<ProviderAdapter[]>([]);
+const adapterForm = ref({ adapter_key: '', name: '', version: '1.0.0', health_check_path: '/health', allowed_hosts: '' });
+const selectedAdapters = ref<Record<number, number>>({});
+const healthHistory = ref<Record<number, HealthCheck[]>>({});
+const adapterError = ref('');
+const adapterLoading = ref(false);
+const healthBusy = ref<number | null>(null);
 
 const labels = {
   title: 'የመድረክ ውህደት ማዕከል',
@@ -189,6 +219,74 @@ async function suspendIntegration(id: number): Promise<void> {
   }
 }
 
+
+async function loadAdapters(): Promise<void> {
+  adapterLoading.value = true;
+  adapterError.value = '';
+  try {
+    adapters.value = await api.get<ProviderAdapter[]>('/api/admin/platform/integrations/adapters');
+  } catch {
+    adapterError.value = 'የProvider Adapter መዝገብን ማምጣት አልተቻለም።';
+  } finally {
+    adapterLoading.value = false;
+  }
+}
+async function registerAdapter(): Promise<void> {
+  adapterError.value = '';
+  const allowedHosts = adapterForm.value.allowed_hosts.split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
+  try {
+    await api.post<ProviderAdapter>('/api/admin/platform/integrations/adapters', {
+      adapter_key: adapterForm.value.adapter_key,
+      name: adapterForm.value.name,
+      version: adapterForm.value.version,
+      health_check_path: adapterForm.value.health_check_path,
+      allowed_hosts: allowedHosts,
+    });
+    adapterForm.value = { adapter_key: '', name: '', version: '1.0.0', health_check_path: '/health', allowed_hosts: '' };
+    await loadAdapters();
+  } catch {
+    adapterError.value = 'Provider Adapter መመዝገብ አልተቻለም። የhostname allowlist እና የmanage ፈቃድን ያረጋግጡ።';
+  }
+}
+async function approveAdapter(id: number): Promise<void> {
+  try {
+    await api.post<ProviderAdapter>(`/api/admin/platform/integrations/adapters/${id}/approve`);
+    await loadAdapters();
+  } catch {
+    adapterError.value = 'Provider Adapter ማጽደቅ አልተቻለም።';
+  }
+}
+async function attachAdapter(integrationId: number): Promise<void> {
+  const adapterId = selectedAdapters.value[integrationId];
+  if (!adapterId) return;
+  try {
+    await api.post(`/api/admin/platform/integrations/registry/${integrationId}/adapter`, { adapter_id: adapterId });
+    await loadRegistry();
+  } catch {
+    registryError.value = 'ንቁና የተፈቀደ Provider Adapter ማያያዝ አልተቻለም።';
+  }
+}
+async function loadHealthHistory(integrationId: number): Promise<void> {
+  try {
+    healthHistory.value = {
+      ...healthHistory.value,
+      [integrationId]: await api.get<HealthCheck[]>(`/api/admin/platform/integrations/registry/${integrationId}/health-checks`),
+    };
+  } catch {
+    registryError.value = 'የጤና ምርመራ ታሪክን ማምጣት አልተቻለም።';
+  }
+}
+async function runHealthCheck(integrationId: number): Promise<void> {
+  healthBusy.value = integrationId;
+  try {
+    await api.post(`/api/admin/platform/integrations/registry/${integrationId}/health-checks`);
+    await Promise.all([loadRegistry(), loadHealthHistory(integrationId)]);
+  } catch {
+    registryError.value = 'የጤና ምርመራው አልተሳካም። ንቁ integration፣ adapter እና hostname allowlist ያረጋግጡ።';
+  } finally {
+    healthBusy.value = null;
+  }
+}
 function applyFilters(): void { page.value = 1; void load(); }
 function previousPage(): void { if (page.value > 1 && !loading.value) { page.value -= 1; void load(); } }
 function nextPage(): void { if (page.value < lastPage.value && !loading.value) { page.value += 1; void load(); } }
@@ -205,7 +303,7 @@ function directionLabel(value: string): string {
   if (value === 'bidirectional') return labels.bidirectional;
   return value;
 }
-onMounted(() => { void load(); void loadRegistry(); });
+onMounted(() => { void load(); void loadRegistry(); void loadAdapters(); });
 </script>
 
 <template>
@@ -313,7 +411,66 @@ onMounted(() => { void load(); void loadRegistry(); });
             </tbody>
           </table>
         </div>
-        <label class="integration-reason"><span>የማገድ ምክንያት (ቢያንስ 10 ቁምፊ)</span><input v-model="suspensionReason" maxlength="1000" /></label>
+        <label class="integration-reason"><span>የማገድ/ማቋረጥ ምክንያት (ቢያንስ 10 ቁምፊ)</span><input v-model="suspensionReason" maxlength="1000" /></label>
+        <div class="provider-adapters" aria-labelledby="provider-adapters-title">
+          <h3 id="provider-adapters-title">የProvider Adapter ምዝገባና ማጽደቅ</h3>
+          <p class="integration-notice">Adapter በdraft ይመዘገባል፤ ከተለየ ማጽደቅ በኋላ ብቻ ከintegration ጋር ይያያዛል። Health check በእጅ ብቻ ይጀምራል፤ credential አይጠቀምም።</p>
+          <form class="integration-registration-form" @submit.prevent="registerAdapter">
+            <label><span>Adapter Key</span><input v-model="adapterForm.adapter_key" required maxlength="120" placeholder="payments.http.v1" /></label>
+            <label><span>ስም</span><input v-model="adapterForm.name" required maxlength="180" /></label>
+            <label><span>Version</span><input v-model="adapterForm.version" required maxlength="40" /></label>
+            <label><span>Health path</span><input v-model="adapterForm.health_check_path" required maxlength="255" placeholder="/health" /></label>
+            <label class="wide"><span>Allowed DNS hosts (comma-separated, exact)</span><input v-model="adapterForm.allowed_hosts" required placeholder="api.provider.example" /></label>
+            <button type="submit" :disabled="adapterLoading">Adapter መመዝገብ</button>
+          </form>
+          <p v-if="adapterError" role="alert" class="integration-error">{{ adapterError }}</p>
+          <div class="integration-table-wrap">
+            <table>
+              <thead><tr><th>Adapter</th><th>Version</th><th>Allowed hosts</th><th>Lifecycle</th><th>ድርጊቶች</th></tr></thead>
+              <tbody>
+                <tr v-for="adapter in adapters" :key="adapter.id">
+                  <td><strong>{{ adapter.name }}</strong><small>{{ adapter.adapter_key }}</small></td>
+                  <td>{{ adapter.version }}</td>
+                  <td>{{ adapter.allowed_hosts.join(', ') }}</td>
+                  <td>{{ adapter.lifecycle_state }}</td>
+                  <td><button v-if="adapter.lifecycle_state === 'draft'" type="button" @click="approveAdapter(adapter.id)">Adapter አጽድቅ</button></td>
+                </tr>
+                <tr v-if="adapters.length === 0"><td colspan="5">የተመዘገበ Adapter የለም።</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="integration-table-wrap">
+          <table>
+            <thead><tr><th>Integration</th><th>Adapter</th><th>Health evidence</th></tr></thead>
+            <tbody>
+              <tr v-for="item in registrations" :key="`adapter-${item.id}`">
+                <td>{{ item.integration_key }}<small>{{ item.lifecycle_state }}</small></td>
+                <td>
+                  <span v-if="item.adapter_id">{{ adapters.find(adapter => adapter.id === item.adapter_id)?.adapter_key || ('#' + item.adapter_id) }}</span>
+                  <template v-else-if="item.lifecycle_state === 'draft'">
+                    <select v-model.number="selectedAdapters[item.id]" aria-label="Choose approved provider adapter">
+                      <option :value="undefined">Adapter ምረጥ</option>
+                      <option v-for="adapter in adapters.filter(entry => entry.lifecycle_state === 'active')" :key="adapter.id" :value="adapter.id">{{ adapter.adapter_key }}</option>
+                    </select>
+                    <button type="button" :disabled="!selectedAdapters[item.id]" @click="attachAdapter(item.id)">አያይዝ</button>
+                  </template>
+                  <span v-else>አልተያያዘም</span>
+                </td>
+                <td>
+                  <button v-if="item.lifecycle_state === 'active' && item.adapter_id" type="button" :disabled="healthBusy === item.id" @click="runHealthCheck(item.id)"> {{ healthBusy === item.id ? 'በመፈተሽ ላይ…' : 'Health check አስኪድ' }} </button>
+                  <button v-if="item.adapter_id" type="button" @click="loadHealthHistory(item.id)">ታሪክ አሳይ</button>
+                  <ul v-if="healthHistory[item.id]?.length" class="health-history">
+                    <li v-for="check in healthHistory[item.id]" :key="check.id">
+                      {{ check.outcome }} · HTTP {{ check.http_status ?? '—' }} · {{ check.latency_ms ?? '—' }} ms · {{ check.checked_at }}
+                      <small>Evidence SHA-256: {{ check.evidence_sha256 }}</small>
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </Card>
     </Card>
@@ -346,5 +503,5 @@ td small { display: block; margin-top: .2rem; color: var(--arna-color-text-terti
 .integration-registration-form .wide { grid-column: 1 / -1; }
 .integration-registration-form input, .integration-registration-form select, .integration-reason input { min-width: 0; min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 .integration-registration-form button, .integration-actions button { min-height: 42px; padding: .4rem .8rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); cursor: pointer; }
-.integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.integration-actions { display: flex; flex-wrap: wrap; gap: .4rem; }\n.provider-adapters { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid var(--arna-color-border-subtle); }\n.provider-adapters h3 { margin: 0; font-size: 1rem; }\n.provider-adapters select { min-height: 40px; max-width: 14rem; }\n.health-history { margin: .5rem 0 0; padding-inline-start: 1.2rem; font-size: .8rem; }\n.health-history small { display: block; overflow-wrap: anywhere; }
 </style>

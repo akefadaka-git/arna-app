@@ -374,6 +374,12 @@ export const routesAdmin: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'admin/integrations',
+        name: 'admin-platform-integrations',
+        component: () => import('./pages/AdminIntegrationsRoute.vue'),
+        meta: { permission: 'platform.integrations.read' },
+      },
+      {
         path: 'launcher',
         redirect: '/admin',
       },
