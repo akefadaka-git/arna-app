@@ -28,6 +28,20 @@ type ConversationDetail = {
   messages: Page<Message>;
 };
 
+type EvidenceItem = {
+  evidence_id: string;
+  source: { domain: string; reference: string; label: string };
+  metric: string;
+  observed_at: string;
+  summary: string;
+  values: { active: number };
+};
+
+type EvidenceResponse = {
+  status: 'available' | 'unavailable';
+  items: EvidenceItem[];
+};
+
 const localeStore = useLocaleStore();
 const isEnglish = computed(() => localeStore.locale === 'en');
 const labels = computed(() => isEnglish.value ? {
@@ -51,7 +65,15 @@ const labels = computed(() => isEnglish.value ? {
   history: 'Conversation history',
   historyCount: 'Conversations',
   evidenceTitle: 'Evidence and sources',
-  evidenceUnavailable: 'No authorized evidence is attached to this conversation. Source references will appear here only after server-side retrieval and permission checks are available.',
+  loadEvidence: 'Load authorized People evidence',
+  loadingEvidence: 'Loading evidence…',
+  evidenceAvailable: 'Source-backed People evidence. This is a read-only aggregate, not an AI-generated conclusion.',
+  evidenceUnavailable: 'No authorized People evidence is available for this conversation. Check access or try again later.',
+  evidenceError: 'Could not retrieve authorized evidence.',
+  evidenceScope: 'Only the server-approved active-workforce aggregate is enabled. Retrieval is read-only and separately permission-checked.',
+  evidenceIdle: 'No evidence has been retrieved yet.',
+  source: 'Source',
+  observedAt: 'Observed',
   you: 'You',
   assistant: 'ARNA AI',
   system: 'System',
@@ -87,7 +109,15 @@ const labels = computed(() => isEnglish.value ? {
   history: 'የውይይት ታሪክ',
   historyCount: 'ውይይቶች',
   evidenceTitle: 'ማስረጃና ምንጮች',
-  evidenceUnavailable: 'ለዚህ ውይይት የተፈቀደ ማስረጃ አልተያያዘም። የምንጭ ማጣቀሻዎች የአገልጋይ ጎን ፍለጋና የፈቃድ ማረጋገጫ ሲኖር ብቻ እዚህ ይታያሉ።',
+  loadEvidence: 'የተፈቀደ የሰው ኃይል ማስረጃ ጫን',
+  loadingEvidence: 'ማስረጃ በመጫን ላይ…',
+  evidenceAvailable: 'ከሰው ኃይል ዶሜይን የተገኘ የምንጭ ማስረጃ ነው። ለንባብ ብቻ የሆነ አጠቃላይ መረጃ ነው፤ በAI የተፈጠረ ውሳኔ አይደለም።',
+  evidenceUnavailable: 'ለዚህ ውይይት የተፈቀደ የሰው ኃይል ማስረጃ የለም። ፈቃድዎን ይመርምሩ ወይም በኋላ ይሞክሩ።',
+  evidenceError: 'የተፈቀደ ማስረጃ ማግኘት አልተቻለም።',
+  evidenceScope: 'በአገልጋዩ የተፈቀደው የንቁ የሰው ኃይል አጠቃላይ መረጃ ብቻ ነው። ማስረጃው ለንባብ ብቻ ነው እና የተለየ የፈቃድ ማረጋገጫ አለው።',
+  evidenceIdle: 'ገና ማስረጃ አልተጫነም።',
+  source: 'ምንጭ',
+  observedAt: 'የታየበት ጊዜ',
   you: 'እርስዎ',
   assistant: 'ዓርና አይ',
   system: 'ሥርዓት',
@@ -124,6 +154,10 @@ const draft = ref('');
 const busy = ref(false);
 const error = ref('');
 const notice = ref('');
+const evidenceItems = ref<EvidenceItem[]>([]);
+const evidenceBusy = ref(false);
+const evidenceStatus = ref<'idle' | 'available' | 'unavailable'>('idle');
+const evidenceError = ref('');
 
 const conversationCount = computed(() => new Intl.NumberFormat(
   isEnglish.value ? 'en-ET' : 'am-ET',
@@ -171,11 +205,16 @@ async function loadConversations(): Promise<void> {
 async function openConversation(id: string): Promise<void> {
   busy.value = true;
   error.value = '';
+  evidenceItems.value = [];
+  evidenceStatus.value = 'idle';
+  evidenceBusy.value = false;
+  evidenceError.value = '';
   try {
     const result = await api.get<ConversationDetail>(`/api/ai/conversations/${encodeURIComponent(id)}`);
     activeConversation.value = result.conversation;
     messages.value = result.messages.data ?? [];
     notice.value = '';
+    await loadEvidence();
   } catch {
     error.value = labels.value.loadError;
   } finally {
@@ -183,6 +222,36 @@ async function openConversation(id: string): Promise<void> {
   }
 }
 
+async function loadEvidence(): Promise<void> {
+  const conversation = activeConversation.value;
+  if (!conversation || evidenceBusy.value) return;
+
+  evidenceBusy.value = true;
+  evidenceError.value = '';
+  evidenceItems.value = [];
+  evidenceStatus.value = 'idle';
+
+  try {
+    const result = await api.get<EvidenceResponse>(
+      '/api/ai/conversations/' + encodeURIComponent(conversation.id) + '/evidence?domain=people&metric=active_workforce',
+    );
+    if (activeConversation.value?.id !== conversation.id) return;
+    evidenceItems.value = Array.isArray(result.items) ? result.items : [];
+    evidenceStatus.value = result.status === 'available' && evidenceItems.value.length > 0
+      ? 'available'
+      : 'unavailable';
+  } catch {
+    if (activeConversation.value?.id === conversation.id) {
+      evidenceItems.value = [];
+      evidenceStatus.value = 'unavailable';
+      evidenceError.value = labels.value.evidenceError;
+    }
+  } finally {
+    if (activeConversation.value?.id === conversation.id) {
+      evidenceBusy.value = false;
+    }
+  }
+}
 async function createConversation(): Promise<void> {
   busy.value = true;
   error.value = '';
@@ -194,6 +263,10 @@ async function createConversation(): Promise<void> {
     activeConversation.value = result.conversation;
     conversations.value = [result.conversation, ...conversations.value];
     messages.value = [];
+    evidenceItems.value = [];
+    evidenceStatus.value = 'idle';
+    evidenceError.value = '';
+    evidenceBusy.value = false;
     notice.value = labels.value.storedNotice;
   } catch {
     error.value = labels.value.createError;
@@ -314,8 +387,27 @@ onMounted(() => { void loadConversations(); });
             </article>
           </div>
           <section class="ai-workspace__evidence" :aria-label="labels.evidenceTitle">
-            <h3>{{ labels.evidenceTitle }}</h3>
-            <p>{{ labels.evidenceUnavailable }}</p>
+            <div class="ai-workspace__evidence-header">
+              <h3>{{ labels.evidenceTitle }}</h3>
+              <button
+                type="button"
+                class="ai-workspace__quiet"
+                :disabled="evidenceBusy"
+                @click="loadEvidence"
+              >{{ evidenceBusy ? labels.loadingEvidence : labels.loadEvidence }}</button>
+            </div>
+            <p v-if="evidenceStatus === 'idle'">{{ labels.evidenceIdle }}</p>
+            <p v-else-if="evidenceStatus === 'unavailable'">{{ evidenceError || labels.evidenceUnavailable }}</p>
+            <div v-else class="ai-workspace__evidence-list">
+              <p>{{ labels.evidenceAvailable }}</p>
+              <article v-for="item in evidenceItems" :key="item.evidence_id" class="ai-workspace__evidence-card">
+                <strong>{{ item.source.label }}</strong>
+                <small>{{ labels.source }} · {{ item.source.reference }}</small>
+                <p>{{ item.summary }}</p>
+                <small>{{ labels.observedAt }} · <time :datetime="item.observed_at">{{ formatDateTime(item.observed_at) }}</time></small>
+              </article>
+            </div>
+            <p class="ai-workspace__evidence-scope">{{ labels.evidenceScope }}</p>
           </section>
           <form v-if="activeConversation.status === 'active'" class="ai-workspace__composer" @submit.prevent="sendMessage">
             <textarea v-model="draft" :placeholder="labels.messagePlaceholder" rows="3" maxlength="12000" :disabled="busy" />
@@ -364,8 +456,13 @@ onMounted(() => { void loadConversations(); });
 .ai-workspace__message small { color: var(--color-text-muted, #64748b); }
 .ai-workspace__message p { margin: .3rem 0 0; white-space: pre-wrap; }
 .ai-workspace__evidence { border: 1px solid var(--color-border, #cbd5e1); border-radius: .8rem; padding: .85rem 1rem; background: var(--color-surface, #fff); }
-.ai-workspace__evidence h3 { margin: 0 0 .35rem; font-size: .9rem; }
+.ai-workspace__evidence-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .5rem; }
+.ai-workspace__evidence h3 { margin: 0; font-size: .9rem; }
 .ai-workspace__evidence p { margin: 0; color: var(--color-text-muted, #64748b); font-size: .85rem; }
+.ai-workspace__evidence-list { display: grid; gap: .65rem; }
+.ai-workspace__evidence-card { display: grid; gap: .25rem; border: 1px solid var(--color-border, #cbd5e1); border-radius: .65rem; padding: .7rem; background: var(--color-surface-raised, #f8fafc); }
+.ai-workspace__evidence-card small, .ai-workspace__evidence-scope { color: var(--color-text-muted, #64748b); font-size: .75rem; overflow-wrap: anywhere; }
+.ai-workspace__evidence-scope { margin-top: .65rem !important; }
 .ai-workspace__empty, .ai-workspace__empty-state { margin: auto; text-align: center; color: var(--color-text-muted, #64748b); }
 .ai-workspace__composer { display: grid; justify-items: end; gap: .6rem; }
 @media (max-width: 760px) { .ai-workspace__layout { grid-template-columns: minmax(0, 1fr); } .ai-workspace__sidebar { order: 2; } }
