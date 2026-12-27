@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "main",
-  "api_sha": "9a33781712a0a749b017525950c6c72ccbcfd7a1",
-  "policy": "Pin the exact merged API main SHA. This Calendar candidate requires the governance:meeting authorization adapter merged by API PR #335; never use a moving branch reference as the tested revision."
+  "api_ref": "feat/arna-ai-a3-7-evidence-contract",
+  "api_sha": "295d526c15a664af76c9badf9beb0b390552ac5b",
+  "policy": "Pin the exact API A3.7 governed-evidence candidate SHA. The App evidence panel must be verified against this immutable API revision; never use a moving branch reference as the tested revision."
 }

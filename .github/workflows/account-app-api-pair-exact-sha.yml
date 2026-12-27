@@ -4,7 +4,7 @@ on:
   push:
     branches: ["feat/account-nexus-a3-*", "feat/preferences-notifications-a3-4-*", "reconcile/calendar-*"]
   pull_request:
-    branches: [main]
+    branches: [main, "feat/arna-ai-a3-5-language-intelligence-app"]
 
 permissions:
   contents: read
@@ -17,7 +17,8 @@ jobs:
       - name: Checkout exact App candidate
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          # On pull_request, github.sha is the synthetic merge commit. Test the PR head itself.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
@@ -61,6 +62,7 @@ jobs:
       - name: Run App account contract and five-build gate
         run: |
           npm run test:account-center-contract
+          npm run test:ai-workspace-locale-contract
           npm run build:all
           npm run verify:build
 
@@ -85,7 +87,8 @@ jobs:
             tests/Feature/CentralNotificationsTest.php \
             tests/Feature/TotpMfaTest.php \
             tests/Feature/AndroidDeviceSessionTest.php \
-            tests/Feature/CalendarDomainResourceAuthorizerTest.php
+            tests/Feature/CalendarDomainResourceAuthorizerTest.php \
+            tests/Feature/AI/ConversationEvidenceApiTest.php
 
       - name: Write exact App-API pair evidence
         if: always()
