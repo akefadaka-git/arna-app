@@ -181,18 +181,18 @@ function taskPriorityLabel(priority: TaskDeadlineRecord['priority']): string {
 }
 
 function dashboardSourceLabel(source: string): string {
-  const labels: Record<string, string> = {
-    deadlines: 'ቀጣይ ቀነ-ገደቦች',
-    pending_approvals: 'በመጠባበቅ ላይ ያሉ ማጽደቆች',
-    team_activity: 'የቡድን እንቅስቃሴ',
-    department_activity: 'የመምሪያ እንቅስቃሴ',
-    project_milestones: 'የፕሮጀክት ምዕራፎች',
-    plan_checkpoints: 'የዕቅድ ማረጋገጫዎች',
-    performance_checkpoints: 'የአፈጻጸም ማረጋገጫዎች',
-    reminders: 'ማሳሰቢያዎች',
-    notifications: 'ማሳወቂያዎች',
-  };
-  return tx(labels[source] ?? source.replaceAll('_', ' '), source.replaceAll('_', ' '));
+  switch (source) {
+    case 'deadlines': return tx('ቀጣይ ቀነ-ገደቦች', 'Deadlines');
+    case 'pending_approvals': return tx('በመጠባበቅ ላይ ያሉ ማጽደቆች', 'Pending approvals');
+    case 'team_activity': return tx('የቡድን እንቅስቃሴ', 'Team activity');
+    case 'department_activity': return tx('የመምሪያ እንቅስቃሴ', 'Department activity');
+    case 'project_milestones': return tx('የፕሮጀክት ምዕራፎች', 'Project milestones');
+    case 'plan_checkpoints': return tx('የዕቅድ ማረጋገጫዎች', 'Plan checkpoints');
+    case 'performance_checkpoints': return tx('የአፈጻጸም ማረጋገጫዎች', 'Performance checkpoints');
+    case 'reminders': return tx('ማሳሰቢያዎች', 'Reminders');
+    case 'notifications': return tx('ማሳወቂያዎች', 'Notifications');
+    default: return source.replaceAll('_', ' ');
+  }
 }
 function eventStatusLabel(status: string): string {
   if (status === 'scheduled') return tx('የታቀደ', 'Scheduled');
