@@ -270,3 +270,19 @@ test('Form 01 submission no longer exposes committee receipt mutation controls',
   assert.ok(!nominationForm.includes('updateElectionNominationCommitteeStatus'));
   assert.ok(!nominationForm.includes('saveCommitteeStatus'));
 });
+
+test('voter register controls use the API contract and remain blocked from statutory approval or voting', () => {
+  for (const operation of [
+    'listElectionVoterRegisters',
+    'getElectionVoterRegister',
+    'prepareElectionVoterRegister',
+    'reconcileElectionVoterRegister',
+  ]) assert.ok(api.includes(operation), `Missing voter-register API operation: ${operation}`);
+  assert.match(page, /Voter-register controls/);
+  assert.match(page, /prepareVoterRegister/);
+  assert.match(page, /reconcileVoterRegister/);
+  assert.match(page, /event_chain_valid/);
+  assert.match(page, /Approval and freeze are intentionally unavailable/);
+  assert.match(page, /Technical source control only/);
+  assert.doesNotMatch(page, /approveElectionVoterRegister|freezeElectionVoterRegister|castVote|submitBallot/);
+});
