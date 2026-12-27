@@ -2,12 +2,16 @@
 import { computed, onMounted, ref } from 'vue';
 import {
   getElectionSourceSnapshotDetail,
+  getElectionVoterRegister,
   getGovernanceElection,
   listElectionAuthorityEvidence,
   listElectionCommitteeMembers,
   listElectionManualBallots,
   listElectionProxyEntitlements,
   listElectionSourceSnapshots,
+  listElectionVoterRegisters,
+  prepareElectionVoterRegister,
+  reconcileElectionVoterRegister,
   listGovernanceElections,
 } from './election-api';
 import ElectionAuthorityLifecyclePanel from './ElectionAuthorityLifecyclePanel.vue';
@@ -18,12 +22,17 @@ import type {
   ElectionProxyEntitlement,
   ElectionSourceSnapshot,
   ElectionSourceSnapshotDetail,
+  ElectionVoterRegister,
+  ElectionVoterRegisterDetail,
   ElectionTransition,
   GovernanceElection,
 } from './election-api';
 
 type Panel = 'overview' | 'authority' | 'committee' | 'register' | 'proxies' | 'ballots';
 type PanelErrors = Partial<Record<Exclude<Panel, 'overview'>, string>>;
+
+type VoterRegister = ElectionVoterRegister;
+type VoterRegisterDetail = ElectionVoterRegisterDetail;
 
 const language = ref<'en' | 'am'>('en');
 const page = ref(1);
@@ -41,6 +50,13 @@ const sourceSnapshots = ref<readonly ElectionSourceSnapshot[]>([]);
 const proxyEntitlements = ref<readonly ElectionProxyEntitlement[]>([]);
 const manualBallots = ref<readonly ElectionManualBallot[]>([]);
 const snapshotDetail = ref<ElectionSourceSnapshotDetail | null>(null);
+const voterRegisters = ref<readonly ElectionVoterRegister[]>([]);
+const voterRegisterDetail = ref<ElectionVoterRegisterDetail | null>(null);
+const voterRegisterError = ref('');
+const voterRegisterBusy = ref(false);
+const prepareSnapshotId = ref<number | null>(null);
+const prepareReason = ref('');
+const reconcileReason = ref('');
 const activePanel = ref<Panel>('overview');
 const loading = ref(true);
 const detailLoading = ref(false);
@@ -186,6 +202,12 @@ async function openElection(row: GovernanceElection): Promise<void> {
   proxyEntitlements.value = [];
   manualBallots.value = [];
   snapshotDetail.value = null;
+  voterRegisters.value = [];
+  voterRegisterDetail.value = null;
+  voterRegisterError.value = '';
+  prepareSnapshotId.value = null;
+  prepareReason.value = '';
+  reconcileReason.value = '';
   panelErrors.value = {};
   detailLoading.value = true;
   panelsLoading.value = true;
@@ -195,13 +217,14 @@ async function openElection(row: GovernanceElection): Promise<void> {
     listElectionAuthorityEvidence(row.id),
     listElectionCommitteeMembers(row.id),
     listElectionSourceSnapshots(row.id),
+    listElectionVoterRegisters(row.id),
     listElectionProxyEntitlements(row.id),
     listElectionManualBallots(row.id),
   ] as const);
 
   if (selected.value?.id !== row.id) return;
 
-  const [detail, authority, committee, snapshots, proxies, ballots] = results;
+  const [detail, authority, committee, snapshots, registers, proxies, ballots] = results;
   if (detail.status === 'fulfilled') {
     selected.value = detail.value.election;
     transitions.value = detail.value.transitions;
@@ -214,6 +237,8 @@ async function openElection(row: GovernanceElection): Promise<void> {
   else panelErrors.value.committee = 'Committee records are unavailable with the current access.';
   if (snapshots.status === 'fulfilled') sourceSnapshots.value = snapshots.value;
   else panelErrors.value.register = 'Shareholder source snapshots are unavailable with the current access.';
+  if (registers.status === 'fulfilled') voterRegisters.value = registers.value;
+  else voterRegisterError.value = 'Voter-register controls are unavailable. Confirm that the matching API release is deployed and that your tenant permission is granted.';
   if (proxies.status === 'fulfilled') proxyEntitlements.value = proxies.value;
   else panelErrors.value.proxies = 'Proxy entitlement records are unavailable with the current access.';
   if (ballots.status === 'fulfilled') manualBallots.value = ballots.value.ballots;
@@ -233,6 +258,56 @@ async function inspectSnapshot(snapshot: ElectionSourceSnapshot): Promise<void> 
     panelErrors.value.register = 'Snapshot detail is unavailable with the current access.';
   } finally {
     snapshotLoading.value = false;
+  }
+}
+
+async function inspectVoterRegister(registerId: number): Promise<void> {
+  if (!selected.value) return;
+  voterRegisterBusy.value = true;
+  voterRegisterError.value = '';
+  try {
+    voterRegisterDetail.value = await getElectionVoterRegister(selected.value.id, registerId);
+    reconcileReason.value = '';
+  } catch {
+    voterRegisterError.value = 'Voter-register detail could not be loaded. Check the API release and register-view permission.';
+  } finally {
+    voterRegisterBusy.value = false;
+  }
+}
+
+async function prepareVoterRegister(): Promise<void> {
+  if (!selected.value || !prepareSnapshotId.value || prepareReason.value.trim().length < 10) return;
+  voterRegisterBusy.value = true;
+  voterRegisterError.value = '';
+  try {
+    await prepareElectionVoterRegister(selected.value.id, {
+      source_snapshot_id: prepareSnapshotId.value,
+      reason: prepareReason.value.trim(),
+    });
+    voterRegisters.value = await listElectionVoterRegisters(selected.value.id);
+    prepareReason.value = '';
+    voterRegisterDetail.value = null;
+  } catch {
+    voterRegisterError.value = 'Preparation was rejected. Confirm the source snapshot is captured and independently reconciled, then retry with the required permission.';
+  } finally {
+    voterRegisterBusy.value = false;
+  }
+}
+
+async function reconcileVoterRegister(): Promise<void> {
+  if (!selected.value || !voterRegisterDetail.value || reconcileReason.value.trim().length < 10) return;
+  const registerId = voterRegisterDetail.value.register.id;
+  voterRegisterBusy.value = true;
+  voterRegisterError.value = '';
+  try {
+    await reconcileElectionVoterRegister(selected.value.id, registerId, reconcileReason.value.trim());
+    voterRegisters.value = await listElectionVoterRegisters(selected.value.id);
+    voterRegisterDetail.value = await getElectionVoterRegister(selected.value.id, registerId);
+    reconcileReason.value = '';
+  } catch {
+    voterRegisterError.value = 'Reconciliation was rejected. The preparer cannot reconcile their own register; verify the source digest and your tenant permission.';
+  } finally {
+    voterRegisterBusy.value = false;
   }
 }
 
@@ -441,6 +516,52 @@ onMounted(loadElections);
                 <article class="metric-tile"><span>Reconciliations</span><strong>{{ snapshotDetail.reconciliations.length }}</strong></article>
               </div>
             </section>
+
+            <section class="register-controls" aria-labelledby="voter-register-controls-title">
+              <div class="section-heading">
+                <h3 id="voter-register-controls-title">{{ language === 'am' ? 'የመራጮች መዝገብ ቁጥጥር' : 'Voter-register controls' }}</h3>
+                <span>{{ voterRegisters.length }}</span>
+              </div>
+              <p class="warning-notice">{{ language === 'am' ? 'ይህ የቴክኒክ ቁጥጥር ሂደት ብቻ ነው። የመራጮች ብቁነት፣ የድምፅ መብት ወይም የምርጫ መዝገብ ማጽደቅ አያረጋግጥም።' : 'Technical source control only. It does not establish voter eligibility, voting rights, or an approved statutory electorate.' }}</p>
+              <p v-if="voterRegisterError" class="inline-error" role="alert">{{ voterRegisterError }}</p>
+              <form class="register-control-form" @submit.prevent="prepareVoterRegister">
+                <label class="field-label" for="voter-register-source">{{ language === 'am' ? 'የተስማማ ምንጭ ቅጽበታዊ መዝገብ' : 'Reconciled source snapshot' }}</label>
+                <select id="voter-register-source" v-model.number="prepareSnapshotId" class="field" required>
+                  <option :value="null" disabled>{{ language === 'am' ? 'ቅጽበታዊ መዝገብ ይምረጡ' : 'Select a source snapshot' }}</option>
+                  <option v-for="snapshot in sourceSnapshots" :key="snapshot.id" :value="snapshot.id">#{{ snapshot.id }} · v{{ snapshot.version }} · {{ pretty(snapshot.electorate_state) }}</option>
+                </select>
+                <label class="field-label" for="voter-register-prepare-reason">{{ language === 'am' ? 'የዝግጅት ምክንያት' : 'Preparation reason' }}</label>
+                <textarea id="voter-register-prepare-reason" v-model="prepareReason" class="field" rows="2" minlength="10" maxlength="2000" required />
+                <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || !prepareSnapshotId || prepareReason.trim().length < 10">{{ language === 'am' ? 'ቁጥጥር መዝገብ አዘጋጅ' : 'Prepare control record' }}</button>
+              </form>
+              <div v-if="voterRegisters.length" class="record-list">
+                <article v-for="control in voterRegisters" :key="control.id" class="record-item">
+                  <div><strong>Register v{{ control.version }} · #{{ control.id }}</strong><p>Snapshot #{{ control.source_snapshot_id }} · Prepared {{ dateTime(control.prepared_at_utc) }} · {{ shortDigest(control.source_digest) }}</p></div>
+                  <span class="status-pill tone-warning">{{ pretty(control.status) }} · {{ pretty(control.electorate_state) }}</span>
+                  <button class="button button-quiet" type="button" :disabled="voterRegisterBusy" @click="inspectVoterRegister(control.id)">{{ language === 'am' ? 'ዝርዝር' : 'Inspect' }}</button>
+                </article>
+              </div>
+              <p v-else-if="!voterRegisterError" class="state-message">{{ language === 'am' ? 'የቁጥጥር መዝገብ የለም።' : 'No voter-register control records yet.' }}</p>
+              <section v-if="voterRegisterDetail" class="snapshot-detail">
+                <h3>Register v{{ voterRegisterDetail.register.version }} · #{{ voterRegisterDetail.register.id }}</h3>
+                <div class="overview-grid">
+                  <article class="metric-tile"><span>Status</span><strong>{{ pretty(voterRegisterDetail.register.status) }}</strong></article>
+                  <article class="metric-tile"><span>Electorate</span><strong>{{ pretty(voterRegisterDetail.meta.electorate_state) }}</strong></article>
+                  <article class="metric-tile"><span>Audit events</span><strong>{{ voterRegisterDetail.events.length }}</strong></article>
+                  <article class="metric-tile"><span>Event chain</span><strong>{{ voterRegisterDetail.event_chain_valid ? 'Valid' : 'Invalid' }}</strong></article>
+                </div>
+                <p class="warning-notice">{{ voterRegisterDetail.meta.notice }}</p>
+                <ol v-if="voterRegisterDetail.events.length" class="timeline">
+                  <li v-for="event in voterRegisterDetail.events" :key="event.id"><span class="timeline-dot" /><div><strong>{{ event.sequence }} · {{ pretty(event.event_type) }}</strong><p>{{ event.reason }}</p><time>{{ dateTime(event.occurred_at_utc) }}</time></div></li>
+                </ol>
+                <form v-if="voterRegisterDetail.register.status === 'prepared'" class="register-control-form" @submit.prevent="reconcileVoterRegister">
+                  <label class="field-label" for="voter-register-reconcile-reason">{{ language === 'am' ? 'የተለየ አረጋጋጭ ማስታረቂያ ምክንያት' : 'Independent reconciliation reason' }}</label>
+                  <textarea id="voter-register-reconcile-reason" v-model="reconcileReason" class="field" rows="2" minlength="10" maxlength="2000" required />
+                  <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || reconcileReason.trim().length < 10">{{ language === 'am' ? 'በተለየ አረጋጋጭ አስታርቅ' : 'Reconcile as independent actor' }}</button>
+                </form>
+                <p class="warning-notice">Approval and freeze are intentionally unavailable until legal register evidence and holder-level eligibility adjudication are implemented.</p>
+              </section>
+            </section>
           </section>
 
           <section v-else-if="activePanel === 'proxies'" class="panel-content">
@@ -515,6 +636,9 @@ onMounted(loadElections);
 .tab-button.is-active{background:#edf2fa;color:#263f72}
 .tab-count{min-width:1.25rem;height:1.25rem;font-size:.65rem}
 .panel-content{padding-top:1rem}
+.register-controls{display:flex;flex-direction:column;gap:.8rem;margin-top:1.25rem;padding-top:1.1rem;border-top:1px solid var(--border-subtle,#e1e6ee)}
+.register-control-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;padding:1rem;border:1px solid var(--border-subtle,#e1e6ee);border-radius:.8rem;background:var(--surface-muted,#f8fafc)}
+.register-control-form textarea{resize:vertical;min-height:4.2rem}
 .overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
 .metric-tile{display:flex;flex-direction:column;gap:.45rem;min-width:0;padding:.85rem;border:1px solid var(--border-subtle,#e1e6ee);border-radius:.75rem;background:var(--surface-muted,#f8fafc)}
 .metric-tile span{font-size:.7rem;color:var(--text-muted,#64748b)}
