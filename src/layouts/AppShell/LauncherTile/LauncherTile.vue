@@ -9,6 +9,7 @@ import type { LauncherApplication } from '@/stores/launcher';
 import { getApplicationIdentity, isAuthenticatedApplicationIdentity } from '@/brand/application-identities';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import type { IconName } from '@/components/primitives/BaseIcon';
+import { resolvePlatformApplicationDestination } from '@/features/launcher/platform-destination';
 
 interface Props {
   application: LauncherApplication;
@@ -39,11 +40,13 @@ const displayDescription = computed<string>(() => {
   return en !== '' ? en : am;
 });
 const isAvailable = computed<boolean>(
-  () => props.application.is_active && props.application.is_frontend_ready,
+  () => props.application.is_active && props.application.is_frontend_ready
+    && resolvePlatformApplicationDestination(props.application.domain) !== null,
 );
-const unavailableReason = computed<'inactive' | 'frontend-pending' | null>(() => {
+const unavailableReason = computed<'inactive' | 'frontend-pending' | 'invalid-destination' | null>(() => {
   if (props.application.is_active === false) return 'inactive';
   if (props.application.is_frontend_ready === false) return 'frontend-pending';
+  if (resolvePlatformApplicationDestination(props.application.domain) === null) return 'invalid-destination';
   return null;
 });
 function iconName(value: string): IconName {
@@ -53,7 +56,7 @@ const resolvedIcon = computed<IconName>(() => {
   const key = props.application.icon_key;
   return key !== null && key !== '' ? iconName(key) : props.icon;
 });
-const destinationUrl = computed<string>(() => `https://${props.application.domain}`);
+const destinationUrl = computed<string | null>(() => resolvePlatformApplicationDestination(props.application.domain));
 const href = computed<string | null>(() => (isAvailable.value ? destinationUrl.value : null));
 const rel = computed<string | null>(() => (
   isAvailable.value && props.destinationTarget === '_blank' ? 'noopener' : null

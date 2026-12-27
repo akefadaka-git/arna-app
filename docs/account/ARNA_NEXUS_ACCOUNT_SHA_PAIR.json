@@ -2,6 +2,6 @@
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
   "api_ref": "main",
-  "api_sha": "c9e9061a16757a322852808503a95ab3ed3db769",
-  "policy": "Pin the exact merged API main SHA. Form 02 candidate receipt integration must be verified against this immutable API revision; never use a moving branch reference as the tested revision."
+  "api_sha": "ca8a4b2f4d83012612c0ba70727454d6cb03de29",
+  "policy": "Pin the exact current merged API main SHA for this Calendar dashboard candidate. Re-pin only after a new API revision is merged; never use a moving branch reference as the tested revision."
 }
