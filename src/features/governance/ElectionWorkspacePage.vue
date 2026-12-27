@@ -31,9 +31,6 @@ import type {
 type Panel = 'overview' | 'authority' | 'committee' | 'register' | 'proxies' | 'ballots';
 type PanelErrors = Partial<Record<Exclude<Panel, 'overview'>, string>>;
 
-type VoterRegister = ElectionVoterRegister;
-type VoterRegisterDetail = ElectionVoterRegisterDetail;
-
 const language = ref<'en' | 'am'>('en');
 const page = ref(1);
 const perPage = 20;
@@ -531,7 +528,7 @@ onMounted(loadElections);
                   <option v-for="snapshot in sourceSnapshots" :key="snapshot.id" :value="snapshot.id">#{{ snapshot.id }} · v{{ snapshot.version }} · {{ pretty(snapshot.electorate_state) }}</option>
                 </select>
                 <label class="field-label" for="voter-register-prepare-reason">{{ language === 'am' ? 'የዝግጅት ምክንያት' : 'Preparation reason' }}</label>
-                <textarea id="voter-register-prepare-reason" v-model="prepareReason" class="field" rows="2" minlength="10" maxlength="2000" required />
+                <textarea id="voter-register-prepare-reason" v-model="prepareReason" class="field" rows="2" minlength="10" maxlength="2000" required></textarea>
                 <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || !prepareSnapshotId || prepareReason.trim().length < 10">{{ language === 'am' ? 'ቁጥጥር መዝገብ አዘጋጅ' : 'Prepare control record' }}</button>
               </form>
               <div v-if="voterRegisters.length" class="record-list">
@@ -556,7 +553,7 @@ onMounted(loadElections);
                 </ol>
                 <form v-if="voterRegisterDetail.register.status === 'prepared'" class="register-control-form" @submit.prevent="reconcileVoterRegister">
                   <label class="field-label" for="voter-register-reconcile-reason">{{ language === 'am' ? 'የተለየ አረጋጋጭ ማስታረቂያ ምክንያት' : 'Independent reconciliation reason' }}</label>
-                  <textarea id="voter-register-reconcile-reason" v-model="reconcileReason" class="field" rows="2" minlength="10" maxlength="2000" required />
+                  <textarea id="voter-register-reconcile-reason" v-model="reconcileReason" class="field" rows="2" minlength="10" maxlength="2000" required></textarea>
                   <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || reconcileReason.trim().length < 10">{{ language === 'am' ? 'በተለየ አረጋጋጭ አስታርቅ' : 'Reconcile as independent actor' }}</button>
                 </form>
                 <p class="warning-notice">Approval and freeze are intentionally unavailable until legal register evidence and holder-level eligibility adjudication are implemented.</p>
