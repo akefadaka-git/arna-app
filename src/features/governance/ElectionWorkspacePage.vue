@@ -542,10 +542,10 @@ onMounted(loadElections);
               <section v-if="voterRegisterDetail" class="snapshot-detail">
                 <h3>Register v{{ voterRegisterDetail.register.version }} · #{{ voterRegisterDetail.register.id }}</h3>
                 <div class="overview-grid">
-                  <article class="metric-tile"><span>Status</span><strong>{{ pretty(voterRegisterDetail.register.status) }}</strong></article>
-                  <article class="metric-tile"><span>Electorate</span><strong>{{ pretty(voterRegisterDetail.meta.electorate_state) }}</strong></article>
-                  <article class="metric-tile"><span>Audit events</span><strong>{{ voterRegisterDetail.events.length }}</strong></article>
-                  <article class="metric-tile"><span>Event chain</span><strong>{{ voterRegisterDetail.event_chain_valid ? 'Valid' : 'Invalid' }}</strong></article>
+                  <article class="metric-tile"><span>{{ language === 'am' ? 'ሁኔታ' : 'Status' }}</span><strong>{{ pretty(voterRegisterDetail.register.status) }}</strong></article>
+                  <article class="metric-tile"><span>{{ language === 'am' ? 'የመራጮች ሁኔታ' : 'Electorate' }}</span><strong>{{ pretty(voterRegisterDetail.meta.electorate_state) }}</strong></article>
+                  <article class="metric-tile"><span>{{ language === 'am' ? 'የኦዲት ክስተቶች' : 'Audit events' }}</span><strong>{{ voterRegisterDetail.events.length }}</strong></article>
+                  <article class="metric-tile"><span>{{ language === 'am' ? 'የክስተት ሰንሰለት' : 'Event chain' }}</span><strong>{{ voterRegisterDetail.event_chain_valid ? (language === 'am' ? 'ትክክል' : 'Valid') : (language === 'am' ? 'ስህተት' : 'Invalid') }}</strong></article>
                 </div>
                 <p class="warning-notice">{{ voterRegisterDetail.meta.notice }}</p>
                 <ol v-if="voterRegisterDetail.events.length" class="timeline">
@@ -554,9 +554,9 @@ onMounted(loadElections);
                 <form v-if="voterRegisterDetail.register.status === 'prepared'" class="register-control-form" @submit.prevent="reconcileVoterRegister">
                   <label class="field-label" for="voter-register-reconcile-reason">{{ language === 'am' ? 'የተለየ አረጋጋጭ ማስታረቂያ ምክንያት' : 'Independent reconciliation reason' }}</label>
                   <textarea id="voter-register-reconcile-reason" v-model="reconcileReason" class="field" rows="2" minlength="10" maxlength="2000" required></textarea>
-                  <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || reconcileReason.trim().length < 10">{{ language === 'am' ? 'በተለየ አረጋጋጭ አስታርቅ' : 'Reconcile as independent actor' }}</button>
+                  <button class="button button-primary" type="submit" :disabled="voterRegisterBusy || !voterRegisterDetail.event_chain_valid || reconcileReason.trim().length < 10">{{ language === 'am' ? 'በተለየ አረጋጋጭ አስታርቅ' : 'Reconcile as independent actor' }}</button>
                 </form>
-                <p class="warning-notice">Approval and freeze are intentionally unavailable until legal register evidence and holder-level eligibility adjudication are implemented.</p>
+                <p class="warning-notice">{{ language === 'am' ? 'የሕጋዊ መዝገብ ማስረጃና የባለአክሲዮን ብቁነት ግምገማ እስኪተገበሩ ድረስ ማጽደቅና ማቆም አይፈቀድም።' : 'Approval and freeze are intentionally unavailable until legal register evidence and holder-level eligibility adjudication are implemented.' }}</p>
               </section>
             </section>
           </section>
