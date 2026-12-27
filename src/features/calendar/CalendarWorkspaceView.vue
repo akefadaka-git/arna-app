@@ -3,8 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { ethiopicDateToGregorian, formatCalendarDate, formatCalendarDateOnly, getEthiopicDateParts, localDateTimeToIso, useCalendarPreference } from '@/core/dates/calendar';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
-import { cancelCalendarOccurrence, createCalendarEvent, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
-import type { CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
+import { cancelCalendarOccurrence, createCalendarEvent, listCalendarDashboard, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
+import type { CalendarDashboardRecord, CalendarEventFilters, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
 
 type CalendarView = 'agenda' | 'day' | 'week' | 'month' | 'timeline';
 
@@ -25,6 +25,7 @@ const selectedEventId = ref('');
 const selectedResourceId = ref('');
 const savingLifecycle = ref(false);
 const events = ref<readonly CalendarEventRecord[]>([]);
+const dashboard = ref<CalendarDashboardRecord | null>(null);
 const taskDeadlines = ref<readonly TaskDeadlineRecord[]>([]);
 const selectedCalendar = ref('');
 const selectedDate = ref(new Date());
@@ -179,6 +180,21 @@ function taskPriorityLabel(priority: TaskDeadlineRecord['priority']): string {
   })[priority];
 }
 
+function dashboardSourceLabel(source: string): string {
+  const labels: Record<string, readonly [string, string]> = {
+    deadlines: ['ቀጣይ ቀነ-ገደቦች', 'Deadlines'],
+    pending_approvals: ['በመጠባበቅ ላይ ያሉ ማጽደቆች', 'Pending approvals'],
+    team_activity: ['የቡድን እንቅስቃሴ', 'Team activity'],
+    department_activity: ['የመምሪያ እንቅስቃሴ', 'Department activity'],
+    project_milestones: ['የፕሮጀክት ምዕራፎች', 'Project milestones'],
+    plan_checkpoints: ['የዕቅድ ማረጋገጫዎች', 'Plan checkpoints'],
+    performance_checkpoints: ['የአፈጻጸም ማረጋገጫዎች', 'Performance checkpoints'],
+    reminders: ['ማሳሰቢያዎች', 'Reminders'],
+    notifications: ['ማሳወቂያዎች', 'Notifications'],
+  };
+  const pair = labels[source];
+  return pair ? tx(pair[0], pair[1]) : source.replaceAll('_', ' ');
+}
 function eventStatusLabel(status: string): string {
   if (status === 'scheduled') return tx('የታቀደ', 'Scheduled');
   if (status === 'completed') return tx('የተጠናቀቀ', 'Completed');
@@ -231,6 +247,16 @@ function range(): CalendarEventFilters {
   };
 }
 
+function dashboardRange(): { from: string; to: string; timezone: string } {
+  const { start, end } = rangeBounds();
+  const timezone = selectedCalendarRecord.value?.timezone ?? 'Africa/Addis_Ababa';
+  return {
+    from: localDateTimeToIso(dateKey(start), '00:00', timezone),
+    to: localDateTimeToIso(dateKey(end), '23:59', timezone),
+    timezone,
+  };
+}
+
 function taskDeadlineRange(): CalendarEventFilters {
   const { start, end } = rangeBounds();
   if (calendarSystem.value === 'ethiopic') {
@@ -243,9 +269,10 @@ async function refresh(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [calendarPage, eventPage, resourcePage, deadlinePage, bodyPage, meetingPage, unitPage] = await Promise.all([
+    const [calendarPage, eventPage, dashboardPage, resourcePage, deadlinePage, bodyPage, meetingPage, unitPage] = await Promise.all([
       listCalendars(),
       listCalendarEvents(range()),
+      listCalendarDashboard(dashboardRange()).catch(() => null),
       listCalendarResources(),
       canViewTaskDeadlines.value ? listTaskDeadlines(taskDeadlineRange()) : Promise.resolve([]),
       canViewGovernanceBodies.value ? listCalendarGovernanceBodies() : Promise.resolve([] as readonly CalendarGovernanceBodyOption[]),
@@ -254,6 +281,7 @@ async function refresh(): Promise<void> {
     ]);
     calendars.value = calendarPage.data ?? [];
     events.value = eventPage.data ?? [];
+    dashboard.value = dashboardPage;
     resources.value = resourcePage.data ?? [];
     taskDeadlines.value = deadlinePage ?? [];
     governanceBodies.value = bodyPage ?? [];
@@ -559,6 +587,28 @@ onMounted(refresh);
         {{ showComposer ? tx('ዝጋ', 'Close') : `＋ ${tx('ቀጠሮ ጨምር', 'Add event')}` }}
       </button>
     </header>
+
+    <section v-if="dashboard" class="calendar-dashboard" :aria-label="tx('የቀን መቁጠሪያ ዳሽቦርድ', 'Calendar dashboard')" data-testid="calendar-dashboard">
+      <div class="calendar-dashboard__metrics">
+        <article class="calendar-dashboard__metric"><span>{{ tx('ዛሬ', 'Today') }}</span><strong>{{ dashboard.today.length }}</strong><small>{{ tx('የዛሬ ክስተቶች', "Today's events") }}</small></article>
+        <article class="calendar-dashboard__metric"><span>{{ tx('ቀጣይ', 'Upcoming') }}</span><strong>{{ dashboard.upcoming.length }}</strong><small>{{ tx('በቀጣይ ጊዜ የታቀዱ', 'Upcoming events') }}</small></article>
+        <article class="calendar-dashboard__metric"><span>{{ tx('ቀጠሮዎች', 'Appointments') }}</span><strong>{{ dashboard.appointments.length }}</strong><small>{{ tx('የግልና የተቋም ቀጠሮዎች', 'Personal and corporate appointments') }}</small></article>
+        <article class="calendar-dashboard__metric"><span>{{ tx('ግብዣዎች', 'Invitations') }}</span><strong>{{ dashboard.invitations.length }}</strong><small>{{ tx('ምላሽ የሚጠብቁ', 'Awaiting response') }}</small></article>
+        <article class="calendar-dashboard__metric"><span>{{ tx('ያለፉ ቀነ-ገደቦች', 'Overdue') }}</span><strong>{{ dashboard.overdue.length }}</strong><small>{{ tx('ክፍት የተሻገሩ ቀነ-ገደቦች', 'Open past deadlines') }}</small></article>
+        <article class="calendar-dashboard__metric"><span>{{ tx('ቀጣይ ቀነ-ገደቦች', 'Deadlines') }}</span><strong>{{ dashboard.deadlines.length }}</strong><small>{{ tx('በተመረጠው ጊዜ ውስጥ', 'In the selected period') }}</small></article>
+      </div>
+      <div class="calendar-dashboard__panels">
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-today"><h2 id="calendar-dashboard-today">{{ tx('የዛሬ መርሐ ግብር', 'Today') }}</h2><ul v-if="dashboard.today.length"><li v-for="item in dashboard.today.slice(0, 5)" :key="item.id"><strong>{{ item.title }}</strong><span>{{ eventDate(item) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ tx('ለዛሬ የተመዘገበ ክስተት የለም።', 'No events scheduled for today.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-upcoming"><h2 id="calendar-dashboard-upcoming">{{ tx('ቀጣይ መርሐ ግብሮች', 'Upcoming events') }}</h2><ul v-if="dashboard.upcoming.length"><li v-for="item in dashboard.upcoming.slice(0, 5)" :key="item.id"><strong>{{ item.title }}</strong><span>{{ eventDate(item) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ tx('በቀጣይ ጊዜ የታቀደ ክስተት የለም።', 'No upcoming events.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-overdue" data-testid="calendar-dashboard-overdue"><h2 id="calendar-dashboard-overdue">{{ tx('ያለፉ ቀነ-ገደቦች', 'Overdue tasks') }}</h2><ul v-if="dashboard.sources.overdue?.available && dashboard.overdue.length"><li v-for="item in dashboard.overdue.slice(0, 5)" :key="item.id"><strong>{{ item.title }}</strong><span>{{ ecDateLabel(item.due_on_ec) }} · {{ taskStatusLabel(item.status) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.overdue?.available ? tx('ያለፈ ቀነ-ገደብ የለም።', 'No overdue tasks.') : tx('የተግባር መዳረሻ አልተፈቀደም።', 'Task access is not available.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-deadlines" data-testid="calendar-dashboard-deadlines"><h2 id="calendar-dashboard-deadlines">{{ tx('ቀጣይ ቀነ-ገደቦች', 'Upcoming deadlines') }}</h2><ul v-if="dashboard.sources.deadlines?.available && dashboard.deadlines.length"><li v-for="item in dashboard.deadlines.slice(0, 5)" :key="item.id"><strong>{{ item.title }}</strong><span>{{ ecDateLabel(item.due_on_ec) }} · {{ taskPriorityLabel(item.priority) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.deadlines?.available ? tx('በዚህ ጊዜ ውስጥ ቀነ-ገደብ የለም።', 'No deadlines in this period.') : tx('የተግባር መዳረሻ አልተፈቀደም።', 'Task access is not available.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-reminders" data-testid="calendar-dashboard-reminders"><h2 id="calendar-dashboard-reminders">{{ tx('ማሳሰቢያዎች', 'Scheduled reminders') }}</h2><ul v-if="dashboard.sources.reminders?.available && dashboard.reminders.length"><li v-for="item in dashboard.reminders.slice(0, 5)" :key="item.id"><strong>{{ item.title }}</strong><span>{{ formatCalendarDate(item.deliver_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.reminders?.available ? tx('የታቀደ ማሳሰቢያ የለም።', 'No scheduled reminders.') : tx('የማሳሰቢያ አገልግሎት አልተገናኘም።', 'Reminder service is not connected.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-notifications" data-testid="calendar-dashboard-notifications"><h2 id="calendar-dashboard-notifications">{{ tx('የቀን መቁጠሪያ ማሳወቂያዎች', 'Calendar notifications') }}</h2><ul v-if="dashboard.sources.notifications?.available && dashboard.notifications.length"><li v-for="item in dashboard.notifications.slice(0, 5)" :key="item.id"><strong>{{ tx(item.title.am || item.title.en || item.event_key, item.title.en || item.title.am || item.event_key) }}</strong><span>{{ item.read_at ? tx('የተነበበ', 'Read') : tx('ያልተነበበ', 'Unread') }} · {{ item.created_at ? formatCalendarDate(item.created_at, { dateStyle: 'medium', timeStyle: 'short' }) : '' }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.notifications?.available ? tx('አዲስ ማሳወቂያ የለም።', 'No new notifications.') : tx('የማሳወቂያ አገልግሎት አልተገናኘም።', 'Notification service is not connected.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-team" data-testid="calendar-dashboard-team-activity"><h2 id="calendar-dashboard-team">{{ tx('የቡድን እንቅስቃሴ', 'Team activity') }}</h2><ul v-if="dashboard.sources.team_activity?.available && dashboard.team_activity.length"><li v-for="item in dashboard.team_activity.slice(0, 5)" :key="item.id"><strong>{{ tx(item.unit_name_am || item.unit_code, item.unit_name_en || item.unit_code) }}</strong><span>{{ item.action }} · {{ formatCalendarDate(item.created_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.team_activity?.available ? tx('የቡድን እንቅስቃሴ የለም።', 'No team activity.') : tx('የድርጅት እንቅስቃሴ መዳረሻ አልተፈቀደም።', 'Organization activity access is not available.') }}</p></section>
+        <section class="calendar-dashboard__panel" aria-labelledby="calendar-dashboard-department" data-testid="calendar-dashboard-department-activity"><h2 id="calendar-dashboard-department">{{ tx('የመምሪያ እንቅስቃሴ', 'Department activity') }}</h2><ul v-if="dashboard.sources.department_activity?.available && dashboard.department_activity.length"><li v-for="item in dashboard.department_activity.slice(0, 5)" :key="item.id"><strong>{{ tx(item.unit_name_am || item.unit_code, item.unit_name_en || item.unit_code) }}</strong><span>{{ item.action }} · {{ formatCalendarDate(item.created_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</span></li></ul><p v-else class="calendar-dashboard__empty">{{ dashboard.sources.department_activity?.available ? tx('የመምሪያ እንቅስቃሴ የለም።', 'No department activity.') : tx('የድርጅት እንቅስቃሴ መዳረሻ አልተፈቀደም።', 'Organization activity access is not available.') }}</p></section>
+        <section class="calendar-dashboard__panel calendar-dashboard__panel--sources" aria-labelledby="calendar-dashboard-sources"><h2 id="calendar-dashboard-sources">{{ tx('የሞጁሎች ግንኙነት', 'Source availability') }}</h2><p v-for="source in ['deadlines', 'pending_approvals', 'team_activity', 'department_activity', 'project_milestones', 'plan_checkpoints', 'performance_checkpoints', 'reminders', 'notifications']" :key="source" :data-source="source"><span>{{ dashboardSourceLabel(source) }}</span><strong :class="dashboard.sources[source]?.available ? 'is-available' : 'is-pending'">{{ dashboard.sources[source]?.available ? tx('የተገናኘ', 'Connected') : tx('አልተገናኘም', 'Not connected') }}</strong></p></section>
+      </div>
+    </section>
 
     <nav class="calendar-workspace__toolbar"  :aria-label="tx('የቀን መቁጠሪያ እይታ', 'Calendar view')">
       <div class="calendar-workspace__period">
@@ -876,4 +926,22 @@ onMounted(refresh);
 .calendar-workspace__notice--error { color: var(--color-state-danger-text, #b42318); background: var(--color-state-danger-subtle, #fef3f2); }
 .calendar-workspace__notice--success { color: var(--color-state-success-text, #067647); background: var(--color-state-success-subtle, #ecfdf3); }
 @media (max-width: 640px) { .calendar-workspace__time-grid, .calendar-workspace__event { grid-template-columns: 1fr; } .calendar-workspace__summary { gap: 1rem; } .calendar-workspace__refresh { margin-left: 0; } .calendar-workspace__toolbar { align-items: stretch; } .calendar-workspace__view-switch { overflow-x: auto; } .calendar-workspace__view-switch button { white-space: nowrap; } .calendar-workspace__period strong { width: 100%; } }
+.calendar-dashboard { display: grid; gap: 1rem; margin: 1.25rem 0 1.5rem; }
+.calendar-dashboard__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.calendar-dashboard__metric, .calendar-dashboard__panel { min-width: 0; padding: 1rem; border: 1px solid var(--color-border-default, #d0d5dd); border-radius: .85rem; background: var(--color-surface-raised, #fff); }
+.calendar-dashboard__metric { display: grid; gap: .35rem; }
+.calendar-dashboard__metric span, .calendar-dashboard__metric small { color: var(--color-text-secondary, #667085); font-size: .82rem; }
+.calendar-dashboard__metric strong { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.calendar-dashboard__panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.calendar-dashboard__panel h2 { margin: 0 0 .8rem; font-size: 1rem; }
+.calendar-dashboard__panel ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.calendar-dashboard__panel li { display: grid; gap: .2rem; padding-bottom: .55rem; border-bottom: 1px solid var(--color-border-default, #e5e7eb); }
+.calendar-dashboard__panel li:last-child { padding-bottom: 0; border-bottom: 0; }
+.calendar-dashboard__panel li span, .calendar-dashboard__empty { color: var(--color-text-secondary, #667085); font-size: .85rem; }
+.calendar-dashboard__panel--sources p { display: flex; justify-content: space-between; gap: .6rem; margin: .45rem 0; font-size: .82rem; }
+.calendar-dashboard__panel--sources strong { font-weight: 600; white-space: nowrap; }
+.calendar-dashboard__panel--sources .is-available { color: var(--color-state-success-text, #067647); }
+.calendar-dashboard__panel--sources .is-pending { color: var(--color-text-muted, #667085); }
+@media (max-width: 900px) { .calendar-dashboard__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .calendar-dashboard__panels { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .calendar-dashboard__metric { padding: .8rem; } .calendar-dashboard__metric strong { font-size: 1.5rem; } }
 </style>

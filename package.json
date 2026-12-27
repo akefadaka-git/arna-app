@@ -68,6 +68,7 @@
     "test:admin-operations-overview-contract": "node --test tests/admin-operations-overview-contract.test.mjs",
     "test:owner-governed-lifecycle-workflow-contract": "node --test tests/owner-governed-lifecycle-workflow-contract.test.mjs",
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
+    "test:launcher-destination-contract": "node --test tests/launcher-platform-destination-contract.test.mjs",
     "test:task-workspace-contract": "node --test tests/task-workspace-contract.test.mjs",
     "test:calendar-browser": "playwright test tests/calendar-browser-contract.spec.mjs",
     "test:task-workspace-browser": "playwright test tests/task-workspace-browser.spec.mjs",
