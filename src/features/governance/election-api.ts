@@ -140,6 +140,12 @@ export interface ElectionVoterRegisterDetail {
   readonly meta: { readonly electorate_state: string; readonly notice: string };
 }
 
+export interface ElectionVoterRegisterReconciliation {
+  readonly register: ElectionVoterRegister;
+  readonly electorate_state: string;
+  readonly notice: string;
+}
+
 export interface ElectionProxyEntitlementEvent {
   readonly id: number;
   readonly event_type?: string;
@@ -298,11 +304,10 @@ export function prepareElectionVoterRegister(
 
 export function reconcileElectionVoterRegister(
   electionId: number, registerId: number, reason: string,
-): Promise<ElectionVoterRegisterDetail> {
-  return api.post<ElectionVoterRegisterDetail>(
+): Promise<ElectionVoterRegisterReconciliation> {
+  return api.post<ElectionVoterRegisterReconciliation>(
     `/api/governance/elections/${electionId}/voter-registers/${registerId}/reconcile`, { reason },
-  );
-}
+  );}
 
 export function listElectionProxyEntitlements(electionId: number): Promise<readonly ElectionProxyEntitlement[]> {
   return api.get<readonly ElectionProxyEntitlement[]>(`/api/governance/elections/${electionId}/proxy-entitlements`);
