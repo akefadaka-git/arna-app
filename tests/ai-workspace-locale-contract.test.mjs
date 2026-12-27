@@ -66,10 +66,24 @@ test('message roles and timestamps are localized without altering stored message
   assert.match(workspace, /<p>\{\{ message\.content \}\}<\/p>/);
 });
 
-test('evidence presentation clearly states that no authorized evidence is attached yet', () => {
-  assert.match(workspace, /evidenceTitle: 'Evidence and sources'/);
-  assert.match(workspace, /evidenceTitle: 'ማስረጃና ምንጮች'/);
-  assert.match(workspace, /No authorized evidence is attached to this conversation/);
-  assert.match(workspace, /የተፈቀደ ማስረጃ አልተያያዘም/);
-  assert.doesNotMatch(workspace, /evidence\.url|source_url|window\.open\(/);
+test('evidence panel retrieves and renders only the governed People aggregate contract', () => {
+  assert.match(workspace, /type EvidenceItem =/);
+  assert.match(workspace, /api\.get<EvidenceResponse>\(/);
+  assert.match(workspace, /evidence\?domain=people&metric=active_workforce/);
+  assert.match(workspace, /evidenceItems\.value = Array\.isArray\(result\.items\)/);
+  assert.match(workspace, /item\.source\.label/);
+  assert.match(workspace, /item\.source\.reference/);
+  assert.match(workspace, /item\.summary/);
+  assert.match(workspace, /formatDateTime\(item\.observed_at\)/);
+  assert.match(workspace, /evidenceScope: 'Only the server-approved active-workforce aggregate is enabled/);
+  assert.match(workspace, /evidenceScope: 'በአገልጋዩ የተፈቀደው/);
+  assert.doesNotMatch(workspace, /source_url|evidence\.url|window\.open\(/);
+});
+
+test('evidence retrieval is refreshed per conversation and fails closed without authorized data', () => {
+  assert.match(workspace, /await loadEvidence\(\)/);
+  assert.match(workspace, /evidenceItems\.value = \[\]/);
+  assert.match(workspace, /evidenceStatus\.value = 'unavailable'/);
+  assert.match(workspace, /evidenceError\.value = labels\.value\.evidenceError/);
+  assert.match(workspace, /:disabled="evidenceBusy"/);
 });
