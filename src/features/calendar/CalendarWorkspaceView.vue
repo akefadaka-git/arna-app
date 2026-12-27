@@ -4,7 +4,7 @@ import { ethiopicDateToGregorian, formatCalendarDate, formatCalendarDateOnly, ge
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import { cancelCalendarOccurrence, createCalendarEvent, listCalendarDashboard, listCalendarEvents, listCalendarOccurrences, listCalendars, listCalendarResources, listCalendarGovernanceBodies, listCalendarGovernanceMeetings, listCalendarOrganizationUnits, listTaskDeadlines, moveCalendarOccurrence, reserveCalendarResource, respondToCalendarEvent, updateCalendarEvent } from './api';
-import type { CalendarDashboardRecord, CalendarEventFilters, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
+import type { CalendarDashboardRecord, CalendarEventFilters, CalendarEventRecord, CalendarOccurrenceRecord, CalendarRecord, CalendarResourceRecord, CalendarGovernanceBodyOption, CalendarGovernanceMeetingOption, CalendarOrganizationUnitOption, TaskDeadlineRecord } from './api';
 
 type CalendarView = 'agenda' | 'day' | 'week' | 'month' | 'timeline';
 
@@ -181,19 +181,18 @@ function taskPriorityLabel(priority: TaskDeadlineRecord['priority']): string {
 }
 
 function dashboardSourceLabel(source: string): string {
-  const labels: Record<string, readonly [string, string]> = {
-    deadlines: ['ቀጣይ ቀነ-ገደቦች', 'Deadlines'],
-    pending_approvals: ['በመጠባበቅ ላይ ያሉ ማጽደቆች', 'Pending approvals'],
-    team_activity: ['የቡድን እንቅስቃሴ', 'Team activity'],
-    department_activity: ['የመምሪያ እንቅስቃሴ', 'Department activity'],
-    project_milestones: ['የፕሮጀክት ምዕራፎች', 'Project milestones'],
-    plan_checkpoints: ['የዕቅድ ማረጋገጫዎች', 'Plan checkpoints'],
-    performance_checkpoints: ['የአፈጻጸም ማረጋገጫዎች', 'Performance checkpoints'],
-    reminders: ['ማሳሰቢያዎች', 'Reminders'],
-    notifications: ['ማሳወቂያዎች', 'Notifications'],
+  const labels: Record<string, string> = {
+    deadlines: 'ቀጣይ ቀነ-ገደቦች',
+    pending_approvals: 'በመጠባበቅ ላይ ያሉ ማጽደቆች',
+    team_activity: 'የቡድን እንቅስቃሴ',
+    department_activity: 'የመምሪያ እንቅስቃሴ',
+    project_milestones: 'የፕሮጀክት ምዕራፎች',
+    plan_checkpoints: 'የዕቅድ ማረጋገጫዎች',
+    performance_checkpoints: 'የአፈጻጸም ማረጋገጫዎች',
+    reminders: 'ማሳሰቢያዎች',
+    notifications: 'ማሳወቂያዎች',
   };
-  const pair = labels[source];
-  return pair ? tx(pair[0], pair[1]) : source.replaceAll('_', ' ');
+  return tx(labels[source] ?? source.replaceAll('_', ' '), source.replaceAll('_', ' '));
 }
 function eventStatusLabel(status: string): string {
   if (status === 'scheduled') return tx('የታቀደ', 'Scheduled');
