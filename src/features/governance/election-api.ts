@@ -103,6 +103,43 @@ export interface ElectionSourceSnapshotDetail {
   readonly reconciliations: readonly Record<string, unknown>[];
 }
 
+export interface ElectionVoterRegister {
+  readonly id: number;
+  readonly election_id: number;
+  readonly source_snapshot_id: number;
+  readonly version: number;
+  readonly status: string;
+  readonly electorate_state: string;
+  readonly source_digest: string;
+  readonly manifest_digest: string;
+  readonly prepared_by: number;
+  readonly prepared_at_utc: string;
+  readonly reconciled_by: number | null;
+  readonly reconciled_at_utc: string | null;
+  readonly preparation_reason: string;
+}
+
+export interface ElectionVoterRegisterEvent {
+  readonly id: number;
+  readonly sequence: number;
+  readonly event_type: string;
+  readonly from_status: string | null;
+  readonly to_status: string;
+  readonly actor_user_id: number;
+  readonly reason: string;
+  readonly source_digest: string;
+  readonly event_digest: string;
+  readonly occurred_at_utc: string;
+}
+
+export interface ElectionVoterRegisterDetail {
+  readonly register: ElectionVoterRegister;
+  readonly source_snapshot: ElectionSourceSnapshot;
+  readonly events: readonly ElectionVoterRegisterEvent[];
+  readonly event_chain_valid: boolean;
+  readonly meta: { readonly electorate_state: string; readonly notice: string };
+}
+
 export interface ElectionProxyEntitlementEvent {
   readonly id: number;
   readonly event_type?: string;
@@ -242,6 +279,28 @@ export function getElectionSourceSnapshotDetail(
 ): Promise<ElectionSourceSnapshotDetail> {
   return api.get<ElectionSourceSnapshotDetail>(
     `/api/governance/elections/${electionId}/shareholder-source-snapshots/${snapshotId}`,
+  );
+}
+
+export function listElectionVoterRegisters(electionId: number): Promise<readonly ElectionVoterRegister[]> {
+  return api.get<readonly ElectionVoterRegister[]>(`/api/governance/elections/${electionId}/voter-registers`);
+}
+
+export function getElectionVoterRegister(electionId: number, registerId: number): Promise<ElectionVoterRegisterDetail> {
+  return api.get<ElectionVoterRegisterDetail>(`/api/governance/elections/${electionId}/voter-registers/${registerId}`);
+}
+
+export function prepareElectionVoterRegister(
+  electionId: number, payload: { readonly source_snapshot_id: number; readonly reason: string },
+): Promise<ElectionVoterRegister> {
+  return api.post<ElectionVoterRegister>(`/api/governance/elections/${electionId}/voter-registers`, payload);
+}
+
+export function reconcileElectionVoterRegister(
+  electionId: number, registerId: number, reason: string,
+): Promise<ElectionVoterRegisterDetail> {
+  return api.post<ElectionVoterRegisterDetail>(
+    `/api/governance/elections/${electionId}/voter-registers/${registerId}/reconcile`, { reason },
   );
 }
 
