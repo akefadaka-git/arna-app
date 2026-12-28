@@ -88,6 +88,18 @@ $fixture = DB::transaction(function (): array {
             $role->permissions()->attach($permissions[$slug]->getKey(), ['assigned_at' => now()]);
         }
         $user->roles()->attach($role->getKey(), ['assigned_at' => now()]);
+        // The canonical authorization resolver requires an effective scoped child assignment.
+        DB::table('user_role_assignments')->insert([
+            'user_id' => $user->getKey(),
+            'role_id' => $role->getKey(),
+            'tenant_id' => $tenant->getKey(),
+            'scope_type' => 'tenant',
+            'scope_id' => $tenant->getKey(),
+            'status' => 'active',
+            'assigned_by' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         return [$user, $user->createToken('finance-app-integration')->plainTextToken];
     };
 

@@ -374,6 +374,20 @@ export const routesAdmin: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'admin/identity-access',
+        name: 'admin-identity-access',
+        component: () => import('./pages/AdminIdentityAccessRoute.vue'),
+        meta: {
+          permission: [
+            'platform.users.read',
+            'platform.tenants.read',
+            'platform.access.roles.read',
+            'platform.access.permissions.read',
+          ],
+          permissionMode: 'any',
+        },
+      },
+      {
         path: 'launcher',
         redirect: '/admin',
       },

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { RouterLink } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
@@ -18,12 +19,20 @@ interface Props {
 
 defineProps<Props>();
 const appName: string = import.meta.env.VITE_APP_NAME;
+const auth = useAuthStore();
+const canViewBodies = computed(() => auth.hasPermission('governance.body.view'));
 const isLoading = ref(true);
 const loadError = ref<unknown | null>(null);
 const meta = ref<GovernanceBodiesPaginationMeta | null>(null);
 const totalBodies = computed(() => meta.value?.total ?? 0);
 
 async function load(): Promise<void> {
+  if (!canViewBodies.value) {
+    meta.value = null;
+    loadError.value = null;
+    isLoading.value = false;
+    return;
+  }
   isLoading.value = true;
   loadError.value = null;
   try {
@@ -40,6 +49,13 @@ async function load(): Promise<void> {
 onMounted(() => {
   void load();
 });
+
+watch([auth.userId, auth.defaultTenantId, canViewBodies], () => {
+  meta.value = null;
+  loadError.value = null;
+  if (canViewBodies.value) void load();
+  else isLoading.value = false;
+});
 </script>
 
 <template>
@@ -53,25 +69,25 @@ onMounted(() => {
         <p class="governance-overview__eyebrow">{{ labels.eyebrow }}</p>
         <h2 id="governance-overview-heading">{{ labels.heroTitle }}</h2>
         <p>{{ labels.heroDescription }}</p>
-        <RouterLink class="governance-overview__primary-link" to="/governance/bodies">
+        <RouterLink v-if="canViewBodies" class="governance-overview__primary-link" to="/governance/bodies">
           {{ labels.browseBodies }}
           <span aria-hidden="true">↗</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/meetings">
+        <RouterLink v-if="auth.hasPermission('governance.meeting.view')" class="governance-overview__people-link" to="/governance/meetings">
           የስብሰባ አስተዳደር / Meeting lifecycle
           <span aria-hidden="true">→</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/attendance">
+        <RouterLink v-if="auth.hasPermission('governance.attendance.view')" class="governance-overview__people-link" to="/governance/attendance">
           የጉባኤ መገኘትና ውክልና / Meeting attendance
           <span aria-hidden="true">→</span>
         </RouterLink>
-        <RouterLink class="governance-overview__people-link" to="/governance/people">
+        <RouterLink v-if="auth.hasPermission('governance.member.view')" class="governance-overview__people-link" to="/governance/people">
           የሰዎች ዝርዝር / People directory
           <span aria-hidden="true">→</span>
         </RouterLink>
       </div>
 
-      <div class="governance-overview__metric" aria-live="polite">
+      <div v-if="canViewBodies" class="governance-overview__metric" aria-live="polite">
         <template v-if="isLoading">
           <span class="governance-overview__metric-label">{{ labels.bodyCount }}</span>
           <span class="governance-overview__metric-value" aria-label="Loading">—</span>
@@ -97,7 +113,7 @@ onMounted(() => {
       data-testid="governance-overview-error"
     />
 
-    <section class="governance-overview__section" aria-labelledby="governance-overview-domains">
+    <section v-if="canViewBodies" class="governance-overview__section" aria-labelledby="governance-overview-domains">
       <div class="governance-overview__section-heading">
         <h2 id="governance-overview-domains">{{ labels.domainsTitle }}</h2>
         <p>{{ labels.domainsDescription }}</p>

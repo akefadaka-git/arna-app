@@ -594,25 +594,31 @@ const applicationName = computed(() => props.locale === 'en'
   .arna-brand {
     gap: var(--arna-space-2);
   }
-  /* The full corporate emblem is intentionally tablet+ only.
-     Keep mobile text-only to prevent clipping in the compact header. */
+  /* Compact circular emblem remains visible on phones; the text lockup
+     yields width first so the app name never collides with action controls. */
   .arna-brand__symbol {
-    display: none;
+    display: inline-flex;
+  }
+  .arna-brand__symbol-image {
+    width: 34px;
+    height: 34px;
   }
   .arna-brand__text {
-    max-width: min(58vw, 18rem);
+    max-width: min(43vw, 15rem);
   }
 }
 
 @media (max-width: 359px) {
-  /* The short product name is the essential mobile identity at 320px. */
+  /* Keep the app identity readable while reserving the action rail. */
+  .arna-brand__symbol-image { width: 30px; height: 30px; }
+  .arna-brand__text { max-width: min(38vw, 8rem); }
   .arna-brand__application-name { display: none; }
 }
 
 @media (min-width: 900px) {
   .arna-brand__symbol-image {
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
   }
   .arna-brand__text {
     max-width: min(30vw, 25rem);

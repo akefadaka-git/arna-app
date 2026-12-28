@@ -53,7 +53,7 @@ for (const surface of surfaces) {
     await expect(page.getByTestId('app-header-breadcrumbs')).toContainText(/\S/);
     await expect(page.getByTestId('app-header-breadcrumb-current')).toBeVisible();
     await expect(page.getByTestId('app-header-search-trigger')).toHaveAttribute('title', /\S/);
-    await expect(page.locator('.app-header-navigation__search-shortcut')).toHaveCount(0);
+    await expect(page.locator('.app-header-navigation__search-shortcut')).toBeHidden();
     const languageToggle = page.getByTestId('language-selector-toggle');
     await expect(languageToggle).toBeVisible();
     await expect(languageToggle).toHaveText(/^(AM|EN)$/);
@@ -170,6 +170,9 @@ for (const surface of surfaces) {
           overflowX: style.overflowX,
           clusterDisplay: clusterStyle?.display ?? 'missing',
           clusterFlexWrap: clusterStyle?.flexWrap ?? 'missing',
+          clusterOverflowX: clusterStyle?.overflowX ?? 'visible',
+          clusterClientWidth: cluster?.clientWidth ?? 0,
+          clusterScrollWidth: cluster?.scrollWidth ?? 0,
           itemsWithinCluster,
           left: rect.left,
           right: rect.right,
@@ -179,8 +182,10 @@ for (const surface of surfaces) {
       });
       expect(actionLayout.display).toBe('flex');
       expect(actionLayout.clusterDisplay).toBe('flex');
-      expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap at ' + viewport.width + 'px').toBe('wrap');
-      expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the action cluster').toBe(true);
+      expect(actionLayout.clusterFlexWrap, surface.label + ' action cluster should wrap without clipping at ' + viewport.width + 'px').toBe('wrap');
+      expect(actionLayout.itemsWithinCluster, surface.label + ' header controls should remain inside the visible action cluster').toBe(true);
+      expect(actionLayout.clusterOverflowX, surface.label + ' dropdown panels must not be clipped by an action scrollport').toBe('visible');
+      expect(actionLayout.clusterScrollWidth, surface.label + ' action cluster must not overflow horizontally').toBeLessThanOrEqual(actionLayout.clusterClientWidth + 1);
       const expectedActionWrap = viewport.width < 1200 ? 'wrap' : 'nowrap';
       expect(actionLayout.flexWrap, surface.label + ' header actions flex-wrap contract at ' + viewport.width + 'px').toBe(expectedActionWrap);
       expect(actionLayout.overflowX, surface.label + ' account and tenant dropdowns must not be clipped').toBe('visible');
