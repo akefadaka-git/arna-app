@@ -1,0 +1,15 @@
+name: Verify merged App commit by exact SHA
+
+on:
+  push:
+    branches:
+      - test/post-merge-app-293
+
+permissions:
+  contents: read
+
+jobs:
+  exact-merge-sha:
+    uses: ./.github/workflows/frontend-ci.yml
+    with:
+      target_sha: "749bb1dae400635160b8dd0811f1e3a998ed6da7"
