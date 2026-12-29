@@ -7,6 +7,7 @@ on:
     paths:
       - .github/workflows/owner-governed-branch-lifecycle.yml
       - .github/workflows/actionlint-reconstructed-candidates.yml
+      - docs/operations/reconstructed-workflow-candidates/actionlint-trigger.txt
 
 permissions:
   contents: read
