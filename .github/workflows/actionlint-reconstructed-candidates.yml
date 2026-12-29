@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git hash-object .github/workflows/owner-governed-branch-lifecycle.yml)" = "f48ca40909d17d3c6fe1b74ec8946c567091e17c"
+          test "$(git hash-object .github/workflows/owner-governed-branch-lifecycle.yml)" = "da1d4e601abee296d4a4bc7595619f7bcc3f6588"
 
       - name: Install pinned actionlint
         shell: bash
