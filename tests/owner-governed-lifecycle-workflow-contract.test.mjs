@@ -20,11 +20,12 @@ test('GitHub Actions expressions are valid and interpolated', () => {
   assert.doesNotMatch(workflow, /\$\{\s*(?:github|inputs|steps)\./);
 });
 
-test('merge preflight requires exact heads, base, approval, clean threads and passing checks', () => {
+test('merge preflight requires exact heads, base, owner attestation, clean threads and passing checks', () => {
   assert.match(workflow, /EXPECTED_HEAD/);
   assert.match(workflow, /EXPECTED_BASE/);
-  assert.match(workflow, /reviewDecision/);
+  assert.match(workflow, /REVIEW_EVIDENCE/);
   assert.match(workflow, /isResolved/);
+  assert.doesNotMatch(workflow, /reviewDecision|An approved review is required/);
   assert.match(workflow, /gh pr checks/);
   assert.match(workflow, /delete_branch_on_merge/);
 });
