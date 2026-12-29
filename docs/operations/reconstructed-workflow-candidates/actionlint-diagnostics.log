@@ -38,3 +38,24 @@ ACTIONLINT_EXIT_CODE=0
 Diagnostic artifact: https://github.com/akefadaka-git/arna-app/actions/runs/52444727143/artifacts/18112227855
 Artifact ID: 18112227855
 Artifact SHA-256: 28bb33c0310978cb8e58bbfda66b140e9e65e73d12206cdc5ba75a6582212e41
+
+
+---
+
+## Lifecycle safety hardening validation — 2026-12-29
+
+GitHub Actions run: https://github.com/akefadaka-git/arna-app/actions/runs/52447380924
+Run ID: 52447380924
+Run commit: 3f7f0151b4ba8174371dc4f106fc9d90d05a014e
+Job ID: 162244829618
+Tool: actionlint v1.7.12
+Exact lifecycle candidate blob verified by runner: f48ca40909d17d3c6fe1b74ec8946c567091e17c
+Pinned actionlint archive SHA-256: verified
+Lint result: PASS
+ACTIONLINT_EXIT_CODE=0
+Diagnostic artifact: https://github.com/akefadaka-git/arna-app/actions/runs/52447380924/artifacts/18112344187
+Artifact ID: 18112344187
+Artifact ZIP SHA-256: 132055d1b934b7b3b4951582769dafe04036a3f2c4ede794c3b97cab48ac13db
+Safety assertions added: github.actor AND github.triggering_actor must both equal akefadaka-git; runtime rerun-actor guard; gh pr merge uses --match-head-commit with steps.request.outputs.expected_head.
+Previous corrected passing run 52444727143 remains preserved above as historical evidence; this validation supersedes it for the hardened lifecycle blob.
+No PR was created, no merge was performed, and no deployment occurred.
