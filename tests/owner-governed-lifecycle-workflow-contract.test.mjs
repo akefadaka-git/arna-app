@@ -34,6 +34,7 @@ test('source ref is retained until exact merge-SHA post-merge tests pass', () =>
   assert.match(workflow, /gh workflow run/);
   assert.match(workflow, /target_sha=/);
   assert.match(workflow, /MERGE_SHA/);
-  assert.match(workflow, /gh api --method DELETE/);
-  assert.match(workflow, /STATUS.*404/);
+  assert.match(workflow, /Source branch remains retained/);
+  assert.match(workflow, /Source branch: present and unchanged/);
+  assert.doesNotMatch(workflow, /gh api --method DELETE|STATUS.*404/);
 });
