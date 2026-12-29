@@ -15,10 +15,11 @@ These are newly reconstructed candidates based on the repository `main` workflow
 - PyYAML: PASS for all three files.
 - ruamel.yaml: PASS for all three files.
 - Contract assertions: PASS for all three files.
-- actionlint v1.7.12: EXECUTED on a GitHub-hosted runner against the exact committed App candidate blob; exit code 1.
-- Findings: SC2016 and SC2129 at lifecycle line 66; SC2034 at lifecycle line 156.
-- Run: https://github.com/akefadaka-git/arna-app/actions/runs/52437895375 (run ID `52437895375`, commit `e0f2b84fd1d03dfb9fcf7c7274f3c1dfdc8b2b20`).
-- GitHub Actions diagnostic artifact retained for 90 days; a repository copy is stored in `actionlint-diagnostics.log`.
+- Initial actionlint v1.7.12 run: failed on SC2016, SC2129, and SC2034; findings and run evidence remain preserved in `actionlint-diagnostics.log`.
+- Corrected actionlint v1.7.12 run: PASS on a GitHub-hosted runner against the exact App candidate blob `3a48b239a427b9afc9ddc50959d8842150dc3a6d`.
+- Corrected run: https://github.com/akefadaka-git/arna-app/actions/runs/52444727143 (run ID `52444727143`, exact checkout commit `fdce90c73387c5903fc9d24c7532153b0fddc4e4`, job `162236114705`, `ACTIONLINT_EXIT_CODE=0`).
+- Pinned actionlint v1.7.12 archive SHA-256 verified; clean diagnostic artifact retained for 90 days at https://github.com/akefadaka-git/arna-app/actions/runs/52444727143/artifacts/18112227855.
+- Earlier failed-run findings are retained as historical diagnostics; no PR, merge, or deployment was performed.
 - The candidate file was not modified by validation; no PR, merge, or deployment was performed.
 
 See `validation/` for parser and contract checks, and `actionlint-diagnostics.log` for preserved runner diagnostics.
