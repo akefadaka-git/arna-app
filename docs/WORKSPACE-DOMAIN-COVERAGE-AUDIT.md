@@ -1,7 +1,7 @@
 # ARNA Workspace domain coverage audit
 
 **App branch:** `feat/arna-platform-master-implementation-a1`  
-**Audit app SHA:** `d8b7ebdfbf4f9f14a1af5b5f7c2d4a6e4c57b536`  
+**Audit app SHA:** `4c19f61dd19980c8872c85f017391bedbc8f94ae` (refreshed 2026-12-30)  
 **API contract pin:** `87adbca747f0fc72ebdac35f0b457333f062f550`  
 **Scope:** authenticated Workspace route tree and its feature API adapters, compared with the pinned API route registrations. This is a source/contract audit, not production verification.
 
@@ -15,9 +15,9 @@
 | Files | File list/detail, upload/download, versions, trash/restore, folders, tags, favorites and secure shares | `/api/files` and `/api/public/file-shares/{token}` | Feature adapter covers the registered route family; keep file and folder operations tenant-bound and permission-gated. |
 | Shareholders | Workspace list/detail/edit, share classes, holdings, certificates and their mutation dialogs | Shareholder module routes: list/store/show/update, classes, holdings, certificates, self-service identity and dividend statements | Core Workspace registry slice is present. Dividend statement endpoints are not a dedicated Workspace route; assess as a Portal experience separately rather than adding a speculative Workspace route. |
 | Wallet | List/open/detail/statement; obligations, payments, allocations, reversals and adjustments | Wallet module routes include broad and own-only reads plus explicit write capabilities | Adapter and UI cover the principal route family. Own-only access must continue through policy/controller OR authorization, not broad route middleware. |
-| Loans | Product catalogue, list/application/detail, approval/rejection/disbursement, repayment, collateral, schedule and statement | Loan module routes also expose self-service loans and reconciliation | Most lifecycle paths are represented. **Loan reconciliation is an identified UI gap:** the API adapter exposes reconciliation, but the loan detail view documents its reconciliation link as deferred/inert and there is no Workspace reconciliation route. |
+| Loans | Product catalogue, list/application/detail, approval/rejection/disbursement, repayment, collateral, schedule, statement and read-only reconciliation | Loan module routes expose self-service loans and reconciliation | The reconciliation route/view is implemented and its exact-head browser suite passed 3/3 on `4c19f61dd19980c8872c85f017391bedbc8f94ae`; the earlier inert-link gap is closed. Full loan lifecycle acceptance remains separate. |
 | Calendar and appointments | Calendars/events, E.C. date handling, recurrence/occurrences, resources/reservations and appointment lifecycle/reschedule proposals | `/api/calendar` events, occurrences, appointments, resources and reservations | Registered endpoints align with the feature adapters. Resource reservation is supported by the pinned API; it is not a donor-only capability. |
-| Tasks | Task list, creation, status/progress update, initial assignee selection | `/api/tasks` list/deadlines/create/show/update/assign/dependencies | **Partial UI coverage:** existing Workspace UI supports initial assignment during creation, but has no post-creation assignment action or dependency management despite those registered API routes. |
+| Tasks | Task list, creation, status/progress update, post-creation assignment, dependency add/remove | `/api/tasks` list/deadlines/create/show/update/assign/dependencies | Post-creation assignment and dependency controls are implemented; focused contract and browser lifecycle/accessibility checks passed on the current exact App head. |
 | Governance | Overview, bodies, people/memberships, meetings, attendance, proxy authorizations and attendance finance | Governance module routes include those surfaces plus elections, source snapshots, voter registers, manual ballots, nomination and candidate-case lifecycle | Workspace governance core is present; election administration is deliberately routed under Admin (`/admin/elections` and child routes), while candidate self-service is under Portal. Keep those route boundaries explicit. |
 
 ## Authorization and boundary findings
@@ -31,15 +31,53 @@
 ## Existing browser and contract evidence inventory
 
 - People/Communications browser suites are wired to the frontend workflow; the first two runs exposed a fixture URL collision in the People route mock. The correction and announcement lifecycle coverage are being validated on the next exact SHA.
-- Task, Calendar, Appointments, Governance Meetings and Governance Election Authority have dedicated browser suites or browser contracts.
+- Task, Calendar, Appointments, Governance Meetings, Governance Election Authority and Loan Reconciliation have dedicated browser suites or browser contracts.
 - Files has an API integration browser suite and a permission/workflow contract suite.
 - Organization, Wallet and Shareholder currently rely primarily on focused contract/route tests; dedicated isolated browser acceptance remains a release-hardening opportunity.
 - Loan route permission tests exist, but there is no full Loan Workspace browser suite.
 
 ## Open implementation work before broader release acceptance
 
-1. Complete and validate the isolated People and Communications browser suites on one exact SHA, including the announcement lifecycle and permission boundaries.
-2. Add post-creation task assignment and dependency controls, or explicitly defer them with a documented scope decision; do not leave registered API capabilities silently implied as delivered.
-3. Add a real loan reconciliation route/view, or remove/defer the inert link and document the release boundary.
-4. Decide separately whether dividend statements belong in the Shareholder Portal experience; do not misclassify the API-only capability as a Workspace screen.
-5. Run a route-to-API contract audit and browser acceptance for the remaining Workspace domains, then reassess release readiness. PR #296 remains draft until those gates pass.
+1. Complete dedicated isolated browser acceptance for Organization, Wallet and Shareholder, including tenant/permission denial paths.
+2. Complete the remaining Workspace route-to-API and permission audit against the current pinned API source.
+3. Keep dividend statements classified as a Shareholder Portal/API dependency, not a Workspace screen; do not add a speculative route.
+4. Reassess broad Workspace acceptance only after the remaining domain browser suites and exact App/API pair evidence pass. PR #296 remains draft until those gates pass.
+
+
+## 2026-12-30 exact-head refresh — Shareholder Portal A3.0
+
+**App source:** `4c19f61dd19980c8872c85f017391bedbc8f94ae`  
+**Observed API candidate from the successful Account App/API pair:** `073273b793808e69cdf7e4d56792645fb265155b`. This is an observed repository candidate SHA, **not yet a Shareholder Portal exact-pair acceptance**.
+
+### Portal route and implementation inventory
+
+| Portal capability | Current source/API contract | A3.0 status |
+|---|---|---|
+| Own shareholder identity | `GET /api/shareholders/me`; one shared `useMyShareholder` provider in `PortalLayout` | Linked, unlinked and error states exist; inactive is distinct on Portal Home. Tenant-switch stale-response and child-data isolation are hardened in the A3.0 candidate; dedicated browser proof remains required. |
+| Holdings and history | `listShareHoldings(shareholderId)`, `getShareHolding(id)`; shareholder ID is obtained from server-resolved identity | List, empty/error states and expandable append-only ledger exist. Dedicated isolated browser acceptance and API ownership/tenant integration evidence remain required. |
+| Certificates | `listCertificates(shareholderId)`; read-only Portal list | List/empty/error states exist. Dedicated browser and cross-tenant denial evidence remain required. |
+| Wallet | `GET /api/wallets/me`; no client-supplied wallet/shareholder ID | Loading, unlinked, no-wallet, error and ready states exist. Dedicated browser and paired API ownership evidence remain required. |
+| Loans | `GET /api/loans/me` plus aggregate `GET /api/loans/{loan}` | List/detail, empty/error/not-found states exist. Dedicated Portal browser and cross-tenant detail-denial evidence remain required. |
+| Proxies | `MyProxyAuthorizationsPage` derives shareholder ID from shared identity and passes it to proxy view | Inactive shareholder management is blocked by the A3.0 UI change; active-owner API isolation and browser acceptance remain required. |
+| Candidacy | `getMyElectionCandidacies()` and server-owned `/my` API contract | Existing self-service nomination/consent/declaration UI; remains bound to canonical Person identity and server eligibility. Browser acceptance remains required. |
+| Candidate cases | `getMyElectionCandidateCases()`, own case windows and appeal submission | Existing own-case/appeal UI. Evidence upload, idempotency and tenant/identity boundaries require dedicated browser/API acceptance. |
+| Dividends and General Assembly | No approved Portal route/UI contract established by this App source audit | Explicitly deferred pending approved API and legal/product contracts. No endpoint or route is invented in A3.0. |
+
+### Security and acceptance boundaries
+
+- Portal parent requires authentication and `app.portal.access`; child data access remains API-authorized because backend ownership/representative authorization is an OR contract that cannot be represented by one frontend permission slug.
+- The identity endpoint is the only shareholder-identity resolver used by the shared Portal composable. Pages must not accept a user-supplied shareholder identifier as authority.
+- Holdings/certificate list requests carry the ID returned by that identity endpoint; this is not proof of server-side ownership. Exact API-pair integration must demonstrate cross-account and cross-tenant denial.
+- Wallet and loan list endpoints use server-resolved `/me` routes. Loan detail must return a non-disclosing not-found response for records outside the caller's authorized scope.
+- Candidate self-service uses canonical Person identity through dedicated `/my` endpoints, not a browser-supplied person ID.
+- No dividend endpoint, GA endpoint, migration, seeder, production database, merge or deployment is included in A3.0.
+
+### Required A3.0 acceptance evidence
+
+1. Browser coverage for identity loading/linked/inactive/unlinked/error; holdings list/history; certificates; wallet no-wallet/ready; loans list/detail/not-found.
+2. Browser acceptance for proxy, candidacy and candidate cases, including ineligible and appeal-window states.
+3. Exact App SHA and exact paired API SHA in the same integration run; demonstrate own-record success and cross-account/cross-tenant denial for holdings, certificates, wallet, loans, proxy and candidate records.
+4. Amharic/English locale checks, keyboard-only operation, labelled controls, status/alert announcements and automated accessibility checks.
+5. Portal type-check/build and five-platform build outputs; only targeted jobs are to be run, with active runs inventoried first.
+
+This section supersedes stale 2026-11/early A1 notes for the above route and feature status. It is an implementation/contract audit, not production verification.
