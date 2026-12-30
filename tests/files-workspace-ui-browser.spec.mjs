@@ -154,7 +154,8 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
-    await annualMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Download' }).click();
+    await expect(annualMenu.locator('[data-key="download"]')).toBeVisible();
+    await annualMenu.locator('[data-key="download"]').click();
     await expect.poll(() => state.networkDownloads.length).toBe(1);
     expect(state.networkDownloads[0]).toContain('/api/files/701/download');
     expect(state.downloads[0]).toContain('/api/files/');
@@ -165,7 +166,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
-    await annualMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Delete' }).click();
+    await expect(annualMenu.locator('[data-key="delete"]')).toBeVisible();
+    await annualMenu.locator('[data-key="delete"]').click();
+    const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
+    console.log('[Files UI diagnostic] deleteDialogOpen:', actionState);
     const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
@@ -178,7 +182,8 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const restoreMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await restoreMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(restoreMenu).toHaveAttribute('data-open', 'true');
-    await restoreMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Restore' }).click();
+    await expect(restoreMenu.locator('[data-key="restore"]')).toBeVisible();
+    await restoreMenu.locator('[data-key="restore"]').click();
     await expect.poll(() => state.restores).toBe(1);
     expect(state.files.some(file => file.id === 701)).toBe(true);
     expect(state.trash.some(file => file.id === 701)).toBe(false);
