@@ -24,6 +24,7 @@ test('pagination metadata and per_page are retained',()=>{
 test('UI controls are independently permission-gated without role fallbacks',()=>{
   for(const s of slugs)assert.ok(view.includes(s));
   assert.ok(!view.includes('hasRole(')); assert.ok(!view.includes('organization.management.access'));
+  assert.ok(view.includes('loadManualUnit'));
 });
 test('Amharic and English navigation labels are registered',()=>{
   assert.ok(keys.includes("'organization-management': 'nav.organizationManagement'"));
