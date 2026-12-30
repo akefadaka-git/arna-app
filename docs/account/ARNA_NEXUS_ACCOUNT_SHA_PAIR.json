@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "refs/pull/446/head",
-  "api_sha": "abefc1ca16a30db090cac9036b47b7c0c4e8a614",
-  "policy": "Pin the exact API PR #446 candidate SHA validated by the App-API integration workflows. The ref is descriptive only; all CI checkouts fetch and assert the immutable api_sha."
+  "api_ref": "refs/heads/main",
+  "api_sha": "37876bbb0bc145a9e251e5b6ff23e21f65a28ecc",
+  "policy": "Pin the exact merged API main SHA validated by the App-API integration workflows. The ref is descriptive only; all CI checkouts fetch and assert the immutable api_sha."
 }
