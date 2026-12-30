@@ -53,6 +53,9 @@ async function installTaskApi(page) {
     }
     // Match task sub-resource writes before the generic task-create POST.
     // Otherwise /assign and /dependencies are incorrectly recorded as creates.
+    // Specific task mutations must be matched before generic task creation.
+    if (method === 'POST' && path.endsWith('/assign')) { const body=request.postDataJSON(); captured.assignments.push(body); task={...task,assigned_to_user_id:body.assigned_to_user_id,version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
+    if (method === 'POST' && path.endsWith('/dependencies')) { const body=request.postDataJSON(); captured.dependencies.push(body); task={...task,dependencies:[...(task.dependencies??[]),{id:prerequisite.id,title:prerequisite.title,status:prerequisite.status}],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'POST') {
       captured.create = request.postDataJSON();
       task = {
@@ -70,8 +73,6 @@ async function installTaskApi(page) {
         body: JSON.stringify({ success: true, data: task }),
       });
     }
-    if (method === 'POST' && path.endsWith('/assign')) { const body=request.postDataJSON(); captured.assignments.push(body); task={...task,assigned_to_user_id:body.assigned_to_user_id,version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
-    if (method === 'POST' && path.endsWith('/dependencies')) { const body=request.postDataJSON(); captured.dependencies.push(body); task={...task,dependencies:[...(task.dependencies??[]),{id:prerequisite.id,title:prerequisite.title,status:prerequisite.status}],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'DELETE' && path.includes('/dependencies/')) { captured.removals.push({url:request.url(),params:new URL(request.url()).searchParams.toString()}); task={...task,dependencies:[],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'PATCH') {
       const body = request.postDataJSON();
