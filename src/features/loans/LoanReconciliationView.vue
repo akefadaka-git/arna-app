@@ -3,7 +3,7 @@ export type { LoanReconciliationViewLabels } from './labels';
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -48,6 +48,7 @@ async function load(): Promise<void> {
   } finally { isLoading.value = false; }
 }
 onMounted(() => { void load(); });
+watch(routeId, () => { void load(); });
 const currency = computed(() => report.value?.currency ?? '');
 const loanId = computed(() => report.value?.loan_id ?? routeId.value);
 function amount(value: string | null | undefined): string {
