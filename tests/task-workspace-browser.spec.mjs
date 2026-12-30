@@ -89,8 +89,9 @@ async function installTaskApi(page) {
   return captured;
 }
 
-async function mountWorkspace(page) {
-  await page.goto(new URL('/tests/fixtures/task-workspace-browser.html', baseUrl).toString());
+async function mountWorkspace(page, permissions = null) {
+  const query = permissions ? `?permissions=${encodeURIComponent(permissions.join(','))}` : '';
+  await page.goto(new URL(`/tests/fixtures/task-workspace-browser.html${query}`, baseUrl).toString());
   await expect(page.getByTestId('task-list')).toBeVisible();
   await expect(page.getByTestId('task-card').first()).toBeVisible();
 }
@@ -180,6 +181,20 @@ test.describe('ARNA D08 Task workspace', () => {
  await expect.poll(()=>captured.removals.length).toBe(1);
  expect(captured.removals[0].params).toBe('version=3');
 });
+test('assignment controls require task.assign while creators retain dependency management', async ({ page }) => {
+    const captured = await installTaskApi(page);
+    await mountWorkspace(page, ['task.view', 'task.create', 'task.update']);
+    const card = page.getByTestId('task-card').first();
+    await card.getByTestId('task-manage-' + initialTask.id).click();
+    await expect(card.getByRole('heading', { name: 'ቅድመ ተግባራት' })).toBeVisible();
+    await expect(card.getByLabel('የተመደበለት ተጠቃሚ መለያ')).toHaveCount(0);
+    await expect(card.getByLabel('ቅድመ ተግባር')).toBeVisible();
+    await card.getByLabel('ቅድመ ተግባር').selectOption('c0d2e6f4-0f5d-4a9b-9c4e-3d5f7a9b1c33');
+    await card.getByRole('button', { name: 'ቅድመ ተግባር ጨምር' }).click();
+    await expect.poll(() => captured.dependencies.length).toBe(1);
+    expect(captured.assignments).toHaveLength(0);
+  });
+
 test('workspace controls meet automated accessibility checks', async ({ page }) => {
     await installTaskApi(page);
     await mountWorkspace(page);

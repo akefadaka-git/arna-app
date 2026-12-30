@@ -18,6 +18,7 @@
     const app = createApp(TaskWorkspaceView, { labels: taskWorkspaceLabels });
     app.use(pinia);
     const auth = useAuthStore(pinia);
+    const permissionOverride = new URLSearchParams(window.location.search).get('permissions');
     auth.setUser({
       id: 9001,
       name: 'Task Workspace Browser QA',
@@ -25,7 +26,7 @@
       locale: 'am',
       default_tenant_id: 9001,
       roles: [],
-      permissions: ['task.view', 'task.create', 'task.update', 'task.assign'],
+      permissions: permissionOverride ? permissionOverride.split(',') : ['task.view', 'task.create', 'task.update', 'task.assign'],
       tenants: [],
     });
     app.mount('#task-test-root');
