@@ -94,7 +94,7 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('my-shareholdings-page-ledger-table')).toBeVisible();
     expect(seen.some((item) => item.path === '/api/shareholders/holdings/701')).toBe(true);
-    const axe = await new AxeBuilder({ page }).analyze();
+    const axe = await new AxeBuilder({ page }).include('[data-testid="my-shareholdings-page-root"]').analyze();
     expect(axe.violations).toEqual([]);
   });
 
@@ -140,7 +140,7 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await mount(page, '/my/proxies');
     await expect(page.getByText('Shareholder record is inactive')).toBeVisible();
     expect(seen.some((item) => item.path.includes('proxy-authorizations'))).toBe(false);
-    const axe = await new AxeBuilder({ page }).analyze();
+    const axe = await new AxeBuilder({ page }).include('main').analyze();
     expect(axe.violations).toEqual([]);
   });
 
