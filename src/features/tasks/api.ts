@@ -13,6 +13,8 @@ export interface TaskEthiopianDate {
   readonly formatted_en: string;
 }
 
+export interface TaskDependency { readonly id: string; readonly title: string; readonly status: TaskStatus; }
+
 export interface TaskRecord {
   readonly id: string;
   readonly task_scope: TaskScope;
@@ -30,6 +32,7 @@ export interface TaskRecord {
   readonly version: number;
   readonly created_at: string;
   readonly updated_at: string;
+  readonly dependencies?: readonly TaskDependency[];
 }
 
 export interface TaskPage {
@@ -77,3 +80,8 @@ export function createTask(payload: CreateTaskPayload): Promise<TaskRecord> {
 export function updateTask(id: string, payload: UpdateTaskPayload): Promise<TaskRecord> {
   return api.patch<TaskRecord>(`/api/tasks/${encodeURIComponent(id)}`, payload);
 }
+
+export function getTask(id: string): Promise<TaskRecord> { return api.get<TaskRecord>(`/api/tasks/${encodeURIComponent(id)}`); }
+export function assignTask(id: string, payload: { version: number; assigned_to_user_id: number }): Promise<TaskRecord> { return api.post<TaskRecord>(`/api/tasks/${encodeURIComponent(id)}/assign`, payload); }
+export function addTaskDependency(id: string, payload: { version: number; depends_on_task_id: string }): Promise<TaskRecord> { return api.post<TaskRecord>(`/api/tasks/${encodeURIComponent(id)}/dependencies`, payload); }
+export function removeTaskDependency(id: string, dependsOnId: string, version: number): Promise<TaskRecord> { return api.delete<TaskRecord>(`/api/tasks/${encodeURIComponent(id)}/dependencies/${encodeURIComponent(dependsOnId)}`, { params: { version } }); }

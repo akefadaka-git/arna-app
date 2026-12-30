@@ -33,8 +33,9 @@ const initialTask = {
 };
 
 async function installTaskApi(page) {
-  const captured = { create: null, updates: [] };
-  let task = { ...initialTask };
+  const captured = { create: null, updates: [], assignments: [], dependencies: [], removals: [] };
+  let task = { ...initialTask, dependencies: [] };
+  const prerequisite = { ...initialTask, id: 'c0d2e6f4-0f5d-4a9b-9c4e-3d5f7a9b1c33', title: 'የቅድሚያ ማረጋገጫ', dependencies: [] };
   await page.route('**/api/tasks**', async (route) => {
     const request = route.request();
     const method = request.method();
@@ -44,7 +45,7 @@ async function installTaskApi(page) {
         contentType: 'application/json',
         body: JSON.stringify({
           success: true,
-          data: { data: [task], current_page: 1, last_page: 1, per_page: 50, total: 1 },
+          data: { data: [task, prerequisite], current_page: 1, last_page: 1, per_page: 50, total: 2 },
         }),
       });
     }
@@ -65,6 +66,11 @@ async function installTaskApi(page) {
         body: JSON.stringify({ success: true, data: task }),
       });
     }
+    const path = new URL(request.url()).pathname;
+    if (method === 'GET' && path.endsWith('/' + task.id)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: task }) });
+    if (method === 'POST' && path.endsWith('/assign')) { const body=request.postDataJSON(); captured.assignments.push(body); task={...task,assigned_to_user_id:body.assigned_to_user_id,version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
+    if (method === 'POST' && path.endsWith('/dependencies')) { const body=request.postDataJSON(); captured.dependencies.push(body); task={...task,dependencies:[...(task.dependencies??[]),{id:prerequisite.id,title:prerequisite.title,status:prerequisite.status}],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
+    if (method === 'DELETE' && path.includes('/dependencies/')) { captured.removals.push({url:request.url(),params:new URL(request.url()).searchParams.toString()}); task={...task,dependencies:[],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'PATCH') {
       const body = request.postDataJSON();
       captured.updates.push(body);
@@ -155,7 +161,23 @@ test.describe('ARNA D08 Task workspace', () => {
     expect(captured.updates[1]).toEqual({ version: 2, progress_percent: 35 });
   });
 
-  test('workspace controls meet automated accessibility checks', async ({ page }) => {
+  test('reassigns a task and adds/removes prerequisites using optimistic versions', async ({ page }) => {
+ const captured=await installTaskApi(page); await mountWorkspace(page);
+ const card=page.getByTestId('task-card').first();
+ await card.getByTestId('task-manage-'+initialTask.id).click();
+ await card.getByLabel('የተመደበለት ተጠቃሚ መለያ').fill('9002');
+ await card.getByRole('button',{name:'ክፍፍሉን አስቀምጥ'}).click();
+ await expect.poll(()=>captured.assignments.length).toBe(1);
+ expect(captured.assignments[0]).toEqual({version:1,assigned_to_user_id:9002});
+ await card.getByLabel('ቅድመ ተግባር').selectOption('c0d2e6f4-0f5d-4a9b-9c4e-3d5f7a9b1c33');
+ await card.getByRole('button',{name:'ቅድመ ተግባር ጨምር'}).click();
+ await expect.poll(()=>captured.dependencies.length).toBe(1);
+ expect(captured.dependencies[0]).toEqual({version:2,depends_on_task_id:'c0d2e6f4-0f5d-4a9b-9c4e-3d5f7a9b1c33'});
+ await card.getByTestId('task-remove-dependency-c0d2e6f4-0f5d-4a9b-9c4e-3d5f7a9b1c33').click();
+ await expect.poll(()=>captured.removals.length).toBe(1);
+ expect(captured.removals[0].params).toBe('version=3');
+});
+test('workspace controls meet automated accessibility checks', async ({ page }) => {
     await installTaskApi(page);
     await mountWorkspace(page);
     const results = await new AxeBuilder({ page }).include('.task-workspace').analyze();
