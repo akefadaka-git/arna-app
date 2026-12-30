@@ -25,7 +25,7 @@ test('Task client consumes only D08 task lifecycle endpoints and preserves pagin
   assert.match(api, /\/api\/tasks/);
   assert.match(api, /api\.getWithMeta<TaskPage>/);
   assert.match(api, /api\.post<TaskRecord>/);
-  assert.match(api, /api\.patch<TaskRecord>/);
+  assert.match(api, /api\.patch<TaskRecord>/); assert.match(api, /assignTask/); assert.match(api, /addTaskDependency/); assert.match(api, /removeTaskDependency/);
   assert.doesNotMatch(api, /\/api\/calendar/);
   assert.doesNotMatch(api, /tenant_id\s*:/);
 });
@@ -35,7 +35,7 @@ test('Task workspace supports personal and corporate tasks, E.C. due dates, stat
   assert.match(view, /due_on_ec/);
   assert.match(view, /task\.create/);
   assert.match(view, /task\.update/);
-  assert.match(view, /task\.assign/);
+  assert.match(view, /task\.assign/); assert.match(view, /openTaskDetails/); assert.match(view, /addDependency/); assert.match(view, /removeDependency/);
   assert.match(view, /version: task\.version/);
   assert.match(view, /statusFilter/);
   assert.match(view, /scopeFilter/);

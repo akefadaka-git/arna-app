@@ -4,6 +4,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
 import LoadingState from '@/components/composites/LoadingState';
+import { MetricWidget } from '@/components/visual';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 import { useTenantStore } from '@/stores/tenant';
 import { useAuthStore } from '@/stores/auth';
@@ -47,6 +48,10 @@ function clearSensitiveViewState(): void {
   overview.value = null;
   loadErrorKind.value = null;
   isLoading.value = false;
+}
+
+function formatCount(value: number): string {
+  return new Intl.NumberFormat(locale.locale === 'en' ? 'en-ET' : 'am-ET').format(value);
 }
 
 function classifyLoadError(error: unknown): 'forbidden' | 'unavailable' | 'generic' {
@@ -154,70 +159,115 @@ onBeforeUnmount(() => {
     <section
       v-else-if="overview !== null && overview.widgets.length > 0"
       class="executive-overview__grid"
-      aria-label="Authorized executive metrics"
+      :aria-label="labels.metricsRegionLabel"
       data-testid="executive-overview-widgets"
     >
-      <p v-if="overview.status === 'partial'" role="status" data-testid="executive-overview-partial">
+      <p
+        v-if="overview.status === 'partial'"
+        class="executive-overview__data-notice"
+        role="status"
+        data-testid="executive-overview-partial"
+      >
         {{ labels.partialDataMessage }}
       </p>
-      <Card
-        v-for="(widget, index) in overview.widgets"
-        :key="widget.key + ':' + index"
-        class="executive-overview__card"
+      <p
+        v-else
+        class="executive-overview__data-notice executive-overview__data-notice--complete"
+        role="status"
+        data-testid="executive-overview-complete"
       >
-        <template v-if="widget.key === 'finance.trial_balance'">
-          <div class="executive-overview__card-heading">
-            <div>
-              <p class="executive-overview__eyebrow">{{ labels.financeTitle }}</p>
-              <h2>{{ locale.locale === 'en' ? (widget.entity.name_en || widget.entity.name_am) : (widget.entity.name_am || widget.entity.name_en) }}</h2>
-              <p class="executive-overview__entity-code">{{ widget.entity.code }}</p>
+        {{ labels.completeDataMessage }}
+      </p>
+
+      <template v-for="(widget, index) in overview.widgets" :key="widget.key + ':' + index">
+        <Card
+          v-if="widget.key === 'finance.trial_balance'"
+          class="executive-overview__card"
+          variant="raised"
+          padding="lg"
+          data-testid="executive-overview-finance-card"
+        >
+          <template #header>
+            <div class="executive-overview__card-heading">
+              <div class="executive-overview__card-title">
+                <p class="executive-overview__eyebrow">{{ labels.financeTitle }}</p>
+                <h2>
+                  {{ locale.locale === 'en'
+                    ? (widget.entity.name_en || widget.entity.name_am)
+                    : (widget.entity.name_am || widget.entity.name_en) }}
+                </h2>
+                <p class="executive-overview__entity-code">
+                  {{ labels.entityCodeLabel }}: {{ widget.entity.code }}
+                </p>
+              </div>
+              <span
+                class="executive-overview__status"
+                :data-balanced="String(widget.value.is_balanced)"
+                role="status"
+              >
+                {{ widget.value.is_balanced ? labels.balancedLabel : labels.unbalancedLabel }}
+              </span>
             </div>
-            <span
-              class="executive-overview__status"
-              :data-balanced="widget.value.is_balanced"
-            >
-              {{ widget.value.is_balanced ? labels.balancedLabel : labels.unbalancedLabel }}
-            </span>
+          </template>
+
+          <div class="executive-overview__metrics" data-testid="executive-overview-finance-metrics">
+            <MetricWidget
+              :label="labels.debitLabel"
+              :value="`${widget.value.total_debits} ${widget.currency}`"
+              :description="`${labels.asOfLabel}: ${formatCalendarDate(widget.as_of, { dateStyle: 'medium' })}`"
+            />
+            <MetricWidget
+              :label="labels.creditLabel"
+              :value="`${widget.value.total_credits} ${widget.currency}`"
+              :description="`${labels.asOfLabel}: ${formatCalendarDate(widget.as_of, { dateStyle: 'medium' })}`"
+            />
+            <MetricWidget
+              :label="labels.differenceLabel"
+              :value="`${widget.value.difference} ${widget.currency}`"
+              :description="widget.value.is_balanced ? labels.balancedLabel : labels.unbalancedLabel"
+            />
           </div>
 
-          <dl class="executive-overview__metrics">
-            <div>
-              <dt>{{ labels.debitLabel }}</dt>
-              <dd>{{ widget.value.total_debits }} {{ widget.currency }}</dd>
-            </div>
-            <div>
-              <dt>{{ labels.creditLabel }}</dt>
-              <dd>{{ widget.value.total_credits }} {{ widget.currency }}</dd>
-            </div>
-            <div>
-              <dt>{{ labels.differenceLabel }}</dt>
-              <dd>{{ widget.value.difference }} {{ widget.currency }}</dd>
-            </div>
-          </dl>
+          <template #footer>
+            <p class="executive-overview__source">
+              {{ labels.sourceVersionLabel }}: {{ widget.source.calculation_version }}
+            </p>
+          </template>
+        </Card>
 
-          <p class="executive-overview__as-of">
-            {{ labels.asOfLabel }}: {{ formatCalendarDate(widget.as_of, { dateStyle: 'medium' }) }}
-          </p>
-        </template>
+        <Card
+          v-else-if="widget.key === 'people.workforce.active'"
+          class="executive-overview__card"
+          variant="raised"
+          padding="lg"
+          data-testid="executive-overview-workforce-card"
+        >
+          <template #header>
+            <div class="executive-overview__card-heading">
+              <div class="executive-overview__card-title">
+                <p class="executive-overview__eyebrow">{{ labels.workforceTitle }}</p>
+                <h2>{{ labels.activeWorkforceLabel }}</h2>
+              </div>
+            </div>
+          </template>
 
-        <template v-else-if="widget.key === 'people.workforce.active'">
-          <div class="executive-overview__card-heading">
-            <div>
-              <p class="executive-overview__eyebrow">{{ labels.workforceTitle }}</p>
-              <h2>{{ labels.activeWorkforceLabel }}</h2>
+          <div class="executive-overview__metrics executive-overview__metrics--single">
+            <div data-testid="executive-overview-workforce-count">
+              <MetricWidget
+                :label="labels.activeWorkforceLabel"
+                :value="formatCount(widget.value.active)"
+                :description="`${labels.observedAtLabel}: ${formatCalendarDate(widget.observed_at, { dateStyle: 'medium', timeStyle: 'short' })}`"
+              />
             </div>
           </div>
-          <dl class="executive-overview__metrics">
-            <div>
-              <dt>{{ labels.activeWorkforceLabel }}</dt>
-              <dd data-testid="executive-overview-workforce-count">{{ widget.value.active }}</dd>
-            </div>
-          </dl>
-          <p class="executive-overview__as-of">
-            {{ labels.observedAtLabel }}: {{ formatCalendarDate(widget.observed_at, { dateStyle: 'medium', timeStyle: 'short' }) }}
-          </p>
-        </template>
-      </Card>
+
+          <template #footer>
+            <p class="executive-overview__source">
+              {{ labels.sourceVersionLabel }}: {{ widget.source.calculation_version }}
+            </p>
+          </template>
+        </Card>
+      </template>
     </section>
 
     <section
@@ -230,9 +280,10 @@ onBeforeUnmount(() => {
       <p>{{ labels.emptyDescription }}</p>
     </section>
 
-    <p v-if="overview !== null" class="executive-overview__generated">
-      {{ labels.generatedAtLabel }}: {{ formatCalendarDate(overview.generated_at, { dateStyle: 'medium', timeStyle: 'short' }) }}
-    </p>
+    <div v-if="overview !== null" class="executive-overview__metadata" data-testid="executive-overview-metadata">
+      <p>{{ labels.contractVersionLabel }}: {{ overview.contract_version }}</p>
+      <p>{{ labels.generatedAtLabel }}: {{ formatCalendarDate(overview.generated_at, { dateStyle: 'medium', timeStyle: 'short' }) }}</p>
+    </div>
   </main>
 </template>
 
@@ -249,6 +300,23 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: var(--arna-space-4);
+  min-width: 0;
+}
+
+.executive-overview__data-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--arna-space-3) var(--arna-space-4);
+  border: 1px solid var(--arna-color-border-subtle);
+  border-inline-start: 3px solid var(--arna-color-text-warning);
+  border-radius: var(--arna-radius-md);
+  background: var(--arna-color-surface-subtle);
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-body-sm);
+}
+
+.executive-overview__data-notice--complete {
+  border-inline-start-color: var(--arna-color-text-success);
 }
 
 .executive-overview__card {
@@ -260,6 +328,20 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: flex-start;
   gap: var(--arna-space-3);
+  min-width: 0;
+}
+
+.executive-overview__card-title {
+  min-width: 0;
+}
+
+.executive-overview__card h2,
+.executive-overview__empty h2 {
+  margin: 0;
+  color: var(--arna-color-text-primary);
+  font-size: var(--arna-font-size-heading-3);
+  line-height: var(--arna-line-height-heading-3);
+  overflow-wrap: anywhere;
 }
 
 .executive-overview__eyebrow {
@@ -269,56 +351,62 @@ onBeforeUnmount(() => {
   font-weight: var(--arna-font-weight-semibold);
 }
 
-.executive-overview__card h2,
-.executive-overview__empty h2 {
-  margin: 0;
-  color: var(--arna-color-text-primary);
-  font-size: var(--arna-font-size-heading-3);
-  line-height: var(--arna-line-height-heading-3);
-}
-
 .executive-overview__entity-code,
-.executive-overview__as-of,
-.executive-overview__generated {
+.executive-overview__source {
+  margin: var(--arna-space-1) 0 0;
   color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-body-sm);
+  font-size: var(--arna-font-size-caption);
+  overflow-wrap: anywhere;
 }
 
 .executive-overview__status {
   flex: 0 0 auto;
+  max-width: 100%;
   padding: var(--arna-space-1) var(--arna-space-2);
+  border: 1px solid var(--arna-color-border-subtle);
   border-radius: var(--arna-radius-md);
   background: var(--arna-color-surface-subtle);
   color: var(--arna-color-text-primary);
   font-size: var(--arna-font-size-body-sm);
+  font-weight: var(--arna-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.executive-overview__status[data-balanced="true"] {
+  border-color: var(--arna-color-text-success);
+  color: var(--arna-color-text-success);
+}
+
+.executive-overview__status[data-balanced="false"] {
+  border-color: var(--arna-color-text-danger);
+  color: var(--arna-color-text-danger);
 }
 
 .executive-overview__metrics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: var(--arna-space-3);
-  margin: var(--arna-space-5) 0 0;
-}
-
-.executive-overview__metrics div {
   min-width: 0;
-  padding: var(--arna-space-3);
-  border: 1px solid var(--arna-color-border-subtle);
-  border-radius: var(--arna-radius-md);
-  background: var(--arna-color-surface-page);
 }
 
-.executive-overview__metrics dt {
+.executive-overview__metrics--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.executive-overview__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--arna-space-2) var(--arna-space-4);
+  padding-block-start: var(--arna-space-2);
+  border-block-start: 1px solid var(--arna-color-border-subtle);
   color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-body-sm);
+  font-size: var(--arna-font-size-caption);
 }
 
-.executive-overview__metrics dd {
-  margin: var(--arna-space-1) 0 0;
-  color: var(--arna-color-text-primary);
-  font-weight: var(--arna-font-weight-semibold);
+.executive-overview__metadata p {
+  margin: 0;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
 }
 
 .executive-overview__empty {
@@ -335,6 +423,10 @@ onBeforeUnmount(() => {
 @media (max-width: 639px) {
   .executive-overview__card-heading {
     flex-direction: column;
+  }
+
+  .executive-overview__metrics {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

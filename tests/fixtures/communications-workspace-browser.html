@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ARNA Communications browser acceptance</title></head>
+<body>
+  <div id="communications-test-root"></div>
+  <script type="module">
+    import { createApp, h } from 'vue';
+    import { createPinia } from 'pinia';
+    import { createMemoryHistory, createRouter } from 'vue-router';
+    import CommunicationHubView from '/src/features/communications/CommunicationHubView.vue';
+    import AnnouncementsView from '/src/features/communications/AnnouncementsView.vue';
+    import { useAuthStore } from '/src/stores/auth.ts';
+    import { useLocaleStore } from '/src/stores/locale.ts';
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/communications', name: 'communications', component: CommunicationHubView },
+        { path: '/announcements', name: 'announcements', component: AnnouncementsView },
+      ],
+    });
+    const pinia = createPinia();
+    const Root = { render: () => router.currentRoute.value.name === 'announcements'
+      ? h(AnnouncementsView)
+      : h(CommunicationHubView) };
+    const app = createApp(Root);
+    app.use(pinia);
+    app.use(router);
+    const readOnly = new URLSearchParams(location.search).has('read-only');
+    useAuthStore(pinia).setUser({
+      id: 9002, name: 'Communications Browser QA', email: 'communications-browser-qa@example.invalid',
+      locale: 'en', default_tenant_id: 9001, roles: [],
+      permissions: readOnly
+        ? ['notifications.view', 'announcement.view']
+        : ['notifications.view', 'announcement.view', 'announcement.manage', 'announcement.approve', 'announcement.publish'],
+      tenants: [],
+    });
+    useLocaleStore(pinia).setLocale('en');
+    await router.push('/communications');
+    app.mount('#communications-test-root');
+    window.__communicationsBrowserHarness = { app, router };
+  </script>
+</body>
+</html>

@@ -505,6 +505,9 @@ export interface ApiRequestOptions {
    */
   readonly params?: Record<string, string | number | boolean | undefined>;
 
+  /** Optional request body for DELETE operations (Axios reads it from config.data). */
+  readonly data?: unknown;
+
   /**
    * An AbortSignal. When the signal is aborted, the underlying
    * request is aborted and the promise rejects with a
@@ -1260,6 +1263,10 @@ function toAxiosConfig(options?: ApiRequestOptions): AxiosRequestConfig {
 
   if (options.params !== undefined) {
     config.params = options.params;
+  }
+
+  if (options.data !== undefined) {
+    config.data = options.data;
   }
 
   if (options.signal !== undefined) {

@@ -44,7 +44,7 @@ function isPeoplePageMeta(value: unknown): value is PeoplePageMeta {
 
 export async function listPeople(page = 1, perPage = 25): Promise<PeoplePage> {
   const response = await api.getWithMeta<readonly PersonProfile[]>(
-    '/people',
+    '/api/people',
     { params: { page, per_page: perPage } },
   );
   if (!isPeoplePageMeta(response.meta)) {
@@ -54,11 +54,11 @@ export async function listPeople(page = 1, perPage = 25): Promise<PeoplePage> {
 }
 
 export function getPerson(publicId: string): Promise<PersonProfile> {
-  return api.get<PersonProfile>(`/people/${encodeURIComponent(publicId)}`);
+  return api.get<PersonProfile>(`/api/people/${encodeURIComponent(publicId)}`);
 }
 
 export function createPerson(payload: PersonNamePayload): Promise<PersonProfile> {
-  return api.post<PersonProfile>('/people', payload);
+  return api.post<PersonProfile>('/api/people', payload);
 }
 
 export function updatePerson(
@@ -66,7 +66,7 @@ export function updatePerson(
   payload: PersonNamePayload & { reason: string },
 ): Promise<PersonProfile> {
   return api.put<PersonProfile>(
-    `/people/${encodeURIComponent(publicId)}`,
+    `/api/people/${encodeURIComponent(publicId)}`,
     payload,
   );
 }
@@ -82,7 +82,7 @@ export interface PersonRelationshipSummary {
 
 export function getPersonRelationships(publicId: string): Promise<PersonRelationshipSummary> {
   return api.get<PersonRelationshipSummary>(
-    `/people/${encodeURIComponent(publicId)}/relationships`,
+    `/api/people/${encodeURIComponent(publicId)}/relationships`,
   );
 }
 
@@ -109,7 +109,7 @@ export function getPersonRelationshipOptions(
   search = '',
 ): Promise<PersonRelationshipOptions> {
   return api.get<PersonRelationshipOptions>(
-    `/people/${encodeURIComponent(publicId)}/relationships/${domain}/options`,
+    `/api/people/${encodeURIComponent(publicId)}/relationships/${domain}/options`,
     { params: search.trim() ? { search: search.trim() } : {} },
   );
 }
@@ -121,7 +121,7 @@ export function linkPersonRelationship(
   reason: string,
 ): Promise<{ linked: boolean }> {
   return api.post<{ linked: boolean }>(
-    `/people/${encodeURIComponent(publicId)}/relationships/${domain}/${recordId}`,
+    `/api/people/${encodeURIComponent(publicId)}/relationships/${domain}/${recordId}`,
     { reason },
   );
 }
@@ -133,7 +133,7 @@ export function unlinkPersonRelationship(
   reason: string,
 ): Promise<{ linked: boolean }> {
   return api.post<{ linked: boolean }>(
-    `/people/${encodeURIComponent(publicId)}/relationships/${domain}/${recordId}/unlink`,
+    `/api/people/${encodeURIComponent(publicId)}/relationships/${domain}/${recordId}/unlink`,
     { reason },
   );
 }
@@ -152,7 +152,7 @@ export interface PersonDocument {
 
 export function listPersonDocuments(publicId: string): Promise<readonly PersonDocument[]> {
   return api.get<readonly PersonDocument[]>(
-    `/people/${encodeURIComponent(publicId)}/documents`,
+    `/api/people/${encodeURIComponent(publicId)}/documents`,
   );
 }
 
@@ -161,7 +161,7 @@ export function linkPersonDocument(
   payload: { file_id: number; reason: string },
 ): Promise<{ linked: boolean }> {
   return api.post<{ linked: boolean }>(
-    `/people/${encodeURIComponent(publicId)}/documents`,
+    `/api/people/${encodeURIComponent(publicId)}/documents`,
     payload,
   );
 }
@@ -172,7 +172,7 @@ export function unlinkPersonDocument(
   reason: string,
 ): Promise<{ linked: boolean }> {
   return api.post<{ linked: boolean }>(
-    `/people/${encodeURIComponent(publicId)}/documents/${fileId}/unlink`,
+    `/api/people/${encodeURIComponent(publicId)}/documents/${fileId}/unlink`,
     { reason },
   );
 }
