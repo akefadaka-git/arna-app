@@ -1,15 +1,25 @@
 <!doctype html>
 <html lang="am"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARNA loan reconciliation browser verification</title></head>
 <body><div id="loan-reconciliation-test-root"></div><script type="module">
-import { createApp } from 'vue';
-import { createMemoryHistory, createRouter } from 'vue-router';
+import { createApp, h } from 'vue';
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import LoanReconciliationView from '/src/features/loans/LoanReconciliationView.vue';
 import { loanReconciliationViewLabels } from '/src/features/loans/labels.ts';
-const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/loans/:id/reconciliation', component: LoanReconciliationView, props: { labels: loanReconciliationViewLabels } }] });
+
+// Use a render function: the Vite test server resolves Vue's runtime-only
+// build, which cannot compile an inline template at runtime.
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{
+    path: '/loans/:id/reconciliation',
+    component: LoanReconciliationView,
+    props: { labels: loanReconciliationViewLabels },
+  }],
+});
+const app = createApp({ render: () => h(RouterView) });
+app.use(router);
 await router.push('/loans/42/reconciliation');
 await router.isReady();
-const app = createApp({ template: '<RouterView />' });
-app.use(router);
 app.mount('#loan-reconciliation-test-root');
 window.__loanReconciliationRouter = router;
 </script></body></html>
