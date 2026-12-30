@@ -23,14 +23,28 @@ test('report types preserve scale-four decimal strings and the authoritative rec
   assert.match(api, /interface LoanReconciliationWalletLinked[\s\S]*?outstanding_total: string/);
   assert.match(api, /interface LoanReconciliationInstallment[\s\S]*?wallet_linked_outstanding: string/);
   assert.match(api, /readonly is_balanced: boolean/);
-  const projected = api.match(/export interface LoanReconciliationProjected \\{[\\s\\S]*?\\}/)?.[0];
-  assert.ok(projected, 'typed projected-loan section exists');
-  assert.doesNotMatch(projected, /number|float/);
-  for (const field of ['outstanding_principal', 'outstanding_interest', 'outstanding_penalty', 'settled_amount', 'outstanding_total']) {
-    assert.match(projected, new RegExp('readonly\\\\s+' + field + ': string;'));
+  const interfaceBlock = (name) => {
+    const startIndex = api.indexOf(`export interface ${name} {`);
+    const endIndex = api.indexOf('}', startIndex);
+    assert.ok(startIndex >= 0 && endIndex >= 0, `typed ${name} section exists`);
+    return api.slice(startIndex, endIndex + 1);
+  };
+  const moneyFields = ['outstanding_principal', 'outstanding_interest', 'outstanding_penalty', 'outstanding_total'];
+  const projected = interfaceBlock('LoanReconciliationProjected');
+  for (const field of [...moneyFields, 'settled_amount']) {
+    assert.ok(projected.includes(`readonly ${field}: string;`), `${field} remains a decimal string`);
   }
-  for (const field of ['outstanding_principal', 'outstanding_interest', 'outstanding_penalty', 'outstanding_total']) {
-    assert.match(api, new RegExp('readonly\\\\s+' + field + ': string;'));
+  for (const [name, fields] of [
+    ['LoanReconciliationWalletLinked', moneyFields],
+    ['LoanReconciliationContractual', ['total_expected_principal', 'total_expected_interest', 'total_expected_repayment']],
+    ['LoanReconciliationWalletPayments', ['total_received', 'total_allocated', 'total_unapplied']],
+    ['LoanReconciliationInstallment', ['expected_principal', 'expected_interest', 'expected_total', 'settled_amount', 'remaining_total', 'wallet_linked_outstanding']],
+    ['LoanReconciliationDivergence', ['principal', 'interest', 'penalty', 'total']],
+  ]) {
+    const block = interfaceBlock(name);
+    for (const field of fields) {
+      assert.ok(block.includes(`readonly ${field}: string;`), `${name}.${field} remains a decimal string`);
+    }
   }
 });
 
