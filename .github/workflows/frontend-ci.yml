@@ -161,6 +161,10 @@ jobs:
         run: npm run test:appointment-workspace-contract
       - name: Verify Executive Overview route and audience contract
         run: npm run test:executive-overview-route-contract
+      - name: Verify W1.1 dashboard manifest contract
+        run: node --test tests/dashboard-family-manifest-contract.test.mjs
+      - name: Verify W1.1 dashboard runtime response contract
+        run: node --test tests/dashboard-family-runtime-contract.test.mjs
       - name: Verify Admin Integration Center route and API UI contract
         run: npm run test:admin-integration-center-contract
       - name: Install Chromium for public browser contracts
