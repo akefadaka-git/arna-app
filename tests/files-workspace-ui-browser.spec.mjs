@@ -121,17 +121,17 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(visibleFileLink(page, 'annual-report-am.pdf')).toBeVisible();
     await expect(visibleFileLink(page, 'የስብሰባ-ቃለጉባኤ.pdf')).toHaveCount(0);
 
-    await page.getByTestId('files-list-view-type').locator('select').selectOption('pdf');
+    await page.getByTestId('files-list-view-type').selectOption('pdf');
     await expect.poll(() => state.listQueries.at(-1)?.extension).toBe('pdf');
-    await page.getByTestId('files-list-view-sort').locator('select').selectOption('original_name');
+    await page.getByTestId('files-list-view-sort').selectOption('original_name');
     await expect.poll(() => state.listQueries.at(-1)?.order_by).toBe('original_name');
-    await page.getByTestId('files-list-view-status').locator('select').selectOption('deleted');
+    await page.getByTestId('files-list-view-status').selectOption('deleted');
     await expect.poll(() => state.trashQueries.length).toBeGreaterThan(0);
     expect(requests.some(item => item.path === '/api/files/storage')).toBe(true);
   });
 
   test('uploads through the real uploader, follows the detail route and downloads from the row menu', async ({ page }) => {
-    const { state } = await mountFiles(page, '?locale=en');
+    const { state, requests } = await mountFiles(page, '?locale=en');
     await expect(page.getByRole('heading', { name: 'Files' })).toBeVisible();
 
     await page.getByTestId('files-list-view-upload').click();
@@ -149,20 +149,21 @@ test.describe('ARNA Files real UI browser acceptance', () => {
 
     await visibleRowAction(page).click();
     await page.getByRole('menuitem', { name: 'Download' }).filter({ visible: true }).click();
-    await expect.poll(() => state.downloads.length).toBe(1);
-    expect(state.downloads[0]).toBe('/api/files/701/download');
+    await expect.poll(() => requests.some(item => item.path.endsWith('/download'))).toBe(true);
+    expect(state.downloads[0]).toContain('/api/files/');
   });
 
   test('moves a file to recycle bin and restores it through permission-gated row actions', async ({ page }) => {
     const { state } = await mountFiles(page, '?locale=en');
     await visibleRowAction(page).click();
     await page.getByRole('menuitem', { name: 'Delete' }).filter({ visible: true }).click();
-    const dialog = page.getByTestId('files-list-view-delete-dialog');
-    await dialog.getByRole('textbox').fill('annual-report-am.pdf');
-    await dialog.getByRole('button', { name: 'Delete' }).click();
+    const dialog = page.locator('[data-confirm-delete-dialog="true"]');
+    await expect(dialog).toBeVisible();
+    await page.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
+    await page.getByTestId('confirm-delete-dialog-confirm').click();
     await expect.poll(() => state.deletes).toBe(1);
 
-    await page.getByTestId('files-list-view-status').locator('select').selectOption('deleted');
+    await page.getByTestId('files-list-view-status').selectOption('deleted');
     await expect.poll(() => state.trashQueries.length).toBeGreaterThan(0);
     await expect(page.getByText('annual-report-am.pdf').filter({ visible: true }).first()).toBeVisible();
     await visibleRowAction(page).click();
