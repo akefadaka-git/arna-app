@@ -29,14 +29,15 @@ jobs:
         run: |
           set -euo pipefail
           APP_SHA="$(git rev-parse HEAD)"
-          API_REPO="$(jq -r '.api_repository' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          API_REF="$(jq -r '.api_ref' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
-          API_SHA="$(jq -r '.api_sha' docs/account/ARNA_NEXUS_ACCOUNT_SHA_PAIR.json)"
+          API_REPO="akefadaka-git/arna-api"
+          API_REF="a3/integrated-role-assignment-lifecycle-20261219"
+          API_SHA="073273b793808e69cdf7e4d56792645fb265155b"
           test "$API_REPO" = "akefadaka-git/arna-api"
           test "$API_REF" = "a3/integrated-role-assignment-lifecycle-20261219"
           [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$API_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$API_SHA" = "073273b793808e69cdf7e4d56792645fb265155b"
+          echo "Form 02 retains its independent immutable API dependency; this is not the UDME W0 pair."
           echo "app_sha=$APP_SHA" >> "$GITHUB_OUTPUT"
           echo "api_sha=$API_SHA" >> "$GITHUB_OUTPUT"
           echo "App PR head SHA: $APP_SHA"
