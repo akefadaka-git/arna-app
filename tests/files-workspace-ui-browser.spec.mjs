@@ -18,16 +18,20 @@ function visibleFileLink(page, name) {
   return page.locator('.files-list-view__name-link:visible').filter({ hasText: name }).first();
 }
 
-function visibleRowAction(page) {
-  return page.getByRole('button', { name: 'Row actions' }).filter({ visible: true }).first();
+function visibleRowAction(page, fileName) {
+  const row = page.getByRole('row').filter({ hasText: fileName }).filter({ visible: true }).first();
+  return row.getByRole('button', { name: 'Row actions' });
 }
 
 async function mountFiles(page, query = '') {
   const requests = [];
   const state = {
-    files: [...seedFiles], trash: [], uploads: [], downloads: [],
+    files: [...seedFiles], trash: [], uploads: [], downloads: [], networkDownloads: [],
     listQueries: [], trashQueries: [], restores: 0, deletes: 0,
   };
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('/download')) state.networkDownloads.push(request.url());
+  });
   page.on('pageerror', error => console.error('[Files UI pageerror]', error.stack ?? error.message));
   await page.route('**/api/files**', async route => {
     const request = route.request();
@@ -121,11 +125,11 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(visibleFileLink(page, 'annual-report-am.pdf')).toBeVisible();
     await expect(visibleFileLink(page, 'የስብሰባ-ቃለጉባኤ.pdf')).toHaveCount(0);
 
-    await page.getByTestId('files-list-view-type').selectOption('pdf');
+    await page.getByRole('combobox', { name: 'የፋይል ዓይነት' }).selectOption('pdf');
     await expect.poll(() => state.listQueries.at(-1)?.extension).toBe('pdf');
-    await page.getByTestId('files-list-view-sort').selectOption('original_name');
+    await page.getByRole('combobox', { name: 'ደርድር በ' }).selectOption('original_name');
     await expect.poll(() => state.listQueries.at(-1)?.order_by).toBe('original_name');
-    await page.getByTestId('files-list-view-status').selectOption('deleted');
+    await page.getByRole('combobox', { name: 'የሁኔታ ማጣሪያ' }).selectOption('deleted');
     await expect.poll(() => state.trashQueries.length).toBeGreaterThan(0);
     expect(requests.some(item => item.path === '/api/files/storage')).toBe(true);
   });
@@ -147,27 +151,32 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await page.evaluate(() => window.__filesBrowserHarness.router.push('/files'));
     await expect(page.getByTestId('files-list-view-root')).toBeVisible();
 
-    await visibleRowAction(page).click();
-    await page.getByRole('menuitem', { name: 'Download' }).filter({ visible: true }).click();
-    await expect.poll(() => requests.some(item => item.path.endsWith('/download'))).toBe(true);
+    const annualRow = page.getByRole('row').filter({ hasText: 'annual-report-am.pdf' }).filter({ visible: true }).first();
+    await annualRow.getByRole('button', { name: 'Row actions' }).click();
+    const openMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
+    await openMenu.getByRole('menuitem', { name: 'Download' }).click();
+    await expect.poll(() => state.networkDownloads.length).toBe(1);
+    expect(state.networkDownloads[0]).toContain('/api/files/701/download');
     expect(state.downloads[0]).toContain('/api/files/');
   });
 
   test('moves a file to recycle bin and restores it through permission-gated row actions', async ({ page }) => {
     const { state } = await mountFiles(page, '?locale=en');
-    await visibleRowAction(page).click();
-    await page.getByRole('menuitem', { name: 'Delete' }).filter({ visible: true }).click();
-    const dialog = page.locator('[data-confirm-delete-dialog="true"]');
+    await visibleRowAction(page, 'annual-report-am.pdf').click();
+    const openMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
+    await openMenu.getByRole('menuitem', { name: 'Delete' }).click();
+    const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
-    await page.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
-    await page.getByTestId('confirm-delete-dialog-confirm').click();
+    await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
+    await dialog.getByTestId('confirm-delete-dialog-confirm').click();
     await expect.poll(() => state.deletes).toBe(1);
 
-    await page.getByTestId('files-list-view-status').selectOption('deleted');
+    await page.getByRole('combobox', { name: 'Status filter' }).selectOption('deleted');
     await expect.poll(() => state.trashQueries.length).toBeGreaterThan(0);
     await expect(page.getByText('annual-report-am.pdf').filter({ visible: true }).first()).toBeVisible();
-    await visibleRowAction(page).click();
-    await page.getByRole('menuitem', { name: 'Restore' }).filter({ visible: true }).click();
+    await visibleRowAction(page, 'annual-report-am.pdf').click();
+    const restoreMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
+    await restoreMenu.getByRole('menuitem', { name: 'Restore' }).click();
     await expect.poll(() => state.restores).toBe(1);
     expect(state.files.some(file => file.id === 701)).toBe(true);
     expect(state.trash.some(file => file.id === 701)).toBe(false);
@@ -176,7 +185,7 @@ test.describe('ARNA Files real UI browser acceptance', () => {
   test('hides upload and privileged row actions for a read-only principal', async ({ page }) => {
     await mountFiles(page, '?locale=en&read-only');
     await expect(page.getByTestId('files-list-view-upload')).toHaveCount(0);
-    await visibleRowAction(page).click();
+    await visibleRowAction(page, 'annual-report-am.pdf').click();
     await expect(page.getByRole('menuitem', { name: 'Download' })).toHaveCount(0);
     await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
     await expect(page.getByRole('menuitem', { name: 'View' }).filter({ visible: true })).toBeVisible();
