@@ -39,6 +39,8 @@ async function installTaskApi(page) {
   await page.route('**/api/tasks**', async (route) => {
     const request = route.request();
     const method = request.method();
+    const path = new URL(request.url()).pathname;
+    if (method === 'GET' && path.endsWith('/' + task.id)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: task }) });
     if (method === 'GET') {
       return route.fulfill({
         status: 200,
@@ -66,8 +68,6 @@ async function installTaskApi(page) {
         body: JSON.stringify({ success: true, data: task }),
       });
     }
-    const path = new URL(request.url()).pathname;
-    if (method === 'GET' && path.endsWith('/' + task.id)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: task }) });
     if (method === 'POST' && path.endsWith('/assign')) { const body=request.postDataJSON(); captured.assignments.push(body); task={...task,assigned_to_user_id:body.assigned_to_user_id,version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'POST' && path.endsWith('/dependencies')) { const body=request.postDataJSON(); captured.dependencies.push(body); task={...task,dependencies:[...(task.dependencies??[]),{id:prerequisite.id,title:prerequisite.title,status:prerequisite.status}],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
     if (method === 'DELETE' && path.includes('/dependencies/')) { captured.removals.push({url:request.url(),params:new URL(request.url()).searchParams.toString()}); task={...task,dependencies:[],version:task.version+1}; return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:task})}); }
@@ -101,7 +101,7 @@ test.describe('ARNA D08 Task workspace', () => {
     await mountWorkspace(page);
 
     await expect(page.getByRole('heading', { name: 'የሳምንቱ ሪፖርት' })).toBeVisible();
-    await expect(page.getByText('ጥር 16 2019')).toBeVisible();
+    await expect(page.getByText('ጥር 16 2019').first()).toBeVisible();
 
     await page.getByTestId('task-create-toggle').click();
     const form = page.getByTestId('task-create-form');
