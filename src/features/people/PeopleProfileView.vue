@@ -3,9 +3,14 @@ import { formatCalendarDate } from '@/core/dates/calendar';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useLocaleStore } from '@/stores/locale';
+import { useAuthStore } from '@/stores/auth';
 import { getPerson, getPersonRelationships, getPersonRelationshipOptions, listPersonDocuments, linkPersonDocument, linkPersonRelationship, unlinkPersonDocument, unlinkPersonRelationship, updatePerson, type PersonDocument, type PersonNamePayload, type PersonProfile, type PersonRelationshipDomain, type PersonRelationshipOptions, type PersonRelationshipSummary } from './api';
 
 const route = useRoute();
+const auth = useAuthStore();
+const canManage = computed(() => auth.hasPermission('people.manage'));
+const canViewDocuments = computed(() => auth.hasPermission('file.view'));
+const canManageDocuments = computed(() => canManage.value && canViewDocuments.value);
 const locale = useLocaleStore();
 const tx = (am: string, en: string): string => locale.locale === 'en' ? en : am;
 const router = useRouter();
@@ -113,6 +118,7 @@ function cancelEdit(): void {
   error.value = '';
 }
 async function saveProfile(): Promise<void> {
+  if (!canManage.value) return;
   const publicId = String(route.params.publicId || '');
   if (!person.value || !publicId || saving.value) return;
   if (!Object.values(draft).some((value) => value?.trim())) {
@@ -153,6 +159,7 @@ async function loadRelationshipOptions(domain: PersonRelationshipDomain): Promis
   }
 }
 async function linkRelationship(domain: PersonRelationshipDomain): Promise<void> {
+  if (!canManage.value) return;
   const publicId = String(route.params.publicId || '');
   const recordId = Number(selectedRelationship[domain]);
   if (!publicId || !Number.isSafeInteger(recordId) || recordId < 1) {
@@ -180,6 +187,7 @@ async function linkRelationship(domain: PersonRelationshipDomain): Promise<void>
   }
 }
 async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: number): Promise<void> {
+  if (!canManage.value) return;
   const publicId = String(route.params.publicId || '');
   if (!publicId || relationshipReason.value.trim().length < 8) {
     relationshipError.value = tx('ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this record.');
@@ -201,6 +209,7 @@ async function unlinkRelationship(domain: PersonRelationshipDomain, recordId: nu
   }
 }
 async function attachDocument(): Promise<void> {
+  if (!canManageDocuments.value) return;
   const publicId = String(route.params.publicId || '');
   const parsedFileId = Number(fileIdDraft.value);
   if (!publicId || !Number.isSafeInteger(parsedFileId) || parsedFileId < 1) {
@@ -227,6 +236,7 @@ async function attachDocument(): Promise<void> {
   }
 }
 async function detachDocument(fileId: number): Promise<void> {
+  if (!canManageDocuments.value) return;
   const publicId = String(route.params.publicId || '');
   if (!publicId || documentReason.value.trim().length < 8) {
     documentError.value = tx('ሰነዱን ለማላቀቅ ቢያንስ 8 ቁምፊ ያለው ምክንያት ያስገቡ።', 'Enter a reason of at least 8 characters to unlink this document.');
@@ -268,11 +278,11 @@ onMounted(load);
           <h1 id="people-profile-title">{{ nameAm(person) }}</h1>
           <p class="people-profile__english">{{ nameEn(person) }}</p>
         </div>
-        <button v-if="!editing" type="button" @click="editing = true; error = ''; success = ''">{{ tx('መዝገቡን አስተካክል', 'Edit record') }}</button>
+        <button v-if="!editing && canManage" type="button" @click="editing = true; error = ''; success = ''">{{ tx('መዝገቡን አስተካክል', 'Edit record') }}</button>
       </header>
       <p v-if="error" class="people-profile__alert" role="alert">{{ error }}</p>
       <p v-if="success" class="people-profile__success" role="status">{{ success }}</p>
-      <form v-if="editing" class="people-profile__form" @submit.prevent="saveProfile">
+      <form v-if="editing && canManage" class="people-profile__form" @submit.prevent="saveProfile">
         <label v-for="field in fields" :key="field.key">
           <span>{{ field.label }}</span>
           <input v-model="draft[field.key]" :name="field.key" maxlength="120" autocomplete="off" />
@@ -303,7 +313,7 @@ onMounted(load);
           <div><dt>{{ tx('የሰነድ ግንኙነት', 'Document links') }}</dt><dd>{{ relationships.document_count === null ? tx('አልተዋቀረም', 'Not configured') : relationships.document_count }}</dd></div>
         </dl>
       </section>
-      <section v-if="relationships || relationshipOptionsLoading" class="people-profile__relationship-manager" aria-labelledby="people-relationship-manager-title">
+      <section v-if="canManage && (relationships || relationshipOptionsLoading)" class="people-profile__relationship-manager" aria-labelledby="people-relationship-manager-title">
         <h2 id="people-relationship-manager-title">{{ tx('የማንነት ግንኙነቶችን አስተዳድር', 'Manage identity links') }}</h2>
         <p>{{ tx('የተገናኙ መዝገቦች ንቁና ታሪካዊ ሁኔታዎችን ያሳያሉ፤ ለአዲስ ግንኙነት የሚመረጡ መዝገቦች ግን ንቁ እና ተስማሚ መሆን አለባቸው። የግንኙነት ለውጦች ምክንያት ይፈልጋሉ እና በኦዲት ይመዘገባሉ።', 'Linked records show current and historical relationships. New links must target active, eligible records. Every relationship change requires a reason and is recorded in the audit trail.') }}</p>
         <p v-if="relationshipOptionsLoading" role="status">{{ tx('የግንኙነት ምርጫዎች በመጫን ላይ…', 'Loading relationship options…') }}</p>
@@ -343,7 +353,7 @@ onMounted(load);
           </form>
         </section>
       </section>
-      <section v-if="relationships || relationshipsLoading || documentsLoading || documents.length || documentError" class="people-profile__documents" aria-labelledby="people-documents-title">
+      <section v-if="canViewDocuments && (documentsLoading || documents.length || documentError)" class="people-profile__documents" aria-labelledby="people-documents-title">
         <h2 id="people-documents-title">{{ tx('ሰነዶች እና ፋይሎች', 'Documents and files') }}</h2>
         <p v-if="documentsLoading" role="status">{{ tx('ሰነዶች በመጫን ላይ…', 'Loading documents…') }}</p>
         <p v-if="documentError" class="people-profile__alert" role="alert">{{ documentError }}</p>
@@ -354,11 +364,11 @@ onMounted(load);
               <strong>{{ document.display_name_am || document.display_name_en || document.original_name }}</strong>
               <p>{{ document.display_name_en || document.original_name }} · {{ document.mime_type || '—' }} · {{ formatFileSize(document.size) }}</p>
             </div>
-            <button type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">{{ tx('ከመዝገቡ ለይ', 'Unlink from record') }}</button>
+            <button v-if="canManageDocuments" type="button" :disabled="documentSaving" @click="detachDocument(document.file_id)">{{ tx('ከመዝገቡ ለይ', 'Unlink from record') }}</button>
           </li>
         </ul>
         <p v-else-if="!documentsLoading && !documentError">{{ tx('ከዚህ ሰው መዝገብ ጋር የተገናኙ ሰነዶች የሉም።', 'No documents are linked to this person record.') }}</p>
-        <form class="people-profile__document-form" @submit.prevent="attachDocument">
+        <form v-if="canManageDocuments" class="people-profile__document-form" @submit.prevent="attachDocument">
           <label>
             <span>{{ tx('የነባር ፋይል መለያ', 'Existing file ID') }}</span>
             <input v-model="fileIdDraft" name="file_id" type="number" min="1" step="1" inputmode="numeric" required />

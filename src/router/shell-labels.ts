@@ -1685,6 +1685,26 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'loan.view',
   },
   {
+    id: 'people',
+    label: 'ሰዎች',
+    to: '/people',
+    icon: 'users',
+  },
+  {
+    id: 'communications',
+    label: 'ግንኙነት',
+    to: '/communications',
+    icon: 'messages-square',
+    permission: 'notifications.view',
+  },
+  {
+    id: 'announcements',
+    label: 'ማስታወቂያዎች',
+    to: '/announcements',
+    icon: 'megaphone',
+    permission: 'announcement.view',
+  },
+  {
     id: 'organization-management',
     label: 'የድርጅት አስተዳደር',
     to: '/organization-management',

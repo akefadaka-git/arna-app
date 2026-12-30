@@ -18,7 +18,7 @@ const editUnitId=ref<number|null>(null), editAssignmentId=ref<number|null>(null)
 const unitDraft=ref({code:'',unit_type:'company' as OrganizationUnitType,name_am:'',name_en:'',parent_id:'',reason:''});
 const assignmentDraft=ref({person_id:'',assignment_type:'member',starts_on:localDateInputValue(),ends_on:'',reason:''});
 const unitTypes:readonly OrganizationUnitType[]=['company','division','branch','department','team'];
-function localDateInputValue(date=new Date()):string{const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,'0'),day=String(date.getDate()).padStart(2,'0');return `${year}-${month}-${day}`;}
+function localDateInputValue(date=new Date()):string{const parts=new Intl.DateTimeFormat('en',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));return `${values.year}-${values.month}-${values.day}`;}
 const rows=computed(()=>units.value?.data??[]), assignmentRows=computed(()=>assignments.value?.data??[]);
 const selected=computed(()=>rows.value.find(x=>x.id===selectedId.value)??null), manualUnitId=ref('');
 const t=(a:string,e:string)=>am.value?a:e;

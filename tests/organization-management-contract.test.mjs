@@ -27,7 +27,7 @@ test('UI controls are independently permission-gated without role fallbacks',()=
   assert.ok(!view.includes('hasRole(')); assert.ok(!view.includes('organization.management.access'));
   assert.ok(view.includes('loadManualUnit'));
   assert.match(view,/function localDateInputValue\(date=new Date\(\)\)/);
-  assert.match(view,/date\.getFullYear\(\)/); assert.match(view,/date\.getMonth\(\)/); assert.match(view,/date\.getDate\(\)/);
+  assert.match(view,/timeZone:'Africa\/Addis_Ababa'/); assert.match(view,/formatToParts\(date\)/);
   assert.doesNotMatch(view,/toISOString\(\)/);
 });
 test('Amharic and English navigation labels are registered',()=>{
