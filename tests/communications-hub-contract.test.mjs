@@ -51,7 +51,7 @@ test('People, Communications and Announcements navigation is bilingual', () => {
     ['communications', 'nav.communications', "'nav.communications': 'Communications'", "'nav.communications': 'ግንኙነት'"],
     ['announcements', 'nav.announcements', "'nav.announcements': 'Announcements'", "'nav.announcements': 'ማስታወቂያዎች'"],
   ]) {
-    assert.ok(keys.includes("'" + id + "': '" + key + "'"));
+    assert.ok(keys.includes(id + ": '" + key + "'"));
     assert.ok(messages.includes(english));
     assert.ok(messages.includes(amharic));
   }
