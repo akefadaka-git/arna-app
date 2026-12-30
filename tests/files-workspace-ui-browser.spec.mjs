@@ -14,8 +14,8 @@ const seedFiles = [
   })),
 ];
 
-async function instrumentMenuSelection(menu) {
-  await menu.evaluate(el => {
+async function instrumentMenuSelection(menu, actionKey) {
+  await menu.evaluate((el, key) => {
     const componentChain = [];
     let instance = el.__vueParentComponent ?? null;
     while (instance && componentChain.length < 8) {
@@ -33,9 +33,10 @@ async function instrumentMenuSelection(menu) {
     if (!props || typeof props.onSelect !== 'function') {
       throw new Error('DropdownMenu parent onSelect listener is not wired');
     }
-
     window.__filesMenuEvents = [];
     window.__filesMenuEmits = [];
+    window.__filesDomClicks = [];
+    window.__filesVueClickHandlerCalls = [];
     const originalSelect = props.onSelect;
     const wrappedSelect = (...args) => {
       window.__filesMenuEvents.push({ event: 'select', args });
@@ -46,20 +47,45 @@ async function instrumentMenuSelection(menu) {
       throw new Error('Could not install DropdownMenu parent-listener probe');
     }
 
-    const originalEmit = instance.emit;
-    if (typeof originalEmit !== 'function') {
-      throw new Error('DropdownMenu component emit function is unavailable');
+    const item = el.querySelector(`[role="menuitem"][data-key="${key}"]`);
+    if (!item) throw new Error(`Menu item not found for key ${key}`);
+    item.addEventListener('click', event => {
+      window.__filesDomClicks.push({
+        type: event.type,
+        targetTag: event.target?.tagName ?? null,
+        currentTargetTag: event.currentTarget?.tagName ?? null,
+        isTrusted: event.isTrusted,
+        defaultPrevented: event.defaultPrevented
+      });
+    }, true);
+
+    const veiSymbol = Object.getOwnPropertySymbols(item).find(symbol => symbol.description === '_vei');
+    const invokers = (veiSymbol ? item[veiSymbol] : null) ?? item._vei ?? null;
+    const clickInvoker = invokers?.onClick ?? null;
+    let clickInvokerWrapped = false;
+    if (clickInvoker && clickInvoker.value) {
+      const originalValue = clickInvoker.value;
+      const wrap = handler => (...args) => {
+        window.__filesVueClickHandlerCalls.push('onClick');
+        return handler(...args);
+      };
+      clickInvoker.value = Array.isArray(originalValue)
+        ? originalValue.map(handler => wrap(handler))
+        : wrap(originalValue);
+      clickInvokerWrapped = true;
     }
-    instance.emit = (event, ...args) => {
-      if (event === 'select') window.__filesMenuEmits.push({ event, args });
-      return originalEmit(event, ...args);
-    };
-    window.__filesMenuInstance = {
-      name: 'DropdownMenu',
-      listenerInstalled: vnode.props.onSelect === wrappedSelect,
+
+    window.__filesMenuItemProbe = {
+      key,
+      disabled: item.disabled,
+      tagName: item.tagName,
+      clickInvokerFound: Boolean(clickInvoker),
+      clickInvokerWrapped,
+      invokerKeys: invokers ? Object.keys(invokers) : [],
+      componentName: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
       parentListenerType: typeof originalSelect
     };
-  });
+  }, actionKey);
 }
 
 async function readMenuDiagnostics(page) {
@@ -78,7 +104,9 @@ async function readMenuDiagnostics(page) {
     return {
       menuEvents: window.__filesMenuEvents ?? [],
       menuEmits: window.__filesMenuEmits ?? [],
-      menuInstance: window.__filesMenuInstance ?? null,
+      domClicks: window.__filesDomClicks ?? [],
+      vueClickHandlerCalls: window.__filesVueClickHandlerCalls ?? [],
+      menuItemProbe: window.__filesMenuItemProbe ?? null,
       componentChain: chain
     };
   });
@@ -226,7 +254,7 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     const downloadAction = annualMenu.getByRole('menuitem', { name: 'Download' });
     await expect(downloadAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu);
+    await instrumentMenuSelection(annualMenu, 'download');
     const downloadEvent = page.waitForEvent('download');
     await downloadAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
@@ -246,7 +274,7 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     const deleteAction = annualMenu.getByRole('menuitem', { name: 'Delete' });
     await expect(deleteAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu);
+    await instrumentMenuSelection(annualMenu, 'delete');
     await deleteAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
     const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
