@@ -108,7 +108,8 @@
     "test:communications-hub-browser": "playwright test tests/communications-hub-browser.spec.mjs",
     "test:loan-reconciliation-contract": "node --test tests/loan-reconciliation-contract.test.mjs",
     "test:loan-reconciliation-browser": "playwright test tests/loan-reconciliation-browser.spec.mjs",
-    "test:shareholder-portal-a3-contract": "node --test tests/shareholder-portal-a3-contract.test.mjs"
+    "test:shareholder-portal-a3-contract": "node --test tests/shareholder-portal-a3-contract.test.mjs",
+    "test:shareholder-portal-a3-browser": "playwright test tests/shareholder-portal-a3-browser.spec.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
