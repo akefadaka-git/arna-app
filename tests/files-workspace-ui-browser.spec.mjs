@@ -14,6 +14,35 @@ const seedFiles = [
   })),
 ];
 
+async function instrumentMenuSelection(menu) {
+  await menu.evaluate(el => {
+    const instance = el.__vueParentComponent;
+    window.__filesMenuEvents = [];
+    const originalEmit = instance.emit;
+    instance.emit = function (event, ...args) {
+      window.__filesMenuEvents.push({ event, args });
+      return originalEmit.call(this, event, ...args);
+    };
+  });
+}
+
+async function readMenuDiagnostics(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('[data-testid="files-list-view-root"]');
+    const chain = [];
+    let instance = root?.__vueParentComponent ?? null;
+    while (instance && chain.length < 8) {
+      chain.push({
+        name: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
+        deleteDialogOpen: instance.setupState?.deleteDialogOpen ?? null,
+        pendingDelete: instance.setupState?.pendingDelete?.original_name ?? null
+      });
+      instance = instance.parent;
+    }
+    return { menuEvents: window.__filesMenuEvents ?? [], componentChain: chain };
+  });
+}
+
 function visibleFileLink(page, name) {
   return page.locator('.files-list-view__name-link:visible').filter({ hasText: name }).first();
 }
@@ -155,7 +184,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     await expect(annualMenu.locator('[data-key="download"]')).toBeVisible();
+    await instrumentMenuSelection(annualMenu);
     await annualMenu.locator('[data-key="download"]').click();
+    const menuDiagnostics = await readMenuDiagnostics(page);
+    console.log('[Files UI diagnostic] download menu events:', JSON.stringify(menuDiagnostics));
     await expect.poll(() => state.networkDownloads.length).toBe(1);
     expect(state.networkDownloads[0]).toContain('/api/files/701/download');
     expect(state.downloads[0]).toContain('/api/files/');
@@ -167,9 +199,11 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     await expect(annualMenu.locator('[data-key="delete"]')).toBeVisible();
+    await instrumentMenuSelection(annualMenu);
     await annualMenu.locator('[data-key="delete"]').click();
+    const menuDiagnostics = await readMenuDiagnostics(page);
     const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
-    console.log('[Files UI diagnostic] deleteDialogOpen:', actionState);
+    console.log('[Files UI diagnostic] delete menu events/state:', JSON.stringify({ menuDiagnostics, actionState }));
     const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
