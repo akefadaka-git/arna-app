@@ -1,12 +1,45 @@
 {
+  "schema_version": "1.1.0",
   "app_repository": "akefadaka-git/arna-app",
-  "app_branch": "integration/shareholder-a3-2-mainline-2026-12-23",
+  "app_branch": "main",
   "app_pr": 289,
-  "app_sha_source": "github.event.pull_request.head.sha || github.sha",
+  "app_pr_head_sha": "af69b937f09601d55879ec5ccbf55f0100a7bee4",
+  "app_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+  "app_sha_source": "Merged squash commit on main; four A3.2 integration files have identical Git blob SHAs to the validated PR head.",
   "api_repository": "akefadaka-git/arna-api",
   "api_branch": "main",
   "api_pr": 453,
   "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
-  "pair_validation": "pending_exact_sha_acceptance",
-  "purpose": "Canonical A3.2 Shareholder App/API integration candidate. API pin references merged API main at an immutable exact SHA. Pair must pass exact-SHA verification before merge."
+  "pair_validation": "accepted_exact_sha_evidence_with_post_merge_mainline_validation",
+  "evidence": {
+    "exact_pair_pre_merge": {
+      "workflow_run_id": 52807261873,
+      "workflow_url": "https://github.com/akefadaka-git/arna-app/actions/runs/52807261873",
+      "app_sha": "af69b937f09601d55879ec5ccbf55f0100a7bee4",
+      "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+      "result": "success",
+      "tests_passed": 16,
+      "assertions": 57,
+      "note": "Exact A3.2 App PR-head/API pair validation before squash merge."
+    },
+    "post_merge_app_mainline": {
+      "workflow_run_id": 52812367478,
+      "workflow_url": "https://github.com/akefadaka-git/arna-app/actions/runs/52812367478",
+      "app_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+      "result": "success",
+      "shareholder_lifecycle_contract_tests": 5,
+      "note": "Mainline frontend verification on the merged App SHA; A3.2 integration files are blob-identical to the validated PR head."
+    },
+    "api_mainline": {
+      "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+      "note": "Immutable API mainline SHA verified as the exact companion API revision in the A3.2 pair gate."
+    },
+    "related_a3_4_not_pair_evidence": {
+      "workflow_run_id": 52812367369,
+      "app_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+      "api_contract_sha": "37876bbb0bc145a9e251e5b6ff23e21f65a28ecc",
+      "note": "Separate A3.4 notification integration contract pin; not the A3.2 API pair SHA."
+    }
+  },
+  "purpose": "Accepted A3.2 Shareholder App/API integration evidence. This record distinguishes the pre-merge exact pair run from the post-merge App mainline validation."
 }
