@@ -1,0 +1,6 @@
+{
+  "app_repository": "akefadaka-git/arna-app",
+  "api_repository": "akefadaka-git/arna-api",
+  "api_sha": "2dafff1eb5daad51af92d2f1ecf92c8257127d4c",
+  "purpose": "A3.2 shareholder registration, profile account-linking, and cross-domain notification contract"
+}
