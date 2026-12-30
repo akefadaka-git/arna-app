@@ -485,6 +485,7 @@ import {
   loanListViewLabels,
   loanScheduleViewLabels,
   loanStatementViewLabels,
+  loanReconciliationViewLabels,
   loanProductListViewLabels,
 } from '@/features/loans/labels';
 
@@ -719,6 +720,16 @@ export const routesWorkspace: RouteRecordRaw[] = [
         name: 'loan-statement',
         component: () => import('@/features/loans/LoanStatementView.vue'),
         props: { labels: loanStatementViewLabels },
+        meta: {
+          permission: ['loan.view', 'loan.view_own'],
+          permissionMode: 'any',
+        },
+      },
+      {
+        path: 'loans/:id/reconciliation',
+        name: 'loan-reconciliation',
+        component: () => import('@/features/loans/LoanReconciliationView.vue'),
+        props: { labels: loanReconciliationViewLabels },
         meta: {
           permission: ['loan.view', 'loan.view_own'],
           permissionMode: 'any',

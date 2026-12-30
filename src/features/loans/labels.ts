@@ -1275,3 +1275,98 @@ export const loanProductListViewLabels: LoanProductListViewLabels = createLocale
   emptyDescription:
     'የአሁኑ ተቋም ምንም የብድር ዓይነት የለውም።',
 });
+
+// =============================================================================
+// LoanReconciliationViewLabels — the /loans/:id/reconciliation report
+// =============================================================================
+export interface LoanReconciliationViewLabels extends LoanSharedLabels {
+  readonly pageTitle: string;
+  readonly pageDescription: string;
+  readonly backToLoanLabel: string;
+  readonly balancedLabel: string;
+  readonly divergentLabel: string;
+  readonly loanProjectedTitle: string;
+  readonly walletLinkedTitle: string;
+  readonly contractualTitle: string;
+  readonly paymentsTitle: string;
+  readonly divergenceTitle: string;
+  readonly installmentsTitle: string;
+  readonly provenanceTitle: string;
+  readonly principalLabel: string;
+  readonly interestLabel: string;
+  readonly penaltyLabel: string;
+  readonly totalLabel: string;
+  readonly settledLabel: string;
+  readonly obligationCountLabel: string;
+  readonly settledObligationCountLabel: string;
+  readonly expectedPrincipalLabel: string;
+  readonly expectedInterestLabel: string;
+  readonly expectedRepaymentLabel: string;
+  readonly receivedLabel: string;
+  readonly allocatedLabel: string;
+  readonly unappliedLabel: string;
+  readonly installmentNumberLabel: string;
+  readonly dueDateLabel: string;
+  readonly statusLabel: string;
+  readonly expectedTotalLabel: string;
+  readonly remainingLabel: string;
+  readonly walletLinkedOutstandingLabel: string;
+  readonly reconciledAtLabel: string;
+  readonly reconcilerLabel: string;
+  readonly reconcilerVersionLabel: string;
+  readonly walletIdLabel: string;
+  readonly loanIdLabel: string;
+  readonly activeInstallmentsLabel: string;
+  readonly settledInstallmentsLabel: string;
+  readonly overdueInstallmentsLabel: string;
+  readonly pendingInstallmentsLabel: string;
+  readonly supersededInstallmentsLabel: string;
+  readonly noInstallmentsLabel: string;
+  readonly noWalletLabel: string;
+}
+export const loanReconciliationViewLabels: LoanReconciliationViewLabels = createLocaleAwareLabels<LoanReconciliationViewLabels>({
+  ...shared,
+  pageTitle: 'የብድር ማስታረቅ',
+  pageDescription: 'በብድሩ የተመዘገበ ቀሪ ሂሳብና በብድሩ የተገናኙ የዋስትና ግዴታዎች ንጽጽር።',
+  backToLoanLabel: 'ወደ ብድሩ ተመለስ',
+  balancedLabel: 'ሂሳቡ ተመጣጥኗል',
+  divergentLabel: 'የሂሳብ ልዩነት ተገኝቷል',
+  loanProjectedTitle: 'በብድሩ የተመዘገበ ቀሪ ሂሳብ',
+  walletLinkedTitle: 'ከብድሩ ጋር የተገናኙ የዋስትና ግዴታዎች',
+  contractualTitle: 'የውል መርሃግብር',
+  paymentsTitle: 'የብድር ክፍያዎች',
+  divergenceTitle: 'የክፍል ልዩነቶች',
+  installmentsTitle: 'የእያንዳንዱ ክፍያ ማስታረቅ',
+  provenanceTitle: 'የምንጭ መረጃ',
+  principalLabel: 'ዋና ገንዘብ',
+  interestLabel: 'ወለድ',
+  penaltyLabel: 'ቅጣት',
+  totalLabel: 'ጠቅላላ ቀሪ',
+  settledLabel: 'የተከፈለ',
+  obligationCountLabel: 'የግዴታ ብዛት',
+  settledObligationCountLabel: 'የተዘጉ ግዴታዎች',
+  expectedPrincipalLabel: 'የሚጠበቅ ዋና ገንዘብ',
+  expectedInterestLabel: 'የሚጠበቅ ወለድ',
+  expectedRepaymentLabel: 'የሚጠበቅ ክፍያ',
+  receivedLabel: 'የተቀበለ',
+  allocatedLabel: 'የተመደበ',
+  unappliedLabel: 'ያልተመደበ',
+  installmentNumberLabel: 'ተ.ቁ.',
+  dueDateLabel: 'የመክፈያ ቀን',
+  statusLabel: 'ሁኔታ',
+  expectedTotalLabel: 'የሚጠበቅ ጠቅላላ',
+  remainingLabel: 'ቀሪ',
+  walletLinkedOutstandingLabel: 'ከዋስትና ግዴታ ጋር የተገናኘ ቀሪ',
+  reconciledAtLabel: 'የተማረመበት ጊዜ',
+  reconcilerLabel: 'የማስታረቂያ አገልግሎት',
+  reconcilerVersionLabel: 'የማስታረቂያ ስሪት',
+  walletIdLabel: 'የዋስትና ቦርሳ መለያ',
+  loanIdLabel: 'የብድር መለያ',
+  activeInstallmentsLabel: 'ንቁ ክፍያዎች',
+  settledInstallmentsLabel: 'የተከፈሉ ክፍያዎች',
+  overdueInstallmentsLabel: 'ያለፈባቸው ክፍያዎች',
+  pendingInstallmentsLabel: 'በመጠባበቅ/በከፊል ያሉ',
+  supersededInstallmentsLabel: 'የተተኩ ክፍያዎች',
+  noInstallmentsLabel: 'ምንም የክፍያ መዝገብ የለም።',
+  noWalletLabel: 'ከዚህ ብድር ጋር የተገናኘ ቦርሳ የለም።',
+});

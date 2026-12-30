@@ -1023,6 +1023,11 @@ function goToStatement(): void {
   void router.push(`/loans/${loan.value.id}/statement`);
 }
 
+function goToReconciliation(): void {
+  if (loan.value === null) return;
+  void router.push(`/loans/${loan.value.id}/reconciliation`);
+}
+
 // -----------------------------------------------------------------------------
 // Status label and variant mapping
 // -----------------------------------------------------------------------------
@@ -1132,6 +1137,13 @@ function statusVariant(
           data-testid="loan-detail-view-statement-link"
           @click="goToStatement"
         >{{ labels.statementLinkLabel }}</BaseButton>
+
+        <BaseButton
+          type="button"
+          variant="secondary"
+          data-testid="loan-detail-view-reconciliation-link"
+          @click="goToReconciliation"
+        >{{ labels.reconciliationLinkLabel }}</BaseButton>
 
         <!--
           Record repayment. A mutation entry point. Gated by
