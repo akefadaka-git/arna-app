@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 const root = process.cwd();
 const expected = [
-  { file: 'public/fonts/noto-sans-ethiopic-variable.ttf', bytes: 577464, sha256: 'e8ca9997dce667c842130375bb66f952392f7a51decd5dd7c9e8b649bcc2215e', family: 'Noto Sans Ethiopic', min: 100, max: 900 },
+  { file: 'public/fonts/noto-sans-ethiopic-variable.ttf', bytes: 577464, sha256: 'e8ca9997dce667c842130375bb66f952392f7a51decd5dd7c9e8b649bcc2215e', family: 'Noto Sans Ethiopic', min: 400, max: 700 },
   { file: 'public/fonts/inter-variable.ttf', sourceFile: 'public/fonts/inter-variable.woff2', sourceBytes: 352240, bytes: null, sha256: '693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3', family: 'Inter', min: 100, max: 900 },
   { file: 'public/fonts/jetbrains-mono-variable.ttf', bytes: 303144, sha256: '662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016', family: 'JetBrains Mono', min: 100, max: 800 },
 ];

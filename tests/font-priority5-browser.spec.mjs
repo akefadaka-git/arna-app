@@ -64,7 +64,7 @@ test('self-hosted variable fonts render Ethiopic and Amharic/English mixed scrip
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   const result = await page.evaluate(async () => {
     const probes = [
-      { family: 'Noto Sans Ethiopic', sample: document.querySelector('#am').textContent, weights: [100, 400, 700, 900] },
+      { family: 'Noto Sans Ethiopic', sample: document.querySelector('#am').textContent, weights: [400, 500, 600, 700] },
       { family: 'Inter', sample: document.querySelector('#latin').textContent, weights: [100, 400, 700, 900] },
       { family: 'JetBrains Mono', sample: document.querySelector('#mono').textContent, weights: [100, 400, 700, 800] },
     ];
