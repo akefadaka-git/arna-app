@@ -1,4 +1,5 @@
-import { access, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { access, readFile, readdir } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
 
@@ -11,6 +12,58 @@ const builds = [
 ];
 const requiredApiOrigin = 'https://api.maalearna.com.et';
 const failures = [];
+
+async function listFiles(directory, prefix = '') {
+  const entries = await readdir(directory, { withFileTypes: true });
+  entries.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const files = [];
+  for (const entry of entries) {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await listFiles(absolute, relative));
+    else if (entry.isFile()) files.push(relative);
+    else throw new Error(`Unsupported non-file build output entry: ${absolute}`);
+  }
+  return files;
+}
+
+async function verifyReleaseProvenance(root, platform) {
+  const provenancePath = path.join(root, 'RELEASE_PROVENANCE.json');
+  const sumsPath = path.join(root, 'SHA256SUMS');
+  const provenance = JSON.parse(await readFile(provenancePath, 'utf8'));
+  if (provenance.schema_version !== '1.0.0'
+    || provenance.app_repository !== 'akefadaka-git/arna-app'
+    || provenance.api_repository !== 'akefadaka-git/arna-api'
+    || provenance.platform !== platform
+    || provenance.output_directory !== path.basename(root)
+    || !/^[0-9a-f]{40}$/.test(provenance.api_sha ?? '')
+    || (provenance.app_source_sha !== null && !/^[0-9a-f]{40}$/.test(provenance.app_source_sha ?? ''))
+    || provenance.axios_version !== '1.23.0'
+    || provenance.checksum_algorithm !== 'SHA-256'
+    || provenance.deterministic !== true) {
+    throw new Error(`${platform}: release provenance manifest has invalid or mismatched fields`);
+  }
+
+  const lines = (await readFile(sumsPath, 'utf8')).trimEnd().split('\n');
+  const records = lines.map(line => {
+    const match = /^([a-f0-9]{64})  (.+)$/.exec(line);
+    if (!match) throw new Error(`${platform}: malformed SHA256SUMS line: ${line}`);
+    return { digest: match[1], file: match[2] };
+  });
+  const expectedFiles = (await listFiles(root)).filter(file => file !== 'SHA256SUMS').sort();
+  const listedFiles = records.map(record => record.file);
+  if (JSON.stringify(listedFiles) !== JSON.stringify(expectedFiles)) {
+    throw new Error(`${platform}: SHA256SUMS file inventory does not match the output tree`);
+  }
+  for (const record of records) {
+    if (record.file.startsWith('/') || record.file.split('/').includes('..')) {
+      throw new Error(`${platform}: unsafe path in SHA256SUMS: ${record.file}`);
+    }
+    const actual = createHash('sha256').update(await readFile(path.join(root, record.file))).digest('hex');
+    if (actual !== record.digest) throw new Error(`${platform}: SHA-256 mismatch for ${record.file}`);
+  }
+  return records.length;
+}
 
 async function readable(file) {
   try {
@@ -28,6 +81,13 @@ for (const [name, outDir] of builds) {
   if (!(await readable(htmlPath))) {
     failures.push(`${name}: missing root entry point ${path.relative(process.cwd(), htmlPath)}`);
     continue;
+  }
+
+  try {
+    const checksumCount = await verifyReleaseProvenance(root, name);
+    console.log(`Verified ${name}: deterministic release provenance and ${checksumCount} SHA-256 entries`);
+  } catch (error) {
+    failures.push(error instanceof Error ? error.message : `${name}: release provenance verification failed`);
   }
 
   const html = await readFile(htmlPath, 'utf8');
