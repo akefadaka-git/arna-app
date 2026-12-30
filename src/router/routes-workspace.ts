@@ -613,14 +613,17 @@ export const routesWorkspace: RouteRecordRaw[] = [
         props: { labels: shareClassListViewLabels },
         meta: { permission: 'share_class.view' },
       },
+      // The API policy has three read paths: shareholder.view,
+      // directly linked individual + shareholder.view_own, and structural
+      // representative access for a legal entity. The representative path
+      // does not require a permission slug, so this detail route is
+      // authenticated but deliberately not client permission-gated.
+      // ShareholderController/ShareholderPolicy must authorize every fetch;
+      // unauthorized and cross-tenant IDs return no shareholder data.
       {
         path: 'shareholders/:id',
         name: 'shareholder-detail',
         component: () => import('./pages/ShareholderDetailRoute.vue'),
-        meta: {
-          permission: ['shareholder.view', 'shareholder.view_own'],
-          permissionMode: 'any',
-        },
       },
       {
         path: 'shareholders/:id/edit',

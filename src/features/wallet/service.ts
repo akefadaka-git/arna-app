@@ -383,7 +383,8 @@ import type {
  * the backend's show response does not carry them.
  *
  * The `statement` field is the wallet's ledger projection over the
- * period resolved by the fetcher (see its docblock, revision 1.0.3).
+ * resolved period, or null when the caller lacks the separate statement
+ * read permission and opts out of that request.
  */
 export interface WalletDetail {
   readonly wallet: Wallet;

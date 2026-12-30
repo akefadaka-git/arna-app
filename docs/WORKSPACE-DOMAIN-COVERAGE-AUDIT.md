@@ -42,9 +42,14 @@
 
 - Workspace list requires `shareholder.view`; it is not granted by `shareholder.view_own`.
 - Detail reads allow the API policy's three paths: `shareholder.view`, a directly linked individual plus `shareholder.view_own`, or structural representative access. The API policy also fails closed across tenant boundaries.
+- The id-addressed detail route is intentionally authenticated but has no client-side permission meta: the representative path has no permission slug. Every detail/holdings/certificate request remains API-authorized; the client must not replace the server policy with a narrower two-permission route gate.
 - Create/update and child writes remain distinct: `shareholder.create`, `shareholder.update`, `share_holding.entry`, `certificate.issue`, and `certificate.cancel`.
 - Workspace detail uses the id-addressed route and lets the API policy authorize the target. It does not replace that contract with the self-service `/me` identity endpoint.
 - Dividend statements are available in the API but are not silently added to the Workspace detail page; Portal scope requires a separate decision.
+
+## Cross-repository API pin discrepancy
+
+The exact-SHA pair artifacts produced by the current PR workflows (for example, role-matrix run `52779805961` and account-pair run `52779805910`) embed API SHA `073273b793808e69cdf7e4d56792645fb265155b`, not the Workspace audit pin `87adbca747f0fc72ebdac35f0b457333f062f550`. Those two API commits are **diverged** (175 commits ahead / 105 behind; merge base `10481421bfa5b63eb12b48da3bbb98b136233bac`). Therefore those pair artifacts are not evidence for the pinned API contract reviewed here. This change's route/policy audit uses the explicit `87adbca...` source snapshot; a separate exact-pair run against that pin is required before cross-repository integration acceptance.
 
 ## Browser and contract evidence
 

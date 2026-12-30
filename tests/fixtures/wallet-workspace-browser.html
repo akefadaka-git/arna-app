@@ -16,7 +16,8 @@ const router=createRouter({history:createMemoryHistory(),routes:[
 {path:'/wallets/:id',component:WalletDetailRoute},
 {path:'/wallets/:id/statement',component:WalletStatementView,props:{labels:walletStatementViewLabels}},
 ]});
-await router.push('/wallets/'+routeId); await router.isReady();
+const screen=new URLSearchParams(window.location.search).get('screen')||'detail';
+await router.push(screen==='statement'?'/wallets/'+routeId+'/statement':'/wallets/'+routeId); await router.isReady();
 const app=createApp({render:()=>h(RouterView)}); app.use(pinia); app.use(router); app.mount('#wallet-test-root');
 window.__walletWorkspaceRouter=router;
 </script></body></html>

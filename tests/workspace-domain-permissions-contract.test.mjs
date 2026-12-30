@@ -10,6 +10,7 @@ const walletView=read('src/features/wallet/WalletDetailView.vue');
 const walletService=read('src/features/wallet/service.ts');
 const shareholderList=read('src/features/shareholders/ShareholderListView/ShareholderListView.vue');
 const shareholderDetail=read('src/features/shareholders/ShareholderDetailView/ShareholderDetailView.vue');
+const walletStatement=read('src/features/wallet/WalletStatementView.vue');
 const audit=read('docs/WORKSPACE-DOMAIN-COVERAGE-AUDIT.md');
 test('Organization routes expose only the four API-backed independent capabilities',()=>{
  assert.match(routes,/permission:\s*\[\s*'organization\.unit\.view',\s*'organization\.unit\.manage',\s*'organization\.assignment\.view',\s*'organization\.assignment\.manage'/);
@@ -31,7 +32,10 @@ test('Wallet detail and statement retain distinct broad and own-only permission 
 });
 test('Shareholder list remains administrative; detail supports own-only but writes stay independent',()=>{
  assert.match(routes,/path:\s*'shareholders',[\s\S]*?permission:\s*'shareholder\.view'/);
- assert.match(routes,/path:\s*'shareholders\/:id',[\s\S]*?permission:\s*\['shareholder\.view',\s*'shareholder\.view_own'\],[\s\S]*?permissionMode:\s*'any'/);
+ const shareholderDetailRoute=routes.slice(routes.indexOf("path: 'shareholders/:id'"),routes.indexOf("path: 'shareholders/:id/edit'"));
+ assert.ok(shareholderDetailRoute.length>0);
+ assert.doesNotMatch(shareholderDetailRoute,/meta:\s*\{[\s\S]*?permission/);
+ assert.match(routes,/The API policy has three read paths/);
  assert.match(shareholderList,/shareholder\.update/);
  assert.match(shareholderDetail,/PermissionGate permission="shareholder\.update"/);
  assert.match(shareholderDetail,/PermissionGate permission="share_holding\.entry"/);
