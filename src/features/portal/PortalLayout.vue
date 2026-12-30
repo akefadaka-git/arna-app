@@ -278,12 +278,13 @@
 -->
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useRouter, RouterView } from 'vue-router';
 
 import AppShell from '@/layouts/AppShell';
 import { logout } from '@/features/auth/service';
 import { useLocaleStore } from '@/stores/locale';
+import { useTenantStore } from '@/stores/tenant';
 import { provideMyShareholder } from './useMyShareholder';
 
 import {
@@ -294,6 +295,7 @@ import {
 
 const router = useRouter();
 const localeStore = useLocaleStore();
+const tenantStore = useTenantStore();
 const userMenuItems = computed(() => getArnaUserMenuItems(localeStore.locale));
 const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
 
@@ -301,7 +303,13 @@ const shellLabels = computed(() => getArnaShellLabels(localeStore.locale));
  * Provide the identity state once for every portal page. Auto-loads on
  * creation; see useMyShareholder.ts.
  */
-provideMyShareholder();
+const shareholderIdentity = provideMyShareholder();
+
+// Re-resolve server-owned identity whenever the active tenant changes.
+// The keyed child route below discards any previously loaded tenant data.
+watch(() => tenantStore.effectiveTenantId, () => {
+  void shareholderIdentity.load();
+});
 
 // -----------------------------------------------------------------------------
 // Constants
@@ -391,7 +399,7 @@ async function onUserMenuSelect(payload: { id: string }): Promise<void> {
     :footer-version="footerVersion"
     @user-menu-select="onUserMenuSelect"
   >
-    <RouterView />
+    <RouterView :key="tenantStore.effectiveTenantId ?? 'default'" />
   </AppShell>
 </template>
 
