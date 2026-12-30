@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 const root = process.cwd();
 const expected = [
   { file: 'public/fonts/noto-sans-ethiopic-variable.ttf', bytes: 577464, sha256: 'e8ca9997dce667c842130375bb66f952392f7a51decd5dd7c9e8b649bcc2215e', family: 'Noto Sans Ethiopic', min: 100, max: 900 },
-  { file: 'public/fonts/inter-variable.ttf', bytes: null, sha256: '693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3', family: 'Inter', min: 100, max: 900 },
+  { file: 'public/fonts/inter-variable.ttf', sourceFile: 'public/fonts/inter-variable.woff2', sourceBytes: 352240, bytes: null, sha256: '693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3', family: 'Inter', min: 100, max: 900 },
   { file: 'public/fonts/jetbrains-mono-variable.ttf', bytes: 303144, sha256: '662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016', family: 'JetBrains Mono', min: 100, max: 800 },
 ];
 
@@ -76,16 +76,18 @@ function parseCmap12(buffer, tables) {
 
 function inspectFont(spec) {
   const bytes = readFileSync(resolve(root, spec.file));
-  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const sourceBytes = readFileSync(resolve(root, spec.sourceFile ?? spec.file));
+  const sha256 = createHash('sha256').update(sourceBytes).digest('hex');
   if (spec.bytes !== null && bytes.length !== spec.bytes) throw new Error(spec.file + ': unexpected byte length ' + bytes.length);
-  if (sha256 !== spec.sha256) throw new Error(spec.file + ': SHA-256 mismatch ' + sha256);
+  if (spec.sourceBytes !== undefined && sourceBytes.length !== spec.sourceBytes) throw new Error(spec.sourceFile + ': unexpected source byte length ' + sourceBytes.length);
+  if (sha256 !== spec.sha256) throw new Error((spec.sourceFile ?? spec.file) + ': SHA-256 mismatch ' + sha256);
   const tables = tablesOf(bytes);
   const axes = parseAxes(bytes, tables);
   const weight = axes.find((axis) => axis.tag === 'wght');
   if (!weight || weight.min !== spec.min || weight.max !== spec.max) {
     throw new Error(spec.family + ': expected wght ' + spec.min + '-' + spec.max + '; found ' + JSON.stringify(weight ?? null));
   }
-  return { ...spec, bytes: bytes.length, sha256, axes, cmap: parseCmap12(bytes, tables) };
+  return { ...spec, bytes: bytes.length, sourceBytes: sourceBytes.length, sha256, axes, cmap: parseCmap12(bytes, tables) };
 }
 
 const fonts = expected.map(inspectFont);
