@@ -114,3 +114,37 @@ test('workforce contract preserves provenance, locale, and responsive aggregate 
   assert.match(labels, /workforceTitle: 'የሰው ኃይል'/);
   assert.match(labels, /workforceTitle: 'Workforce'/);
 });
+
+
+test('Executive Overview uses reusable responsive metric widgets and exposes source provenance', async () => {
+  const view = await read('../src/features/executive-overview/ExecutiveOverviewView.vue');
+  const labels = await read('../src/features/executive-overview/labels.ts');
+  assert.match(view, /import \{ MetricWidget \} from '@\/components\/visual'/);
+  assert.match(view, /<MetricWidget/);
+  assert.match(view, /variant="raised"/);
+  assert.match(view, /data-testid="executive-overview-finance-metrics"/);
+  assert.match(view, /data-testid="executive-overview-workforce-card"/);
+  assert.match(view, /overview\.contract_version/);
+  assert.match(view, /widget\.source\.calculation_version/);
+  assert.match(view, /new Intl\.NumberFormat/);
+  assert.match(view, /min\(100%, 360px\)/);
+  assert.match(view, /min\(100%, 180px\)/);
+  assert.match(view, /labels\.metricsRegionLabel/);
+  assert.match(labels, /metricsRegionLabel: 'የተፈቀዱ መለኪያዎች'/);
+  assert.match(labels, /metricsRegionLabel: 'Authorized metrics'/);
+  assert.match(labels, /completeDataMessage/);
+  assert.match(labels, /sourceVersionLabel/);
+  assert.doesNotMatch(view, /ChartPanel/);
+});
+
+test('Executive Overview API pair pins the current immutable API contract and authorization boundary', async () => {
+  const pair = JSON.parse(await read('../docs/dashboard/ARNA-EXECUTIVE-OVERVIEW-A1-APP-API-PAIR.json'));
+  assert.equal(pair.api.repository, 'akefadaka-git/arna-api');
+  assert.equal(pair.api.sha, '87adbca747f0fc72ebdac35f0b457333f062f550');
+  assert.equal(pair.endpoint.method, 'GET');
+  assert.equal(pair.endpoint.path, '/api/dashboard/v1/overview');
+  assert.equal(pair.authorization.tenant_scoped, true);
+  assert.deepEqual(pair.authorization.audience_roles, ['ceo', 'president', 'finance_manager']);
+  assert.equal(pair.data_integrity.synthetic_values, false);
+  assert.equal(pair.data_integrity.client_aggregation, false);
+});
