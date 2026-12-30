@@ -45,11 +45,11 @@ test.describe('ARNA People directory browser acceptance', () => {
     const captured = await installPeopleApi(page);
     await mountPeople(page);
     await expect(page.getByRole('heading', { name: 'People directory' })).toBeVisible();
-    await expect(page.getByText('Ada Abebe')).toBeVisible();
-    await expect(page.getByText('Bekele Ghebre')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ada Abebe' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bekele Ghebre' })).toBeVisible();
     await page.getByRole('searchbox').fill('Bekele');
-    await expect(page.getByText('Bekele Ghebre')).toBeVisible();
-    await expect(page.getByText('Ada Abebe')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Bekele Ghebre' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ada Abebe' })).toHaveCount(0);
     await page.getByRole('button', { name: 'View details' }).click();
     await expect.poll(() => page.evaluate(() => window.__peopleBrowserHarness.router.currentRoute.value.name)).toBe('people-profile');
     await expect(page.getByTestId('people-profile-stub')).toBeVisible();
