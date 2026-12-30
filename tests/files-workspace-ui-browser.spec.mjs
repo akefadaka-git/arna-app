@@ -37,6 +37,17 @@ async function instrumentMenuSelection(menu, actionKey) {
     window.__filesMenuEmits = [];
     window.__filesDomClicks = [];
     window.__filesVueClickHandlerCalls = [];
+    window.__filesPointerEvents = [];
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      document.addEventListener(type, event => {
+        window.__filesPointerEvents.push({
+          type,
+          targetTag: event.target?.tagName ?? null,
+          targetKey: event.target?.closest?.('[data-key]')?.getAttribute('data-key') ?? null,
+          rootContainsTarget: el.contains(event.target)
+        });
+      }, true);
+    }
     const originalSelect = props.onSelect;
     const wrappedSelect = (...args) => {
       window.__filesMenuEvents.push({ event: 'select', args });
@@ -83,7 +94,11 @@ async function instrumentMenuSelection(menu, actionKey) {
       clickInvokerWrapped,
       invokerKeys: invokers ? Object.keys(invokers) : [],
       componentName: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
-      parentListenerType: typeof originalSelect
+      parentListenerType: typeof originalSelect,
+      rootContainsItem: el.contains(item),
+      itemConnected: item.isConnected,
+      itemRect: (() => { const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })(),
+      pointerEvents: getComputedStyle(item).pointerEvents
     };
   }, actionKey);
 }
@@ -107,6 +122,8 @@ async function readMenuDiagnostics(page) {
       domClicks: window.__filesDomClicks ?? [],
       vueClickHandlerCalls: window.__filesVueClickHandlerCalls ?? [],
       menuItemProbe: window.__filesMenuItemProbe ?? null,
+      pointerEvents: window.__filesPointerEvents ?? [],
+      menuOpen: document.querySelector('[data-testid="dropdown-menu-root"]')?.getAttribute('data-open') ?? null,
       componentChain: chain
     };
   });
