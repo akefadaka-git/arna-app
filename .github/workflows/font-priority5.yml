@@ -1,0 +1,115 @@
+name: ARNA Font Priority 5 Acceptance
+
+on:
+  push:
+    branches: ["feat/appshell-10-10-a3"]
+    paths:
+      - "public/fonts/**"
+      - "src/styles/tokens.css"
+      - "tests/font-priority5-browser.spec.mjs"
+      - "scripts/verify-font-priority5.mjs"
+      - ".github/workflows/font-priority5.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "public/fonts/**"
+      - "src/styles/tokens.css"
+      - "tests/font-priority5-browser.spec.mjs"
+      - "scripts/verify-font-priority5.mjs"
+      - ".github/workflows/font-priority5.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arna-font-priority5-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  font-metadata-and-glyph-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert exact checked-out SHA
+        shell: bash
+        env:
+          EXPECTED_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          echo "Verified source SHA: $EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install WOFF2 decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y woff2
+      - name: Decode Inter WOFF2 for OpenType metadata inspection
+        run: |
+          woff2_decompress public/fonts/inter-variable.woff2
+          test -s public/fonts/inter-variable.ttf
+      - name: Audit font hashes, variable axes and exhaustive Ethiopic cmap coverage
+        env:
+          GITHUB_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/verify-font-priority5.mjs
+      - name: Upload inspectable font metadata and glyph report
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-font-priority5-metadata-\${{ github.event.pull_request.head.sha || github.sha }}
+          path: artifacts/font-priority5/font-metadata.json
+          if-no-files-found: error
+          retention-days: 30
+
+  cross-platform-browser-rendering:
+    name: \${{ matrix.os }} / \${{ matrix.browser }}
+    runs-on: \${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Checkout exact source SHA
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert exact checked-out SHA
+        shell: bash
+        env:
+          EXPECTED_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          echo "Verified source SHA: $EXPECTED_SHA"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install browser engine and system dependencies
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps \${{ matrix.browser }}
+      - name: Install browser engine
+        if: runner.os != 'Linux'
+        run: npx playwright install \${{ matrix.browser }}
+      - name: Verify actual Amharic and mixed-script rendering plus offline font cache
+        run: npx playwright test tests/font-priority5-browser.spec.mjs --browser=\${{ matrix.browser }}
+      - name: Upload rendered cross-platform evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-font-priority5-\${{ matrix.os }}-\${{ matrix.browser }}-\${{ github.event.pull_request.head.sha || github.sha }}
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 30
