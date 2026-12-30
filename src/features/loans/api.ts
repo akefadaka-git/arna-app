@@ -840,19 +840,76 @@ export interface LoanStatementTotals {
  * is `is_balanced` — the SINGLE authoritative boolean derived from the
  * aggregate invariant check.
  */
+export interface LoanReconciliationProjected {
+  readonly outstanding_principal: string;
+  readonly outstanding_interest: string;
+  readonly outstanding_penalty: string;
+  readonly settled_amount: string;
+  readonly outstanding_total: string;
+}
+export interface LoanReconciliationWalletLinked {
+  readonly wallet_id: number | null;
+  readonly obligation_count: number;
+  readonly settled_obligation_count: number;
+  readonly outstanding_principal: string;
+  readonly outstanding_interest: string;
+  readonly outstanding_penalty: string;
+  readonly outstanding_total: string;
+}
+export interface LoanReconciliationContractual {
+  readonly total_expected_principal: string;
+  readonly total_expected_interest: string;
+  readonly total_expected_repayment: string;
+  readonly active_installment_count: number;
+  readonly settled_installment_count: number;
+  readonly overdue_installment_count: number;
+  readonly pending_or_partial_installment_count: number;
+  readonly superseded_installment_count: number;
+}
+export interface LoanReconciliationWalletPayments {
+  readonly payment_count: number;
+  readonly total_received: string;
+  readonly total_allocated: string;
+  readonly total_unapplied: string;
+}
+export interface LoanReconciliationInstallment {
+  readonly installment_id: number;
+  readonly installment_number: number;
+  readonly due_date: string;
+  readonly status: LoanInstallmentStatus;
+  readonly expected_principal: string;
+  readonly expected_interest: string;
+  readonly expected_total: string;
+  readonly settled_amount: string;
+  readonly remaining_total: string;
+  readonly wallet_interest_outstanding: string | null;
+  readonly wallet_penalty_outstanding: string | null;
+  readonly wallet_linked_outstanding: string;
+}
+export interface LoanReconciliationDivergence {
+  readonly principal: string;
+  readonly interest: string;
+  readonly penalty: string;
+  readonly total: string;
+}
+export interface LoanReconciliationProvenance {
+  readonly wallet_id: number | null;
+  readonly reconciler: string;
+  readonly reconciler_version: string;
+}
 export interface LoanReconciliation {
   readonly loan_id: number;
   readonly currency: string | null;
   readonly status: LoanStatus | null;
-  readonly reconciled_at: string | null;
-  readonly loan_projected: Record<string, unknown>;
-  readonly wallet_linked: Record<string, unknown>;
-  readonly contractual: Record<string, unknown>;
-  readonly wallet_payments: Record<string, unknown>;
-  readonly per_installment: readonly Record<string, unknown>[];
-  readonly divergence: Record<string, unknown>;
+  readonly reconciled_at: string;
+  readonly contractual: LoanReconciliationContractual;
+  readonly loan_projected: LoanReconciliationProjected;
+  readonly wallet_linked: LoanReconciliationWalletLinked;
+  readonly wallet_payments: LoanReconciliationWalletPayments;
+  readonly per_installment: readonly LoanReconciliationInstallment[];
+  readonly divergence: LoanReconciliationDivergence;
   readonly is_balanced: boolean;
-  readonly provenance: Record<string, unknown>;
+  readonly provenance: LoanReconciliationProvenance;
 }
 
 // =============================================================================

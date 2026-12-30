@@ -3,7 +3,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLocaleStore } from '@/stores/locale';
 import type { TaskPriority, TaskRecord, TaskScope, TaskStatus } from './api';
-import { createTask, listTasks, updateTask } from './api';
+import { addTaskDependency, assignTask, createTask, getTask, listTasks, removeTaskDependency, updateTask } from './api';
 import type { CreateTaskPayload } from './api';
 import type { TaskWorkspaceLabels } from './labels';
 import { taskWorkspaceEnglishLabels } from './labels';
@@ -39,6 +39,20 @@ const progressDrafts = reactive<Record<string, number>>({});
 const canCreate = computed(() => auth.permissions.includes('task.create'));
 const canUpdate = computed(() => auth.permissions.includes('task.update'));
 const canAssign = computed(() => auth.permissions.includes('task.assign'));
+const selectedTask = ref<TaskRecord | null>(null);
+const selectedAssigneeId = ref('');
+const selectedDependencyId = ref('');
+const detailSaving = ref(false);
+const actionLabels = computed(() => locale.locale === 'en' ? {
+ manage:'Manage assignment & dependencies', close:'Close task details', assign:'Assignee user ID',
+ saveAssignment:'Save assignment', prerequisite:'Prerequisite task', add:'Add prerequisite',
+ dependencies:'Prerequisites', remove:'Remove', none:'No prerequisites recorded.', choose:'Choose a visible task',
+} : {
+ manage:'ክፍፍልና ቅድመ ሁኔታዎችን ያስተዳድሩ', close:'ዝርዝሩን ዝጋ', assign:'የተመደበለት ተጠቃሚ መለያ',
+ saveAssignment:'ክፍፍሉን አስቀምጥ', prerequisite:'ቅድመ ተግባር', add:'ቅድመ ተግባር ጨምር',
+ dependencies:'ቅድመ ተግባራት', remove:'አስወግድ', none:'ምንም ቅድመ ተግባር የለም።', choose:'የሚታይ ተግባር ይምረጡ',
+});
+const dependencyCandidates = computed(() => tasks.value.filter(item => selectedTask.value && item.id !== selectedTask.value.id && !(selectedTask.value.dependencies ?? []).some(dep => dep.id === item.id)));
 
 const statusOptions = computed(() => [
   { value: 'todo', label: labels.value.statusTodo },
@@ -198,6 +212,35 @@ async function saveTaskUpdate(task: TaskRecord, change: { status?: TaskStatus; p
   }
 }
 
+async function openTaskDetails(task: TaskRecord): Promise<void> {
+ if (selectedTask.value?.id === task.id) { selectedTask.value = null; return; }
+ error.value = '';
+ try { selectedTask.value = await getTask(task.id); selectedAssigneeId.value = String(selectedTask.value.assigned_to_user_id ?? ''); selectedDependencyId.value = ''; }
+ catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause); }
+}
+async function saveAssignment(): Promise<void> {
+ if (!selectedTask.value || !canAssign.value || detailSaving.value) return;
+ const assignee = Number(selectedAssigneeId.value);
+ if (!Number.isSafeInteger(assignee) || assignee < 1) { error.value = labels.value.corporateAssignmentHint; return; }
+ detailSaving.value = true;
+ try { selectedTask.value = await assignTask(selectedTask.value.id, { version: selectedTask.value.version, assigned_to_user_id: assignee }); notice.value = labels.value.saved; await load(currentPage.value); }
+ catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause); }
+ finally { detailSaving.value = false; }
+}
+async function addDependency(): Promise<void> {
+ if (!selectedTask.value || !selectedDependencyId.value || detailSaving.value) return;
+ detailSaving.value = true;
+ try { selectedTask.value = await addTaskDependency(selectedTask.value.id, { version: selectedTask.value.version, depends_on_task_id: selectedDependencyId.value }); selectedDependencyId.value = ''; notice.value = labels.value.saved; }
+ catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause); }
+ finally { detailSaving.value = false; }
+}
+async function removeDependency(dependencyId: string): Promise<void> {
+ if (!selectedTask.value || detailSaving.value) return;
+ detailSaving.value = true;
+ try { selectedTask.value = await removeTaskDependency(selectedTask.value.id, dependencyId, selectedTask.value.version); notice.value = labels.value.saved; }
+ catch (cause) { error.value = cause instanceof Error ? cause.message : String(cause); }
+ finally { detailSaving.value = false; }
+}
 function priorityClass(value: TaskPriority): string {
   return `task-workspace__priority--${value}`;
 }
@@ -322,9 +365,26 @@ onMounted(() => {
           <p v-else class="task-workspace__read-only">{{ task.progress_percent }}% · {{ statusLabel(task.status) }}</p>
         </div>
         <footer class="task-workspace__card-footer">
-          <span>{{ labels.assignee }}: #{{ task.assigned_to_user_id ?? '—' }}</span>
-          <span>{{ labels.creator }}: #{{ task.created_by }}</span>
+          <span>{{ labels.assignee }}: #{{ task.assigned_to_user_id ?? '—' }}</span><span>{{ labels.creator }}: #{{ task.created_by }}</span>
+          <button v-if="canManage(task)" class="task-workspace__secondary" type="button" :data-testid="`task-manage-${task.id}`" @click="openTaskDetails(task)">{{ selectedTask?.id === task.id ? actionLabels.close : actionLabels.manage }}</button>
         </footer>
+        <section v-if="selectedTask?.id === task.id" class="task-workspace__task-details">
+          <form v-if="canAssign" class="task-workspace__inline-form" @submit.prevent="saveAssignment">
+            <label class="task-workspace__field"><span>{{ actionLabels.assign }}</span><input v-model="selectedAssigneeId" inputmode="numeric" required /></label>
+            <button class="task-workspace__secondary" type="submit" :disabled="detailSaving">{{ actionLabels.saveAssignment }}</button>
+          </form>
+          <h3>{{ actionLabels.dependencies }}</h3>
+          <ul v-if="(selectedTask.dependencies ?? []).length">
+            <li v-for="dependency in selectedTask.dependencies" :key="dependency.id">{{ dependency.title }} · {{ statusLabel(dependency.status) }}
+              <button class="task-workspace__secondary" type="button" :disabled="detailSaving" :data-testid="`task-remove-dependency-${dependency.id}`" @click="removeDependency(dependency.id)">{{ actionLabels.remove }}</button>
+            </li>
+          </ul><p v-else>{{ actionLabels.none }}</p>
+          <form class="task-workspace__inline-form" @submit.prevent="addDependency">
+            <label class="task-workspace__field"><span>{{ actionLabels.prerequisite }}</span><select v-model="selectedDependencyId" required><option value="">{{ actionLabels.choose }}</option><option v-for="candidate in dependencyCandidates" :key="candidate.id" :value="candidate.id">{{ candidate.title }}</option></select></label>
+            <button class="task-workspace__secondary" type="submit" :disabled="detailSaving || !selectedDependencyId">{{ actionLabels.add }}</button>
+          </form>
+          <p class="task-workspace__hint">Prerequisite choices are limited to tasks on this visible page. Tenant visibility, cycles and lifecycle remain server-validated.</p>
+        </section>
       </article>
     </section>
 
@@ -480,6 +540,11 @@ onMounted(() => {
   display: grid;
   gap: var(--arna-space-3);
 }
+.task-workspace__task-details { display:grid; gap:var(--arna-space-3); padding-top:var(--arna-space-3); border-top:1px solid var(--arna-color-border-default); }
+.task-workspace__inline-form { display:flex; align-items:end; gap:var(--arna-space-3); flex-wrap:wrap; }
+.task-workspace__inline-form .task-workspace__field { min-width:12rem; }
+.task-workspace__task-details ul { display:grid; gap:var(--arna-space-2); padding-inline-start:var(--arna-space-5); }
+.task-workspace__task-details li { display:flex; gap:var(--arna-space-2); align-items:center; flex-wrap:wrap; }
 .task-workspace__card {
   display: flex;
   flex-direction: column;

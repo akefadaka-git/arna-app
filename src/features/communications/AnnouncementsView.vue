@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import {
   approveAnnouncement,
   createAnnouncement,
@@ -9,6 +10,10 @@ import {
   type Announcement,
 } from './api';
 
+const auth = useAuthStore();
+const canManage = computed(() => auth.hasPermission('announcement.manage'));
+const canApprove = computed(() => auth.hasPermission('announcement.approve'));
+const canPublish = computed(() => auth.hasPermission('announcement.publish'));
 const items = ref<readonly Announcement[]>([]);
 const loading = ref(false);
 const saving = ref(false);
@@ -116,13 +121,13 @@ onMounted(() => { void load(); });
         <h1>ማስታወቂያዎች <span>Announcements</span></h1>
         <p class="intro">የድርጅቱ ይፋዊ ማሳወቂያዎች፣ መመሪያዎች እና የውስጥ ግንኙነቶች።</p>
       </div>
-      <button class="primary" type="button" @click="showComposer = !showComposer">＋ አዲስ ማስታወቂያ</button>
+      <button v-if="canManage" class="primary" type="button" @click="showComposer = !showComposer">＋ አዲስ ማስታወቂያ</button>
     </header>
 
     <p v-if="error" class="notice error" role="alert">{{ error }}</p>
     <p v-if="success" class="notice success" role="status">{{ success }}</p>
 
-    <section v-if="showComposer" class="composer">
+    <section v-if="showComposer && canManage" class="composer">
       <div class="section-heading">
         <div><h2>አዲስ ማስታወቂያ ይፍጠሩ</h2><p>New announcement · Saved as draft</p></div>
         <button class="quiet" type="button" @click="showComposer = false">✕</button>
@@ -152,9 +157,9 @@ onMounted(() => { void load(); });
         <h3>{{ titleOf(item) }}</h3>
         <p class="body-preview">{{ item.content }}</p>
         <div class="card-bottom"><small>{{ item.reference || item.id.slice(0, 8) }}</small><div class="actions">
-          <button v-if="item.status === 'draft'" class="quiet" type="button" @click="transition('submit', item)">Submit for approval</button>
-          <button v-if="item.status === 'pending_approval'" class="quiet" type="button" @click="transition('approve', item)">Approve</button>
-          <button v-if="item.status === 'approved'" class="primary small" type="button" @click="transition('publish', item)">Publish internally</button>
+          <button v-if="item.status === 'draft' && canManage" class="quiet" type="button" @click="transition('submit', item)">Submit for approval</button>
+          <button v-if="item.status === 'pending_approval' && canApprove" class="quiet" type="button" @click="transition('approve', item)">Approve</button>
+          <button v-if="item.status === 'approved' && canPublish" class="primary small" type="button" @click="transition('publish', item)">Publish internally</button>
         </div></div>
       </article>
     </section>

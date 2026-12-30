@@ -79,7 +79,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Verify notification route, tenant and locale security contracts
         run: npm run test:notifications-locale-contract
-      - name: Verify Communications Hub role routes and conversation client contracts
+      - name: Verify Communications inbox and announcement API contracts
         run: npm run test:communications-hub-contract
       - name: Verify shared Amharic and English localization foundation
         run: npm run test:localization-foundation-contract
@@ -152,6 +152,10 @@ jobs:
       - name: Verify authenticated platform links and public navigation boundary
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:platform-access-links-contract
+      - name: Verify Organization Units and Assignments API contracts, pagination and permissions
+        run: npm run test:organization-management-contract
+      - name: Verify Organization, Wallet and Shareholder permission contracts
+        run: npm run test:workspace-domain-permissions-contract
       - name: Verify launcher search, category filtering and empty states
         if: github.event_name != 'push' || github.ref == 'refs/heads/main'
         run: npm run test:launcher-grid-enhancement
@@ -159,6 +163,8 @@ jobs:
         run: npm run test:calendar-workspace-contract
       - name: Verify D08 Task workspace route, API ownership and RBAC contracts
         run: npm run test:task-workspace-contract
+      - name: Verify Loan reconciliation API, route, detail navigation and read-only contract
+        run: npm run test:loan-reconciliation-contract
       - name: Verify shared appointment booking route, E.C. and Governance boundary contracts
         run: npm run test:appointment-workspace-contract
       - name: Verify Executive Overview route and audience contract
@@ -234,6 +240,34 @@ jobs:
             sudo grep -rl "packages.microsoft.com" /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
           fi
           npx playwright install --with-deps chromium
+      - name: Verify People and Communications domain screens in isolated Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4184 npm run dev -- --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/people-communications-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4184/tests/fixtures/people-workspace-browser.html >/dev/null && curl --fail --silent http://127.0.0.1:4184/tests/fixtures/communications-workspace-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4184/tests/fixtures/people-workspace-browser.html >/dev/null
+          curl --fail --silent http://127.0.0.1:4184/tests/fixtures/communications-workspace-browser.html >/dev/null
+          PEOPLE_STATUS=0
+          COMMUNICATIONS_STATUS=0
+          PEOPLE_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:people-browser || PEOPLE_STATUS=$?
+          COMMUNICATIONS_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:communications-hub-browser || COMMUNICATIONS_STATUS=$?
+          if [[ "$PEOPLE_STATUS" -ne 0 || "$COMMUNICATIONS_STATUS" -ne 0 ]]; then exit 1; fi
+      - name: Upload People and Communications browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: people-communications-browser-${{ github.sha }}
+          path: |
+            test-results/
+            ${{ runner.temp }}/people-communications-vite.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify self-hosted bilingual fonts in Chromium
         shell: bash
         run: |
@@ -351,6 +385,48 @@ jobs:
           curl --fail --silent http://127.0.0.1:4178/tests/fixtures/task-workspace-browser.html >/dev/null
           TASK_WORKSPACE_APP_URL=http://127.0.0.1:4178/ npm run test:task-workspace-browser
 
+      - name: Verify Loan reconciliation report and API read-only behavior in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4185 npx vite --mode workspace --host 127.0.0.1 --port 4185 --strictPort > "$RUNNER_TEMP/loan-reconciliation-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4185/tests/fixtures/loan-reconciliation-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4185/tests/fixtures/loan-reconciliation-browser.html >/dev/null
+          LOAN_RECONCILIATION_APP_URL=http://127.0.0.1:4185/ npm run test:loan-reconciliation-browser
+      - name: Verify Organization, Wallet and Shareholder permission boundaries in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4186 npx vite --mode workspace --host 127.0.0.1 --port 4186 --strictPort > "$RUNNER_TEMP/workspace-domains-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4186/tests/fixtures/organization-management-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4186/tests/fixtures/organization-management-browser.html >/dev/null
+          ORGANIZATION_STATUS=0
+          ORGANIZATION_WORKSPACE_APP_URL=http://127.0.0.1:4186/ npm run test:organization-management-browser || ORGANIZATION_STATUS=$?
+          WALLET_STATUS=0
+          WALLET_WORKSPACE_APP_URL=http://127.0.0.1:4186/ npm run test:wallet-workspace-browser || WALLET_STATUS=$?
+          SHAREHOLDER_STATUS=0
+          SHAREHOLDER_WORKSPACE_APP_URL=http://127.0.0.1:4186/ npm run test:shareholder-workspace-browser || SHAREHOLDER_STATUS=$?
+          if (( ORGANIZATION_STATUS != 0 || WALLET_STATUS != 0 || SHAREHOLDER_STATUS != 0 )); then
+            echo "Workspace browser acceptance failed: organization=$ORGANIZATION_STATUS wallet=$WALLET_STATUS shareholder=$SHAREHOLDER_STATUS"
+            exit 1
+          fi
+      - name: Upload Workspace domain browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arna-workspace-domains-browser-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: warn
       - name: Verify shared appointment booking and accessibility in Chromium
         shell: bash
         run: |

@@ -104,7 +104,15 @@
     "test:admin-identity-access-contract": "node --test tests/admin-identity-access-contract.test.mjs",
     "test:communications-hub-contract": "node --test tests/communications-hub-contract.test.mjs",
     "test:integration:ui": "npm run test:admin-identity-access-contract && npm run test:communications-hub-contract",
-    "test:shareholder-lifecycle-contract": "node --test tests/shareholder-lifecycle-contract.test.mjs"
+    "test:shareholder-lifecycle-contract": "node --test tests/shareholder-lifecycle-contract.test.mjs",
+    "test:workspace-domain-permissions-contract": "node --test tests/workspace-domain-permissions-contract.test.mjs",
+    "test:people-browser": "playwright test tests/people-workspace-browser.spec.mjs",
+    "test:communications-hub-browser": "playwright test tests/communications-hub-browser.spec.mjs",
+    "test:loan-reconciliation-contract": "node --test tests/loan-reconciliation-contract.test.mjs",
+    "test:loan-reconciliation-browser": "playwright test tests/loan-reconciliation-browser.spec.mjs",
+    "test:organization-management-browser": "playwright test tests/organization-management-browser.spec.mjs",
+    "test:wallet-workspace-browser": "playwright test tests/wallet-workspace-browser.spec.mjs",
+    "test:shareholder-workspace-browser": "playwright test tests/shareholder-workspace-browser.spec.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",
