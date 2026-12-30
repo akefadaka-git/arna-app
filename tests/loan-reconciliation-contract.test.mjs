@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [api, routes, detail, view, service] = await Promise.all([
+const [api, routes, detail, view, service, labels] = await Promise.all([
   readFile(new URL('../src/features/loans/api.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/routes-workspace.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/loans/LoanDetailView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/loans/LoanReconciliationView.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/loans/service.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/features/loans/labels.ts', import.meta.url), 'utf8'),
 ]);
 
 test('reconciliation endpoint and route use the pinned read-only API contract and loan-view permissions', () => {
@@ -30,6 +31,10 @@ test('view renders the report without recalculating or substituting the wallet-w
   assert.match(view, /report\.wallet_linked\.outstanding_total/);
   assert.match(view, /report\.loan_projected\.outstanding_total/);
   assert.match(view, /report\.per_installment/);
+  assert.match(view, /loanStatusLabel\(report\.status\)/);
+  assert.match(view, /installmentStatusLabel\(item\.status\)/);
+  assert.match(view, /formatReportDate\(report\.reconciled_at\)/);
+  assert.match(labels, /notFoundTitle: 'ብድሩ አልተገኘም'/);
   assert.match(view, /report\.provenance\.reconciler_version/);
   assert.match(view, /formatAmount\(value, currency\.value\)/);
   assert.doesNotMatch(view, /current_balance|parseFloat|Number\(value\)/);

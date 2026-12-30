@@ -159,6 +159,8 @@ jobs:
         run: npm run test:calendar-workspace-contract
       - name: Verify D08 Task workspace route, API ownership and RBAC contracts
         run: npm run test:task-workspace-contract
+      - name: Verify Loan reconciliation API, route, detail navigation and read-only contract
+        run: npm run test:loan-reconciliation-contract
       - name: Verify shared appointment booking route, E.C. and Governance boundary contracts
         run: npm run test:appointment-workspace-contract
       - name: Verify Executive Overview route and audience contract
@@ -322,6 +324,19 @@ jobs:
           curl --fail --silent http://127.0.0.1:4178/tests/fixtures/task-workspace-browser.html >/dev/null
           TASK_WORKSPACE_APP_URL=http://127.0.0.1:4178/ npm run test:task-workspace-browser
 
+      - name: Verify Loan reconciliation report and API read-only behavior in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4185 npx vite --mode workspace --host 127.0.0.1 --port 4185 --strictPort > "$RUNNER_TEMP/loan-reconciliation-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4185/tests/fixtures/loan-reconciliation-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4185/tests/fixtures/loan-reconciliation-browser.html >/dev/null
+          LOAN_RECONCILIATION_APP_URL=http://127.0.0.1:4185/ npm run test:loan-reconciliation-browser
       - name: Verify shared appointment booking and accessibility in Chromium
         shell: bash
         run: |

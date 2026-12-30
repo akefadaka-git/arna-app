@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const baseUrl = process.env.LOAN_RECONCILIATION_APP_URL ?? 'http://127.0.0.1:4178/';
@@ -28,4 +29,23 @@ test('renders the pinned reconciliation contract without numeric coercion or wal
   await expect(page.getByTestId('loan-reconciliation-view-provenance')).toContainText('LoanReconciliationService');
   expect(requestedUrl).toContain('/api/loans/42/reconciliation');
   expect(report.wallet_linked).not.toHaveProperty('current_balance');
+  const accessibility = await new AxeBuilder({ page }).analyze();
+  expect(accessibility.violations).toEqual([]);
+});
+
+test('uses the server verdict when the report is divergent', async ({ page }) => {
+  await page.route('**/api/loans/42/reconciliation', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ...report, is_balanced: false, divergence: { ...report.divergence, total: '25.0000' } } }) });
+  });
+  await page.goto(new URL('/tests/fixtures/loan-reconciliation-browser.html', baseUrl).toString());
+  await expect(page.getByTestId('loan-reconciliation-view-verdict')).toContainText('የሂሳብ ልዩነት ተገኝቷል');
+});
+
+test('invalid route id is not-found and performs no reconciliation request', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/loans/**/reconciliation', async (route) => { requests += 1; await route.fulfill({ status: 500, body: '{}' }); });
+  await page.goto(new URL('/tests/fixtures/loan-reconciliation-browser.html', baseUrl).toString());
+  await page.evaluate(() => window.__loanReconciliationRouter.push('/loans/not-a-number/reconciliation'));
+  await expect(page.getByTestId('loan-reconciliation-view-not-found')).toBeVisible();
+  expect(requests).toBe(0);
 });

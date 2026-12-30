@@ -1283,6 +1283,13 @@ export interface LoanReconciliationViewLabels extends LoanSharedLabels {
   readonly pageTitle: string;
   readonly pageDescription: string;
   readonly backToLoanLabel: string;
+  readonly notFoundTitle: string;
+  readonly notFoundDescription: string;
+  readonly installmentStatusPending: string;
+  readonly installmentStatusPartial: string;
+  readonly installmentStatusSettled: string;
+  readonly installmentStatusOverdue: string;
+  readonly installmentStatusSuperseded: string;
   readonly balancedLabel: string;
   readonly divergentLabel: string;
   readonly loanProjectedTitle: string;
@@ -1329,6 +1336,13 @@ export const loanReconciliationViewLabels: LoanReconciliationViewLabels = create
   pageTitle: 'የብድር ማስታረቅ',
   pageDescription: 'በብድሩ የተመዘገበ ቀሪ ሂሳብና በብድሩ የተገናኙ የዋስትና ግዴታዎች ንጽጽር።',
   backToLoanLabel: 'ወደ ብድሩ ተመለስ',
+  notFoundTitle: 'ብድሩ አልተገኘም',
+  notFoundDescription: 'ይህ ብድር አልተገኘም ወይም የማየት ፈቃድ የለዎትም።',
+  installmentStatusPending: 'በመጠባበቅ ላይ',
+  installmentStatusPartial: 'ከፊል',
+  installmentStatusSettled: 'ተከፍሏል',
+  installmentStatusOverdue: 'ያለፈበት',
+  installmentStatusSuperseded: 'የተተካ',
   balancedLabel: 'ሂሳቡ ተመጣጥኗል',
   divergentLabel: 'የሂሳብ ልዩነት ተገኝቷል',
   loanProjectedTitle: 'በብድሩ የተመዘገበ ቀሪ ሂሳብ',

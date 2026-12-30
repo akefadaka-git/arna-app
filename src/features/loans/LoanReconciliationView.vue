@@ -11,6 +11,7 @@ import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
 import ErrorState from '@/components/composites/ErrorState';
 import PageTitle from '@/layouts/AppShell/PageTitle';
+import { formatCalendarDate } from '@/core/dates/calendar';
 import { formatAmount, getLoanReconciliation } from '@/features/loans/service';
 import type { LoanReconciliation } from '@/features/loans/api';
 import type { LoanReconciliationViewLabels } from './labels';
@@ -57,6 +58,31 @@ function amount(value: string | null | undefined): string {
 function rawAmount(value: string | null | undefined): string {
   return value === null || value === undefined ? '' : value;
 }
+function formatReportDate(value: string | null): string {
+  return value === null ? '—' : formatCalendarDate(value, { dateStyle: 'medium', timeStyle: 'short' });
+}
+function loanStatusLabel(status: LoanReconciliation['status']): string {
+  if (status === null) return '—';
+  const statusLabels: Record<NonNullable<LoanReconciliation['status']>, string> = {
+    draft: props.labels.statusDraft, submitted: props.labels.statusSubmitted,
+    under_review: props.labels.statusUnderReview, approved: props.labels.statusApproved,
+    rejected: props.labels.statusRejected, disbursed: props.labels.statusDisbursed,
+    active: props.labels.statusActive, in_arrears: props.labels.statusInArrears,
+    restructured: props.labels.statusRestructured, written_off: props.labels.statusWrittenOff,
+    settled: props.labels.statusSettled, closed: props.labels.statusClosed,
+  };
+  return statusLabels[status];
+}
+function installmentStatusLabel(status: string): string {
+  switch (status) {
+    case 'pending': return props.labels.installmentStatusPending;
+    case 'partial': return props.labels.installmentStatusPartial;
+    case 'settled': return props.labels.installmentStatusSettled;
+    case 'overdue': return props.labels.installmentStatusOverdue;
+    case 'superseded': return props.labels.installmentStatusSuperseded;
+    default: return status;
+  }
+}
 </script>
 
 <template>
@@ -71,9 +97,9 @@ function rawAmount(value: string | null | undefined): string {
       <Card data-testid="loan-reconciliation-view-verdict">
         <div class="loan-reconciliation-view__verdict" :data-balanced="report.is_balanced">
           <strong>{{ report.is_balanced ? labels.balancedLabel : labels.divergentLabel }}</strong>
-          <span>{{ labels.loanIdLabel }}: {{ report.loan_id }} · {{ report.status ?? '—' }}</span>
+          <span>{{ labels.loanIdLabel }}: {{ report.loan_id }} · {{ loanStatusLabel(report.status) }}</span>
         </div>
-        <p class="loan-reconciliation-view__timestamp">{{ labels.reconciledAtLabel }}: {{ report.reconciled_at }}</p>
+        <p class="loan-reconciliation-view__timestamp">{{ labels.reconciledAtLabel }}: {{ formatReportDate(report.reconciled_at) }}</p>
       </Card>
 
       <div class="loan-reconciliation-view__comparison">
@@ -143,7 +169,7 @@ function rawAmount(value: string | null | undefined): string {
             <thead><tr><th>{{ labels.installmentNumberLabel }}</th><th>{{ labels.dueDateLabel }}</th><th>{{ labels.statusLabel }}</th><th>{{ labels.expectedPrincipalLabel }}</th><th>{{ labels.expectedInterestLabel }}</th><th>{{ labels.expectedTotalLabel }}</th><th>{{ labels.settledLabel }}</th><th>{{ labels.remainingLabel }}</th><th>{{ labels.walletLinkedOutstandingLabel }}</th></tr></thead>
             <tbody>
               <tr v-for="item in report.per_installment" :key="item.installment_id">
-                <td>{{ item.installment_number }}</td><td>{{ item.due_date }}</td><td>{{ item.status }}</td>
+                <td>{{ item.installment_number }}</td><td>{{ formatReportDate(item.due_date) }}</td><td>{{ installmentStatusLabel(item.status) }}</td>
                 <td :data-raw-amount="rawAmount(item.expected_principal)">{{ amount(item.expected_principal) }}</td>
                 <td :data-raw-amount="rawAmount(item.expected_interest)">{{ amount(item.expected_interest) }}</td>
                 <td :data-raw-amount="rawAmount(item.expected_total)">{{ amount(item.expected_total) }}</td>
