@@ -23,7 +23,15 @@ test('report types preserve scale-four decimal strings and the authoritative rec
   assert.match(api, /interface LoanReconciliationWalletLinked[\s\S]*?outstanding_total: string/);
   assert.match(api, /interface LoanReconciliationInstallment[\s\S]*?wallet_linked_outstanding: string/);
   assert.match(api, /readonly is_balanced: boolean/);
-  assert.doesNotMatch(api.slice(api.indexOf('export interface LoanReconciliationProjected'), api.indexOf('// =============================================================================', api.indexOf('export interface LoanReconciliationProjected'))), /number;|float/);
+  const projected = api.match(/export interface LoanReconciliationProjected \\{[\\s\\S]*?\\}/)?.[0];
+  assert.ok(projected, 'typed projected-loan section exists');
+  assert.doesNotMatch(projected, /number|float/);
+  for (const field of ['outstanding_principal', 'outstanding_interest', 'outstanding_penalty', 'settled_amount', 'outstanding_total']) {
+    assert.match(projected, new RegExp('readonly\\\\s+' + field + ': string;'));
+  }
+  for (const field of ['outstanding_principal', 'outstanding_interest', 'outstanding_penalty', 'outstanding_total']) {
+    assert.match(api, new RegExp('readonly\\\\s+' + field + ': string;'));
+  }
 });
 
 test('view renders the report without recalculating or substituting the wallet-wide balance', () => {
