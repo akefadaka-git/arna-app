@@ -79,7 +79,7 @@
  * =============================================================================
  */
 
-import { inject, provide, ref } from 'vue';
+import { inject, onScopeDispose, provide, ref } from 'vue';
 import type { InjectionKey, Ref } from 'vue';
 
 import { getMyShareholder } from '@/features/shareholders/api';
@@ -169,14 +169,18 @@ function createMyShareholderInstance(): UseMyShareholder {
   const state = ref<MyShareholderState>('loading');
   const shareholder = ref<Shareholder | null>(null);
   const error = ref<unknown | null>(null);
+  let requestSequence = 0;
 
   async function load(): Promise<void> {
+    const requestId = ++requestSequence;
     state.value = 'loading';
     error.value = null;
     shareholder.value = null;
 
     try {
       const response = await getMyShareholder();
+      // A tenant switch or newer retry invalidates this response.
+      if (requestId !== requestSequence) return;
 
       /*
        * The contract has exactly two well-formed outcomes:
@@ -207,10 +211,14 @@ function createMyShareholderInstance(): UseMyShareholder {
           '{ linked: false, shareholder: null }.',
       );
     } catch (err) {
+      if (requestId !== requestSequence) return;
       state.value = 'error';
       error.value = err;
     }
   }
+
+  // Ignore any request that resolves after the Portal layout is disposed.
+  onScopeDispose(() => { requestSequence += 1; });
 
   /*
    * Fire the initial fetch without awaiting it. The promise settles
