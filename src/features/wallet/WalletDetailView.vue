@@ -120,8 +120,10 @@ import { formatCalendarDate } from '@/core/dates/calendar';` block
  -----------------------------------------------------------------------------
  Composite detail fetch (WF-3)
  -----------------------------------------------------------------------------
- The view calls fetchWalletDetail(id) which runs two parallel requests:
- getWallet and getWalletStatement. The wallet response may embed its
+ The view calls fetchWalletDetail(id, {}, canViewStatement). The wallet
+ aggregate is always fetched; getWalletStatement is called only when the
+ session has wallet.statement.view or wallet.statement.view_own. The wallet
+ response may embed its
  three child collections (obligations, payments, allocations); when
  absent, the view renders empty-section messages. The entries come from
  the statement's entries array.
@@ -986,7 +988,7 @@ const currency = computed<string>(() => wallet.value?.currency ?? '');
       <!-- ============================================================
            Entries ledger
            ============================================================ -->
-      <Card data-testid="wallet-detail-view-entries">
+      <Card v-if="canViewStatement" data-testid="wallet-detail-view-entries">
         <template #header>
           <h2 class="wallet-detail-view__section-title">
             {{ labels.entriesSectionTitle }}

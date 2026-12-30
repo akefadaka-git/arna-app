@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+const root=process.cwd();
+const read=path=>readFileSync(join(root,path),'utf8');
+const routes=read('src/router/routes-workspace.ts');
+const organization=read('src/features/organization/OrganizationManagementView.vue');
+const walletView=read('src/features/wallet/WalletDetailView.vue');
+const walletService=read('src/features/wallet/service.ts');
+const shareholderList=read('src/features/shareholders/ShareholderListView/ShareholderListView.vue');
+const shareholderDetail=read('src/features/shareholders/ShareholderDetailView/ShareholderDetailView.vue');
+const audit=read('docs/WORKSPACE-DOMAIN-COVERAGE-AUDIT.md');
+test('Organization routes expose only the four API-backed independent capabilities',()=>{
+ assert.match(routes,/permission:\s*\[\s*'organization\.unit\.view',\s*'organization\.unit\.manage',\s*'organization\.assignment\.view',\s*'organization\.assignment\.manage'/);
+ assert.doesNotMatch(routes,/organization\.management\.access/);
+ for(const slug of ['organization.unit.view','organization.unit.manage','organization.assignment.view','organization.assignment.manage'])assert.ok(organization.includes("auth.hasPermission('"+slug+"')"));
+ assert.match(organization,/!canAssignmentView\.value\|\|!canUnitView\.value/);
+ assert.match(organization,/createAssignment\(selectedId\.value,p\)/);
+});
+test('Wallet detail and statement retain distinct broad and own-only permission gates',()=>{
+ assert.match(routes,/path:\s*'wallets',\s*name:\s*'wallets',[\s\S]*?permission:\s*'wallet\.view'/);
+ assert.match(routes,/path:\s*'wallets\/:id',[\s\S]*?permission:\s*\['wallet\.view',\s*'wallet\.view_own'\],[\s\S]*?permissionMode:\s*'any'/);
+ assert.match(routes,/path:\s*'wallets\/:id\/statement',[\s\S]*?wallet\.statement\.view',[\s\S]*?wallet\.statement\.view_own/);
+ assert.match(walletView,/wallet\.statement\.view_own/);
+ assert.match(walletView,/fetchWalletDetail\(id,\s*\{\},\s*canViewStatement\.value\)/);
+ assert.match(walletView,/v-if="canViewStatement"[\s\S]*?wallet-detail-view-statement/);
+ assert.match(walletView,/<Card v-if="canViewStatement" data-testid="wallet-detail-view-entries">/);
+ assert.match(walletService,/includeStatement\s*=\s*true/);
+ assert.match(walletService,/includeStatement\s*\?\s*walletApi\.getWalletStatement/);
+});
+test('Shareholder list remains administrative; detail supports own-only but writes stay independent',()=>{
+ assert.match(routes,/path:\s*'shareholders',[\s\S]*?permission:\s*'shareholder\.view'/);
+ assert.match(routes,/path:\s*'shareholders\/:id',[\s\S]*?permission:\s*\['shareholder\.view',\s*'shareholder\.view_own'\],[\s\S]*?permissionMode:\s*'any'/);
+ assert.match(shareholderList,/shareholder\.update/);
+ assert.match(shareholderDetail,/PermissionGate permission="shareholder\.update"/);
+ assert.match(shareholderDetail,/PermissionGate permission="share_holding\.entry"/);
+ assert.match(shareholderDetail,/PermissionGate permission="certificate\.issue"/);
+ assert.match(audit,/API contract pin:[\s\S]*?87adbca747f0fc72ebdac35f0b457333f062f550/);
+ assert.match(audit,/representative access/);
+});

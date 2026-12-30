@@ -91,6 +91,7 @@
     "test:finance-host-browser": "playwright test tests/finance-host-browser.spec.mjs",
     "test:platform-access-links-contract": "node --test tests/platform-access-links-contract.test.mjs",
     "test:organization-management-contract": "node --test tests/organization-management-contract.test.mjs",
+    "test:workspace-domain-permissions-contract": "node --test tests/workspace-domain-permissions-contract.test.mjs",
     "test:files-permission-workflow-contract": "node --test tests/files-permission-workflow-contract.test.mjs",
     "test:admin-task-operations-contract": "node --test tests/admin-task-operations-contract.test.mjs",
     "test:admin-integration-center-contract": "node --test tests/admin-integration-center-contract.test.mjs",
@@ -107,7 +108,10 @@
     "test:people-browser": "playwright test tests/people-workspace-browser.spec.mjs",
     "test:communications-hub-browser": "playwright test tests/communications-hub-browser.spec.mjs",
     "test:loan-reconciliation-contract": "node --test tests/loan-reconciliation-contract.test.mjs",
-    "test:loan-reconciliation-browser": "playwright test tests/loan-reconciliation-browser.spec.mjs"
+    "test:loan-reconciliation-browser": "playwright test tests/loan-reconciliation-browser.spec.mjs",
+    "test:organization-management-browser": "playwright test tests/organization-management-browser.spec.mjs",
+    "test:wallet-workspace-browser": "playwright test tests/wallet-workspace-browser.spec.mjs",
+    "test:shareholder-workspace-browser": "playwright test tests/shareholder-workspace-browser.spec.mjs"
   },
   "dependencies": {
     "axios": "1.21.0",

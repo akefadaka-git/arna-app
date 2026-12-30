@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="am"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARNA Shareholder browser acceptance</title></head>
+<body><div id="shareholder-test-root"></div><script type="module">
+import { createApp,h } from 'vue';
+import { createPinia } from 'pinia';
+import { createMemoryHistory,createRouter,RouterView } from 'vue-router';
+import ShareholderDetailRoute from '/src/router/pages/ShareholderDetailRoute.vue';
+import { useAuthStore } from '/src/stores/auth.ts';
+const pinia=createPinia(), auth=useAuthStore(pinia);
+const permissions=new URLSearchParams(window.location.search).get('permissions');
+auth.setUser({id:9001,name:'Shareholder Browser QA',email:'shareholder-qa@example.invalid',locale:'am',default_tenant_id:9001,roles:[],permissions:permissions?permissions.split(','):[],tenants:[]});
+const routeId=new URLSearchParams(window.location.search).get('id')||'42';
+const router=createRouter({history:createMemoryHistory(),routes:[{path:'/shareholders/:id',component:ShareholderDetailRoute}]});
+await router.push('/shareholders/'+routeId); await router.isReady();
+const app=createApp({render:()=>h(RouterView)}); app.use(pinia); app.use(router); app.mount('#shareholder-test-root');
+window.__shareholderWorkspaceRouter=router;
+</script></body></html>

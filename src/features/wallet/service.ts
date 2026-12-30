@@ -72,6 +72,18 @@
  * -----------------------------------------------------------------------------
  * Revision history
  * -----------------------------------------------------------------------------
+ * 1.0.5  — statement projection is now permission-optional.
+ *
+ *          Wallet detail is authorized by wallet.view OR wallet.view_own;
+ *          statement reads are separately authorized by wallet.statement.view
+ *          OR wallet.statement.view_own. The previous composite always called
+ *          both endpoints in parallel, so a valid own-wallet read failed when
+ *          the caller lacked the separate statement grant. fetchWalletDetail
+ *          now accepts includeStatement (default true for compatibility),
+ *          returns statement=null when false, and the detail view gates both
+ *          the statement link and embedded entries ledger on that permission.
+ *          No API permission or backend route was broadened.
+ *
  * 1.0.4  — self-service pass-through wrapper (CR-W1 / CR-W2).
  *
  *          Adds getMyWallet(), a thin pass-through over the new
@@ -207,25 +219,23 @@
  *      code appended.
  *
  * -----------------------------------------------------------------------------
- * The composite fetcher is two calls, not five
+ * The composite fetcher is permission-aware
  * -----------------------------------------------------------------------------
- * The Wallet domain's route surface exposes exactly TWO read endpoints
- * for a single wallet:
+ * The Wallet domain exposes two read endpoints for one wallet:
  *
  *     GET /wallets/{wallet}            — the wallet aggregate
- *     GET /wallets/{wallet}/statement  — the ledger projection
+ *     GET /wallets/{wallet}/statement  — the separately authorized ledger projection
  *
- * There is no GET route for a wallet's obligations, payments, or
- * allocations. Those three entities have only write endpoints; they
- * are read through the wallet's show response. The composite fetcher
- * therefore fans out to the two available endpoints, not to five. The
- * three child collections come from the show response itself, if the
- * backend's `WalletController::show()` embeds them.
+ * The statement request is optional. A caller with wallet.view_own but
+ * without wallet.statement.view_own may still read the own wallet; the
+ * service must not turn that valid read into a 403 by eagerly requesting
+ * the separately protected statement. Set includeStatement=false when
+ * the session lacks both statement read grants. Obligations, payments,
+ * and allocations have no standalone GET routes; they are read from the
+ * wallet show response when embedded.
  *
- * The fetcher's all-or-nothing error semantic matches the shareholders
- * service's composite fetcher: if either request rejects, the whole
- * call rejects with the corresponding `NormalizedApiError`. The pages
- * render the same error state they would for a failed top-level fetch.
+ * The fetcher's all-or-nothing error semantic applies to the endpoints
+ * the caller is authorized to request.
  *
  * -----------------------------------------------------------------------------
  * The statement period default (revision 1.0.3)
@@ -452,9 +462,11 @@ function defaultStatementPeriod(): { from: string; to: string } {
  * Fetch a wallet's full detail: the aggregate, its three embedded child
  * collections, and its statement.
  *
- * Two requests run in parallel: the wallet aggregate and the wallet
- * statement. All-or-nothing: if either rejects, the whole call rejects
- * with the corresponding `NormalizedApiError`.
+ * The wallet aggregate is always requested. The statement projection
+ * is requested in parallel only when includeStatement is true. When
+ * omitted, statement is null and no statement permission is required.
+ * If a requested endpoint rejects, the composite call rejects with
+ * the corresponding `NormalizedApiError`.
  *
  * The three child collections (obligations, payments, allocations) are
  * read from the wallet's show response if the backend embeds them, and
@@ -479,6 +491,7 @@ function defaultStatementPeriod(): { from: string; to: string } {
  *
  * @param id              the wallet's primary key
  * @param statementQuery  the optional period the statement covers
+ * @param includeStatement whether the caller is authorized to read the statement
  */
 export async function fetchWalletDetail(
   id: number,
