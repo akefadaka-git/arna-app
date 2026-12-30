@@ -78,3 +78,39 @@ This change adds and wires:
 ## Governance and deployment boundary
 
 PR #296 remains draft and unmerged. No API source changes, production database access, migrations, seeders, hosting changes, deployment or live tenant operations were performed.
+
+
+## Exact-SHA Workspace-domain audit — candidate `a7dfd9aebef63e08d6eb81df979bedf08a742049`
+
+The pinned API source at `87adbca747f0fc72ebdac35f0b457333f062f550` confirms the route and policy behavior summarized above. The route declarations are loaded from `arna_core/src/Domains/Organization/Routes/api.php`, `arna_core/src/Domains/Wallet/Routes/api.php`, and `arna_core/src/Domains/Shareholder/Routes/api.php` by their domain service providers. In particular, Organization archive is a `DELETE /api/organization/units/{id}` operation whose body must include `reason` (minimum 5, maximum 2000 characters).
+
+### Browser acceptance at candidate SHA `a7dfd9a...`
+
+Push-triggered frontend run `52787447963` completed successfully on exact App SHA `a7dfd9aebef63e08d6eb81df979bedf08a742049`:
+- Organization browser suite: **4/4 passed**.
+- Wallet browser suite: **3/3 passed**.
+- Shareholder browser suite: **4/4 passed**.
+- The suites' Axe assertions passed with zero violations for the tested Organization, Wallet and Shareholder views.
+- Organization/Wallet/Shareholder permission contract tests passed.
+- Five-platform build outputs (Workspace, Portal, Admin, Finance and Public) passed static-output verification.
+
+The downloaded frontend build ZIP was independently inspected: 499 entries across `dist`, `dist-portal`, `dist-admin`, `dist-finance`, and `dist-public`; ZIP SHA-256 `c9a96e51a458df5988cf5d1b0fea3226d1b47fe0694b22916b914dd69c09b44d`.
+
+The pull-request-event frontend run `52787462237` on the same SHA failed earlier at the separate W1.1 exact-pair step. It checked out App candidate `a7dfd9a...` and API candidate `d3c30f535855c70f420a3bc77e55379ddf0caf2a`, then failed because `app-contract-w1-1/src/features/dashboard-runtime/contracts.ts` was absent. The subsequent PR-event browser/build steps were skipped. The push-event run above independently passed the Workspace-domain browser suites and five-platform build. The W1.1 failure remains an unrelated PR-wide validation blocker and is not represented as a pass.
+
+The Finance App/API integration run `52787462211` passed but embedded API SHA `073273b793808e69cdf7e4d56792645fb265155b`, not the pinned API SHA `87adbca...`; it is not evidence for the Organization/Wallet/Shareholder pinned-API pair.
+
+### Follow-up corrections added after the `a7dfd9a...` baseline
+
+- Organization archive now prompts for and validates the required reason, sends it in the DELETE request body, and retains the API's 5–2000 character constraint.
+- The shared API client now forwards an optional DELETE body through Axios `config.data`.
+- Organization browser coverage now includes the positive `organization.unit.view + organization.assignment.view` path and archive-body verification.
+- Organization form limits now match the pinned API validation for unit code (64), names (180), assignment type (48), and reason (2000); unit creation requires at least one name.
+- These follow-up changes require new exact-SHA validation before acceptance.
+
+## Outstanding Workspace boundaries
+
+- The broader Workspace still needs isolated acceptance for remaining route families and their permission boundaries; passing these three domains does not certify every Workspace module.
+- Dividend statements remain a separate Shareholder Portal scope decision.
+- Organization remains limited to API-backed units and assignments; unsupported donor department, executive appointment, transfer and team/project capabilities remain excluded.
+- Keep PR #296 draft until the broader Workspace audit, the W1.1 PR-wide failure, and exact-SHA integration evidence are resolved.

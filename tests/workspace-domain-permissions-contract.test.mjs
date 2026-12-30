@@ -6,6 +6,8 @@ const root=process.cwd();
 const read=path=>readFileSync(join(root,path),'utf8');
 const routes=read('src/router/routes-workspace.ts');
 const organization=read('src/features/organization/OrganizationManagementView.vue');
+const organizationApi=read('src/features/organization/api.ts');
+const apiClient=read('src/core/api/client.ts');
 const walletView=read('src/features/wallet/WalletDetailView.vue');
 const walletService=read('src/features/wallet/service.ts');
 const shareholderList=read('src/features/shareholders/ShareholderListView/ShareholderListView.vue');
@@ -18,6 +20,12 @@ test('Organization routes expose only the four API-backed independent capabiliti
  for(const slug of ['organization.unit.view','organization.unit.manage','organization.assignment.view','organization.assignment.manage'])assert.ok(organization.includes("auth.hasPermission('"+slug+"')"));
  assert.match(organization,/!canAssignmentView\.value\|\|!canUnitView\.value/);
  assert.match(organization,/createAssignment\(selectedId\.value,p\)/);
+ assert.match(organization,/window\.prompt/);
+ assert.match(organization,/archiveUnit\(u\.id,normalizedReason\)/);
+ assert.match(organizationApi,/archiveUnit\(id:number,reason:string\)/);
+ assert.match(organizationApi,/api\.delete\([^,]+,\{data:\{reason\}\}\)/);
+ assert.match(apiClient,/readonly data\?: unknown/);
+ assert.match(apiClient,/config\.data = options\.data/);
 });
 test('Wallet detail and statement retain distinct broad and own-only permission gates',()=>{
  assert.match(routes,/path:\s*'wallets',\s*name:\s*'wallets',[\s\S]*?permission:\s*'wallet\.view'/);
