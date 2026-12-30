@@ -23,6 +23,11 @@ export interface ExecutiveOverviewLabels {
   readonly unbalancedLabel: string;
   readonly asOfLabel: string;
   readonly generatedAtLabel: string;
+  readonly metricsRegionLabel: string;
+  readonly completeDataMessage: string;
+  readonly contractVersionLabel: string;
+  readonly sourceVersionLabel: string;
+  readonly entityCodeLabel: string;
 }
 
 export const executiveOverviewLabels: ExecutiveOverviewLabels = {
@@ -50,6 +55,11 @@ export const executiveOverviewLabels: ExecutiveOverviewLabels = {
   unbalancedLabel: 'ሚዛኑ አልተጠበቀም',
   asOfLabel: 'እስከ',
   generatedAtLabel: 'የተፈጠረበት ጊዜ',
+  metricsRegionLabel: 'የተፈቀዱ መለኪያዎች',
+  completeDataMessage: 'ሁሉም የተገኙ የተፈቀዱ መለኪያዎች ተጭነዋል።',
+  contractVersionLabel: 'የውሂብ ውል ስሪት',
+  sourceVersionLabel: 'የስሌት ስሪት',
+  entityCodeLabel: 'የድርጅት ኮድ',
 };
 
 export const executiveOverviewEnglishLabels: ExecutiveOverviewLabels = {
@@ -77,4 +87,9 @@ export const executiveOverviewEnglishLabels: ExecutiveOverviewLabels = {
   unbalancedLabel: 'Out of balance',
   asOfLabel: 'As of',
   generatedAtLabel: 'Generated at',
+  metricsRegionLabel: 'Authorized metrics',
+  completeDataMessage: 'All available authorized metrics have been returned.',
+  contractVersionLabel: 'Data contract version',
+  sourceVersionLabel: 'Calculation version',
+  entityCodeLabel: 'Entity code',
 };
