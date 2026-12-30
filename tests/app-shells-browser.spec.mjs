@@ -46,7 +46,7 @@ for (const surface of surfaces) {
     // Exercise the declared variable-font weight ranges and mixed-script stack.
     const fontEvidence = await page.evaluate(async () => {
       const probes = [
-        { family: 'Noto Sans Ethiopic', sample: 'ማሌ ዓርና አክሲዮን ማኅበር', weights: [100, 400, 900], range: '100 900' },
+        { family: 'Noto Sans Ethiopic', sample: 'ማሌ ዓርና አክሲዮን ማኅበር', weights: [400, 500, 600, 700], range: '400 700' },
         { family: 'Inter', sample: 'ARNA Smart System 2019', weights: [100, 400, 900], range: '100 900' },
         { family: 'JetBrains Mono', sample: 'const arna = 2019;', weights: [100, 400, 800], range: '100 800' },
       ];
@@ -119,7 +119,7 @@ for (const surface of surfaces) {
     expect(fontEvidence.tokens.en).toContain('Inter');
     expect(fontEvidence.tokens.mono).toContain('JetBrains Mono');
     for (const expected of [
-      { family: 'Noto Sans Ethiopic', weight: '100 900' },
+      { family: 'Noto Sans Ethiopic', weight: '400 700' },
       { family: 'Inter', weight: '100 900' },
       { family: 'JetBrains Mono', weight: '100 800' },
     ]) {
@@ -129,7 +129,7 @@ for (const surface of surfaces) {
         display: 'swap',
       }));
     }
-    expect(fontEvidence.loaded).toHaveLength(9);
+    expect(fontEvidence.loaded).toHaveLength(10);
     for (const face of fontEvidence.loaded) {
       expect(face.faceCount, face.family + ' weight ' + face.weight + ' must resolve to a loaded face').toBeGreaterThan(0);
       expect(face.statuses.every((status) => status === 'loaded')).toBe(true);

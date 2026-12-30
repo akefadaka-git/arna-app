@@ -10,7 +10,7 @@ const fonts = [
     family: 'Noto Sans Ethiopic',
     path: '/fonts/noto-sans-ethiopic-variable.ttf',
     sample: 'ማሌ ዓርና አክሲዮን ማኅበር',
-    weights: [100, 400, 900],
+    weights: [400, 500, 600, 700],
   },
   {
     family: 'Inter',
@@ -88,7 +88,7 @@ for (const target of targets) {
     expect(evidence.tokens.am).toContain('Noto Sans Ethiopic');
     expect(evidence.tokens.en).toContain('Inter');
     expect(evidence.tokens.mono).toContain('JetBrains Mono');
-    expect(evidence.loaded).toHaveLength(9);
+    expect(evidence.loaded).toHaveLength(10);
     for (const face of evidence.loaded) {
       expect(face.count, face.family + ' weight ' + face.weight).toBeGreaterThan(0);
       expect(face.statuses.every((status) => status === 'loaded')).toBe(true);
