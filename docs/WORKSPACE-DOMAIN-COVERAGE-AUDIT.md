@@ -1,7 +1,7 @@
 # ARNA Workspace domain coverage audit
 
 **App branch:** `feat/arna-platform-master-implementation-a1`  
-**Audit app SHA:** `09522224b8da8c43c6867331b94d1beb84d279ad`  
+**Audit app SHA:** `d8b7ebdfbf4f9f14a1af5b5f7c2d4a6e4c57b536`  
 **API contract pin:** `87adbca747f0fc72ebdac35f0b457333f062f550`  
 **Scope:** authenticated Workspace route tree and its feature API adapters, compared with the pinned API route registrations. This is a source/contract audit, not production verification.
 
@@ -22,7 +22,7 @@
 
 ## Authorization and boundary findings
 
-- People list/detail authorization is tenant membership plus the API's explicit active person-tenant visibility grant; the API does not define a generic `people.view` middleware gate. `people.manage` gates the identity mutations and linked record controls. Do not invent a `people.view` route permission.
+- People list/detail authorization is tenant membership plus the API's explicit active person-tenant visibility grant; the API does not define a generic `people.view` middleware gate. `people.manage` gates update and linked-record controls, while create/account-link policy is enforced in the service/controller. The audit found the frontend People adapter omitted Laravel's `/api` route prefix; the adapter has been corrected to use `/api/people` consistently. Do not invent a `people.view` route permission.
 - Notifications are recipient- and tenant-scoped under `notifications.view`. Announcement create, approve and publish are separate capabilities enforced by the API/controller and mirrored by independent UI gates.
 - Wallet and shareholder self-service endpoints deliberately use controller/policy authorization where a broad permission OR an own-only permission is valid. Do not add a broad middleware gate that blocks own-only access.
 - Governance elections have distinct permissions for election view/manage, source register prepare/view/reconcile, committee actions and ballot custody. Election administration is under Admin; candidacy and candidate cases are under Portal.

@@ -8,11 +8,12 @@ const people = [
 ];
 
 async function installPeopleApi(page) {
-  const captured = { list: [], create: null };
+  const captured = { list: [], create: null, paths: [] };
   let records = [...people];
   await page.route('**/api/people**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    if (url.pathname.endsWith('/people')) captured.paths.push({ method: request.method(), pathname: url.pathname });
     if (url.pathname.endsWith('/people') && request.method() === 'GET') {
       captured.list.push(Object.fromEntries(url.searchParams.entries()));
       return route.fulfill({
@@ -53,6 +54,7 @@ test.describe('ARNA People directory browser acceptance', () => {
     await expect.poll(() => page.evaluate(() => window.__peopleBrowserHarness.router.currentRoute.value.name)).toBe('people-profile');
     await expect(page.getByTestId('people-profile-stub')).toBeVisible();
     expect(captured.list[0]).toEqual({ page: '1', per_page: '25' });
+    expect(captured.paths.some(item => item.pathname === '/api/people')).toBe(true);
   });
 
   test('hides person creation without people.manage', async ({ page }) => {

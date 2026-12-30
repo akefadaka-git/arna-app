@@ -52,7 +52,7 @@ test.describe('ARNA Communications browser acceptance', () => {
     await mountCommunications(page);
     await expect(page.getByText('New person record')).toBeVisible();
     await expect(page.locator('.count strong')).toHaveText('2');
-    await page.getByRole('button', { name: 'Mark read' }).click();
+    await page.getByRole('button', { name: 'Mark read' }).first().click();
     await expect(page.locator('.count strong')).toHaveText('1');
     await expect(page.getByRole('button', { name: 'Mark all read' })).toBeEnabled();
     await page.getByRole('button', { name: 'Mark all read' }).click();
@@ -114,7 +114,7 @@ test.describe('ARNA Communications browser acceptance', () => {
     await page.getByLabel(/Announcement body/).fill('Controlled browser fixture content');
     await page.getByLabel(/comma-separated user IDs/).fill('12, 18');
     await page.getByRole('button', { name: 'Save draft' }).click();
-    await expect(page.getByRole('heading', { name: 'Browser announcement' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'የሙከራ ማስታወቂያ' })).toBeVisible();
     await page.getByRole('button', { name: 'Submit for approval' }).click();
     await page.getByRole('button', { name: 'Approve' }).click();
     await page.getByRole('button', { name: 'Publish internally' }).click();
