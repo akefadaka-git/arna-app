@@ -34,7 +34,7 @@
     "build:public": "npm run type-check && vite build --mode public && node scripts/prepare-static-build.mjs public",
     "build:all": "npm run type-check && vite build --mode workspace && vite build --mode portal && vite build --mode admin && vite build --mode finance && vite build --mode public && node scripts/prepare-static-build.mjs && node scripts/write-release-provenance.mjs",
     "build": "npm run build:all",
-    "verify:build": "node scripts/verify-static-build.mjs && node scripts/verify-release-provenance.mjs",
+    "verify:build": "node --test tests/release-provenance-contract.test.mjs && node scripts/verify-static-build.mjs && node scripts/verify-release-provenance.mjs",
     "preview": "vite preview",
     "test:public-build-smoke": "node --test tests/public-build-smoke.test.mjs",
     "test:public-cms-admin-lifecycle": "node --test tests/public-cms-admin-lifecycle.test.mjs",

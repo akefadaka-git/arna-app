@@ -14,11 +14,12 @@ const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' 
 if (!/^[0-9a-f]{40}$/.test(sourceSha)) throw new Error('Unable to resolve exact 40-character source commit SHA.');
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const compareCodepoints = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 
 async function filesBelow(root, current = root) {
   const entries = await readdir(current, { withFileTypes: true });
   const files = [];
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.sort((a, b) => compareCodepoints(a.name, b.name))) {
     const absolute = path.join(current, entry.name);
     if (entry.isDirectory()) files.push(...await filesBelow(root, absolute));
     else if (entry.isFile()) files.push(absolute);
@@ -36,7 +37,7 @@ for (const [platform, directory] of outputs) {
     if (relative === 'BUILD_INFO.json' || relative === 'SHA256SUMS') continue;
     payload.push({ path: relative, sha256: sha256(await readFile(absolute)) });
   }
-  payload.sort((a, b) => a.path.localeCompare(b.path));
+  payload.sort((a, b) => compareCodepoints(a.path, b.path));
   const info = {
     schema_version: 1,
     repository: 'akefadaka-git/arna-app',
@@ -56,7 +57,7 @@ for (const [platform, directory] of outputs) {
     if (relative === 'SHA256SUMS') continue;
     lines.push(`${sha256(await readFile(absolute))}  ${relative}`);
   }
-  lines.sort((a, b) => a.localeCompare(b));
+  lines.sort((a, b) => compareCodepoints(a, b));
   await writeFile(path.join(root, 'SHA256SUMS'), lines.join('\n') + '\n');
   console.log(`Wrote deterministic provenance for ${platform}: ${payload.length} payload files.`);
 }
