@@ -1,12 +1,59 @@
 {
+  "schema_version": 1,
+  "integration": "ARNA Shareholder A3.2",
+  "status": "accepted_exact_sha_pair_with_post_merge_app_validation",
   "app_repository": "akefadaka-git/arna-app",
-  "app_branch": "integration/shareholder-a3-2-mainline-2026-12-23",
   "app_pr": 289,
-  "app_sha_source": "github.event.pull_request.head.sha || github.sha",
+  "app_pr_head_sha": "af69b937f09601d55879ec5ccbf55f0100a7bee4",
+  "app_merged_mainline_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+  "app_merge_commit_url": "https://github.com/akefadaka-git/arna-app/commit/808c8babf2035ad5e64d723b809a123c54e56904",
   "api_repository": "akefadaka-git/arna-api",
-  "api_branch": "main",
   "api_pr": 453,
-  "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
-  "pair_validation": "pending_exact_sha_acceptance",
-  "purpose": "Canonical A3.2 Shareholder App/API integration candidate. API pin references merged API main at an immutable exact SHA. Pair must pass exact-SHA verification before merge."
-}
+  "api_mainline_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+  "evidence": {
+    "exact_pair_pre_merge": {
+      "run_id": 52807261873,
+      "url": "https://github.com/akefadaka-git/arna-app/actions/runs/52807261873",
+      "app_sha": "af69b937f09601d55879ec5ccbf55f0100a7bee4",
+      "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+      "conclusion": "success",
+      "tests_passed": 16,
+      "assertions": 57,
+      "shareholder_lifecycle_tests_passed": 5,
+      "notification_locale_tests_passed": 10
+    },
+    "merge": {
+      "pull_request": 289,
+      "merged_app_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+      "relevant_app_blobs_unchanged": [
+        "src/features/shareholders/api.ts",
+        "src/features/shareholders/ShareholderForm/ShareholderForm.vue",
+        "tests/shareholder-lifecycle-contract.test.mjs",
+        "docs/shareholder/ARNA_SHAREHOLDER_APP_API_SHA_PAIR.json"
+      ]
+    },
+    "post_merge_app_validation": {
+      "run_id": 52812367478,
+      "url": "https://github.com/akefadaka-git/arna-app/actions/runs/52812367478",
+      "app_sha": "808c8babf2035ad5e64d723b809a123c54e56904",
+      "conclusion": "success",
+      "shareholder_lifecycle_contract": "passed",
+      "note": "Validates merged App mainline. This run is not represented as a combined App/API exact-pair rerun."
+    },
+    "api_mainline_validation": {
+      "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+      "full_phpunit_run_id": 52788151287,
+      "conclusion": "success",
+      "tests": 2611,
+      "assertions": 11251,
+      "mysql_clean_install_run_id": 52788151348,
+      "tenant_isolation_run_id": 52788151490,
+      "finance_mysql_acceptance_run_id": 52788151418
+    }
+  },
+  "historical_context": {
+    "former_app_contract_baseline": "34b0e7ba13eabe545aed52e5a329b7c0ba863d5e",
+    "note": "Historical A3.2 contract baseline only; current merged App implementation baseline is app_merged_mainline_sha."
+  },
+  "purpose": "Evidence record for the accepted A3.2 App/API integration. The exact pair was tested on the App PR head with the immutable API SHA; the merged App SHA was subsequently validated by mainline CI. No claim is made that the post-merge mainline run repeated the combined pair checkout."
+}\n
