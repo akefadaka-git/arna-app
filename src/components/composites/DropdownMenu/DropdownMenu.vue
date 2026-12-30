@@ -500,6 +500,10 @@ function moveFocus(direction: 1 | -1): void {
 function onDocumentMousedown(event: MouseEvent): void {
   if (!props.open) return;
   if (rootRef.value === null) return;
+  // Responsive consumers can mount a second, CSS-hidden copy of this menu
+  // while sharing one open-state ref. Hidden copies must not close the
+  // visible menu when its item receives the outside copy's document event.
+  if (rootRef.value.getClientRects().length === 0) return;
   const target = event.target as Node | null;
   if (target !== null && rootRef.value.contains(target)) return;
   close({ returnFocus: false });
