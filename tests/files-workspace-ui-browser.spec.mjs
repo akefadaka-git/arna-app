@@ -14,71 +14,15 @@ const seedFiles = [
   })),
 ];
 
-async function instrumentMenuSelection(menu) {
-  await menu.evaluate(el => {
-    const instance = el.__vueParentComponent;
-    const props = instance?.vnode?.props;
-    const item = el.querySelector('[role="menuitem"]');
-    window.__filesMenuEvents = [];
-    window.__filesDomEvents = [];
-    window.__filesMenuRuntime = {
-      component: instance?.type?.name ?? instance?.type?.__name ?? 'unknown',
-      vnodePropKeys: Object.keys(props ?? {}),
-      onSelectType: typeof props?.onSelect,
-      rootContainsItem: item !== null && el.contains(item),
-      itemText: item?.textContent?.trim() ?? null
-    };
-    const log = (event, target) => {
-      window.__filesDomEvents.push({
-        event,
-        targetTag: target?.tagName ?? null,
-        targetRole: target?.getAttribute?.('role') ?? null,
-        rootContainsTarget: target !== null && el.contains(target)
-      });
-    };
-    document.addEventListener('mousedown', event => log('document-mousedown', event.target), true);
-    document.addEventListener('click', event => log('document-click', event.target), true);
-    el.addEventListener('click', event => log('root-click', event.target), true);
-    item?.addEventListener('click', event => log('item-click', event.target), true);
-    if (typeof props?.onSelect === 'function') {
-      const originalSelect = props.onSelect;
-      props.onSelect = (...args) => {
-        window.__filesMenuEvents.push({ event: 'select', args });
-        return originalSelect(...args);
-      };
-    }
-  });
-}
-
-async function readMenuDiagnostics(page) {
-  return page.evaluate(() => {
-    const root = document.querySelector('[data-testid="files-list-view-root"]');
-    const chain = [];
-    let instance = root?.__vueParentComponent ?? null;
-    while (instance && chain.length < 8) {
-      chain.push({
-        name: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
-        deleteDialogOpen: instance.setupState?.deleteDialogOpen ?? null,
-        pendingDelete: instance.setupState?.pendingDelete?.original_name ?? null
-      });
-      instance = instance.parent;
-    }
-    return {
-      menuEvents: window.__filesMenuEvents ?? [],
-      domEvents: window.__filesDomEvents ?? [],
-      menuRuntime: window.__filesMenuRuntime ?? null,
-      componentChain: chain
-    };
-  });
-}
-
 function visibleFileLink(page, name) {
   return page.locator('.files-list-view__name-link:visible').filter({ hasText: name }).first();
 }
 
 function visibleRowMenu(page, fileName) {
-  const row = page.getByRole('row').filter({ hasText: fileName }).filter({ visible: true }).first();
-  return row.getByTestId('dropdown-menu-root');
+  const responsiveRow = page.locator(
+    '[data-testid="data-table-row"]:visible, [data-testid="data-table-card"]:visible'
+  ).filter({ hasText: fileName }).first();
+  return responsiveRow.getByTestId('dropdown-menu-root');
 }
 
 async function mountFiles(page, query = '') {
@@ -212,14 +156,11 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('[data-testid="dropdown-menu-root"][data-open="true"]')).toHaveCount(1);
     const downloadAction = annualMenu.getByRole('menuitem', { name: 'Download' });
     await expect(downloadAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu);
     const downloadEvent = page.waitForEvent('download');
     await downloadAction.click();
-    const menuDiagnostics = await readMenuDiagnostics(page);
-    console.log('[Files UI diagnostic] download menu events:', JSON.stringify(menuDiagnostics));
-    expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['download'] });
     const downloaded = await downloadEvent;
     expect(downloaded.suggestedFilename()).toBe('annual-report-am.pdf');
     await expect.poll(() => state.downloads.length).toBe(1);
@@ -231,15 +172,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('[data-testid="dropdown-menu-root"][data-open="true"]')).toHaveCount(1);
     const deleteAction = annualMenu.getByRole('menuitem', { name: 'Delete' });
     await expect(deleteAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu);
     await deleteAction.click();
-    const menuDiagnostics = await readMenuDiagnostics(page);
-    const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
-    console.log('[Files UI diagnostic] delete menu events/state:', JSON.stringify({ menuDiagnostics, actionState }));
-    expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['delete'] });
-    expect(actionState).toBe(true);
     const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
@@ -257,6 +193,18 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect.poll(() => state.restores).toBe(1);
     expect(state.files.some(file => file.id === 701)).toBe(true);
     expect(state.trash.some(file => file.id === 701)).toBe(false);
+  });
+
+  test('mobile card row actions do not open the hidden desktop menu copy', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mountFiles(page, '?locale=en');
+
+    const menu = visibleRowMenu(page, 'annual-report-am.pdf');
+    await menu.getByRole('button', { name: 'Row actions' }).click();
+    await expect(menu).toHaveAttribute('data-open', 'true');
+    await expect(page.locator('[data-testid="dropdown-menu-root"][data-open="true"]')).toHaveCount(1);
+    await menu.getByRole('menuitem', { name: 'View' }).click();
+    await expect(page.getByTestId('files-detail-route-stub')).toBeVisible();
   });
 
   test('hides upload and privileged row actions for a read-only principal', async ({ page }) => {
