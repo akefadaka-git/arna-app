@@ -51,6 +51,8 @@ async function installTaskApi(page) {
         }),
       });
     }
+    // Match task sub-resource writes before the generic task-create POST.
+    // Otherwise /assign and /dependencies are incorrectly recorded as creates.
     if (method === 'POST') {
       captured.create = request.postDataJSON();
       task = {
