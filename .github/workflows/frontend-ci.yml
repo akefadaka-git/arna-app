@@ -165,6 +165,48 @@ jobs:
         run: node --test tests/dashboard-family-manifest-contract.test.mjs
       - name: Verify W1.1 dashboard runtime response contract
         run: node --test tests/dashboard-family-runtime-contract.test.mjs
+      - name: Check out exact W1.1 API contract candidate
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: d3c30f535855c70f420a3bc77e55379ddf0caf2a
+          path: api-contract-w1-1
+          persist-credentials: false
+      - name: Verify exact API-App W1.1 contract pair
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected_api="d3c30f535855c70f420a3bc77e55379ddf0caf2a"
+          expected_app="\$(git rev-parse HEAD)"
+          actual_api="\$(git -C api-contract-w1-1 rev-parse HEAD)"
+          echo "APP_EXPECTED=\$expected_app"
+          echo "APP_ACTUAL=\$expected_app"
+          echo "API_EXPECTED=\$expected_api"
+          echo "API_ACTUAL=\$actual_api"
+          test "\$actual_api" = "\$expected_api"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const root = 'api-contract-w1-1/arna_core/src/Dashboard/Contracts/';
+          const manifest = readJson(root + 'dashboard-family-manifest-v1.schema.json');
+          const discovery = readJson(root + 'dashboard-family-discovery-v1.schema.json');
+          const composition = readJson(root + 'dashboard-family-composition-v1.schema.json');
+          const openapi = readJson(root + 'dashboard-family-runtime-v1.openapi.json');
+          const app = fs.readFileSync('src/features/dashboard-runtime/contracts.ts', 'utf8');
+          assert.equal(manifest.properties.schema_version.const, '1.1.0');
+          assert.ok(manifest.required.includes('entry_permission'));
+          assert.equal(discovery.properties.contract_version.const, '1.0.0');
+          assert.equal(composition.properties.contract_version.const, '1.0.0');
+          assert.equal(openapi.openapi, '3.1.0');
+          assert.equal(openapi.info.version, '1.0.0');
+          assert.match(app, /DASHBOARD_MANIFEST_SCHEMA_VERSION = '1\\.1\\.0'/);
+          assert.match(app, /DASHBOARD_RUNTIME_CONTRACT_VERSION = '1\\.0\\.0'/);
+          assert.match(app, /readonly schema_version: '1\\.1\\.0'/);
+          assert.match(app, /readonly entry_permission: string/);
+          assert.match(app, /readonly contract_version: '1\\.0\\.0'/);
+          console.log('Exact API schema 1.1.0 / runtime 1.0.0 pair matches App TypeScript contracts.');
+          NODE
       - name: Verify Admin Integration Center route and API UI contract
         run: npm run test:admin-integration-center-contract
       - name: Install Chromium for public browser contracts
