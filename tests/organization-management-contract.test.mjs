@@ -12,7 +12,8 @@ test('route and navigation use explicit API permissions only',()=>{
   assert.ok(!route.includes('organization.management.access')); assert.ok(!nav.includes('organization.management.access'));
 });
 test('API adapter uses registered unit and assignment endpoints only',()=>{
-  for(const p of ['/organization/units','/organization/assignments/'])assert.ok(api.includes(p));
+  for(const p of ["'/api/organization/units'","'/api/organization/assignments/'"])assert.ok(api.includes(p));
+  assert.ok(!api.includes("'/organization/units'"));
   assert.ok(api.includes('getWithMeta'));
   for(const p of ['/organization/management','executive-scopes','employee-transfers','department-catalogue','project.team'])assert.ok(!api.includes(p));
 });
@@ -25,6 +26,9 @@ test('UI controls are independently permission-gated without role fallbacks',()=
   for(const s of slugs)assert.ok(view.includes(s));
   assert.ok(!view.includes('hasRole(')); assert.ok(!view.includes('organization.management.access'));
   assert.ok(view.includes('loadManualUnit'));
+  assert.match(view,/function localDateInputValue\(date=new Date\(\)\)/);
+  assert.match(view,/date\.getFullYear\(\)/); assert.match(view,/date\.getMonth\(\)/); assert.match(view,/date\.getDate\(\)/);
+  assert.doesNotMatch(view,/toISOString\(\)/);
 });
 test('Amharic and English navigation labels are registered',()=>{
   assert.ok(keys.includes("'organization-management': 'nav.organizationManagement'"));

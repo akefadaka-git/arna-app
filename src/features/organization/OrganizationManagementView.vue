@@ -16,8 +16,9 @@ const selectedId=ref<number|null>(null), page=ref(1), assignmentPage=ref(1), per
 const loading=ref(false), saving=ref(false), error=ref(''), notice=ref('');
 const editUnitId=ref<number|null>(null), editAssignmentId=ref<number|null>(null);
 const unitDraft=ref({code:'',unit_type:'company' as OrganizationUnitType,name_am:'',name_en:'',parent_id:'',reason:''});
-const assignmentDraft=ref({person_id:'',assignment_type:'member',starts_on:new Date().toISOString().slice(0,10),ends_on:'',reason:''});
+const assignmentDraft=ref({person_id:'',assignment_type:'member',starts_on:localDateInputValue(),ends_on:'',reason:''});
 const unitTypes:readonly OrganizationUnitType[]=['company','division','branch','department','team'];
+function localDateInputValue(date=new Date()):string{const year=date.getFullYear(),month=String(date.getMonth()+1).padStart(2,'0'),day=String(date.getDate()).padStart(2,'0');return `${year}-${month}-${day}`;}
 const rows=computed(()=>units.value?.data??[]), assignmentRows=computed(()=>assignments.value?.data??[]);
 const selected=computed(()=>rows.value.find(x=>x.id===selectedId.value)??null), manualUnitId=ref('');
 const t=(a:string,e:string)=>am.value?a:e;
@@ -34,7 +35,7 @@ function selectUnit(id:number){selectedId.value=id;assignmentPage.value=1;assign
 function loadManualUnit(){const id=Number(manualUnitId.value);if(!Number.isSafeInteger(id)||id<1){error.value=t('ትክክለኛ የክፍል መለያ ያስገቡ።','Enter a valid unit ID.');return;}selectedId.value=id;assignmentPage.value=1;void loadAssignments();}
 function changeUnitPage(next:number){page.value=next;void loadUnits().then(loadAssignments);}
 function changeAssignmentPage(next:number){assignmentPage.value=next;void loadAssignments();}
-function resetAssignment(){editAssignmentId.value=null;assignmentDraft.value={person_id:'',assignment_type:'member',starts_on:new Date().toISOString().slice(0,10),ends_on:'',reason:''};}
+function resetAssignment(){editAssignmentId.value=null;assignmentDraft.value={person_id:'',assignment_type:'member',starts_on:localDateInputValue(),ends_on:'',reason:''};}
 function editAssignment(a:OrganizationAssignment){editAssignmentId.value=a.id;assignmentDraft.value={person_id:String(a.person_id),assignment_type:a.assignment_type,starts_on:a.starts_on.slice(0,10),ends_on:a.ends_on?.slice(0,10)??'',reason:''};}
 async function saveAssignment(){if(!canAssignmentManage.value||selectedId.value===null)return;saving.value=true;try{const p={person_id:Number(assignmentDraft.value.person_id),assignment_type:assignmentDraft.value.assignment_type.trim(),starts_on:assignmentDraft.value.starts_on,ends_on:assignmentDraft.value.ends_on||null,reason:assignmentDraft.value.reason.trim()};if(editAssignmentId.value===null)await createAssignment(selectedId.value,p);else await updateAssignment(editAssignmentId.value,{assignment_type:p.assignment_type,starts_on:p.starts_on,ends_on:p.ends_on,reason:p.reason});notice.value=t('የምደባ መዝገቡ ተመዝግቧል።','Assignment saved.');resetAssignment();await loadAssignments();}catch(e){error.value=message(e);}finally{saving.value=false;}}
 onMounted(refresh);
