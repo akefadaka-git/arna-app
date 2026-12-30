@@ -16,6 +16,7 @@ on:
       - ".github/workflows/files-api-app-integration.yml"
   push:
     branches: ["a3/**"]
+    # Keep the real Files workspace browser suite in exact-SHA push acceptance.
     paths:
       - "src/features/files/**"
       - "src/router/routes-base.ts"
