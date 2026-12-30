@@ -54,7 +54,10 @@ test('reproduce six historical AppShell contrast findings with composited backgr
   });
 
   const setThemeAndWait = async (theme) => {
-    await setThemeAndWait(theme);
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value;
+      document.documentElement.style.colorScheme = value;
+    }, theme);
     await page.evaluate(() => new Promise((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(resolve));
     }));
