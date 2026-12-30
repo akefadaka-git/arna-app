@@ -391,7 +391,7 @@ export interface WalletDetail {
   readonly obligations: readonly WalletObligation[];
   readonly payments: readonly WalletPayment[];
   readonly allocations: readonly WalletAllocation[];
-  readonly statement: WalletStatement;
+  readonly statement: WalletStatement | null;
 }
 
 /**
@@ -459,9 +459,14 @@ function defaultStatementPeriod(): { from: string; to: string } {
   };
 }
 
+/** Shared required date range for the standalone statement page. */
+export function getDefaultWalletStatementPeriod(): { readonly from: string; readonly to: string } {
+  return defaultStatementPeriod();
+}
+
 /**
- * Fetch a wallet's full detail: the aggregate, its three embedded child
- * collections, and its statement.
+ * Fetch a wallet's detail: the aggregate, its three embedded child
+ * collections, and (when authorized) its statement projection.
  *
  * The wallet aggregate is always requested. The statement projection
  * is requested in parallel only when includeStatement is true. When
@@ -497,6 +502,7 @@ function defaultStatementPeriod(): { from: string; to: string } {
 export async function fetchWalletDetail(
   id: number,
   statementQuery: WalletStatementQuery = {},
+  includeStatement = true,
 ): Promise<WalletDetail> {
   /*
    * Resolve the period: caller-supplied values win, missing values
@@ -512,7 +518,9 @@ export async function fetchWalletDetail(
 
   const [walletResponse, statement] = await Promise.all([
     walletApi.getWallet(id),
-    walletApi.getWalletStatement(id, resolvedQuery),
+    includeStatement
+      ? walletApi.getWalletStatement(id, resolvedQuery)
+      : Promise.resolve(null),
   ]);
 
   const walletWithChildren = walletResponse as WalletWithChildren;

@@ -741,6 +741,7 @@ const currency = computed<string>(() => wallet.value?.currency ?? '');
         </PermissionGate>
 
         <PrimaryButton
+          v-if="canViewStatement"
           type="button"
           data-testid="wallet-detail-view-statement"
           @click="onViewStatement"
