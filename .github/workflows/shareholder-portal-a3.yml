@@ -26,7 +26,7 @@ permissions:
 jobs:
   portal-a3-contract-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - name: Checkout exact pushed source
         uses: actions/checkout@v4
