@@ -51,7 +51,7 @@ const actionLabels = computed(() => locale.locale === 'en' ? {
  manage:'ክፍፍልና ቅድመ ሁኔታዎችን ያስተዳድሩ', close:'ዝርዝሩን ዝጋ', assign:'የተመደበለት ተጠቃሚ መለያ',
  saveAssignment:'ክፍፍሉን አስቀምጥ', prerequisite:'ቅድመ ተግባር', add:'ቅድመ ተግባር ጨምር',
  dependencies:'ቅድመ ተግባራት', remove:'አስወግድ', none:'ምንም ቅድመ ተግባር የለም።', choose:'የሚታይ ተግባር ይምረጡ',
-}));
+});
 const dependencyCandidates = computed(() => tasks.value.filter(item => selectedTask.value && item.id !== selectedTask.value.id && !(selectedTask.value.dependencies ?? []).some(dep => dep.id === item.id)));
 
 const statusOptions = computed(() => [
