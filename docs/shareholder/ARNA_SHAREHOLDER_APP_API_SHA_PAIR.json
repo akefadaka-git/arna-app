@@ -56,4 +56,4 @@
     "note": "Historical A3.2 contract baseline only; current merged App implementation baseline is app_merged_mainline_sha."
   },
   "purpose": "Evidence record for the accepted A3.2 App/API integration. The exact pair was tested on the App PR head with the immutable API SHA; the merged App SHA was subsequently validated by mainline CI. No claim is made that the post-merge mainline run repeated the combined pair checkout."
-}\n
+}
