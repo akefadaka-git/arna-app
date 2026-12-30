@@ -1,7 +1,9 @@
 # ARNA Shareholder App A3.2 — Lifecycle and Communication Contract
 
-**Status:** implementation contract
-**App baseline:** `34b0e7ba13eabe545aed52e5a329b7c0ba863d5e`
+**Status:** implementation contract; accepted exact-SHA integration evidence is recorded in [ARNA_SHAREHOLDER_APP_API_SHA_PAIR.json](./ARNA_SHAREHOLDER_APP_API_SHA_PAIR.json).
+**Historical App baseline:** `34b0e7ba13eabe545aed52e5a329b7c0ba863d5e` (original A3.2 contract baseline; not the current release candidate).
+**Accepted App mainline SHA:** `808c8babf2035ad5e64d723b809a123c54e56904` (merged PR #289).
+**Accepted paired API SHA:** `81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5` (API mainline).
 **Paired API contract:** [ARNA-SHAREHOLDER-A3.2-LIFECYCLE-INTEGRATION-CONTRACT](https://github.com/akefadaka-git/arna-api/blob/81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5/docs/shareholder/ARNA-SHAREHOLDER-A3.2-LIFECYCLE-INTEGRATION-CONTRACT.md)
 
 ## Product scope
