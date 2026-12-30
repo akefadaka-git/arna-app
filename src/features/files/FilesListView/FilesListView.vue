@@ -371,7 +371,7 @@ import ConfirmDeleteDialog from '@/components/patterns/ConfirmDeleteDialog';
 import type { ConfirmDeleteDialogLabels } from '@/components/patterns/ConfirmDeleteDialog';
 import DataTable from '@/components/patterns/DataTable';
 import type { DataTableColumn } from '@/components/patterns/DataTable';
-import DropdownMenu from '@/components/composites/DropdownMenu';
+import FilesRowActionsMenu from './FilesRowActionsMenu.vue';
 import Modal from '@/components/composites/Modal';
 import SearchBar from '@/components/composites/SearchBar';
 import Pagination from '@/components/composites/Pagination';
@@ -674,22 +674,19 @@ function rowActionsFor(_file: FileResource) {
 // Row-actions menu open state (single-open control)
 // -----------------------------------------------------------------------------
 /*
- * DropdownMenu is a controlled component — it requires an `open` prop
- * and emits `update:open`. To ensure only one row's menu is open at a
- * time, this page tracks the id of the currently-open row. Each row's
- * menu reads its open state from this single ref and writes back
- * through the shared handler below.
- *
- * `null` means no menu is open.
+ * Only one row-actions menu may be open at a time. The state key is a
+ * mounted menu-instance id rather than a file id because DataTable
+ * renders the row-actions slot twice (desktop table and mobile cards).
+ * The two responsive copies of one file must never share open state.
  */
-const openRowId = ref<string | null>(null);
+const openRowMenuInstanceId = ref<string | null>(null);
 
-function isRowMenuOpen(rowId: string): boolean {
-  return openRowId.value === rowId;
-}
-
-function onRowMenuOpenChange(rowId: string, open: boolean): void {
-  openRowId.value = open ? rowId : null;
+function onRowMenuInstanceOpenChange(instanceId: string, open: boolean): void {
+  if (open) {
+    openRowMenuInstanceId.value = instanceId;
+  } else if (openRowMenuInstanceId.value === instanceId) {
+    openRowMenuInstanceId.value = null;
+  }
 }
 
 async function onRowAction(file: FileResource, actionKey: string): Promise<void> {
@@ -999,50 +996,18 @@ async function onUploadCompleted(): Promise<void> {
           <!-- Actions -->
           <template #cell:actions="{ row }">
             <!--
-              Row-actions menu.
-
-              DropdownMenu is controlled: `:open` reads from the shared
-              single-open state, `@update:open` writes back through the
-              shared handler. Only one row's menu is open at a time.
-
-              The trigger element is supplied via the `#default` scoped
-              slot. The slot exposes the trigger's id, its ARIA
-              attributes, and the toggle function; the button binds
-              them all so the menu's aria-labelledby resolves, the
-              aria-expanded state reflects `open`, and clicks toggle
-              the menu.
+              Each responsive copy receives its own mounted-instance key.
+              DataTable invokes this slot in both its desktop table and
+              mobile-card trees; sharing a file-id key would open both
+              DropdownMenus and let the hidden copy close the visible one.
             -->
-            <DropdownMenu
-              :open="isRowMenuOpen(String(asFile(row).id))"
+            <FilesRowActionsMenu
               :items="rowActionsFor(asFile(row))"
-              @update:open="
-                (v) => onRowMenuOpenChange(String(asFile(row).id), v)
-              "
+              :aria-label="labels.rowActionsAriaLabel"
+              :open-menu-instance-id="openRowMenuInstanceId"
+              @open-change="onRowMenuInstanceOpenChange"
               @select="(key) => onRowAction(asFile(row), key)"
-            >
-              <template
-                #default="{
-                  triggerId,
-                  toggle,
-                  ariaHaspopup,
-                  ariaExpanded,
-                  ariaControls,
-                }"
-              >
-                <button
-                  :id="triggerId"
-                  type="button"
-                  class="files-list-view__row-actions-trigger"
-                  :aria-haspopup="ariaHaspopup"
-                  :aria-expanded="ariaExpanded"
-                  :aria-controls="ariaControls"
-                  :aria-label="labels.rowActionsAriaLabel"
-                  @click="toggle"
-                >
-                  ⋯
-                </button>
-              </template>
-            </DropdownMenu>
+            />
           </template>
         </DataTable>
 
@@ -1221,33 +1186,6 @@ async function onUploadCompleted(): Promise<void> {
    with the id, aria-haspopup, aria-expanded, aria-controls, and toggle
    callback exposed by the scoped slot.
    ============================================================================ */
-.files-list-view__row-actions-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--arna-space-6);
-  height: var(--arna-space-6);
-  padding: 0;
-  border: 0;
-  border-radius: var(--arna-radius-md);
-  background-color: transparent;
-  color: var(--arna-color-icon-secondary);
-  font-family: inherit;
-  font-size: var(--arna-font-size-body);
-  line-height: 1;
-  cursor: pointer;
-}
-
-.files-list-view__row-actions-trigger:hover {
-  background-color: var(--arna-color-state-hover);
-  color: var(--arna-color-text-primary);
-}
-
-.files-list-view__row-actions-trigger:focus-visible {
-  outline: var(--arna-focus-ring-width) solid var(--arna-focus-ring-color);
-  outline-offset: var(--arna-focus-ring-offset);
-}
-
 /* ============================================================================
    Pagination wrapper
    ============================================================================ */
