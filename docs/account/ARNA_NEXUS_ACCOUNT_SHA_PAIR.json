@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "a3/integrated-role-assignment-lifecycle-20261219",
-  "api_sha": "073273b793808e69cdf7e4d56792645fb265155b",
-  "policy": "Pin the exact API candidate SHA validated by the App-API integration workflows. The reference identifies the source branch; all CI checkouts must fetch and assert the immutable api_sha."
+  "api_ref": "refs/pull/446/head",
+  "api_sha": "9f5bdb58e058d7c5fbc9669a0b777b650b16d312",
+  "policy": "Pin the exact API PR #446 candidate SHA validated by the App-API integration workflows. The ref is descriptive only; all CI checkouts fetch and assert the immutable api_sha."
 }
