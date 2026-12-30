@@ -22,8 +22,10 @@ on:
       - "src/core/api/client.ts"
       - "tests/files-permission-workflow-contract.test.mjs"
       - "tests/files-api-integration.spec.mjs"
+      - "tests/files-workspace-ui-browser.spec.mjs"
       - "tests/integration/files-api-seed.php"
       - "tests/fixtures/files-api-integration.html"
+      - "tests/fixtures/files-workspace-ui-browser.html"
       - ".github/workflows/files-api-app-integration.yml"
 
 permissions:
