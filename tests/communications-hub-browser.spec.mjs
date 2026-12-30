@@ -4,7 +4,7 @@ const baseUrl = process.env.COMMUNICATIONS_WORKSPACE_APP_URL ?? 'http://127.0.0.
 
 const initialNotifications = [
   { id: 'notification-1', event_key: 'people.created', title: { am: 'አዲስ መዝገብ', en: 'New person record' }, body: { am: 'የሰው መዝገብ ተፈጥሯል።', en: 'A person record was created.' }, category: 'people', priority: 'normal', is_read: false, created_at: '2026-12-30T06:00:00Z', action: null },
-  { id: 'notification-2', event_key: 'announcement.published', title: { am: 'አዲስ ማስታወቂያ', en: 'New announcement' }, body: { am: 'ማስታወቂያ ታትሟል።', en: 'An announcement was published.' }, category: 'announcements', priority: 'high', is_read: true, created_at: '2026-12-30T05:00:00Z', action: null },
+  { id: 'notification-2', event_key: 'announcement.published', title: { am: 'አዲስ ማስታወቂያ', en: 'New announcement' }, body: { am: 'ማስታወቂያ ታትሟል።', en: 'An announcement was published.' }, category: 'announcements', priority: 'high', is_read: false, created_at: '2026-12-30T05:00:00Z', action: null },
 ];
 
 async function installNotificationsApi(page) {
@@ -51,19 +51,24 @@ test.describe('ARNA Communications browser acceptance', () => {
     await expect(page.getByText('New person record')).toBeVisible();
     await expect(page.locator('.count strong')).toHaveText('1');
     await page.getByRole('button', { name: 'Mark read' }).click();
+    await expect(page.locator('.count strong')).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'Mark all read' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Mark all read' }).click();
     await expect(page.locator('.count strong')).toHaveText('0');
-    await expect(page.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     expect(captured.read).toEqual(['notification-1']);
-    expect(captured.readAll).toBe(0);
+    expect(captured.readAll).toBe(1);
     await page.getByRole('button', { name: 'Refresh' }).click();
     await expect.poll(() => captured.list).toBe(2);
   });
 
   test('opens the official announcements workflow from Communications', async ({ page }) => {
     await installNotificationsApi(page);
+    await page.route('**/api/announcements**', async (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { items: [], pagination: { page: 1, per_page: 20, total: 0 } } }) }));
     await mountCommunications(page);
     await page.getByRole('button', { name: 'Official announcements' }).click();
-    await expect(page.getByTestId('announcements-route-stub')).toBeVisible();
+    await expect(page.locator('.communication-page')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Announcements/ })).toBeVisible();
+    await expect(page.getByText(/No announcements yet/)).toBeVisible();
   });
 
   test('shows the empty state when the tenant notification inbox is empty', async ({ page }) => {

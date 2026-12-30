@@ -6,7 +6,7 @@
   <script type="module">
     import { createApp, h } from 'vue';
     import { createPinia } from 'pinia';
-    import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
+    import { createMemoryHistory, createRouter } from 'vue-router';
     import PeopleDirectoryView from '/src/features/people/PeopleDirectoryView.vue';
     import { useAuthStore } from '/src/stores/auth.ts';
     import { useLocaleStore } from '/src/stores/locale.ts';
@@ -19,19 +19,21 @@
       ],
     });
     const pinia = createPinia();
-    const app = createApp({ render: () => h(RouterView) });
+    const Root = { render: () => router.currentRoute.value.name === 'people-profile'
+      ? h('main', { 'data-testid': 'people-profile-stub' }, 'Profile route reached')
+      : h(PeopleDirectoryView) };
+    const app = createApp(Root);
     app.use(pinia);
     app.use(router);
-    const auth = useAuthStore(pinia);
-    auth.setUser({
+    const readOnly = new URLSearchParams(location.search).has('read-only');
+    useAuthStore(pinia).setUser({
       id: 9001, name: 'People Browser QA', email: 'people-browser-qa@example.invalid',
       locale: 'en', default_tenant_id: 9001, roles: [],
-      permissions: new URLSearchParams(location.search).has('read-only') ? ['people.view'] : ['people.view', 'people.manage'],
+      permissions: readOnly ? ['people.view'] : ['people.view', 'people.manage'],
       tenants: [],
     });
     useLocaleStore(pinia).setLocale('en');
     await router.push('/people');
-    await router.isReady();
     app.mount('#people-test-root');
     window.__peopleBrowserHarness = { app, router };
   </script>

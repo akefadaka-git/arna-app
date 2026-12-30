@@ -48,6 +48,7 @@ test.describe('ARNA People directory browser acceptance', () => {
     await expect(page.getByText('Bekele Ghebre')).toBeVisible();
     await expect(page.getByText('Ada Abebe')).toHaveCount(0);
     await page.getByRole('button', { name: 'View details' }).click();
+    await expect.poll(() => page.evaluate(() => window.__peopleBrowserHarness.router.currentRoute.value.name)).toBe('people-profile');
     await expect(page.getByTestId('people-profile-stub')).toBeVisible();
     expect(captured.list[0]).toEqual({ page: '1', per_page: '25' });
   });
