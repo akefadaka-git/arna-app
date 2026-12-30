@@ -1,0 +1,51 @@
+name: Shareholder Portal A3.0 targeted acceptance
+
+on:
+  push:
+    branches: ["portal-a3/**"]
+    paths:
+      - "src/features/portal/**"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/wallet/**"
+      - "src/features/loans/**"
+      - "src/router/routes-portal.ts"
+      - "src/stores/tenant.ts"
+      - "src/core/api/client.ts"
+      - "tests/shareholder-portal-a3-contract.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/shareholder-portal-a3.yml"
+      - "docs/WORKSPACE-DOMAIN-COVERAGE-AUDIT.md"
+
+permissions:
+  contents: read
+
+jobs:
+  portal-a3-contract-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact pushed source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert exact pushed SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Expected SHA: $GITHUB_SHA"
+          echo "Actual SHA:   $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify Shareholder Portal A3.0 contract
+        run: npm run test:shareholder-portal-a3-contract
+      - name: Type-check and build the Shareholder Portal
+        run: npm run build:portal
