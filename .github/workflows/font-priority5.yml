@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: arna-font-priority5-\${{ github.ref }}
+  group: arna-font-priority5-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -33,12 +33,12 @@ jobs:
       - name: Checkout exact source SHA
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Assert exact checked-out SHA
         shell: bash
         env:
-          EXPECTED_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
@@ -57,19 +57,19 @@ jobs:
           test -s public/fonts/inter-variable.ttf
       - name: Audit font hashes, variable axes and exhaustive Ethiopic cmap coverage
         env:
-          GITHUB_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/verify-font-priority5.mjs
       - name: Upload inspectable font metadata and glyph report
         uses: actions/upload-artifact@v4
         with:
-          name: arna-font-priority5-metadata-\${{ github.event.pull_request.head.sha || github.sha }}
+          name: arna-font-priority5-metadata-${{ github.event.pull_request.head.sha || github.sha }}
           path: artifacts/font-priority5/font-metadata.json
           if-no-files-found: error
           retention-days: 30
 
   cross-platform-browser-rendering:
-    name: \${{ matrix.os }} / \${{ matrix.browser }}
-    runs-on: \${{ matrix.os }}
+    name: ${{ matrix.os }} / ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
@@ -80,12 +80,12 @@ jobs:
       - name: Checkout exact source SHA
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Assert exact checked-out SHA
         shell: bash
         env:
-          EXPECTED_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
@@ -99,17 +99,17 @@ jobs:
         run: npm ci
       - name: Install browser engine and system dependencies
         if: runner.os == 'Linux'
-        run: npx playwright install --with-deps \${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Install browser engine
         if: runner.os != 'Linux'
-        run: npx playwright install \${{ matrix.browser }}
+        run: npx playwright install ${{ matrix.browser }}
       - name: Verify actual Amharic and mixed-script rendering plus offline font cache
-        run: npx playwright test tests/font-priority5-browser.spec.mjs --browser=\${{ matrix.browser }}
+        run: npx playwright test tests/font-priority5-browser.spec.mjs --browser=${{ matrix.browser }}
       - name: Upload rendered cross-platform evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arna-font-priority5-\${{ matrix.os }}-\${{ matrix.browser }}-\${{ github.event.pull_request.head.sha || github.sha }}
+          name: arna-font-priority5-${{ matrix.os }}-${{ matrix.browser }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: test-results/
           if-no-files-found: warn
           retention-days: 30
