@@ -252,11 +252,13 @@ onBeforeUnmount(() => {
           </template>
 
           <div class="executive-overview__metrics executive-overview__metrics--single">
-            <MetricWidget
-              :label="labels.activeWorkforceLabel"
-              :value="formatCount(widget.value.active)"
-              :description="`${labels.observedAtLabel}: ${formatCalendarDate(widget.observed_at, { dateStyle: 'medium', timeStyle: 'short' })}`"
-            />
+            <div data-testid="executive-overview-workforce-count">
+              <MetricWidget
+                :label="labels.activeWorkforceLabel"
+                :value="formatCount(widget.value.active)"
+                :description="`${labels.observedAtLabel}: ${formatCalendarDate(widget.observed_at, { dateStyle: 'medium', timeStyle: 'short' })}`"
+              />
+            </div>
           </div>
 
           <template #footer>
@@ -296,7 +298,7 @@ onBeforeUnmount(() => {
 
 .executive-overview__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: var(--arna-space-4);
   min-width: 0;
 }

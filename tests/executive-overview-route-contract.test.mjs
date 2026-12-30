@@ -127,7 +127,7 @@ test('Executive Overview uses reusable responsive metric widgets and exposes sou
   assert.match(view, /overview\.contract_version/);
   assert.match(view, /widget\.source\.calculation_version/);
   assert.match(view, /new Intl\.NumberFormat/);
-  assert.match(view, /min\(100%, 360px\)/);
+  assert.match(view, /min\(100%, 320px\)/);
   assert.match(view, /min\(100%, 180px\)/);
   assert.match(view, /labels\.metricsRegionLabel/);
   assert.match(labels, /metricsRegionLabel: 'የተፈቀዱ መለኪያዎች'/);
