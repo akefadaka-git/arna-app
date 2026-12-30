@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="am"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ARNA Organization browser acceptance</title></head>
+<body><div id="organization-test-root"></div><script type="module">
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import OrganizationManagementView from '/src/features/organization/OrganizationManagementView.vue';
+import { useAuthStore } from '/src/stores/auth.ts';
+const pinia=createPinia(), auth=useAuthStore(pinia);
+const permissions=new URLSearchParams(window.location.search).get('permissions');
+auth.setUser({id:9001,name:'Organization Browser QA',email:'organization-qa@example.invalid',locale:'am',default_tenant_id:9001,roles:[],permissions:permissions?permissions.split(','):[],tenants:[]});
+const app=createApp(OrganizationManagementView); app.use(pinia); app.mount('#organization-test-root');
+window.__organizationBrowserHarness=app;
+</script></body></html>

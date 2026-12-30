@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ARNA People browser acceptance</title></head>
+<body>
+  <div id="people-test-root"></div>
+  <script type="module">
+    import { createApp, h } from 'vue';
+    import { createPinia } from 'pinia';
+    import { createMemoryHistory, createRouter } from 'vue-router';
+    import PeopleDirectoryView from '/src/features/people/PeopleDirectoryView.vue';
+    import { useAuthStore } from '/src/stores/auth.ts';
+    import { useLocaleStore } from '/src/stores/locale.ts';
+
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/people', name: 'people', component: PeopleDirectoryView },
+        { path: '/people/:publicId', name: 'people-profile', component: { render: () => h('main', { 'data-testid': 'people-profile-stub' }, 'Profile route reached') } },
+      ],
+    });
+    const pinia = createPinia();
+    const Root = { render: () => router.currentRoute.value.name === 'people-profile'
+      ? h('main', { 'data-testid': 'people-profile-stub' }, 'Profile route reached')
+      : h(PeopleDirectoryView) };
+    const app = createApp(Root);
+    app.use(pinia);
+    app.use(router);
+    const readOnly = new URLSearchParams(location.search).has('read-only');
+    useAuthStore(pinia).setUser({
+      id: 9001, name: 'People Browser QA', email: 'people-browser-qa@example.invalid',
+      locale: 'en', default_tenant_id: 9001, roles: [],
+      permissions: readOnly ? ['people.view'] : ['people.view', 'people.manage'],
+      tenants: [],
+    });
+    useLocaleStore(pinia).setLocale('en');
+    await router.push('/people');
+    app.mount('#people-test-root');
+    window.__peopleBrowserHarness = { app, router };
+  </script>
+</body>
+</html>

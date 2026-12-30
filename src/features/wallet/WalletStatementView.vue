@@ -320,7 +320,7 @@ import BaseInput from '@/components/primitives/BaseInput';
 import BaseButton from '@/components/primitives/BaseButton';
 import PageTitle from '@/layouts/AppShell/PageTitle';
 
-import { getWalletStatement, formatAmount } from '@/features/wallet/service';
+import { getWalletStatement, formatAmount, getDefaultWalletStatementPeriod } from '@/features/wallet/service';
 import type {
   WalletEntry,
   WalletStatement,
@@ -384,8 +384,9 @@ const isLoading = ref<boolean>(false);
 const loadError = ref<unknown | null>(null);
 const notFound = ref<boolean>(false);
 
-const from = ref<string>('');
-const to = ref<string>('');
+const defaultPeriod = getDefaultWalletStatementPeriod();
+const from = ref<string>(defaultPeriod.from);
+const to = ref<string>(defaultPeriod.to);
 
 const state = computed<ViewState>(() => {
   if (isLoading.value) return 'loading';
@@ -489,8 +490,9 @@ function onApply(): void {
 }
 
 function onClear(): void {
-  from.value = '';
-  to.value = '';
+  const defaults = getDefaultWalletStatementPeriod();
+  from.value = defaults.from;
+  to.value = defaults.to;
   void load();
 }
 

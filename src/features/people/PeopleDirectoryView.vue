@@ -1,9 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import { useLocaleStore } from '@/stores/locale';
 import { createPerson, listPeople, type PersonNamePayload, type PersonProfile } from './api';
 
 const router = useRouter();
+const auth = useAuthStore();
+const locale = useLocaleStore();
+const canManage = computed(() => auth.hasPermission('people.manage'));
+const am = computed(() => locale.locale === 'am');
+const t = (amText: string, enText: string) => am.value ? amText : enText;
+const fields = computed(() => [
+  { key: 'first_name_am', label: t('ስም (አማርኛ)', 'First name (Amharic)') },
+  { key: 'father_name_am', label: t('የአባት ስም (አማርኛ)', 'Father name (Amharic)') },
+  { key: 'grandfather_name_am', label: t('የአያት ስም (አማርኛ)', 'Grandfather name (Amharic)') },
+  { key: 'first_name_en', label: t('ስም (እንግሊዝኛ)', 'First name (English)') },
+  { key: 'father_name_en', label: t('የአባት ስም (እንግሊዝኛ)', 'Father name (English)') },
+  { key: 'grandfather_name_en', label: t('የአያት ስም (እንግሊዝኛ)', 'Grandfather name (English)') },
+]);
 const people = ref<readonly PersonProfile[]>([]);
 const loading = ref(false);
 const creating = ref(false);
@@ -17,130 +32,79 @@ const draft = ref<PersonNamePayload>({
   first_name_am: '', father_name_am: '', grandfather_name_am: '',
   first_name_en: '', father_name_en: '', grandfather_name_en: '',
 });
-
 const filteredPeople = computed(() => {
   const query = search.value.trim().toLocaleLowerCase();
   if (!query) return people.value;
-  return people.value.filter((person) => [
+  return people.value.filter(person => [
     person.first_name_am, person.father_name_am, person.grandfather_name_am,
     person.first_name_en, person.father_name_en, person.grandfather_name_en,
-  ].some((part) => part?.toLocaleLowerCase().includes(query)));
+  ].some(part => part?.toLocaleLowerCase().includes(query)));
 });
-
 function displayName(person: PersonProfile): string {
-  const am = [person.first_name_am, person.father_name_am, person.grandfather_name_am].filter(Boolean).join(' ');
-  const en = [person.first_name_en, person.father_name_en, person.grandfather_name_en].filter(Boolean).join(' ');
-  return am || en || 'ስም አልተገለጸም';
+  const amName = [person.first_name_am, person.father_name_am, person.grandfather_name_am].filter(Boolean).join(' ');
+  const enName = [person.first_name_en, person.father_name_en, person.grandfather_name_en].filter(Boolean).join(' ');
+  return (am.value ? amName || enName : enName || amName) || t('ስም አልተገለጸም', 'Name not provided');
 }
-
 function resetDraft(): void {
-  draft.value = {
-    first_name_am: '', father_name_am: '', grandfather_name_am: '',
-    first_name_en: '', father_name_en: '', grandfather_name_en: '',
-  };
+  draft.value = { first_name_am: '', father_name_am: '', grandfather_name_am: '', first_name_en: '', father_name_en: '', grandfather_name_en: '' };
 }
-
 async function load(): Promise<void> {
-  loading.value = true;
-  error.value = '';
+  loading.value = true; error.value = '';
   try {
     const result = await listPeople(page.value);
-    people.value = result.data;
-    lastPage.value = result.meta.last_page;
-    total.value = result.meta.total;
+    people.value = result.data; lastPage.value = result.meta.last_page; total.value = result.meta.total;
   } catch {
-    error.value = 'የሰዎች ዝርዝር መጫን አልተቻለም። የፈቃድ ወይም የግንኙነት ስህተት ሊሆን ይችላል።';
-  } finally {
-    loading.value = false;
-  }
+    error.value = t('የሰዎች ዝርዝር መጫን አልተቻለም። የፈቃድ ወይም የግንኙነት ስህተት ሊሆን ይችላል።', 'Could not load the people directory. Check access and connectivity.');
+  } finally { loading.value = false; }
 }
-
 async function submitCreate(): Promise<void> {
-  const hasName = Object.values(draft.value).some((value) => value?.trim());
-  if (!hasName) {
-    error.value = 'ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።';
-    return;
-  }
-  creating.value = true;
-  error.value = '';
+  if (!canManage.value) return;
+  const hasName = Object.values(draft.value).some(value => value?.trim());
+  if (!hasName) { error.value = t('ቢያንስ አንድ የአማርኛ ወይም የእንግሊዝኛ ስም ያስገቡ።', 'Enter at least one Amharic or English name.'); return; }
+  creating.value = true; error.value = '';
   try {
     const person = await createPerson(draft.value);
-    showCreate.value = false;
-    resetDraft();
-    await load();
+    showCreate.value = false; resetDraft(); await load();
     await router.push({ name: 'people-profile', params: { publicId: person.public_id } });
   } catch {
-    error.value = 'መዝገቡን ማስቀመጥ አልተቻለም። መረጃውን እና የመዳረሻ ፈቃድዎን ያረጋግጡ።';
-  } finally {
-    creating.value = false;
-  }
+    error.value = t('መዝገቡን ማስቀመጥ አልተቻለም። መረጃውን እና የመዳረሻ ፈቃድዎን ያረጋግጡ።', 'Could not save the record. Check the data and your access permission.');
+  } finally { creating.value = false; }
 }
-
 onMounted(load);
 </script>
 
 <template>
   <main class="people-page" aria-labelledby="people-title">
     <header class="people-page__header">
-      <div>
-        <p class="people-page__eyebrow">ARNA · PEOPLE</p>
-        <h1 id="people-title">የሰዎች መዝገብ</h1>
-        <p class="people-page__subtitle">የተፈጥሮ ሰው መለያ ከተገናኙ መለያዎችና የድርጅት ግንኙነቶች ተለይቶ ይቀመጣል።</p>
-      </div>
-      <button class="people-page__primary" type="button" @click="showCreate = !showCreate">
-        {{ showCreate ? 'ዝጋ' : 'አዲስ ሰው መዝግብ' }}
-      </button>
+      <div><p class="people-page__eyebrow">ARNA · PEOPLE</p><h1 id="people-title">{{ t('የሰዎች መዝገብ', 'People directory') }}</h1><p class="people-page__subtitle">{{ t('የተፈጥሮ ሰው መለያ ከተገናኙ መለያዎችና የድርጅት ግንኙነቶች ተለይቶ ይቀመጣል።', 'Canonical person identities remain distinct from linked accounts and organization records.') }}</p></div>
+      <button v-if="canManage" class="people-page__primary" type="button" @click="showCreate = !showCreate">{{ showCreate ? t('ዝጋ', 'Close') : t('አዲስ ሰው መዝግብ', 'Register person') }}</button>
     </header>
-
-    <section v-if="showCreate" class="people-page__panel" aria-labelledby="people-create-title">
-      <h2 id="people-create-title">አዲስ የሰው መዝገብ</h2>
+    <section v-if="showCreate && canManage" class="people-page__panel" aria-labelledby="people-create-title">
+      <h2 id="people-create-title">{{ t('አዲስ የሰው መዝገብ', 'New person record') }}</h2>
       <form class="people-page__form" @submit.prevent="submitCreate">
-        <label v-for="field in [
-          { key: 'first_name_am', label: 'ስም (አማርኛ)' },
-          { key: 'father_name_am', label: 'የአባት ስም (አማርኛ)' },
-          { key: 'grandfather_name_am', label: 'የአያት ስም (አማርኛ)' },
-          { key: 'first_name_en', label: 'First name (English)' },
-          { key: 'father_name_en', label: 'Father name (English)' },
-          { key: 'grandfather_name_en', label: 'Grandfather name (English)' },
-        ]" :key="field.key">
-          <span>{{ field.label }}</span>
-          <input v-model="draft[field.key as keyof PersonNamePayload]" :name="field.key" maxlength="120" autocomplete="off" />
-        </label>
-        <p class="people-page__hint">ቢያንስ አንድ የስም ክፍል ያስፈልጋል።</p>
-        <button class="people-page__primary" type="submit" :disabled="creating">
-          {{ creating ? 'በማስቀመጥ ላይ…' : 'አስቀምጥ' }}
-        </button>
+        <label v-for="field in fields" :key="field.key"><span>{{ field.label }}</span><input v-model="draft[field.key as keyof PersonNamePayload]" :name="field.key" maxlength="120" autocomplete="off" /></label>
+        <p class="people-page__hint">{{ t('ቢያንስ አንድ የስም ክፍል ያስፈልጋል።', 'At least one name component is required.') }}</p>
+        <button class="people-page__primary" type="submit" :disabled="creating">{{ creating ? t('በማስቀመጥ ላይ…', 'Saving…') : t('አስቀምጥ', 'Save') }}</button>
       </form>
     </section>
-
     <div class="people-page__toolbar">
-      <label class="people-page__search">
-        <span>ሰው ፈልግ / Search people</span>
-        <input v-model="search" type="search" autocomplete="off" placeholder="ስም ያስገቡ…" />
-      </label>
-      <span class="people-page__count">{{ total }} መዝገቦች</span>
+      <label class="people-page__search"><span>{{ t('የአሁኑን ገጽ ያጣሩ', 'Filter current page') }}</span><input v-model="search" type="search" autocomplete="off" :placeholder="t('ስም ያስገቡ…', 'Enter a name…')" /></label>
+      <span class="people-page__count">{{ total }} {{ t('መዝገቦች', 'records') }}</span>
     </div>
-
-    <p v-if="error" class="people-page__alert" role="alert">{{ error }} <button type="button" @click="load">እንደገና ሞክር</button></p>
-    <div v-if="loading" class="people-page__state" role="status" aria-live="polite">ዝርዝሩ በመጫን ላይ…</div>
-    <div v-else-if="!error && filteredPeople.length === 0" class="people-page__state">
-      {{ search ? 'ከፍለጋው ጋር የሚዛመድ ሰው አልተገኘም።' : 'በዚህ የድርጅት ክፍል የታዩ የሰው መዝገቦች የሉም።' }}
-    </div>
+    <p v-if="error" class="people-page__alert" role="alert">{{ error }} <button type="button" @click="load">{{ t('እንደገና ሞክር', 'Try again') }}</button></p>
+    <div v-if="loading" class="people-page__state" role="status" aria-live="polite">{{ t('ዝርዝሩ በመጫን ላይ…', 'Loading directory…') }}</div>
+    <div v-else-if="!error && filteredPeople.length === 0" class="people-page__state">{{ search ? t('ከፍለጋው ጋር የሚዛመድ ሰው አልተገኘም።', 'No people match this filter.') : t('በዚህ የድርጅት ክፍል የታዩ የሰው መዝገቦች የሉም።', 'No visible person records in this organization.') }}</div>
     <div v-else-if="!loading" class="people-page__list">
       <article v-for="person in filteredPeople" :key="person.public_id" class="people-page__person">
         <div class="people-page__avatar" aria-hidden="true">{{ displayName(person).slice(0, 1) }}</div>
-        <div class="people-page__identity">
-          <h2>{{ displayName(person) }}</h2>
-          <p>{{ [person.first_name_en, person.father_name_en, person.grandfather_name_en].filter(Boolean).join(' ') }}</p>
-          <span class="people-page__status">{{ person.status === 'active' ? 'ንቁ' : person.status }}</span>
-        </div>
-        <button class="people-page__secondary" type="button" @click="router.push({ name: 'people-profile', params: { publicId: person.public_id } })">ዝርዝር ይመልከቱ</button>
+        <div class="people-page__identity"><h2>{{ displayName(person) }}</h2><p>{{ [person.first_name_en, person.father_name_en, person.grandfather_name_en].filter(Boolean).join(' ') }}</p><span class="people-page__status">{{ person.status === 'active' ? t('ንቁ', 'Active') : person.status }}</span></div>
+        <button class="people-page__secondary" type="button" @click="router.push({ name: 'people-profile', params: { publicId: person.public_id } })">{{ t('ዝርዝር ይመልከቱ', 'View details') }}</button>
       </article>
     </div>
-    <nav v-if="lastPage > 1" class="people-page__pagination" aria-label="የዝርዝር ገጾች">
-      <button type="button" :disabled="page <= 1 || loading" @click="page--; load()">ቀዳሚ</button>
+    <nav v-if="lastPage > 1" class="people-page__pagination" :aria-label="t('የዝርዝር ገጾች', 'Directory pages')">
+      <button type="button" :disabled="page <= 1 || loading" @click="page--; load()">{{ t('ቀዳሚ', 'Previous') }}</button>
       <span>{{ page }} / {{ lastPage }}</span>
-      <button type="button" :disabled="page >= lastPage || loading" @click="page++; load()">ቀጣይ</button>
+      <button type="button" :disabled="page >= lastPage || loading" @click="page++; load()">{{ t('ቀጣይ', 'Next') }}</button>
     </nav>
   </main>
 </template>

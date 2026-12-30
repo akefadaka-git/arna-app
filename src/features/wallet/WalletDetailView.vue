@@ -120,8 +120,10 @@ import { formatCalendarDate } from '@/core/dates/calendar';` block
  -----------------------------------------------------------------------------
  Composite detail fetch (WF-3)
  -----------------------------------------------------------------------------
- The view calls fetchWalletDetail(id) which runs two parallel requests:
- getWallet and getWalletStatement. The wallet response may embed its
+ The view calls fetchWalletDetail(id, {}, canViewStatement). The wallet
+ aggregate is always fetched; getWalletStatement is called only when the
+ session has wallet.statement.view or wallet.statement.view_own. The wallet
+ response may embed its
  three child collections (obligations, payments, allocations); when
  absent, the view renders empty-section messages. The entries come from
  the statement's entries array.
@@ -147,7 +149,8 @@ import { formatCalendarDate } from '@/core/dates/calendar';` block
  Permission gating (§7.3.2)
  -----------------------------------------------------------------------------
    Adjust wallet                — wallet.adjust
-   View statement               — ungated (backend enforces)
+   View statement               — wallet.statement.view OR wallet.statement.view_own
+ *                                (link and entries ledger are hidden without either grant)
    Record obligation            — wallet.obligation.create
    Record payment               — wallet.payment.record
    Record allocation            — wallet.allocation.create
@@ -253,6 +256,7 @@ export type { WalletAllocation } from './api';
 import { computed, onMounted, ref } from 'vue';
 import { formatCalendarDate } from '@/core/dates/calendar';
 import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
@@ -303,6 +307,12 @@ const emit = defineEmits<{
 // -----------------------------------------------------------------------------
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
+const canViewStatement = computed<boolean>(
+  () =>
+    auth.hasPermission('wallet.statement.view') ||
+    auth.hasPermission('wallet.statement.view_own'),
+);
 
 // -----------------------------------------------------------------------------
 // Route id
@@ -375,12 +385,12 @@ async function load(): Promise<void> {
   notFound.value = false;
 
   try {
-    const detail = await fetchWalletDetail(id);
+    const detail = await fetchWalletDetail(id, {}, canViewStatement.value);
     wallet.value = detail.wallet;
     obligations.value = detail.obligations;
     payments.value = detail.payments;
     allocations.value = detail.allocations;
-    entries.value = detail.statement.entries;
+    entries.value = detail.statement?.entries ?? [];
   } catch (err) {
     if (isNotFoundError(err)) {
       notFound.value = true;
@@ -731,6 +741,7 @@ const currency = computed<string>(() => wallet.value?.currency ?? '');
         </PermissionGate>
 
         <PrimaryButton
+          v-if="canViewStatement"
           type="button"
           data-testid="wallet-detail-view-statement"
           @click="onViewStatement"
@@ -986,7 +997,7 @@ const currency = computed<string>(() => wallet.value?.currency ?? '');
       <!-- ============================================================
            Entries ledger
            ============================================================ -->
-      <Card data-testid="wallet-detail-view-entries">
+      <Card v-if="canViewStatement" data-testid="wallet-detail-view-entries">
         <template #header>
           <h2 class="wallet-detail-view__section-title">
             {{ labels.entriesSectionTitle }}
