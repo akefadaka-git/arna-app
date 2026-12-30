@@ -1,0 +1,104 @@
+name: Shareholder Portal A3.0 exact App-API security pair
+
+on:
+  push:
+    branches: ["portal-a3/**"]
+    paths:
+      - "tests/shareholder-portal-api-pair-contract.test.mjs"
+      - ".github/workflows/shareholder-portal-api-integration.yml"
+      - "docs/SHAREHOLDER-PORTAL-A3.0-API-PAIR-ACCEPTANCE.md"
+  workflow_dispatch:
+    inputs:
+      target_app_sha:
+        description: Exact arna-app commit SHA to pair with the pinned API source
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  portal-api-security-pair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      APP_SHA: ${{ inputs.target_app_sha || github.sha }}
+      API_SHA: 073273b793808e69cdf7e4d56792645fb265155b
+    steps:
+      - name: Check out exact App candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_app_sha || github.sha }}
+          path: app
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check out pinned API candidate
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: 073273b793808e69cdf7e4d56792645fb265155b
+          path: api
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Assert exact App and API SHAs
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_app="$(git -C app rev-parse HEAD)"
+          actual_api="$(git -C api rev-parse HEAD)"
+          echo "Expected App SHA: $APP_SHA"
+          echo "Actual App SHA:   $actual_app"
+          echo "Expected API SHA: $API_SHA"
+          echo "Actual API SHA:   $actual_api"
+          test "$actual_app" = "$APP_SHA"
+          test "$actual_api" = "$API_SHA"
+      - name: Set up PHP 8.3 for focused API authorization tests
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install pinned API dependencies
+        working-directory: api
+        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+      - name: Run own-record and cross-tenant API regression suites
+        working-directory: api
+        shell: bash
+        run: |
+          set -euo pipefail
+          vendor/bin/phpunit --log-junit "$RUNNER_TEMP/portal-api-security-junit.xml" \
+            arna_core/src/Domains/Shareholder/Tests/Feature/ShareHoldingTest.php \
+            arna_core/src/Domains/Shareholder/Tests/Feature/CertificateTest.php \
+            arna_core/src/Domains/Loan/Tests/Feature/TenantIsolationTest.php \
+            arna_core/src/Domains/Loan/Tests/Feature/LoanReconciliationTest.php \
+            arna_core/src/Domains/Governance/Tests/Feature/GovernanceElectionCandidateIntakeTest.php \
+            tests/Feature/Governance/GovernanceElectionApiContractTest.php \
+            2>&1 | tee "$RUNNER_TEMP/portal-api-security-tests.log"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install locked App dependencies
+        working-directory: app
+        run: npm ci
+      - name: Verify server-owned identity and tenant lookup contracts
+        working-directory: app
+        env:
+          ARNA_API_ROOT: ${{ github.workspace }}/api
+        run: node --test tests/shareholder-portal-api-pair-contract.test.mjs
+      - name: Verify App route and API adapter contracts
+        working-directory: app
+        run: npm run test:shareholder-portal-a3-contract
+      - name: Upload exact-pair test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shareholder-portal-a3-api-pair-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/portal-api-security-junit.xml
+            ${{ runner.temp }}/portal-api-security-tests.log
+          if-no-files-found: warn
+          retention-days: 7
