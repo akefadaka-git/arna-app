@@ -16,16 +16,48 @@ const seedFiles = [
 
 async function instrumentMenuSelection(menu) {
   await menu.evaluate(el => {
-    const instance = el.__vueParentComponent;
-    const props = instance?.vnode?.props;
-    if (!props || typeof props.onSelect !== 'function') {
-      throw new Error('DropdownMenu select listener is not wired');
+    const componentChain = [];
+    let instance = el.__vueParentComponent ?? null;
+    while (instance && componentChain.length < 8) {
+      const name = instance.type?.name ?? instance.type?.__name ?? 'anonymous';
+      componentChain.push(name);
+      if (name === 'DropdownMenu') break;
+      instance = instance.parent;
     }
+    if (!instance || (instance.type?.name ?? instance.type?.__name) !== 'DropdownMenu') {
+      throw new Error(`DropdownMenu instance not found; component chain: ${componentChain.join(' > ')}`);
+    }
+
+    const vnode = instance.vnode;
+    const props = vnode?.props;
+    if (!props || typeof props.onSelect !== 'function') {
+      throw new Error('DropdownMenu parent onSelect listener is not wired');
+    }
+
     window.__filesMenuEvents = [];
+    window.__filesMenuEmits = [];
     const originalSelect = props.onSelect;
-    props.onSelect = (...args) => {
+    const wrappedSelect = (...args) => {
       window.__filesMenuEvents.push({ event: 'select', args });
       return originalSelect(...args);
+    };
+    vnode.props = { ...props, onSelect: wrappedSelect };
+    if (vnode.props.onSelect !== wrappedSelect) {
+      throw new Error('Could not install DropdownMenu parent-listener probe');
+    }
+
+    const originalEmit = instance.emit;
+    if (typeof originalEmit !== 'function') {
+      throw new Error('DropdownMenu component emit function is unavailable');
+    }
+    instance.emit = (event, ...args) => {
+      if (event === 'select') window.__filesMenuEmits.push({ event, args });
+      return originalEmit(event, ...args);
+    };
+    window.__filesMenuInstance = {
+      name: 'DropdownMenu',
+      listenerInstalled: vnode.props.onSelect === wrappedSelect,
+      parentListenerType: typeof originalSelect
     };
   });
 }
@@ -43,7 +75,12 @@ async function readMenuDiagnostics(page) {
       });
       instance = instance.parent;
     }
-    return { menuEvents: window.__filesMenuEvents ?? [], componentChain: chain };
+    return {
+      menuEvents: window.__filesMenuEvents ?? [],
+      menuEmits: window.__filesMenuEmits ?? [],
+      menuInstance: window.__filesMenuInstance ?? null,
+      componentChain: chain
+    };
   });
 }
 
@@ -194,6 +231,7 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await downloadAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
     console.log('[Files UI diagnostic] download menu events:', JSON.stringify(menuDiagnostics));
+    expect(menuDiagnostics.menuEmits).toContainEqual({ event: 'select', args: ['download'] });
     expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['download'] });
     const downloaded = await downloadEvent;
     expect(downloaded.suggestedFilename()).toBe('annual-report-am.pdf');
@@ -213,6 +251,7 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const menuDiagnostics = await readMenuDiagnostics(page);
     const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
     console.log('[Files UI diagnostic] delete menu events/state:', JSON.stringify({ menuDiagnostics, actionState }));
+    expect(menuDiagnostics.menuEmits).toContainEqual({ event: 'select', args: ['delete'] });
     expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['delete'] });
     expect(actionState).toBe(true);
     const dialog = page.getByTestId('files-list-view-delete-dialog');
