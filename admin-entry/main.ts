@@ -133,6 +133,7 @@ import App from '@/App.vue';
 import '@/styles/themes.css';
 import { createAppRouter } from '@/router';
 import { bootstrapApp } from '@/core/bootstrap';
+import { registerFontCacheWorker } from '@/core/font-cache';
 
 /**
  * Boot the admin application.
@@ -186,4 +187,5 @@ export async function startAdmin(): Promise<void> {
   app.mount('#app');
 }
 
+registerFontCacheWorker();
 void startAdmin();

@@ -106,6 +106,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 
 import App from '@/App.vue';
+import { registerFontCacheWorker } from '@/core/font-cache';
 import '@/styles/themes.css';
 import { createAppRouter } from '@/router';
 import { bootstrapApp } from '@/core/bootstrap';
@@ -159,4 +160,5 @@ export async function startWorkspace(): Promise<void> {
   app.mount('#app');
 }
 
+registerFontCacheWorker();
 void startWorkspace();

@@ -6,17 +6,18 @@ import { expect, test } from '@playwright/test';
 const root = process.cwd();
 const assets = {
   '/src/styles/tokens.css': 'src/styles/tokens.css',
+  '/font-cache-sw.js': 'public/font-cache-sw.js',
   '/fonts/noto-sans-ethiopic-variable.ttf': 'public/fonts/noto-sans-ethiopic-variable.ttf',
   '/fonts/inter-variable.woff2': 'public/fonts/inter-variable.woff2',
   '/fonts/jetbrains-mono-variable.ttf': 'public/fonts/jetbrains-mono-variable.ttf',
 };
-const mime = { '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const mime = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const html = [
 '<!doctype html><html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
 '<link rel="stylesheet" href="/src/styles/tokens.css"><style>',
 'body{margin:24px;font-family:var(--mases-font-family-am);font-size:20px;line-height:1.7}.specimen{margin:16px 0;padding:12px;border:1px solid #999}',
 '.am{font-family:var(--mases-font-family-am)}.en{font-family:var(--mases-font-family-en)}.mono{font-family:var(--mases-font-family-mono)}',
-'</style></head><body><h1>ARNA የፊደል ሙከራ — Ethiopic / Latin</h1>',
+'</style><script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/font-cache-sw.js", { scope: "/" }).then(() => navigator.serviceWorker.ready).then(() => { if (navigator.serviceWorker.controller) return; return new Promise((resolve) => navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })); }).then(() => { document.documentElement.dataset.fontCacheSw = "ready"; }).catch((error) => { document.documentElement.dataset.fontCacheSw = "error: " + error; }); }</script></head><body><h1>ARNA የፊደል ሙከራ — Ethiopic / Latin</h1>',
 '<p id="am" class="specimen am">ሀሁሂሃሄህሆ ለሉሊላሌልሎ መሙሚማሜምሞ ረሩሪራሬርሮ ሰሱሲሳሴስሶ ሸሹሺሻሼሽሾ ቀቁቂቃቄቅቆ በቡቢባቤብቦ ተቱቲታቴትቶ ቸቹቺቻቼችቾ ኀኁኂኃኄኅኆ ነኑኒናኔንኖ አኡኢኣኤእኦ ወዉዊዋዌውዎ ዐዑዒዓዔዕዖ ዘዙዚዛዜዝዞ የዩዪያዬይዮ ደዱዲዳዴድዶ ጀጁጂጃጄጅጆ ገጉጊጋጌግጎ ጠጡጢጣጤጥጦ ጨጩጪጫጬጭጮ ጰጱጲጳጴጵጶ ጸጹጺጻጼጽጾ ፀፁፂፃፄፅፆ ፈፉፊፋፌፍፎ ፐፑፒፓፔፕፖ ፡።፣፤፥፦፧፨ ፩፪፫፬፭፮፯፰፱፲፳፴፵፶፷፸፹፺፻፼</p>',
 '<p id="mixed" class="specimen am">ማሌ ዓርና — ARNA Smart System — 2019 ዓ.ም. — Addis Ababa — 12345</p>',
 '<p id="latin" class="specimen en">ARNA Smart System · Shareholder Portal · 2019 · Addis Ababa</p>',
@@ -62,6 +63,7 @@ test('self-hosted variable fonts render Ethiopic and Amharic/English mixed scrip
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-font-cache-sw', 'ready');
   const result = await page.evaluate(async () => {
     const probes = [
       { family: 'Noto Sans Ethiopic', sample: document.querySelector('#am').textContent, weights: [400, 500, 600, 700] },
@@ -99,8 +101,9 @@ test('self-hosted variable fonts render Ethiopic and Amharic/English mixed scrip
   await page.screenshot({ path: testInfo.outputPath('arna-font-mixed-script.png'), fullPage: true });
 });
 
-test('all font assets remain available from the browser HTTP cache while offline', async ({ page }) => {
+test('all font assets remain available from the versioned service-worker cache while offline', async ({ page }) => {
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
+  await expect(page.locator('html')).toHaveAttribute('data-font-cache-sw', 'ready');
   await page.evaluate(async () => {
     await Promise.all([
       document.fonts.load('400 20px "Noto Sans Ethiopic"', 'ማሌ ዓርና'),
@@ -114,7 +117,7 @@ test('all font assets remain available from the browser HTTP cache while offline
     const results = [];
     for (const path of paths) {
       try {
-        const response = await fetch(path, { cache: 'force-cache' });
+        const response = await fetch(path, { cache: 'no-store' });
         const bytes = await response.arrayBuffer();
         results.push({ path, ok: response.ok, status: response.status, bytes: bytes.byteLength });
       } catch (error) { results.push({ path, ok: false, error: String(error) }); }

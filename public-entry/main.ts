@@ -1,6 +1,7 @@
 import { createApp, h } from 'vue';
 import '@/styles/themes.css';
 import { initializeThemePreference } from '@/core/theme-preference';
+import { registerFontCacheWorker } from '@/core/font-cache';
 import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
 import PublicHome from '@/public-site/PublicHome.vue';
@@ -17,6 +18,7 @@ import LegalDocumentRoute from '@/router/pages/LegalDocumentRoute.vue';
  * guards, workspace shell, or session bootstrap.
  */
 initializeThemePreference();
+registerFontCacheWorker();
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
