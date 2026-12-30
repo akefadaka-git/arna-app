@@ -1,0 +1,12 @@
+{
+  "app_repository": "akefadaka-git/arna-app",
+  "app_branch": "integration/shareholder-a3-2-mainline-2026-12-23",
+  "app_pr": 289,
+  "app_sha_source": "github.event.pull_request.head.sha || github.sha",
+  "api_repository": "akefadaka-git/arna-api",
+  "api_branch": "main",
+  "api_pr": 453,
+  "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
+  "pair_validation": "pending_exact_sha_acceptance",
+  "purpose": "Canonical A3.2 Shareholder App/API integration candidate. API pin references merged API main at an immutable exact SHA. Pair must pass exact-SHA verification before merge."
+}

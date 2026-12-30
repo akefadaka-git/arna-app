@@ -164,6 +164,12 @@ export function getShareholder(id: number): Promise<Shareholder> {
   return shareholdersApi.getShareholder(id);
 }
 
+export function listShareholderUserLinks(
+  query: shareholdersApi.ListShareholderUserLinksQuery = {},
+): Promise<readonly shareholdersApi.ShareholderUserLinkOption[]> {
+  return shareholdersApi.listShareholderUserLinks(query);
+}
+
 export function createShareholder(
   payload: StoreShareholderPayload,
 ): Promise<Shareholder> {
