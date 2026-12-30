@@ -16,7 +16,8 @@
     "TOOLING DEFERRED: lint/format/test automation and dependency automation require separate bounded changes.",
     "PUBLIC BUILD SMOKE: test:public-build-smoke verifies the independent public static build output.",
     "DEPENDENCY SECURITY: minimatch is overridden to patched 11.0.1 for GHSA-g3hv-75wg-m249; retain only while the Vue language-core dependency requires the vulnerable 9.x range.",
-    "CI POLICY: the high/critical audit remains a blocking gate, but the functional test matrix is allowed to finish first so security and compatibility evidence are not lost."
+    "CI POLICY: the high/critical audit remains a blocking gate, but the functional test matrix is allowed to finish first so security and compatibility evidence are not lost.",
+    "DEPENDENCY SECURITY: Axios is pinned to patched 1.23.0 for GHSA-26pv-57r2-4g6r; keep the exact version synchronized with package-lock.json."
   ],
   "engines": {
     "node": ">=20.0.0",
@@ -107,7 +108,7 @@
     "test:shareholder-lifecycle-contract": "node --test tests/shareholder-lifecycle-contract.test.mjs"
   },
   "dependencies": {
-    "axios": "1.21.0",
+    "axios": "1.23.0",
     "lucide-vue-next": "0.468.0",
     "pinia": "2.3.0",
     "vue": "3.5.44",
