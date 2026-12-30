@@ -18,15 +18,35 @@ async function instrumentMenuSelection(menu) {
   await menu.evaluate(el => {
     const instance = el.__vueParentComponent;
     const props = instance?.vnode?.props;
-    if (!props || typeof props.onSelect !== 'function') {
-      throw new Error('DropdownMenu select listener is not wired');
-    }
+    const item = el.querySelector('[role="menuitem"]');
     window.__filesMenuEvents = [];
-    const originalSelect = props.onSelect;
-    props.onSelect = (...args) => {
-      window.__filesMenuEvents.push({ event: 'select', args });
-      return originalSelect(...args);
+    window.__filesDomEvents = [];
+    window.__filesMenuRuntime = {
+      component: instance?.type?.name ?? instance?.type?.__name ?? 'unknown',
+      vnodePropKeys: Object.keys(props ?? {}),
+      onSelectType: typeof props?.onSelect,
+      rootContainsItem: item !== null && el.contains(item),
+      itemText: item?.textContent?.trim() ?? null
     };
+    const log = (event, target) => {
+      window.__filesDomEvents.push({
+        event,
+        targetTag: target?.tagName ?? null,
+        targetRole: target?.getAttribute?.('role') ?? null,
+        rootContainsTarget: target !== null && el.contains(target)
+      });
+    };
+    document.addEventListener('mousedown', event => log('document-mousedown', event.target), true);
+    document.addEventListener('click', event => log('document-click', event.target), true);
+    el.addEventListener('click', event => log('root-click', event.target), true);
+    item?.addEventListener('click', event => log('item-click', event.target), true);
+    if (typeof props?.onSelect === 'function') {
+      const originalSelect = props.onSelect;
+      props.onSelect = (...args) => {
+        window.__filesMenuEvents.push({ event: 'select', args });
+        return originalSelect(...args);
+      };
+    }
   });
 }
 
@@ -43,7 +63,12 @@ async function readMenuDiagnostics(page) {
       });
       instance = instance.parent;
     }
-    return { menuEvents: window.__filesMenuEvents ?? [], componentChain: chain };
+    return {
+      menuEvents: window.__filesMenuEvents ?? [],
+      domEvents: window.__filesDomEvents ?? [],
+      menuRuntime: window.__filesMenuRuntime ?? null,
+      componentChain: chain
+    };
   });
 }
 
