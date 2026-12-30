@@ -18,9 +18,9 @@ function visibleFileLink(page, name) {
   return page.locator('.files-list-view__name-link:visible').filter({ hasText: name }).first();
 }
 
-function visibleRowAction(page, fileName) {
+function visibleRowMenu(page, fileName) {
   const row = page.getByRole('row').filter({ hasText: fileName }).filter({ visible: true }).first();
-  return row.getByRole('button', { name: 'Row actions' });
+  return row.getByTestId('dropdown-menu-root');
 }
 
 async function mountFiles(page, query = '') {
@@ -151,10 +151,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await page.evaluate(() => window.__filesBrowserHarness.router.push('/files'));
     await expect(page.getByTestId('files-list-view-root')).toBeVisible();
 
-    const annualRow = page.getByRole('row').filter({ hasText: 'annual-report-am.pdf' }).filter({ visible: true }).first();
-    await annualRow.getByRole('button', { name: 'Row actions' }).click();
-    const openMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
-    await openMenu.getByRole('menuitem', { name: 'Download' }).click();
+    const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
+    await annualMenu.getByRole('button', { name: 'Row actions' }).click();
+    await expect(annualMenu).toHaveAttribute('data-open', 'true');
+    await annualMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Download' }).click();
     await expect.poll(() => state.networkDownloads.length).toBe(1);
     expect(state.networkDownloads[0]).toContain('/api/files/701/download');
     expect(state.downloads[0]).toContain('/api/files/');
@@ -162,9 +162,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
 
   test('moves a file to recycle bin and restores it through permission-gated row actions', async ({ page }) => {
     const { state } = await mountFiles(page, '?locale=en');
-    await visibleRowAction(page, 'annual-report-am.pdf').click();
-    const openMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
-    await openMenu.getByRole('menuitem', { name: 'Delete' }).click();
+    const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
+    await annualMenu.getByRole('button', { name: 'Row actions' }).click();
+    await expect(annualMenu).toHaveAttribute('data-open', 'true');
+    await annualMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Delete' }).click();
     const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
@@ -174,9 +175,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await page.getByRole('combobox', { name: 'Status filter' }).selectOption('deleted');
     await expect.poll(() => state.trashQueries.length).toBeGreaterThan(0);
     await expect(page.getByText('annual-report-am.pdf').filter({ visible: true }).first()).toBeVisible();
-    await visibleRowAction(page, 'annual-report-am.pdf').click();
-    const restoreMenu = page.getByTestId('dropdown-menu-panel').filter({ visible: true }).last();
-    await restoreMenu.getByRole('menuitem', { name: 'Restore' }).click();
+    const restoreMenu = visibleRowMenu(page, 'annual-report-am.pdf');
+    await restoreMenu.getByRole('button', { name: 'Row actions' }).click();
+    await expect(restoreMenu).toHaveAttribute('data-open', 'true');
+    await restoreMenu.getByTestId('dropdown-menu-panel').getByRole('menuitem', { name: 'Restore' }).click();
     await expect.poll(() => state.restores).toBe(1);
     expect(state.files.some(file => file.id === 701)).toBe(true);
     expect(state.trash.some(file => file.id === 701)).toBe(false);
@@ -185,10 +187,12 @@ test.describe('ARNA Files real UI browser acceptance', () => {
   test('hides upload and privileged row actions for a read-only principal', async ({ page }) => {
     await mountFiles(page, '?locale=en&read-only');
     await expect(page.getByTestId('files-list-view-upload')).toHaveCount(0);
-    await visibleRowAction(page, 'annual-report-am.pdf').click();
-    await expect(page.getByRole('menuitem', { name: 'Download' })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
-    await expect(page.getByRole('menuitem', { name: 'View' }).filter({ visible: true })).toBeVisible();
+    const menu = visibleRowMenu(page, 'annual-report-am.pdf');
+    await menu.getByRole('button', { name: 'Row actions' }).click();
+    await expect(menu).toHaveAttribute('data-open', 'true');
+    await expect(menu.getByRole('menuitem', { name: 'Download' })).toHaveCount(0);
+    await expect(menu.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0);
+    await expect(menu.getByRole('menuitem', { name: 'View' })).toBeVisible();
   });
 
   test('keeps the real Files page usable on mobile and has no serious axe violations', async ({ page }) => {
