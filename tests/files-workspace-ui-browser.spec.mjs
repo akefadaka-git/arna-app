@@ -14,127 +14,29 @@ const seedFiles = [
   })),
 ];
 
-async function instrumentMenuSelection(menu, actionKey) {
-  await menu.evaluate((el, key) => {
-    const componentChain = [];
-    let instance = el.__vueParentComponent ?? null;
-    while (instance && componentChain.length < 8) {
-      const name = instance.type?.name ?? instance.type?.__name ?? 'anonymous';
-      componentChain.push(name);
-      if (name === 'DropdownMenu') break;
-      instance = instance.parent;
-    }
-    if (!instance || (instance.type?.name ?? instance.type?.__name) !== 'DropdownMenu') {
-      throw new Error(`DropdownMenu instance not found; component chain: ${componentChain.join(' > ')}`);
-    }
-
-    const vnode = instance.vnode;
-    const rootRefValue = instance.setupState?.rootRef ?? null;
-    const rootRefElement = rootRefValue && typeof rootRefValue === 'object' && 'value' in rootRefValue ? rootRefValue.value : rootRefValue;
-    const props = vnode?.props;
-    if (!props || typeof props.onSelect !== 'function') {
-      throw new Error('DropdownMenu parent onSelect listener is not wired');
+async function instrumentMenuSelection(menu) {
+  await menu.evaluate(el => {
+    const instance = el.__vueParentComponent;
+    const name = instance?.type?.name ?? instance?.type?.__name;
+    const props = instance?.vnode?.props;
+    if (name !== 'DropdownMenu' || !props || typeof props.onSelect !== 'function') {
+      throw new Error('Visible DropdownMenu parent select listener is not wired');
     }
     window.__filesMenuEvents = [];
-    window.__filesMenuEmits = [];
-    window.__filesDomClicks = [];
-    window.__filesVueClickHandlerCalls = [];
-    window.__filesPointerEvents = [];
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
-      document.addEventListener(type, event => {
-        window.__filesPointerEvents.push({
-          type,
-          targetTag: event.target?.tagName ?? null,
-          targetKey: event.target?.closest?.('[data-key]')?.getAttribute('data-key') ?? null,
-          rootContainsTarget: el.contains(event.target),
-          rootRefContainsTarget: Boolean(rootRefElement?.contains?.(event.target)),
-          rootRefIsMenuRoot: rootRefElement === el
-        });
-      }, true);
-    }
     const originalSelect = props.onSelect;
     const wrappedSelect = (...args) => {
       window.__filesMenuEvents.push({ event: 'select', args });
       return originalSelect(...args);
     };
-    vnode.props = { ...props, onSelect: wrappedSelect };
-    if (vnode.props.onSelect !== wrappedSelect) {
+    instance.vnode.props = { ...props, onSelect: wrappedSelect };
+    if (instance.vnode.props.onSelect !== wrappedSelect) {
       throw new Error('Could not install DropdownMenu parent-listener probe');
     }
-
-    const item = el.querySelector(`[role="menuitem"][data-key="${key}"]`);
-    if (!item) throw new Error(`Menu item not found for key ${key}`);
-    item.addEventListener('click', event => {
-      window.__filesDomClicks.push({
-        type: event.type,
-        targetTag: event.target?.tagName ?? null,
-        currentTargetTag: event.currentTarget?.tagName ?? null,
-        isTrusted: event.isTrusted,
-        defaultPrevented: event.defaultPrevented
-      });
-    }, true);
-
-    const veiSymbol = Object.getOwnPropertySymbols(item).find(symbol => symbol.description === '_vei');
-    const invokers = (veiSymbol ? item[veiSymbol] : null) ?? item._vei ?? null;
-    const clickInvoker = invokers?.onClick ?? null;
-    let clickInvokerWrapped = false;
-    if (clickInvoker && clickInvoker.value) {
-      const originalValue = clickInvoker.value;
-      const wrap = handler => (...args) => {
-        window.__filesVueClickHandlerCalls.push('onClick');
-        return handler(...args);
-      };
-      clickInvoker.value = Array.isArray(originalValue)
-        ? originalValue.map(handler => wrap(handler))
-        : wrap(originalValue);
-      clickInvokerWrapped = true;
-    }
-
-    window.__filesMenuItemProbe = {
-      key,
-      disabled: item.disabled,
-      tagName: item.tagName,
-      clickInvokerFound: Boolean(clickInvoker),
-      clickInvokerWrapped,
-      invokerKeys: invokers ? Object.keys(invokers) : [],
-      componentName: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
-      parentListenerType: typeof originalSelect,
-      rootContainsItem: el.contains(item),
-      rootRefIsMenuRoot: rootRefElement === el,
-      rootRefTag: rootRefElement?.tagName ?? null,
-      rootRefContainsItem: Boolean(rootRefElement?.contains?.(item)),
-      rootRefOuterHTML: rootRefElement?.outerHTML?.slice(0, 240) ?? null,
-      itemConnected: item.isConnected,
-      itemRect: (() => { const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })(),
-      pointerEvents: getComputedStyle(item).pointerEvents
-    };
-  }, actionKey);
+  });
 }
 
 async function readMenuDiagnostics(page) {
-  return page.evaluate(() => {
-    const root = document.querySelector('[data-testid="files-list-view-root"]');
-    const chain = [];
-    let instance = root?.__vueParentComponent ?? null;
-    while (instance && chain.length < 8) {
-      chain.push({
-        name: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
-        deleteDialogOpen: instance.setupState?.deleteDialogOpen ?? null,
-        pendingDelete: instance.setupState?.pendingDelete?.original_name ?? null
-      });
-      instance = instance.parent;
-    }
-    return {
-      menuEvents: window.__filesMenuEvents ?? [],
-      menuEmits: window.__filesMenuEmits ?? [],
-      domClicks: window.__filesDomClicks ?? [],
-      vueClickHandlerCalls: window.__filesVueClickHandlerCalls ?? [],
-      menuItemProbe: window.__filesMenuItemProbe ?? null,
-      pointerEvents: window.__filesPointerEvents ?? [],
-      menuOpen: document.querySelector('[data-testid="dropdown-menu-root"]')?.getAttribute('data-open') ?? null,
-      componentChain: chain
-    };
-  });
+  return page.evaluate(() => ({ menuEvents: window.__filesMenuEvents ?? [] }));
 }
 
 function visibleFileLink(page, name) {
@@ -279,12 +181,14 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     const downloadAction = annualMenu.getByRole('menuitem', { name: 'Download' });
     await expect(downloadAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu, 'download');
+    const cardsRegion = page.getByTestId('data-table-cards-region');
+    await expect(cardsRegion).toBeAttached();
+    expect(await cardsRegion.evaluate(el => getComputedStyle(el).display)).toBe('none');
+    expect(await cardsRegion.getByTestId('dropdown-menu-root').count()).toBeGreaterThan(0);
+    await instrumentMenuSelection(annualMenu);
     const downloadEvent = page.waitForEvent('download');
     await downloadAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
-    console.log('[Files UI diagnostic] download menu events:', JSON.stringify(menuDiagnostics));
-    expect(menuDiagnostics.menuEmits).toContainEqual({ event: 'select', args: ['download'] });
     expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['download'] });
     const downloaded = await downloadEvent;
     expect(downloaded.suggestedFilename()).toBe('annual-report-am.pdf');
@@ -299,12 +203,10 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
     const deleteAction = annualMenu.getByRole('menuitem', { name: 'Delete' });
     await expect(deleteAction).toBeVisible();
-    await instrumentMenuSelection(annualMenu, 'delete');
+    await instrumentMenuSelection(annualMenu);
     await deleteAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
     const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
-    console.log('[Files UI diagnostic] delete menu events/state:', JSON.stringify({ menuDiagnostics, actionState }));
-    expect(menuDiagnostics.menuEmits).toContainEqual({ event: 'select', args: ['delete'] });
     expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['delete'] });
     expect(actionState).toBe(true);
     const dialog = page.getByTestId('files-list-view-delete-dialog');
