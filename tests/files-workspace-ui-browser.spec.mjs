@@ -17,11 +17,15 @@ const seedFiles = [
 async function instrumentMenuSelection(menu) {
   await menu.evaluate(el => {
     const instance = el.__vueParentComponent;
+    const props = instance?.vnode?.props;
+    if (!props || typeof props.onSelect !== 'function') {
+      throw new Error('DropdownMenu select listener is not wired');
+    }
     window.__filesMenuEvents = [];
-    const originalEmit = instance.emit;
-    instance.emit = function (event, ...args) {
-      window.__filesMenuEvents.push({ event, args });
-      return originalEmit.call(this, event, ...args);
+    const originalSelect = props.onSelect;
+    props.onSelect = (...args) => {
+      window.__filesMenuEvents.push({ event: 'select', args });
+      return originalSelect(...args);
     };
   });
 }
@@ -183,14 +187,18 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
-    await expect(annualMenu.locator('[data-key="download"]')).toBeVisible();
+    const downloadAction = annualMenu.getByRole('menuitem', { name: 'Download' });
+    await expect(downloadAction).toBeVisible();
     await instrumentMenuSelection(annualMenu);
-    await annualMenu.locator('[data-key="download"]').click();
+    const downloadEvent = page.waitForEvent('download');
+    await downloadAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
     console.log('[Files UI diagnostic] download menu events:', JSON.stringify(menuDiagnostics));
-    await expect.poll(() => state.networkDownloads.length).toBe(1);
-    expect(state.networkDownloads[0]).toContain('/api/files/701/download');
-    expect(state.downloads[0]).toContain('/api/files/');
+    expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['download'] });
+    const downloaded = await downloadEvent;
+    expect(downloaded.suggestedFilename()).toBe('annual-report-am.pdf');
+    await expect.poll(() => state.downloads.length).toBe(1);
+    expect(state.downloads[0]).toContain('/api/files/701/download');
   });
 
   test('moves a file to recycle bin and restores it through permission-gated row actions', async ({ page }) => {
@@ -198,12 +206,15 @@ test.describe('ARNA Files real UI browser acceptance', () => {
     const annualMenu = visibleRowMenu(page, 'annual-report-am.pdf');
     await annualMenu.getByRole('button', { name: 'Row actions' }).click();
     await expect(annualMenu).toHaveAttribute('data-open', 'true');
-    await expect(annualMenu.locator('[data-key="delete"]')).toBeVisible();
+    const deleteAction = annualMenu.getByRole('menuitem', { name: 'Delete' });
+    await expect(deleteAction).toBeVisible();
     await instrumentMenuSelection(annualMenu);
-    await annualMenu.locator('[data-key="delete"]').click();
+    await deleteAction.click();
     const menuDiagnostics = await readMenuDiagnostics(page);
     const actionState = await page.getByTestId('files-list-view-root').evaluate(el => el.__vueParentComponent?.setupState?.deleteDialogOpen ?? null);
     console.log('[Files UI diagnostic] delete menu events/state:', JSON.stringify({ menuDiagnostics, actionState }));
+    expect(menuDiagnostics.menuEvents).toContainEqual({ event: 'select', args: ['delete'] });
+    expect(actionState).toBe(true);
     const dialog = page.getByTestId('files-list-view-delete-dialog');
     await expect(dialog).toBeVisible();
     await dialog.getByTestId('confirm-delete-dialog-input').locator('input').fill('annual-report-am.pdf');
