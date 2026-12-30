@@ -62,7 +62,14 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     const linkedAxe = await new AxeBuilder({ page }).analyze();
     expect(linkedAxe.violations).toEqual([]);
 
-    await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/holdings') + '&locale=en&identity=unlinked', baseUrl).toString());
+    await page.unroute('**/api/**');
+    await installApi(page, { identity: 'unlinked' });
+    await mount(page, '/my/holdings', { locale: 'en' });
+    await expect(page.getByTestId('my-shareholdings-page-unlinked')).toBeVisible();
+    await page.unroute('**/api/**');
+    await installApi(page, { identityError: true });
+    await mount(page, '/my/holdings');
+    await expect(page.getByTestId('my-shareholdings-page-error')).toBeVisible();
   });
 
   test('unlinked and identity-error states do not request shareholder-owned records', async ({ page }) => {
@@ -96,7 +103,9 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await mount(page, '/my/certificates');
     await expect(page.getByTestId('my-certificates-page-table')).toBeVisible();
     await expect(page.getByText('CERT-PORTAL-001')).toBeVisible();
-    await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/certificates') + '&locale=en&empty=1', baseUrl).toString());
+    await page.unroute('**/api/**');
+    await installApi(page, { certificatesEmpty: true });
+    await mount(page, '/my/certificates', { locale: 'en' });
     await expect(page.getByTestId('my-certificates-page-empty')).toBeVisible();
   });
 
@@ -105,7 +114,9 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await mount(page, '/my/wallet');
     await expect(page.getByTestId('my-wallet-page-card')).toBeVisible();
     await expect(page.getByText('2500.0000')).toBeVisible();
-    await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/wallet') + '&locale=en&empty=1', baseUrl).toString());
+    await page.unroute('**/api/**');
+    await installApi(page, { walletEmpty: true });
+    await mount(page, '/my/wallet', { locale: 'en' });
     await expect(page.getByTestId('my-wallet-page-no-wallet')).toBeVisible();
   });
 
@@ -114,9 +125,13 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await mount(page, '/my/loans');
     await expect(page.getByTestId('my-loans-page-table')).toBeVisible();
     await expect(page.getByText('Portal QA loan')).toBeVisible();
-    await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/loans/901'), baseUrl).toString());
+    await page.unroute('**/api/**');
+    await installApi(page);
+    await mount(page, '/my/loans/901');
     await expect(page.getByTestId('my-loan-detail-page-loan')).toBeVisible();
-    await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/loans/901') + '&locale=en&notfound=1', baseUrl).toString());
+    await page.unroute('**/api/**');
+    await installApi(page, { loanNotFound: true });
+    await mount(page, '/my/loans/901', { locale: 'en' });
     await expect(page.getByTestId('my-loan-detail-page-not-found')).toBeVisible();
   });
 
@@ -136,11 +151,11 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await expect(langButton).toBeVisible();
     await langButton.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('heading', { name: 'የእጩነት ማመልከቻዎች' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'የእኔ የቦርድ ዕጩነት' })).toBeVisible();
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
     await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser.html?route=' + encodeURIComponent('/my/candidate-cases') + '&locale=am', baseUrl).toString());
-    await expect(page.getByRole('heading', { name: 'የእጩ ጉዳዮች' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'የእጩነት ተቃውሞ እና ይግባኝ' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'EN' })).toBeVisible();
   });
 });
