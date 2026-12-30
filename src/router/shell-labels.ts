@@ -1689,7 +1689,7 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     label: 'የድርጅት አስተዳደር',
     to: '/organization-management',
     icon: 'network',
-    permission: 'organization.management.access',
+    permission: ['organization.unit.view', 'organization.unit.manage', 'organization.assignment.view', 'organization.assignment.manage'],\n    permissionMode: 'any',
   },
   {
     id: 'loan-products',

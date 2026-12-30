@@ -3,7 +3,7 @@ import type { SupportedLocale } from '@/stores/locale';
 
 const NAVIGATION_MESSAGE_KEYS: Readonly<Record<string, CoreMessageKey>> = {
   dashboard: 'nav.dashboard',
-  'executive-overview': 'nav.executiveOverview',
+  'executive-overview': 'nav.executiveOverview',\n  'organization-management': 'nav.organizationManagement',
   launcher: 'nav.home',
   files: 'nav.files',
   shareholders: 'nav.shareholders',
