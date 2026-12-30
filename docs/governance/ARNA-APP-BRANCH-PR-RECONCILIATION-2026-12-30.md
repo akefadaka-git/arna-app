@@ -20,7 +20,7 @@ The live GitHub REST pagination was read to completion (three 100-item pages per
 | Closed, not merged | 33 | **33** |
 | Open draft PRs | 125 | **127** |
 
-The four additional branch refs are explained by the PR #294 register branch, the subsequent PR #295/related current-main work and this new implementation branch; exact branch/PR membership is recorded in the two current CSV snapshots below. The 292 PR records reconcile arithmetically: 144 open + 115 merged + 33 closed-unmerged.
+The exact four branch refs added since the PR #294 branch CSV snapshot are: `feat/arna-platform-master-implementation-a1`, `governance/branch-pr-lifecycle-register-20261229`, `reconcile/shareholder-a3-2-current-main-20261229`, and `reconcile/udme-w0-app-main-20261229`. No branch names from the 219-row snapshot are absent from the live 223-ref listing. Exact branch/PR membership is recorded in the two current CSV snapshots below. The 292 PR records reconcile arithmetically: 144 open + 115 merged + 33 closed-unmerged.
 
 ## Current branch classification
 
