@@ -43,8 +43,13 @@ test('uses the server verdict when the report is divergent', async ({ page }) =>
 
 test('invalid route id is not-found and performs no reconciliation request', async ({ page }) => {
   let requests = 0;
-  await page.route('**/api/loans/**/reconciliation', async (route) => { requests += 1; await route.fulfill({ status: 500, body: '{}' }); });
+  await page.route('**/api/loans/**/reconciliation', async (route) => {
+    requests += 1;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: report }) });
+  });
   await page.goto(new URL('/tests/fixtures/loan-reconciliation-browser.html', baseUrl).toString());
+  await expect(page.getByTestId('loan-reconciliation-view-root')).toHaveAttribute('data-state', 'ready');
+  requests = 0;
   await page.evaluate(() => window.__loanReconciliationRouter.push('/loans/not-a-number/reconciliation'));
   await expect(page.getByTestId('loan-reconciliation-view-not-found')).toBeVisible();
   expect(requests).toBe(0);
