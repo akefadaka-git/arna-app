@@ -7,6 +7,8 @@ on:
       - "public/fonts/**"
       - "src/styles/tokens.css"
       - "tests/font-priority5-browser.spec.mjs"
+      - "tests/app-shells-browser.spec.mjs"
+      - "tests/font-assets-browser.spec.mjs"
       - "scripts/verify-font-priority5.mjs"
       - ".github/workflows/font-priority5.yml"
   pull_request:
