@@ -3,14 +3,14 @@ import { expect, test } from '@playwright/test';
 const baseUrl = process.env.PEOPLE_WORKSPACE_APP_URL ?? 'http://127.0.0.1:4184/';
 
 const people = [
-  { public_id: 'person-ada', first_name_am: 'አዳ', father_name_am: 'አበበ', grandfather_name_am: null, first_name_en: 'Ada', father_name_en: 'Abebe', grandfather_name_en: null, status: 'active', created_at: '2026-12-01T08:00:00Z', updated_at: '2026-12-01T08:00:00Z' },
-  { public_id: 'person-bekele', first_name_am: 'በቀለ', father_name_am: 'ገብረ', grandfather_name_am: null, first_name_en: 'Bekele', father_name_en: 'Ghebre', grandfather_name_en: null, status: 'active', created_at: '2026-12-02T08:00:00Z', updated_at: '2026-12-02T08:00:00Z' },
+  { public_id: '00000000-0000-4000-8000-000000000011', first_name_am: 'አዳ', father_name_am: 'አበበ', grandfather_name_am: null, first_name_en: 'Ada', father_name_en: 'Abebe', grandfather_name_en: null, status: 'active', created_at: '2026-12-01T08:00:00Z', updated_at: '2026-12-01T08:00:00Z' },
+  { public_id: '00000000-0000-4000-8000-000000000012', first_name_am: 'በቀለ', father_name_am: 'ገብረ', grandfather_name_am: null, first_name_en: 'Bekele', father_name_en: 'Ghebre', grandfather_name_en: null, status: 'active', created_at: '2026-12-02T08:00:00Z', updated_at: '2026-12-02T08:00:00Z' },
 ];
 
 async function installPeopleApi(page) {
   const captured = { list: [], create: null };
   let records = [...people];
-  await page.route('**/people**', async (route) => {
+  await page.route('**/api/people**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (url.pathname.endsWith('/people') && request.method() === 'GET') {
@@ -22,7 +22,7 @@ async function installPeopleApi(page) {
     }
     if (url.pathname.endsWith('/people') && request.method() === 'POST') {
       captured.create = request.postDataJSON();
-      const created = { public_id: 'person-created', ...captured.create, status: 'active', created_at: '2026-12-30T06:00:00Z', updated_at: '2026-12-30T06:00:00Z' };
+      const created = { public_id: '00000000-0000-4000-8000-000000000013', ...captured.create, status: 'active', created_at: '2026-12-30T06:00:00Z', updated_at: '2026-12-30T06:00:00Z' };
       records = [...records, created];
       return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true, data: created }) });
     }
@@ -32,6 +32,8 @@ async function installPeopleApi(page) {
 }
 
 async function mountPeople(page, query = '') {
+  page.on('pageerror', error => console.error('[People browser pageerror]', error.stack ?? error.message));
+  page.on('console', message => { if (message.type() === 'error') console.error('[People browser console]', message.text()); });
   await page.goto(new URL('/tests/fixtures/people-workspace-browser.html' + query, baseUrl).toString());
   await expect(page.locator('.people-page')).toBeVisible();
   await expect(page.locator('.people-page__person').first()).toBeVisible();
@@ -53,7 +55,7 @@ test.describe('ARNA People directory browser acceptance', () => {
     expect(captured.list[0]).toEqual({ page: '1', per_page: '25' });
   });
 
-  test('gates person creation without people.manage and submits a valid record when authorized', async ({ page }) => {
+  test('hides person creation without people.manage', async ({ page }) => {
     await installPeopleApi(page);
     await mountPeople(page, '?read-only');
     await expect(page.getByRole('button', { name: 'Register person' })).toHaveCount(0);

@@ -190,8 +190,21 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:4184/tests/fixtures/people-workspace-browser.html >/dev/null
           curl --fail --silent http://127.0.0.1:4184/tests/fixtures/communications-workspace-browser.html >/dev/null
-          PEOPLE_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:people-browser
-          COMMUNICATIONS_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:communications-hub-browser
+          PEOPLE_STATUS=0
+          COMMUNICATIONS_STATUS=0
+          PEOPLE_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:people-browser || PEOPLE_STATUS=$?
+          COMMUNICATIONS_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:communications-hub-browser || COMMUNICATIONS_STATUS=$?
+          if [[ "$PEOPLE_STATUS" -ne 0 || "$COMMUNICATIONS_STATUS" -ne 0 ]]; then exit 1; fi
+      - name: Upload People and Communications browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: people-communications-browser-${{ github.sha }}
+          path: |
+            test-results/
+            ${{ runner.temp }}/people-communications-vite.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify self-hosted bilingual fonts in Chromium
         shell: bash
         run: |

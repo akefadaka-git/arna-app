@@ -1,7 +1,7 @@
 # ARNA Workspace domain coverage audit
 
 **App branch:** `feat/arna-platform-master-implementation-a1`  
-**Audit app SHA:** `8f2dcf816ba55183c91bd75ded388809bcb0f52f`  
+**Audit app SHA:** `09522224b8da8c43c6867331b94d1beb84d279ad`  
 **API contract pin:** `87adbca747f0fc72ebdac35f0b457333f062f550`  
 **Scope:** authenticated Workspace route tree and its feature API adapters, compared with the pinned API route registrations. This is a source/contract audit, not production verification.
 
@@ -27,6 +27,14 @@
 - Wallet and shareholder self-service endpoints deliberately use controller/policy authorization where a broad permission OR an own-only permission is valid. Do not add a broad middleware gate that blocks own-only access.
 - Governance elections have distinct permissions for election view/manage, source register prepare/view/reconcile, committee actions and ballot custody. Election administration is under Admin; candidacy and candidate cases are under Portal.
 - No production database, migration, seeder, hosting, deployment or live tenant operation was performed.
+
+## Existing browser and contract evidence inventory
+
+- People/Communications browser suites are wired to the frontend workflow; the first two runs exposed a fixture URL collision in the People route mock. The correction and announcement lifecycle coverage are being validated on the next exact SHA.
+- Task, Calendar, Appointments, Governance Meetings and Governance Election Authority have dedicated browser suites or browser contracts.
+- Files has an API integration browser suite and a permission/workflow contract suite.
+- Organization, Wallet and Shareholder currently rely primarily on focused contract/route tests; dedicated isolated browser acceptance remains a release-hardening opportunity.
+- Loan route permission tests exist, but there is no full Loan Workspace browser suite.
 
 ## Open implementation work before broader release acceptance
 
