@@ -9,6 +9,7 @@
   "app_merge_commit_url": "https://github.com/akefadaka-git/arna-app/commit/808c8babf2035ad5e64d723b809a123c54e56904",
   "api_repository": "akefadaka-git/arna-api",
   "api_pr": 453,
+  "api_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
   "api_mainline_sha": "81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5",
   "evidence": {
     "exact_pair_pre_merge": {

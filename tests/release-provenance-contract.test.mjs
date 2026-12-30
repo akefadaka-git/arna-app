@@ -6,6 +6,7 @@ const provenanceWriter = readFileSync(new URL('../scripts/write-release-provenan
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+const shareholderPair = JSON.parse(readFileSync(new URL('../docs/shareholder/ARNA_SHAREHOLDER_APP_API_SHA_PAIR.json', import.meta.url), 'utf8'));
 
 test('Axios dependency and lockfile are pinned consistently to patched 1.23.0', () => {
   assert.equal(pkg.dependencies.axios, '1.23.0');
@@ -17,11 +18,17 @@ test('Axios dependency and lockfile are pinned consistently to patched 1.23.0', 
 });
 
 test('release build generates and verifies provenance for all five outputs', () => {
-  assert.match(pkg.scripts['build:all'], /write-release-provenance\.mjs/);
-  assert.match(pkg.scripts['verify:build'], /verify-release-provenance\.mjs/);
+  assert.match(pkg.scripts['build:all'], /write-release-provenance\\.mjs/);
+  assert.match(pkg.scripts['verify:build'], /verify-release-provenance\\.mjs/);
 });
 
 test('provenance generation uses locale-independent codepoint ordering', () => {
-  assert.match(provenanceWriter, /const compareCodepoints = \(left, right\) => left < right \? -1 : left > right \? 1 : 0;/);
+  assert.match(provenanceWriter, /const compareCodepoints = \\(left, right\\) => left < right \\? -1 : left > right \\? 1 : 0;/);
   assert.doesNotMatch(provenanceWriter, /localeCompare/);
+});
+
+test('shareholder pair root api_sha matches the nested exact-pair API SHA', () => {
+  assert.equal(shareholderPair.api_sha, '81e31ad9c15c22a5b0bed3cbd5d4c5293e0bfbb5');
+  assert.equal(shareholderPair.api_sha, shareholderPair.evidence.exact_pair_pre_merge.api_sha);
+  assert.equal(shareholderPair.api_sha, shareholderPair.api_mainline_sha);
 });
