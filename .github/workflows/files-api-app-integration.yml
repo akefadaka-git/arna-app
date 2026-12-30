@@ -10,6 +10,7 @@ on:
       - "tests/files-permission-workflow-contract.test.mjs"
       - "tests/files-api-integration.spec.mjs"
       - "tests/files-workspace-ui-browser.spec.mjs"
+      - "tests/files-workspace-ui-browser.spec.mjs"
       - "tests/fixtures/files-workspace-ui-browser.html"
       - "tests/integration/files-api-seed.php"
       - "tests/fixtures/files-api-integration.html"
