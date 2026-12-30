@@ -148,3 +148,15 @@ test('Executive Overview API pair pins the current immutable API contract and au
   assert.equal(pair.data_integrity.synthetic_values, false);
   assert.equal(pair.data_integrity.client_aggregation, false);
 });
+
+
+test('Executive Overview navigation resolves approved Amharic and English labels', async () => {
+  const sidebar = await read('../src/layouts/AppShell/AppSidebar/AppSidebar.vue');
+  const resolver = await read('../src/core/localization/navigation.ts');
+  const messages = await read('../src/core/localization/messages.ts');
+  assert.match(sidebar, /function localizedLabel\(item: NavItem \| NavLeaf\): string/);
+  assert.match(sidebar, /resolveNavigationLabel\(item\.id, item\.label, localeStore\.locale, t\)/);
+  assert.match(resolver, /'executive-overview': 'nav\.executiveOverview'/);
+  assert.match(messages, /'nav\.executiveOverview': 'Executive overview'/);
+  assert.match(messages, /'nav\.executiveOverview': 'የአስፈጻሚ አጠቃላይ እይታ'/);
+});
