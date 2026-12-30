@@ -101,32 +101,101 @@ test('self-hosted variable fonts render Ethiopic and Amharic/English mixed scrip
   await page.screenshot({ path: testInfo.outputPath('arna-font-mixed-script.png'), fullPage: true });
 });
 
-test('all font assets remain available from the versioned service-worker cache while offline', async ({ page }) => {
+test('all three font assets remain available when the fixture origin is unavailable', async ({ page }) => {
+  const fontPaths = Object.keys(assets).filter((path) => path.startsWith('/fonts/'));
+  const originRequests = [];
+  const cacheDiagnostics = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/fonts/')) originRequests.push(request.url());
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') cacheDiagnostics.push('console: ' + message.text());
+  });
+  page.on('pageerror', (error) => cacheDiagnostics.push('pageerror: ' + String(error)));
+
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await expect(page.locator('html')).toHaveAttribute('data-font-cache-sw', 'ready');
-  await page.evaluate(async () => {
-    await Promise.all([
-      document.fonts.load('400 20px "Noto Sans Ethiopic"', 'ማሌ ዓርና'),
-      document.fonts.load('400 20px "Inter"', 'ARNA Smart System'),
-      document.fonts.load('400 20px "JetBrains Mono"', 'const arna = 1;'),
-    ]);
-    await document.fonts.ready;
+  const beforeShutdown = await page.evaluate(async (paths) => {
+    const registration = await navigator.serviceWorker.ready;
+    const controller = navigator.serviceWorker.controller;
+    if (!controller) throw new Error('No active service-worker controller');
+    const cacheNames = await caches.keys();
+    const cacheName = 'arna-font-assets-v1';
+    const cache = await caches.open(cacheName);
+    const entries = [];
+    for (const path of paths) {
+      const response = await cache.match(new URL(path, location.origin).href);
+      if (!response) {
+        entries.push({ path, present: false, bytes: 0 });
+        continue;
+      }
+      const bytes = await response.clone().arrayBuffer();
+      entries.push({ path, present: true, bytes: bytes.byteLength });
+    }
+    const channel = new MessageChannel();
+    const acknowledged = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Service-worker diagnostic acknowledgement timed out')), 3000);
+      channel.port1.onmessage = (event) => {
+        clearTimeout(timeout);
+        resolve(event.data);
+      };
+    });
+    controller.postMessage({ type: 'enable-font-cache-diagnostics' }, [channel.port2]);
+    const diagnosticAck = await acknowledged;
+    return {
+      online: navigator.onLine,
+      controller: { scriptURL: controller.scriptURL, state: registration.active?.state ?? null },
+      cacheNames,
+      cacheName,
+      entries,
+      diagnosticAck,
+    };
+  }, fontPaths);
+  expect(beforeShutdown.online).toBe(true);
+  expect(beforeShutdown.controller.scriptURL).toContain('/font-cache-sw.js');
+  expect(beforeShutdown.controller.state).toBe('activated');
+  expect(beforeShutdown.cacheNames).toContain('arna-font-assets-v1');
+  expect(beforeShutdown.entries).toHaveLength(3);
+  for (const entry of beforeShutdown.entries) {
+    expect(entry.present, entry.path + ' precached').toBe(true);
+    expect(entry.bytes, entry.path + ' cached bytes').toBeGreaterThan(0);
+  }
+  expect(beforeShutdown.diagnosticAck).toEqual({ enabled: true });
+
+  const requestsAtShutdown = originRequests.length;
+  const fixture = server;
+  await new Promise((resolve, reject) => {
+    fixture.close((error) => error ? reject(error) : resolve());
+    fixture.closeAllConnections?.();
   });
-  await page.context().setOffline(true);
-  const offline = await page.evaluate(async (paths) => {
+  server = null;
+
+  const afterShutdown = await page.evaluate(async (paths) => {
+    const intercepted = [];
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'font-cache-diagnostic') intercepted.push(event.data);
+    });
     const results = [];
     for (const path of paths) {
       try {
-        const response = await fetch(path, { cache: 'no-store' });
+        const response = await fetch(path, { cache: 'reload' });
         const bytes = await response.arrayBuffer();
         results.push({ path, ok: response.ok, status: response.status, bytes: bytes.byteLength });
-      } catch (error) { results.push({ path, ok: false, error: String(error) }); }
+      } catch (error) {
+        results.push({ path, ok: false, error: String(error), bytes: 0 });
+      }
     }
-    return results;
-  }, Object.keys(assets).filter((path) => path.startsWith('/fonts/')));
-  expect(offline).toHaveLength(3);
-  for (const item of offline) {
-    expect(item.ok, item.path + ' offline cache').toBe(true);
-    expect(item.bytes).toBeGreaterThan(0);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return { online: navigator.onLine, results, intercepted };
+  }, fontPaths);
+  expect(afterShutdown.online).toBe(true);
+  expect(afterShutdown.results).toHaveLength(3);
+  for (const item of afterShutdown.results) {
+    expect(item.ok, item.path + ' served with fixture origin stopped').toBe(true);
+    expect(item.status, item.path + ' response status').toBe(200);
+    expect(item.bytes, item.path + ' response bytes').toBeGreaterThan(0);
   }
+  expect(afterShutdown.intercepted.filter((item) => item.outcome === 'cache-hit').map((item) => item.path).sort()).toEqual([...fontPaths].sort());
+  expect(originRequests.length, 'no font-origin requests after shutdown').toBe(requestsAtShutdown);
+  expect(cacheDiagnostics, 'no page-level runtime errors').toEqual([]);
 });

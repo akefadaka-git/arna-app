@@ -32,7 +32,17 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    if (cached) return cached;
+    if (cached) {
+      if (fontCacheDiagnosticsEnabled && event.clientId) {
+        const client = await self.clients.get(event.clientId);
+        client?.postMessage({ type: 'font-cache-diagnostic', outcome: 'cache-hit', path: url.pathname });
+      }
+      return cached;
+    }
+    if (fontCacheDiagnosticsEnabled && event.clientId) {
+      const client = await self.clients.get(event.clientId);
+      client?.postMessage({ type: 'font-cache-diagnostic', outcome: 'network-fallback', path: url.pathname });
+    }
     try {
       const response = await fetch(request);
       if (response.ok) await cache.put(request, response.clone());
@@ -41,4 +51,13 @@ self.addEventListener('fetch', (event) => {
       return new Response('Font unavailable offline', { status: 503, statusText: 'Offline' });
     }
   })());
+});
+
+/* Opt-in test diagnostics; disabled for normal production clients. */
+let fontCacheDiagnosticsEnabled = false;
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'enable-font-cache-diagnostics') return;
+  fontCacheDiagnosticsEnabled = true;
+  event.ports?.[0]?.postMessage({ enabled: true });
 });
