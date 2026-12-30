@@ -29,6 +29,8 @@ async function instrumentMenuSelection(menu, actionKey) {
     }
 
     const vnode = instance.vnode;
+    const rootRefValue = instance.setupState?.rootRef ?? null;
+    const rootRefElement = rootRefValue && typeof rootRefValue === 'object' && 'value' in rootRefValue ? rootRefValue.value : rootRefValue;
     const props = vnode?.props;
     if (!props || typeof props.onSelect !== 'function') {
       throw new Error('DropdownMenu parent onSelect listener is not wired');
@@ -44,7 +46,9 @@ async function instrumentMenuSelection(menu, actionKey) {
           type,
           targetTag: event.target?.tagName ?? null,
           targetKey: event.target?.closest?.('[data-key]')?.getAttribute('data-key') ?? null,
-          rootContainsTarget: el.contains(event.target)
+          rootContainsTarget: el.contains(event.target),
+          rootRefContainsTarget: Boolean(rootRefElement?.contains?.(event.target)),
+          rootRefIsMenuRoot: rootRefElement === el
         });
       }, true);
     }
@@ -96,6 +100,10 @@ async function instrumentMenuSelection(menu, actionKey) {
       componentName: instance.type?.name ?? instance.type?.__name ?? 'anonymous',
       parentListenerType: typeof originalSelect,
       rootContainsItem: el.contains(item),
+      rootRefIsMenuRoot: rootRefElement === el,
+      rootRefTag: rootRefElement?.tagName ?? null,
+      rootRefContainsItem: Boolean(rootRefElement?.contains?.(item)),
+      rootRefOuterHTML: rootRefElement?.outerHTML?.slice(0, 240) ?? null,
       itemConnected: item.isConnected,
       itemRect: (() => { const r = item.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })(),
       pointerEvents: getComputedStyle(item).pointerEvents
