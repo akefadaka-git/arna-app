@@ -67,7 +67,7 @@
     "test:appointment-workspace-browser": "playwright test tests/appointment-workspace-browser.spec.mjs"
   },
   "dependencies": {
-    "axios": "1.21.0",
+    "axios": "1.23.0",
     "lucide-vue-next": "0.468.0",
     "pinia": "2.3.0",
     "vue": "3.5.44",
@@ -80,7 +80,7 @@
     "@vitejs/plugin-vue": "5.2.1",
     "@vue/compiler-sfc": "3.5.44",
     "typescript": "5.7.2",
-    "vite": "6.4.5",
+    "vite": "6.4.6",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
