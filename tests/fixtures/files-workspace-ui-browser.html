@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARNA Files workspace browser acceptance</title>
+</head>
+<body>
+  <div id="files-test-root"></div>
+  <script type="module">
+    import { createApp, h } from 'vue';
+    import { createPinia } from 'pinia';
+    import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
+    import FilesListView from '/src/features/files/FilesListView/FilesListView.vue';
+    import { filesListViewLabels } from '/src/features/files/labels.ts';
+    import { useAuthStore } from '/src/stores/auth.ts';
+    import { useLocaleStore } from '/src/stores/locale.ts';
+
+    const english = {
+      pageTitle: 'Files', pageDescription: 'Files and attachments for the current organization.',
+      uploadLabel: 'Upload', searchPlaceholder: 'Search files…', searchAriaLabel: 'Search files',
+      searchClearLabel: 'Clear search', statusFilterLabel: 'Status filter',
+      statusFilterAll: 'All statuses', statusFilterPublished: 'Published',
+      statusFilterArchived: 'Archived', statusFilterDeleted: 'Deleted files',
+      storageTitle: 'Storage usage', storageActiveFiles: 'Active files',
+      storageActiveBytes: 'Active storage', storageTrashedFiles: 'Deleted files',
+      storageTrashedBytes: 'Deleted storage', typeFilterLabel: 'File type',
+      typeFilterAll: 'All types', typeFilterPdf: 'PDF', typeFilterImage: 'Image',
+      sortLabel: 'Sort by', sortName: 'Name', sortSize: 'Size', sortUploaded: 'Upload date',
+      sortType: 'Type', sortDirectionLabel: 'Sort direction',
+      sortAscending: 'Ascending', sortDescending: 'Descending',
+      columnName: 'Name', columnType: 'Type', columnSize: 'Size',
+      columnUploaded: 'Uploaded', columnActions: 'Actions',
+      rowActionsAriaLabel: 'Row actions', actionView: 'View', actionDownload: 'Download',
+      actionDelete: 'Delete', actionRestore: 'Restore', actionForceDelete: 'Delete permanently',
+      forceDialogTitle: 'Delete file permanently?', forceDialogMessage: 'This cannot be undone.',
+      forceConfirmLabel: 'Delete permanently', forceCancelLabel: 'Cancel',
+      forceDialogEntityLabel: 'File', forceDialogConfirmationPrompt: 'Type {confirmationText} to confirm',
+      forceDialogConfirmationMismatch: 'The text does not match.',
+      loadingMessage: 'Loading files…', errorMessage: 'Unable to load files.',
+      errorRetryLabel: 'Retry', emptyTitle: 'No files yet',
+      emptyDescription: 'Upload a file to get started or adjust your search.',
+      paginationAriaLabel: 'Files pagination', paginationPrevLabel: 'Previous',
+      paginationNextLabel: 'Next', uploadModalTitle: 'Upload file',
+      uploadModalCloseLabel: 'Close upload dialog', uploadDropLabel: 'Drop a file here',
+      uploadBrowseLabel: 'Browse', uploadRetryLabel: 'Retry', uploadRemoveLabel: 'Remove',
+      uploadCancelLabel: 'Cancel', uploadStatusPending: 'Pending',
+      uploadStatusUploading: 'Uploading', uploadStatusSuccess: 'Uploaded',
+      uploadStatusError: 'Upload failed', uploadStatusCancelled: 'Cancelled',
+      deleteDialogTitle: 'Delete file?', deleteDialogMessage: 'The file will move to trash.',
+      deleteConfirmLabel: 'Delete', deleteCancelLabel: 'Cancel',
+      deleteDialogEntityLabel: 'File', deleteDialogConfirmationPrompt: 'Type {confirmationText} to confirm',
+      deleteDialogConfirmationMismatch: 'The text does not match.'
+    };
+    const locale = new URLSearchParams(location.search).get('locale') === 'en' ? 'en' : 'am';
+    const labels = new Proxy(filesListViewLabels, {
+      get(target, key) { return locale === 'en' ? (english[key] ?? target[key]) : target[key]; }
+    });
+    const readOnly = new URLSearchParams(location.search).has('read-only');
+    const pinia = createPinia();
+    const auth = useAuthStore(pinia);
+    auth.setUser({
+      id: 9001, name: 'Files Browser QA', email: 'files-browser-qa@example.invalid',
+      locale, default_tenant_id: 9001, roles: [],
+      permissions: readOnly ? ['file.list', 'file.view'] : [
+        'file.list', 'file.view', 'file.upload', 'file.download', 'file.delete',
+        'file.restore', 'file.force_delete', 'file.update', 'file.view_versions',
+        'file.folder.view', 'file.folder.manage', 'file.tag.manage',
+        'file.tag.assign', 'file.favorite', 'file.share'
+      ],
+      tenants: [{ id: 9001, slug: 'files-qa', name: 'Files QA tenant', is_active: true }]
+    });
+    useLocaleStore(pinia).setLocale(locale);
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/files', name: 'files-list', component: FilesListView, props: { labels } },
+        { path: '/files/:id', name: 'files-detail-stub', component: { render: () => h('main', { 'data-testid': 'files-detail-route-stub' }, 'File detail route reached') } }
+      ]
+    });
+    const app = createApp({ render: () => h(RouterView) });
+    app.use(pinia);
+    app.use(router);
+    await router.push('/files');
+    await router.isReady();
+    app.mount('#files-test-root');
+    window.__filesBrowserHarness = { app, router, locale };
+    document.documentElement.lang = locale;
+  </script>
+</body>
+</html>
