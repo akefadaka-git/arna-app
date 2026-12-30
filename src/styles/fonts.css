@@ -1,0 +1,29 @@
+/*
+ * ARNA Design System 2.0 — self-hosted, variable font faces.
+ * Source pins, byte hashes and SIL OFL notices are recorded in
+ * docs/ARNA_UI_FONT_FOUNDATION_A3_2026-12-12.md.
+ * Keep the assets same-origin; do not introduce a third-party font CDN.
+ */
+@font-face {
+  font-family: "Noto Sans Ethiopic";
+  src: url("/fonts/noto-sans-ethiopic-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}

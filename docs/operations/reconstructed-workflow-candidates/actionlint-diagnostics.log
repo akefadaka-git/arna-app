@@ -1,0 +1,61 @@
+GitHub Actions run: https://github.com/akefadaka-git/arna-app/actions/runs/52437895375
+Run ID: 52437895375
+Run commit: e0f2b84fd1d03dfb9fcf7c7274f3c1dfdc8b2b20
+Tool: actionlint v1.7.12
+Candidate blob:
+  owner-governed-branch-lifecycle.yml ba6dab057edfad965b2673bc2ed878846e37258a
+Exit code: 1
+
+.github/workflows/owner-governed-branch-lifecycle.yml:66:9: shellcheck reported issue in this script: SC2016:info:27:36: Expressions don't expand in single quotes, use double quotes for that [shellcheck]
+   |
+66 |         run: |
+   |         ^~~~
+.github/workflows/owner-governed-branch-lifecycle.yml:66:9: shellcheck reported issue in this script: SC2129:style:32:1: Consider using { cmd1; cmd2; } >> file instead of individual redirects [shellcheck]
+   |
+66 |         run: |
+   |         ^~~~
+.github/workflows/owner-governed-branch-lifecycle.yml:156:9: shellcheck reported issue in this script: SC2034:warning:16:1: attempt appears unused. Verify use (or export if used externally) [shellcheck]
+    |
+156 |         run: |
+    |         ^~~~
+
+ACTIONLINT_EXIT_CODE=1
+
+---
+
+## Corrected validation — 2026-12-29
+
+GitHub Actions run: https://github.com/akefadaka-git/arna-app/actions/runs/52444727143
+Run ID: 52444727143
+Run commit: fdce90c73387c5903fc9d24c7532153b0fddc4e4
+Job ID: 162236114705
+Tool: actionlint v1.7.12
+Exact candidate blob verified by runner:
+  owner-governed-branch-lifecycle.yml 3a48b239a427b9afc9ddc50959d8842150dc3a6d
+Pinned actionlint archive SHA-256: verified
+Lint result: PASS
+ACTIONLINT_EXIT_CODE=0
+Diagnostic artifact: https://github.com/akefadaka-git/arna-app/actions/runs/52444727143/artifacts/18112227855
+Artifact ID: 18112227855
+Artifact SHA-256: 28bb33c0310978cb8e58bbfda66b140e9e65e73d12206cdc5ba75a6582212e41
+
+
+---
+
+## Lifecycle safety hardening validation — 2026-12-29
+
+GitHub Actions run: https://github.com/akefadaka-git/arna-app/actions/runs/52447380924
+Run ID: 52447380924
+Run commit: 3f7f0151b4ba8174371dc4f106fc9d90d05a014e
+Job ID: 162244829618
+Tool: actionlint v1.7.12
+Exact lifecycle candidate blob verified by runner: f48ca40909d17d3c6fe1b74ec8946c567091e17c
+Pinned actionlint archive SHA-256: verified
+Lint result: PASS
+ACTIONLINT_EXIT_CODE=0
+Diagnostic artifact: https://github.com/akefadaka-git/arna-app/actions/runs/52447380924/artifacts/18112344187
+Artifact ID: 18112344187
+Artifact ZIP SHA-256: 132055d1b934b7b3b4951582769dafe04036a3f2c4ede794c3b97cab48ac13db
+Safety assertions added: github.actor AND github.triggering_actor must both equal akefadaka-git; runtime rerun-actor guard; gh pr merge uses --match-head-commit with steps.request.outputs.expected_head.
+Previous corrected passing run 52444727143 remains preserved above as historical evidence; this validation supersedes it for the hardened lifecycle blob.
+No PR was created, no merge was performed, and no deployment occurred.

@@ -1,0 +1,48 @@
+{
+  "contract": "arna.executive-overview.v1",
+  "purpose": "Immutable API contract pin for the Workspace Executive Overview vertical slice.",
+  "app": {
+    "repository": "akefadaka-git/arna-app",
+    "base_ref": "main",
+    "base_sha": "749bb1dae400635160b8dd0811f1e3a998ed6da7",
+    "candidate_ref": "feat/arna-platform-master-implementation-a1",
+    "candidate_sha_policy": "The GitHub Actions run must assert the exact PR head SHA or pushed commit SHA before build and browser verification."
+  },
+  "api": {
+    "repository": "akefadaka-git/arna-api",
+    "ref": "main",
+    "sha": "87adbca747f0fc72ebdac35f0b457333f062f550"
+  },
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/dashboard/v1/overview",
+    "read_only": true
+  },
+  "authorization": {
+    "authentication": "auth:sanctum",
+    "middleware": [
+      "RequirePasswordChange",
+      "tenant.membership",
+      "auth.permission:dashboard.executive.view",
+      "throttle:60,1"
+    ],
+    "audience_roles": [
+      "ceo",
+      "president",
+      "finance_manager"
+    ],
+    "tenant_scoped": true,
+    "domain_permissions_rechecked_by_api": true
+  },
+  "widgets": [
+    "finance.trial_balance",
+    "people.workforce.active"
+  ],
+  "data_integrity": {
+    "api_is_authoritative": true,
+    "client_aggregation": false,
+    "synthetic_values": false,
+    "employee_level_personal_data": false,
+    "financial_values_are_formatted_without_numeric_recalculation": true
+  }
+}
