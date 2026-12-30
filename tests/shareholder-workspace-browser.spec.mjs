@@ -27,7 +27,7 @@ test('shareholder update, holding entry and certificate issue grants reveal only
 });
 test('certificate cancellation row action is shown only with certificate.cancel',async({page})=>{
  const certificate={id:55,certificate_number:'CERT-00055',share_class:{display_name:'Class A'},status:'issued',status_label:'Issued',issued_at:'2026-01-01T00:00:00Z'};
- await installApi(page,{certificates:[certificate]});const rowActions=page.getByTestId('shareholder-detail-view-certificates-table').locator('.shareholder-detail-view__row-actions-trigger');
+ await installApi(page,{certificates:[certificate]});const rowActions=page.getByTestId('shareholder-detail-view-certificates-table').locator('.shareholder-detail-view__row-actions-trigger:visible');
  await mount(page,42,['shareholder.view','certificate.cancel']);await expect(page.getByTestId('shareholder-detail-view-root')).toHaveAttribute('data-state','ready');await expect(rowActions).toHaveCount(1);
  await mount(page,42,['shareholder.view']);await expect(page.getByTestId('shareholder-detail-view-root')).toHaveAttribute('data-state','ready');await expect(rowActions).toHaveCount(0);const axe=await new AxeBuilder({page}).analyze();expect(axe.violations).toEqual([]);
 });
