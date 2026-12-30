@@ -150,13 +150,12 @@
  pending target whenever the dialog closes, regardless of path.
 
  -----------------------------------------------------------------------------
- Row-actions menu — single-open control
+ Row-actions menu — responsive instance isolation
  -----------------------------------------------------------------------------
- DropdownMenu is a controlled component: it requires an `open` prop and
- emits `update:open`. To ensure only one row's menu is open at a time,
- this page tracks the id of the currently-open row (`openRowId`). Each
- row's DropdownMenu reads its open state from that single ref and
- writes back through a shared handler.
+ DataTable invokes the row-actions slot in both its desktop table and
+ mobile-card trees. Each FilesRowActionsMenu instance receives a unique
+ mounted-instance key; a shared key per file would open both copies and
+ allow the hidden copy's outside-click listener to close the visible menu.
 
  -----------------------------------------------------------------------------
  Why <PageTitle> is used (CR-WORKSPACE-TITLE Phase 1)
@@ -671,7 +670,7 @@ function rowActionsFor(_file: FileResource) {
 }
 
 // -----------------------------------------------------------------------------
-// Row-actions menu open state (single-open control)
+// Row-actions menu open state (responsive instance isolation)
 // -----------------------------------------------------------------------------
 /*
  * Only one row-actions menu may be open at a time. The state key is a
