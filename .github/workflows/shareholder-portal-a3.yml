@@ -55,8 +55,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run dev:portal -- --host 127.0.0.1 --port 4178 --strictPort > \"$RUNNER_TEMP/shareholder-portal-vite.log\" 2>&1 &
-          echo $! > \"$RUNNER_TEMP/shareholder-portal-vite.pid\"
+          npm run dev:portal -- --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/shareholder-portal-vite.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/shareholder-portal-vite.pid"
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser.html >/dev/null; then break; fi
             sleep 1
@@ -70,7 +70,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if [ -f \"$RUNNER_TEMP/shareholder-portal-vite.pid\" ]; then kill \"$(cat \"$RUNNER_TEMP/shareholder-portal-vite.pid\")\" 2>/dev/null || true; fi
+          if [ -f "$RUNNER_TEMP/shareholder-portal-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/shareholder-portal-vite.pid")" 2>/dev/null || true; fi
       - name: Upload Portal browser diagnostics
         if: always()
         uses: actions/upload-artifact@v4
