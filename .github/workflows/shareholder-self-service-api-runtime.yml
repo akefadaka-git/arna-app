@@ -94,8 +94,8 @@ jobs:
         run: |
           set -euo pipefail
           cp .env.example .env
-          php artisan key:generate --force
           composer install --prefer-dist --no-interaction --no-progress
+          php artisan key:generate --force
 
       - name: Install App-owned runtime tests into disposable API checkout
         shell: bash
