@@ -31,6 +31,13 @@ const occurrence = {
   timezone: 'Africa/Addis_Ababa', calendar_system: 'ethiopian',
 };
 
+const taskDeadlineMonth = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Africa/Addis_Ababa',
+  year: 'numeric',
+  month: '2-digit',
+}).formatToParts(new Date());
+const taskDeadlineDueOn = `${taskDeadlineMonth.find((part) => part.type === 'year')?.value}-${taskDeadlineMonth.find((part) => part.type === 'month')?.value}-01`;
+
 async function installCalendarApi(page, events = [allDayEvent, timedEvent]) {
   const captured = { create: null, move: null, cancel: null, eventFilters: [], occurrenceFilters: [], deadlineFilters: [] };
   await page.route('**/api/tasks/deadlines**', async (route) => {
@@ -48,7 +55,7 @@ async function installCalendarApi(page, events = [allDayEvent, timedEvent]) {
           task_scope: 'personal',
           status: 'todo',
           priority: 'high',
-          due_on: '2026-11-25',
+          due_on: taskDeadlineDueOn,
           due_on_ec: ecDate(2019, 3, 16, 'ጥር 16 2019', 'Tir 16, 2019'),
           progress_percent: 0,
           version: 1,
