@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARNA Shareholder Proxy Authorization browser verification</title>
+</head>
+<body>
+  <div id="proxy-authorizations-portal-test-root"></div>
+  <script type="module">
+    import { createApp, h } from 'vue';
+    import { createPinia } from 'pinia';
+    import MyProxyAuthorizationsPage from '/src/features/portal/MyProxyAuthorizationsPage.vue';
+    import { provideMyShareholder } from '/src/features/portal/useMyShareholder.ts';
+
+    const app = createApp({
+      setup() {
+        provideMyShareholder();
+        return () => h(MyProxyAuthorizationsPage);
+      },
+    });
+    app.use(createPinia());
+    app.mount('#proxy-authorizations-portal-test-root');
+    window.__proxyAuthorizationsPortalHarness = app;
+  </script>
+</body>
+</html>
