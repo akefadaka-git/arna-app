@@ -44,14 +44,18 @@
 
     const app = createApp({ render: () => h(RouterView) });
     app.use(pinia);
-    app.use(router);
-    // Memory history starts at an unmatched location; perform the first
-    // navigation before waiting for router readiness or mounting RouterView.
+    router.onError((error) => {
+      window.__proxyAuthorizationsPortalErrors.push(error?.stack || String(error));
+    });
+    // Resolve the memory-history route before installing the router plugin.
+    // Installing first starts its default-location navigation and can leave
+    // the isolated harness waiting on an unmatched initial route.
+    window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
     await router.push('/my/proxies');
     await router.isReady();
+    app.use(router);
     app.mount('#proxy-authorizations-portal-test-root');
     await nextTick();
-    window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
   </script>
 </body>
 </html>
