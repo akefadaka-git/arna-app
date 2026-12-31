@@ -26,3 +26,23 @@ test('App consumes an immutable API matrix SHA', () => {
   assert.match(pair.api_sha, /^[0-9a-f]{40}$/);
   assert.equal(pair.matrix_document, 'docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md');
 });
+
+
+test('Admin Identity & Access provides API-backed matrix editing and user role controls', () => {
+  const page = readFileSync('src/router/pages/AdminIdentityAccessRoute.vue', 'utf8');
+  for (const contract of [
+    '/api/admin/platform/authorization-matrix/proposals',
+    '/api/admin/platform/authorization-matrix/change-sets',
+    '/api/admin/platform/users/',
+    'submitMatrixProposal',
+    'approveMatrixChange',
+    'publishMatrixChange',
+    'createCustomRole',
+    'assignRoleToUser',
+    'data_scope',
+    'is_system',
+  ]) {
+    assert.ok(page.includes(contract), contract);
+  }
+  assert.match(page, /A different authorized administrator must approve/);
+});
