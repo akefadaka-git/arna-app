@@ -124,9 +124,6 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/icon-evidence
-          find artifacts/icon-packages artifacts/icon-catalogue artifacts/icon-lockfile \
-            -path '*/node_modules' -prune -o -type f -print0 | sort -z | xargs -0 sha256sum \
-            > artifacts/icon-evidence/SHA256SUMS
           node --input-type=commonjs <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
@@ -138,9 +135,20 @@ jobs:
             generatedAt: new Date().toISOString(),
             totalIcons: index.totalIcons,
             families: index.families
-          }, null, 2) + '\n');
+          }, null, 2) + '\\n');
           NODE
-
+          (
+            cd artifacts
+            {
+              find icon-packages/downloads -maxdepth 1 -type f -name '*.tgz' -print0
+              find icon-packages -maxdepth 1 -type f -name '*-registry.json' -print0
+              find icon-lockfile -maxdepth 1 -type f -print0
+              find icon-catalogue -maxdepth 1 -type f -print0
+              find icon-evidence -maxdepth 1 -type f -name 'provenance.json' -print0
+            } | sort -z | xargs -0 sha256sum > icon-evidence/SHA256SUMS
+            test "$(wc -l < icon-evidence/SHA256SUMS)" -eq 10
+            sha256sum --check icon-evidence/SHA256SUMS
+          )
       - name: Upload inspectable archives, lockfile, catalogue and evidence
         uses: actions/upload-artifact@v4
         with:
