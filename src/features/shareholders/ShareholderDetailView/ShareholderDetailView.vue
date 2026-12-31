@@ -227,6 +227,8 @@ import LoadingState from '@/components/composites/LoadingState';
 import EmptyState from '@/components/composites/EmptyState';
 import ErrorState from '@/components/composites/ErrorState';
 import PrimaryButton from '@/components/primitives/PrimaryButton';
+import BaseAvatar from '@/components/primitives/BaseAvatar';
+import { getPersonInitials } from '@/features/account/person-avatar';
 
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -585,7 +587,7 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
         <dl class="shareholder-detail-view__identity-list">
           <div class="shareholder-detail-view__identity-row">
             <dt>{{ labels.identityName }}</dt>
-            <dd>{{ shareholder.display_name }}</dd>
+            <dd class="shareholder-detail-view__identity-person"><BaseAvatar :initials="getPersonInitials(shareholder.display_name)" :alt="shareholder.display_name" size="lg" /><strong>{{ shareholder.display_name }}</strong></dd>
           </div>
 
           <div class="shareholder-detail-view__identity-row">
@@ -922,4 +924,4 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
     /* no-op placeholder */
   }
 }
-</style>
+.shareholder-detail-view__identity-person { display: inline-flex; align-items: center; gap: var(--arna-space-3); min-width: 0; }\n.shareholder-detail-view__identity-person strong { overflow-wrap: anywhere; }\n</style>
