@@ -310,6 +310,7 @@ import { computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BaseButton from '@/components/primitives/BaseButton';
 import BaseAvatar from '@/components/primitives/BaseAvatar';
+import { getPersonInitials } from '@/features/account/person-avatar';
 import BaseIcon from '@/components/primitives/BaseIcon';
 import DropdownMenu from '@/components/composites/DropdownMenu';
 
@@ -353,6 +354,7 @@ const auth = useAuthStore();
  */
 const user = computed(() => auth.user);
 const displayName = computed<string>(() => auth.userName ?? '');
+const displayInitials = computed<string>(() => getPersonInitials(displayName.value));
 const displayEmail = computed<string>(() => {
   const email = user.value?.email;
   return typeof email === 'string' ? email : '';
@@ -490,8 +492,8 @@ function onMenuSelect(key: string): void {
         >
           <span class="user-menu__trigger-content">
             <BaseAvatar
-              :name="displayName"
-              :alt="displayName"
+               :initials="displayInitials"
+              :alt="displayName || labels.triggerAriaLabel"
               size="sm"
             />
             <span
