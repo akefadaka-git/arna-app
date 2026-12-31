@@ -58,6 +58,10 @@ async function installPortalApi(page, options = {}) {
     // /src/core/api/client.ts. Only mock actual API endpoint paths.
     if (!path.startsWith('/api/')) return route.continue();
 
+    if (path === '/api/notifications/unread-count' && method === 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ unread_count: 0 }) });
+    }
+
     if (path === '/api/shareholders/me' && method === 'GET') {
       return route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify({ success: true, data: { linked: true, shareholder } }) });
