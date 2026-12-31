@@ -1,16 +1,25 @@
-name: ARNA Icon Platform Lockfile Generator
+name: ARNA Icon Platform Archive and Catalogue Acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact existing branch SHA to validate
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+concurrency:
+  group: arna-icon-catalogue-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  generate-lockfile:
+  archive-integrity-and-catalogue:
     if: github.ref == 'refs/heads/feat/appshell-10-10-a3'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout exact dispatched branch SHA
         uses: actions/checkout@v4
@@ -18,13 +27,15 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Assert branch and exact source SHA
+      - name: Assert branch and exact target SHA
         shell: bash
         env:
-          EXPECTED_SHA: ${{ github.sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/feat/appshell-10-10-a3"
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_SHA" = "$EXPECTED_SHA"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           echo "Verified source SHA: $EXPECTED_SHA"
 
@@ -33,64 +44,107 @@ jobs:
         with:
           node-version: 22
 
-      - name: Pin npm lockfile generator
+      - name: Pin npm
         run: |
           npm install --global npm@10.9.2
           test "$(npm --version)" = "10.9.2"
 
-      - name: Generate lockfile without installing or running package scripts
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Create isolated exact-version catalogue lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/icon-lockfile artifacts/icon-packages/downloads
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund \
+            --prefix artifacts/icon-lockfile --save-exact --save-dev \
+            @iconify-json/fluent@1.2.62 @iconify-json/tabler@1.2.53
+          npm ci --ignore-scripts --no-audit --no-fund --prefix artifacts/icon-lockfile
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const path = 'artifacts/icon-lockfile/package-lock.json';
+          const lock = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (lock.lockfileVersion !== 3) throw new Error('Expected lockfile v3');
+          for (const [name, version] of [['@iconify-json/fluent', '1.2.62'], ['@iconify-json/tabler', '1.2.53']]) {
+            const entry = lock.packages?.['node_modules/' + name];
+            if (!entry || entry.version !== version || !/^sha512-/.test(entry.integrity ?? '')) {
+              throw new Error('Missing exact version or SHA-512 lock integrity for ' + name);
+            }
+          }
+          console.log('Isolated lockfile v3 verified with exact package versions and SHA-512 integrity.');
+          NODE
 
-      - name: Validate lockfile structure and root dependency declarations
+      - name: Retrieve npm registry metadata and exact archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in '@iconify-json/fluent@1.2.62' '@iconify-json/tabler@1.2.53'; do
+            safe="${spec%@*}"
+            safe="${safe##*/}"
+            npm view "$spec" --json > "artifacts/icon-packages/${safe}-registry.json"
+            npm pack "$spec" --json --pack-destination artifacts/icon-packages/downloads > "artifacts/icon-packages/${safe}-pack.json"
+            archive="$(node -e "const x=require('./artifacts/icon-packages/${safe}-pack.json'); process.stdout.write(x[0].filename)")"
+            test -s "artifacts/icon-packages/downloads/$archive"
+            mkdir -p "artifacts/icon-packages/$safe"
+            tar -xzf "artifacts/icon-packages/downloads/$archive" -C "artifacts/icon-packages/$safe" --strip-components=1
+          done
+
+      - name: Verify archives and generate family catalogue
+        run: |
+          node scripts/generate-icon-catalogue.mjs \
+            --packages-dir artifacts/icon-packages \
+            --output-dir artifacts/icon-catalogue \
+            --source-sha "$GITHUB_SHA"
+
+      - name: Validate generated catalogue inventory
         shell: bash
         run: |
           set -euo pipefail
           node --input-type=commonjs <<'NODE'
           const fs = require('node:fs');
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
-          if (lock.lockfileVersion !== 3) {
-            throw new Error(`Expected lockfileVersion 3; got ${lock.lockfileVersion}`);
-          }
-          const root = lock.packages?.[''];
-          if (!root) throw new Error('Missing root package entry');
-          for (const section of ['dependencies', 'devDependencies', 'optionalDependencies']) {
-            if (JSON.stringify(root[section] ?? {}) !== JSON.stringify(pkg[section] ?? {})) {
-              throw new Error(`package-lock root ${section} does not match package.json`);
+          const path = 'artifacts/icon-catalogue/index.json';
+          const index = JSON.parse(fs.readFileSync(path, 'utf8'));
+          if (index.totalIcons < 10000) throw new Error('Catalogue contains fewer than 10,000 icons');
+          if (index.families.length !== 2) throw new Error('Expected exactly two curated families');
+          for (const family of index.families) {
+            const payload = JSON.parse(fs.readFileSync('artifacts/icon-catalogue/' + family.file, 'utf8'));
+            if (payload.prefix !== family.prefix || Object.keys(payload.icons).length !== family.iconCount) {
+              throw new Error('Family payload/index mismatch: ' + family.prefix);
             }
           }
-          console.log(JSON.stringify({
-            lockfileVersion: lock.lockfileVersion,
-            packageCount: Object.keys(lock.packages ?? {}).length,
-            directDependencies: Object.keys(pkg.dependencies ?? {}).length,
-            directDevDependencies: Object.keys(pkg.devDependencies ?? {}).length
-          }, null, 2));
+          console.log(JSON.stringify({ totalIcons: index.totalIcons, families: index.families }, null, 2));
           NODE
 
-      - name: Record generation provenance
+      - name: Record provenance and checksums
         shell: bash
         run: |
+          set -euo pipefail
+          mkdir -p artifacts/icon-evidence
+          find artifacts/icon-packages artifacts/icon-catalogue artifacts/icon-lockfile \
+            -path '*/node_modules' -prune -o -type f -print0 | sort -z | xargs -0 sha256sum \
+            > artifacts/icon-evidence/SHA256SUMS
           node --input-type=commonjs <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
-          fs.mkdirSync('artifacts/icon-lockfile', { recursive: true });
-          fs.writeFileSync(
-            'artifacts/icon-lockfile/provenance.json',
-            JSON.stringify({
-              sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-              node: process.version,
-              npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(),
-              generatedAt: new Date().toISOString()
-            }, null, 2) + '\n'
-          );
+          const index = JSON.parse(fs.readFileSync('artifacts/icon-catalogue/index.json', 'utf8'));
+          fs.writeFileSync('artifacts/icon-evidence/provenance.json', JSON.stringify({
+            sourceSha: process.env.GITHUB_SHA,
+            node: process.version,
+            npm: execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim(),
+            generatedAt: new Date().toISOString(),
+            totalIcons: index.totalIcons,
+            families: index.families
+          }, null, 2) + '\n');
           NODE
 
-      - name: Upload generated lockfile for review
+      - name: Upload inspectable archives, lockfile, catalogue and evidence
         uses: actions/upload-artifact@v4
         with:
-          name: arna-icon-lockfile-${{ github.sha }}
+          name: arna-icon-platform-acceptance-${{ github.sha }}
           path: |
-            package-lock.json
-            artifacts/icon-lockfile/provenance.json
+            artifacts/icon-packages/downloads/*.tgz
+            artifacts/icon-packages/*-registry.json
+            artifacts/icon-lockfile/package.json
+            artifacts/icon-lockfile/package-lock.json
+            artifacts/icon-catalogue/
+            artifacts/icon-evidence/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
