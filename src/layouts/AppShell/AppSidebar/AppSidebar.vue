@@ -302,7 +302,7 @@ import { useLocaleStore } from '@/stores/locale';
 import { useAppTranslations } from '@/core/localization/useTranslations';
 import { resolveNavigationLabel } from '@/core/localization/navigation';
 import BaseIcon from '@/components/primitives/BaseIcon';
-import type { IconName } from '@/components/primitives/BaseIcon';
+import PlatformIcon from '@/components/primitives/PlatformIcon';
 
 interface Props {
   /**
@@ -355,10 +355,6 @@ const router = useRouter();
  * Mirrors the pattern used by DropdownMenu (Unit 9.11) for its
  * MenuItem.icon field.
  */
-function iconName(value: string): IconName {
-  return value as IconName;
-}
-
 function localizedLabel(item: NavItem | NavLeaf): string {
   return resolveNavigationLabel(item.id, item.label, localeStore.locale, t);
 }
@@ -678,9 +674,9 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
           >
-            <BaseIcon
+            <PlatformIcon
               v-if="item.icon"
-              :name="iconName(item.icon)"
+              :name="item.icon"
               size="sm"
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
@@ -716,7 +712,7 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
                   data-testid="app-sidebar-popover-link"
                   @click="closeCollapsedPopover()"
                 >
-                  <BaseIcon v-if="child.icon" :name="iconName(child.icon)" size="sm" class="app-sidebar__icon" />
+                  <PlatformIcon v-if="child.icon" :name="child.icon" size="sm" class="app-sidebar__icon" />
                   <span class="app-sidebar__label">{{ localizedLabel(child) }}</span>
                 </ShellNavigationLink>
               </li>
@@ -744,9 +740,9 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
                 :aria-label="leafAriaLabel(localizedLabel(child))"
                 data-testid="app-sidebar-leaf-link"
               >
-                <BaseIcon
+                <PlatformIcon
                   v-if="child.icon"
-                  :name="iconName(child.icon)"
+                  :name="child.icon"
                   size="sm"
                   class="app-sidebar__icon"
                   data-testid="app-sidebar-icon"
@@ -768,9 +764,9 @@ watch(() => route.fullPath, () => closeCollapsedPopover());
             :aria-label="leafAriaLabel(localizedLabel(item))"
             data-testid="app-sidebar-leaf-link"
           >
-            <BaseIcon
+            <PlatformIcon
               v-if="item.icon"
-              :name="iconName(item.icon)"
+              :name="item.icon"
               size="sm"
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
