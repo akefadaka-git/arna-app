@@ -9,7 +9,6 @@
     :aria-label="accessible ? (ariaLabel || title) : undefined"
     :aria-labelledby="accessible ? ariaLabelledBy : undefined"
     :aria-hidden="accessible ? undefined : 'true'"
-    :focusable="false"
     :data-testid="testId"
     :data-icon-family="family"
     :data-icon-name="iconName"
