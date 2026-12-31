@@ -226,8 +226,8 @@ async function revokeRoleFromUser(user: UserRow, role: { readonly id: number; re
   assignmentBusy.value = true;
   error.value = '';
   try {
-    await api.delete('/api/admin/platform/users/' + user.id + '/roles/' + role.id, {
-      data: { reason: userRoleReason.value.trim() },
+    await api.post('/api/admin/platform/users/' + user.id + '/roles/' + role.id + '/revoke', {
+      reason: userRoleReason.value.trim(),
     });
     userRoleReason.value = '';
     await load();
