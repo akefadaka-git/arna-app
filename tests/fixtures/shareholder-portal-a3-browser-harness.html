@@ -6,6 +6,7 @@
 import { createApp, h } from 'vue';
 import { createPinia } from 'pinia';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
+import { routesBase } from '/src/router/routes-base.ts';
 import { routesPortal } from '/src/router/routes-portal.ts';
 import { useLocaleStore } from '/src/stores/locale.ts';
 import { useAuthStore } from '/src/stores/auth.ts';
@@ -22,7 +23,7 @@ auth.setUser({
 });
 const locale = useLocaleStore(pinia);
 locale.setLocale(params.get('locale') === 'en' ? 'en' : 'am');
-const router = createRouter({ history: createMemoryHistory(), routes: routesPortal });
+const router = createRouter({ history: createMemoryHistory(), routes: [...routesBase, ...routesPortal] });
 // Select the harness route before installing the router plugin. Installing
 // Vue Router starts its initial navigation; setting the memory-history
 // location first prevents that startup navigation racing the test route.
