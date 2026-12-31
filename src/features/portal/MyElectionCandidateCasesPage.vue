@@ -108,7 +108,7 @@ onMounted(load);
 </script>
 
 <template>
-  <main class="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+  <div class="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
     <header class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">{{ labels.title }}</h1>
@@ -157,5 +157,5 @@ onMounted(load);
       </article>
       <p v-if="!loading && !candidacies.some((item) => item.candidacy?.status === 'ineligible')" class="rounded-xl border p-4 text-sm text-slate-500">{{ labels.noAppeal }}</p>
     </section>
-  </main>
+  </div>
 </template>

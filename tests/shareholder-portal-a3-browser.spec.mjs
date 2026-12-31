@@ -106,7 +106,7 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     await mount(page, '/my/holdings');
     await expect(page.getByTestId('my-shareholdings-page-table')).toBeVisible();
     await expect(page.getByRole('cell', { name: '125', exact: true })).toBeVisible();
-    const toggle = page.getByTestId('my-shareholdings-page-ledger-toggle-701');
+    const toggle = page.getByTestId('data-table-row').getByTestId('my-shareholdings-page-ledger-toggle-701');
     await toggle.focus();
     await expect(toggle).toBeFocused();
     await page.keyboard.press('Enter');
@@ -174,7 +174,11 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
     await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser-harness.html?route=' + encodeURIComponent('/my/candidate-cases') + '&locale=am', baseUrl).toString());
+    const candidateCasesLanguage = page.getByRole('button', { name: 'EN' });
+    await expect(candidateCasesLanguage).toBeVisible();
+    await candidateCasesLanguage.click();
     await expect(page.getByRole('heading', { name: 'የእጩነት ተቃውሞ እና ይግባኝ' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'EN' })).toBeVisible();
+    const candidateCasesAxe = await new AxeBuilder({ page }).analyze();
+    expect(candidateCasesAxe.violations).toEqual([]);
   });
 });
