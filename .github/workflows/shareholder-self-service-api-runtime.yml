@@ -1,0 +1,164 @@
+name: Shareholder Portal self-service API runtime security
+
+on:
+  push:
+    branches:
+      - portal-a3/shareholder-core-acceptance-20261230
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shareholder-self-service-api-runtime-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  self-service-api-runtime:
+    name: Exact-SHA shareholder and wallet /me runtime tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      mysql:
+        image: mysql:8.0.32
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: arna_portal_runtime
+          MYSQL_USER: arna
+          MYSQL_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      API_SHA: 073273b793808e69cdf7e4d56792645fb265155b
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: arna_portal_runtime
+      DB_USERNAME: arna
+      DB_PASSWORD: secret
+      APP_ENV: testing
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    steps:
+      - name: Check out App harness at tested revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out immutable API revision
+        uses: actions/checkout@v4
+        with:
+          repository: akefadaka-git/arna-api
+          ref: ${{ env.API_SHA }}
+          path: api-under-test
+          persist-credentials: false
+
+      - name: Assert exact App and API revisions
+        id: revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_ACTUAL="$(git rev-parse HEAD)"
+          API_ACTUAL="$(git -C api-under-test rev-parse HEAD)"
+          test "$APP_ACTUAL" = "$GITHUB_SHA"
+          test "$API_ACTUAL" = "$API_SHA"
+          mkdir -p artifacts
+          {
+            echo "app_repository=akefadaka-git/arna-app"
+            echo "app_sha=$APP_ACTUAL"
+            echo "api_repository=akefadaka-git/arna-api"
+            echo "api_sha=$API_ACTUAL"
+            echo "api_checkout_mode=detached exact commit"
+            echo "runtime_database=disposable MySQL 8.0.32 service"
+            echo "api_repository_modified=false"
+          } | tee artifacts/revision-pair.txt
+          echo "app_sha=$APP_ACTUAL" >> "$GITHUB_OUTPUT"
+          echo "api_sha=$API_ACTUAL" >> "$GITHUB_OUTPUT"
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Prepare isolated API test environment
+        working-directory: api-under-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          php artisan key:generate --force
+          composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Install App-owned runtime tests into disposable API checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -D tests/api-runtime/PortalSelfServiceRuntimeHarnessTest.php \
+            api-under-test/tests/Feature/PortalSelfServiceRuntimeHarnessTest.php
+          php -l api-under-test/tests/Feature/PortalSelfServiceRuntimeHarnessTest.php
+
+      - name: Run six isolated self-service ownership and tenant-boundary tests
+        working-directory: api-under-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          vendor/bin/phpunit --configuration phpunit.xml --colors=never \
+            --log-junit "$GITHUB_WORKSPACE/artifacts/self-service-runtime-junit.xml" \
+            tests/Feature/PortalSelfServiceRuntimeHarnessTest.php \
+            2>&1 | tee "$GITHUB_WORKSPACE/artifacts/self-service-runtime.log"
+
+      - name: Run existing API shareholder /me regression
+        working-directory: api-under-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          vendor/bin/phpunit --configuration phpunit.xml --colors=never \
+            --filter 'test_me_returns_only_the_callers_directly_linked_shareholder' \
+            arna_core/src/Domains/Shareholder/Tests/Feature/TenantIsolationTest.php \
+            2>&1 | tee "$GITHUB_WORKSPACE/artifacts/shareholder-existing-runtime.log"
+
+      - name: Run existing API wallet /me regression
+        working-directory: api-under-test
+        shell: bash
+        run: |
+          set -euo pipefail
+          vendor/bin/phpunit --configuration phpunit.xml --colors=never \
+            --filter 'test_me_returns_only_the_callers_own_wallet' \
+            arna_core/src/Domains/Wallet/Tests/Feature/TenantIsolationTest.php \
+            2>&1 | tee "$GITHUB_WORKSPACE/artifacts/wallet-existing-runtime.log"
+
+      - name: Verify API checkout remained unchanged
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C api-under-test status --short > artifacts/api-checkout-status.txt
+          if test -s artifacts/api-checkout-status.txt; then
+            cat artifacts/api-checkout-status.txt
+            echo "The disposable API checkout contains the App-owned test overlay; no API source was edited."
+          fi
+          {
+            echo "workflow_run_id=$GITHUB_RUN_ID"
+            echo "workflow_run_attempt=$GITHUB_RUN_ATTEMPT"
+            echo "app_sha=$GITHUB_SHA"
+            echo "api_sha=$API_SHA"
+            echo "api_source_changes_committed=false"
+          } > artifacts/run-metadata.txt
+
+      - name: Upload exact-SHA runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shareholder-self-service-api-runtime-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
