@@ -18,6 +18,18 @@ const wallet = { id: 601, tenant_id: 9001, shareholder_id: 551, currency: 'ETB',
 async function mount(page, route, options = {}) {
   page.on('pageerror', (error) => console.error('[portal-browser-pageerror]', error.stack || error.message));
   page.on('console', (message) => { if (message.type() === 'error') console.error('[portal-browser-console]', message.text()); });
+  page.on('requestfailed', (request) => console.error('[portal-browser-requestfailed]', JSON.stringify({ url: request.url(), error: request.failure()?.errorText })));
+  page.on('response', async (response) => {
+    if (response.status() < 400) return;
+    let body = '';
+    try { body = (await response.text()).slice(0, 600); } catch { body = '<response body unavailable>'; }
+    console.error('[portal-browser-response]', JSON.stringify({
+      status: response.status(),
+      url: response.url(),
+      contentType: response.headers()['content-type'] || null,
+      body,
+    }));
+  });
   await page.goto(new URL('/tests/fixtures/shareholder-portal-a3-browser-harness.html?route=' + encodeURIComponent(route) + '&locale=' + (options.locale || 'am'), baseUrl).toString());
   await page.waitForFunction(() => window.__portalA3Ready === true);
 }

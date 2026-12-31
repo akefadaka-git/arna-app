@@ -70,10 +70,12 @@ jobs:
             cat "$RUNNER_TEMP/shareholder-portal-vite.log"
             exit 1
           fi
+          curl --fail --silent --show-error http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html -o "$RUNNER_TEMP/shareholder-portal-harness.html"
           curl --fail --silent --show-error http://127.0.0.1:4178/src/router/routes-portal.ts -o "$RUNNER_TEMP/shareholder-portal-routes.js"
           curl --fail --silent --show-error http://127.0.0.1:4178/src/features/portal/PortalLayout.vue -o "$RUNNER_TEMP/shareholder-portal-layout.js"
-          test -s "$RUNNER_TEMP/shareholder-portal-routes.js"
-          test -s "$RUNNER_TEMP/shareholder-portal-layout.js"
+          grep -q '<script type="module">' "$RUNNER_TEMP/shareholder-portal-harness.html" || { echo "Harness probe returned non-harness content"; head -c 500 "$RUNNER_TEMP/shareholder-portal-harness.html"; exit 1; }
+          grep -q 'routesPortal' "$RUNNER_TEMP/shareholder-portal-routes.js" || { echo "Router probe did not return transformed routes module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-routes.js"; exit 1; }
+          grep -q 'provideMyShareholder' "$RUNNER_TEMP/shareholder-portal-layout.js" || { echo "PortalLayout probe did not return transformed SFC module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-layout.js"; exit 1; }
       - name: Run isolated Shareholder Portal browser acceptance
         env:
           SHAREHOLDER_PORTAL_A3_APP_URL: http://127.0.0.1:4178/
@@ -92,6 +94,9 @@ jobs:
             test-results/
             playwright-report/
             ${{ runner.temp }}/shareholder-portal-vite.log
+            ${{ runner.temp }}/shareholder-portal-harness.html
+            ${{ runner.temp }}/shareholder-portal-routes.js
+            ${{ runner.temp }}/shareholder-portal-layout.js
           if-no-files-found: warn
           retention-days: 7
       - name: Type-check and build the Shareholder Portal
