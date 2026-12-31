@@ -8,7 +8,7 @@
 <body>
   <div id="proxy-authorizations-portal-test-root"></div>
   <script type="module">
-    import { createApp, h } from 'vue';
+    import { createApp, h, nextTick } from 'vue';
     import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
     import { createPinia } from 'pinia';
     import { routesPortal } from '/src/router/routes-portal.ts';
@@ -34,12 +34,21 @@
     });
 
     const router = createRouter({ history: createMemoryHistory(), routes: routesPortal });
+    window.__proxyAuthorizationsPortalErrors = [];
+    window.addEventListener('error', (event) => {
+      window.__proxyAuthorizationsPortalErrors.push(event.error?.stack || event.message);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      window.__proxyAuthorizationsPortalErrors.push(String(event.reason?.stack || event.reason));
+    });
+
     const app = createApp({ render: () => h(RouterView) });
     app.use(pinia);
     app.use(router);
-    await router.push('/my/proxies');
-    await router.isReady();
     app.mount('#proxy-authorizations-portal-test-root');
+    await router.isReady();
+    await router.push('/my/proxies');
+    await nextTick();
     window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
   </script>
 </body>
