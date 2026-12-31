@@ -338,6 +338,8 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import PageHeader from '@/components/patterns/PageHeader';
+import BaseAvatar from '@/components/primitives/BaseAvatar';
+import { getPersonInitials } from '@/features/account/person-avatar';
 import Card from '@/components/patterns/Card';
 import PermissionGate from '@/components/patterns/PermissionGate';
 import DataTable from '@/components/patterns/DataTable';
