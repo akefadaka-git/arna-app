@@ -18,7 +18,7 @@ test('personal Finance boundary is explicit for shareholder, committee, Board an
   assert.match(matrix, /shareholder, committee, board and employee/);
   assert.match(matrix, /server derives owner/);
   assert.match(matrix, /corporate Finance grants are absent/);
-  assert.match(matrix, /finance\\.personal\\.transaction\\.view_own/);
+  assert.match(matrix, /finance\.personal\.transaction\.view_own/);
 });
 
 test('App consumes an immutable API matrix SHA', () => {
