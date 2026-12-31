@@ -54,6 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/icon-lockfile artifacts/icon-packages/downloads
+          npm init --yes --prefix artifacts/icon-lockfile
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund \
             --prefix artifacts/icon-lockfile --save-exact --save-dev \
             @iconify-json/fluent@1.2.62 @iconify-json/tabler@1.2.53
