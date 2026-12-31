@@ -50,6 +50,8 @@ interface RoleRow {
   readonly is_active: boolean;
   readonly permissions_count: number;
   readonly users_count: number;
+  readonly description_en?: string | null;
+  readonly description_am?: string | null;
 }
 interface MatrixPermission {
   readonly id: number;
@@ -152,6 +154,15 @@ const assignmentRoles = ref<RoleRow[]>([]);
 const userRoleSelection = ref<Record<number, number>>({});
 const userRoleReason = ref('');
 const assignmentBusy = ref(false);
+const newRoleSlug = ref('custom_');
+const newRoleNameEn = ref('');
+const newRoleNameAm = ref('');
+const newRoleReason = ref('');
+const roleMetadataNameEn = ref('');
+const roleMetadataNameAm = ref('');
+const roleMetadataDescriptionEn = ref('');
+const roleMetadataDescriptionAm = ref('');
+const roleMetadataActive = ref(true);
 
 const selectedTab = () => tabs.find((tab) => tab.id === activeTab.value)!;
 
@@ -202,6 +213,52 @@ function selectTab(tab: DirectoryTab): void {
   void load();
 }
 
+async function createCustomRole(): Promise<void> {
+  if (newRoleNameEn.value.trim() === '' || newRoleSlug.value.trim().length < 9 || newRoleReason.value.trim().length < 8 || matrixBusy.value) return;
+  matrixBusy.value = true;
+  error.value = '';
+  try {
+    await api.post('/api/admin/platform/roles', {
+      slug: newRoleSlug.value.trim(),
+      name_en: newRoleNameEn.value.trim(),
+      name_am: newRoleNameAm.value.trim() || null,
+      reason: newRoleReason.value.trim(),
+    });
+    newRoleSlug.value = 'custom_';
+    newRoleNameEn.value = '';
+    newRoleNameAm.value = '';
+    newRoleReason.value = '';
+    await load();
+  } catch {
+    error.value = 'Custom role creation failed. Use a unique custom_ slug and a valid reason.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
+async function saveRoleMetadata(): Promise<void> {
+  if (!matrixRole.value || !matrixRole.value.role.slug.startsWith('custom_') || matrixReason.value.trim().length < 8 || matrixBusy.value) return;
+  matrixBusy.value = true;
+  matrixError.value = '';
+  try {
+    await api.patch('/api/admin/platform/roles/' + matrixRole.value.role.id, {
+      name_en: roleMetadataNameEn.value,
+      name_am: roleMetadataNameAm.value || null,
+      description_en: roleMetadataDescriptionEn.value || null,
+      description_am: roleMetadataDescriptionAm.value || null,
+      is_active: roleMetadataActive.value,
+      reason: matrixReason.value.trim(),
+    });
+    matrixSuccess.value = 'Custom role metadata saved and audited.';
+    await load();
+    await openRoleMatrix(matrixRole.value.role);
+  } catch {
+    matrixError.value = 'Role metadata update failed or this is a protected canonical role.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
 async function assignRoleToUser(user: UserRow): Promise<void> {
   const roleId = userRoleSelection.value[user.id];
   if (!roleId || userRoleReason.value.trim().length < 8 || assignmentBusy.value) return;
@@ -249,6 +306,11 @@ async function openRoleMatrix(role: RoleRow): Promise<void> {
       api.get<MatrixChangeSet[]>('/api/admin/platform/authorization-matrix/change-sets'),
     ]);
     matrixRole.value = detail;
+    roleMetadataNameEn.value = detail.role.name_en || '';
+    roleMetadataNameAm.value = detail.role.name_am || '';
+    roleMetadataDescriptionEn.value = detail.role.description_en || '';
+    roleMetadataDescriptionAm.value = detail.role.description_am || '';
+    roleMetadataActive.value = detail.role.is_active;
     matrixPermissions.value = permissionPage.data;
     selectedPermissionIds.value = detail.permissions.map((permission) => permission.id);
     matrixChangeSets.value = changeSets.filter((change) => change.role_slug === role.slug);
@@ -396,6 +458,13 @@ onMounted(() => { void load(); });
         <button type="submit" :disabled="loading">{{ loading ? '…' : labels.refresh }}</button>
       </form>
 
+      <form v-if="activeTab === 'roles'" class="directory-filters" @submit.prevent="createCustomRole">
+        <label><span>New custom role slug</span><input v-model="newRoleSlug" pattern="custom_[a-z0-9_]{2,90}" required /></label>
+        <label><span>English name</span><input v-model="newRoleNameEn" maxlength="150" required /></label>
+        <label><span>Amharic name</span><input v-model="newRoleNameAm" maxlength="150" /></label>
+        <label><span>Creation reason</span><input v-model="newRoleReason" minlength="8" maxlength="1000" required /></label>
+        <button type="submit" :disabled="matrixBusy || newRoleNameEn.trim() === '' || newRoleReason.trim().length < 8">Create custom role</button>
+      </form>
       <p v-if="error" role="alert" class="directory-error">{{ error }}</p>
       <p v-else-if="loading && rows.length === 0" role="status">{{ labels.loading }}</p>
       <p v-else-if="rows.length === 0" class="directory-empty">{{ labels.empty }}</p>
@@ -490,6 +559,14 @@ onMounted(() => { void load(); });
         </div>
         <button type="button" @click="matrixRole = null">Close</button>
       </div>
+      <form v-if="matrixRole.role.slug.startsWith('custom_')" class="directory-filters" @submit.prevent="saveRoleMetadata">
+        <label><span>Role name (English)</span><input v-model="roleMetadataNameEn" required maxlength="150" /></label>
+        <label><span>Role name (Amharic)</span><input v-model="roleMetadataNameAm" maxlength="150" /></label>
+        <label><span>Description (English)</span><input v-model="roleMetadataDescriptionEn" maxlength="255" /></label>
+        <label><span>Description (Amharic)</span><input v-model="roleMetadataDescriptionAm" maxlength="255" /></label>
+        <label><span>Active</span><input v-model="roleMetadataActive" type="checkbox" /></label>
+        <button type="submit" :disabled="matrixBusy || matrixReason.trim().length < 8">Save role metadata (reason required below)</button>
+      </form>
       <p class="directory-note">Select only permissions you are authorized to delegate. Permission data scopes are enforced by API policies and cannot be broadened by this editor. The super administrator role and system permissions cannot be changed here.</p>
       <p v-if="matrixError" role="alert" class="directory-error">{{ matrixError }}</p>
       <p v-if="matrixSuccess" role="status">{{ matrixSuccess }}</p>
