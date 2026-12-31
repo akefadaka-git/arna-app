@@ -73,7 +73,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html -o "$RUNNER_TEMP/shareholder-portal-harness.html"
           curl --fail --silent --show-error http://127.0.0.1:4178/src/router/routes-portal.ts -o "$RUNNER_TEMP/shareholder-portal-routes.js"
           curl --fail --silent --show-error http://127.0.0.1:4178/src/features/portal/PortalLayout.vue -o "$RUNNER_TEMP/shareholder-portal-layout.js"
-          grep -q '<script type="module">' "$RUNNER_TEMP/shareholder-portal-harness.html" || { echo "Harness probe returned non-harness content"; head -c 500 "$RUNNER_TEMP/shareholder-portal-harness.html"; exit 1; }
+          grep -q '<script type="module" src="/@vite/client"></script>' "$RUNNER_TEMP/shareholder-portal-harness.html" && grep -q '/tests/fixtures/shareholder-portal-a3-browser-harness.html?html-proxy' "$RUNNER_TEMP/shareholder-portal-harness.html" || { echo "Harness probe did not return Vite-transformed harness HTML"; head -c 500 "$RUNNER_TEMP/shareholder-portal-harness.html"; exit 1; }
           grep -q 'routesPortal' "$RUNNER_TEMP/shareholder-portal-routes.js" || { echo "Router probe did not return transformed routes module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-routes.js"; exit 1; }
           grep -q 'provideMyShareholder' "$RUNNER_TEMP/shareholder-portal-layout.js" || { echo "PortalLayout probe did not return transformed SFC module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-layout.js"; exit 1; }
       - name: Run isolated Shareholder Portal browser acceptance
