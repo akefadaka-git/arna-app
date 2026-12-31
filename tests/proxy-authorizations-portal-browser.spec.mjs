@@ -34,6 +34,11 @@ function authorization(overrides = {}) {
 }
 
 async function installPortalApi(page, options = {}) {
+  const browserErrors = [];
+  page.on('pageerror', (error) => browserErrors.push(error?.stack || String(error)));
+  page.on('console', (message) => {
+    if (message.type() === 'error') browserErrors.push(message.text());
+  });
   const calls = { mine: 0, adminList: 0, create: [], detail: [] };
   let rows = options.rows ?? [];
   let created = null;
@@ -101,6 +106,7 @@ async function installPortalApi(page, options = {}) {
   await page.goto(new URL('/tests/fixtures/proxy-authorizations-portal-browser.html', baseUrl).toString());
   const diagnostics = await page.evaluate(() => ({
     errors: window.__proxyAuthorizationsPortalErrors ?? [],
+    browserErrors,
     route: window.__proxyAuthorizationsPortalHarness?.router.currentRoute.value.fullPath ?? null,
     matched: window.__proxyAuthorizationsPortalHarness?.router.currentRoute.value.matched.map((record) => record.path) ?? [],
     routes: window.__proxyAuthorizationsPortalHarness?.router.getRoutes().map((record) => record.path) ?? [],
