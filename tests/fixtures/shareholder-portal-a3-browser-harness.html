@@ -23,8 +23,11 @@ auth.setUser({
 const locale = useLocaleStore(pinia);
 locale.setLocale(params.get('locale') === 'en' ? 'en' : 'am');
 const router = createRouter({ history: createMemoryHistory(), routes: routesPortal });
-app.use(router);
+// Select the harness route before installing the router plugin. Installing
+// Vue Router starts its initial navigation; setting the memory-history
+// location first prevents that startup navigation racing the test route.
 await router.push(params.get('route') || '/');
+app.use(router);
 await router.isReady();
 app.mount('#portal-a3-test-root');
 window.__portalA3Router = router;
