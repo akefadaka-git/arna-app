@@ -99,7 +99,7 @@ jobs:
         run: npm ci
 
       - name: Run role/application and Governance route contracts
-        run: npm run test:platform-access-links-contract && npm run test:organization-management-contract
+        run: node --test tests/platform-access-links-contract.test.mjs tests/role-application-matrix-v2-contract.test.mjs && npm run test:organization-management-contract
 
       - name: Build all five App experiences
         run: npm run build:all
