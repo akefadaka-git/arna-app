@@ -38,6 +38,13 @@
     // starts at the target child route instead of the unmatched "/" location.
     history.push('/my/proxies');
     const router = createRouter({ history, routes: routesPortal });
+    const navigation = [];
+    router.beforeEach((to, from) => {
+      navigation.push({ phase: 'before', from: from.fullPath, to: to.fullPath });
+    });
+    router.afterEach((to, from, failure) => {
+      navigation.push({ phase: 'after', from: from.fullPath, to: to.fullPath, failed: Boolean(failure) });
+    });
     window.__proxyAuthorizationsPortalErrors = [];
     window.addEventListener('error', (event) => {
       window.__proxyAuthorizationsPortalErrors.push(event.error?.stack || event.message);
@@ -52,7 +59,7 @@
       window.__proxyAuthorizationsPortalErrors.push(error?.stack || String(error));
     });
     app.use(router);
-    window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
+    window.__proxyAuthorizationsPortalHarness = { app, router, pinia, history, navigation };
     await router.isReady();
     app.mount('#proxy-authorizations-portal-test-root');
     await nextTick();

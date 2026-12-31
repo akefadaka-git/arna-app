@@ -103,6 +103,9 @@ async function installPortalApi(page, options = {}) {
     errors: window.__proxyAuthorizationsPortalErrors ?? [],
     route: window.__proxyAuthorizationsPortalHarness?.router.currentRoute.value.fullPath ?? null,
     matched: window.__proxyAuthorizationsPortalHarness?.router.currentRoute.value.matched.map((record) => record.path) ?? [],
+    routes: window.__proxyAuthorizationsPortalHarness?.router.getRoutes().map((record) => record.path) ?? [],
+    historyLocation: window.__proxyAuthorizationsPortalHarness?.history.location ?? null,
+    navigation: window.__proxyAuthorizationsPortalHarness?.navigation ?? [],
     root: document.querySelector('#proxy-authorizations-portal-test-root')?.innerHTML.slice(0, 1800) ?? null,
   }));
   await expect(
