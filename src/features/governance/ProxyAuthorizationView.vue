@@ -378,7 +378,7 @@ function hydrateDraftForm(row: ProxyAuthorization): void {
 function validateDraftForm(): string[] {
   const issues: string[] = [];
   const validDate = (value: string): boolean =>
-    /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value + 'T00:00:00Z'));
+    /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value + 'T00:00:00Z'));
 
   if (!principalShareholder.value || principalShareholder.value.id !== props.shareholderId) {
     issues.push('የባለአክሲዮኑ መለያ አልተረጋገጠም / Principal shareholder identity is not verified.');
@@ -781,7 +781,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="proxy-workspace" aria-labelledby="proxy-title">
+  <section class="proxy-workspace" aria-labelledby="proxy-title">
     <header>
       <p class="eyebrow">Governance · Shareholder authority</p>
       <h1 id="proxy-title">የውክልና ምዝገባና ማጽደቂያ / Proxy authorizations</h1>
@@ -1346,7 +1346,7 @@ onUnmounted(() => {
         </template>
       </section>
     </section>
-  </main>
+  </section>
 </template>
 
 <style scoped>
@@ -1426,7 +1426,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .clear-register-filters { padding: .4rem .65rem; font-size: .875rem; }
 .register-scope { font-size: .85rem; }
 .proxy-choice { display: grid; width: 100%; text-align: left; margin: .4rem 0; gap: .25rem; }
-.proxy-choice span { font-size: .875rem; color: var(--color-text-muted, #667085); }
+.proxy-choice span { font-size: .875rem; color: #626b78; }
 .section-block { display: grid; gap: .75rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border, #d0d5dd); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .document-row { display: grid; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--color-border, #d0d5dd); }

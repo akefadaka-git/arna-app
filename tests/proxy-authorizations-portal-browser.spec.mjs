@@ -164,6 +164,7 @@ test.describe('ARNA shareholder-owned proxy authorization portal', () => {
     await expect(page.getByText(/Draft PX-OWN-701 created/)).toBeVisible();
     expect(calls.create).toHaveLength(1);
     expect(calls.create[0].shareholder_id).toBe(42);
+    expect(calls.create[0].effective_from).toBe('2026-12-31');
     expect(calls.create[0].appointment_scope_id).toBe(301);
     expect(calls.create[0].permitted_activities).toEqual(['attend_meeting']);
     expect(calls.adminList).toBe(0);
