@@ -1,6 +1,11 @@
 name: ARNA Icon Platform Archive and Catalogue Acceptance
 
 on:
+  push:
+    branches: ["feat/appshell-10-10-a3"]
+    paths:
+      - ".github/workflows/icon-lockfile.yml"
+      - "scripts/generate-icon-catalogue.mjs"
   workflow_dispatch:
     inputs:
       target_sha:
@@ -21,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - name: Checkout exact dispatched branch SHA
+      - name: Checkout exact source SHA
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -30,7 +35,7 @@ jobs:
       - name: Assert branch and exact target SHA
         shell: bash
         env:
-          EXPECTED_SHA: ${{ inputs.target_sha }}
+          EXPECTED_SHA: ${{ inputs.target_sha || github.sha }}
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/feat/appshell-10-10-a3"
