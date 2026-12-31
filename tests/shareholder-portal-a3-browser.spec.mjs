@@ -39,6 +39,7 @@ async function installApi(page, options = {}) {
     const req = route.request();
     const url = new URL(req.url());
     const path = url.pathname;
+    if (!path.startsWith('/api/')) return route.continue();
     seen.push({ path, method: req.method(), query: url.searchParams.toString() });
     if (path === '/api/shareholders/me') {
       if (options.identityDelay) await new Promise((resolve) => setTimeout(resolve, options.identityDelay));
