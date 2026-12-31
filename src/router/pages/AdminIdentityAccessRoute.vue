@@ -305,13 +305,20 @@ async function openRoleMatrix(role: RoleRow): Promise<void> {
       api.get<DirectoryPage<MatrixPermission>>('/api/admin/platform/permissions', { params: { per_page: 100, page: 1 } }),
       api.get<MatrixChangeSet[]>('/api/admin/platform/authorization-matrix/change-sets'),
     ]);
+    const remainingPages = await Promise.all(
+      Array.from({ length: Math.max(0, permissionPage.last_page - 1) }, (_, index) =>
+        api.get<DirectoryPage<MatrixPermission>>('/api/admin/platform/permissions', {
+          params: { per_page: 100, page: index + 2 },
+        }),
+      ),
+    );
     matrixRole.value = detail;
     roleMetadataNameEn.value = detail.role.name_en || '';
     roleMetadataNameAm.value = detail.role.name_am || '';
     roleMetadataDescriptionEn.value = detail.role.description_en || '';
     roleMetadataDescriptionAm.value = detail.role.description_am || '';
     roleMetadataActive.value = detail.role.is_active;
-    matrixPermissions.value = permissionPage.data;
+    matrixPermissions.value = [...permissionPage.data, ...remainingPages.flatMap((result) => result.data)];
     selectedPermissionIds.value = detail.permissions.map((permission) => permission.id);
     matrixChangeSets.value = changeSets.filter((change) => change.role_slug === role.slug);
     matrixReason.value = '';
