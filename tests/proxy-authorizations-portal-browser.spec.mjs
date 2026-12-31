@@ -104,7 +104,7 @@ async function installPortalApi(page, options = {}) {
   });
 
   await page.goto(new URL('/tests/fixtures/proxy-authorizations-portal-browser.html', baseUrl).toString());
-  const diagnostics = await page.evaluate(() => ({
+  const diagnostics = await page.evaluate((browserErrors) => ({
     errors: window.__proxyAuthorizationsPortalErrors ?? [],
     browserErrors,
     route: window.__proxyAuthorizationsPortalHarness?.router.currentRoute.value.fullPath ?? null,
@@ -113,7 +113,7 @@ async function installPortalApi(page, options = {}) {
     historyLocation: window.__proxyAuthorizationsPortalHarness?.history.location ?? null,
     navigation: window.__proxyAuthorizationsPortalHarness?.navigation ?? [],
     root: document.querySelector('#proxy-authorizations-portal-test-root')?.innerHTML.slice(0, 1800) ?? null,
-  }));
+  }), browserErrors);
   await expect(
     page.locator('.portal-proxies'),
     `Portal render diagnostics: ${JSON.stringify(diagnostics)}`,
