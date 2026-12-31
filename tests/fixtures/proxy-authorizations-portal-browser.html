@@ -47,13 +47,13 @@
     router.onError((error) => {
       window.__proxyAuthorizationsPortalErrors.push(error?.stack || String(error));
     });
-    // Resolve the memory-history route before installing the router plugin.
-    // Installing first starts its default-location navigation and can leave
-    // the isolated harness waiting on an unmatched initial route.
+    // Install the router, then explicitly navigate memory history before
+    // waiting for readiness. Do not await router.isReady() first: memory
+    // history has no browser URL to seed its initial location.
+    app.use(router);
     window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
     await router.push('/my/proxies');
     await router.isReady();
-    app.use(router);
     app.mount('#proxy-authorizations-portal-test-root');
     await nextTick();
   </script>
