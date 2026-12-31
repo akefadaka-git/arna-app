@@ -143,7 +143,7 @@ test.describe('ARNA shareholder-owned proxy authorization portal', () => {
     await expect(page.getByRole('heading', { name: /My proxy dashboard/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /PX-OWN-700/ })).toBeVisible();
     await page.getByRole('button', { name: /PX-OWN-700/ }).click();
-    await expect(page.getByText('PX-OWN-700', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'PX-OWN-700' })).toBeVisible();
     expect(calls.mine).toBeGreaterThan(0);
     expect(calls.adminList).toBe(0);
     expect(calls.detail).toEqual([700]);
@@ -156,7 +156,7 @@ test.describe('ARNA shareholder-owned proxy authorization portal', () => {
     const calls = await installPortalApi(page);
     await page.getByLabel('የተወካዩ ዓይነት').selectOption('non_shareholder');
     await page.getByLabel('የተወካዩ ሙሉ ስም (አማርኛ)').fill('አዲስ ተወካይ');
-    await page.getByLabel('ጠቅላላ ጉባኤ ስብሰባ').selectOption('301');
+    await page.locator('form.form-grid select:has(option[value="301"])').selectOption('301');
     await page.getByRole('button', { name: /ረቂቅ ፍጠር/ }).click();
 
     await expect(page.getByText(/Draft PX-OWN-701 created/)).toBeVisible();
@@ -179,7 +179,7 @@ test.describe('ARNA shareholder-owned proxy authorization portal', () => {
     const calls = await installPortalApi(page, { denyCreate: true });
     await page.getByLabel('የተወካዩ ዓይነት').selectOption('non_shareholder');
     await page.getByLabel('የተወካዩ ሙሉ ስም (አማርኛ)').fill('የተከለከለ ተወካይ');
-    await page.getByLabel('ጠቅላላ ጉባኤ ስብሰባ').selectOption('301');
+    await page.locator('form.form-grid select:has(option[value="301"])').selectOption('301');
     await page.getByRole('button', { name: /ረቂቅ ፍጠር/ }).click();
 
     await expect(page.getByRole('alert')).toContainText(/Proxy creation is not permitted|Forbidden/);
