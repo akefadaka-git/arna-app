@@ -27,6 +27,7 @@ interface UserRow {
   readonly membership_count: number;
   readonly active_memberships_count: number;
   readonly role_count: number;
+  readonly roles?: Array<{ readonly id: number; readonly slug: string; readonly name_en: string }>;
 }
 interface TenantRow {
   readonly id: number;
@@ -147,6 +148,10 @@ const approvalReason = ref('');
 const matrixBusy = ref(false);
 const matrixError = ref('');
 const matrixSuccess = ref('');
+const assignmentRoles = ref<RoleRow[]>([]);
+const userRoleSelection = ref<Record<number, number>>({});
+const userRoleReason = ref('');
+const assignmentBusy = ref(false);
 
 const selectedTab = () => tabs.find((tab) => tab.id === activeTab.value)!;
 
@@ -172,6 +177,10 @@ async function load(): Promise<void> {
     }
     const result = await api.get<DirectoryPage<UserRow | TenantRow | RoleRow | PermissionRow>>(tab.endpoint, { params });
     rows.value = result.data;
+    if (activeTab.value === 'users') {
+      const rolePage = await api.get<DirectoryPage<RoleRow>>('/api/admin/platform/roles', { params: { per_page: 100, page: 1 } });
+      assignmentRoles.value = rolePage.data;
+    }
     page.value = result.current_page;
     lastPage.value = result.last_page;
     total.value = result.total;
@@ -191,6 +200,42 @@ function selectTab(tab: DirectoryTab): void {
   search.value = '';
   status.value = 'all';
   void load();
+}
+
+async function assignRoleToUser(user: UserRow): Promise<void> {
+  const roleId = userRoleSelection.value[user.id];
+  if (!roleId || userRoleReason.value.trim().length < 8 || assignmentBusy.value) return;
+  assignmentBusy.value = true;
+  error.value = '';
+  try {
+    await api.post('/api/admin/platform/users/' + user.id + '/roles', {
+      role_id: roleId,
+      reason: userRoleReason.value.trim(),
+    });
+    userRoleReason.value = '';
+    await load();
+  } catch {
+    error.value = 'Role assignment was denied. Check delegation rights and avoid assigning protected roles to yourself.';
+  } finally {
+    assignmentBusy.value = false;
+  }
+}
+
+async function revokeRoleFromUser(user: UserRow, role: { readonly id: number; readonly slug: string }): Promise<void> {
+  if (userRoleReason.value.trim().length < 8 || assignmentBusy.value) return;
+  assignmentBusy.value = true;
+  error.value = '';
+  try {
+    await api.delete('/api/admin/platform/users/' + user.id + '/roles/' + role.id, {
+      data: { reason: userRoleReason.value.trim() },
+    });
+    userRoleReason.value = '';
+    await load();
+  } catch {
+    error.value = 'Role revocation was denied or the role is protected.';
+  } finally {
+    assignmentBusy.value = false;
+  }
 }
 
 async function openRoleMatrix(role: RoleRow): Promise<void> {
@@ -357,14 +402,26 @@ onMounted(() => { void load(); });
 
       <div v-else class="directory-table-wrap">
         <table v-if="activeTab === 'users'">
-          <thead><tr><th>{{ labels.name }}</th><th>{{ labels.email }}</th><th>{{ labels.identifier }}</th><th>{{ labels.memberships }}</th><th>{{ labels.roles }}</th><th>{{ labels.state }}</th></tr></thead>
+          <thead><tr><th>{{ labels.name }}</th><th>{{ labels.email }}</th><th>{{ labels.identifier }}</th><th>{{ labels.memberships }}</th><th>{{ labels.roles }}</th><th>Assign role</th><th>{{ labels.state }}</th></tr></thead>
           <tbody>
             <tr v-for="row in userRows" :key="row.id">
               <td>{{ userName(row) }}</td>
               <td>{{ row.email }}</td>
               <td>{{ row.username || '—' }}</td>
               <td>{{ row.active_memberships_count }} / {{ row.membership_count }}</td>
-              <td>{{ row.role_count }}</td>
+              <td>
+                <div v-for="assigned in row.roles || []" :key="assigned.id" class="assigned-role">
+                  <span>{{ assigned.name_en || assigned.slug }}</span>
+                  <button type="button" :disabled="assignmentBusy || assigned.slug === 'super_admin'" @click="revokeRoleFromUser(row, assigned)">Remove</button>
+                </div>
+              </td>
+              <td>
+                <select v-model.number="userRoleSelection[row.id]" aria-label="Select role">
+                  <option :value="undefined">Choose role</option>
+                  <option v-for="role in assignmentRoles.filter((candidate) => candidate.slug !== 'super_admin')" :key="role.id" :value="role.id">{{ role.name_en }}</option>
+                </select>
+                <button type="button" :disabled="assignmentBusy || !userRoleSelection[row.id] || userRoleReason.trim().length < 8" @click="assignRoleToUser(row)">Assign</button>
+              </td>
               <td><span :class="row.is_active ? 'state-active' : 'state-inactive'">{{ row.is_active ? labels.active : labels.inactive }}</span></td>
             </tr>
           </tbody>
@@ -411,6 +468,11 @@ onMounted(() => { void load(); });
           </tbody>
         </table>
       </div>
+
+      <label v-if="activeTab === 'users'" class="approval-reason">
+        <span>Reason for user role assignment or removal (minimum 8 characters)</span>
+        <input v-model="userRoleReason" minlength="8" maxlength="1000" />
+      </label>
 
       <div class="directory-pagination" aria-label="Pagination">
         <span>{{ total.toLocaleString() }} · {{ page }} / {{ lastPage }}</span>
@@ -499,6 +561,8 @@ td { color: var(--arna-color-text-primary); overflow-wrap: anywhere; }
 .state-inactive { background: var(--arna-color-surface-subtle); color: var(--arna-color-text-secondary); }
 .directory-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; color: var(--arna-color-text-secondary); font-size: .875rem; }
 .directory-pagination > div { display: flex; gap: .5rem; }
+.assigned-role { display: flex; align-items: center; gap: .35rem; margin-bottom: .25rem; }
+.assigned-role button { min-height: 30px; padding: .15rem .4rem; border: 1px solid var(--arna-color-border-default); border-radius: .35rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-secondary); }
 .matrix-change-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--arna-color-border-subtle); }
 .matrix-change-row p { margin: .25rem 0; }
 .matrix-change-row small { color: var(--arna-color-text-secondary); }
