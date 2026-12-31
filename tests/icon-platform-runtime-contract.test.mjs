@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('ArnaIcon loads only the requested icon family and resolves aliases', async () => {
+  const source = await read('src/icons/icon-catalogue.ts');
+  const component = await read('src/components/primitives/ArnaIcon/ArnaIcon.vue');
+  assert.match(source, /import\('@iconify-json\/fluent\/icons\.json'\)/);
+  assert.match(source, /import\('@iconify-json\/tabler\/icons\.json'\)/);
+  assert.match(source, /familyCache/);
+  assert.match(source, /resolveIcon/);
+  assert.match(component, /loadIconFamily\(prefix\)/);
+  assert.match(component, /currentRequest !== requestId/);
+  assert.match(component, /aria-hidden/);
+});
+
+test('IconExplorer bounds initial DOM rendering and supports family/search filters', async () => {
+  const source = await read('src/components/composites/IconExplorer/IconExplorer.vue');
+  assert.match(source, /visibleLimit = ref\(96\)/);
+  assert.match(source, /slice\(0, visibleLimit\.value\)/);
+  assert.match(source, /selectedFamily/);
+  assert.match(source, /toLocaleLowerCase\(\)\.includes\(needle\)/);
+  assert.match(source, /aria-live="polite"/);
+});
+
+test('frozen BaseIcon and IconButton source contracts remain untouched', async () => {
+  const base = await read('src/components/primitives/BaseIcon/BaseIcon.vue');
+  const baseExport = await read('src/components/primitives/BaseIcon/index.ts');
+  const button = await read('src/components/primitives/IconButton/IconButton.vue');
+  assert.match(base, /Status:\s+FROZEN/);
+  assert.match(baseExport, /Status:\s+FROZEN/);
+  assert.match(baseExport, /export type IconSize/);
+  assert.match(button, /Status:\s+FROZEN/);
+  assert.match(button, /ariaLabel:\s*string/);
+});
