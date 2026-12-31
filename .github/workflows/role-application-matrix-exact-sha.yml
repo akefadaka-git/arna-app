@@ -8,7 +8,9 @@ on:
       - src/router/shell-labels.ts
       - src/features/governance/**
       - src/features/organization/**
+      - src/router/pages/AdminIdentityAccessRoute.vue
       - tests/platform-access-links-contract.test.mjs
+      - tests/role-application-matrix-v2-contract.test.mjs
       - tests/organization-management-contract.test.mjs
       - package.json
       - docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md
@@ -82,9 +84,10 @@ jobs:
           actual_api="$(git -C api rev-parse HEAD)"
           test "$actual_api" = "${{ steps.api.outputs.api_sha }}"
           cmp docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md "api/${{ steps.api.outputs.matrix_doc }}"
-          grep -q "governance.member.view" api/arna_core/src/Domains/Governance/Policies/GovernanceMembershipPolicy.php
-          grep -q "application_ids" api/app/Http/Controllers/Admin/AccessControlManagementController.php
-          grep -q "app.governance.access" api/arna_core/src/Domains/Governance/Database/Seeders/GovernanceRolesSeeder.php
+          test -f api/database/seeders/Data/RolePermissionGrants.php
+          grep -q "SCOPE_WILDCARD_EXCLUSIONS" api/database/seeders/Data/RolePermissionGrants.php
+          grep -q "REVOKED_GRANTS" api/database/seeders/Data/RolePermissionGrants.php
+          test -f api/tests/Unit/RolePlatformPermissionMatrixV2Test.php
           echo "Verified App SHA: ${{ steps.api.outputs.app_sha }}"
           echo "Verified API SHA: $actual_api"
           echo "Canonical matrix documents are byte-identical."
