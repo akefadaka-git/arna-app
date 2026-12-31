@@ -12,6 +12,8 @@
     import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
     import { createPinia } from 'pinia';
     import { routesPortal } from '/src/router/routes-portal.ts';
+    import PortalLayout from '/src/features/portal/PortalLayout.vue';
+    import MyProxyAuthorizationsPage from '/src/features/portal/MyProxyAuthorizationsPage.vue';
     import { useAuthStore } from '/src/stores/auth.ts';
 
     const pinia = createPinia();
@@ -37,7 +39,18 @@
     // Seed memory history before creating the router so its first navigation
     // starts at the target child route instead of the unmatched "/" location.
     history.push('/my/proxies');
-    const router = createRouter({ history, routes: routesPortal });
+    // Preserve the production route records, path, and metadata while
+    // resolving the two SFCs statically in the isolated Vite browser harness.
+    const browserRoutes = routesPortal.map((record) => ({
+      ...record,
+      ...(record.path === '/' ? { component: PortalLayout } : {}),
+      ...(record.children ? {
+        children: record.children.map((child) => child.path === 'my/proxies'
+          ? { ...child, component: MyProxyAuthorizationsPage }
+          : child),
+      } : {}),
+    }));
+    const router = createRouter({ history, routes: browserRoutes });
     const navigation = [];
     router.beforeEach((to, from) => {
       navigation.push({ phase: 'before', from: from.fullPath, to: to.fullPath });
