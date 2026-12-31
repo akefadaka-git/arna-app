@@ -38,3 +38,17 @@ test('frozen BaseIcon and IconButton source contracts remain untouched', async (
   assert.match(button, /Status:\s+FROZEN/);
   assert.match(button, /ariaLabel:\s*string/);
 });
+
+test('shared AppSidebar routes namespaced IDs through ArnaIcon and keeps legacy BaseIcon fallback', async () => {
+  const renderer = await read('src/components/primitives/PlatformIcon/PlatformIcon.vue');
+  const sidebar = await read('src/layouts/AppShell/AppSidebar/AppSidebar.vue');
+
+  assert.match(renderer, /isIconFamily/);
+  assert.match(renderer, /<ArnaIcon\s+v-if="usesCatalogue"/);
+  assert.match(renderer, /<BaseIcon\s+v-else/);
+  assert.match(renderer, /--arna-icon-/);
+  assert.match(renderer, /SIZE_FALLBACKS/);
+  assert.match(sidebar, /import PlatformIcon from '@\/components\/primitives\/PlatformIcon'/);
+  assert.equal((sidebar.match(/<PlatformIcon/g) ?? []).length, 3);
+  assert.match(sidebar, /<BaseIcon\s+v-if="!collapsed"/);
+});

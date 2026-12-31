@@ -5,8 +5,8 @@
 
  File:      mase_app/src/layouts/AppShell/AppSidebar/AppSidebar.vue
  Layer:     4 (Shell — AppShell family)
- Version:   1.2.0
- Status:    ENHANCEMENT — forced-colors accessibility
+ Version:   1.3.0
+ Status:    ENHANCEMENT — namespaced icon platform support
  Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §7.2
             MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
             MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7, §15.1, §18.2, §22
@@ -41,6 +41,14 @@
             no-op controls, avoiding a misleading interactive affordance.
           · Expanded-mode navigation, focus visibility, and group
             disclosure behavior are unchanged.
+
+ 1.3.0  — route namespaced navigation IDs through the local icon platform:
+          · The three data-driven navigation glyphs use PlatformIcon.
+            Fluent/Tabler IDs render through ArnaIcon; legacy unprefixed
+            names continue through the frozen BaseIcon registry.
+          · Group disclosure chevrons remain BaseIcon icons.
+          · Navigation labels, permission filtering, active state,
+            responsive behavior, and accessibility names are unchanged.
 
  1.0.2  — reveal active child route:
           · When the current route matches a child leaf, its parent
@@ -103,17 +111,13 @@
  for a single border.
 
  -----------------------------------------------------------------------------
- Icon-name typing — see the file header comment §"Revision history"
+ Icon-name routing
  -----------------------------------------------------------------------------
- The item `icon` fields are typed `string` (not `IconName`) so consumers
- can populate them from arbitrary data — a nav config file, a backend
- payload — without a compile-time cast. The `iconName()` helper below
- performs a TypeScript-only narrowing at the binding point; the
- runtime registry check inside BaseIcon still guards against
- unregistered names and emits a dev warning when one is supplied.
-
- This matches the pattern used by DropdownMenu (Unit 9.11) for its
- `MenuItem.icon` field.
+ Navigation icon values remain strings so they can be sourced from
+ configuration or backend payloads. PlatformIcon dispatches namespaced
+ Fluent/Tabler IDs to ArnaIcon and preserves the frozen BaseIcon path
+ for legacy unprefixed IDs. Unknown legacy names retain BaseIcon's
+ existing guarded fallback behavior.
 
  -----------------------------------------------------------------------------
  No hardcoded user-facing string
@@ -144,7 +148,7 @@
  data-testid="app-sidebar-group-list"    on each group's nested <ul>
                                          (rendered only when the group
                                          is expanded and not collapsed)
- data-testid="app-sidebar-icon"          on each item's BaseIcon
+ data-testid="app-sidebar-icon"          on each item's PlatformIcon
 
  Each <li> carries:
    data-item-id="<id>"
@@ -175,7 +179,7 @@
      mode the button carries aria-disabled="true" and omits both
      aria-expanded and aria-controls, because the toggle is a no-op
      in that state.
-   - Icons are decorative (no aria-label on BaseIcon); the label is
+   - Icons are decorative (no aria-label on PlatformIcon); the label is
      the accessible name.
    - In collapsed mode, labels are hidden via CSS (display: none) and
      removed from the accessibility tree; the RouterLink's `aria-label`
@@ -300,7 +304,7 @@ import { computed, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import BaseIcon from '@/components/primitives/BaseIcon';
-import type { IconName } from '@/components/primitives/BaseIcon';
+import PlatformIcon from '@/components/primitives/PlatformIcon';
 
 interface Props {
   /**
@@ -333,27 +337,6 @@ const props = withDefaults(defineProps<Props>(), {
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
-
-// -----------------------------------------------------------------------------
-// Icon-name narrowing
-// -----------------------------------------------------------------------------
-/*
- * The NavItem `icon` fields are typed `string` so consumers can pass
- * values sourced from arbitrary data — a config file, a backend
- * payload — without a compile-time cast. BaseIcon's `name` prop is
- * typed `IconName` (the frozen 56-icon registry union). This helper
- * performs a TypeScript-only assertion at the binding point.
- *
- * BaseIcon's own runtime check still runs and emits a deduplicated dev
- * warning for unregistered names, so an invalid value degrades
- * gracefully (icon missing, warning logged) rather than throwing.
- *
- * Mirrors the pattern used by DropdownMenu (Unit 9.11) for its
- * MenuItem.icon field.
- */
-function iconName(value: string): IconName {
-  return value as IconName;
-}
 
 // -----------------------------------------------------------------------------
 // Permission filtering
@@ -580,9 +563,9 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             data-testid="app-sidebar-group-toggle"
             @click="toggleGroup(item.id)"
           >
-            <BaseIcon
+            <PlatformIcon
               v-if="item.icon"
-              :name="iconName(item.icon)"
+              :name="item.icon"
               size="sm"
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
@@ -615,9 +598,9 @@ function groupToggleAriaDisabled(): 'true' | undefined {
                 :aria-label="leafAriaLabel(child.label)"
                 data-testid="app-sidebar-leaf-link"
               >
-                <BaseIcon
+                <PlatformIcon
                   v-if="child.icon"
-                  :name="iconName(child.icon)"
+                  :name="child.icon"
                   size="sm"
                   class="app-sidebar__icon"
                   data-testid="app-sidebar-icon"
@@ -638,9 +621,9 @@ function groupToggleAriaDisabled(): 'true' | undefined {
             :aria-label="leafAriaLabel(item.label)"
             data-testid="app-sidebar-leaf-link"
           >
-            <BaseIcon
+            <PlatformIcon
               v-if="item.icon"
-              :name="iconName(item.icon)"
+              :name="item.icon"
               size="sm"
               class="app-sidebar__icon"
               data-testid="app-sidebar-icon"
