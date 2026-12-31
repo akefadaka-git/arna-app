@@ -41,6 +41,7 @@ async function installApi(page, options = {}) {
     const path = url.pathname;
     if (!path.startsWith('/api/')) return route.continue();
     seen.push({ path, method: req.method(), query: url.searchParams.toString() });
+    if (path === '/api/notifications/unread-count') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { unread_count: 0 } }) });
     if (path === '/api/shareholders/me') {
       if (options.identityDelay) await new Promise((resolve) => setTimeout(resolve, options.identityDelay));
       if (options.identityError) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Identity service unavailable' }) });
