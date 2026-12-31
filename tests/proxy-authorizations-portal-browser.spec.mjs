@@ -54,6 +54,10 @@ async function installPortalApi(page, options = {}) {
     const method = request.method();
     const path = new URL(request.url()).pathname;
 
+    // The broad Playwright glob also matches Vite modules such as
+    // /src/core/api/client.ts. Only mock actual API endpoint paths.
+    if (!path.startsWith('/api/')) return route.continue();
+
     if (path === '/api/shareholders/me' && method === 'GET') {
       return route.fulfill({ status: 200, contentType: 'application/json',
         body: JSON.stringify({ success: true, data: { linked: true, shareholder } }) });
