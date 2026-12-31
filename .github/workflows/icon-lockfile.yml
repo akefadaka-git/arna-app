@@ -135,7 +135,7 @@ jobs:
             generatedAt: new Date().toISOString(),
             totalIcons: index.totalIcons,
             families: index.families
-          }, null, 2) + '\\n');
+          }, null, 2) + '\n');
           NODE
           (
             cd artifacts
