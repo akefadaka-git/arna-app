@@ -56,13 +56,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run dev:portal -- --root "$GITHUB_WORKSPACE" --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/shareholder-portal-vite.log" 2>&1 &
+          npm run dev:portal -- "$GITHUB_WORKSPACE" --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/shareholder-portal-vite.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/shareholder-portal-vite.pid"
+          ready=false
           for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser.html >/dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html >/dev/null; then
+              ready=true
+              break
+            fi
             sleep 1
           done
-          curl --fail --silent --show-error http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html >/dev/null
+          if [ "$ready" != true ]; then
+            cat "$RUNNER_TEMP/shareholder-portal-vite.log"
+            exit 1
+          fi
           curl --fail --silent --show-error http://127.0.0.1:4178/src/router/routes-portal.ts -o "$RUNNER_TEMP/shareholder-portal-routes.js"
           curl --fail --silent --show-error http://127.0.0.1:4178/src/features/portal/PortalLayout.vue -o "$RUNNER_TEMP/shareholder-portal-layout.js"
           test -s "$RUNNER_TEMP/shareholder-portal-routes.js"
