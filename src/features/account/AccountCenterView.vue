@@ -24,6 +24,8 @@ import { saveLocalePreference } from '@/features/locale/api';
 import { getArnaShellLabels } from '@/router/shell-labels';
 import LanguageSelector from '@/layouts/AppShell/LanguageSelector/LanguageSelector.vue';
 import CalendarPreferenceControl from '@/layouts/AppShell/CalendarPreferenceControl.vue';
+import BaseAvatar from '@/components/primitives/BaseAvatar';
+import { getPersonInitials } from '@/features/account/person-avatar';
 
 type AccountTab = 'profile' | 'preferences' | 'security';
 
@@ -40,6 +42,7 @@ const localeSaving = ref(false);
 const error = ref('');
 const notice = ref('');
 const profile = ref<AccountProfile | null>(null);
+const profileInitials = computed(() => getPersonInitials(profile.value?.name));
 const sessions = ref<readonly AccountSession[]>([]);
 const preferences = reactive<AccountPreferences>({
   density: 'comfortable',
@@ -261,7 +264,7 @@ onMounted(load);
       <h1>{{ copy.title }}</h1>
       <p>{{ copy.subtitle }}</p>
       <div class="account-center__identity" v-if="profile">
-        <span class="account-center__avatar">{{ profile.name.slice(0, 1) }}</span>
+        <BaseAvatar :initials="profileInitials" :alt="profile.name" size="lg" />
         <span><strong>{{ profile.name }}</strong><small>{{ profile.email }}</small></span>
       </div>
     </header>
