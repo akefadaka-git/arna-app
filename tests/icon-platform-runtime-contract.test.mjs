@@ -10,6 +10,7 @@ test('ArnaIcon loads only the requested icon family and resolves aliases', async
   assert.match(source, /import\('@iconify-json\/fluent\/icons\.json'\)/);
   assert.match(source, /import\('@iconify-json\/tabler\/icons\.json'\)/);
   assert.match(source, /familyCache/);
+  assert.match(source, /licenseUrl/);
   assert.match(source, /resolveIcon/);
   assert.match(component, /loadIconFamily\(prefix\)/);
   assert.match(component, /currentRequest !== requestId/);
@@ -19,6 +20,8 @@ test('ArnaIcon loads only the requested icon family and resolves aliases', async
 test('IconExplorer bounds initial DOM rendering and supports family/search filters', async () => {
   const source = await read('src/components/composites/IconExplorer/IconExplorer.vue');
   assert.match(source, /visibleLimit = ref\(96\)/);
+  assert.match(source, /iconCount \+ item\.aliasCount/);
+  assert.match(source, /icon-explorer__licensing/);
   assert.match(source, /slice\(0, visibleLimit\.value\)/);
   assert.match(source, /selectedFamily/);
   assert.match(source, /toLocaleLowerCase\(\)\.includes\(needle\)/);

@@ -1,5 +1,5 @@
 <template>
-  <section class="icon-explorer" :aria-label="title" data-testid="icon-explorer">
+  <section class="icon-explorer" :aria-label="title" :aria-busy="loading" data-testid="icon-explorer">
     <header class="icon-explorer__header">
       <h2>{{ title }}</h2>
       <p class="icon-explorer__summary" aria-live="polite">
@@ -50,6 +50,13 @@
         <ArnaIcon :name="entry.value" size="24px" />
         <span>{{ entry.name }}</span>
       </button>
+    </div>
+
+    <div class="icon-explorer__licensing" aria-label="Icon license and attribution">
+      <p v-for="item in ICON_FAMILY_METADATA" :key="item.family">
+        {{ item.label }} · {{ item.license }} · {{ item.attribution }} ·
+        <a :href="item.licenseUrl" target="_blank" rel="noopener noreferrer">License</a>
+      </p>
     </div>
 
     <footer v-if="visibleIcons.length < filteredIcons.length" class="icon-explorer__footer">
@@ -109,7 +116,7 @@ const error = ref(false);
 const visibleLimit = ref(96);
 const entries = ref<IconEntry[]>([]);
 
-const totalIcons = computed(() => ICON_FAMILY_METADATA.reduce((total, item) => total + item.iconCount, 0));
+const totalIcons = computed(() => ICON_FAMILY_METADATA.reduce((total, item) => total + item.iconCount + item.aliasCount, 0));
 const filteredIcons = computed(() => {
   const needle = query.value.trim().toLocaleLowerCase();
   return entries.value.filter((entry) => {
@@ -229,6 +236,12 @@ function showMore(): void {
   outline: 2px solid var(--arna-color-border-focus, currentColor);
   outline-offset: 2px;
 }
+.icon-explorer__licensing {
+  color: var(--arna-color-text-secondary, currentColor);
+  font-size: var(--arna-font-size-xs, 0.75rem);
+}
+.icon-explorer__licensing p { margin: 0; }
+.icon-explorer__licensing a { color: inherit; text-decoration: underline; }
 .icon-explorer__footer {
   display: flex;
   justify-content: center;

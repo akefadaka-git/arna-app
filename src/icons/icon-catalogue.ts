@@ -48,9 +48,10 @@ export const ICON_FAMILY_METADATA: ReadonlyArray<{
   aliasCount: number;
   license: 'MIT';
   attribution: string;
+  licenseUrl: string;
 }> = [
-  { family: 'fluent', label: 'Fluent UI', version: '1.2.62', iconCount: 20404, aliasCount: 490, license: 'MIT', attribution: 'Fluent UI System Icons — Microsoft Corporation' },
-  { family: 'tabler', label: 'Tabler', version: '1.2.53', iconCount: 7059, aliasCount: 194, license: 'MIT', attribution: 'Tabler Icons — Paweł Kuna' },
+  { family: 'fluent', label: 'Fluent UI', version: '1.2.62', iconCount: 20404, aliasCount: 490, license: 'MIT', attribution: 'Fluent UI System Icons — Microsoft Corporation', licenseUrl: 'https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE' },
+  { family: 'tabler', label: 'Tabler', version: '1.2.53', iconCount: 7059, aliasCount: 194, license: 'MIT', attribution: 'Tabler Icons — Paweł Kuna', licenseUrl: 'https://github.com/tabler/tabler-icons/blob/master/LICENSE' },
 ];
 
 export function isIconFamily(value: string): value is IconFamily {

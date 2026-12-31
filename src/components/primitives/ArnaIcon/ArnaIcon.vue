@@ -21,7 +21,11 @@
   <span
     v-else
     :style="placeholderStyle"
-    :aria-hidden="true"
+    :role="accessible ? 'img' : undefined"
+    :aria-label="accessible ? (ariaLabel || title) : undefined"
+    :aria-labelledby="accessible ? ariaLabelledBy : undefined"
+    :aria-hidden="accessible ? undefined : 'true'"
+    :title="title"
     :data-testid="testId + '-missing'"
     :data-icon-family="family || undefined"
     :data-icon-name="iconName || undefined"
@@ -58,7 +62,7 @@ const iconName = ref('');
 let requestId = 0;
 
 const accessible = computed(() => Boolean(props.ariaLabel || props.ariaLabelledBy || props.title));
-const dimension = computed(() => typeof props.size === 'number' ? String(props.size) : props.size);
+const dimension = computed(() => typeof props.size === 'number' ? props.size + 'px' : props.size);
 const svgStyle = computed(() => ({ width: dimension.value, height: dimension.value, color: props.color, display: 'inline-block', flex: 'none' }));
 const placeholderStyle = computed(() => ({ width: dimension.value, height: dimension.value, display: 'inline-block', flex: 'none' }));
 const viewBox = computed(() => icon.value
