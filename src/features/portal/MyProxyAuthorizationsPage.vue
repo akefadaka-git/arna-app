@@ -8,7 +8,7 @@ const locale = useLocaleStore();
 </script>
 
 <template>
-  <main class="portal-proxies">
+  <div class="portal-proxies">
     <p v-if="identity.state.value === 'loading'">Loading shareholder identity…</p>
     <section v-else-if="identity.state.value === 'unlinked'" role="status">
       <h1>Proxy authorizations / ውክልና</h1>
@@ -24,7 +24,7 @@ const locale = useLocaleStore();
       <p>{{ locale.locale === 'am' ? 'የውክልና ማስተዳደር ለንቁ የባለአክሲዮን መዝገብ ብቻ ይገኛል።' : 'Proxy management is available only for an active shareholder record.' }}</p>
     </section>
     <ProxyAuthorizationView v-else-if="identity.shareholder.value" :shareholder-id="identity.shareholder.value.id" />
-  </main>
+  </div>
 </template>
 
 <style scoped>

@@ -42,6 +42,7 @@ async function installApi(page, options = {}) {
     if (!path.startsWith('/api/')) return route.continue();
     seen.push({ path, method: req.method(), query: url.searchParams.toString() });
     if (path === '/api/notifications/unread-count') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { unread_count: 0 } }) });
+    if (path === '/api/launcher') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) });
     if (path === '/api/shareholders/me') {
       if (options.identityDelay) await new Promise((resolve) => setTimeout(resolve, options.identityDelay));
       if (options.identityError) return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'Identity service unavailable' }) });
@@ -104,7 +105,7 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
     const seen = await installApi(page);
     await mount(page, '/my/holdings');
     await expect(page.getByTestId('my-shareholdings-page-table')).toBeVisible();
-    await expect(page.getByText('125.0000')).toBeVisible();
+    await expect(page.getByRole('cell', { name: '125', exact: true })).toBeVisible();
     const toggle = page.getByTestId('my-shareholdings-page-ledger-toggle-701');
     await toggle.focus();
     await expect(toggle).toBeFocused();
@@ -116,10 +117,11 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
   });
 
   test('certificates render own issued records and empty state', async ({ page }) => {
-    await installApi(page);
+    const seen = await installApi(page);
     await mount(page, '/my/certificates');
     await expect(page.getByTestId('my-certificates-page-table')).toBeVisible();
-    await expect(page.getByText('CERT-PORTAL-001')).toBeVisible();
+    expect(seen.some((item) => item.path === '/api/shareholders/certificates' && item.query.includes('shareholder_id=551'))).toBe(true);
+    await expect(page.getByRole('cell', { name: 'CERT-PORTAL-001', exact: true })).toBeVisible();
     await page.unroute('**/api/**');
     await installApi(page, { certificatesEmpty: true });
     await mount(page, '/my/certificates', { locale: 'en' });
@@ -137,10 +139,11 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
   });
 
   test('loans list and authorized detail render; non-owned detail is non-disclosing not-found', async ({ page }) => {
-    await installApi(page);
+    const seen = await installApi(page);
     await mount(page, '/my/loans');
     await expect(page.getByTestId('my-loans-page-table')).toBeVisible();
-    await expect(page.getByText('Portal QA loan')).toBeVisible();
+    expect(seen.some((item) => item.path === '/api/loans/me')).toBe(true);
+    await expect(page.getByRole('link', { name: '5000.00 ETB', exact: true })).toBeVisible();
     await page.unroute('**/api/**');
     await installApi(page);
     await mount(page, '/my/loans/901');
@@ -153,7 +156,7 @@ test.describe('Shareholder Portal A3.0 isolated browser acceptance', () => {
 
   test('inactive shareholder cannot access proxy management; active proxy route is available', async ({ page }) => {
     const seen = await installApi(page, { inactive: true });
-    await mount(page, '/my/proxies');
+    await mount(page, '/my/proxies', { locale: 'en' });
     await expect(page.getByText('Shareholder record is inactive')).toBeVisible();
     expect(seen.some((item) => item.path.includes('proxy-authorizations'))).toBe(false);
     const axe = await new AxeBuilder({ page }).include('main').analyze();
