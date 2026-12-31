@@ -39,6 +39,12 @@ async function installPortalApi(page, options = {}) {
   page.on('console', (message) => {
     if (message.type() === 'error') browserErrors.push(message.text());
   });
+  page.on('response', (response) => {
+    if (response.status() >= 400) browserErrors.push(`HTTP ${response.status()} ${response.url()}`);
+  });
+  page.on('requestfailed', (request) => {
+    browserErrors.push(`Request failed ${request.url()}: ${request.failure()?.errorText ?? 'unknown'}`);
+  });
   const calls = { mine: 0, adminList: 0, create: [], detail: [] };
   let rows = options.rows ?? [];
   let created = null;
