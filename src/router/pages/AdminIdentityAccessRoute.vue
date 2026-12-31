@@ -50,6 +50,33 @@ interface RoleRow {
   readonly permissions_count: number;
   readonly users_count: number;
 }
+interface MatrixPermission {
+  readonly id: number;
+  readonly slug: string;
+  readonly name_en: string;
+  readonly name_am: string | null;
+  readonly category: string | null;
+  readonly scope: string;
+  readonly data_scope: string;
+  readonly is_system: boolean;
+}
+interface MatrixRoleDetail {
+  readonly role: RoleRow;
+  readonly permissions: MatrixPermission[];
+  readonly protected: boolean;
+}
+interface MatrixChangeSet {
+  readonly id: number;
+  readonly version: number;
+  readonly status: string;
+  readonly reason: string;
+  readonly role_slug: string;
+  readonly role_name: string | null;
+  readonly proposer_email: string;
+  readonly approver_email: string | null;
+  readonly publisher_email: string | null;
+  readonly created_at: string;
+}
 interface PermissionRow {
   readonly id: number;
   readonly slug: string;
@@ -59,6 +86,7 @@ interface PermissionRow {
   readonly scope: string;
   readonly tenant_id: number | null;
   readonly is_system: boolean;
+  readonly data_scope?: string;
 }
 
 const tabs: ReadonlyArray<{ id: DirectoryTab; label: string; english: string; endpoint: string }> = [
@@ -110,6 +138,15 @@ const userRows = computed(() => rows.value as UserRow[]);
 const tenantRows = computed(() => rows.value as TenantRow[]);
 const roleRows = computed(() => rows.value as RoleRow[]);
 const permissionRows = computed(() => rows.value as PermissionRow[]);
+const matrixRole = ref<MatrixRoleDetail | null>(null);
+const matrixPermissions = ref<MatrixPermission[]>([]);
+const selectedPermissionIds = ref<number[]>([]);
+const matrixChangeSets = ref<MatrixChangeSet[]>([]);
+const matrixReason = ref('');
+const approvalReason = ref('');
+const matrixBusy = ref(false);
+const matrixError = ref('');
+const matrixSuccess = ref('');
 
 const selectedTab = () => tabs.find((tab) => tab.id === activeTab.value)!;
 
@@ -156,6 +193,97 @@ function selectTab(tab: DirectoryTab): void {
   void load();
 }
 
+async function openRoleMatrix(role: RoleRow): Promise<void> {
+  matrixBusy.value = true;
+  matrixError.value = '';
+  matrixSuccess.value = '';
+  try {
+    const [detail, permissionPage, changeSets] = await Promise.all([
+      api.get<MatrixRoleDetail>('/api/admin/platform/roles/' + role.id),
+      api.get<DirectoryPage<MatrixPermission>>('/api/admin/platform/permissions', { params: { per_page: 100, page: 1 } }),
+      api.get<MatrixChangeSet[]>('/api/admin/platform/authorization-matrix/change-sets'),
+    ]);
+    matrixRole.value = detail;
+    matrixPermissions.value = permissionPage.data;
+    selectedPermissionIds.value = detail.permissions.map((permission) => permission.id);
+    matrixChangeSets.value = changeSets.filter((change) => change.role_slug === role.slug);
+    matrixReason.value = '';
+    approvalReason.value = '';
+  } catch {
+    matrixError.value = 'Could not load the selected role matrix.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
+function toggleMatrixPermission(permissionId: number, checked: boolean): void {
+  selectedPermissionIds.value = checked
+    ? [...new Set([...selectedPermissionIds.value, permissionId])]
+    : selectedPermissionIds.value.filter((id) => id !== permissionId);
+}
+
+async function submitMatrixProposal(): Promise<void> {
+  if (!matrixRole.value || matrixReason.value.trim().length < 8 || matrixBusy.value) return;
+  matrixBusy.value = true;
+  matrixError.value = '';
+  matrixSuccess.value = '';
+  try {
+    await api.post('/api/admin/platform/authorization-matrix/proposals', {
+      role_id: matrixRole.value.role.id,
+      permission_ids: selectedPermissionIds.value,
+      reason: matrixReason.value.trim(),
+    });
+    matrixSuccess.value = 'Change proposal submitted. A different authorized administrator must approve it before publishing.';
+    const changes = await api.get<MatrixChangeSet[]>('/api/admin/platform/authorization-matrix/change-sets');
+    matrixChangeSets.value = changes.filter((change) => change.role_slug === matrixRole.value?.role.slug);
+    matrixReason.value = '';
+  } catch {
+    matrixError.value = 'The change proposal was rejected. Check delegation rights, protected permissions and the audit response.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
+async function approveMatrixChange(change: MatrixChangeSet): Promise<void> {
+  if (approvalReason.value.trim().length < 8 || matrixBusy.value) return;
+  matrixBusy.value = true;
+  matrixError.value = '';
+  try {
+    await api.post('/api/admin/platform/authorization-matrix/proposals/' + change.id + '/approve', {
+      reason: approvalReason.value.trim(),
+    });
+    matrixSuccess.value = 'Version ' + change.version + ' approved. It is ready for publishing.';
+    approvalReason.value = '';
+    await refreshMatrixChanges();
+  } catch {
+    matrixError.value = 'Approval failed. The proposer cannot approve their own change.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
+async function publishMatrixChange(change: MatrixChangeSet): Promise<void> {
+  if (matrixBusy.value) return;
+  matrixBusy.value = true;
+  matrixError.value = '';
+  try {
+    await api.post('/api/admin/platform/authorization-matrix/proposals/' + change.id + '/publish', {});
+    matrixSuccess.value = 'Version ' + change.version + ' published successfully.';
+    await refreshMatrixChanges();
+    if (matrixRole.value) await openRoleMatrix(matrixRole.value.role);
+  } catch {
+    matrixError.value = 'Publishing failed. The role may have changed since the proposal was created.';
+  } finally {
+    matrixBusy.value = false;
+  }
+}
+
+async function refreshMatrixChanges(): Promise<void> {
+  if (!matrixRole.value) return;
+  const changes = await api.get<MatrixChangeSet[]>('/api/admin/platform/authorization-matrix/change-sets');
+  matrixChangeSets.value = changes.filter((change) => change.role_slug === matrixRole.value?.role.slug);
+}
+
 function applyFilters(): void {
   page.value = 1;
   void load();
@@ -200,10 +328,12 @@ onMounted(() => { void load(); });
           <h2>{{ selectedTab().label }}</h2>
           <p>{{ selectedTab().english }}</p>
         </div>
-        <span class="read-only-label">READ ONLY</span>
+        <span v-if="activeTab === 'users' || activeTab === 'tenants'" class="read-only-label">DIRECTORY</span>
+        <span v-else class="read-only-label">CONFIGURABLE MATRIX</span>
       </div>
 
-      <p class="directory-note">{{ labels.readOnly }}</p>
+      <p v-if="activeTab === 'users' || activeTab === 'tenants'" class="directory-note">{{ labels.readOnly }}</p>
+      <p v-else class="directory-note">Permission changes are versioned proposals. A different authorized administrator must approve before publication. System permissions and the super administrator role are protected; data scopes are displayed from API policy metadata.</p>
 
       <form class="directory-filters" @submit.prevent="applyFilters">
         <label class="directory-search">
@@ -254,7 +384,7 @@ onMounted(() => { void load(); });
         </table>
 
         <table v-else-if="activeTab === 'roles'">
-          <thead><tr><th>{{ labels.name }}</th><th>{{ labels.identifier }}</th><th>{{ labels.scope }}</th><th>{{ labels.permissions }}</th><th>{{ labels.assignedUsers }}</th><th>{{ labels.state }}</th></tr></thead>
+          <thead><tr><th>{{ labels.name }}</th><th>{{ labels.identifier }}</th><th>{{ labels.scope }}</th><th>{{ labels.permissions }}</th><th>{{ labels.assignedUsers }}</th><th>{{ labels.state }}</th><th>Matrix</th></tr></thead>
           <tbody>
             <tr v-for="row in roleRows" :key="row.id">
               <td>{{ row.name_am || row.name_en }}</td>
@@ -263,6 +393,7 @@ onMounted(() => { void load(); });
               <td>{{ row.permissions_count }}</td>
               <td>{{ row.users_count }}</td>
               <td>{{ row.is_active ? labels.active : labels.inactive }}</td>
+              <td><button type="button" :disabled="matrixBusy" @click="openRoleMatrix(row)">Configure</button></td>
             </tr>
           </tbody>
         </table>
@@ -275,7 +406,7 @@ onMounted(() => { void load(); });
               <td>{{ row.slug }}</td>
               <td>{{ row.category || '—' }}</td>
               <td>{{ row.scope }}</td>
-              <td>{{ row.is_system ? 'Yes' : 'No' }}</td>
+              <td>{{ row.is_system ? 'Yes — protected' : 'No' }}</td>
             </tr>
           </tbody>
         </table>
@@ -288,6 +419,52 @@ onMounted(() => { void load(); });
           <button type="button" :disabled="loading || page >= lastPage" @click="nextPage">{{ labels.next }}</button>
         </div>
       </div>
+    </Card>
+    <Card v-if="matrixRole">
+      <div class="directory-heading">
+        <div>
+          <h2>Role permission matrix · {{ matrixRole.role.name_en }}</h2>
+          <p>{{ matrixRole.role.slug }} · {{ matrixRole.role.scope }} scope</p>
+        </div>
+        <button type="button" @click="matrixRole = null">Close</button>
+      </div>
+      <p class="directory-note">Select only permissions you are authorized to delegate. Permission data scopes are enforced by API policies and cannot be broadened by this editor. The super administrator role and system permissions cannot be changed here.</p>
+      <p v-if="matrixError" role="alert" class="directory-error">{{ matrixError }}</p>
+      <p v-if="matrixSuccess" role="status">{{ matrixSuccess }}</p>
+      <div class="directory-table-wrap">
+        <table>
+          <thead><tr><th>Grant</th><th>Permission</th><th>Category</th><th>Catalogue scope</th><th>Data scope</th></tr></thead>
+          <tbody>
+            <tr v-for="permission in matrixPermissions" :key="permission.id">
+              <td><input type="checkbox" :checked="selectedPermissionIds.includes(permission.id)" :disabled="permission.is_system || matrixRole.protected || matrixBusy" @change="toggleMatrixPermission(permission.id, ($event.target as HTMLInputElement).checked)" /></td>
+              <td><strong>{{ permission.name_am || permission.name_en }}</strong><br /><small>{{ permission.slug }}<span v-if="permission.is_system"> · protected</span></small></td>
+              <td>{{ permission.category || '—' }}</td>
+              <td>{{ permission.scope }}</td>
+              <td>{{ permission.data_scope }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <form class="directory-filters" @submit.prevent="submitMatrixProposal">
+        <label class="directory-search">
+          <span>Reason for this matrix change (minimum 8 characters)</span>
+          <input v-model="matrixReason" minlength="8" maxlength="1000" required />
+        </label>
+        <button type="submit" :disabled="matrixBusy || matrixRole.protected || matrixReason.trim().length < 8">Submit versioned proposal</button>
+      </form>
+      <h3>Change history and approvals</h3>
+      <p v-if="matrixChangeSets.length === 0" class="directory-empty">No change proposals recorded for this role.</p>
+      <div v-for="change in matrixChangeSets" :key="change.id" class="matrix-change-row">
+        <div><strong>Version {{ change.version }} · {{ change.status }}</strong><p>{{ change.reason }}</p><small>Proposed by {{ change.proposer_email }} · {{ change.created_at }}</small></div>
+        <div class="matrix-change-actions">
+          <button v-if="change.status === 'pending_approval'" type="button" :disabled="matrixBusy || approvalReason.trim().length < 8" @click="approveMatrixChange(change)">Approve</button>
+          <button v-if="change.status === 'approved'" type="button" :disabled="matrixBusy" @click="publishMatrixChange(change)">Publish</button>
+        </div>
+      </div>
+      <label class="approval-reason">
+        <span>Independent approval reason (minimum 8 characters)</span>
+        <input v-model="approvalReason" minlength="8" maxlength="1000" />
+      </label>
     </Card>
   </main>
 </template>
@@ -322,4 +499,11 @@ td { color: var(--arna-color-text-primary); overflow-wrap: anywhere; }
 .state-inactive { background: var(--arna-color-surface-subtle); color: var(--arna-color-text-secondary); }
 .directory-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; color: var(--arna-color-text-secondary); font-size: .875rem; }
 .directory-pagination > div { display: flex; gap: .5rem; }
+.matrix-change-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid var(--arna-color-border-subtle); }
+.matrix-change-row p { margin: .25rem 0; }
+.matrix-change-row small { color: var(--arna-color-text-secondary); }
+.matrix-change-actions { display: flex; gap: .5rem; }
+.matrix-change-actions button, .matrix-change-row button, .directory-heading > button { min-height: 40px; padding: .4rem .75rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
+.approval-reason { display: grid; max-width: 32rem; gap: .35rem; margin-top: .8rem; color: var(--arna-color-text-secondary); }
+.approval-reason input { min-height: 42px; padding: .45rem .65rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 </style>
