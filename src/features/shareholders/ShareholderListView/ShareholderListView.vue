@@ -763,10 +763,17 @@ async function onCreate(): Promise<void> {
         >
           <!-- Name — uses the backend's locale-aware composed name. -->
           <template #cell:name="{ row }">
-            <RouterLink
-              class="shareholder-list-view__name-link"
-              :to="`/shareholders/${asShareholder(row).id}`"
-            >{{ asShareholder(row).display_name }}</RouterLink>
+            <div class="shareholder-list-view__name-cell">
+              <BaseAvatar
+                size="sm"
+                :alt="asShareholder(row).display_name"
+                :initials="getPersonInitials(asShareholder(row).display_name)"
+              />
+              <RouterLink
+                class="shareholder-list-view__name-link"
+                :to="`/shareholders/${asShareholder(row).id}`"
+              >{{ asShareholder(row).display_name }}</RouterLink>
+            </div>
           </template>
 
           <!-- Type — backend-translated. -->
@@ -894,6 +901,13 @@ async function onCreate(): Promise<void> {
 /* ============================================================================
    Row name link
    ============================================================================ */
+.shareholder-list-view__name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--arna-space-2);
+  min-width: 0;
+}
+
 .shareholder-list-view__name-link {
   color: var(--arna-color-text-brand);
   text-decoration: none;
