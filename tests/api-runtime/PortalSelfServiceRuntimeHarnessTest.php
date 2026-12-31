@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use MaaleArna\Arna\Core\Auth\Models\User;
 use MaaleArna\Arna\Core\Domains\Shareholder\Models\Shareholder;
-use MaaleArna\Arna\Core\Domains\Tenancy\Models\Tenant;
+use MaaleArna\Arna\Core\Tenancy\Models\Tenant;
 use MaaleArna\Arna\Core\Domains\Wallet\Models\Wallet;
 use Tests\TestCase;
 
