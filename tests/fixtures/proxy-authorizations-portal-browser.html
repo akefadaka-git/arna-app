@@ -45,9 +45,11 @@
     const app = createApp({ render: () => h(RouterView) });
     app.use(pinia);
     app.use(router);
-    app.mount('#proxy-authorizations-portal-test-root');
-    await router.isReady();
+    // Memory history starts at an unmatched location; perform the first
+    // navigation before waiting for router readiness or mounting RouterView.
     await router.push('/my/proxies');
+    await router.isReady();
+    app.mount('#proxy-authorizations-portal-test-root');
     await nextTick();
     window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
   </script>
