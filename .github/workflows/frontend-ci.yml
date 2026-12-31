@@ -226,6 +226,12 @@ jobs:
           assert.match(app, /readonly contract_version: '1\.0\.0'/);
           console.log('Exact API schema 1.1.0 / runtime 1.0.0 pair matches App TypeScript contracts.');
           NODE
+      # Contract candidates are checked in exact-SHA directories. Remove those
+      # nested repositories before Playwright's repository-wide test discovery.
+      - name: Clean temporary W1.1 contract checkouts
+        if: always()
+        shell: bash
+        run: rm -rf -- app-contract-w1-1 api-contract-w1-1
       - name: Verify Admin Integration Center route and API UI contract
         run: npm run test:admin-integration-center-contract
       - name: Install Chromium for public browser contracts

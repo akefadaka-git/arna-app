@@ -9,19 +9,38 @@
   <div id="proxy-authorizations-portal-test-root"></div>
   <script type="module">
     import { createApp, h } from 'vue';
+    import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
     import { createPinia } from 'pinia';
-    import MyProxyAuthorizationsPage from '/src/features/portal/MyProxyAuthorizationsPage.vue';
-    import { provideMyShareholder } from '/src/features/portal/useMyShareholder.ts';
+    import { routesPortal } from '/src/router/routes-portal.ts';
+    import { useAuthStore } from '/src/stores/auth.ts';
 
-    const app = createApp({
-      setup() {
-        provideMyShareholder();
-        return () => h(MyProxyAuthorizationsPage);
-      },
+    const pinia = createPinia();
+    const auth = useAuthStore(pinia);
+    auth.setUser({
+      id: 9001,
+      name: 'Proxy Portal Browser QA',
+      email: 'proxy-portal-qa@example.invalid',
+      locale: 'am',
+      default_tenant_id: 9001,
+      roles: ['shareholder'],
+      permissions: [
+        'app.portal.access',
+        'governance.proxy.view_own',
+        'governance.proxy.create_own',
+        'governance.proxy.update_own',
+        'governance.proxy.submit',
+      ],
+      tenants: [],
     });
-    app.use(createPinia());
+
+    const router = createRouter({ history: createMemoryHistory(), routes: routesPortal });
+    const app = createApp({ render: () => h(RouterView) });
+    app.use(pinia);
+    app.use(router);
+    await router.push('/my/proxies');
+    await router.isReady();
     app.mount('#proxy-authorizations-portal-test-root');
-    window.__proxyAuthorizationsPortalHarness = app;
+    window.__proxyAuthorizationsPortalHarness = { app, router, pinia };
   </script>
 </body>
 </html>
