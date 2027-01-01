@@ -976,10 +976,15 @@ function onMaintenanceDismiss(): void {
   font-variant-numeric: tabular-nums;
 }
 .app-shell__clock time {
+  display: block;
+  max-width: 100%;
   color: var(--arna-color-text-primary);
   font-size: var(--arna-font-size-body-sm);
   font-weight: var(--arna-font-weight-semibold);
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .app-shell__clock span {
   color: var(--arna-color-text-secondary);
