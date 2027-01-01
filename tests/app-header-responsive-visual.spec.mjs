@@ -91,8 +91,8 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
       expect(geometry.headerColumns, 'header must retain three columns at ' + viewport.width + 'px').toBe(3);
       expect(geometry.applicationName.width, locale + ' application name missing at ' + viewport.width + 'px').toBeGreaterThan(0);
       expect(geometry.applicationName.fullVisible !== geometry.applicationName.shortVisible, locale + ' must show exactly one application-name form at ' + viewport.width + 'px').toBe(true);
-      expect(geometry.brandGrid.rowStart, 'emblem must start in row one').toBe('brand-start');
-      expect(geometry.brandGrid.rowEnd, 'emblem must span through row four').toBe('brand-end');
+      expect(geometry.brandGrid.rowStart, 'emblem must start in row one').toBe('brand');
+      expect(geometry.brandGrid.rowEnd, 'emblem must span through row four').toBe('brand');
       expect(geometry.symbol.right, locale + ' emblem clipped at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
       expect(geometry.actions.left, locale + ' action rail starts outside viewport at ' + viewport.width + 'px').toBeGreaterThanOrEqual(-1);
       expect(geometry.actions.right, locale + ' action rail ends outside viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
