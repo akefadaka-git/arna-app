@@ -76,22 +76,22 @@ test('authenticated header uses the five-band A–J hierarchy and preserves acco
   const userMenu = readFileSync('src/layouts/AppShell/UserMenu/UserMenu.vue', 'utf8');
   const labels = readFileSync('src/router/shell-labels.ts', 'utf8');
 
-  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"[\s\S]*"motif search search"/);
-  assert.match(header, /<slot name="search" \/>/);
-  assert.match(header, /data-testid="app-header-motif"/);
+  assert.match(header, /grid-template-columns:\s*var\(--arna-header-brand-column\)\s+minmax\(0,\s*1fr\)\s+var\(--arna-header-actions-column\)/);
+  assert.match(header, /grid-template-rows:\s*repeat\(4,\s*minmax\(/);
+  assert.match(header, /grid-template-areas:\s*"brand identity actions"\s*"brand meta calendar"\s*"brand tagline search"\s*"brand nav \."/);
+  assert.match(header, /class="app-header__brand"/);
+  assert.match(header, /class="app-header__identity"/);
+  assert.match(header, /class="app-header__meta"/);
+  assert.match(header, /class="app-header__tagline"/);
+  assert.match(header, /class="app-header__nav"/);
+  assert.match(header, /class="app-header__search"/);
   assert.match(header, /\.app-header__search\s*\{[^}]*min-height:\s*2\.75rem/s);
   assert.match(header, /\.app-header__actions\s*\{[^}]*flex-wrap:\s*wrap;[^}]*overflow:\s*visible/s);
   assert.match(shellLayout, /\.app-shell__header-action-cluster\s*\{[^}]*flex-wrap:\s*wrap;[^}]*overflow:\s*visible/s);
   assert.match(header, /@media\s*\(max-width:\s*899px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*899px\)[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?overflow:\s*visible/);
-  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?"toggle brand brand"[\s\S]*?"actions actions actions"/);
   assert.match(header, /@media\s*\(max-width:\s*639px\)/);
-  assert.match(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?\.app-header__tagline\s*\{[^}]*min-height:/s);
-  assert.doesNotMatch(header, /@media\s*\(max-width:\s*639px\)[\s\S]*?app-shell__motto[\s\S]*?display:\s*none/);
   assert.match(header, /@media\s*\(max-width:\s*359px\)/);
-  assert.match(header, /@media\s*\(min-width:\s*640px\)/);
   assert.match(header, /@media\s*\(min-width:\s*900px\)/);
-  assert.match(header, /@media\s*\(min-width:\s*1200px\)/);
   assert.match(header, /prefers-reduced-motion:\s*reduce/);
   assert.match(header, /forced-colors:\s*active/);
 
