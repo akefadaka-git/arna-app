@@ -19,7 +19,7 @@ const themes = ['light', 'dark'];
 test.describe('ARNA visual library rendered review', () => {
   test('renders the visual system across viewport, locale and theme matrix', async ({ page }) => {
     test.setTimeout(120_000);
-    const browserErrors: string[] = [];
+    const browserErrors = [];
     page.on('pageerror', (error) => browserErrors.push('PAGEERROR: ' + error.stack));
     page.on('console', (message) => { if (message.type() === 'error') browserErrors.push('CONSOLE: ' + message.text()); });
     await page.emulateMedia({ reducedMotion: 'reduce' });
