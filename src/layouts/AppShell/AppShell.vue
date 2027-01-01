@@ -729,7 +729,7 @@ function onMaintenanceDismiss(): void {
     >
       <template #brand>
         <slot name="brand">
-          <AranaBrand :locale="localeStore.locale" />
+          <AranaBrand :locale="localeStore.locale" mark-only />
         </slot>
       </template>
 
