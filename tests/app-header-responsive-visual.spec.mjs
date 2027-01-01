@@ -30,9 +30,17 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
     const brand = page.getByTestId('arna-brand-root');
     const symbol = page.getByTestId('arna-brand-symbol');
     const applicationName = page.getByTestId('app-header-application-name');
+    const companyName = page.getByTestId('app-header-company-name');
+    const localDate = page.getByTestId('app-header-local-date');
+    const localTime = page.getByTestId('app-header-local-time');
+    const calendar = page.getByTestId('app-header-calendar');
     const search = page.getByTestId('app-header-search-trigger');
     await expect(brand).toBeVisible();
     await expect(applicationName).toBeVisible();
+    await expect(companyName).toBeVisible();
+    await expect(localDate).toBeVisible();
+    await expect(localTime).toBeVisible();
+    await expect(calendar).toBeVisible();
     await expect(search).toBeVisible();
     await expect(symbol).toBeVisible();
 
@@ -63,6 +71,9 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
           document: document.documentElement.scrollWidth,
           brand: rect('[data-testid="arna-brand-root"]'),
           applicationName: { left: applicationRect.left, right: applicationRect.right, width: applicationRect.width, fullVisible: getComputedStyle(fullName).display !== 'none', shortVisible: getComputedStyle(shortName).display !== 'none' },
+          companyName: { width: document.querySelector('[data-testid="app-header-company-name"]').getBoundingClientRect().width, whiteSpace: getComputedStyle(document.querySelector('[data-testid="app-header-company-name"]')).whiteSpace, textOverflow: getComputedStyle(document.querySelector('[data-testid="app-header-company-name"]')).textOverflow },
+          localDate: document.querySelector('[data-testid="app-header-local-date"]').textContent.trim(),
+          localTime: document.querySelector('[data-testid="app-header-local-time"]').textContent.trim(),
           headerRows: headerStyle.gridTemplateRows.trim().split(/\s+/).length,
           headerColumns: headerStyle.gridTemplateColumns.trim().split(/\s+/).length,
           brandGrid: { rowStart: brandGridStyle.gridRowStart, rowEnd: brandGridStyle.gridRowEnd },
@@ -88,9 +99,16 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
       await expect(search).toBeVisible();
       await expect(symbol).toBeVisible();
       expect(geometry.document, locale + ' horizontal page overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
-      expect(geometry.headerRows, 'header must retain four rows at ' + viewport.width + 'px').toBe(4);
+      expect(geometry.headerRows, 'header row count at ' + viewport.width + 'px').toBe(viewport.width < 640 ? 5 : 4);
       expect(geometry.headerColumns, 'header must retain three columns at ' + viewport.width + 'px').toBe(3);
       expect(geometry.applicationName.width, locale + ' application name missing at ' + viewport.width + 'px').toBeGreaterThan(0);
+      expect(geometry.companyName.width, locale + ' company identity missing at ' + viewport.width + 'px').toBeGreaterThan(0);
+      if (viewport.width < 640) {
+        expect(geometry.companyName.whiteSpace, locale + ' company identity must wrap instead of truncating').toBe('normal');
+        expect(geometry.companyName.textOverflow, locale + ' company identity must not use ellipsis').toBe('clip');
+      }
+      expect(geometry.localDate.length, locale + ' local date missing').toBeGreaterThan(0);
+      expect(geometry.localTime.length, locale + ' local time missing').toBeGreaterThan(0);
       expect(geometry.applicationName.fullVisible !== geometry.applicationName.shortVisible, locale + ' must show exactly one application-name form at ' + viewport.width + 'px').toBe(true);
       expect(geometry.brandGrid.rowStart, 'emblem must start in row one').toBe('brand');
       expect(geometry.brandGrid.rowEnd, 'emblem must span through row four').toBe('brand');

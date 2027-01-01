@@ -763,4 +763,63 @@ function onToggleClick(): void {
   }
 }
 
+
+/* Evidence-led mobile hierarchy: preserve the desktop four-row grid while
+   giving identity and calendar their own readable width on narrow screens. */
+@media (max-width: 639px) {
+  .app-header {
+    --arna-header-brand-column: 3.4rem;
+    --arna-header-actions-column: minmax(7.25rem, 34vw);
+    grid-template-rows: repeat(5, minmax(2.25rem, auto));
+    grid-template-areas:
+      "brand identity actions"
+      "brand meta calendar"
+      "brand tagline calendar"
+      "search search search"
+      "nav nav nav";
+    column-gap: var(--arna-space-1);
+    row-gap: var(--arna-space-1);
+  }
+  .app-header__brand {
+    grid-area: brand;
+  }
+  .app-header__meta :deep(.app-shell__company-name) {
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .app-header__calendar {
+    align-self: stretch;
+    justify-content: flex-end;
+    padding-block: var(--arna-space-1);
+  }
+  .app-header__calendar :deep(.app-shell__clock) {
+    width: 100%;
+    justify-content: center;
+    gap: 3px;
+  }
+  .app-header__calendar :deep(.app-shell__clock time),
+  .app-header__calendar :deep(.app-shell__clock-time) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-size: clamp(.62rem, 2.7vw, .72rem);
+    line-height: 1.3;
+  }
+  .app-header__tagline {
+    align-self: center;
+    line-height: 1.3;
+  }
+  .app-header__search {
+    width: 100%;
+  }
+  .app-header__nav {
+    width: 100%;
+    min-height: 2rem;
+  }
+}
+
 </style>

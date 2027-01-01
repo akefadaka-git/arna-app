@@ -758,7 +758,8 @@ function onMaintenanceDismiss(): void {
 
       <template #calendar>
         <div class="app-shell__clock" data-testid="app-header-local-clock">
-          <time :datetime="headerClockNow.toISOString()">{{ headerCalendarDate }} · {{ headerClockTime }}</time>
+          <time data-testid="app-header-local-date" :datetime="headerClockNow.toISOString()">{{ headerCalendarDate }}</time>
+          <span class="app-shell__clock-time" data-testid="app-header-local-time">{{ headerClockTime }}</span>
         </div>
       </template>
 
