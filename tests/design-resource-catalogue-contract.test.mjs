@@ -52,3 +52,10 @@ test('shared resource explorer exposes bilingual searchable resources and compon
   assert.match(explorer, /Shared design resource library/);
   assert.match(explorer, /የጋራ የዲዛይን ሀብት ቤተ-መጽሐፍት/);
 });
+
+test('component source parser pattern accepts flat visual files and nested component files', () => {
+  const sourcePattern = /^\.\.\/components\/(primitives|composites|patterns|visual)\/([^/]+?)(?:\/[^/]+)?\.vue$/;
+  assert.deepEqual('../components/visual/AbstractBackdrop.vue'.match(sourcePattern)?.slice(1), ['visual', 'AbstractBackdrop']);
+  assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton']);
+  assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion']);
+});
