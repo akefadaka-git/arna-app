@@ -106,3 +106,27 @@ test('date-bearing views use the shared calendar formatter instead of dual calen
   assert.match(center, /formatCalendarDate\(value/);
   assert.match(footer, /formatCalendarDate\(new Date\(\)/);
 });
+
+
+test('AppShell exposes stable dialog relationships and guards global search shortcuts', () => {
+  const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+  const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
+  const drawer = readFileSync('src/layouts/AppShell/AppMobileDrawer/AppMobileDrawer.vue', 'utf8');
+  const bell = readFileSync('src/layouts/AppShell/NotificationsBell/NotificationsBell.vue', 'utf8');
+  const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
+
+  assert.match(navigation, /event\\.isComposing/);
+  assert.match(navigation, /target\\.isContentEditable/);
+  assert.match(navigation, /!event\\.shiftKey/);
+  assert.match(navigation, /id="app-header-search-trigger"/);
+  assert.match(navigation, /aria-controls="app-header-search-dialog"/);
+  assert.match(navigation, /id="app-header-search-dialog"/);
+
+  assert.match(header, /:aria-expanded="mobileMenuExpanded"/);
+  assert.match(header, /:aria-controls="mobileMenuControls"/);
+  assert.match(drawer, /id="app-mobile-drawer"/);
+
+  assert.match(bell, /:aria-expanded="expanded"/);
+  assert.match(bell, /aria-haspopup="dialog"/);
+  assert.match(center, /id="notification-center"/);
+});

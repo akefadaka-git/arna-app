@@ -159,6 +159,47 @@ for (const surface of surfaces) {
     await expect(mobileToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(mobileToggle).toBeFocused();
 
+    const shortcutEvidence = await page.evaluate(() => {
+      const dialog = document.querySelector('#app-header-search-dialog');
+      const input = document.createElement('input');
+      const editable = document.createElement('div');
+      editable.contentEditable = 'true';
+      document.body.append(input, editable);
+      document.body.tabIndex = -1;
+
+      const dispatch = (target, modifiers = {}) => {
+        target.focus();
+        const event = new KeyboardEvent('keydown', {
+          key: 'k',
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+          ...modifiers,
+        });
+        target.dispatchEvent(event);
+        return { prevented: event.defaultPrevented, dialogOpen: dialog.open };
+      };
+
+      const inputResult = dispatch(input);
+      const editableResult = dispatch(editable);
+      const composingResult = dispatch(document.body, { isComposing: true });
+      const shiftedResult = dispatch(document.body, { shiftKey: true });
+      const normalResult = dispatch(document.body);
+
+      input.remove();
+      editable.remove();
+      return { inputResult, editableResult, composingResult, shiftedResult, normalResult };
+    });
+    expect(shortcutEvidence.inputResult).toEqual({ prevented: false, dialogOpen: false });
+    expect(shortcutEvidence.editableResult).toEqual({ prevented: false, dialogOpen: false });
+    expect(shortcutEvidence.composingResult).toEqual({ prevented: false, dialogOpen: false });
+    expect(shortcutEvidence.shiftedResult).toEqual({ prevented: false, dialogOpen: false });
+    expect(shortcutEvidence.normalResult).toEqual({ prevented: true, dialogOpen: true });
+    const keyboardOpenedSearch = page.locator('#app-header-search-dialog');
+    await expect(keyboardOpenedSearch).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(keyboardOpenedSearch).toBeHidden();
+
     const searchTrigger = page.locator('#app-header-search-trigger');
     await expect(searchTrigger).toHaveAccessibleName(locale.key === 'en' ? 'Search ARNA' : 'ARNA ይፈልጉ');
     await expect(searchTrigger).toHaveAttribute('aria-expanded', 'false');
