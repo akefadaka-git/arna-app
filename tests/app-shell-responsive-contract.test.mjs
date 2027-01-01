@@ -270,3 +270,19 @@ test('notification bell exposes its controlled dialog state and stable relations
   assert.match(shellLayout, /:expanded="isNotificationsOpen"/);
   assert.match(shellLayout, /:controls="'notification-center'"/);
 });
+
+
+test('mobile drawer trigger exposes a stable expanded state and dialog relationship', () => {
+  const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  const drawer = readFileSync('src/layouts/AppShell/AppMobileDrawer/AppMobileDrawer.vue', 'utf8');
+  assert.match(header, /mobileMenuExpanded\\?: boolean/);
+  assert.match(header, /mobileMenuControls\\?: string/);
+  assert.match(header, /aria-haspopup="dialog"/);
+  assert.match(header, /:aria-expanded="mobileMenuExpanded"/);
+  assert.match(header, /:aria-controls="mobileMenuControls"/);
+  assert.match(header, /id="app-header-mobile-toggle"/);
+  assert.match(shellLayout, /:mobile-menu-expanded="isMobileDrawerOpen"/);
+  assert.match(shellLayout, /:mobile-menu-controls="'app-mobile-drawer'"/);
+  assert.match(drawer, /<dialog[\\s\\S]*id="app-mobile-drawer"/);
+});
