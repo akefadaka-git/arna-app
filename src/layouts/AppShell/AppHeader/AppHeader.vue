@@ -654,11 +654,25 @@ function onToggleClick(): void {
     padding: var(--arna-space-1);
     padding-block-start: 2.35rem;
   }
-  .app-header__brand :deep(.arna-brand__symbol-image) {
+  /* The mark-only brand fills the four-row brand rail by design, but its
+     emblem must remain a fixed square rather than stretching with that rail. */
+  .app-header__brand :deep(.arna-brand),
+  .app-header__brand :deep(.arna-brand__symbol) {
     width: 3.1rem;
-    max-width: 100%;
+    height: 3.1rem;
+    min-width: 3.1rem;
+    min-height: 3.1rem;
+    flex: 0 0 3.1rem;
+  }
+  .app-header__brand :deep(.arna-brand__symbol-image) {
+    display: block;
+    width: 3.1rem;
+    height: 3.1rem;
+    min-width: 3.1rem;
+    min-height: 3.1rem;
+    max-width: 3.1rem;
     max-height: 3.1rem;
-    aspect-ratio: 1;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
   }
   .app-header__mobile-toggle {
@@ -710,9 +724,22 @@ function onToggleClick(): void {
     --arna-header-actions-column: minmax(7.75rem, 43vw);
     column-gap: 2px;
   }
+  .app-header__brand :deep(.arna-brand),
+  .app-header__brand :deep(.arna-brand__symbol) {
+    width: 2.85rem;
+    height: 2.85rem;
+    min-width: 2.85rem;
+    min-height: 2.85rem;
+    flex-basis: 2.85rem;
+  }
   .app-header__brand :deep(.arna-brand__symbol-image) {
     width: 2.85rem;
+    height: 2.85rem;
+    min-width: 2.85rem;
+    min-height: 2.85rem;
+    max-width: 2.85rem;
     max-height: 2.85rem;
+    aspect-ratio: 1 / 1;
   }
   .app-header__actions :deep(button),
   .app-header__actions :deep(a) {

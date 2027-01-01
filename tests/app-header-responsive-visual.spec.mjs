@@ -68,6 +68,7 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
           brandGrid: { rowStart: brandGridStyle.gridRowStart, rowEnd: brandGridStyle.gridRowEnd },
           brandClip: { left: brandRect.left, right: brandRect.right },
           symbol: rect('[data-testid="arna-brand-symbol"]'),
+          symbolImage: rect('[data-testid="arna-brand-symbol"] img'),
           actions: {
             ...rect('.app-header__actions'),
             overflowX: actionStyle.overflowX,
@@ -94,6 +95,11 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
       expect(geometry.brandGrid.rowStart, 'emblem must start in row one').toBe('brand');
       expect(geometry.brandGrid.rowEnd, 'emblem must span through row four').toBe('brand');
       expect(geometry.symbol.right, locale + ' emblem clipped at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
+      if (viewport.width < 640) {
+        const symbolWidth = geometry.symbolImage.right - geometry.symbolImage.left;
+        const symbolHeight = geometry.symbolImage.bottom - geometry.symbolImage.top;
+        expect(Math.abs(symbolWidth - symbolHeight), locale + ' mobile emblem must remain square at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(1);
+      }
       expect(geometry.actions.left, locale + ' action rail starts outside viewport at ' + viewport.width + 'px').toBeGreaterThanOrEqual(-1);
       expect(geometry.actions.right, locale + ' action rail ends outside viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
       expect(geometry.actions.overflowX, locale + ' action region must not clip dropdown panels').toBe('visible');
