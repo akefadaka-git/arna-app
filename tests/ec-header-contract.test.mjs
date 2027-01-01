@@ -6,7 +6,7 @@ const shell = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
 
 test('header month names follow the selected UI language while retaining the E.C. calendar', () => {
   assert.match(shell, /calendar:\s*'ethiopic'/);
-  assert.match(shell, /timeZone:\s*'Africa\\/Addis_Ababa'/);
+  assert.ok(shell.includes("timeZone: 'Africa/Addis_Ababa'"));
   assert.match(shell, /am-ET-u-ca-ethiopic/);
   assert.match(shell, /en-ET-u-ca-ethiopic/);
   assert.match(shell, /dateStyle:\s*'medium'/);
