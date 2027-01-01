@@ -56,27 +56,33 @@ test('authenticated user menus no longer hardcode cross-platform destinations', 
 
 test('public brand lockup is independent of authenticated Pinia stores', () => {
   const brand = read('src/layouts/AppShell/AranaBrand/AranaBrand.vue');
-  assert.ok(brand.includes("defineProps<{ locale?: 'am' | 'en' }>()"));
+  assert.ok(brand.includes("defineProps<{ locale?: 'am' | 'en'; markOnly?: boolean }>()"));
   assert.ok(brand.includes('props.locale'));
+  assert.ok(brand.includes('markOnly'));
+  assert.ok(brand.includes('src="/logo.png"'));
+  assert.ok(brand.includes('data-testid="arna-brand-symbol"'));
   assert.doesNotMatch(brand, /useLocaleStore|from ['"]@\/stores\//);
   assert.ok(publicHeader.includes('<AranaBrand :locale="locale" />'));
 });
 
-test('shared header uses the approved five-band A–J composition and locale-aware language controls', () => {
+test('shared header uses the approved four-row, three-column composition and locale-aware language controls', () => {
   const header = read('src/layouts/AppShell/AppHeader/AppHeader.vue');
   const shellLayout = read('src/layouts/AppShell/AppShell.vue');
   const language = read('src/layouts/AppShell/LanguageSelector/LanguageSelector.vue');
   assert.ok(header.includes('grid-template-areas:'));
-  assert.ok(header.includes('"toggle brand actions"'));
-  assert.ok(header.includes('"identity identity meta"'));
-  assert.ok(header.includes('"nav nav nav"'));
-  assert.ok(header.includes('"tagline tagline tagline"'));
-  assert.ok(header.includes('"motif search search"'));
-  assert.ok(header.includes('<slot name="search" />'));
-  assert.ok(header.includes('data-testid="app-header-motif"'));
+  assert.ok(header.includes('"brand identity actions"'));
+  assert.ok(header.includes('"brand meta calendar"'));
+  assert.ok(header.includes('"brand tagline search"'));
+  assert.ok(header.includes('"brand nav ."'));
+  assert.ok(header.includes('grid-template-rows: repeat(4'));
+  assert.ok(header.includes('grid-template-columns: var(--arna-header-brand-column)'));
+  assert.ok(header.includes('class="app-header__brand"'));
   assert.ok(header.includes('data-testid="app-header-identity"'));
   assert.ok(header.includes('data-testid="app-header-meta"'));
   assert.ok(header.includes('data-testid="app-header-tagline"'));
+  assert.ok(header.includes('data-testid="app-header-search"'));
+  assert.ok(header.includes('data-testid="app-header-calendar"'));
+  assert.ok(header.includes('min-height: 2.75rem'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameAm'));
   assert.ok(shellLayout.includes('aranaBrandLabels.companyNameEn'));
   assert.ok(shellLayout.includes('aranaBrandLabels.tagline[localeStore.locale]'));
