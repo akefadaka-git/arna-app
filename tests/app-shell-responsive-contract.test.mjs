@@ -237,3 +237,20 @@ test('AppShell mobile drawer preserves modal, dismissal, route and scroll-lock l
   assert.match(drawer, /:aria-label="labels\.dialogAriaLabel"/);
   assert.match(drawer, /data-testid="app-mobile-drawer-close"/);
 });
+
+test('global search shortcut ignores editable targets and IME composition', () => {
+  const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+  assert.match(navigation, /event\.isComposing\s*\|\|\s*isEditableTarget/);
+  assert.match(navigation, /target\.isContentEditable/);
+  assert.match(navigation, /target\.closest\('\[contenteditable="true"\], input, textarea, select'\)/);
+  assert.match(navigation, /!event\.shiftKey/);
+  assert.match(navigation, /!event\.altKey/);
+});
+
+test('global search trigger exposes a stable expanded state and dialog relationship', () => {
+  const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+  assert.match(navigation, /id="app-header-search-trigger"/);
+  assert.match(navigation, /:aria-expanded="isSearchOpen"/);
+  assert.match(navigation, /aria-controls="app-header-search-dialog"/);
+  assert.match(navigation, /<dialog[\s\S]*id="app-header-search-dialog"/);
+});

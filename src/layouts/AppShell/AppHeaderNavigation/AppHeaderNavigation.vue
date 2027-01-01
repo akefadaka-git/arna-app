@@ -212,7 +212,14 @@ function openSearch(): void {
 }
 
 function onGlobalKeydown(event: KeyboardEvent): void {
-  if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+  const target = event.target;
+  const isEditableTarget = target instanceof HTMLElement && (
+    target.isContentEditable
+    || target.closest('[contenteditable="true"], input, textarea, select') !== null
+  );
+  if (event.isComposing || isEditableTarget) return;
+
+  if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     openSearch();
   }
@@ -276,8 +283,11 @@ function navigate(item: SearchResult): void {
         class="app-header-navigation__search-trigger"
         :title="labels.triggerText"
         :data-tooltip="labels.triggerText"
+        id="app-header-search-trigger"
         data-testid="app-header-search-trigger"
         aria-haspopup="dialog"
+        :aria-expanded="isSearchOpen"
+        aria-controls="app-header-search-dialog"
         aria-keyshortcuts="Control+K Meta+K"
         @click="openSearch"
       >
@@ -289,6 +299,7 @@ function navigate(item: SearchResult): void {
 
     <dialog
       v-if="props.mode !== 'breadcrumbs'"
+      id="app-header-search-dialog"
       ref="dialog"
       class="app-header-navigation__dialog"
       aria-labelledby="app-header-search-title"
