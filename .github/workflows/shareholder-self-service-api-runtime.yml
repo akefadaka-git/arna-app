@@ -3,7 +3,7 @@ name: Shareholder Portal self-service API runtime security
 on:
   push:
     branches:
-      - portal-a3/shareholder-core-acceptance-20261230
+      - "portal-a3/**"
 
 permissions:
   contents: read
