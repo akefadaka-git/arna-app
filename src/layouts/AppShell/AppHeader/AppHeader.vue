@@ -596,7 +596,8 @@ function onToggleClick(): void {
 .app-header__search { grid-area:search; width:100%; min-height: 2.75rem; }
 .app-header__search :deep(.app-header-navigation),.app-header__search :deep(.app-header-navigation__search-trigger) { width:100%; min-width:0; }
 .app-header__search :deep(.app-header-navigation__search-trigger) { justify-content:flex-start; }
-.app-header__actions { grid-area:actions; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--arna-space-1); min-width:0; max-width:100%; overflow:visible; }\n@media(min-width:1200px) { .app-header__actions { flex-wrap:nowrap; } }
+.app-header__actions { grid-area:actions; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--arna-space-1); min-width:0; max-width:100%; overflow:visible; }
+@media(min-width:1200px) { .app-header__actions { flex-wrap:nowrap; } }
 .app-header__actions :deep(a),.app-header__actions :deep(button) { flex:0 0 auto; }
 .app-header__actions :deep(.app-shell__communications-link) { display:inline-flex; align-items:center; justify-content:center; width:2.35rem; height:2.35rem; flex:0 0 auto; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-lg); background:color-mix(in srgb,var(--arna-color-surface-raised) 82%,var(--arna-color-gold)); color:var(--arna-color-text-brand); text-decoration:none; transition:border-color var(--arna-duration-fast) var(--arna-easing-standard),background-color var(--arna-duration-fast) var(--arna-easing-standard),transform var(--arna-duration-fast) var(--arna-easing-standard); }
 .app-header__actions :deep(.app-shell__communications-link:hover) { border-color:var(--arna-color-gold); background:var(--arna-color-surface-overlay); transform:translateY(-1px); }
