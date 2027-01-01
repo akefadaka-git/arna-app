@@ -254,3 +254,19 @@ test('global search trigger exposes a stable expanded state and dialog relations
   assert.match(navigation, /aria-controls="app-header-search-dialog"/);
   assert.match(navigation, /<dialog[\s\S]*id="app-header-search-dialog"/);
 });
+
+
+test('notification bell exposes its controlled dialog state and stable relationship', () => {
+  const bell = readFileSync('src/layouts/AppShell/NotificationsBell/NotificationsBell.vue', 'utf8');
+  const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(bell, /expanded\?: boolean/);
+  assert.match(bell, /controls\?: string/);
+  assert.match(bell, /aria-haspopup="dialog"/);
+  assert.match(bell, /:aria-expanded="expanded"/);
+  assert.match(bell, /:aria-controls="expanded \? controls : undefined"/);
+  assert.match(bell, /id="notifications-bell-trigger"/);
+  assert.match(center, /id="notification-center"/);
+  assert.match(shellLayout, /:expanded="isNotificationsOpen"/);
+  assert.match(shellLayout, /:controls="'notification-center'"/);
+});

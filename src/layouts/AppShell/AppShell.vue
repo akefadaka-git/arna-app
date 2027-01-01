@@ -773,6 +773,8 @@ function onMaintenanceDismiss(): void {
         >
           <NotificationsBell
             :disabled="false"
+            :expanded="isNotificationsOpen"
+            :controls="'notification-center'"
             :labels="labels.notificationsBell"
             @open="onNotificationsOpen"
           />
