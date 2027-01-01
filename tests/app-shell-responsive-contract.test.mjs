@@ -115,9 +115,9 @@ test('AppShell exposes stable dialog relationships and guards global search shor
   const bell = readFileSync('src/layouts/AppShell/NotificationsBell/NotificationsBell.vue', 'utf8');
   const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
 
-  assert.match(navigation, /event\\.isComposing/);
-  assert.match(navigation, /target\\.isContentEditable/);
-  assert.match(navigation, /!event\\.shiftKey/);
+  assert.match(navigation, /event\.isComposing/);
+  assert.match(navigation, /target\.isContentEditable/);
+  assert.match(navigation, /!event\.shiftKey/);
   assert.match(navigation, /id="app-header-search-trigger"/);
   assert.match(navigation, /aria-controls="app-header-search-dialog"/);
   assert.match(navigation, /id="app-header-search-dialog"/);
