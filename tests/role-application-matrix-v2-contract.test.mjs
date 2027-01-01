@@ -46,3 +46,13 @@ test('Admin Identity & Access provides API-backed matrix editing and user role c
   }
   assert.match(page, /A different authorized administrator must approve/);
 });
+
+
+test('administrator catalogue discovery is separate from application entry', () => {
+  assert.match(matrix, /platform\.catalogue\.discover/);
+  assert.match(matrix, /server-derived `can_access` boolean/);
+  const store = readFileSync('src/stores/launcher.ts', 'utf8');
+  const tile = readFileSync('src/layouts/AppShell/LauncherTile/LauncherTile.vue', 'utf8');
+  assert.match(store, /readonly can_access\?: boolean/);
+  assert.match(tile, /props\.application\.can_access !== false/);
+});

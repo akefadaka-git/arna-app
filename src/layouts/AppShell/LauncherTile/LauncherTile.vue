@@ -39,11 +39,12 @@ const displayDescription = computed<string>(() => {
   return en !== '' ? en : am;
 });
 const isAvailable = computed<boolean>(
-  () => props.application.is_active && props.application.is_frontend_ready,
+  () => props.application.is_active && props.application.is_frontend_ready && props.application.can_access !== false,
 );
-const unavailableReason = computed<'inactive' | 'frontend-pending' | null>(() => {
+const unavailableReason = computed<'inactive' | 'frontend-pending' | 'not-authorized' | null>(() => {
   if (props.application.is_active === false) return 'inactive';
   if (props.application.is_frontend_ready === false) return 'frontend-pending';
+  if (props.application.can_access === false) return 'not-authorized';
   return null;
 });
 function iconName(value: string): IconName {

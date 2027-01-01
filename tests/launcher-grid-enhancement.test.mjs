@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const [grid, labels, tile, identities] = await Promise.all([
+const [grid, labels, tile, identities, platformLinks] = await Promise.all([
   readFile(new URL('../src/layouts/AppShell/LauncherGrid/LauncherGrid.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/router/launcher-labels.ts', import.meta.url), 'utf8'),
   readFile(new URL('../src/layouts/AppShell/LauncherTile/LauncherTile.vue', import.meta.url), 'utf8'),
   readFile(new URL('../src/brand/application-identities.ts', import.meta.url), 'utf8'),
+  readFile(new URL('../src/layouts/AppShell/PlatformAccessLinks.vue', import.meta.url), 'utf8'),
 ]);
 
 test('launcher search filters only the server-authorized application list', () => {
@@ -44,7 +45,7 @@ test('known authenticated applications use their identity artwork without changi
   assert.match(tile, /getApplicationIdentity\(props\.application\.slug\)/);
   assert.match(tile, /isAuthenticatedApplicationIdentity\(candidate\)/);
   assert.match(tile, /:src="identity\.icon"/);
-  assert.match(tile, /props\.application\.is_active && props\.application\.is_frontend_ready/);
+  assert.match(tile, /props\.application\.is_active && props\.application\.is_frontend_ready && props\.application\.can_access !== false/);
   assert.match(tile, /https:\/\//);
   assert.match(identities, /public:[\s\S]*?access: 'public'/);
   assert.match(identities, /export function isAuthenticatedApplicationIdentity/);
@@ -61,4 +62,11 @@ test('launcher controls retain accessible touch targets and reduced-motion behav
   assert.match(grid, /:aria-pressed=/);
   assert.match(tile, /prefers-reduced-motion: reduce/);
   assert.match(tile, /forced-colors: active/);
+});
+
+
+test('catalogue-only launcher entries are disabled and never become shell destinations', () => {
+  assert.match(tile, /props\.application\.can_access === false/);
+  assert.match(tile, /'not-authorized'/);
+  assert.match(platformLinks, /application\.can_access !== false/);
 });
