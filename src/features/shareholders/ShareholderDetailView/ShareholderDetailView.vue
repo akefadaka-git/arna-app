@@ -924,4 +924,14 @@ function shareholderStatusVariant(active: boolean): 'success' | 'neutral' {
     /* no-op placeholder */
   }
 }
-.shareholder-detail-view__identity-person { display: inline-flex; align-items: center; gap: var(--arna-space-3); min-width: 0; }\n.shareholder-detail-view__identity-person strong { overflow-wrap: anywhere; }\n</style>
+.shareholder-detail-view__identity-person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--arna-space-3);
+  min-width: 0;
+}
+
+.shareholder-detail-view__identity-person strong {
+  overflow-wrap: anywhere;
+}
+</style>
