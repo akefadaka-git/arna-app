@@ -271,7 +271,6 @@ test('notification bell exposes its controlled dialog state and stable relations
   assert.match(shellLayout, /:controls="'notification-center'"/);
 });
 
-
 test('mobile drawer trigger exposes a stable expanded state and dialog relationship', () => {
   const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
   const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
