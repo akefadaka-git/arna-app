@@ -1,0 +1,103 @@
+name: Shareholder Portal A3.0 targeted acceptance
+
+on:
+  push:
+    branches: ["portal-a3/**"]
+    paths:
+      - "src/features/portal/**"
+      - "src/features/shareholders/**"
+      - "src/features/governance/**"
+      - "src/features/wallet/**"
+      - "src/features/loans/**"
+      - "src/router/routes-portal.ts"
+      - "src/stores/tenant.ts"
+      - "src/core/api/client.ts"
+      - "tests/shareholder-portal-a3-contract.test.mjs"
+      - "tests/shareholder-portal-a3-browser.spec.mjs"
+      - "tests/fixtures/shareholder-portal-a3-browser.html"
+      - "tests/fixtures/shareholder-portal-a3-browser-harness.html"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/shareholder-portal-a3.yml"
+      - "docs/WORKSPACE-DOMAIN-COVERAGE-AUDIT.md"
+
+permissions:
+  contents: read
+
+jobs:
+  portal-a3-contract-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout exact pushed source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert exact pushed SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Expected SHA: $GITHUB_SHA"
+          echo "Actual SHA:   $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify Shareholder Portal A3.0 contract
+        run: npm run test:shareholder-portal-a3-contract
+      - name: Install Chromium for isolated Portal browser acceptance
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated Portal Vite server
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run dev:portal -- "$GITHUB_WORKSPACE" --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/shareholder-portal-vite.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/shareholder-portal-vite.pid"
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            cat "$RUNNER_TEMP/shareholder-portal-vite.log"
+            exit 1
+          fi
+          curl --fail --silent --show-error http://127.0.0.1:4178/tests/fixtures/shareholder-portal-a3-browser-harness.html -o "$RUNNER_TEMP/shareholder-portal-harness.html"
+          curl --fail --silent --show-error http://127.0.0.1:4178/src/router/routes-portal.ts -o "$RUNNER_TEMP/shareholder-portal-routes.js"
+          curl --fail --silent --show-error http://127.0.0.1:4178/src/features/portal/PortalLayout.vue -o "$RUNNER_TEMP/shareholder-portal-layout.js"
+          grep -q '<script type="module" src="/@vite/client"></script>' "$RUNNER_TEMP/shareholder-portal-harness.html" && grep -q '/tests/fixtures/shareholder-portal-a3-browser-harness.html?html-proxy' "$RUNNER_TEMP/shareholder-portal-harness.html" || { echo "Harness probe did not return Vite-transformed harness HTML"; head -c 500 "$RUNNER_TEMP/shareholder-portal-harness.html"; exit 1; }
+          grep -q 'routesPortal' "$RUNNER_TEMP/shareholder-portal-routes.js" || { echo "Router probe did not return transformed routes module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-routes.js"; exit 1; }
+          grep -q 'provideMyShareholder' "$RUNNER_TEMP/shareholder-portal-layout.js" || { echo "PortalLayout probe did not return transformed SFC module"; head -c 500 "$RUNNER_TEMP/shareholder-portal-layout.js"; exit 1; }
+      - name: Run isolated Shareholder Portal browser acceptance
+        env:
+          SHAREHOLDER_PORTAL_A3_APP_URL: http://127.0.0.1:4178/
+        run: npx playwright test tests/shareholder-portal-a3-browser.spec.mjs
+      - name: Stop Portal browser server
+        if: always()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/shareholder-portal-vite.pid" ]; then kill "$(cat "$RUNNER_TEMP/shareholder-portal-vite.pid")" 2>/dev/null || true; fi
+      - name: Upload Portal browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shareholder-portal-a3-browser-${{ github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+            ${{ runner.temp }}/shareholder-portal-vite.log
+            ${{ runner.temp }}/shareholder-portal-harness.html
+            ${{ runner.temp }}/shareholder-portal-routes.js
+            ${{ runner.temp }}/shareholder-portal-layout.js
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Type-check and build the Shareholder Portal
+        run: npm run build:portal

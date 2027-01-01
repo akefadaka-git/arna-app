@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useMyShareholder } from './useMyShareholder';
+import { useLocaleStore } from '@/stores/locale';
 import ProxyAuthorizationView from '@/features/governance/ProxyAuthorizationView.vue';
 
 const identity = useMyShareholder();
+const locale = useLocaleStore();
 </script>
 
 <template>
@@ -16,6 +18,10 @@ const identity = useMyShareholder();
       <h1>Shareholder identity unavailable</h1>
       <p>We could not resolve your shareholder identity. Please retry.</p>
       <button type="button" @click="identity.load">Retry</button>
+    </section>
+    <section v-else-if="identity.shareholder.value && !identity.shareholder.value.is_active" role="status">
+      <h1>{{ locale.locale === 'am' ? 'የባለአክሲዮን መዝገብ ንቁ አይደለም' : 'Shareholder record is inactive' }}</h1>
+      <p>{{ locale.locale === 'am' ? 'የውክልና ማስተዳደር ለንቁ የባለአክሲዮን መዝገብ ብቻ ይገኛል።' : 'Proxy management is available only for an active shareholder record.' }}</p>
     </section>
     <ProxyAuthorizationView v-else-if="identity.shareholder.value" :shareholder-id="identity.shareholder.value.id" />
   </div>

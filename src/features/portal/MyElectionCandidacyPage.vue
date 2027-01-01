@@ -110,7 +110,7 @@ onMounted(load);
 </script>
 
 <template>
-  <main class="my-election-candidacy">
+  <div class="my-election-candidacy">
     <header class="page-header">
       <div>
         <h1>{{ labels.title }}</h1>
@@ -160,7 +160,7 @@ onMounted(load);
       </article>
     </div>
     <button v-if="error && !loading" type="button" :disabled="busy" @click="load">{{ labels.retry }}</button>
-  </main>
+  </div>
 </template>
 
 <style scoped>

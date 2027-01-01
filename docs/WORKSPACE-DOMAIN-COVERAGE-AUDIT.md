@@ -114,3 +114,41 @@ The Finance App/API integration run `52787462211` passed but embedded API SHA `0
 - Dividend statements remain a separate Shareholder Portal scope decision.
 - Organization remains limited to API-backed units and assignments; unsupported donor department, executive appointment, transfer and team/project capabilities remain excluded.
 - Keep PR #296 draft until the broader Workspace audit, the W1.1 PR-wide failure, and exact-SHA integration evidence are resolved.
+
+## 2026-12-30 exact-head refresh — Shareholder Portal A3.0
+
+**App source:** `4c19f61dd19980c8872c85f017391bedbc8f94ae`  
+**Observed API candidate from the successful Account App/API pair:** `073273b793808e69cdf7e4d56792645fb265155b`. This is an observed repository candidate SHA, **not yet a Shareholder Portal exact-pair acceptance**.
+
+### Portal route and implementation inventory
+
+| Portal capability | Current source/API contract | A3.0 status |
+|---|---|---|
+| Own shareholder identity | `GET /api/shareholders/me`; one shared `useMyShareholder` provider in `PortalLayout` | Linked, unlinked and error states exist; inactive is distinct on Portal Home. Tenant-switch stale-response and child-data isolation are hardened in the A3.0 candidate; dedicated browser proof remains required. |
+| Holdings and history | `listShareHoldings(shareholderId)`, `getShareHolding(id)`; shareholder ID is obtained from server-resolved identity | List, empty/error states and expandable append-only ledger exist. Dedicated isolated browser acceptance and API ownership/tenant integration evidence remain required. |
+| Certificates | `listCertificates(shareholderId)`; read-only Portal list | List/empty/error states exist. Dedicated browser and cross-tenant denial evidence remain required. |
+| Wallet | `GET /api/wallets/me`; no client-supplied wallet/shareholder ID | Loading, unlinked, no-wallet, error and ready states exist. Dedicated browser and paired API ownership evidence remain required. |
+| Loans | `GET /api/loans/me` plus aggregate `GET /api/loans/{loan}` | List/detail, empty/error/not-found states exist. Dedicated Portal browser and cross-tenant detail-denial evidence remain required. |
+| Proxies | `MyProxyAuthorizationsPage` derives shareholder ID from shared identity and passes it to proxy view | Inactive shareholder management is blocked by the A3.0 UI change; active-owner API isolation and browser acceptance remain required. |
+| Candidacy | `getMyElectionCandidacies()` and server-owned `/my` API contract | Existing self-service nomination/consent/declaration UI; remains bound to canonical Person identity and server eligibility. Browser acceptance remains required. |
+| Candidate cases | `getMyElectionCandidateCases()`, own case windows and appeal submission | Existing own-case/appeal UI. Evidence upload, idempotency and tenant/identity boundaries require dedicated browser/API acceptance. |
+| Dividends and General Assembly | No approved Portal route/UI contract established by this App source audit | Explicitly deferred pending approved API and legal/product contracts. No endpoint or route is invented in A3.0. |
+
+### Security and acceptance boundaries
+
+- Portal parent requires authentication and `app.portal.access`; child data access remains API-authorized because backend ownership/representative authorization is an OR contract that cannot be represented by one frontend permission slug.
+- The identity endpoint is the only shareholder-identity resolver used by the shared Portal composable. Pages must not accept a user-supplied shareholder identifier as authority.
+- Holdings/certificate list requests carry the ID returned by that identity endpoint; this is not proof of server-side ownership. Exact API-pair integration must demonstrate cross-account and cross-tenant denial.
+- Wallet and loan list endpoints use server-resolved `/me` routes. Loan detail must return a non-disclosing not-found response for records outside the caller's authorized scope.
+- Candidate self-service uses canonical Person identity through dedicated `/my` endpoints, not a browser-supplied person ID.
+- No dividend endpoint, GA endpoint, migration, seeder, production database, merge or deployment is included in A3.0.
+
+### Required A3.0 acceptance evidence
+
+1. Browser coverage for identity loading/linked/inactive/unlinked/error; holdings list/history; certificates; wallet no-wallet/ready; loans list/detail/not-found.
+2. Browser acceptance for proxy, candidacy and candidate cases, including ineligible and appeal-window states.
+3. Exact App SHA and exact paired API SHA in the same integration run; demonstrate own-record success and cross-account/cross-tenant denial for holdings, certificates, wallet, loans, proxy and candidate records.
+4. Amharic/English locale checks, keyboard-only operation, labelled controls, status/alert announcements and automated accessibility checks.
+5. Portal type-check/build and five-platform build outputs; only targeted jobs are to be run, with active runs inventoried first.
+
+This section supersedes stale 2026-11/early A1 notes for the above route and feature status. It is an implementation/contract audit, not production verification.
