@@ -675,12 +675,8 @@ function onToggleClick(): void {
     padding: 0;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
-    overflow-y: visible;
-    overscroll-behavior-inline: contain;
-    scrollbar-width: none;
+    overflow: visible;
   }
-  .app-header__actions::-webkit-scrollbar { display: none; }
   .app-header__actions :deep(button),
   .app-header__actions :deep(a) {
     flex: 0 0 2rem;
