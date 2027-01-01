@@ -88,6 +88,13 @@ jobs:
           extensions: bcmath, ctype, curl, dom, fileinfo, gd, intl, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip
           coverage: none
 
+      - name: Enable trigger creation on disposable MySQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
+          php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root"); $value = $pdo->query("SELECT @@GLOBAL.log_bin_trust_function_creators")->fetchColumn(); if ((int) $value !== 1) { fwrite(STDERR, "MySQL trigger-creator setting was not enabled\n"); exit(1); } echo "Disposable MySQL trigger-creator setting verified: 1\n";'
+
       - name: Prepare isolated API test environment
         working-directory: api-under-test
         shell: bash
