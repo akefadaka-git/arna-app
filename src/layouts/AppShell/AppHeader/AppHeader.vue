@@ -608,4 +608,136 @@ function onToggleClick(): void {
 @media(min-width:900px) { .app-header { padding-inline:var(--arna-shell-chrome-padding-inline-desktop); } }
 @media(prefers-reduced-motion:reduce) { .app-header,.app-header__actions :deep(.app-shell__communications-link) { scroll-behavior:auto; transition:none; transform:none; animation:none; } }
 @media(forced-colors:active) { .app-header { background:Canvas; color:CanvasText; border-block-start-color:Highlight; border-block-end-color:CanvasText; box-shadow:none; } .app-header__brand,.app-header__identity,.app-header__meta,.app-header__tagline,.app-header__nav,.app-header__calendar,.app-header__search { border-color:CanvasText; background:Canvas; color:CanvasText; } .app-header__brand :deep(.arna-brand__symbol-image) { border-color:Highlight; } .app-header__actions :deep(.app-shell__communications-link) { border-color:ButtonText; background:Canvas; color:LinkText; } }
+/* A3.6 responsive refinement: keep the four-by-three information architecture
+   while giving compact controls real space and preventing narrow-screen bleed. */
+.app-header__identity,
+.app-header__meta,
+.app-header__tagline,
+.app-header__calendar,
+.app-header__search,
+.app-header__nav {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.app-header__identity :deep(.app-shell__application-name) {
+  display: block;
+  max-width: 100%;
+  line-height: 1.25;
+}
+.app-header__meta :deep(.app-shell__company-name),
+.app-header__tagline :deep(.app-shell__motto) {
+  display: block;
+  max-width: 100%;
+  line-height: 1.45;
+}
+.app-header__actions :deep(button),
+.app-header__actions :deep(a) {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+.app-header__actions :deep(:focus-visible),
+.app-header__mobile-toggle :deep(:focus-visible) {
+  outline: 3px solid var(--arna-color-state-focus-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .app-header {
+    --arna-header-brand-column: 3.6rem;
+    --arna-header-actions-column: minmax(8rem, 42vw);
+    grid-template-rows: repeat(4, minmax(2.35rem, auto));
+    column-gap: var(--arna-space-1);
+    row-gap: var(--arna-space-1);
+    padding-inline: var(--arna-space-2);
+    padding-block: var(--arna-space-2);
+  }
+  .app-header__brand {
+    padding: var(--arna-space-1);
+    padding-block-start: 2.35rem;
+  }
+  .app-header__brand :deep(.arna-brand__symbol-image) {
+    width: 3.1rem;
+    max-width: 100%;
+    max-height: 3.1rem;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+  .app-header__mobile-toggle {
+    grid-area: brand;
+    z-index: 3;
+    align-self: start;
+    justify-self: start;
+    margin: 0;
+  }
+  .app-header__actions {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .app-header__actions::-webkit-scrollbar { display: none; }
+  .app-header__actions :deep(button),
+  .app-header__actions :deep(a) {
+    flex: 0 0 2rem;
+    width: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    padding-inline: 0;
+  }
+  .app-header__actions :deep(.app-shell__communications-link) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .app-header__identity,
+  .app-header__meta,
+  .app-header__tagline,
+  .app-header__nav,
+  .app-header__calendar,
+  .app-header__search {
+    padding-inline: var(--arna-space-1);
+  }
+  .app-header__identity { font-size: var(--arna-font-size-caption); }
+  .app-header__meta,
+  .app-header__calendar { font-size: .7rem; }
+  .app-header__calendar { justify-content: flex-end; }
+  .app-header__tagline { font-size: .7rem; letter-spacing: 0; }
+  .app-header__search { min-height: 2.5rem; }
+}
+@media (max-width: 359px) {
+  .app-header {
+    --arna-header-brand-column: 3.35rem;
+    --arna-header-actions-column: minmax(7.75rem, 43vw);
+    column-gap: 2px;
+  }
+  .app-header__brand :deep(.arna-brand__symbol-image) {
+    width: 2.85rem;
+    max-height: 2.85rem;
+  }
+  .app-header__actions :deep(button),
+  .app-header__actions :deep(a) {
+    flex-basis: 1.8rem;
+    width: 1.8rem;
+    min-width: 1.8rem;
+    min-height: 1.8rem;
+  }
+  .app-header__actions :deep(.app-shell__communications-link) {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-header,
+  .app-header :deep(*) {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 </style>
