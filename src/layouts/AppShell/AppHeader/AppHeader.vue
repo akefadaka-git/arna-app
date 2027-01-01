@@ -384,6 +384,7 @@ defineSlots<{
   brand?(): unknown;
   identity?(): unknown;
   meta?(): unknown;
+  calendar?(): unknown;
   tagline?(): unknown;
   nav?(): unknown;
   search?(): unknown;
@@ -530,6 +531,7 @@ function onToggleClick(): void {
     <div class="app-header__meta" data-testid="app-header-meta">
       <slot name="meta" />
     </div>
+    <div class="app-header__calendar" data-testid="app-header-calendar"><slot name="calendar" /></div>
 
     <div class="app-header__tagline" data-testid="app-header-tagline">
       <slot name="tagline" />
@@ -566,527 +568,48 @@ function onToggleClick(): void {
 </template>
 
 <style scoped>
-/* ============================================================================
-   Root <header>
-   ---------------------------------------------------------------------------
-   BASE LAYOUT: the shared shell-chrome padding, spacing and surface
-   treatment are established here. The NEXUS A3.2 grid below defines
-   the current four-row composition and responsive region placement.
-
-   MOBILE: brand and actions share the first row; company identity and
-   Addis Ababa date/time share the second; the motto and global search
-   occupy the third; route breadcrumbs occupy the fourth. The mobile
-   drawer remains the primary navigation surface.
-
-   DESKTOP: the toggle is hidden and the same four-row hierarchy is
-   retained, with the same identity, metadata, motto/search and
-   breadcrumb ordering.
-
-   The inline padding consumes --arna-shell-chrome-padding-inline-*,
-   the shared chrome rhythm used by AppFooter and SkipToContent. See
-   tokens.css v1.2.0 for the value provenance; the header widens by
-   one spacing step on desktop relative to its own pre-1.2.0 value as
-   part of that extraction.
-   ============================================================================ */
- .app-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--arna-space-2);
-  width: 100%;
-  min-height: var(--arna-shell-header-height);
-  height: auto;
-  padding-block: var(--arna-space-2);
-  padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
-  /*
-   * A single subtle rule separates the header from the content below.
-   * Matches the rule treatment used by MaintenanceBanner (Unit 11.3).
-   * The rule is drawn on the header, not as a border on the content,
-   * so a page whose content begins without a border still gets a
-   * clean transition under the header.
-   */
-  border-block-start: 3px solid var(--arna-color-gold);
-  border-block-end: 1px solid var(--arna-color-border-brand);
-  background-color: var(--arna-color-surface-raised);
-  color: var(--arna-color-text-primary);
-  font-family: inherit;
-}
-
-/* Desktop and up (900px+): the wider single-row chrome rhythm. */
-@media (min-width: 900px) {
-  .app-header__nav,
-  .app-header__actions {
-    order: 0;
-  }
-
-  .app-header__nav {
-    flex-basis: auto;
-  }
-
-  .app-header__actions {
-    flex: 0 0 auto;
-    min-width: auto;
-    max-width: none;
-    overflow: visible;
-    justify-content: flex-end;
-  }
-
-  .app-header {
-    flex-wrap: nowrap;
-    gap: var(--arna-space-4);
-    padding-block: var(--arna-space-3);
-    padding-inline: var(--arna-shell-chrome-padding-inline-tablet);
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Sticky variant
-   ---------------------------------------------------------------------------
-   Uses --arna-z-raised (10) — see the file header §"z-index
-   constraint". The value must remain at or below this token so the
-   SkipToContent link (--arna-z-sticky, 200) renders above the header
-   when focused. Raising it above --arna-z-sticky would put the header
-   above the skip link and hide the link from keyboard users, which is
-   a WCAG 2.4.1 concern.
-
-   The `position: sticky; top: 0` combination with a fixed height
-   makes the header occupy exactly its own height in the normal flow
-   and then remain pinned during scroll. The sibling <main> in
-   AppShell is unaffected — it flows underneath as if the header were
-   not sticky, which is the correct behaviour for a two-dimensional
-   scroll model.
-   --------------------------------------------------------------------------- */
-.app-header[data-sticky='true'] {
-  position: sticky;
-  top: 0;
-  z-index: var(--arna-z-raised);
-}
-
-/* ============================================================================
-   Regions
-   ============================================================================ */
-
-/* ---------------------------------------------------------------------------
-   Mobile toggle
-   ---------------------------------------------------------------------------
-   Visible on mobile, hidden on desktop. `display: none` at the
-   tablet-and-up breakpoint removes the button from the tab order —
-   the alternative (visibility: hidden) would keep it focusable and
-   produce a keyboard trap-like effect where Tab lands on an
-   invisible element.
-   --------------------------------------------------------------------------- */
-.app-header__mobile-toggle {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .app-header__mobile-toggle {
-    display: none;
-  }
-}
-
-/* ---------------------------------------------------------------------------
-   Brand region
-   ---------------------------------------------------------------------------
-   Left-anchored. `flex-shrink: 0` reserves the brand's intrinsic
-   width so a long nav or a wide actions cluster cannot squeeze it;
-   `min-width: 0` is retained as a defensive declaration in case a
-   future revision changes the shrink policy. At current ARNA brand
-   widths the region fits within the mobile budget without overflow;
-   the smoke test at 375px and 320px confirmed this.
-   --------------------------------------------------------------------------- */
-.app-header__brand {
-  display: flex;
-  align-items: center;
-  gap: var(--arna-space-2);
-  flex-shrink: 0;
-  min-width: 0;
-}
-
-/* ---------------------------------------------------------------------------
-   Nav region
-   ---------------------------------------------------------------------------
-   Center-anchored, this is the elastic region between the brand and
-   actions. On mobile it occupies a dedicated second row; at desktop
-   widths it grows into the space between the fixed brand and actions.
-   `min-width: 0` prevents a long unbreakable child from forcing the
-   entire header wider than the viewport. Inline overflow is scrollable
-   rather than clipped, so every breadcrumb/navigation item remains
-   reachable by touch, trackpad, mouse wheel and keyboard focus. The
-   scroll boundary prevents the nav content from painting over actions.
-   --------------------------------------------------------------------------- */
-.app-header__nav {
-  display: flex;
-  order: 4;
-  flex: 1 1 100%;
-  align-items: center;
-  gap: var(--arna-space-2);
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: var(--arna-space-2);
-  scrollbar-color: var(--arna-color-border-strong) transparent;
-  scrollbar-width: thin;
-}
-
-/* ---------------------------------------------------------------------------
-   Actions region
-   ---------------------------------------------------------------------------
-   MOBILE: a full-width wrapping action row beneath the brand row.
-   Overflow remains visible so profile and tenant dropdown panels are
-   never clipped; controls retain their intrinsic touch targets and
-   wrap into additional lines when needed.
-   DESKTOP AND UP (900px+): returns to its intrinsic width at the trailing edge.
-   --------------------------------------------------------------------------- */
-.app-header__actions {
-  display: flex;
-  order: 3;
-  align-items: center;
-  gap: var(--arna-space-2);
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  min-width: 0;
-  max-width: 100%;
-  overflow: visible;
-}
-
-/* ============================================================================
-   Reduced motion
-   ---------------------------------------------------------------------------
-   No animation is defined in this file. A defensive no-op block is
-   kept, matching the convention in AppFooter.vue, SkipToContent.vue,
-   and AppShell.vue, so a future revision that adds a transition has a
-   documented place to gate it on the user's motion preference.
-   ============================================================================ */
-@media (prefers-reduced-motion: reduce) {
-  .app-header {
-    /* no-op placeholder — see comment above */
-  }
-}
-/* ============================================================================
-   Windows High Contrast / forced-colors
-   ---------------------------------------------------------------------------
-   Retain a clear header boundary and legible text when brand tokens are
-   overridden by the user's operating-system contrast settings.
-   ============================================================================ */
-@media (forced-colors: active) {
-  .app-header {
-    color: CanvasText;
-    border-block-start-color: Highlight;
-    border-block-end-color: CanvasText;
-  }
-}
-
-
-/* NEXUS A3.4 — layered command header, mapped to the approved A–J layout. */
+/* NEXUS A3.5: four rows, three columns, one full-height corporate emblem. */
 .app-header {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
-  grid-template-areas:
-    "toggle brand actions"
-    "identity identity meta"
-    "tagline tagline tagline"
-    "nav nav nav"
-    "motif search search";
-  align-items: center;
-  column-gap: var(--arna-space-3);
-  row-gap: var(--arna-space-2);
-  min-height: 0;
-  padding-block: var(--arna-space-3);
-  padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
-  border-block-start: 2px solid var(--arna-color-gold);
-  border-block-end: 1px solid var(--arna-color-border-brand);
-  background:
-    linear-gradient(112deg, color-mix(in srgb, var(--arna-color-gold) 7%, transparent), transparent 34%),
-    var(--arna-color-surface-raised);
-  box-shadow: var(--arna-shadow-elevation-1);
+  --arna-header-brand-column: clamp(4.5rem, 10vw, 8.5rem);
+  --arna-header-actions-column: clamp(14rem, 25vw, 22rem);
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: var(--arna-header-brand-column) minmax(0,1fr) var(--arna-header-actions-column);
+  grid-template-rows: repeat(4,minmax(2.65rem,auto));
+  grid-template-areas: "brand identity actions" "brand meta calendar" "brand tagline search" "brand nav .";
+  align-items: center; column-gap: var(--arna-space-3); row-gap: var(--arna-space-1);
+  width:100%; min-width:0; padding:var(--arna-space-3) var(--arna-shell-chrome-padding-inline-tablet);
+  border-block-start:2px solid var(--arna-color-gold); border-block-end:1px solid var(--arna-color-border-brand);
+  background:radial-gradient(ellipse at 8% 50%,color-mix(in srgb,var(--arna-color-gold) 14%,transparent),transparent 40%),repeating-linear-gradient(135deg,transparent 0 18px,color-mix(in srgb,var(--arna-color-border-subtle) 20%,transparent) 19px 20px),linear-gradient(115deg,color-mix(in srgb,var(--arna-color-surface-raised) 94%,var(--arna-color-gold)),var(--arna-color-surface-raised) 60%);
+  color:var(--arna-color-text-primary); box-shadow:var(--arna-shadow-elevation-1);
 }
-.app-header__mobile-toggle { grid-area: toggle; }
-.app-header__brand {
-  grid-area: brand;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-}
-.app-header__identity {
-  grid-area: identity;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 2rem;
-  padding-inline-start: var(--arna-space-3);
-  border-inline-start: 2px solid var(--arna-color-gold);
-  color: var(--arna-color-text-brand);
-  font-size: var(--arna-font-size-body);
-  font-weight: var(--arna-font-weight-semibold);
-  letter-spacing: .01em;
-}
-.app-header__meta {
-  grid-area: meta;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  white-space: nowrap;
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-}
-.app-header__tagline {
-  grid-area: tagline;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 1.65rem;
-  padding-inline-start: var(--arna-space-3);
-  border-inline-start: 2px solid color-mix(in srgb, var(--arna-color-gold) 55%, transparent);
-  color: var(--arna-color-text-secondary);
-  font-size: var(--arna-font-size-caption);
-  letter-spacing: .025em;
-}
-.app-header__nav {
-  grid-area: nav;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  min-height: 2rem;
-  padding-inline-start: var(--arna-space-3);
-  border-inline-start: 2px solid var(--arna-color-border-subtle);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--arna-color-border-strong) transparent;
-}
-.app-header__search {
-  grid-area: search;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  min-height: 2.75rem;
-}
-.app-header__search :deep(.app-header-navigation) {
-  width: 100%;
-  min-width: 0;
-}
-.app-header__search :deep(.app-header-navigation__search-trigger) {
-  width: 100%;
-  justify-content: flex-start;
-}
-.app-header__motif {
-  grid-area: motif;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--arna-space-1);
-  align-self: stretch;
-  min-width: 2.5rem;
-  min-height: 2.75rem;
-  overflow: hidden;
-  pointer-events: none;
-}
-.app-header__motif span {
-  display: block;
-  width: 3px;
-  height: 1.65rem;
-  border-radius: var(--arna-radius-full);
-  background: var(--arna-color-gold);
-  transform: skew(-24deg);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--arna-color-gold) 24%, transparent);
-}
-.app-header__motif span:nth-child(2) {
-  height: 2rem;
-  background: var(--arna-color-text-brand);
-  opacity: .8;
-}
-.app-header__motif span:nth-child(3) {
-  height: 1.25rem;
-  background: var(--arna-color-border-strong);
-  opacity: .9;
-}
-.app-header__actions {
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--arna-space-2);
-  min-width: 0;
-  max-width: min(48vw, 38rem);
-  min-height: 2.75rem;
-  overflow: visible;
-}
-.app-header__actions :deep(a),
-.app-header__actions :deep(button) {
-  flex: 0 0 auto;
-}
-.app-header__brand :deep(.arna-brand__symbol-image) {
-  border: 2px solid var(--arna-color-gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--arna-color-gold) 13%, transparent), var(--arna-shadow-elevation-1);
-}
-.app-header__brand :deep(.arna-brand__application strong) {
-  letter-spacing: .09em;
-}
-.app-header__brand :deep(.arna-brand__application-name) {
-  font-size: var(--arna-font-size-caption);
-}
-.app-header__actions :deep(.app-shell__communications-link) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  flex: 0 0 auto;
-  border: 1px solid var(--arna-color-border-subtle);
-  border-radius: var(--arna-radius-lg);
-  background: color-mix(in srgb, var(--arna-color-surface-raised) 82%, var(--arna-color-gold));
-  color: var(--arna-color-text-brand);
-  text-decoration: none;
-  transition: border-color var(--arna-duration-fast) var(--arna-easing-standard),
-    background-color var(--arna-duration-fast) var(--arna-easing-standard),
-    transform var(--arna-duration-fast) var(--arna-easing-standard);
-}
-.app-header__actions :deep(.app-shell__communications-link:hover) {
-  border-color: var(--arna-color-gold);
-  background: var(--arna-color-surface-overlay);
-  transform: translateY(-1px);
-}
-.app-header__actions :deep(.app-shell__communications-link:focus-visible) {
-  outline: 2px solid var(--arna-color-state-focus-ring);
-  outline-offset: 2px;
-}
-@media (max-width: 899px) {
-  .app-header {
-    column-gap: var(--arna-space-2);
-    row-gap: var(--arna-space-2);
-    padding-block: var(--arna-space-2);
-  }
-  .app-header__identity { font-size: var(--arna-font-size-body-sm); }
-  .app-header__actions {
-    max-width: min(48vw, 22rem);
-    flex-wrap: wrap;
-    overflow: visible;
-  }
-}
-@media (max-width: 639px) {
-  .app-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "toggle brand brand"
-      "actions actions actions"
-      "identity identity meta"
-      "tagline tagline tagline"
-      "nav nav nav"
-      "motif search search";
-    padding-inline: var(--arna-shell-chrome-padding-inline-mobile);
-  }
-  .app-header__brand { max-width: 100%; }
-  .app-header__identity {
-    min-height: 1.65rem;
-    padding-inline-start: var(--arna-space-2);
-    font-size: var(--arna-font-size-caption);
-  }
-  .app-header__meta {
-    white-space: normal;
-    max-width: 38vw;
-    text-align: end;
-    font-size: 0.68rem;
-  }
-  .app-header__tagline {
-    min-height: 1.4rem;
-    padding-inline-start: var(--arna-space-2);
-    font-size: 0.68rem;
-    line-height: 1.3;
-  }
-  .app-header__nav {
-    min-height: 1.7rem;
-    padding-inline-start: var(--arna-space-2);
-  }
-  .app-header__search { min-height: 2.5rem; }
-  .app-header__motif { min-width: 2rem; min-height: 2.5rem; }
-  .app-header__motif span { height: 1.35rem; }
-  .app-header__motif span:nth-child(2) { height: 1.7rem; }
-  .app-header__actions {
-    width: 100%;
-    max-width: none;
-    min-height: 2.35rem;
-    gap: var(--arna-space-1);
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    overflow: visible;
-  }
-  .app-header__actions :deep(.app-shell__communications-link) {
-    width: 2rem;
-    height: 2rem;
-  }
-  .app-header__actions :deep(.user-menu__name) { display: none; }
-}
-@media (max-width: 359px) {
-  .app-header {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    column-gap: var(--arna-space-1);
-  }
-  .app-header__meta { font-size: .62rem; }
-  .app-header__actions { max-width: none; }
-}
-@media (min-width: 640px) {
-  .app-header__mobile-toggle { display: none; }
-  .app-header { padding-inline: var(--arna-shell-chrome-padding-inline-tablet); }
-}
-@media (min-width: 900px) {
-  .app-header {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, auto);
-    grid-template-areas:
-      "brand brand actions"
-      "identity identity meta"
-      "tagline tagline tagline"
-      "nav nav nav"
-      "motif search search";
-    column-gap: var(--arna-space-4);
-    row-gap: var(--arna-space-2);
-    padding-block: var(--arna-space-3);
-    padding-inline: var(--arna-shell-chrome-padding-inline-tablet);
-  }
-  .app-header__actions { max-width: none; flex-wrap: wrap; overflow: visible; }
-  .app-header__search { min-height: 2.85rem; }
-}
-@media (min-width: 1200px) {
-  .app-header {
-    padding-inline: var(--arna-shell-chrome-padding-inline-desktop);
-    row-gap: var(--arna-space-2);
-  }
-  .app-header__identity { min-height: 2.2rem; }
-  .app-header__tagline { min-height: 1.85rem; }
-  .app-header__actions { flex-wrap: nowrap; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app-header,
-  .app-header__actions :deep(.app-shell__communications-link) {
-    scroll-behavior: auto;
-    transition: none;
-    transform: none;
-  }
-}
-@media (forced-colors: active) {
-  .app-header {
-    background: Canvas;
-    color: CanvasText;
-    border-block-start-color: Highlight;
-    border-block-end-color: CanvasText;
-    box-shadow: none;
-  }
-  .app-header__identity,
-  .app-header__tagline { color: CanvasText; }
-  .app-header__motif span { background: Highlight; box-shadow: none; }
-  .app-header__actions :deep(.app-shell__communications-link) {
-    border-color: ButtonText;
-    background: Canvas;
-    color: LinkText;
-  }
-}
+.app-header::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(105deg,transparent 0 43%,color-mix(in srgb,var(--arna-color-white) 15%,transparent) 50%,transparent 57%); opacity:.4; }
+.app-header[data-sticky='true'] { position:sticky; top:0; z-index:var(--arna-z-raised); }
+.app-header__motif { display:none; }
+.app-header__brand { grid-area:brand; align-self:stretch; display:flex; align-items:center; justify-content:center; min-width:0; padding:var(--arna-space-2); border:1px solid color-mix(in srgb,var(--arna-color-gold) 65%,var(--arna-color-border-strong)); border-radius:var(--arna-radius-lg); background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--arna-color-white) 20%,transparent),transparent 48%),linear-gradient(145deg,var(--arna-color-surface-raised),var(--arna-color-surface-sunken)); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--arna-color-white) 55%,transparent),inset 0 -2px 5px color-mix(in srgb,var(--arna-color-basalt-text) 12%,transparent),0 3px 12px color-mix(in srgb,var(--arna-color-basalt-text) 13%,transparent); }
+.app-header__brand :deep(.arna-brand),.app-header__brand :deep(.arna-brand__symbol) { width:100%; height:100%; justify-content:center; }
+.app-header__brand :deep(.arna-brand__symbol-image) { width:min(100%,8rem); height:auto; max-height:100%; aspect-ratio:1; border:2px solid var(--arna-color-gold); border-radius:50%; object-fit:contain; background:var(--arna-color-white); box-shadow:0 0 0 3px color-mix(in srgb,var(--arna-color-gold) 17%,transparent),0 5px 16px color-mix(in srgb,var(--arna-color-basalt-text) 24%,transparent); }
+.app-header__identity,.app-header__meta,.app-header__tagline,.app-header__nav,.app-header__calendar,.app-header__search { display:flex; align-items:center; min-width:0; min-height:0; padding-inline:var(--arna-space-3); border-inline-start:2px solid color-mix(in srgb,var(--arna-color-gold) 52%,var(--arna-color-border-subtle)); border-radius:var(--arna-radius-sm); background:linear-gradient(90deg,color-mix(in srgb,var(--arna-color-surface-raised) 88%,transparent),color-mix(in srgb,var(--arna-color-surface-raised) 35%,transparent)); }
+.app-header__identity { grid-area:identity; container-type:inline-size; color:var(--arna-color-text-brand); font-size:var(--arna-font-size-body); font-weight:var(--arna-font-weight-bold); letter-spacing:.025em; }
+.app-header__identity :deep(.app-shell__application-name-full) { display:inline; }
+.app-header__identity :deep(.app-shell__application-name-short) { display:none; }
+@container (max-width:19rem) { .app-header__identity :deep(.app-shell__application-name-full) { display:none; } .app-header__identity :deep(.app-shell__application-name-short) { display:inline; } }
+.app-header__meta { grid-area:meta; color:var(--arna-color-text-secondary); font-size:var(--arna-font-size-caption); }
+.app-header__calendar { grid-area:calendar; justify-content:flex-end; color:var(--arna-color-text-secondary); font-size:var(--arna-font-size-caption); }
+.app-header__tagline { grid-area:tagline; color:var(--arna-color-text-secondary); font-size:var(--arna-font-size-caption); letter-spacing:.035em; }
+.app-header__nav { grid-area:nav; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:var(--arna-color-border-strong) transparent; }
+.app-header__search { grid-area:search; width:100%; }
+.app-header__search :deep(.app-header-navigation),.app-header__search :deep(.app-header-navigation__search-trigger) { width:100%; min-width:0; }
+.app-header__search :deep(.app-header-navigation__search-trigger) { justify-content:flex-start; }
+.app-header__actions { grid-area:actions; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--arna-space-1); min-width:0; max-width:100%; overflow:visible; }
+.app-header__actions :deep(a),.app-header__actions :deep(button) { flex:0 0 auto; }
+.app-header__actions :deep(.app-shell__communications-link) { display:inline-flex; align-items:center; justify-content:center; width:2.35rem; height:2.35rem; flex:0 0 auto; border:1px solid var(--arna-color-border-subtle); border-radius:var(--arna-radius-lg); background:color-mix(in srgb,var(--arna-color-surface-raised) 82%,var(--arna-color-gold)); color:var(--arna-color-text-brand); text-decoration:none; transition:border-color var(--arna-duration-fast) var(--arna-easing-standard),background-color var(--arna-duration-fast) var(--arna-easing-standard),transform var(--arna-duration-fast) var(--arna-easing-standard); }
+.app-header__actions :deep(.app-shell__communications-link:hover) { border-color:var(--arna-color-gold); background:var(--arna-color-surface-overlay); transform:translateY(-1px); }
+.app-header__actions :deep(.app-shell__communications-link:focus-visible) { outline:2px solid var(--arna-color-state-focus-ring); outline-offset:2px; }
+.app-header__mobile-toggle { display:none; }
+@media(max-width:899px) { .app-header { --arna-header-brand-column:clamp(4.1rem,11vw,6rem); --arna-header-actions-column:clamp(12.5rem,34vw,17rem); column-gap:var(--arna-space-2); padding-inline:var(--arna-shell-chrome-padding-inline-mobile); } .app-header__identity { font-size:var(--arna-font-size-body-sm); } }
+@media(max-width:639px) { .app-header { --arna-header-brand-column:4.25rem; --arna-header-actions-column:minmax(7.25rem,34vw); column-gap:var(--arna-space-2); padding-block:var(--arna-space-2); } .app-header__brand { padding:var(--arna-space-1); } .app-header__brand :deep(.arna-brand__symbol-image) { width:3.65rem; } .app-header__identity,.app-header__meta,.app-header__tagline,.app-header__nav,.app-header__calendar,.app-header__search { padding-inline:var(--arna-space-2); } .app-header__identity { font-size:var(--arna-font-size-caption); } .app-header__meta,.app-header__calendar { font-size:.68rem; } .app-header__calendar { justify-content:flex-end; } .app-header__actions { gap:2px; padding-inline-start:2rem; } .app-header__actions :deep(.app-shell__communications-link) { width:2rem; height:2rem; } .app-header__actions :deep(.user-menu__name) { display:none; } .app-header__mobile-toggle { grid-area:actions; z-index:2; display:flex; align-self:start; justify-self:start; margin-block-start:1px; } }
+@media(max-width:359px) { .app-header { --arna-header-brand-column:3.7rem; --arna-header-actions-column:minmax(6.75rem,34vw); column-gap:var(--arna-space-1); } .app-header__brand :deep(.arna-brand__symbol-image) { width:3.2rem; } .app-header__actions { padding-inline-start:1.8rem; } }
+@media(min-width:900px) { .app-header { padding-inline:var(--arna-shell-chrome-padding-inline-desktop); } }
+@media(prefers-reduced-motion:reduce) { .app-header,.app-header::before,.app-header__actions :deep(.app-shell__communications-link) { scroll-behavior:auto; transition:none; transform:none; animation:none; } }
+@media(forced-colors:active) { .app-header { background:Canvas; color:CanvasText; border-block-start-color:Highlight; border-block-end-color:CanvasText; box-shadow:none; } .app-header::before { display:none; } .app-header__brand,.app-header__identity,.app-header__meta,.app-header__tagline,.app-header__nav,.app-header__calendar,.app-header__search { border-color:CanvasText; background:Canvas; color:CanvasText; } .app-header__brand :deep(.arna-brand__symbol-image) { border-color:Highlight; } .app-header__actions :deep(.app-shell__communications-link) { border-color:ButtonText; background:Canvas; color:LinkText; } }
 </style>

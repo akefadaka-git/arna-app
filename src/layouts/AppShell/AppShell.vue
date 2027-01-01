@@ -43,7 +43,7 @@
             runtime behavior is unchanged.
 
  1.0.3  — brand slot fallback (CR-BRAND1):
-          · The `#brand` forwarding slot now renders <AranaBrand :locale="localeStore.locale" /> as
+          · The `#brand` forwarding slot now renders <AranaBrand :locale="localeStore.locale" mark-only /> as
             its fallback content when no consumer supplies the slot.
             Previously the region rendered empty for both current
             consumers (AuthenticatedLayout.vue v1.0.3, PortalLayout.vue
@@ -734,12 +734,19 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #identity>
+        <span class="app-shell__application-name" data-testid="app-header-application-name">
+          <span class="app-shell__application-name-full">{{ localeStore.locale === 'am' ? aranaBrandLabels.applicationNameAm : aranaBrandLabels.applicationNameEn }}</span>
+          <span class="app-shell__application-name-short" aria-hidden="true">{{ localeStore.locale === 'am' ? aranaBrandLabels.applicationShortNameAm : aranaBrandLabels.applicationShortNameEn }}</span>
+        </span>
+      </template>
+
+      <template #meta>
         <span class="app-shell__company-name" data-testid="app-header-company-name">
           {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
         </span>
       </template>
 
-      <template #meta>
+      <template #calendar>
         <div class="app-shell__clock" data-testid="app-header-addis-clock">
           <time :datetime="addisClockNow.toISOString()">{{ addisDateTime }}</time>
           <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ · ኢ.ካ.' : 'Addis Ababa · EAT · E.C.' }}</span>
