@@ -64,3 +64,9 @@ test('role and permission administration uses versioned API proposals and separa
   assert.match(page, /delegation rights/);
   assert.match(page, /is_system/);
 });
+
+
+test('global role assignment picker excludes tenant, application, and inactive roles', () => {
+  assert.match(page, /rolePage\.data\.filter\(\(role\) => role\.scope === 'platform' && role\.is_active && role\.tenant_id === null && role\.application_id === null\)/);
+  assert.match(page, /Only active platform-scoped roles are assignable here/);
+});
