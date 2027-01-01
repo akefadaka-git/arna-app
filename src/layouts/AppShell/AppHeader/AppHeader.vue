@@ -669,7 +669,7 @@ function onToggleClick(): void {
     margin: 0;
   }
   .app-header__actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: 2px;
     padding: 0;
