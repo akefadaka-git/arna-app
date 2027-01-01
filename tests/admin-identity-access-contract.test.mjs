@@ -59,7 +59,7 @@ test('role and permission administration uses versioned API proposals and separa
     'function refreshMatrixChanges',
   ]) assert.ok(page.includes(operation), operation);
   assert.match(page, /different authorized administrator must approve/);
-  assert.match(page, /proposer cannot approve their own proposal/);
+  assert.match(page, /proposer cannot approve their own change/);
   assert.match(page, /protected canonical role/);
   assert.match(page, /delegation rights/);
   assert.match(page, /is_system/);
