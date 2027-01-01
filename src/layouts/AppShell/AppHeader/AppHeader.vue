@@ -721,7 +721,7 @@ function onToggleClick(): void {
 @media (max-width: 359px) {
   .app-header {
     --arna-header-brand-column: 3.35rem;
-    --arna-header-actions-column: minmax(7.75rem, 43vw);
+    --arna-header-actions-column: minmax(8rem, 42vw);
     column-gap: 2px;
   }
   .app-header__brand :deep(.arna-brand),
@@ -769,7 +769,7 @@ function onToggleClick(): void {
 @media (max-width: 639px) {
   .app-header {
     --arna-header-brand-column: 3.4rem;
-    --arna-header-actions-column: minmax(7.25rem, 34vw);
+    --arna-header-actions-column: minmax(8.5rem, 38vw);
     grid-template-rows: repeat(5, minmax(2.25rem, auto));
     grid-template-areas:
       "brand identity actions"
