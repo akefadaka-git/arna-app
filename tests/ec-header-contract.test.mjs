@@ -4,13 +4,32 @@ import { readFileSync } from 'node:fs';
 
 const shell = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
 
-test('shared header formats its date with the Ethiopian calendar in Addis Ababa', () => {
+test('header month names follow the selected UI language while retaining the E.C. calendar', () => {
   assert.match(shell, /calendar:\s*'ethiopic'/);
-  assert.match(shell, /timeZone:\s*'Africa\/Addis_Ababa'/);
+  assert.match(shell, /timeZone:\s*'Africa\\/Addis_Ababa'/);
   assert.match(shell, /am-ET-u-ca-ethiopic/);
   assert.match(shell, /en-ET-u-ca-ethiopic/);
-  assert.match(shell, /hourCycle:\s*'h23'/);
-  assert.match(shell, /EAT\s*·\s*E\.C\./);
+  assert.match(shell, /dateStyle:\s*'medium'/);
+  assert.doesNotMatch(shell, /Addis Ababa|አዲስ አበባ|EAT\s*·\s*E\.C\./);
+  assert.match(shell, /localeStore\.locale === 'am' \? 'am-ET' : 'en-ET'/);
+});
+
+test('Amharic header time uses the Ethiopian 1-to-12 clock convention', () => {
+  assert.match(shell, /headerClockNow\.value\.getTime\(\) - 6 \* 60 \* 60 \* 1000/);
+  assert.match(shell, /hourCycle:\s*localeStore\.locale === 'am' \? 'h12' : 'h23'/);
+  const formatter = new Intl.DateTimeFormat('am-ET', {
+    timeZone: 'Africa/Addis_Ababa', hour: 'numeric', minute: '2-digit', hourCycle: 'h12',
+  });
+  const hour = Number(formatter.formatToParts(new Date('2027-01-01T06:00:00.000Z')).find((part) => part.type === 'hour')?.value);
+  assert.ok(hour >= 1 && hour <= 12);
+});
+
+test('the profile trigger remains visible as an avatar-and-chevron control in the header', () => {
+  assert.match(shell, /<UserMenu[\s\S]*?:compact="true"[\s\S]*?@select="onUserMenuSelect"/);
+  const userMenu = readFileSync('src/layouts/AppShell/UserMenu/UserMenu.vue', 'utf8');
+  assert.match(userMenu, /data-testid="user-menu-trigger"/);
+  assert.match(userMenu, /<BaseAvatar[\s\S]*?size="sm"/);
+  assert.match(userMenu, /name="chevron-down"/);
 });
 
 test('the sidebar does not render a second date or CalendarContext', () => {
@@ -21,22 +40,22 @@ test('the sidebar does not render a second date or CalendarContext', () => {
 
 test('the header clock refreshes after background-tab suspension and is cleaned up', () => {
   assert.match(shell, /setInterval\([\s\S]*?30_000\)/);
-  assert.match(shell, /document\.addEventListener\('visibilitychange', refreshAddisClockOnVisibility\)/);
-  assert.match(shell, /document\.removeEventListener\('visibilitychange', refreshAddisClockOnVisibility\)/);
+  assert.match(shell, /document\.addEventListener\('visibilitychange', refreshHeaderClockOnVisibility\)/);
+  assert.match(shell, /document\.removeEventListener\('visibilitychange', refreshHeaderClockOnVisibility\)/);
 });
 
-test('the runtime Intl implementation resolves the requested E.C. calendar and timezone', () => {
-  const formatter = new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
-    calendar: 'ethiopic',
-    timeZone: 'Africa/Addis_Ababa',
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    hourCycle: 'h23',
+test('Intl provides English and Amharic month names for the same E.C. date', () => {
+  const instant = new Date('2026-12-19T18:22:00.000Z');
+  const english = new Intl.DateTimeFormat('en-ET-u-ca-ethiopic', {
+    calendar: 'ethiopic', timeZone: 'Africa/Addis_Ababa', dateStyle: 'medium',
   });
-  const options = formatter.resolvedOptions();
-  assert.equal(options.calendar, 'ethiopic');
-  assert.equal(options.timeZone, 'Africa/Addis_Ababa');
-  assert.match(formatter.format(new Date('2026-12-19T18:22:00.000Z')), /\d/);
+  const amharic = new Intl.DateTimeFormat('am-ET-u-ca-ethiopic', {
+    calendar: 'ethiopic', timeZone: 'Africa/Addis_Ababa', dateStyle: 'medium',
+  });
+  assert.equal(english.resolvedOptions().calendar, 'ethiopic');
+  assert.equal(amharic.resolvedOptions().calendar, 'ethiopic');
+  assert.match(english.format(instant), /[A-Za-z]/);
+  assert.match(amharic.format(instant), /[\u1200-\u137F]/);
 });
 
 const header = readFileSync('src/layouts/AppShell/AppHeader/AppHeader.vue', 'utf8');
