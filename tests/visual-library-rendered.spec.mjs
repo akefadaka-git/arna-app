@@ -19,6 +19,9 @@ const themes = ['light', 'dark'];
 test.describe('ARNA visual library rendered review', () => {
   test('renders the visual system across viewport, locale and theme matrix', async ({ page }) => {
     test.setTimeout(120_000);
+    const browserErrors: string[] = [];
+    page.on('pageerror', (error) => browserErrors.push('PAGEERROR: ' + error.stack));
+    page.on('console', (message) => { if (message.type() === 'error') browserErrors.push('CONSOLE: ' + message.text()); });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const viewport of viewports) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
@@ -29,7 +32,11 @@ test.describe('ARNA visual library rendered review', () => {
           await page.getByRole('button', { name: theme === 'light' ? 'Light' : 'Dark' }).click();
           await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
           await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-          await expect(page.getByTestId('visual-library-showcase')).toBeVisible();
+          const showcase = page.getByTestId('visual-library-showcase');
+          if (!(await showcase.isVisible().catch(() => false))) {
+            console.log('VISUAL_LIBRARY_BROWSER_ERRORS ' + JSON.stringify(browserErrors));
+          }
+          await expect(showcase).toBeVisible();
           await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
 
           for (const variant of ['flat', 'raised', 'glass', 'split', 'tilt', 'isometric', 'floating', 'stacked']) {
