@@ -44,10 +44,13 @@ const brand = readFileSync('src/layouts/AppShell/AranaBrand/AranaBrand.vue', 'ut
 const search = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
 const messages = readFileSync('src/core/localization/messages.ts', 'utf8');
 
-test('the header follows the five-band A–J composition with a separate command-search row', () => {
-  assert.match(header, /grid-template-areas:[\s\S]*"toggle brand actions"[\s\S]*"identity identity meta"[\s\S]*"tagline tagline tagline"[\s\S]*"nav nav nav"[\s\S]*"motif search search"/);
+test('the header follows the four-row, three-column ARNA composition', () => {
+  assert.match(header, /grid-template-columns:\s*var\(--arna-header-brand-column\)\s+minmax\(0,1fr\)\s+var\(--arna-header-actions-column\)/);
+  assert.match(header, /grid-template-rows:\s*repeat\(4,/);
+  assert.match(header, /grid-template-areas:\s*"brand identity actions"\s*"brand meta calendar"\s*"brand tagline search"\s*"brand nav \."/);
+  assert.match(header, /<slot name="calendar" \/>/);
   assert.match(header, /<slot name="search" \/>/);
-  assert.match(header, /data-testid="app-header-motif"/);
+  assert.doesNotMatch(header, /data-testid="app-header-motif"/);
   assert.match(shell, /<template #tagline>[\s\S]*app-shell__motto/);
   assert.match(shell, /<template #search>[\s\S]*mode="search"/);
   assert.match(shell, /<template #nav>[\s\S]*mode="breadcrumbs"/);

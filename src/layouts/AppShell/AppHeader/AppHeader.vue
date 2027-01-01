@@ -468,9 +468,6 @@ function onToggleClick(): void {
     :data-sticky="sticky ? 'true' : undefined"
     data-testid="app-header-root"
   >
-    <span class="app-header__motif" aria-hidden="true" data-testid="app-header-motif">
-      <span></span><span></span><span></span>
-    </span>
     <!-- ============================================================
          Mobile menu toggle
 
@@ -584,7 +581,6 @@ function onToggleClick(): void {
 }
 .app-header::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:linear-gradient(105deg,transparent 0 43%,color-mix(in srgb,var(--arna-color-white) 15%,transparent) 50%,transparent 57%); opacity:.4; }
 .app-header[data-sticky='true'] { position:sticky; top:0; z-index:var(--arna-z-raised); }
-.app-header__motif { display:none; }
 .app-header__brand { grid-area:brand; align-self:stretch; display:flex; align-items:center; justify-content:center; min-width:0; padding:var(--arna-space-2); border:1px solid color-mix(in srgb,var(--arna-color-gold) 65%,var(--arna-color-border-strong)); border-radius:var(--arna-radius-lg); background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--arna-color-white) 20%,transparent),transparent 48%),linear-gradient(145deg,var(--arna-color-surface-raised),var(--arna-color-surface-sunken)); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--arna-color-white) 55%,transparent),inset 0 -2px 5px color-mix(in srgb,var(--arna-color-basalt-text) 12%,transparent),0 3px 12px color-mix(in srgb,var(--arna-color-basalt-text) 13%,transparent); }
 .app-header__brand :deep(.arna-brand),.app-header__brand :deep(.arna-brand__symbol) { width:100%; height:100%; justify-content:center; }
 .app-header__brand :deep(.arna-brand__symbol-image) { width:min(100%,8rem); height:auto; max-height:100%; aspect-ratio:1; border:2px solid var(--arna-color-gold); border-radius:50%; object-fit:contain; background:var(--arna-color-white); box-shadow:0 0 0 3px color-mix(in srgb,var(--arna-color-gold) 17%,transparent),0 5px 16px color-mix(in srgb,var(--arna-color-basalt-text) 24%,transparent); }
@@ -597,7 +593,7 @@ function onToggleClick(): void {
 .app-header__calendar { grid-area:calendar; justify-content:flex-end; color:var(--arna-color-text-secondary); font-size:var(--arna-font-size-caption); }
 .app-header__tagline { grid-area:tagline; color:var(--arna-color-text-secondary); font-size:var(--arna-font-size-caption); letter-spacing:.035em; }
 .app-header__nav { grid-area:nav; overflow-x:auto; overflow-y:hidden; overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:var(--arna-color-border-strong) transparent; }
-.app-header__search { grid-area:search; width:100%; }
+.app-header__search { grid-area:search; width:100%; min-height: 2.75rem; }
 .app-header__search :deep(.app-header-navigation),.app-header__search :deep(.app-header-navigation__search-trigger) { width:100%; min-width:0; }
 .app-header__search :deep(.app-header-navigation__search-trigger) { justify-content:flex-start; }
 .app-header__actions { grid-area:actions; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--arna-space-1); min-width:0; max-width:100%; overflow:visible; }

@@ -29,8 +29,10 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
     await expect(page.getByTestId('app-shell-root')).toBeVisible();
     const brand = page.getByTestId('arna-brand-root');
     const symbol = page.getByTestId('arna-brand-symbol');
+    const applicationName = page.getByTestId('app-header-application-name');
     const search = page.getByTestId('app-header-search-trigger');
     await expect(brand).toBeVisible();
+    await expect(applicationName).toBeVisible();
     await expect(search).toBeVisible();
     await expect(symbol).toBeVisible();
 
@@ -44,12 +46,15 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
           return { left: box.left, right: box.right, top: box.top, bottom: box.bottom };
         };
         const brandElement = document.querySelector('[data-testid="arna-brand-root"]');
-        const brandLabel = document.querySelector('[data-testid="arna-brand-application"]');
+        const applicationName = document.querySelector('[data-testid="app-header-application-name"]');
+        const fullName = applicationName.querySelector('.app-shell__application-name-full');
+        const shortName = applicationName.querySelector('.app-shell__application-name-short');
+        const headerElement = document.querySelector('[data-testid="app-header-root"]');
+        const headerStyle = getComputedStyle(headerElement);
+        const brandGridStyle = getComputedStyle(document.querySelector('.app-header__brand'));
         const actions = document.querySelector('.app-header__actions');
         const actionCluster = document.querySelector('.app-shell__header-action-cluster');
-        const range = document.createRange();
-        range.selectNodeContents(brandLabel);
-        const labelRect = range.getBoundingClientRect();
+        const applicationRect = applicationName.getBoundingClientRect();
         const brandRect = brandElement.getBoundingClientRect();
         const actionStyle = getComputedStyle(actions);
         const clusterStyle = getComputedStyle(actionCluster);
@@ -57,7 +62,10 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
           viewport: document.documentElement.clientWidth,
           document: document.documentElement.scrollWidth,
           brand: rect('[data-testid="arna-brand-root"]'),
-          brandLabel: { left: labelRect.left, right: labelRect.right, width: labelRect.width, text: brandLabel.textContent.trim() },
+          applicationName: { left: applicationRect.left, right: applicationRect.right, width: applicationRect.width, fullVisible: getComputedStyle(fullName).display !== 'none', shortVisible: getComputedStyle(shortName).display !== 'none' },
+          headerRows: headerStyle.gridTemplateRows.trim().split(/\s+/).length,
+          headerColumns: headerStyle.gridTemplateColumns.trim().split(/\s+/).length,
+          brandGrid: { rowStart: brandGridStyle.gridRowStart, rowEnd: brandGridStyle.gridRowEnd },
           brandClip: { left: brandRect.left, right: brandRect.right },
           symbol: rect('[data-testid="arna-brand-symbol"]'),
           actions: {
@@ -75,12 +83,16 @@ test('AppHeader brand, action rail and search remain usable at phone, tablet and
         };
       });
       await expect(brand).toBeVisible();
+      await expect(applicationName).toBeVisible();
       await expect(search).toBeVisible();
       await expect(symbol).toBeVisible();
       expect(geometry.document, locale + ' horizontal page overflow at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
-      expect(geometry.brandLabel.width, locale + ' brand label missing at ' + viewport.width + 'px').toBeGreaterThan(0);
-      expect(geometry.brandLabel.left, locale + ' brand label clipped at its start: ' + JSON.stringify(geometry)).toBeGreaterThanOrEqual(geometry.brandClip.left - 1);
-      expect(geometry.brandLabel.right, locale + ' brand label clipped at its end: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
+      expect(geometry.headerRows, 'header must retain four rows at ' + viewport.width + 'px').toBe(4);
+      expect(geometry.headerColumns, 'header must retain three columns at ' + viewport.width + 'px').toBe(3);
+      expect(geometry.applicationName.width, locale + ' application name missing at ' + viewport.width + 'px').toBeGreaterThan(0);
+      expect(geometry.applicationName.fullVisible !== geometry.applicationName.shortVisible, locale + ' must show exactly one application-name form at ' + viewport.width + 'px').toBe(true);
+      expect(geometry.brandGrid.rowStart, 'emblem must start in row one').toBe('brand-start');
+      expect(geometry.brandGrid.rowEnd, 'emblem must span through row four').toBe('brand-end');
       expect(geometry.symbol.right, locale + ' emblem clipped at ' + viewport.width + 'px: ' + JSON.stringify(geometry)).toBeLessThanOrEqual(geometry.brandClip.right + 1);
       expect(geometry.actions.left, locale + ' action rail starts outside viewport at ' + viewport.width + 'px').toBeGreaterThanOrEqual(-1);
       expect(geometry.actions.right, locale + ' action rail ends outside viewport at ' + viewport.width + 'px').toBeLessThanOrEqual(geometry.viewport + 1);
