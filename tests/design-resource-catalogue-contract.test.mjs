@@ -27,7 +27,7 @@ test('resource catalogue distinguishes shipped resources from planned capabiliti
     assert.ok(catalogue.includes("category: '" + category + "'"), 'missing resource category ' + category);
   }
   assert.match(catalogue, /27,463 base icons plus 684 aliases/);
-  assert.match(catalogue, /status: 'planned'.*Geographic maps/s);
+  assert.match(catalogue, /title: 'Geographic maps and data layers'.*status: 'planned'/s);
   assert.match(catalogue, /target is not represented as already met/);
   assert.match(catalogue, /localFirst: true/);
 });
@@ -41,4 +41,14 @@ test('visual catalogue preserves the existing chart, image and reduced-motion co
   assert.match(image, /alt:\s*string/);
   assert.match(image, /loading="lazy"/);
   assert.match(motion, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('shared resource explorer exposes bilingual searchable resources and component counts', () => {
+  const explorer = source('src/components/visual/DesignResourceExplorer.vue');
+  assert.match(explorer, /componentCatalogueCounts\.available/);
+  assert.match(explorer, /designResources/);
+  assert.match(explorer, /type="search"/);
+  assert.match(explorer, /aria-pressed/);
+  assert.match(explorer, /Shared design resource library/);
+  assert.match(explorer, /የጋራ የዲዛይን ሀብት ቤተ-መጽሐፍት/);
 });

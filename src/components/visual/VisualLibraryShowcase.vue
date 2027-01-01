@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 import AbstractBackdrop from './AbstractBackdrop.vue';
 import ChartPanel from './ChartPanel.vue';
+import DesignResourceExplorer from './DesignResourceExplorer.vue';
 import ImageFrame from './ImageFrame.vue';
 import MetricWidget from './MetricWidget.vue';
 import MotionReveal from './MotionReveal.vue';
@@ -165,6 +166,7 @@ const sampleData = computed(() => [
           </p>
         </VisualPanel>
       </section>
+      <DesignResourceExplorer />
     </MotionReveal>
   </section>
 </template>

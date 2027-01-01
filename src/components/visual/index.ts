@@ -8,3 +8,4 @@ export { default as TextEffect } from './TextEffect.vue';
 export { default as MotionReveal } from './MotionReveal.vue';
 export { default as VisualPanel } from './VisualPanel.vue';
 export { default as VisualLibraryShowcase } from './VisualLibraryShowcase.vue';
+export { default as DesignResourceExplorer } from './DesignResourceExplorer.vue';

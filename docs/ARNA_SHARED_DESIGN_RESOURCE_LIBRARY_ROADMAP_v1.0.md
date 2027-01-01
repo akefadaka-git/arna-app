@@ -45,6 +45,7 @@ The current source already includes:
 
 - Added a lazy-loading component catalogue that discovers actual checked-in Vue sources under primitives, composites, patterns and visual.
 - Added a typed resource catalogue with explicit available/partial/planned status.
+- Added a bilingual searchable resource explorer, embedded in the existing visual-library showcase, with category filters and a live count of actual source components versus the 1,000-component target.
 - Added contract tests preventing the 1,000-component target or planned resource categories from being misrepresented as complete.
 
 ## Completion policy
