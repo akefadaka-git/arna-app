@@ -1,6 +1,6 @@
 {
   "api_repository": "akefadaka-git/arna-api",
-  "api_ref": "feat/complete-role-platform-permission-matrix-20261231",
-  "api_sha": "46f3cf784cff6b1f1b2f6241103d27ffc10a6bbd",
+  "api_ref": "9d4e3da2c5381a325be52ba137e2a1b649dc1fea",
+  "api_sha": "9d4e3da2c5381a325be52ba137e2a1b649dc1fea",
   "matrix_document": "docs/security/ARNA-USER-ROLE-PERMISSION-ACCESS-PLATFORM-MATRIX.md"
 }

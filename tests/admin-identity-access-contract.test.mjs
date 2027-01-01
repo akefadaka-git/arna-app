@@ -14,16 +14,16 @@ const requiredPermissions = [
 ];
 
 test('Admin identity and access route is guarded by the canonical read permissions', () => {
-  assert.match(routes, /path: 'admin\\/identity-access'/);
+  assert.ok(routes.includes("path: 'admin/identity-access'"));
   assert.match(routes, /name: 'admin-identity-access'/);
-  assert.match(routes, /AdminIdentityAccessRoute\\.vue/);
+  assert.ok(routes.includes('AdminIdentityAccessRoute.vue'));
   for (const permission of requiredPermissions) assert.ok(routes.includes(permission), permission);
   assert.match(routes, /permissionMode: 'any'/);
 });
 
 test('Admin navigation mirrors the route permission set', () => {
   assert.match(navigation, /id: 'identity-access-center'/);
-  assert.match(navigation, /to: '\\/admin\\/identity-access'/);
+  assert.ok(navigation.includes("to: '/admin/identity-access'"));
   for (const permission of requiredPermissions) assert.ok(navigation.includes(permission), permission);
 });
 
@@ -34,9 +34,9 @@ test('the workspace reads the platform directories and role-assignment data from
     '/api/admin/platform/roles',
     '/api/admin/platform/permissions',
   ]) assert.ok(page.includes(endpoint), endpoint);
-  assert.match(page, /api\\.get</);
-  assert.match(page, /api\\.post\\(/);
-  assert.match(page, /api\\.patch\\(/);
+  assert.ok(page.includes('api.get<'));
+  assert.ok(page.includes('api.post('));
+  assert.ok(page.includes('api.patch('));
   assert.match(page, /function assignRoleToUser/);
   assert.match(page, /function revokeRoleFromUser/);
   assert.doesNotMatch(page, /READ ONLY/);
