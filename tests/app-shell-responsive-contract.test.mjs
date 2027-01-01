@@ -96,13 +96,13 @@ test('authenticated header uses the five-band A–J hierarchy and preserves acco
   assert.match(header, /forced-colors:\s*active/);
 
   assert.match(shellLayout, /Africa\/Addis_Ababa/);
-  assert.match(shellLayout, /data-testid="app-header-addis-clock"/);
+  assert.match(shellLayout, /data-testid="app-header-local-clock"/);
   assert.match(shellLayout, /<template #meta>/);
   assert.match(shellLayout, /<template #tagline>/);
   assert.match(shellLayout, /<template #search>/);
   assert.match(shellLayout, /<template #nav>/);
   assert.match(shellLayout, /mode="search"/);
-  assert.match(shellLayout, /:compact="false"/);
+  assert.match(shellLayout, /:compact="true"/);
   assert.match(shellLayout, /app-shell__header-tooltip--tenant/);
   assert.match(shellLayout, /app-shell__header-tooltip--account/);
   assert.ok(shellLayout.includes('.app-shell__header-tooltip--tenant::after'));
