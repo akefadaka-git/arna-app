@@ -1234,4 +1234,16 @@ function onMaintenanceDismiss(): void {
   }
 }
 
+
+@media (max-width: 639px) {
+  .app-shell__header-tooltip::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    transform: translateY(-2px);
+  }
+  .app-shell__header-tooltip:hover::after,
+  .app-shell__header-tooltip:focus-within::after {
+    transform: translateY(0);
+  }
+}
 </style>
