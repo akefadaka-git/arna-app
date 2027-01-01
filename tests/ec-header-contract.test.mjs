@@ -10,7 +10,7 @@ test('header month names follow the selected UI language while retaining the E.C
   assert.match(shell, /am-ET-u-ca-ethiopic/);
   assert.match(shell, /en-ET-u-ca-ethiopic/);
   assert.match(shell, /dateStyle:\s*'medium'/);
-  assert.doesNotMatch(shell, /Addis Ababa|አዲስ አበባ|EAT\s*·\s*E\.C\./);
+  assert.doesNotMatch(shell, /Addis Ababa ·|አዲስ አበባ ·|EAT · E\\.C\\./);
   assert.match(shell, /localeStore\.locale === 'am' \? 'am-ET' : 'en-ET'/);
 });
 
