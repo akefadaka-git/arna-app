@@ -190,7 +190,7 @@ async function load(): Promise<void> {
     rows.value = result.data;
     if (activeTab.value === 'users') {
       const rolePage = await api.get<DirectoryPage<RoleRow>>('/api/admin/platform/roles', { params: { per_page: 100, page: 1 } });
-      assignmentRoles.value = rolePage.data;
+      assignmentRoles.value = rolePage.data.filter((role) => role.scope === 'platform' && role.is_active && role.tenant_id === null && role.application_id === null);
     }
     page.value = result.current_page;
     lastPage.value = result.last_page;
@@ -545,6 +545,7 @@ onMounted(() => { void load(); });
         </table>
       </div>
 
+      <p v-if="activeTab === 'users'" class="directory-note">Only active platform-scoped roles are assignable here. Tenant- and application-scoped roles must be assigned through their own scoped authorization workflows.</p>
       <label v-if="activeTab === 'users'" class="approval-reason">
         <span>Reason for user role assignment or removal (minimum 8 characters)</span>
         <input v-model="userRoleReason" minlength="8" maxlength="1000" />
