@@ -192,10 +192,16 @@ interface Props {
    * Consumer-supplied, translated labels. Required.
    */
   labels: NotificationsBellLabels;
+  /** Whether the controlled notification dialog is open. */
+  expanded?: boolean;
+  /** ID of the controlled notification dialog. */
+  controls?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
+  expanded: false,
+  controls: undefined,
 });
 
 const emit = defineEmits<{
@@ -334,6 +340,7 @@ function onClick(): void {
       :aria-label="triggerAriaLabel"
       aria-disabled="true"
       data-disabled="true"
+      id="notifications-bell-trigger"
       data-testid="notifications-bell-trigger"
       @click="onClick"
     >
@@ -353,6 +360,10 @@ function onClick(): void {
     size="md"
     icon-only
     :aria-label="triggerAriaLabel"
+    aria-haspopup="dialog"
+    :aria-expanded="expanded"
+    :aria-controls="expanded ? controls : undefined"
+    id="notifications-bell-trigger"
     data-testid="notifications-bell-trigger"
     @click="onClick"
   >

@@ -237,3 +237,36 @@ test('AppShell mobile drawer preserves modal, dismissal, route and scroll-lock l
   assert.match(drawer, /:aria-label="labels\.dialogAriaLabel"/);
   assert.match(drawer, /data-testid="app-mobile-drawer-close"/);
 });
+
+test('global search shortcut ignores editable targets and IME composition', () => {
+  const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+  assert.match(navigation, /event\.isComposing\s*\|\|\s*isEditableTarget/);
+  assert.match(navigation, /target\.isContentEditable/);
+  assert.match(navigation, /target\.closest\('\[contenteditable="true"\], input, textarea, select'\)/);
+  assert.match(navigation, /!event\.shiftKey/);
+  assert.match(navigation, /!event\.altKey/);
+});
+
+test('global search trigger exposes a stable expanded state and dialog relationship', () => {
+  const navigation = readFileSync('src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue', 'utf8');
+  assert.match(navigation, /id="app-header-search-trigger"/);
+  assert.match(navigation, /:aria-expanded="isSearchOpen"/);
+  assert.match(navigation, /aria-controls="app-header-search-dialog"/);
+  assert.match(navigation, /<dialog[\s\S]*id="app-header-search-dialog"/);
+});
+
+
+test('notification bell exposes its controlled dialog state and stable relationship', () => {
+  const bell = readFileSync('src/layouts/AppShell/NotificationsBell/NotificationsBell.vue', 'utf8');
+  const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
+  const shellLayout = readFileSync('src/layouts/AppShell/AppShell.vue', 'utf8');
+  assert.match(bell, /expanded\?: boolean/);
+  assert.match(bell, /controls\?: string/);
+  assert.match(bell, /aria-haspopup="dialog"/);
+  assert.match(bell, /:aria-expanded="expanded"/);
+  assert.match(bell, /:aria-controls="expanded \? controls : undefined"/);
+  assert.match(bell, /id="notifications-bell-trigger"/);
+  assert.match(center, /id="notification-center"/);
+  assert.match(shellLayout, /:expanded="isNotificationsOpen"/);
+  assert.match(shellLayout, /:controls="'notification-center'"/);
+});
