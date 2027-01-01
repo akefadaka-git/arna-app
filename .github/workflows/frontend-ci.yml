@@ -77,6 +77,8 @@ jobs:
         run: npm run test:design-system-theme-contract
       - name: Verify visual, media and motion library contracts
         run: npm run test:visual-library-contract
+      - name: Verify shared design resource catalogue contracts
+        run: npm run test:design-resource-catalogue
       - name: Verify 2D/3D visual panels and workspace integration
         run: npm run test:visual-panel-integration-contract
       - name: Verify A4 high-risk component API and lifecycle contracts
