@@ -578,34 +578,44 @@ const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => 
   if (launcherError.value) return 'error';
   return launcherStore.hasFetched ? 'ready' : 'loading';
 });
-const addisClockNow = ref(new Date());
-let addisClockTimer: ReturnType<typeof setInterval> | undefined;
-const addisDateTime = computed(() => new Intl.DateTimeFormat(
+const headerClockNow = ref(new Date());
+let headerClockTimer: ReturnType<typeof setInterval> | undefined;
+const headerCalendarDate = computed(() => new Intl.DateTimeFormat(
   localeStore.locale === 'am' ? 'am-ET-u-ca-ethiopic' : 'en-ET-u-ca-ethiopic',
   {
     calendar: 'ethiopic',
     timeZone: 'Africa/Addis_Ababa',
     dateStyle: 'medium',
-    timeStyle: 'short',
-    hourCycle: 'h23',
   },
-).format(addisClockNow.value));
+).format(headerClockNow.value));
+const headerClockTime = computed(() => {
+  // Amharic uses the Ethiopian clock convention: 06:00 international time is 12:00 local time.
+  const displayInstant = localeStore.locale === 'am'
+    ? new Date(headerClockNow.value.getTime() - 6 * 60 * 60 * 1000)
+    : headerClockNow.value;
+  return new Intl.DateTimeFormat(localeStore.locale === 'am' ? 'am-ET' : 'en-ET', {
+    timeZone: 'Africa/Addis_Ababa',
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: localeStore.locale === 'am' ? 'h12' : 'h23',
+  }).format(displayInstant);
+});
 
-function refreshAddisClockOnVisibility(): void {
-  if (document.visibilityState === 'visible') addisClockNow.value = new Date();
+function refreshHeaderClockOnVisibility(): void {
+  if (document.visibilityState === 'visible') headerClockNow.value = new Date();
 }
 
 onMounted(() => {
   void ensurePlatformApplicationsLoaded();
-  addisClockTimer = setInterval(() => {
-    addisClockNow.value = new Date();
+  headerClockTimer = setInterval(() => {
+    headerClockNow.value = new Date();
   }, 30_000);
-  document.addEventListener('visibilitychange', refreshAddisClockOnVisibility);
+  document.addEventListener('visibilitychange', refreshHeaderClockOnVisibility);
 });
 
 onBeforeUnmount(() => {
-  if (addisClockTimer !== undefined) clearInterval(addisClockTimer);
-  document.removeEventListener('visibilitychange', refreshAddisClockOnVisibility);
+  if (headerClockTimer !== undefined) clearInterval(headerClockTimer);
+  document.removeEventListener('visibilitychange', refreshHeaderClockOnVisibility);
 });
 watch(
   () => [authStore.user?.id ?? null, authStore.user?.roles.join('|') ?? '', authStore.user?.permissions.join('|') ?? ''],
@@ -747,9 +757,8 @@ function onMaintenanceDismiss(): void {
       </template>
 
       <template #calendar>
-        <div class="app-shell__clock" data-testid="app-header-addis-clock">
-          <time :datetime="addisClockNow.toISOString()">{{ addisDateTime }}</time>
-          <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ · ኢ.ካ.' : 'Addis Ababa · EAT · E.C.' }}</span>
+        <div class="app-shell__clock" data-testid="app-header-local-clock">
+          <time :datetime="headerClockNow.toISOString()">{{ headerCalendarDate }} · {{ headerClockTime }}</time>
         </div>
       </template>
 
@@ -836,7 +845,7 @@ function onMaintenanceDismiss(): void {
           <UserMenu
             :items="userMenuItems"
             :labels="labels.userMenu"
-            :compact="false"
+            :compact="true"
             @select="onUserMenuSelect"
           />
         </span>
