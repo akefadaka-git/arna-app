@@ -1,0 +1,810 @@
+# akefadaka-git/arna-app recursive Git tree manifest
+# source_commit=229e397e8a82814d8198c9226108b90e66b159ab
+# tree_sha=229e397e8a82814d8198c9226108b90e66b159ab
+# recursive=true
+# truncated=false
+# entry_count=803
+# columns=type\tmode\tobject_sha\tsize_bytes\tpath
+blob	100644	bcc0f84fbdd01017ac8239430cef814ad005329b	2328	.env.admin
+blob	100644	8fb0284cadf11360475681f525ef2ce2a7a7d584	176	.env.finance
+blob	100644	1d0d14cd568986138e713ba2fce06c73e08796c0	5606	.env.portal
+blob	100644	e677964c0475a37f2e39d26498500d97598c2c03	305	.env.public
+blob	100644	3bfa267fd0510ea2f1a58ea6ed3b5c9e4a582869	9843	.env.workspace
+tree	040000	f6dcbe1bb4b54eeaa1fcf225706a3f66425e9896		.github
+tree	040000	8497e52146f22e944af93ac8e394c14057bd39ef		.github/workflows
+blob	100644	8887910b0eecaff7dcc3678b19a40d3a57a1fea1	12049	.github/workflows/arna-auth-sso-browser.yml
+blob	100644	51d606215fab5ab081cc9e695f2b3ca1b2239c08	3756	.github/workflows/delete-authorized-legacy-branches.yml
+blob	100644	ab07b9459cd07145727baebca5fa5e0cd3dc08b4	311	.github/workflows/exact-sha-verification.yml
+blob	100644	daad39d8c1bffe0326c0522116759146888e5235	3461	.github/workflows/executive-overview-a4-app.yml
+blob	100644	06aa9bf2e4defa484cbfbc9fbe7a9818469c0d7b	7674	.github/workflows/files-api-app-integration.yml
+blob	100644	485dcfa56c01f1bdedeccf22d5ea43439439914f	7647	.github/workflows/finance-api-integration.yml
+blob	100644	9e9770921cc8cd6965247f9a36e490b9dc7f180a	20114	.github/workflows/frontend-ci.yml
+blob	100644	c1a7c0f3746e09fc3cfb5e5dc392d30cdf8f6673	569	.github/workflows/merged-branch-cleanup.yml
+blob	100644	6655bf491158d7c570c21cbf778849a52f919ec7	4019	.github/workflows/ops-rebase-runner.yml
+blob	100644	defb824a6a65cb60b1c05d6869e1338fed9ae2e3	15002	.github/workflows/owner-governed-branch-lifecycle.yml
+blob	100644	8062623307e41996beab1d33eb28c3abc3d2f9f2	3892	.github/workflows/prepare-public-site-plesk-package.yml
+blob	100644	910c18a0734acd1aef5ab2275290ad474a8ec226	837	.github/workflows/public-route-contract.yml
+blob	100644	23676afecdea86643fbfdcdcf8b28eeace8f989a	4757	.github/workflows/public-site-a4.yml
+blob	100644	d44797f52087ad54460bf2ddfd1ad9cc67e20773	2169	.github/workflows/retire-a4-public-bilingual-acceptance.yml
+blob	100644	adaa5521762c2644db75376f698619f10986bc37	2124	.github/workflows/retire-a4-public-validation.yml
+blob	100644	b62c63e485ac4a5bd7b74a08aaa0a4cb1d0cf66e	2124	.github/workflows/retire-arna-design-system-v2.yml
+blob	100644	dae4cd95e300f34150031fb6a98bb41fa98c3bd3	2418	.github/workflows/retire-arna-finance-a3-workspace.yml
+blob	100644	dbf5cbf462eef7bce9d4af895f8657b3bfe87720	2173	.github/workflows/retire-calendar-current-main-reconciled.yml
+blob	100644	3b18ad58684d006dcc73595c5a47ed80ff730fb4	2142	.github/workflows/retire-loan-route-permission-v1.yml
+blob	100644	16dee9d82391e4bb76244699535c9615f0dc6b4b	1968	.github/workflows/retire-pr69-backup.yml
+blob	100644	3cc7ac4bee59adac6037972dbd9ead8a05810558	2135	.github/workflows/retire-wallet-permission-v1.yml
+blob	100644	4e93d3d25ed552dd5a7185653cb81f297b1aa09b	365	.gitignore
+blob	100644	3b3480f698b57a733996f2013a8e8cf175617b14	11323	.htaccess
+blob	100644	2bd5a0a98a36cc08ada88b804d3be047e6aa5b8a	3	.node-version
+blob	100644	ff81fb5ae510a8e3860768c24244fe4a7fb16e24	4294	AGENTS.md
+blob	100644	5d35f9a4bd94b841afc77309e99533a3c913681b	3902	CONTRIBUTING.md
+blob	100644	9e2920053d982526e9a5b9f83d4c39e0d03a52db	9501	README.md
+blob	100644	9f850adf32b75ae0f4261da3729f166461e6aaec	537	a3-app-migration-summary.md
+tree	040000	ab242651970d156fa7ae147a3ec36f6ac74a95f8		admin-entry
+blob	100644	f1d359bb61bbd4286d9c95c966c505237f77e19a	16136	admin-entry/index.html
+blob	100644	7b73ba5c6303d548ea2f03294dc51efa46d98903	9371	admin-entry/main.ts
+tree	040000	e299a23a4edfd831efd21ff97f1b05ea5b2df647		docs
+blob	100644	15d3ea4e3ede4cdeec8d9563b55acbfde0666c54	2129	docs/ARNA-ERROR-HANDLING-CONTRACT.md
+blob	100644	768dfc0c366d1d335bf8e1eaa8aef5b4009d2def	4103	docs/ARNA-OPERATIONS-FINANCE-UI-IMPLEMENTATION-CONTRACT.md
+blob	100644	5787fc82cfbef2fa457838f6eb21e10e1e5328e4	114923	docs/ARNA_A4_COMPONENT_API_AUDIT.md
+blob	100644	9b545471fd5aa849643016fcf5c12c24032a08a6	8603	docs/ARNA_APP_SHELL_SERVICE_INTEGRATION_CONTRACT_v1.0.md
+blob	100644	1c86cec074ce8cf24d1755796f6525ffd92ec3d4	4264	docs/ARNA_BRAND_IDENTITY_CONTRACT_A3.md
+blob	100644	f469114c9280878773e43f075e6360fa77ef706b	6385	docs/ARNA_COMPONENT_BEHAVIOR_A3_2026-12-12.md
+blob	100644	a97925a32b895812e0d1b706c486afcb10440c56	10443	docs/ARNA_DESIGN_SPEC_V2.0_LIGHT_FUSION.md
+blob	100644	90142f823a2e2783f87d3cfe91367fa2f95e0d2d	8045	docs/ARNA_DESIGN_SYSTEM_2.0_IMPLEMENTATION_GUIDE.md
+blob	100644	86b9fa1b1f9fb5975a5c1ff94de00b7fecc30866	3430	docs/ARNA_FILES_BROWSER_API_AND_APPSHELL_CONTRAST_A4_2026-12-12.md
+blob	100644	86a0cb74c2f17d8668453cde96d025c67f065cea	4261	docs/ARNA_FIVE_APP_IDENTITY_A3_1.md
+blob	100644	ac4294e0121b81cc8659e47a0013d99039dbfc03	15738	docs/ARNA_GUI_A2_READ_ONLY_VALIDATION_2026-11-14.md
+blob	100644	eb1821fffec3ae27a115dde3c71df5c03cd3fd09	23645	docs/ARNA_GUI_DESIGN_SPEC_v1.1.md
+blob	100644	cf2604ff2a4eb7128050ef88ee3ede73c8fe4e69	3223	docs/ARNA_HEADER_ACCESSIBILITY_RESPONSIVE_A3_2026-12-12.md
+blob	100644	0c6c080991eeea72ec12a755e125f10db32dc0c8	11263	docs/ARNA_LAUNCHER_A2_AUDIT_2026-12-10.md
+blob	100644	9d024890b0c1806685d993ffa512197c7adfe2f5	2993	docs/ARNA_LAUNCHER_A3_2_TRANSFORMATION.md
+blob	100644	85c9fb6dc57471416046128af80750bc5e96ef6b	3525	docs/ARNA_SEMANTIC_TOKEN_COMPONENT_HARDENING_A3_2026-12-12.md
+blob	100644	82ad5193dc32f2b7cf6fc62b92f79160bceb26d5	3021	docs/ARNA_UI_FONT_FOUNDATION_A3_2026-12-12.md
+blob	100644	85f7c812fc6205da76d439e45f982c22f968124c	20900	docs/ARNA_UI_UX_Enhancement_Master_Strategy_v1.2.md
+blob	100644	5c58596cf62ded9a5f6a6171beaec523a89ecd8a	9418	docs/ARNA_UNIFIED_ENTERPRISE_PLATFORM_A1_v1.0.md
+blob	100644	7fb12893f42529ee09aca0829fb8bf5d8b499be9	12368	docs/ARNA_UNIFIED_FIVE_HOST_INTEGRATION_A2.md
+blob	100644	85818e6c7b2ee0a7079d61097fca955a1d41feb3	6459	docs/ARNA_VISUAL_MEDIA_MOTION_LIBRARY_SPEC_v1.0.md
+blob	100644	e367c280ee9f599af6156310e28edc31a02f5633	18049	docs/BRAND_IDENTITY_MASTER_SPEC_V1.0.md
+blob	100644	e9860fb13bf8971782fb5ebbd5d72f3a1b0a1a08	6317	docs/BRAND_PALETTE_TOKEN_RECONCILIATION_CANDIDATE.md
+blob	100644	5cfc35153babc3db8d9c18eb7f0d5138d56fcdf9	849	docs/COMMUNICATION-HUB.md
+blob	100644	e3b8a31d0be742eaf7aa631bfd2a19355a1e4369	2704	docs/LOCAL_WINDOWS_RELEASE_HANDOFF.md
+blob	100644	a7f80fb148ede4b35d4ea43e7b387afd245ebe15	3901	docs/PUBLIC_CONTENT_GOVERNANCE_CONTRACT.md
+tree	040000	d2fc252000a529e61855b9bbe443c5f04fb19b4b		docs/architecture
+tree	040000	1ebde703421d46b1529a1390bdc14315e04c4aec		docs/architecture/identity-migration
+blob	100644	1a7b65b3a5ab1430b1d78319306cfa9368c5636a	1921	docs/architecture/identity-migration/a3-app-implementation-record.md
+tree	040000	e3f10000df8b177a4ed96547195759beb8946d8e		docs/audit
+blob	100644	c133740a362d995e315cec0d7c30496bec0acc3a	6262	docs/audit/OPEN_PR_BRANCH_DISPOSITION_REGISTER_2026-11-04.md
+blob	100644	cc0f9cd7794f1e29e81decbde43feda263a34920	4480	docs/audit/REPOSITORY_AUDIT_A1_BASELINE_2026-11-04.md
+blob	100644	2bfabcfa15a3c49cbb6044c5b03207988c6e4c59	4694	docs/audit/REPOSITORY_AUDIT_A2_DEPENDENCY_RECONCILIATION_2026-11-04.md
+blob	100644	d59dc7a6f8fbf90766a3fada0b63e1b849b6630c	5010	docs/audit/REPOSITORY_AUDIT_A3_CLEANUP_2026-11-04.md
+blob	100644	0d0704497fa0bd600eb74a8124f84788ef0fda6e	2832	docs/audit/REPOSITORY_AUDIT_A4_VERIFICATION_2026-11-04.md
+tree	040000	90b1df145d0fc3ccabba00e57a1522abade11c8c		docs/calendar
+blob	100644	29940fb88bc90cb51f89182a9c380e979b21edc9	3760	docs/calendar/ARNA_APP_ETHIOPIAN_CALENDAR_API_INTEGRATION.md
+tree	040000	083aacc88b72475337c3b09582786ce423e8ef36		docs/dashboard
+blob	100644	5b78d9f09ca8022219e11744ee89e66e50192dff	7306	docs/dashboard/ARNA-DASHBOARD-A3-AUDIENCE-PERMISSION-POLICY-2026-11-09.md
+blob	100644	a23d11652f428793c5a85078154179f1f558e84f	10911	docs/dashboard/ARNA-DASHBOARD-A3-POLICY-IMPLEMENTATION-RECONCILIATION-2026-11-09.md
+blob	100644	089ad0712ef099cb5ed7be03373263988ae951d8	547	docs/dashboard/ARNA-DASHBOARD-A3-TECHNICAL-SPEC-2026-11-08.md
+blob	100644	638c667acb038fc0a48002d3d5028232b4ea89cc	7572	docs/dashboard/ARNA-EXECUTIVE-OVERVIEW-A4-FRONTEND-VERIFICATION.md
+tree	040000	3b6ae32e8ff35bb1a771c861ee3d85eaf6923238		docs/governance
+tree	040000	434113d05c632547b307a5c37c6bccd2fdce56d2		docs/governance/elections
+blob	100644	4b8b5560a13fab2f30eea49d05ddc85f96370aae	4765	docs/governance/elections/A2-RECONCILIATION.md
+blob	100644	15601492765b1b1b4731c8ab3cb1d78891cec1f2	2544	docs/governance/elections/A3.2-CANDIDATE-CASE-APP-INTEGRATION.md
+tree	040000	d73423273c7211c59496247f11754be8ec56d7af		docs/legal
+blob	100644	cf935e72fcf16c6d7f70d6793fca5c0e0b5457f3	7719	docs/legal/ARNA_LEGAL_PUBLICATION_A2_RECONCILIATION_2026-11-30.md
+tree	040000	3a9a06efa5374911d44975c24816c4439cf7b8c4		docs/proxy-management
+blob	100644	df7900ea01e337f3ce7579098f94a72beb6a9c96	17490	docs/proxy-management/ARNA-PROXY-MANAGEMENT-A1-SPEC-FREEZE-2026-12-03.md
+tree	040000	46166de5c4abe9b66c9ca62e95165b0df1be8f01		docs/public-site
+blob	100644	721407c447c76f54961ea5bd27df2b82fc10228a	6492	docs/public-site/CORPORATE_CMS_ADMIN_EDITING_AND_PUBLICATION_AUTHORITY.md
+blob	100644	020ab20252609088e5d670152a37ca60e58f813a	6475	docs/public-site/CORPORATE_CONTENT_DESIGN_A1.md
+blob	100644	367824d73ecc58065297877595d23fd0d5c60d23	4457	docs/public-site/CORPORATE_PUBLISHING_A1_A2_A3_CONTRACT.md
+blob	100644	5f37cee13a1b38e3048b3b4db3ef3dd068e18fc2	11179	docs/public-site/MAALE_ARNA_BYLAWS_CONTENT_MAP.md
+blob	100644	b58d9df43b09d076d2b098c7ea67eb589224668f	3734	docs/public-site/PLESK_DEPLOYMENT_READINESS_HANDOFF.md
+blob	100644	98f925345026a17fdb41a89a70b36bb33bf0a923	12154	docs/public-site/PLESK_MANUAL_RELEASE_RUNBOOK.md
+tree	040000	60bd6eb5b0fcd5eb11edc3fbbace0a151b5f5011		docs/security
+blob	100644	3c591c93ebcacffaf6a2495f8ae834a3c3d6014b	3233	docs/security/VUE-TSC-3.3.14-COMPATIBILITY-ASSESSMENT.md
+tree	040000	c02e2a63403ebee8c9e8d026cc3652020680d487		docs/shareholder
+blob	100644	13d69c105572ee5be28b32dde1c54602dad99abe	13197	docs/shareholder/ARNA-SHAREHOLDER-APP-A2-INVENTORY-2026-11-27.md
+blob	100644	5cd306680ee25b4558557ca4c718518684a09d1e	13013	favicon.png
+tree	040000	d791870ca8a7ab0846dd875e20ad73df06d21a62		finance-entry
+blob	100644	c92ce396f635f8e889d1bfed1acc819a2d0c5705	3392	finance-entry/index.html
+blob	100644	bb2e9028fa76da01a71ddf2997436b20a52ec408	631	finance-entry/main.ts
+blob	100644	073814a4fbe90db7e3f2dc924fd4cb0a5a7c8ebd	67910	package-lock.json
+blob	100644	6f1273659c85cf144090f2cc430dad1e070d9e26	8778	package.json
+tree	040000	f1515c6dbc3b3f6b570e02c500bdfa678f7ef6fa		portal-entry
+blob	100644	35f89d2b84824b1a5d0187f727e96c0f90605dec	18174	portal-entry/index.html
+blob	100644	de23e92967928fe2aa46b66c7b19bd5104aed11f	3745	portal-entry/main.ts
+tree	040000	0a61917723fc0e14ae899fad9a854d6a674dd860		public-entry
+blob	100644	80d361ade5b4669fdf49ebe270d121986c1e8bd8	3413	public-entry/index.html
+blob	100644	a31efb7d11692f6d212164b7b372149935337d2c	2822	public-entry/main.ts
+tree	040000	1f95c71d8c948ec9c42b36b7e48875b7d6c0d5b0		public
+blob	100644	678428335160a2139410e299d074d03292541d11	11795	public/.htaccess
+tree	040000	0b9c6ab3532a01b46c3b62e42a415e4a1eb72122		public/brand
+tree	040000	0fdd54efbd719e79b137e32b93874d28fae04109		public/brand/apps
+blob	100644	5dfe889c94db87991c175669f90766e624704b8e	884	public/brand/apps/admin.svg
+blob	100644	651513a48ac287bf007d79d67451ff20365ddb67	823	public/brand/apps/finance.svg
+blob	100644	af5ad75541c66c4afc42d4d4bd895f94b95d822f	1123	public/brand/apps/portal.svg
+blob	100644	492b3146d5a3d5047cf44d403f933e4e76a8c58a	991	public/brand/apps/public.svg
+blob	100644	bee58508d2b9cec170c37ee3d2ae7fad9069342e	1193	public/brand/apps/workspace.svg
+blob	100644	5cd306680ee25b4558557ca4c718518684a09d1e	13013	public/favicon.png
+blob	100644	0c2482fe26c4508fc971c77f680e821f3d6c7849	9314	public/favicon.svg
+tree	040000	0c9929132d5f7c3e1ab98616537d0e80d10cdb16		public/fonts
+blob	100644	5a8d3e72ad7ffb62af3b146e1b1f54ab5813a212	352240	public/fonts/inter-variable.woff2
+blob	100644	b60e77f5dbf5505436c1904cb7a9ac4111ee76d0	303144	public/fonts/jetbrains-mono-variable.ttf
+tree	040000	b123c69a09bfb6fef56000f89eba66f557f718d3		public/fonts/licenses
+blob	100644	9b2ca37b3ffc77391d8b2ebef4a974ef32bf46ea	4380	public/fonts/licenses/Inter-OFL-1.1.txt
+blob	100644	8bee4148c1d54dbf5dae6d6c117fc80414266abb	4399	public/fonts/licenses/JetBrains-Mono-OFL-1.1.txt
+blob	100644	23e1a135d51a4bfba0ef048fba7f3bce61465475	4384	public/fonts/licenses/Noto-Sans-Ethiopic-OFL-1.1.txt
+blob	100644	2dfcbe0abed525c6900eb7323ac0edee7d84a703	577464	public/fonts/noto-sans-ethiopic-variable.ttf
+blob	100644	4861a95955624b3c7800e963dd02c614f4a3161a	2419432	public/logo.png
+blob	100644	5d608bfd59e0b097e8f4cf4ba90a26739f386ea5	621	public/manifest.webmanifest
+tree	040000	815fce162f56a363ecba3a6b72ba84b5256498ed		public/media
+blob	100644	9d4a777cabad721404011700911f4372f8776f5a	1553	public/media/arna-visual-preview.svg
+tree	040000	be29096c972a8fc1ee25b4a57e42e034dd56c519		scripts
+blob	100644	9bef8dab8ff917ec936d0da9ff85be1b0dd63ed9	8543	scripts/build-application-import-graph.mjs
+blob	100644	0effc39303d3fc7f4f2091469d6f150178d6b3ff	1105	scripts/prepare-static-build.mjs
+blob	100644	5fcd437e582668c1c1673e21321fc8983533d191	5817	scripts/verify-static-build.mjs
+tree	040000	49da6813a3901242ae28b5bd528c3fcbfafa2ef2		src
+blob	100644	82eb8c431cccf15d052fab26d008a53a0ced205d	10487	src/App.vue
+tree	040000	4dee0785ba0573407198e573b2371ea43e97c38a		src/brand
+blob	100644	968f9f52ffb3f486dd3a10794c5b6aaac2228d4b	2771	src/brand/application-identities.ts
+tree	040000	a5060f6290bfacc556fb5ee60a40fbce939c8fef		src/components
+tree	040000	a17f59bd8736632a7d7b6e612214e0577d8b9bf7		src/components/composites
+tree	040000	3642cff1828a435fb805d8882cc41c8e53b953d1		src/components/composites/Accordion
+blob	100644	0aa22aae89844e151bce47ba3bb1fbd0a26ee3f7	19046	src/components/composites/Accordion/Accordion.vue
+blob	100644	f02cd9ed1f441454228b6920f64aad2f78f1d527	934	src/components/composites/Accordion/index.ts
+tree	040000	703386055b91ab76309eb888bdb38dac51a5924d		src/components/composites/Alert
+blob	100644	ba96ea88dc02b9585653acac2f1db60498075ef9	18900	src/components/composites/Alert/Alert.vue
+blob	100644	fbe7ef7f789a64a994470ae5852a8f0c2498334a	1019	src/components/composites/Alert/index.ts
+tree	040000	ba24ceb0003b50a48e7cee3156dfb60800b63e31		src/components/composites/Breadcrumbs
+blob	100644	c66533cdc5eb3d14dc6d43a6e6cf381da7abca66	20270	src/components/composites/Breadcrumbs/Breadcrumbs.vue
+blob	100644	f30fba21c5007cad9bab7ade25a36bb55b647b54	982	src/components/composites/Breadcrumbs/index.ts
+tree	040000	df54c845e2c5f7b1239e1e103d21ce1c7606a5be		src/components/composites/Combobox
+blob	100644	b82b13908df8d4050e8d1ee48134d7687c2dcbf9	34861	src/components/composites/Combobox/Combobox.vue
+blob	100644	f3609861b33d052e4bdde5e39034bba0485d3a64	1025	src/components/composites/Combobox/index.ts
+tree	040000	f065313ab61850f7821f78b12eb30251060b87c5		src/components/composites/ConfirmDialog
+blob	100644	32e2794105fbae3be0b7acc92ccf35c29da5397e	13227	src/components/composites/ConfirmDialog/ConfirmDialog.vue
+blob	100644	f7f7a876d227cc13fa5ab01f6f60622e536ef9a8	1085	src/components/composites/ConfirmDialog/index.ts
+tree	040000	6df1fec8f6b4f6352f3b8c4d0083735095bb71bf		src/components/composites/DatePicker
+blob	100644	f2ca1a4c079ccb624879b7c618fb7be69dea4917	2493	src/components/composites/DatePicker/CalendarDateInput.vue
+blob	100644	fcdafda33163854c916a65d47f9d60284771d73b	3389	src/components/composites/DatePicker/CalendarDateTimeInput.vue
+blob	100644	4ac6f357ff9d27ff1f949788c916332dbbbd2bed	44714	src/components/composites/DatePicker/DatePicker.vue
+blob	100644	5cae822bc6077b1e9f1207fc497e9116fe2c7f81	1176	src/components/composites/DatePicker/index.ts
+tree	040000	8c6ba3d98ce17d2d9471050ec5adb1d95a062572		src/components/composites/Drawer
+blob	100644	f768fc073689e57f867baf562dfdd9a23d69d0a3	29077	src/components/composites/Drawer/Drawer.vue
+blob	100644	89697df16c950c78b462ed4d2cd2ae140474f0ff	1062	src/components/composites/Drawer/index.ts
+tree	040000	6f34296501c9e76603244435076df5cdb631c159		src/components/composites/DropdownMenu
+blob	100644	b4e7931fc049944b886094ac32a2a5608bba31a6	31615	src/components/composites/DropdownMenu/DropdownMenu.vue
+blob	100644	33b7d1df708ef0a61cf6f103c8c13dd4e3d1d2fb	1197	src/components/composites/DropdownMenu/index.ts
+tree	040000	24d27a822b473a065dcf5bee325552efe3790f46		src/components/composites/EmptyState
+blob	100644	331d83a51316dfcbf9334aca4dfb9c495d1f82ad	19814	src/components/composites/EmptyState/EmptyState.vue
+blob	100644	e1bc9ee6c799cd99687cdd1a71f9273c68e6bf7b	1103	src/components/composites/EmptyState/index.ts
+tree	040000	f33ae7d45164609d800307800007105cf0fbefd8		src/components/composites/ErrorActions
+blob	100644	f50c44a891e4bb2789f18f4182cf07e57cee2da3	12280	src/components/composites/ErrorActions/ErrorActions.vue
+blob	100644	37901536ad37703e7f1f66ce1c8e240fe7ad3750	1212	src/components/composites/ErrorActions/index.ts
+tree	040000	e34da94936076a1d1d1b004f4ff59bbd89d71126		src/components/composites/ErrorHeader
+blob	100644	dca548223adf72de31fd23245f8e0059d787ecc7	10438	src/components/composites/ErrorHeader/ErrorHeader.vue
+blob	100644	6a41e750416eb9d53085baecf76866c365064c7a	1211	src/components/composites/ErrorHeader/index.ts
+tree	040000	d2815bcb44cfd6e33ec93d7ecadcc37c74cdc99b		src/components/composites/ErrorState
+blob	100644	51e8afbd807c89c2cf0afea062b6bf16f229e150	21473	src/components/composites/ErrorState/ErrorState.vue
+blob	100644	c951abd7c870ee168e8794b8ac4c8abdb088a19d	1030	src/components/composites/ErrorState/index.ts
+tree	040000	5b7e17def4f990c99c63e5df7ffa1c296553aa9a		src/components/composites/ErrorSupportPanel
+blob	100644	10e81f75a7004a0f86b604cb9d1981b35b522b1a	25596	src/components/composites/ErrorSupportPanel/ErrorSupportPanel.vue
+blob	100644	dd24f9446a70bf62af2f198702695b854a21a672	1132	src/components/composites/ErrorSupportPanel/index.ts
+tree	040000	e24b6f63023218a2880285233689d43033b8b83f		src/components/composites/FileInput
+blob	100644	7db44ffaf197db115f417350152f0d39a6b8e952	20980	src/components/composites/FileInput/FileInput.vue
+blob	100644	18eb7ff44b32a356806d44caa917582577bb5c1b	1190	src/components/composites/FileInput/index.ts
+tree	040000	960fe2936737e4a549aefaa50aa9c49fea82a7b4		src/components/composites/FormActions
+blob	100644	a1f49d25c52ee09cce29f0c28a7439d249d684b5	14006	src/components/composites/FormActions/FormActions.vue
+blob	100644	d02873f669f6d8464d35be874f1d605e367bf50d	1026	src/components/composites/FormActions/index.ts
+tree	040000	abb81090852cb22bad20a30706d0fe07a4e09024		src/components/composites/FormField
+blob	100644	ef8cf38d09522b31e9804b845a5f807f8f8322a6	23843	src/components/composites/FormField/FormField.vue
+blob	100644	337ec2e45d8c4c61e563c0a94dae2dd8bbbc3f0c	917	src/components/composites/FormField/index.ts
+tree	040000	d3909c5d9438d770488c687507a99c2ed6f38904		src/components/composites/FormSection
+blob	100644	5603e7f636460059bdb54ce24cb9b08d58bfd5d7	13121	src/components/composites/FormSection/FormSection.vue
+blob	100644	1140524a3f917e667c81973c581214dc3b9ab1d8	1032	src/components/composites/FormSection/index.ts
+tree	040000	8087c233a2ea7105e3cf878188f4768bc078520c		src/components/composites/LoadingState
+blob	100644	2531f30c79c23d125d255fca6dbc547d9b81aa31	10926	src/components/composites/LoadingState/LoadingState.vue
+blob	100644	7eb1ef2eeb66d6f25ae80cf7c5fe5cb17cd364f8	1049	src/components/composites/LoadingState/index.ts
+tree	040000	501011c1c543276d1822c2dc73a30687f24544f4		src/components/composites/MetaList
+blob	100644	917b70213f35ba7234d99c3c1801f7ece82a0173	14486	src/components/composites/MetaList/MetaList.vue
+blob	100644	36f45f8e44b8a7145b1d317d47d482d62a9e35e8	1022	src/components/composites/MetaList/index.ts
+tree	040000	3fd05ede3ca03e96e19d8084fbcc6cbab03d58d2		src/components/composites/Modal
+blob	100644	e69f3700b4beb400debbee6bc68f701faef7113e	30483	src/components/composites/Modal/Modal.vue
+blob	100644	74a2c05f4afc2d157fb59b802c21cf4e7d08be1f	970	src/components/composites/Modal/index.ts
+tree	040000	37282eadfcd1993487f9a96d796399e02aa00548		src/components/composites/Pagination
+blob	100644	2e826912187aacc7b991b1c37a77982ebcfdf1da	25123	src/components/composites/Pagination/Pagination.vue
+blob	100644	ef011fc6aa571c658c68b7dc7151674f959fd0e6	1226	src/components/composites/Pagination/index.ts
+tree	040000	ef7f9fc0489f8aa2c97ca0a41b399739284f6c5a		src/components/composites/Popover
+blob	100644	9b1b6409e2137f6558ff0341d2695cf520fded6b	18922	src/components/composites/Popover/Popover.vue
+blob	100644	af83631c65d518a4feed4d2a200df1dd6d8a82c5	1063	src/components/composites/Popover/index.ts
+tree	040000	59dd8d14a6dc50391bb9abca05faacfb8dbe5b89		src/components/composites/SearchBar
+blob	100644	be482f5471be910c11cd98607651d0000932591c	15828	src/components/composites/SearchBar/SearchBar.vue
+blob	100644	342510b7daac2cd42c775f211bbd87aee29ae0d6	768	src/components/composites/SearchBar/index.ts
+tree	040000	176abe594819eb9cbc2e19ef59d888220f666918		src/components/composites/Skeleton
+blob	100644	576f3226ad44412988cd04490ab7c8c9a6bc9136	11592	src/components/composites/Skeleton/Skeleton.vue
+blob	100644	4d109f1fb83c2d1ee7f73665d3cdf8c756315540	1061	src/components/composites/Skeleton/index.ts
+tree	040000	203376d2f4538908061fa972ec5fa0152cf096a5		src/components/composites/Stepper
+blob	100644	75a3cc551efdb7629f2f1936bbff3f3a44ce49af	23990	src/components/composites/Stepper/Stepper.vue
+blob	100644	d6bdc2ad105ca4eb07af231d5843ce428d473e6a	1016	src/components/composites/Stepper/index.ts
+tree	040000	49ecf3034f195ffc5843990a37b5c7a8f5aa974a		src/components/composites/Tabs
+blob	100644	77648d98a582d6688d666cebcd8c6595e9c7c2c7	21148	src/components/composites/Tabs/Tabs.vue
+blob	100644	68ce1725c50d228ec6ee7aaa3699b219ecad3042	969	src/components/composites/Tabs/index.ts
+tree	040000	233ccb0b9edd2410b2b99067c138a5de332658f3		src/components/patterns
+tree	040000	1bbdc35acaf23e4af89b7edcd6444c950bd0f823		src/components/patterns/AccessDeniedPage
+blob	100644	b3dbac79913cf39c819788871a21881e82a4a3f1	11987	src/components/patterns/AccessDeniedPage/AccessDeniedPage.vue
+blob	100644	4e87e6093140d84b8842d5ab857bf54d4ce61a74	1268	src/components/patterns/AccessDeniedPage/index.ts
+tree	040000	89b0bbace5f0315339ce1a8e1d2762c111696924		src/components/patterns/Card
+blob	100644	15cad6f0319ea39d5853e5f64ae0e74ed151c6e4	16489	src/components/patterns/Card/Card.vue
+blob	100644	9789cbdc19f93abcc85ef4ab489af1ec1a7c41f9	815	src/components/patterns/Card/index.ts
+tree	040000	4826aaafad41d39fd8bebc05e92ca906a3e4b72f		src/components/patterns/ConfirmDeleteDialog
+blob	100644	ce693b8492d1a90a4f6f0943f3dda568a94be013	19491	src/components/patterns/ConfirmDeleteDialog/ConfirmDeleteDialog.vue
+blob	100644	1e299ae1e5857d92f3c3dda2f26b7144da36cf4a	1435	src/components/patterns/ConfirmDeleteDialog/index.ts
+tree	040000	6fd63df8b475125763ab52226c4681e2d48e198f		src/components/patterns/DataTable
+blob	100644	9059d2e68567ec7b01474aa82edbeab62f4297d0	50627	src/components/patterns/DataTable/DataTable.vue
+blob	100644	1957797d5998a87d91312fd1f1b14e509d6b004c	1386	src/components/patterns/DataTable/index.ts
+tree	040000	a935a548ee8cc5aedf7789da86af9c2d01bf0c36		src/components/patterns/DetailCard
+blob	100644	61267318665524856a3dde0c94785cbb3dab9009	14014	src/components/patterns/DetailCard/DetailCard.vue
+blob	100644	c822f2d8e242675eedb49d0c395adfc0ba278c10	1101	src/components/patterns/DetailCard/index.ts
+tree	040000	e8c5b64e3a247488213eaa73d516036077cd1bfa		src/components/patterns/DownloadButton
+blob	100644	a412fb335e5f83028ee7f9e379c9d2f5e8cc5ab2	13302	src/components/patterns/DownloadButton/DownloadButton.vue
+blob	100644	121c44f0b7e1236cac17b6a8cfa74c943c13a38f	1269	src/components/patterns/DownloadButton/index.ts
+tree	040000	875e05b9dff48f2a45ca92a2bf731cec35b2d5f7		src/components/patterns/ErrorPage
+blob	100644	4bac58b3e6333c79cae230df4ba3696e235885dc	19426	src/components/patterns/ErrorPage/ErrorPage.vue
+blob	100644	9adba3ae7fd6ffb6563c9d6d2661b61119c1c6c4	1169	src/components/patterns/ErrorPage/index.ts
+tree	040000	d153f0349a070999763eee7ff702a9ec3f12430b		src/components/patterns/ErrorShell
+blob	100644	e2069425a20fe08b6413ae573f1fc972541c2038	12190	src/components/patterns/ErrorShell/ErrorShell.vue
+blob	100644	c291413edc64a29884adaca283e4223bd1219ec1	910	src/components/patterns/ErrorShell/index.ts
+tree	040000	9feea6f36760d598d9aa2d6f3317fb5c51199520		src/components/patterns/FilePreview
+blob	100644	dff3286287f2c2d0c54959d1cba556e21d1d812d	20639	src/components/patterns/FilePreview/FilePreview.vue
+blob	100644	f421b190193db64dc90a80ea20abbfd315aaed08	1368	src/components/patterns/FilePreview/index.ts
+tree	040000	60f8682fd40240f155174696487efb284ac4294c		src/components/patterns/FileUploader
+blob	100644	2b54eba2e84a37f66ab2d7a66314efd948021fba	30991	src/components/patterns/FileUploader/FileUploader.vue
+blob	100644	ab4e18fc6b3607641b611896a25b10c291f509df	1317	src/components/patterns/FileUploader/index.ts
+tree	040000	eabe9d0c1fdc24c1f0467f690b3474e881b6f936		src/components/patterns/FilterBar
+blob	100644	b4973157e471bc289bc6c5068a17b72d92cd7df6	25224	src/components/patterns/FilterBar/FilterBar.vue
+blob	100644	575d1de8b11e9fee6d15a7e758b9f2cf0981a0d6	1147	src/components/patterns/FilterBar/index.ts
+tree	040000	4a189fcbce730b122775a00f1754526d066ae8f5		src/components/patterns/PageHeader
+blob	100644	c5064813de1629e402487641230e2a90689be120	41838	src/components/patterns/PageHeader/PageHeader.vue
+blob	100644	44b65d24d2288a3d7715bfcc704698d73333812d	1018	src/components/patterns/PageHeader/index.ts
+tree	040000	77086022e7e69b878ab9568abe79583eac0697a9		src/components/patterns/PermissionGate
+blob	100644	d01373e31d8020764654fd74a32ce03744a1972a	8387	src/components/patterns/PermissionGate/PermissionGate.vue
+blob	100644	1b476f5567a382c1402b611ab59a14e91b81ed0b	1312	src/components/patterns/PermissionGate/index.ts
+tree	040000	0396fa7553503e58ead07742686ba2fd299d4b72		src/components/patterns/StatusBadge
+blob	100644	8a8bbb11c0bfaf832ad7a806930296b2508796b5	11414	src/components/patterns/StatusBadge/StatusBadge.vue
+blob	100644	f004904d1910b59684312fa2c68fe8df915f80e7	1140	src/components/patterns/StatusBadge/index.ts
+tree	040000	0fc22b23fe557982e0e97180272c9d7954c4fe18		src/components/patterns/Timeline
+blob	100644	5a51fdfdd26872e9201906a265451c8edf3b4a22	20987	src/components/patterns/Timeline/Timeline.vue
+blob	100644	4f9b013aef53aca29cf95d13f3ba78ec73f78009	1208	src/components/patterns/Timeline/index.ts
+tree	040000	aa4fd4b1b0ae271999c40d0b2787d611ab432eb7		src/components/primitives
+tree	040000	792250fbc36f1e23b0d7104afc8584cd54966284		src/components/primitives/BaseAvatar
+blob	100644	3ffb8ff519d0044a6a8dff35da22d9a6601b2f58	14083	src/components/primitives/BaseAvatar/BaseAvatar.vue
+blob	100644	743fc520c8b8da9eb713c2def486deac0860afb8	1008	src/components/primitives/BaseAvatar/index.ts
+tree	040000	82bddf0b8dac5ce8b723ef76d3f94aeebc6b6500		src/components/primitives/BaseBadge
+blob	100644	e7a97ffc12ea99dce409a0a3dd6cf431c5984bc0	10601	src/components/primitives/BaseBadge/BaseBadge.vue
+blob	100644	af4bfc86baafc2e1abe4f2f78af26af9351507f8	1102	src/components/primitives/BaseBadge/index.ts
+tree	040000	d05b5a6be363506ac12c491655b309bfa2a4ecfd		src/components/primitives/BaseButton
+blob	100644	103baa4a63dbf1045155019ed4a3eb461ee3fb6f	15248	src/components/primitives/BaseButton/BaseButton.vue
+blob	100644	2240e154c0baf8c45b79dadfbe92c79619980851	1013	src/components/primitives/BaseButton/index.ts
+tree	040000	e2f38ee2a7a9bd82d016fdaf562b3748fe0bd692		src/components/primitives/BaseCheckbox
+blob	100644	d6b94f4096f6a819fae03fdf3a5cd1dfa90916dd	23059	src/components/primitives/BaseCheckbox/BaseCheckbox.vue
+blob	100644	9c74e0f2f0960adc654ba30cb7d36d88e9550861	899	src/components/primitives/BaseCheckbox/index.ts
+tree	040000	e709273ad8f6876fb21e8b38b529f74bd4cb1d2a		src/components/primitives/BaseChip
+blob	100644	2bf728ff829e7c849a559dbe326ecd6785b73dd6	13310	src/components/primitives/BaseChip/BaseChip.vue
+blob	100644	242bd532e5f7101ca1a5c71b11c1f193ef56c7ab	985	src/components/primitives/BaseChip/index.ts
+tree	040000	47e0af76159d3d7cee644690b24726a3d35002ea		src/components/primitives/BaseDivider
+blob	100644	f4ef01c4931644c827c5045219d17b87dde22f12	9484	src/components/primitives/BaseDivider/BaseDivider.vue
+blob	100644	c6c2c3ec70edc6fc6615d1036ca2af6b1e16062c	929	src/components/primitives/BaseDivider/index.ts
+tree	040000	2b43026db4f27e84123d49b83bbe4b8322dbdd27		src/components/primitives/BaseIcon
+blob	100644	06e8cc1fe40372da6bf07fe2315494bab4461f78	38058	src/components/primitives/BaseIcon/BaseIcon.vue
+blob	100644	942e3fcf401d224c46ecd265f8a65d9777610cab	1801	src/components/primitives/BaseIcon/index.ts
+tree	040000	bb9477e6bf0402e9d0fc858ca1eb3426f345f3a9		src/components/primitives/BaseInput
+blob	100644	ce7091cb708cc93e0e508af6fc510990fb6ae5a8	24941	src/components/primitives/BaseInput/BaseInput.vue
+blob	100644	7ba8d11b91db8f2081dcc95080fca9ea61965c34	964	src/components/primitives/BaseInput/index.ts
+tree	040000	c058c73b9b88ee36bfe1cbbb6d286bd604688eb3		src/components/primitives/BaseLabel
+blob	100644	03926f3b7459264d8e9e2233bd947a772b32988b	12871	src/components/primitives/BaseLabel/BaseLabel.vue
+blob	100644	7d9cd2c5df3ba5c0f7ed1265d6ddc6eedcd212dd	791	src/components/primitives/BaseLabel/index.ts
+tree	040000	d50834c46b953ca610a34438eb5107fdfc36e278		src/components/primitives/BaseLink
+blob	100644	8648335558412341c7fd876e246e974b1ac30038	12614	src/components/primitives/BaseLink/BaseLink.vue
+blob	100644	d64fba74de8ecc43cd8621e0038ea86eb1b8ea03	822	src/components/primitives/BaseLink/index.ts
+tree	040000	09fbda69a855809ad3b523f576ade939e25e20ad		src/components/primitives/BaseProgressBar
+blob	100644	625d28e8cf3bc5513c0844b4d8195cbcbbc197a7	16137	src/components/primitives/BaseProgressBar/BaseProgressBar.vue
+blob	100644	a40f836a561661bc655ea5c5b68e45d7a534fd9b	1164	src/components/primitives/BaseProgressBar/index.ts
+tree	040000	0ddfa7b033db9903ea1d04507baf49496384b41a		src/components/primitives/BaseRadio
+blob	100644	1372e9f575276ae78838d5e528307aaf07a18cb1	20314	src/components/primitives/BaseRadio/BaseRadio.vue
+blob	100644	86a590a5a8b1393683d1f03265e2839e25a8042b	851	src/components/primitives/BaseRadio/index.ts
+tree	040000	fbce58a7c0bf9d906d590ee0c03bdc8448feb884		src/components/primitives/BaseSelect
+blob	100644	13a0bbf76ce5a13308f58db303d2a869eff522d7	19556	src/components/primitives/BaseSelect/BaseSelect.vue
+blob	100644	9fc81950158e386edb5a3e486cc82d979f4d740a	1126	src/components/primitives/BaseSelect/index.ts
+tree	040000	b07be901cd1dccfa01dcaeb6e5c836a93a85b69a		src/components/primitives/BaseSpinner
+blob	100644	ab8054fa93ce89e4a4676c8978f163ebf8bed679	9740	src/components/primitives/BaseSpinner/BaseSpinner.vue
+blob	100644	f5793ef366eafd97a57cbf0033e8a6aa6c47be94	913	src/components/primitives/BaseSpinner/index.ts
+tree	040000	6a4dfc95f2fdb591ec8b28b265f46a5266f48661		src/components/primitives/BaseTextarea
+blob	100644	0d5a72407d7b1e4a077e3b832b1c23b7554de5e4	17693	src/components/primitives/BaseTextarea/BaseTextarea.vue
+blob	100644	7b06723c3462d15506d505726ec991ea60907cc2	967	src/components/primitives/BaseTextarea/index.ts
+tree	040000	39eeb64c08e4cebb32cd28a92648d564faf71453		src/components/primitives/BaseTooltip
+blob	100644	039d522dce8858e8db6c9d58402f3bdfc142ae5d	15485	src/components/primitives/BaseTooltip/BaseTooltip.vue
+blob	100644	838c18b9f6d5b1079f593e30e36d0bfd9ce9e6e1	1069	src/components/primitives/BaseTooltip/index.ts
+tree	040000	32f06fd6e8e845bdf0ec1e73e798e116590edf84		src/components/primitives/DangerButton
+blob	100644	cc4a8dbcef6f3803cb92b14433a0a22053cd8756	7318	src/components/primitives/DangerButton/DangerButton.vue
+blob	100644	ba4418544b567b9531b6ac14afcfd1af3eee5697	938	src/components/primitives/DangerButton/index.ts
+tree	040000	0e0bba3c36630dea51ad92e7239cfbff5afe996f		src/components/primitives/ErrorCodeBadge
+blob	100644	241f8f0bc9907efd834729a6c19c33f3f4a57529	13595	src/components/primitives/ErrorCodeBadge/ErrorCodeBadge.vue
+blob	100644	6db9a1e5c2271f38167e2e57bf77e4d3f7fdcacb	1105	src/components/primitives/ErrorCodeBadge/index.ts
+tree	040000	1e1dfdf19d6d702b4e34ae17cc89d35f55edb40f		src/components/primitives/ErrorSupportHint
+blob	100644	469c584129d3998939ca1d9a8cc0cd833720a5df	9600	src/components/primitives/ErrorSupportHint/ErrorSupportHint.vue
+blob	100644	de5651030b6b2472511b1a523cdf8b8ebffed1d5	228	src/components/primitives/ErrorSupportHint/index.ts
+tree	040000	a190d133f990b66cc97f050a89c5166a04c336ac		src/components/primitives/GhostButton
+blob	100644	a5eda647cafc9d90b53d8ac51f1220d4e0df5f04	6600	src/components/primitives/GhostButton/GhostButton.vue
+blob	100644	144e8c9289d25d9a698389d7951099e47c2d6abc	930	src/components/primitives/GhostButton/index.ts
+tree	040000	1103bad5ee212b0993fbb6335e60e367ddedacf7		src/components/primitives/IconButton
+blob	100644	ca5e5b9eabce5e57b469b6391c1d90e3b731b0f3	12510	src/components/primitives/IconButton/IconButton.vue
+blob	100644	5a43004dd646a1eb4e848cfe77e4de767a134a80	1318	src/components/primitives/IconButton/index.ts
+tree	040000	43fcc665bc919b5f0db99ca3058365d492f4250c		src/components/primitives/LinkButton
+blob	100644	7cade688fd189951d0f7aeda8dadf0344ef4f3ea	9491	src/components/primitives/LinkButton/LinkButton.vue
+blob	100644	89c48a00a67de0183c73abbb3e9e4ba75fe6513f	922	src/components/primitives/LinkButton/index.ts
+tree	040000	69b459f89c46b15d121440f547c5603aa3317461		src/components/primitives/PrimaryButton
+blob	100644	6dea1433d6f2fff36bf79e3dbabd17feb451c9d1	5919	src/components/primitives/PrimaryButton/PrimaryButton.vue
+blob	100644	a7d05893d44fc73fe80882bd42d73b57c9ec9069	946	src/components/primitives/PrimaryButton/index.ts
+tree	040000	cc65224eeb7d44e68466d121bce253fc8b34a9fc		src/components/primitives/SecondaryButton
+blob	100644	410e553a82774770ae259fc90296e029a43f684a	6037	src/components/primitives/SecondaryButton/SecondaryButton.vue
+blob	100644	c9e1341848af5e114cf52c66d180fa1e41ba4e42	962	src/components/primitives/SecondaryButton/index.ts
+tree	040000	3730855f7bbd9f7d7dc9935378b4fabb359130e7		src/components/visual
+blob	100644	ad3790edbae1df5db5a8a51b63328bc2ab28f1f8	1601	src/components/visual/AbstractBackdrop.vue
+blob	100644	e596c9a6e732738299305194ca9bfc2b82f8a6b3	6003	src/components/visual/ChartPanel.vue
+blob	100644	6ea91b50ca75b676fcbc28b8a2e08f85480314ec	1097	src/components/visual/ImageFrame.vue
+blob	100644	2f7b535abbf3067db4061c0303a272e27907adec	1725	src/components/visual/MetricWidget.vue
+blob	100644	702077b78662a5f6eb909132cb70a7c8fa6e37a1	800	src/components/visual/MotionReveal.vue
+blob	100644	4cd2a8509bacee97807fc9ccb1b5147a37fbfd31	1959	src/components/visual/PromoBanner.vue
+blob	100644	fa22e1474b31b41bbd9ebe59df3608817309f581	1314	src/components/visual/TextEffect.vue
+blob	100644	7092d8790b140252f3a6e9120522ef9f14ad2100	9825	src/components/visual/VisualLibraryShowcase.vue
+blob	100644	c730be75d72f2ce596646cf1ee905cbf0149a71d	4218	src/components/visual/VisualPanel.vue
+blob	100644	edab81d46334c222cdee9f24212c63bf86f62ce9	620	src/components/visual/index.ts
+tree	040000	18b825f39906fb115fcd021c7e1a05d9f2535e64		src/core
+tree	040000	511d498ef9c965a239dff9275ea8e5edfa711336		src/core/api
+blob	100644	337197b137204e6771b8aa17405870e17da45b5b	63266	src/core/api/client.ts
+blob	100644	9cc767778fd05de83e7929fa51179696f0e48125	17438	src/core/bootstrap.ts
+tree	040000	fa613e18a72b2311007cbd815f50755c1d61308c		src/core/dates
+blob	100644	27b7cf8739fecc669f2b113af2e002084822bc63	11342	src/core/dates/calendar.ts
+blob	100644	204d0fd9d0622bbb3ea93aa18c16b2e883d0459d	4403	src/core/dates/ethiopic.ts
+blob	100644	8b22b0f70cfa91681648bf8ad2430bf9d277469e	646	src/core/document-title.ts
+blob	100644	db0c64ba762ff3f725882a64f5fd1d09b18176c6	870	src/core/theme-preference.ts
+tree	040000	ffbb7450aa2dda03133ccbc971fd3d6e0e1b22df		src/features
+tree	040000	b66c07318844d8185d5cd45a84f6fbc36c78d101		src/features/account
+blob	100644	d8212304d076186586a00c3ca663d6ea652b6f73	20674	src/features/account/AccountCenterView.vue
+blob	100644	edd2a37360ce63ccb646b1f8c064a2aafd606c53	2620	src/features/account/api.ts
+tree	040000	488a887db13a521f124776c73554725b4b4d9cd6		src/features/admin-dashboard
+blob	100644	ae5a2c00761225f6fed970bcb857f00eb42f3cb6	6771	src/features/admin-dashboard/AdminOperationsOverview.vue
+tree	040000	7ddda8c24db9889a8f787782fa11b670af5a8161		src/features/appointments
+blob	100644	ea3a4c0baacfdf12cd61d9905ae4f82dbf187fb6	29798	src/features/appointments/AppointmentWorkspaceView.vue
+blob	100644	9b19dbf6c9ef34a0c9bd668dad0eec65b5dd840d	6222	src/features/appointments/api.ts
+blob	100644	1b00d23ad999d2fc565814c5c087e02e902f5f90	6243	src/features/appointments/labels.ts
+tree	040000	0cb50a628409c5afd31b25b843b2702753a37a02		src/features/auth
+tree	040000	940b469c0198ff9bc3869794a9f580eb700b8d69		src/features/auth/AuthLayout
+blob	100644	d5a9c9cc96537723aa79e02fcb84a91580a2e660	34982	src/features/auth/AuthLayout/AuthLayout.vue
+blob	100644	c25f157f0f8ef7408bf72b1860adf43aab301fbf	887	src/features/auth/AuthLayout/index.ts
+tree	040000	5646650f578778e100c390270c5cdbe3ae51147b		src/features/auth/ForgotPasswordForm
+blob	100644	e1ec138cb196886a36e26d96a839c608ed3eb0c5	26592	src/features/auth/ForgotPasswordForm/ForgotPasswordForm.vue
+blob	100644	84e5f618d4c2ee4b80eb23ceac250fc848799e02	949	src/features/auth/ForgotPasswordForm/index.ts
+tree	040000	67e6a0eae40afaa25ea805d5cbf4ea6a56a4af68		src/features/auth/LoginForm
+blob	100644	7f0141780c2365b116565047b4af4dffeea3d12d	50878	src/features/auth/LoginForm/LoginForm.vue
+blob	100644	6d7a7e62d2cd9f94b7dd06d7d655182d1a89bac4	841	src/features/auth/LoginForm/index.ts
+tree	040000	f38c7d9ad4e7a2119b8de31224c45aafc31d7cfc		src/features/auth/RegisterForm
+blob	100644	d87add1f67b9d533c27c5f13a703cf096d29bde5	51734	src/features/auth/RegisterForm/RegisterForm.vue
+blob	100644	5d26b89555d4bb5aa01e031264ad4dca82618bb6	877	src/features/auth/RegisterForm/index.ts
+tree	040000	7c1ed75882180374f78e0a7d478e9e4a9eeee993		src/features/auth/ResetPasswordForm
+blob	100644	58a9a74c12258f153fa2c70a8e374caf92cef85f	47780	src/features/auth/ResetPasswordForm/ResetPasswordForm.vue
+blob	100644	19ad4e4c3eff4fede5507cbf66a81fb29abae0aa	937	src/features/auth/ResetPasswordForm/index.ts
+tree	040000	256a13c7dd28a0f79318942e7d767602a67f3939		src/features/auth/VerifyEmailPanel
+blob	100644	9afa6b74861e30df46a91b8e58e8c9f3436d62f4	28945	src/features/auth/VerifyEmailPanel/VerifyEmailPanel.vue
+blob	100644	ac883c6867a8fad0a1f8dd138c816efcbc6b4e82	1134	src/features/auth/VerifyEmailPanel/index.ts
+tree	040000	a985efbb0c2b891052c28e5398b744198c660a82		src/features/auth/VerifyEmailResend
+blob	100644	42cb5fbb5ea075a60532bd97b7ffc6b268ae8469	28354	src/features/auth/VerifyEmailResend/VerifyEmailResend.vue
+blob	100644	57cc15766d349a7b3274d3104820e268b3804e68	1158	src/features/auth/VerifyEmailResend/index.ts
+blob	100644	fef15c861b8de06efaa6529510a40c7091633d05	14483	src/features/auth/api.ts
+blob	100644	4d10d42007deb8b0c1ff131c082b755d3dc5ef1e	30809	src/features/auth/service.ts
+tree	040000	4e93b32973a514ef5f70112bc86b650318c11176		src/features/calendar
+blob	100644	4b437fe83bc159656f43333e375bbf391d6694db	45985	src/features/calendar/CalendarWorkspaceView.vue
+blob	100644	23cc516df132a91d41c39e153818e9aed904a03f	7415	src/features/calendar/api.ts
+tree	040000	1c706088f064bc1fc9b6a9c0c159664f49ade2e8		src/features/communications
+blob	100644	db0137911bbee49df1b94df0de733a30a67ef004	10552	src/features/communications/AnnouncementsView.vue
+blob	100644	386ba76e403e2fe07d0ec63c25fd469b619f7f86	6208	src/features/communications/CommunicationHubView.vue
+blob	100644	3bd4cd9a38001b2707bc400adbbe3c33df7cdc45	2775	src/features/communications/api.ts
+tree	040000	58fb6ad781d4a91c214d12c47f57dfb1ab77a8c3		src/features/dashboard
+blob	100644	dc5238b4ff13978252a899fab93aded55a6308aa	22189	src/features/dashboard/DashboardView.vue
+blob	100644	bed7c36a007c22e78d62d95bb8a1322ce57a355e	8431	src/features/dashboard/labels.ts
+tree	040000	c28a3ddc5b4dfa131c31fc9ae0e3b0630a307016		src/features/executive-overview
+blob	100644	989dec3b7979c80658e18c62cc80865a30162433	10919	src/features/executive-overview/ExecutiveOverviewView.vue
+blob	100644	866e5ce88a4fc77d8feb3b4a34bceb88588d28a6	1596	src/features/executive-overview/api.ts
+blob	100644	fea4c042f8f9df90df3c2fbf4dd084f1fab7b597	3803	src/features/executive-overview/labels.ts
+blob	100644	254a486bd2d29f747df59c08afe0fff3bed3a2c6	370	src/features/executive-overview/service.ts
+tree	040000	09c8d6c2caf9d663c978f948ed7a7782a61394fa		src/features/files
+tree	040000	5380e5f5c6602197128d62fbd96658e29dd7bb35		src/features/files/FileDetailView
+blob	100644	29213cd6f74c64cfb6aa539f114270a455dd7667	48109	src/features/files/FileDetailView/FileDetailView.vue
+blob	100644	eb184b1fe2086a96ea570df143be167caa0c1196	911	src/features/files/FileDetailView/index.ts
+tree	040000	084cb968a3b9af21f4d1f500bef29b5183d32d37		src/features/files/FilesListView
+blob	100644	8a1a5283f526141b10c7d42de05dcaf0a0356d83	15219	src/features/files/FilesListView/FileWorkspacePanel.vue
+blob	100644	f649ddcbb41f4403392c256d39c0068cdae36430	47121	src/features/files/FilesListView/FilesListView.vue
+blob	100644	f4c004ca032a8af55ee96882402744c3899781e0	899	src/features/files/FilesListView/index.ts
+blob	100644	8844a611b3a0458ee35e989b9c96a787149de054	3654	src/features/files/PublicFileShareView.vue
+blob	100644	f20ee511f808508e4c8d4809db621b2c72919ea3	19883	src/features/files/api.ts
+blob	100644	b24af9c7da04a36de4983e8e187b6df2061ff77e	22536	src/features/files/labels.ts
+blob	100644	a5893ba66203987aadf0c8ef03d7c3bc78052f91	13207	src/features/files/service.ts
+tree	040000	7f2ea77a8d206284d0aefe5638824e0dd64eb7b9		src/features/finance
+blob	100644	918361630ab8cd3913e5e94e6cc8b000dbddead8	9759	src/features/finance/FinanceDashboardView.vue
+blob	100644	c1d225110959278988bfdca29cccf1aa363b44fd	13693	src/features/finance/FinanceDocumentsDimensionsPanel.vue
+blob	100644	2a0964c00b8d61f08072ea15652c594ac969cb48	34510	src/features/finance/FinanceWorkspaceView.vue
+blob	100644	9f36be120ea4b2aa0ff24c3f9afc9f0052ee9166	10023	src/features/finance/api.ts
+blob	100644	f0de54ac5daacad932e0539e983450fd12e850d3	7022	src/features/finance/labels.ts
+blob	100644	67a28fe024b890286f0680af9f109ddd9514b331	1073	src/features/finance/money.ts
+tree	040000	9c9d065327fc6a52bb28b2d574f854b455769236		src/features/governance
+blob	100644	ab45fd64646e7f6905bd3f1c724596c47ce30dac	11183	src/features/governance/ElectionCandidateCasesPage.vue
+blob	100644	427d9c457b3d795835a33038921f3875e054e4f2	31154	src/features/governance/ElectionCandidatesPage.vue
+blob	100644	74cd23cf2417d788b98d472b5de9ffcf10d0f032	30875	src/features/governance/ElectionWorkspacePage.vue
+blob	100644	b093cf7439d0b42cf7aa612d8c6942501ab0ac86	27100	src/features/governance/GovernanceAttendanceView.vue
+blob	100644	91f4b29288ec2efba1025076066207f83b6dacd5	38829	src/features/governance/GovernanceBodyDetailView.vue
+blob	100644	0cd3ce476324571bcee03ed41fca90a2f8778646	42380	src/features/governance/GovernanceBodyListView.vue
+blob	100644	051d0290fdaadb9ee3c674f25bf4d049df30aa0c	11836	src/features/governance/GovernanceFinanceSettlementView.vue
+blob	100644	da48b8d0ac9c60ceced150767defd9fabc25765b	21103	src/features/governance/GovernanceMeetingsView.vue
+blob	100644	6eda79d28d8bc57fd9ba82274d7e9933f08bef9d	10594	src/features/governance/GovernanceOverviewView.vue
+blob	100644	0965385d9ba9d62f5758661cac0a0506b8c1dee0	6769	src/features/governance/GovernancePeopleDirectoryView.vue
+blob	100644	4c074b0174491e6d8f802ecaa9cea0a09d3b9e28	6648	src/features/governance/GovernancePersonProfileView.vue
+blob	100644	b644bb1d896a89760f54d3d2e028921ea5d42bc1	89278	src/features/governance/ProxyAuthorizationView.vue
+blob	100644	d483def2a55539cd34b64cd41467169433a6449e	31627	src/features/governance/api.ts
+blob	100644	e55f9364b77427d5883fdd9ad21854203891546b	7069	src/features/governance/attendance-api.ts
+blob	100644	14c50c93dd5a1dc2d7d0b117db233c1d0a47d146	19777	src/features/governance/election-api.ts
+blob	100644	cd933b99ab3da3f29468c1808ba4b54f720bbc08	5377	src/features/governance/finance-settlement-api.ts
+blob	100644	7e7445fc1ecaa95d41f5acc8f40cd3934e24b371	27124	src/features/governance/labels.ts
+blob	100644	339467e45ab41e4d71a84a4ea02ac5864b24119f	1399	src/features/governance/people-service.ts
+blob	100644	3b10e391ae5a9d8b7edafd9f9db4d32658506ab9	10687	src/features/governance/proxy-api.ts
+blob	100644	fbc32f5235a18babb2ae5764d6cc749f4344e1b9	16574	src/features/governance/service.ts
+tree	040000	b402d720879009c0ba9c5e66df89c928bed4ed5f		src/features/launcher
+blob	100644	96f9be6e74876a86eb2e1c84a1e5c1b5c24c8a94	10247	src/features/launcher/service.ts
+tree	040000	aba476eb1aa7c10b80636600a2faa6194fb88a6d		src/features/loans
+blob	100644	250fa7c389b0969bbd96ec45599ba0e545d31317	34984	src/features/loans/LoanApplicationForm.vue
+blob	100644	16bc263806d695a4bc024d1912c64c91062073c1	19504	src/features/loans/LoanApproveForm.vue
+blob	100644	e73a358cc61dbea793a2b10bccb58c3736e7a182	38956	src/features/loans/LoanCollateralForm.vue
+blob	100644	b7e21696ab99eeb44161d7237ea3d2beef7d414d	21634	src/features/loans/LoanCollateralReleaseForm.vue
+blob	100644	032b953ac0c9556eed0fce46fb34b8274cd2f9b9	28907	src/features/loans/LoanDetailRoute.vue
+blob	100644	81c5887041a8edf7b3cf51a16332f39710fd7563	61557	src/features/loans/LoanDetailView.vue
+blob	100644	b4c6d13fd636a076bafac1409b19b8f9445f8b08	20056	src/features/loans/LoanDisburseForm.vue
+blob	100644	d7d2144cfda3889378bd70db5f5ce276963c534d	40453	src/features/loans/LoanListView.vue
+blob	100644	cc69fcca555a61058295ef67b6f56ec34788f4b0	33940	src/features/loans/LoanProductListView.vue
+blob	100644	b9ccdfe447ce78dbbdd5baa7b134c26a0b43c4c9	20338	src/features/loans/LoanRejectForm.vue
+blob	100644	bf831a5e0f7a58353a071c35ed36d0083a9ef25b	35450	src/features/loans/LoanRepaymentForm.vue
+blob	100644	3ce81349f81906b4157b421fe9a4950c67af723e	29141	src/features/loans/LoanRestructureForm.vue
+blob	100644	4554cf32e971b5384490d3e366547fe113851201	31627	src/features/loans/LoanScheduleView.vue
+blob	100644	66841a229c4d771b4a46ed6a79b852fa8bcb8239	40626	src/features/loans/LoanStatementView.vue
+blob	100644	1d1141ee82acd8446508269149e95065aef7f6be	23043	src/features/loans/LoanWriteOffForm.vue
+blob	100644	258cff8e8497d522dc58034a57ff8b741de4d6dc	46273	src/features/loans/api.ts
+blob	100644	05848d7b339d797dd37379903a9baed5e6d4de33	53034	src/features/loans/labels.ts
+blob	100644	720fb34af5fcad5e1e74fa52c7b4dbab7edbde6f	16963	src/features/loans/service.ts
+tree	040000	55fd4cb0138f50058739ffa0b8235e3c0ae06d26		src/features/locale
+blob	100644	8adbcc1cffdd5cff96c5dacf56c0589188130d08	731	src/features/locale/api.ts
+tree	040000	4f5e13dd7340e07da4881fa7213e4e56d64dfe1a		src/features/notifications
+blob	100644	24166677ed690b0a26f96960c6153dcd12b11752	17328	src/features/notifications/NotificationsCenter.vue
+blob	100644	708b80dadf88edf8e2d040367c248e5d217dccb6	5115	src/features/notifications/api.ts
+tree	040000	de5fa7815bc962ada54c9b835660fb54d6e56674		src/features/people
+blob	100644	ed5d78106d212a9a3e73dca63493dea4e8a0ae3d	10646	src/features/people/PeopleDirectoryView.vue
+blob	100644	c269b77deb1a65bc13cc39703fa858fe7499bb2e	27715	src/features/people/PeopleProfileView.vue
+blob	100644	95ab392d5feec171d82dd78948d5996c4528d52d	5303	src/features/people/api.ts
+tree	040000	cac1169d0a24ad413d67de471023ca3ccb1a9a1d		src/features/portal
+blob	100644	8559d0211f013ab6993635e960810afc7d87254b	11443	src/features/portal/MyCertificatesPage.vue
+blob	100644	1a2dcbb176005bb8dffdddaa18f1b9a918ef15af	9965	src/features/portal/MyElectionCandidacyPage.vue
+blob	100644	29dbb8d00f7817e389291526afb7bb870f18f8f0	8912	src/features/portal/MyElectionCandidateCasesPage.vue
+blob	100644	37c8845a544d7ea66ff6b9b8aaaf082ab4666cc7	26898	src/features/portal/MyLoanDetailPage.vue
+blob	100644	cf284053260c7417929ea15cd73399347e81b485	25134	src/features/portal/MyLoansPage.vue
+blob	100644	b64bff98094c4ab2b9460bc7e0a9fb7e7efa638c	1120	src/features/portal/MyProxyAuthorizationsPage.vue
+blob	100644	09cdf5d65da1f27681aaf50d4e0df32219da1c97	25033	src/features/portal/MyShareholdingsPage.vue
+blob	100644	834fab03b24765f3808de7af91259cd892e039da	23822	src/features/portal/MyWalletPage.vue
+blob	100644	f23a323af469cfc8e8a16b5ead0052342e6c7ef1	23137	src/features/portal/PortalHomePage.vue
+blob	100644	46231d5d6d7c19d029d7c680896926128fc5b0ea	19033	src/features/portal/PortalLayout.vue
+blob	100644	6fe7c16a03759bb0a0b7e8fdc9efa3816abf1b60	56414	src/features/portal/labels.ts
+blob	100644	fc4fcdcf29284a2c7c08d3672af9edf81d296a62	9070	src/features/portal/useMyShareholder.ts
+tree	040000	7812272a3175a1c107218553095347f2e0496362		src/features/public-content
+blob	100644	b7626b3a2dc40cca08bb16bb367d02662967a99a	2219	src/features/public-content/api.ts
+tree	040000	9c98de4694db6ba3a2d0a2df0a70d545df8027e2		src/features/public-site
+blob	100644	c4980bd0e4a57d44f23da58cc00a5ca5dd703435	11346	src/features/public-site/admin-api.ts
+blob	100644	eafa3754aa7493405c2ab99d2323a264d527e7b2	6531	src/features/public-site/api.ts
+blob	100644	25eb0750c562084c54d13bb461b853f2f93c5191	875	src/features/public-site/public-links.ts
+tree	040000	73a680dda6288fc7a9d3bbc111558991168f4024		src/features/shareholders
+tree	040000	8abe88abf28baa942f24296861652f798a421d70		src/features/shareholders/CertificateCancelDialog
+blob	100644	921b9d8608becb2c6a87afafe467f5f62dbdc835	17879	src/features/shareholders/CertificateCancelDialog/CertificateCancelDialog.vue
+blob	100644	19d651c3923202f9ab1bf22076e8369631305278	903	src/features/shareholders/CertificateCancelDialog/index.ts
+tree	040000	61e827967e342f80f602a0e655e9096f02119916		src/features/shareholders/CertificateIssueForm
+blob	100644	3240512e3f1b1d620f4a5bdd0b8ff33bd7994e90	18482	src/features/shareholders/CertificateIssueForm/CertificateIssueForm.vue
+blob	100644	e615b838bee63879e26e34fbc23f3b62a7a2beb3	859	src/features/shareholders/CertificateIssueForm/index.ts
+tree	040000	13eb4b9ab5d21e879384619f9fe436423d383e22		src/features/shareholders/HoldingEntryForm
+blob	100644	128391864b787330e15fb5ec990a19957ce3ec97	24241	src/features/shareholders/HoldingEntryForm/HoldingEntryForm.vue
+blob	100644	9562d30d4ba0df96a3e3b9363d062e07fbe44fd2	861	src/features/shareholders/HoldingEntryForm/index.ts
+tree	040000	dbd84a009da6584f686913b9ab9f01ae0ffa0a1a		src/features/shareholders/ShareClassListView
+blob	100644	174d90fa611b826f8248ec341ef579a73110df78	21818	src/features/shareholders/ShareClassListView/ShareClassListView.vue
+blob	100644	1cd93523368d0933c07bfb7e5442aa53eb7065dc	714	src/features/shareholders/ShareClassListView/index.ts
+tree	040000	33d8e00c4be67bfdf5f587426c96f964d9e929b7		src/features/shareholders/ShareholderDetailView
+blob	100644	e27d2457afc183370e944d0d0831abca2ec314c6	34882	src/features/shareholders/ShareholderDetailView/ShareholderDetailView.vue
+blob	100644	c4dc15a698cd00fe31f7ea4f2568863abb955951	876	src/features/shareholders/ShareholderDetailView/index.ts
+tree	040000	dc12ff130a8bcae3847fa2014daea1a24d98ae8e		src/features/shareholders/ShareholderForm
+blob	100644	cad5721bdd030c2c7d2195ce9549e291f65e9071	35990	src/features/shareholders/ShareholderForm/ShareholderForm.vue
+blob	100644	b16ddfb23aed55ece513c32a8d1c107efc702310	809	src/features/shareholders/ShareholderForm/index.ts
+tree	040000	fed6edc7cb20721f029d80bd2623830f24f1ccbb		src/features/shareholders/ShareholderListView
+blob	100644	804ea1cbbd1c7defe48c81fe2d9c205dc5958950	37582	src/features/shareholders/ShareholderListView/ShareholderListView.vue
+blob	100644	154750365e0058f5d8a77767065adc90562864db	722	src/features/shareholders/ShareholderListView/index.ts
+blob	100644	8de3a2877e3de84b09f39589a357182e60d0a765	23193	src/features/shareholders/api.ts
+blob	100644	657babd23feb444b972cd9ee2ead3e02d533e867	30854	src/features/shareholders/labels.ts
+blob	100644	92a4ddfbf51ea8afb050a65e51355b892a855839	11901	src/features/shareholders/service.ts
+tree	040000	fefdaeb3991af6e1bb34921f14c7d2afa1cfcbfd		src/features/tasks
+blob	100644	5ba4f399c5c7c66431219c7e36f410f80681273b	21477	src/features/tasks/TaskWorkspaceView.vue
+blob	100644	d518ce5d4c0dbd4edc45f7bd05475fc8d451afe4	2548	src/features/tasks/api.ts
+blob	100644	fbd7e58d95d63f67005eb29bfc88879aec76de07	4799	src/features/tasks/labels.ts
+tree	040000	c6fd3266427ca1d167cc47fbcbf2f0829b1b0c74		src/features/wallet
+blob	100644	ee02956c7cbefc84c0cd461b7d0dcebf955e081d	19671	src/features/wallet/WalletAdjustForm.vue
+blob	100644	7a2d6350996a0bf3d36e1c61bba4747575f5304a	23115	src/features/wallet/WalletAllocationForm.vue
+blob	100644	4f4909bbabf1356e8bde4aba4297a06755f999d6	20300	src/features/wallet/WalletAllocationReverseDialog.vue
+blob	100644	55d14fab3644b12e128318d05781f4096e40a21e	13761	src/features/wallet/WalletDetailRoute.vue
+blob	100644	0daa016c4e7f16a1409ace13d1a6d2e340d06543	45811	src/features/wallet/WalletDetailView.vue
+blob	100644	c17628b83ce0a8eb36e2a667eedaa996f6828f6a	38403	src/features/wallet/WalletListView.vue
+blob	100644	04626df20119b51efcddbd4048472d686b4ea4e2	21259	src/features/wallet/WalletObligationForm.vue
+blob	100644	3e99be3c01edd5f7d15482ae58b88da4f304f842	22383	src/features/wallet/WalletOpenForm.vue
+blob	100644	88698c61d0f5d8f6b3301a952f217a5691276162	23524	src/features/wallet/WalletPaymentForm.vue
+blob	100644	73099aa82de7bff082d590ae49ead03cf89a31a6	34831	src/features/wallet/WalletStatementView.vue
+blob	100644	2362388ed3e422c3646560fd293551477895e113	37290	src/features/wallet/api.ts
+blob	100644	fa3bb3f01cdedff76c74a5bde34e1b2544973015	33253	src/features/wallet/labels.ts
+blob	100644	0b373874347ca38d5a3af15aa719b390b46323b5	33158	src/features/wallet/service.ts
+tree	040000	6485221e235011f95e4611a768c97b4cf5e69099		src/layouts
+tree	040000	11ae3fb0e8e55433ca01f3e1fea4b77894623bf2		src/layouts/AdminLayout
+blob	100644	b86bd29cbf3da02ab442ae1af1283808b9029d6c	16480	src/layouts/AdminLayout/AdminLayout.vue
+blob	100644	dc4c3500fe61e7ec96966f8165c4375f7e7fbe85	6277	src/layouts/AdminLayout/index.ts
+tree	040000	ba865eba03cd5500b827257a38590ac30b3a879c		src/layouts/AppShell
+tree	040000	d7ebe62561b6d39d0662f0f5804b8a87d27d8b56		src/layouts/AppShell/AbstractBackground
+blob	100644	5dd02147c5c0d92088a62e018bce1798810790a9	25448	src/layouts/AppShell/AbstractBackground/AbstractBackground.vue
+blob	100644	2dd82465906745c82597e20e658daea95492b0f1	1337	src/layouts/AppShell/AbstractBackground/index.ts
+tree	040000	c7a42c4d3694b51bf49a8eac012a4a759baab3d8		src/layouts/AppShell/AppFooter
+blob	100644	6be5fe9ffde658e45bb31ce9d3696269b31cba0c	22661	src/layouts/AppShell/AppFooter/AppFooter.vue
+blob	100644	70c14e0aaa4bcd8e061bf45d5038542492f68b3c	903	src/layouts/AppShell/AppFooter/index.ts
+tree	040000	2e11bdf2cc76fb45cf693a60ce599d109090b7db		src/layouts/AppShell/AppHeader
+blob	100644	342c6abed8d9f2cbb1dab6bdf9860975f7f847e6	39490	src/layouts/AppShell/AppHeader/AppHeader.vue
+blob	100644	ec05092fa0d579967c36ecae680ca001007313ea	887	src/layouts/AppShell/AppHeader/index.ts
+tree	040000	385d11dcde0933db1242e0b8c1c77457fe8fa0a3		src/layouts/AppShell/AppHeaderNavigation
+blob	100644	e1b54e747f630c24817620d0a3dd780f6694e5a7	16932	src/layouts/AppShell/AppHeaderNavigation/AppHeaderNavigation.vue
+tree	040000	eee64eb8c18b909fcbfe96f20466ae3e87038f3b		src/layouts/AppShell/AppMobileDrawer
+blob	100644	fe3753a3fd781b87a3e853a9799d8f693f3a7d82	23383	src/layouts/AppShell/AppMobileDrawer/AppMobileDrawer.vue
+blob	100644	a5d462a7767df963a04d8ed278157b5274881e36	1278	src/layouts/AppShell/AppMobileDrawer/index.ts
+blob	100644	83febf8cd327a34ab82785ff9038e1f071da3971	44612	src/layouts/AppShell/AppShell.vue
+tree	040000	a893962ad56a0c12ea947d3ff55f4247162b6e8e		src/layouts/AppShell/AppSidebar
+blob	100644	33ae7cc0fafa41db12ba2389a56e4b2fb3aba898	35890	src/layouts/AppShell/AppSidebar/AppSidebar.vue
+blob	100644	4aa9f7166f9b722b3767b3ec5f766681442365ac	1292	src/layouts/AppShell/AppSidebar/index.ts
+tree	040000	60eef61a4709d97054dfca59efff7e1f949398af		src/layouts/AppShell/AranaBrand
+blob	100644	5def956eacee68a7d58586488d4b9f2f78dd45aa	26664	src/layouts/AppShell/AranaBrand/AranaBrand.vue
+blob	100644	f8154ba6a99edd1f46c4f68f965574b4ee8165d3	44	src/layouts/AppShell/AranaBrand/index.ts
+tree	040000	7ccf6c8581edb5ace376277e870da5e17bcd7990		src/layouts/AppShell/AranaFooterContent
+blob	100644	a316bd38b4356836214c3f81ad7f925d3733657e	18745	src/layouts/AppShell/AranaFooterContent/AranaFooterContent.vue
+blob	100644	9f96f396e70c1f4d65afb094af4ba8d35ab4ae6a	52	src/layouts/AppShell/AranaFooterContent/index.ts
+tree	040000	65f0915603ac275b2ac5bff7b4dd6d547dabe8f8		src/layouts/AppShell/CalendarContext
+blob	100644	948cfeab00a73a856b0b35b59adaf9971936ebde	14429	src/layouts/AppShell/CalendarContext/CalendarContext.vue
+blob	100644	ba10872d5479f654da1924ba45fcd6b7f3c62211	1378	src/layouts/AppShell/CalendarContext/index.ts
+blob	100644	84143cd924ddfd65ad436cb385099010514e4541	1936	src/layouts/AppShell/CalendarPreferenceControl.vue
+tree	040000	fb66e7d4649cdb3c28e277c9212bfe4d6e30b1ec		src/layouts/AppShell/LanguageSelector
+blob	100644	004f90642ea1a6c06a674fa50be64413dc5a7292	2770	src/layouts/AppShell/LanguageSelector/LanguageSelector.vue
+blob	100644	4b41b583e417cdf0ef04cee8892ca19915d90b23	1096	src/layouts/AppShell/LanguageSelector/index.ts
+tree	040000	4eca567d8a29149f85648d859feb93221fdde598		src/layouts/AppShell/LauncherGrid
+blob	100644	436fcbbd1a849cf59176819104c57c1cbca0afeb	9500	src/layouts/AppShell/LauncherGrid/LauncherGrid.vue
+blob	100644	42308da1e127ee7016f44136c62f53d0457ba2ef	1101	src/layouts/AppShell/LauncherGrid/index.ts
+tree	040000	a778a3dc43f83a14189e51cc8946cf64120ba599		src/layouts/AppShell/LauncherTile
+blob	100644	a7aafe14747ee103df9d7debd04d781abc7a36c4	7740	src/layouts/AppShell/LauncherTile/LauncherTile.vue
+blob	100644	904922313d39ccc86c74981cd62ddf03af76730f	1073	src/layouts/AppShell/LauncherTile/index.ts
+tree	040000	52fd1e5ceb9e28b2463aa88bd93c0131f2e85c0d		src/layouts/AppShell/MaintenanceBanner
+blob	100644	ebda0b62c7b7147a06bd7c6ce6f8f8de3fc75551	20346	src/layouts/AppShell/MaintenanceBanner/MaintenanceBanner.vue
+blob	100644	a0d8b0b64f6b0e795a35448adf7bf221ed65ff5c	1143	src/layouts/AppShell/MaintenanceBanner/index.ts
+tree	040000	153ac26670deb18f162b37e309b2b80f5b35e5fe		src/layouts/AppShell/NotificationsBell
+blob	100644	8eb852f487546f60eb89c78bbef0a986336f123d	16610	src/layouts/AppShell/NotificationsBell/NotificationsBell.vue
+blob	100644	e7ffff77fe7a99693b188456593e62d98c0d6371	1218	src/layouts/AppShell/NotificationsBell/index.ts
+tree	040000	75235b00f30030b2312a2051966ac84b39211f04		src/layouts/AppShell/PageTitle
+blob	100644	963f2ec00b7721351f601847997b4578f5c0ee8f	7401	src/layouts/AppShell/PageTitle/PageTitle.vue
+blob	100644	dfa0d857b84cee8bd76bb550889fa42f93a27453	894	src/layouts/AppShell/PageTitle/index.ts
+blob	100644	982899c1acebf1d299aec893ae13fb148f5170af	5938	src/layouts/AppShell/PlatformAccessLinks.vue
+tree	040000	62bdf7f53dabdae9316844878bd26ea7a9bc80c3		src/layouts/AppShell/SkipToContent
+blob	100644	ead43fc131922bc19b56b8ce61a4ad6f47bf53d4	12056	src/layouts/AppShell/SkipToContent/SkipToContent.vue
+blob	100644	b5fbec5ebbbc83cbbf810d8f55f32be158ec6769	933	src/layouts/AppShell/SkipToContent/index.ts
+tree	040000	a02a5e4d5886f6bf828035363064e06b34175914		src/layouts/AppShell/TenantSwitcher
+blob	100644	2b29f9c6f473e36717aee6eeb5c25fd1e5538a42	19419	src/layouts/AppShell/TenantSwitcher/TenantSwitcher.vue
+blob	100644	be5022a53e7b9ef1719a9142396a70d6e3f8ad54	1019	src/layouts/AppShell/TenantSwitcher/index.ts
+tree	040000	327ea2c61e8a7b55836b79f1c9de1291d1c28cb6		src/layouts/AppShell/UserMenu
+blob	100644	39a1428a0d8fc88d5b2ed65af62643cbd682af2d	24616	src/layouts/AppShell/UserMenu/UserMenu.vue
+blob	100644	ffd24faaec59daadeee31394802f23f136471f95	1093	src/layouts/AppShell/UserMenu/index.ts
+blob	100644	9a9b9e2b8029a9ac191f3ee607abcb038dc93812	1321	src/layouts/AppShell/index.ts
+tree	040000	11fc4e561d661adc40c936654a031197d39254f6		src/layouts/AuthenticatedLayout
+blob	100644	cc17c605b02c5582f2a48830d47739ae796a8638	14979	src/layouts/AuthenticatedLayout/AuthenticatedLayout.vue
+blob	100644	5d9fcef30f079d5f4c882a7086af4507fd47469d	752	src/layouts/AuthenticatedLayout/index.ts
+blob	100644	81651433884a8e6a48a4cbe2a9a8b9ac03b8e0f6	1214	src/layouts/FinanceLayout.vue
+blob	100644	942f12ab772128c823894cb59430230bdbca81d7	4900	src/layouts/PublicSiteFooter.vue
+blob	100644	4c359e745c1f087d86cf1bd28a217b919f388ea2	11029	src/layouts/PublicSiteHeader.vue
+blob	100644	2566ce7b2982caf980ff71cc08096e6f5c5d1281	6463	src/layouts/PublicSiteLayout.vue
+blob	100644	2d08a8655180ccafdd4242e24de0b0d968989d2f	4002	src/layouts/PublicSitePageComponents.vue
+blob	100644	d4af45500991ac7113aec5ae3b7948fb241efe7d	3122	src/layouts/PublicSiteSidebar.vue
+tree	040000	facc8f9f5cf59831a85016bfe9cd4cdb39b5dbde		src/layouts/shared
+blob	100644	78f634864c6e1db379aa68301f25492614a17615	1024	src/layouts/shared/AranaCopyright.vue
+tree	040000	03fbae31e94c37435c0dfdd69a2700b1652a4e9e		src/public-site
+blob	100644	68276fc40d6f29deaf1145dadb31d0f5bb6cac75	8730	src/public-site/ApplicationDirectory.vue
+blob	100644	5403755a6aae49484d6e401a7f6e6835dbb8e511	12561	src/public-site/CorporateContentDirectoryRoute.vue
+blob	100644	42915a72214fecf532d19d2389f40c5de670ae18	8596	src/public-site/CorporateDynamicHome.vue
+blob	100644	6251acbd44b9a3861756354781bced8be9f612c2	5989	src/public-site/CorporateEntryRoute.vue
+blob	100644	19b2afd730b9769494451db0e7d6218731c43c77	4039	src/public-site/CorporatePageRoute.vue
+blob	100644	7558e83fdf8b72ee8f69ae190d23956350b99bbc	19364	src/public-site/PublicContributionRoute.vue
+blob	100644	3817267cc2334df6c60c5e7aa85a5092ff0fd845	262	src/public-site/PublicHome.vue
+tree	040000	25aa0876ccface80b901598ae91d33fd998709df		src/public-site/components
+blob	100644	badfaeb87d552131a78843cdf37a25d5a5c0463f	3284	src/public-site/components/CorporateAbstractArtwork.vue
+blob	100644	9e1c9bb9fbc695c82746e77dc60e44910d86c7eb	2241	src/public-site/components/CorporateActionButton.vue
+blob	100644	10424ad5db786d5c5b97c714a55e4de815e83b86	11220	src/public-site/components/CorporateContentRenderer.vue
+blob	100644	1873d055eff96d7c862ea8292e1df6a4810bc3a5	3661	src/public-site/components/CorporateEntryFeed.vue
+blob	100644	708416129c29b0100b560646335e6a8329bfa609	3425	src/public-site/components/CorporateFeatureCard.vue
+blob	100644	8fbaf2e33670ddd7bfda7ca5b04796f8d260fab4	2372	src/public-site/components/CorporateHomeEngagement.vue
+blob	100644	d454028fa92f518a1be80cb1600ca6bed44ac5bd	2296	src/public-site/components/CorporateHomeFeeds.vue
+blob	100644	3f9c26434a69403daf4deb062da201b2cdb2f26a	3928	src/public-site/components/CorporateHomeNavigation.vue
+blob	100644	0b2bd066a817db3003d08d769600ed5432e3df56	3971	src/public-site/components/CorporateHomePageContent.vue
+blob	100644	769da9ee3f706060daeae3912dc123dc3d039b7f	3708	src/public-site/components/CorporateHomeStatus.vue
+blob	100644	18b2e55b51ef3316ec26746235f4b1424f259d8c	3889	src/public-site/components/CorporateInquiryForm.vue
+blob	100644	4f8ae410884e7de391d2c4e6df791d596bc7e464	4884	src/public-site/components/CorporateMapWidget.vue
+blob	100644	7d3558cbdf18b9a47b0cfddc9a8934b08505f15f	2441	src/public-site/components/CorporateMediaAsset.vue
+blob	100644	3cd0873615589f760bb7b9d3fdbdd90b69582ae8	2250	src/public-site/components/CorporateMetricGrid.vue
+blob	100644	891828ba3645f802ff2b3a06089c4049ef4500c7	3350	src/public-site/components/CorporateOpportunityForm.vue
+blob	100644	e7e8887b5f23a290ff9d91b1fbabc54278343c04	799	src/public-site/components/CorporatePageArticle.vue
+blob	100644	1fc5b5632c1a6619bf0917df35934da3c87d1a1d	781	src/public-site/components/CorporatePageNavigation.vue
+blob	100644	9594c877f6f9ae19819026201f1986382f11b23d	877	src/public-site/components/CorporatePageState.vue
+blob	100644	9800c607888799116b615f0395defcb8abd9161a	1471	src/public-site/components/CorporateSectionHeading.vue
+tree	040000	7793fcbf4b955122f5129161ed9a033f0ccafad7		src/router
+blob	100644	5fff1cce2ea1682a505fe6007b69a532e2b2df1f	14797	src/router/admin-labels.ts
+blob	100644	fa686ddf0eee435e084306f2cce7f0cc8c1074b9	39053	src/router/auth-labels.ts
+blob	100644	95c39bf476ff7a668845463441f2f33bfb92e212	3271	src/router/error-labels.ts
+blob	100644	72a72c3f2d317e6a92cfbd262a71301984ece2d9	34647	src/router/guards.ts
+blob	100644	3af43010d7023b0b50d35ebfc1058036a79c94db	17192	src/router/index.ts
+blob	100644	01f87e8b5a57f2c9ccaeb13cf3fb8c15269a13a9	13121	src/router/launcher-labels.ts
+blob	100644	f5b51cb98547679e4885b2cea160b9d0718073ec	43558	src/router/legal-content.ts
+blob	100644	552179dd9effb9b48194e203d6ad1e3651cede16	20419	src/router/legal-labels.ts
+tree	040000	21f82e89eec78d9a8403635af22d5d773a66af1d		src/router/pages
+blob	100644	b73c61b70263bcaa1f604d622a6acb39bf14ea8b	7905	src/router/pages/AdminApplicationsRoute.vue
+blob	100644	fa166c824389280eb8499c00deebd44c1a760122	16662	src/router/pages/AdminAuditSecurityRoute.vue
+blob	100644	ce40f38b02b32860aa25d857e4a1798a187d3991	52392	src/router/pages/AdminCorporateSiteRoute.vue
+blob	100644	c7dda2ce4a5e7f4a92addc5b6f2761d135117d19	24202	src/router/pages/AdminDashboardRoute.vue
+blob	100644	e6f25a2ab183778fc50cacb2f9f7492412d90160	8923	src/router/pages/AdminDomainsRoute.vue
+blob	100644	9a1d7d7d8010245589c8309b92b2811c9c9c019b	4930	src/router/pages/AdminOverviewRoute.vue
+blob	100644	1d758e4b0739ee85bf2c45bc0e31e316ab0179d0	15620	src/router/pages/AdminPublicContentRoute.vue
+blob	100644	431d45c6ce1e9ea44bae4b91b75f50c80da10fcb	43838	src/router/pages/AdminPublicLayoutManagerRoute.vue
+blob	100644	21030f17b26499015c8b06c242258be7350c73e5	7847	src/router/pages/AdminTaskOperationsRoute.vue
+blob	100644	e899ecf4b013d6eebe984ca04b0aa4f7a2c66fe0	8924	src/router/pages/ErrorRoute.vue
+blob	100644	992262a3921bbba562ae590f98b6f198b70a558d	5000	src/router/pages/FirstLoginPasswordRoute.vue
+blob	100644	10a0b699bf25329d012525f685159881f334a5fb	16793	src/router/pages/ForgotPasswordRoute.vue
+blob	100644	f82596335da4530251e79b944696f4667183eaf8	9886	src/router/pages/LauncherRoute.vue
+blob	100644	49e5af6b3cf995f95a8923ceb4b0acef700c3c9b	30277	src/router/pages/LegalCenterRoute.vue
+blob	100644	2e2821d5fa3decd2f30f52a06aa89d43638ba136	49767	src/router/pages/LegalDocumentRoute.vue
+blob	100644	d670ad5eff221e69c8f1181aaa14637a639e19aa	20759	src/router/pages/LoginRoute.vue
+blob	100644	2701c2fe16d06675569be4cf5077fb3d3b34a6a4	9176	src/router/pages/PublicVerificationRoute.vue
+blob	100644	825634cbfa8211b1f0d1350964ec935dc202b50c	22959	src/router/pages/RegisterRoute.vue
+blob	100644	520e7f923fb09399836f090a031740e198834555	17545	src/router/pages/ResetPasswordRoute.vue
+blob	100644	0852ec8b28ed19eb219f8d096e089fd83987de19	6417	src/router/pages/ShareholderDetailRoute.vue
+blob	100644	80498d226519b17f62c6bc37917f8e95f704755b	3014	src/router/pages/ShareholderFormRoute.vue
+blob	100644	cf208127c454bf967fbfd5479b21bc48fc86980c	17237	src/router/pages/VerifyEmailResendRoute.vue
+blob	100644	3354ea4dfaa49f6a388ce6088c789873357dbe00	19997	src/router/pages/VerifyEmailRoute.vue
+blob	100644	2d69b4b8613dce44c93c9918a837b30cc896f607	2409	src/router/public-verification-api.ts
+blob	100644	9e1a25d0d915722bfb1c5f5a5f33b12c19ed16aa	4805	src/router/public-verification-labels.ts
+blob	100644	1e9fe1ac4ff6d4ce11101a90269614081aad667c	16527	src/router/routes-admin.ts
+blob	100644	b8f38d340397fb41dcd7e5d36af9bced193b768b	25853	src/router/routes-base.ts
+blob	100644	724bd7fa76e7bf3c62b435503d984b8fe010ea80	1014	src/router/routes-finance.ts
+blob	100644	9ec0079c53447fad3658874721b8491fec177cc7	15312	src/router/routes-portal.ts
+blob	100644	428957af2559fc085fd5f74c4b58c626b80c13f6	38678	src/router/routes-workspace.ts
+blob	100644	b590ec4244ed15b5140d0a8b0cbc07db147e2c91	84313	src/router/shell-labels.ts
+tree	040000	217ec7df3d8dc4a68b9f282dbc6708333d1607fb		src/stores
+blob	100644	7a0c65ea392c45fabf6425a4b51f36ca17f4c067	17387	src/stores/auth.ts
+blob	100644	c887951c5d431874260f7189a584e1df237e8622	16496	src/stores/launcher.ts
+blob	100644	7d45a804fb042edf661c02a70e6f07295f8fd907	12074	src/stores/locale.ts
+blob	100644	46b1f1e4a60ab0c62173347015a0ed6ca8c9485e	15666	src/stores/notifications.ts
+blob	100644	2a2b56967d9ffc73e261032f4d8cd24e718cb7ec	13117	src/stores/tenant.ts
+tree	040000	a9cb8a7f318a9aaa09004d44ca5803f4f75caaa7		src/styles
+blob	100644	9becc6f1351b6c32c5185f88f6bd402e8f0edfa4	13936	src/styles/base.css
+blob	100644	936a5e59296aa19df600840216ce5e0a085bd6da	804	src/styles/fonts.css
+blob	100644	7c8317a702464d43d57342af96ad233abb4f9134	953	src/styles/public-accessibility-overrides.css
+blob	100644	8e0d90e2c8484bfd33a009f991c80cf6d857d808	13058	src/styles/reset.css
+blob	100644	929fa85c4e78d0a7bfebb61bd75c2438e491a5fc	1656	src/styles/themes.css
+blob	100644	a2e0eca0e5d9eb6a9398a7efad32c0015bf4292e	34638	src/styles/tokens.css
+blob	100644	df11e776369ac0e78c18acd038dc8b34e220eb5f	3105	src/vite-env.d.ts
+tree	040000	772b8e342fa7692e1dd8187930774648892bb57d		tests
+blob	100644	8d64f70dc7c3797505a1bfa42b2f9fe95c75efd3	16605	tests/a4-component-risk-contract.test.mjs
+blob	100644	00654459acdad145a8fae1fd3e46d936d8b469c7	37779	tests/a4-components-browser.spec.mjs
+blob	100644	3b7944a307235aa059d4e3253174c934da7a57e2	5950	tests/a4-file-uploader-browser.spec.mjs
+blob	100644	3a92a028ee8998246075a78bbf7163cc89f769ce	2623	tests/account-center-contract.test.mjs
+blob	100644	9592ef1cf5d34752d4d74fb8e6fcdff4653797b4	1219	tests/admin-domain-inventory-contract.test.mjs
+blob	100644	15134225bba041e9950617aadc02e011be5154d3	1650	tests/admin-operations-overview-contract.test.mjs
+blob	100644	9206e555a5a71e78f5d7fb7463697c8f301ca732	2006	tests/admin-platform-overview-contract.test.mjs
+blob	100644	4c484e3368556cf5576ea7ca48ec416bdbb86597	2705	tests/admin-route-authz-contract.test.mjs
+blob	100644	ac7c43a927ab5b8da2dc583b2631f818db8b69af	1886	tests/admin-task-operations-contract.test.mjs
+blob	100644	691f6c952fbe27246b05db8c67d8bbe3db5cc90e	6506	tests/app-shell-gradient-contrast.spec.mjs
+blob	100644	fc0658eb7fbdf02af5dccd2e7557e573ba49950e	8955	tests/app-shell-responsive-contract.test.mjs
+blob	100644	e3ac5bad0399b90cb28fa3f151ea565762fc6f27	11777	tests/app-shells-browser.spec.mjs
+blob	100644	d9f2a75ad86f151e2967229a295a5e1518f964fe	9549	tests/appointment-workspace-browser.spec.mjs
+blob	100644	7087cfbe3c17449587eeb21930b3729097b17187	3704	tests/appointment-workspace-contract.test.mjs
+blob	100644	12206eab0881a00ff354dd37e3b679ae0c3849b9	11932	tests/auth-login-browser.spec.mjs
+blob	100644	d5bd9d9b49d32160f883513a6b37ce67b825752c	10531	tests/auth-sso-mysql-browser.spec.mjs
+blob	100644	beae7727a6f343cbb7601b5a23b4d7849e84e449	3365	tests/brand-app-identities.test.mjs
+blob	100644	efa5e11e27437b06adc2f420405d77d2caaa37e5	11997	tests/brand-identity-contract.test.mjs
+blob	100644	a5f7dfe67ca7790f6ec4d090363349d6758e52de	2580	tests/brand-palette-contract.test.mjs
+blob	100644	ac481f030aac5b43e21fb4e279dca54b9c18f826	13989	tests/calendar-browser-contract.spec.mjs
+blob	100644	9eac072b03ea2e25824ed4ad85ba956049e52830	5027	tests/calendar-workspace-contract.test.mjs
+blob	100644	e40d5bad4a29022c304c8365887da2f770a21163	2137	tests/date-picker-browser.spec.mjs
+blob	100644	e51957b213f6dff7404ac15846e32dcbf36529d2	3957	tests/design-system-font-assets-contract.test.mjs
+blob	100644	5ea4efe3ab768604f515fc6ae5eb223c62c44f10	2340	tests/design-system-fonts-browser.spec.mjs
+blob	100644	73ffebe05a8581de9e5fb3613edeff02f8e002e7	4513	tests/design-system-theme-contract.test.mjs
+blob	100644	12bec2033a45bfd024810f35deec0cc4d2ecb236	2435	tests/error-handling-contract.test.mjs
+blob	100644	e10707d156aa2e6254ae84348568b9a1a0276aab	7061	tests/executive-overview-route-contract.test.mjs
+blob	100644	e30f8cf3017fff07bd0ef9841bd13f65b7f4f633	9986	tests/executive-overview-security.spec.mjs
+blob	100644	0597bd63722b2a9e565e7530bca158ee9a8127cb	7534	tests/files-api-integration.spec.mjs
+blob	100644	ed6190a2046140e5dcce7d078854ea53587b71bd	8780	tests/files-permission-workflow-contract.test.mjs
+blob	100644	1c707404c2a9db3f6a529ef3d6db1f622eff02f7	16505	tests/finance-api-integration.spec.mjs
+blob	100644	9dabb8bd19ae8cabd9c36e08091f1d689064184e	2135	tests/finance-host-browser.spec.mjs
+blob	100644	d2d45235f35839ee269b1edd7a5899dbb5b5ad0b	5353	tests/finance-host-contract.test.mjs
+blob	100644	0d3816ec63e1a255c635df4f7b53ec9dc2711f65	16348	tests/finance-workspace-browser.spec.mjs
+blob	100644	701c174bc14da320bc416f068a5e3539f9431764	5838	tests/finance-workspace-contract.test.mjs
+tree	040000	682f49edc6cd111b26460a006da445eca94d50cd		tests/fixtures
+blob	100644	9b6df90d2bf81c09486fc1899152c04d4c9e78cf	340	tests/fixtures/a4-components.html
+blob	100644	b9a30fa55930253e0796df775acd1f916a9b2fab	16348	tests/fixtures/a4-components.js
+blob	100644	1f2fcd30ebd60e4e7bd55f4613ff629d8c9e64fe	345	tests/fixtures/a4-file-uploader.html
+blob	100644	a6714392b2ddd465e243745976019ef3f0becc67	2805	tests/fixtures/a4-file-uploader.js
+blob	100644	f19bd5fc3154e704cb525b8f35ceb3fa4986f99b	343	tests/fixtures/app-shells.html
+blob	100644	26299572cbe0a8a8651ab2043140ca17284a53d5	4617	tests/fixtures/app-shells.js
+blob	100644	8fd3868901485a625f6241531d0f75c4bcb04e74	1205	tests/fixtures/appointment-workspace-browser.html
+blob	100644	8102c2e00283ea416b44a44b38d41f6ccb3d4819	316	tests/fixtures/auth-login.html
+blob	100644	5eca01712a105db7fa75e8830bde470697f3cdd6	868	tests/fixtures/auth-login.js
+blob	100644	ab43aca3a4f03f587062fa9ae6f45f28b72bebe4	1081	tests/fixtures/calendar-workspace-browser.html
+blob	100644	0e8d3c885834326e611a5a27a3d16c4fdfd7908b	1564	tests/fixtures/date-picker.html
+blob	100644	7b3cce123a765dbcc4b4013eefd6ab805bb45dbf	653	tests/fixtures/design-system-fonts.html
+blob	100644	c4fc5c84e7addc97bbf3b76713ec562a6397d56c	355	tests/fixtures/executive-overview-harness.html
+blob	100644	3341160e27368cced01659cb8c37a01fcc433038	2733	tests/fixtures/executive-overview-harness.js
+blob	100644	1aa83b070cb53bf914339a21ff9edfe879ab97b2	463	tests/fixtures/files-api-integration.html
+blob	100644	82d654c3d7ea847f109602ee91d485afadcb752e	2316	tests/fixtures/finance-api-integration.html
+blob	100644	7cdf7b6655b809eba9e914d40a0f882eaa298fbc	1487	tests/fixtures/finance-workspace-browser.html
+blob	100644	bef5b03ffbbd8e0062c1a47976577a81a62012c2	1132	tests/fixtures/governance-meetings-browser.html
+blob	100644	1d5c0f4fb904ca6539349a2aef09f1dcb5b8b9ad	362	tests/fixtures/launcher-app-shell.html
+blob	100644	a1b38709671c87e8dc2e02044587031a9baa079f	3445	tests/fixtures/launcher-app-shell.js
+blob	100644	04d32d6e116d2dc24ba28481b4efa66747fd96d1	360	tests/fixtures/launcher-grid.html
+blob	100644	7e033236d72865a15075faaa4200457032ebd067	3431	tests/fixtures/launcher-grid.js
+blob	100644	cb1de1da551e8cebfd9b2e965ca321c7e4441dfb	1130	tests/fixtures/task-workspace-browser.html
+blob	100644	df1eedb3dda6d54718003e56006f04dcbe3758a8	566	tests/fixtures/visual-library.html
+blob	100644	654df64491a286309fbfa5e04b7708a8143b1d1b	843	tests/fixtures/visual-library.ts
+blob	100644	7d260b44085f40946a532481b7378930e8d91d74	7548	tests/governance-election-workspace-contract.test.mjs
+blob	100644	00701d0779b27ecbc408d3e0dbe18052fa127dbb	4611	tests/governance-meeting-lifecycle-contract.test.mjs
+blob	100644	d792257be76eeb2b344ef22e023a645c56b28f07	5927	tests/governance-meetings-browser.spec.mjs
+blob	100644	2eff0083a501bd91b06377d18979f527c1c35938	4421	tests/governance-route-contract.test.mjs
+tree	040000	3c6b87011775308cb9ce1ff9ea9cebc85a420f84		tests/integration
+blob	100644	5cee673de4743cc3aad4e4fd7479c419d50f0709	3672	tests/integration/arna-auth-sso-proxy.mjs
+blob	100644	8f2679bbff10bd5f720d28af978cf65f6cef7e26	6189	tests/integration/arna-auth-sso-seed.php
+blob	100644	437098f47466bf47aeb02c1eb6d64ba62b6f0c5b	3744	tests/integration/files-api-seed.php
+blob	100644	04a2c4c4c87f498dba4c078bebd872001a6cd89d	11576	tests/integration/finance-api-seed.php
+blob	100644	7ee9a018b80bb2f11ecb7fe6471cc67efd0eecb8	10101	tests/launcher-app-shell-browser.spec.mjs
+blob	100644	17100ed519620cf7534362f7bedfec8f94d6a982	6269	tests/launcher-grid-browser.spec.mjs
+blob	100644	60cbaef175213eeb1df0a0910a1d254b527de59f	3052	tests/launcher-grid-enhancement.test.mjs
+blob	100644	43aec5f704dc230f32ea3a38fe6a409e0f6f106a	2885	tests/legal-publication-contract.test.mjs
+blob	100644	b71b7bfd2d0e9f650acc10ff60f0dc500139f272	4966	tests/notifications-locale-contract.test.mjs
+blob	100644	717921205a6fff313d540e2901662f32162296bc	1523	tests/owner-governed-lifecycle-workflow-contract.test.mjs
+blob	100644	070ac947ebe424b810a65e1fa0d2cc528ed9835b	631	tests/p0-loan-route-permissions.test.mjs
+blob	100644	bee8650ef2ddadaf542e4bf671b78f66e932ee8b	785	tests/p0-wallet-reversal-permission.test.mjs
+blob	100644	889147432efe621f6bd520ae1f351eb33844f045	4841	tests/platform-access-links-contract.test.mjs
+blob	100644	1683259debfa0950686bc786dc4855b1959ec3e8	38461	tests/proxy-authorization-contract.test.mjs
+blob	100644	913253bdb22041295332f60f05c4566301bc05ee	25782	tests/public-browser-contract.spec.mjs
+blob	100644	d1cabe751dd8735aca539a65d050466faca4e7c8	4941	tests/public-build-smoke.test.mjs
+blob	100644	1142b167317e718d9dcc8b8589dd131cbdd4a346	20998	tests/public-cms-admin-lifecycle.test.mjs
+blob	100644	c72a8e1b9ad4573adb23755ae9a6c3615aa8d26e	4156	tests/public-home-modules-contract.test.mjs
+blob	100644	f23eb06b8a05400f352818e2471e36e36eaea916	5840	tests/public-layout-manager-contract.test.mjs
+blob	100644	8fa0733f0c062f1cf28be94adcefffdb30ae523f	6844	tests/public-route-contract.test.mjs
+blob	100644	dfab83fe93b798aee1728ffdaba1519c91b0b935	4416	tests/semantic-token-component-hardening-contract.test.mjs
+blob	100644	5b9c6d52632b4863e01eb85e149f1693dc0d8865	6706	tests/task-workspace-browser.spec.mjs
+blob	100644	bdcb49103183b38c0eb6554603273817b50069da	2603	tests/task-workspace-contract.test.mjs
+blob	100644	e0f1548a11ab42d9296e119a95a6389941c1ff61	1969	tests/visual-library-contract.test.mjs
+blob	100644	5cfe48057937d6d4e38a70eec29a5c9930b12a4d	6428	tests/visual-library-rendered.spec.mjs
+blob	100644	f395e30be686f04e039d0d1941494270c908ce06	2099	tests/visual-panel-integration-contract.test.mjs
+blob	100644	48bc6b5d52f45c10350b7ef8c2d232838a7829fb	1061	tests/wallet-open-form-contract.test.mjs
+blob	100644	f618ffa45b1f63223982f1a606ba7ef2fc7a3ca7	964	tests/workspace-dashboard-route-contract.test.mjs
+blob	100644	27951f2057d287ca602f84056f2c187f12792c7b	13016	tsconfig.json
+blob	100644	380f9054ce7a3675b034fb3b320eae1f0a27aa07	7856	tsconfig.node.json
+blob	100644	aff3fe4e4fb0606cb89c6e6f8cb113d89f6a9400	7478	vite-env.d.ts
+blob	100644	a99cdbf459647969e942b0b4643b34106e2a7a2f	2529	vite.config.ts
+tree	040000	01ab04b76be2ba41ca58f913b3f7487dd20919f2		workspace-entry
+blob	100644	784f3236172da747db09c262581bace4ceaea2fd	22647	workspace-entry/index.html
+blob	100644	3ef800e59f735e1a8b512da5ae98addce93c53e2	8509	workspace-entry/main.ts
