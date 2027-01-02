@@ -47,12 +47,12 @@
  Layer:     Features (Stage 14 — File Management vertical)
  Version:   1.0.3
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §8.6, §9.14,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §8.6, §9.14,
               §9.15, §9.19, §9.20, §9.21, §11.1
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.1, §7.4.1,
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.1, §7.4.1,
               §13.3, §22 STAGE 14
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             CR-WORKSPACE-TITLE Phase 1 (this revision)
 
  -----------------------------------------------------------------------------

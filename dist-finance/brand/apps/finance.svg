@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">ARNA Finance</title><desc id="desc">A balanced financial ledger with measured value columns.</desc>
+<rect x="3" y="3" width="122" height="122" rx="25" fill="#FFFDF7" stroke="#D8E0E8" stroke-width="2"/>
+<rect x="22" y="19" width="84" height="90" rx="10" fill="#F3F6FA" stroke="#123D68" stroke-width="3"/>
+<path d="M22 39h84" stroke="#123D68" stroke-width="3"/>
+<path d="M34 30h22" stroke="#78570B" stroke-width="4" stroke-linecap="round"/>
+<path d="M36 87V69h13v18M58 87V55h13v32M80 87V45h13v42" fill="#DCE9F2" stroke="#1769AA" stroke-width="3" stroke-linejoin="round"/>
+<path d="M31 96h66" stroke="#216747" stroke-width="3" stroke-linecap="round"/>
+<circle cx="98" cy="27" r="5" fill="#D4A017"/>
+</svg>

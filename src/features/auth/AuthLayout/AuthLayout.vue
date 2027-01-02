@@ -7,9 +7,9 @@
  Layer:     Features (Stage 12 — Authentication UI)
  Version:   1.4.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.x, §8.x
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §14.3, §22
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.x, §8.x
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §14.2, §14.3, §22
 
  -----------------------------------------------------------------------------
  Revision history

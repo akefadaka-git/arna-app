@@ -7,9 +7,9 @@
  Layer:     3 (Patterns)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §4.15
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.4.1, §11.5, §14.4
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §4.15
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.4.1, §11.5, §14.4
 
  -----------------------------------------------------------------------------
  Purpose

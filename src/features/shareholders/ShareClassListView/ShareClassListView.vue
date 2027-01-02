@@ -51,13 +51,13 @@
  Layer:     Features (Stage 15 — Shareholder Portal)
  Version:   1.0.1
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §11.1
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §11.1
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
               §13.3, §22 STAGE 15
             ShareClassController.php / ShareClassResource.php
               (verified against source)
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             CR-WORKSPACE-TITLE Phase 1 (this revision)
 
  -----------------------------------------------------------------------------

@@ -7,8 +7,8 @@
  Layer:     2 (Composites)
  Version:   1.0.0
  Status:    CONTROLLED ENHANCEMENT
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §3.5
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §3.5
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
 
  -----------------------------------------------------------------------------
  Purpose

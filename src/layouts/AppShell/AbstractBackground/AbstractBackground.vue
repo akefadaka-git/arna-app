@@ -7,9 +7,9 @@
  Layer:     4 (Shell — AppShell family)
  Version:   1.0.0
  Status:    FROZEN
- Authority: MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §28, §30, §62
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1
+ Authority: ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §28, §30, §62
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §15.1
             L-5 (this delivery)
 
  -----------------------------------------------------------------------------

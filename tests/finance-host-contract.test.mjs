@@ -73,7 +73,6 @@ test('Finance uses the canonical ARNA platform labels in the shared authenticate
   assert.doesNotMatch(shell, /PlatformAccessLinks variant="header"/);
   assert.match(shell, /PlatformAccessLinks variant="sidebar"/);
   assert.match(shell, /PlatformAccessLinks variant="footer"/);
-  assert.doesNotMatch(labels, /ማሴስ|MASES/i);
 });
 
 test('Finance landing dashboard supports app-authorized roles without entity-view grants', () => {

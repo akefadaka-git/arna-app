@@ -51,14 +51,14 @@
  Layer:     Features (Wallet domain)
  Version:   1.0.3
  Status:    FROZEN
- Authority: MASES_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.1,
+ Authority: ARNA_PHASE_2_UI_COMPONENT_CATALOG.md §6.5, §7.4, §11.1,
               §11.3
-            MASES_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
-            MASES_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
+            ARNA_PHASE_2_UI_DESIGN_SYSTEM.md v1.0.0
+            ARNA_PHASE_2_UI_ARCHITECTURE_FREEZE.md §7.3.2, §9.5,
               §11.4, §13.3, §22 STAGE WF
             Wallet domain Step 7 v1.1.0 §C.1 (Route surface)
             Wallet domain Step 7 v1.1.0 §C.1.1 (Statement endpoint)
-            MASES_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
+            ARNA_SHELL_DESIGN_SYSTEM_MASTER_SPEC.md §23, §71
             CR-WORKSPACE-TITLE Phase 1 (this revision)
 
  -----------------------------------------------------------------------------

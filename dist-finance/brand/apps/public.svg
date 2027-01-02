@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">ARNA Public Website</title><desc id="desc">An open horizon with a rising connected path and destination point.</desc>
+<rect x="3" y="3" width="122" height="122" rx="25" fill="#FFFDF7" stroke="#D8E0E8" stroke-width="2"/>
+<circle cx="89" cy="37" r="11" fill="#F8EDCC" stroke="#78570B" stroke-width="3"/>
+<path d="M19 78h90" stroke="#123D68" stroke-width="4" stroke-linecap="round"/>
+<path d="M24 91c15-2 22-16 35-18 13-2 19 6 30-4" fill="none" stroke="#216747" stroke-width="5" stroke-linecap="round"/>
+<path d="M81 61l9 8-2 12" fill="none" stroke="#1769AA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="24" cy="91" r="5" fill="#D4A017" stroke="#78570B" stroke-width="2"/>
+<circle cx="89" cy="69" r="5" fill="#216747" stroke="#123D68" stroke-width="2"/>
+<path d="M19 101h90" stroke="#D8E0E8" stroke-width="2" stroke-linecap="round"/>
+</svg>
