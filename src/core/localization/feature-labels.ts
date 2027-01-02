@@ -44,6 +44,7 @@ export const featureLabelEnglish: Readonly<Record<string, string>> = {
   'በመጫን ላይ…': 'Loading…',
   'ይህን መረጃ ማምጣት አልቻልንም።': 'Unable to load this information.',
   'እንደገና ይሞክሩ': 'Try again',
+  'አማራጭ። ባዶ ከተወው ስርዓቱ ልዩ ቁጥር በራስ-ሰር ይመድባል።': 'Optional. Leave blank and the system will assign a unique number automatically.',
   'ግጭት ተፈጥሯል': 'A conflict occurred',
   'የብድሩን መረጃ ያረጋግጡና እንደገና ይሞክሩ።': 'Review the loan details and try again.',
   'የኔትወርክ ስህተት': 'Network error',
