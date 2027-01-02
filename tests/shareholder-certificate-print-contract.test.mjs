@@ -42,5 +42,5 @@ test('QR encoder produces a local SVG for the public verification URL', () => {
   const svg = code.createSvgTag(4, 0);
   assert.match(svg, /<svg/);
   assert.match(svg, /<path/);
-  assert.doesNotMatch(svg, /https?:\\/\\/api\\.qrserver|googleapis|chart\\.google/);
+  assert.doesNotMatch(svg, /qrserver|googleapis|chart\\.google/);
 });
