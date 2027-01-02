@@ -105,14 +105,25 @@
     "test:communications-hub-contract": "node --test tests/communications-hub-contract.test.mjs",
     "test:integration:ui": "npm run test:admin-identity-access-contract && npm run test:communications-hub-contract",
     "test:shareholder-lifecycle-contract": "node --test tests/shareholder-lifecycle-contract.test.mjs",
-    "test:release-provenance-contract": "node --test tests/release-provenance-contract.test.mjs"
+    "test:release-provenance-contract": "node --test tests/release-provenance-contract.test.mjs",
+    "prebuild:workspace": "node scripts/generate-icon-catalogue.mjs",
+    "prebuild:portal": "node scripts/generate-icon-catalogue.mjs",
+    "prebuild:admin": "node scripts/generate-icon-catalogue.mjs",
+    "prebuild:finance": "node scripts/generate-icon-catalogue.mjs",
+    "prebuild:public": "node scripts/generate-icon-catalogue.mjs",
+    "prebuild:all": "node scripts/generate-icon-catalogue.mjs",
+    "predev": "node scripts/generate-icon-catalogue.mjs",
+    "test:icon-platform-contract": "node --test tests/icon-platform-runtime-contract.test.mjs",
+    "verify:icon-budgets": "node scripts/verify-icon-budgets.mjs"
   },
   "dependencies": {
     "axios": "1.23.0",
     "lucide-vue-next": "0.468.0",
     "pinia": "2.3.0",
     "vue": "3.5.44",
-    "vue-router": "4.5.0"
+    "vue-router": "4.5.0",
+    "@iconify-json/fluent": "1.2.62",
+    "@iconify-json/tabler": "1.2.53"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

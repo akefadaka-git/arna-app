@@ -54,6 +54,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Verify sharded icon platform contracts
+        run: npm run test:icon-platform-contract
       - name: Verify Form 03 candidate eligibility contract
         run: node --test tests/governance-election-form03-contract.test.mjs
       - name: Verify Ethiopian Calendar header and single date presentation
@@ -409,6 +411,8 @@ jobs:
           GOVERNANCE_AUTHORITY_APP_URL=http://127.0.0.1:4183/ npm run test:governance-election-authority-browser
       - name: Build all five current ARNA platforms before public preview and browser acceptance
         run: npm run build:all
+      - name: Enforce generated icon catalogue gzip budgets
+        run: npm run verify:icon-budgets
       - name: Verify public browser and WCAG 2.2 accessibility contracts
         shell: bash
         run: |
