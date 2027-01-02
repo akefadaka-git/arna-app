@@ -1657,6 +1657,13 @@ export const authenticatedNavItems: ReadonlyArray<NavItem> = [
     permission: 'file.view',
   },
   {
+    id: 'documents',
+    label: 'የሰነድ ማዕከል',
+    to: '/documents',
+    icon: 'file-text',
+    permission: 'documents.view',
+  },
+  {
     id: 'shareholders',
     label: 'ባለአክሲዮኖች',
     to: '/shareholders',
