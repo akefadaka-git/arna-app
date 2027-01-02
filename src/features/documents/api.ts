@@ -34,8 +34,6 @@ export interface DocumentTemplate {
   readonly field_schema: readonly Record<string, unknown>[];
   readonly layout: Record<string, unknown> | null;
   readonly status: string;
-  readonly field_schema: readonly Record<string, unknown>[];
-  readonly layout: Record<string, unknown> | null;
 }
 
 export type DocumentBlock =

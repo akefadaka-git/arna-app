@@ -18,7 +18,14 @@ import {
   type DocumentWorkflow,
 } from './api';
 import { documentsWorkspaceLabels as labels } from './labels';
+import { useAuthStore } from '@/stores/auth';
 
+const auth = useAuthStore();
+const canManageTemplates = computed(() => auth.hasPermission('documents.templates.manage'));
+const showTemplateManager = ref(false);
+const templateKey = ref('');
+const templateNameAm = ref('');
+const templateNameEn = ref('');
 const categories = ref<readonly DocumentCategory[]>([]);
 const entities = ref<readonly DocumentIssuer[]>([]);
 const units = ref<readonly DocumentIssuer[]>([]);
@@ -82,6 +89,44 @@ async function loadTemplates() {
 
 watch([typeNumber, legalEntityId], () => { void loadTemplates(); });
 
+function selectedTemplateContent(): DocumentBlock[] {
+  const selected = templates.value.find((item) => String(item.id) === templateId.value);
+  const candidate = selected?.layout?.default_content;
+  if (Array.isArray(candidate) && candidate.length > 0) return candidate as DocumentBlock[];
+  return [{ type: 'paragraph', text: '' }];
+}
+
+async function createAndPublishTemplate() {
+  if (!typeNumber.value || !templateKey.value.trim() || !templateNameAm.value.trim() || !templateNameEn.value.trim()) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    const created = await createDocumentTemplate({
+      document_type_number: typeNumber.value,
+      template_key: templateKey.value.trim().toLowerCase(),
+      name_am: templateNameAm.value.trim(),
+      name_en: templateNameEn.value.trim(),
+      field_schema: [],
+      layout: {
+        page_size: paperSize.value,
+        orientation: pageOrientation.value,
+        default_content: [{ type: 'heading', level: 1, text: templateNameAm.value.trim() }, { type: 'paragraph', text: '' }],
+      },
+    });
+    await publishDocumentTemplate(created.id);
+    await loadTemplates();
+    templateId.value = String(created.id);
+    showTemplateManager.value = false;
+    templateKey.value = '';
+    templateNameAm.value = '';
+    templateNameEn.value = '';
+  } catch {
+    error.value = labels.error;
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function createDraft() {
   if (!legalEntityId.value || !organizationUnitId.value || !typeNumber.value || !title.value.trim()) return;
   saving.value = true;
@@ -93,7 +138,7 @@ async function createDraft() {
       document_type_number: typeNumber.value,
       title: title.value.trim(),
       ...(templateId.value ? { template_id: Number(templateId.value) } : {}),
-      content: [{ type: 'paragraph', text: '' }],
+      content: selectedTemplateContent(),
     });
     title.value = '';
     templateId.value = '';
@@ -306,6 +351,15 @@ onMounted(() => { void loadWorkspace(); });
       <button type="button" :disabled="saving || !title.trim() || !legalEntityId || !organizationUnitId || !typeNumber" data-testid="document-create" @click="createDraft">
         {{ saving ? labels.loading : labels.create }}
       </button>
+      <section v-if="canManageTemplates" class="template-manager">
+        <button type="button" @click="showTemplateManager = !showTemplateManager">የአብነት ማስተዳደር</button>
+        <form v-if="showTemplateManager" class="template-form" @submit.prevent="createAndPublishTemplate">
+          <label>የአብነት መለያ<input v-model="templateKey" maxlength="80" placeholder="official-letter" required /></label>
+          <label>ስም በአማርኛ<input v-model="templateNameAm" maxlength="180" required /></label>
+          <label>English name<input v-model="templateNameEn" maxlength="180" required /></label>
+          <button type="submit" :disabled="saving">{{ saving ? labels.loading : 'አብነት ፍጠር እና አትም' }}</button>
+        </form>
+      </section>
     </section>
 
     <section v-else class="editor-layout">
@@ -394,5 +448,5 @@ onMounted(() => { void loadWorkspace(); });
 </template>
 
 <style scoped>
-.documents-workspace{display:grid;gap:1.25rem;color:var(--color-text,inherit)}.workspace-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.workspace-header h1{margin:0}.workspace-header p,.muted{color:var(--color-text-muted,#64748b)}.create-panel,.editor-panel,.documents-sidebar{border:1px solid var(--color-border,#d7dce2);border-radius:1rem;padding:1rem;background:var(--color-surface,#fff)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.form-grid label,.title-field,.block-editor{display:grid;gap:.4rem;font-weight:600}.form-grid .wide{grid-column:1/-1}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--color-border,#cbd5e1);border-radius:.5rem;padding:.7rem;font:inherit;background:var(--color-input,#fff);color:inherit}button{border:1px solid var(--color-border,#cbd5e1);border-radius:.55rem;padding:.6rem .85rem;background:var(--color-surface,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.editor-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem}.documents-sidebar{align-self:start}.workflow-item{display:grid;text-align:left;width:100%;margin:.5rem 0;gap:.25rem}.workflow-item small{color:var(--color-text-muted,#64748b)}.workflow-item[aria-current=page]{border-color:var(--color-primary,#2563eb)}.back-button{margin-bottom:1rem}.editor-toolbar,.toolbar-actions,.document-actions,.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.toolbar-actions{justify-content:flex-start}.content-editor{display:grid;gap:1rem;margin:1rem 0}.page-format-controls{display:flex;gap:1rem;margin:1rem 0}.page-format-controls label{display:grid;gap:.35rem}.block-editor{padding:.75rem;border:1px solid var(--color-border,#e2e8f0);border-radius:.75rem}.table-input-row{display:flex;gap:.5rem;margin:.35rem 0}.document-actions{justify-content:flex-start;margin:1rem 0}.preview-area{margin-top:1.5rem}.preview-sheet{width:min(210mm,100%);min-height:297mm;margin:1rem auto;padding:20mm;box-sizing:border-box;background:#fff;color:#111;box-shadow:0 4px 24px #0002;line-height:1.75;font-family:Arial,sans-serif}.preview-sheet.paper-a3{width:min(297mm,100%);min-height:420mm}.preview-sheet.paper-a5{width:min(148mm,100%);min-height:210mm}.preview-sheet.paper-a6{width:min(105mm,100%);min-height:148mm}.preview-sheet.paper-letter{width:min(216mm,100%);min-height:279mm}.preview-sheet.orientation-landscape{min-height:210mm}.preview-sheet h1{text-align:center;margin:2rem 0}.preview-sheet table{border-collapse:collapse;width:100%}.preview-sheet td{border:1px solid #555;padding:.5rem}.preview-header,.preview-footer{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;padding-bottom:.5rem}.preview-footer{border-top:1px solid #aaa;border-bottom:0;margin-top:3rem;padding-top:.5rem}.preview-page-break{border-top:2px dashed #aaa;margin:2rem 0}.status-pill{border-radius:99px;padding:.3rem .75rem;background:#e2e8f0;color:#334155}.error-message{color:#b91c1c;background:#fee2e2;padding:.75rem;border-radius:.5rem}@media(max-width:800px){.editor-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}@media print{.workspace-header,.documents-sidebar,.editor-toolbar,.title-field,.page-format-controls,.content-editor,.document-actions,.preview-heading,.create-panel,.error-message,.muted{display:none!important}.documents-workspace,.editor-layout,.editor-panel,.preview-area{display:block!important;border:0!important;padding:0!important;margin:0!important}.preview-sheet{width:auto;min-height:0;box-shadow:none;margin:0;padding:15mm;break-after:page}}
+.documents-workspace{display:grid;gap:1.25rem;color:var(--color-text,inherit)}.workspace-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.workspace-header h1{margin:0}.workspace-header p,.muted{color:var(--color-text-muted,#64748b)}.create-panel,.editor-panel,.documents-sidebar,.template-manager{border:1px solid var(--color-border,#d7dce2);border-radius:1rem;padding:1rem;background:var(--color-surface,#fff)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.form-grid label,.title-field,.block-editor{display:grid;gap:.4rem;font-weight:600}.form-grid .wide{grid-column:1/-1}.template-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1rem}.template-form label{display:grid;gap:.35rem}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--color-border,#cbd5e1);border-radius:.5rem;padding:.7rem;font:inherit;background:var(--color-input,#fff);color:inherit}button{border:1px solid var(--color-border,#cbd5e1);border-radius:.55rem;padding:.6rem .85rem;background:var(--color-surface,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.editor-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem}.documents-sidebar{align-self:start}.workflow-item{display:grid;text-align:left;width:100%;margin:.5rem 0;gap:.25rem}.workflow-item small{color:var(--color-text-muted,#64748b)}.workflow-item[aria-current=page]{border-color:var(--color-primary,#2563eb)}.back-button{margin-bottom:1rem}.editor-toolbar,.toolbar-actions,.document-actions,.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.toolbar-actions{justify-content:flex-start}.content-editor{display:grid;gap:1rem;margin:1rem 0}.page-format-controls{display:flex;gap:1rem;margin:1rem 0}.page-format-controls label{display:grid;gap:.35rem}.block-editor{padding:.75rem;border:1px solid var(--color-border,#e2e8f0);border-radius:.75rem}.table-input-row{display:flex;gap:.5rem;margin:.35rem 0}.document-actions{justify-content:flex-start;margin:1rem 0}.preview-area{margin-top:1.5rem}.preview-sheet{width:min(210mm,100%);min-height:297mm;margin:1rem auto;padding:20mm;box-sizing:border-box;background:#fff;color:#111;box-shadow:0 4px 24px #0002;line-height:1.75;font-family:Arial,sans-serif}.preview-sheet.paper-a3{width:min(297mm,100%);min-height:420mm}.preview-sheet.paper-a5{width:min(148mm,100%);min-height:210mm}.preview-sheet.paper-a6{width:min(105mm,100%);min-height:148mm}.preview-sheet.paper-letter{width:min(216mm,100%);min-height:279mm}.preview-sheet.orientation-landscape{min-height:210mm}.preview-sheet h1{text-align:center;margin:2rem 0}.preview-sheet table{border-collapse:collapse;width:100%}.preview-sheet td{border:1px solid #555;padding:.5rem}.preview-header,.preview-footer{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;padding-bottom:.5rem}.preview-footer{border-top:1px solid #aaa;border-bottom:0;margin-top:3rem;padding-top:.5rem}.preview-page-break{border-top:2px dashed #aaa;margin:2rem 0}.status-pill{border-radius:99px;padding:.3rem .75rem;background:#e2e8f0;color:#334155}.error-message{color:#b91c1c;background:#fee2e2;padding:.75rem;border-radius:.5rem}@media(max-width:800px){.editor-layout{grid-template-columns:1fr}.form-grid,.template-form{grid-template-columns:1fr}}@media print{.workspace-header,.documents-sidebar,.editor-toolbar,.title-field,.page-format-controls,.content-editor,.document-actions,.preview-heading,.create-panel,.error-message,.muted{display:none!important}.documents-workspace,.editor-layout,.editor-panel,.preview-area{display:block!important;border:0!important;padding:0!important;margin:0!important}.preview-sheet{width:auto;min-height:0;box-shadow:none;margin:0;padding:15mm;break-after:page}}
 </style>
