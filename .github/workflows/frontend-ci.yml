@@ -222,6 +222,8 @@ jobs:
           NODE
       - name: Verify Admin Integration Center route and API UI contract
         run: npm run test:admin-integration-center-contract
+      - name: Verify tenant membership, direct grant revocation and role metadata UI contract
+        run: npm run test:admin-identity-access-contract
       - name: Install Chromium for public browser contracts
         shell: bash
         run: |
