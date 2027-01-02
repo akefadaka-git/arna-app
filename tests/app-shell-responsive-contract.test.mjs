@@ -183,6 +183,17 @@ test('E.C. is the default calendar and G.C. is a mutually exclusive preference',
   assert.match(shell, /<CalendarPreferenceControl\s*\/>/);
 });
 
+test('AppShell calendar context follows the shared E.C./G.C. preference and active locale', () => {
+  const context = readFileSync('src/layouts/AppShell/CalendarContext/CalendarContext.vue', 'utf8');
+  const calendar = readFileSync('src/core/dates/calendar.ts', 'utf8');
+  assert.match(context, /useLocaleStore/);
+  assert.match(context, /formatCalendarDate\(date, \{ dateStyle: 'medium' \}, localeStore\.locale\)/);
+  assert.match(context, /timeZone: 'Africa\/Addis_Ababa'/);
+  assert.match(context, /msUntilNextAddisMidnight/);
+  assert.match(context, /datetimeAttribute[\s\S]*formatShellIsoDate/);
+  assert.match(calendar, /ref<CalendarSystem>\('ethiopic'\)/);
+});
+
 test('date-bearing views use the shared calendar formatter instead of dual calendar labels', () => {
   const center = readFileSync('src/features/notifications/NotificationsCenter.vue', 'utf8');
   const copyright = readFileSync('src/layouts/shared/AranaCopyright.vue', 'utf8');
