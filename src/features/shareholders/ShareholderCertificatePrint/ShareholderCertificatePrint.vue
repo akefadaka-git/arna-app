@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { qrcode } from '@/vendor/qrcode-generator.mjs';
 import type { Shareholder, ShareClass, ShareCertificate } from '@/features/shareholders/api';
 
 const props = defineProps<{
@@ -14,9 +16,16 @@ function printCertificate(): void {
 }
 
 const verificationReference = props.certificate.certificate_number ?? '';
-const verificationUrl = verificationReference
+const verificationUrl = computed(() => verificationReference
   ? `https://api.maalearna.com.et/api/public/document-verifications/verify?reference=${encodeURIComponent(verificationReference)}`
-  : null;
+  : null);
+const verificationQrSvg = computed(() => {
+  if (!verificationUrl.value) return '';
+  const code = qrcode(0, 'M');
+  code.addData(verificationUrl.value);
+  code.make();
+  return code.createSvgTag(4, 0);
+});
 </script>
 
 <template>
@@ -85,6 +94,7 @@ const verificationUrl = verificationReference
         <footer>
           <span>ማረጋገጫ፦ {{ verificationReference || '—' }}</span>
           <a v-if="verificationUrl" :href="verificationUrl" target="_blank" rel="noopener noreferrer">Verify certificate status / ማረጋገጫ</a>
+          <div v-if="verificationQrSvg" class="share-certificate__qr" role="img" aria-label="QR code for public certificate verification" v-html="verificationQrSvg" />
         </footer>
       </div>
     </article>
@@ -115,6 +125,8 @@ h2 { margin: 0 0 1.2%; color: #17365d; font: 700 clamp(.65rem, 1.5vw, 1.1rem) Ar
 .share-certificate__signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.3rem; width: 90%; margin-top: auto; }
 .share-certificate__signatures div { display: grid; gap: .5rem; font-size: clamp(.45rem, .8vw, .62rem); }
 .share-certificate__signatures i { border-bottom: 1px solid #9a742b; height: .8rem; }
+.share-certificate__qr { position: absolute; right: 11%; bottom: 8%; width: 9%; background: #fff; padding: 2px; }
+.share-certificate__qr :deep(svg) { display: block; width: 100%; height: auto; }
 .share-certificate footer { display: flex; justify-content: space-between; gap: 1rem; width: 90%; margin-top: 1%; font: .5rem Arial, sans-serif; }
 @media print {
   @page { size: A4 landscape; margin: 0; }
