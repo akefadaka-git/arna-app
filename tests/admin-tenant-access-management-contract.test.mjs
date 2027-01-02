@@ -18,8 +18,8 @@ test('tenant access admin route and navigation are permission-gated by the API c
 
 test('tenant access UI consumes the immutable API candidate and existing tenant-access routes', () => {
   assert.equal(pin.api_repository, 'akefadaka-git/arna-api');
-  assert.equal(pin.api_pull_request, 470);
-  assert.equal(pin.api_candidate_sha, '9c19a3802b276ba008077a214b38f173a6cd6cf9');
+  assert.equal(pin.api_pull_request, 471);
+  assert.equal(pin.api_candidate_sha, '9d1de2d6c9936df19b2321829b1f77d2674afbf4');
   assert.ok(page.includes('membership/${action}'));
   assert.ok(page.includes("transitionMembership('suspend')"));
   assert.ok(page.includes("transitionMembership('reactivate')"));
@@ -30,6 +30,17 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
   assert.ok(page.includes('loadAllPages<PermissionRow>'));
   assert.ok(page.includes('membershipLastPage'));
   assert.ok(page.includes('membershipSearch'));
+  assert.ok(page.includes('/role-assignments/'));
+  assert.ok(page.includes('/permission-assignments/'));
+  assert.ok(page.includes('/revoke'));
+  assert.ok(page.includes('api.post(`/api/admin/tenant-access/users/'));
+  assert.ok(!page.includes('api.delete(`/api/admin/tenant-access/users/'));
+  assert.ok(page.includes('revokeRoleAssignment'));
+  assert.ok(page.includes('revokePermissionAssignment'));
+  assert.ok(page.includes("api.post<RoleDetail>('/api/admin/tenant-access/roles'"));
+  assert.ok(page.includes('api.patch<RoleDetail>'));
+  assert.ok(page.includes('roleMetadataReason'));
+  assert.ok(page.includes('Role slug'));
 });
 
 test('lifecycle and assignment reasons are required before the UI enables mutations', () => {
