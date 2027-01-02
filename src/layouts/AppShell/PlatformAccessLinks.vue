@@ -24,7 +24,7 @@ function destination(application: LauncherApplication): string | null {
 }
 
 const accessibleApplications = computed(() => props.applications.filter(
-  (application) => application.is_active && application.is_frontend_ready && destination(application) !== null,
+  (application) => application.is_active && destination(application) !== null,
 ));
 
 function displayName(application: LauncherApplication): string {
