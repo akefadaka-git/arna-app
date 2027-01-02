@@ -26,6 +26,7 @@ const nominatorOptions = ref<readonly NominationFormPerson[]>([]);
 const candidate = ref<NominationFormPerson | null>(null);
 const nominator = ref<NominationFormPerson | null>(null);
 const preview = ref(false);
+const showBlankPrint = ref(false);
 const busy = ref(false);
 const loading = ref(true);
 const error = ref('');
@@ -53,7 +54,8 @@ const form = ref({
 });
 
 const labels = computed(() => props.language === 'am' ? {
-  title: 'የዳይሬክተር ዕጩ ማቅረቢያ ቅጽ',
+  title: 'የዳይሬክተር ዕጩ ማቅረቢያና ስምምነት ቅጽ',
+  previewLabel: 'የቅጽ ቅድመ እይታ',
   election: 'የምርጫ ዘመን',
   candidate: '1. የዕጩ መረጃ',
   candidateSearch: 'የዕጩን ሙሉ ስም ይጻፉ',
@@ -68,6 +70,9 @@ const labels = computed(() => props.language === 'am' ? {
   confirmation: '3. የዕጩ ማረጋገጫ',
   confirmationText: 'እኔ ከላይ የተጠቀሰሁት ዕጩ በዳይሬክተርነት ለመወዳደር መቅረቤን ተቀብያለሁ። በዚህ ቅጽ የተሰጠው መረጃ ትክክለኛ መሆኑን አረጋግጣለሁ።',
   preview: 'ቅጹን ቅድሚያ አሳይ',
+  print: 'ቅጹን አትም',
+  printBlank: 'ባዶ ቅጹን አትም',
+  closeBlank: 'ዝጋ',
   edit: 'ወደ ቅጹ ተመለስ',
   save: 'ቅጹን አስቀምጥ',
   noResults: 'ስም አልተገኘም።',
@@ -85,7 +90,8 @@ const labels = computed(() => props.language === 'am' ? {
   noIdentity: 'የእርስዎ የአክሲዮን መለያ አልተረጋገጠም።',
   signedName: 'እባክዎ ፊርማዎን በሙሉ ስም ያስገቡ።',
 } : {
-  title: 'Director Candidate Nomination Form',
+  title: 'Director Candidate Nomination and Consent Form',
+  previewLabel: 'Completed form preview',
   election: 'Election period',
   candidate: '1. Candidate information',
   candidateSearch: 'Type the candidate full name',
@@ -100,6 +106,9 @@ const labels = computed(() => props.language === 'am' ? {
   confirmation: '3. Candidate confirmation',
   confirmationText: 'I accept my nomination as a director candidate and confirm that the information in this form is accurate.',
   preview: 'Preview form',
+  print: 'Print completed form',
+  printBlank: 'Print blank paper form',
+  closeBlank: 'Close',
   edit: 'Back to form',
   save: 'Save application',
   noResults: 'No matching names found.',
@@ -252,6 +261,14 @@ function previewForm(): void {
   preview.value = true;
 }
 
+function printForm(): void {
+  if (typeof window !== 'undefined' && (preview.value || receipt.value !== null)) window.print();
+}
+
+function printBlankForm(): void {
+  if (typeof window !== 'undefined' && showBlankPrint.value) window.print();
+}
+
 async function saveForm(): Promise<void> {
   if (!candidate.value || !candidate.value.id || !nominator.value || !canPreview.value) return;
   if (canSelectNominator.value && !nominator.value.shareholder_id) {
@@ -318,7 +335,43 @@ onMounted(loadContext);
       <p v-if="success" class="form-message form-success" role="status">{{ success }}</p>
 
       <template v-if="!receipt">
-        <template v-if="!preview">
+        <section v-if="showBlankPrint" class="blank-print-preview">
+          <h3>{{ labels.title }}</h3>
+          <p><strong>{{ labels.election }}:</strong> {{ electionLabel || electionId }}</p>
+          <section class="form-section">
+            <h4>{{ labels.candidate }}</h4>
+            <p>{{ labels.candidateSearch }}: ______________________________________________</p>
+            <p>{{ labels.phone }}: __________________________</p>
+            <p>{{ labels.address }}: ______________________________________________</p>
+            <p>{{ labels.education }}: ___________________________________________</p>
+            <p>{{ labels.experience }}: __________________________________________</p>
+          </section>
+          <section class="form-section">
+            <h4>{{ labels.nominator }}</h4>
+            <p>{{ labels.nominatorSearch }}: __________________________________________</p>
+            <p>{{ labels.phone }}: __________________________</p>
+            <p>{{ labels.signature }}: ______________________________</p>
+            <p>{{ labels.date }}: __________________________</p>
+          </section>
+          <section class="form-section">
+            <h4>{{ labels.confirmation }}</h4>
+            <p>{{ labels.confirmationText }}</p>
+            <p>{{ labels.signature }}: ______________________________</p>
+            <p>{{ labels.date }}: __________________________</p>
+          </section>
+          <section class="form-section">
+            <h4>{{ labels.committee }}</h4>
+            <p>{{ labels.applicationNo }}: __________________________</p>
+            <p>{{ labels.receivedAt }}: __________________________</p>
+            <p>{{ labels.receivedBy }}: __________________________</p>
+            <p>{{ labels.status }}: __________________________</p>
+          </section>
+          <div class="form-actions">
+            <button type="button" @click="showBlankPrint = false">{{ labels.closeBlank }}</button>
+            <button type="button" @click="printBlankForm">{{ labels.printBlank }}</button>
+          </div>
+        </section>
+        <template v-else-if="!preview">
           <section class="form-section">
             <h3>{{ labels.candidate }}</h3>
             <label>{{ labels.candidateSearch }}
@@ -368,11 +421,14 @@ onMounted(loadContext);
             <label>{{ labels.date }}<input v-model="form.candidate_signed_date" type="date" required></label>
           </section>
 
-          <button class="button-primary" type="button" :disabled="!canPreview || busy" @click="previewForm">{{ labels.preview }}</button>
+          <div class="form-actions">
+            <button type="button" @click="showBlankPrint = true">{{ labels.printBlank }}</button>
+            <button class="button-primary" type="button" :disabled="!canPreview || busy" @click="previewForm">{{ labels.preview }}</button>
+          </div>
         </template>
 
         <section v-else class="form-preview">
-          <h3>{{ labels.title }} — የቅጽ ቅድመ እይታ</h3>
+          <h3>{{ labels.title }} — {{ labels.previewLabel }}</h3>
           <p><strong>{{ labels.election }}:</strong> {{ electionLabel || electionId }}</p>
           <h4>{{ labels.candidate }}</h4>
           <p>{{ personName(candidate) }} · {{ form.candidate_phone }} · {{ form.candidate_address }}</p>
@@ -384,7 +440,13 @@ onMounted(loadContext);
           <h4>{{ labels.confirmation }}</h4>
           <p>{{ labels.confirmationText }}</p>
           <p>{{ personName(candidate) }} · {{ form.candidate_signature }} · {{ form.candidate_signed_date }}</p>
+          <h4>{{ labels.committee }}</h4>
+          <p>{{ labels.applicationNo }}: __________________________</p>
+          <p>{{ labels.receivedAt }}: __________________________</p>
+          <p>{{ labels.receivedBy }}: __________________________</p>
+          <p>{{ labels.status }}: __________________________</p>
           <div class="form-actions">
+            <button type="button" @click="printForm">{{ labels.print }}</button>
             <button type="button" @click="preview = false">{{ labels.edit }}</button>
             <button class="button-primary" type="button" :disabled="busy" @click="saveForm">{{ labels.save }}</button>
           </div>
@@ -392,14 +454,29 @@ onMounted(loadContext);
       </template>
 
       <template v-else>
-        <section class="form-section">
-          <h3>{{ labels.committee }}</h3>
+        <section class="form-preview">
+          <h3>{{ labels.title }} — {{ labels.previewLabel }}</h3>
+          <p><strong>{{ labels.election }}:</strong> {{ electionLabel || electionId }}</p>
+          <h4>{{ labels.candidate }}</h4>
+          <p>{{ personName(candidate) }} · {{ form.candidate_phone }} · {{ form.candidate_address }}</p>
+          <p>{{ labels.education }}: {{ form.education_level || '—' }}</p>
+          <p>{{ labels.experience }}: {{ form.work_experience || '—' }}</p>
+          <h4>{{ labels.nominator }}</h4>
+          <p>{{ personName(nominator) }} · {{ form.nominator_phone }}</p>
+          <p>{{ labels.signature }}: {{ form.nominator_signature }} · {{ form.nominator_signed_date }}</p>
+          <h4>{{ labels.confirmation }}</h4>
+          <p>{{ labels.confirmationText }}</p>
+          <p>{{ personName(candidate) }} · {{ form.candidate_signature }} · {{ form.candidate_signed_date }}</p>
+          <h4>{{ labels.committee }}</h4>
           <dl>
             <dt>{{ labels.applicationNo }}</dt><dd>{{ receipt.application_number || receipt.id }}</dd>
             <dt>{{ labels.receivedAt }}</dt><dd>{{ receipt.committee_received_at || '—' }}</dd>
             <dt>{{ labels.receivedBy }}</dt><dd>{{ receipt.committee_received_by_name || '—' }}</dd>
             <dt>{{ labels.status }}</dt><dd>{{ committeeStatusLabel(receipt.committee_status) }}</dd>
           </dl>
+          <div class="form-actions">
+            <button type="button" @click="printForm">{{ labels.print }}</button>
+          </div>
         </section>
 
       </template>
@@ -429,4 +506,27 @@ onMounted(loadContext);
 dl { display: grid; grid-template-columns: minmax(9rem, auto) 1fr; gap: .4rem .75rem; margin: 0; }
 dt { font-weight: 600; }
 dd { margin: 0; overflow-wrap: anywhere; }
+
+.blank-print-preview { display: grid; gap: .75rem; }
+.blank-print-preview p { margin: .2rem 0; line-height: 1.8; }
+
+@media print {
+  :global(body *) { visibility: hidden !important; }
+  .director-nomination-form .form-preview,
+  .director-nomination-form .form-preview *,
+  .director-nomination-form .blank-print-preview,
+  .director-nomination-form .blank-print-preview * { visibility: visible !important; }
+  .director-nomination-form .form-preview,
+  .director-nomination-form .blank-print-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+  .director-nomination-form .form-actions { display: none !important; }
+}
 </style>
