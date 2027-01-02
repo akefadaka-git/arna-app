@@ -21,6 +21,9 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
   assert.match(page, /membership\/(suspend|reactivate|revoke)/);
   assert.match(page, /\/roles\/\$\{selectedRoleId\}\/permissions/);
   assert.match(page, /permission_ids: selectedPermissionIds\.value/);
+  assert.match(page, /loadAllPages<PermissionRow>/);
+  assert.match(page, /membershipLastPage/);
+  assert.match(page, /membershipSearch/);
 });
 
 test('lifecycle and assignment reasons are required before the UI enables mutations', () => {
