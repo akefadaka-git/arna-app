@@ -14,12 +14,12 @@ test('runtime component catalogue discovers actual checked-in reusable Vue compo
   const actual = ['primitives', 'composites', 'patterns', 'visual']
     .flatMap((category) => walkVue(join('src/components', category)));
   assert.ok(actual.length >= 70, 'expected the existing component library to remain discoverable');
-  assert.match(catalogue, /import\.meta\.glob/);
-  assert.match(catalogue, /componentCatalogue\.length/);
+  assert.match(catalogue, /import\\.meta\\.glob/);
+  assert.match(catalogue, /componentCatalogue\\.length/);
   assert.match(catalogue, /loadCatalogueComponent/);
   assert.match(catalogue, /target: 1000/);
-  assert.match(catalogue, /relativePath\.replaceAll/);
-  assert.match(catalogue, /targetReached: componentCatalogue\.length >= 1000/);
+  assert.match(catalogue, /relativePath\\.replaceAll/);
+  assert.match(catalogue, /targetReached: componentCatalogue\\.length >= 1000/);
 });
 
 test('resource catalogue distinguishes shipped resources from planned capabilities', () => {
@@ -37,16 +37,16 @@ test('visual catalogue preserves the existing chart, image and reduced-motion co
   const chart = source('src/components/visual/ChartPanel.vue');
   const image = source('src/components/visual/ImageFrame.vue');
   const motion = source('src/components/visual/MotionReveal.vue');
-  assert.match(chart, /'bar' \| 'line' \| 'donut'/);
+  assert.match(chart, /'bar' \\| 'line' \\| 'donut'/);
   assert.match(chart, /class="chart-panel__legend"/);
-  assert.match(image, /alt:\s*string/);
+  assert.match(image, /alt:\\s*string/);
   assert.match(image, /loading="lazy"/);
-  assert.match(motion, /prefers-reduced-motion:\s*reduce/);
+  assert.match(motion, /prefers-reduced-motion:\\s*reduce/);
 });
 
 test('shared resource explorer exposes bilingual searchable resources and component counts', () => {
   const explorer = source('src/components/visual/DesignResourceExplorer.vue');
-  assert.match(explorer, /componentCatalogueCounts\.available/);
+  assert.match(explorer, /componentCatalogueCounts\\.available/);
   assert.match(explorer, /designResources/);
   assert.match(explorer, /type="search"/);
   assert.match(explorer, /aria-pressed/);
@@ -55,7 +55,7 @@ test('shared resource explorer exposes bilingual searchable resources and compon
 });
 
 test('component source parser pattern accepts flat visual files and nested component files', () => {
-  const sourcePattern = /^\.\.\/components\/(primitives|composites|patterns|visual)\/(.+)\.vue$/;
+  const sourcePattern = /^\\.\\.\\/components\\/(primitives|composites|patterns|visual)\\/(.+)\\.vue$/;
   assert.deepEqual('../components/visual/AbstractBackdrop.vue'.match(sourcePattern)?.slice(1), ['visual', 'AbstractBackdrop']);
   assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton/BaseButton']);
   assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion/Accordion']);
@@ -75,7 +75,7 @@ test('map and chart extensions validate values and expose accessible SVG labels'
  const compare=source('src/components/visual/StatComparisonChart.vue');
  assert.match(map, /latitude >= -90/); assert.match(map, /longitude <= 180/);
  assert.match(map, /role="img"/); assert.match(map, /routePoints/);
- assert.match(spark, /role="img"/); assert.match(compare, /Number\.isFinite/);
+ assert.match(spark, /role="img"/); assert.match(compare, /Number\\.isFinite/);
 });
 
 test('incremental component batch adds real form, navigation, data and feedback components', () => {
@@ -98,6 +98,9 @@ test('incremental component batch adds real form, navigation, data and feedback 
   assert.match(source(componentPaths[4]), /aria-current/);
   assert.match(source(componentPaths[5]), /data-trend/);
   assert.match(source(componentPaths[6]), /scope="col"/);
-  assert.match(source(componentPaths[7]), /role="status"/);
+  const toast = source(componentPaths[7]);
+  assert.match(toast, /:role=/);
+  assert.match(toast, /'status'/);
+  assert.match(toast, /'alert'/);
   assert.match(source(componentPaths[8]), /role="alert"/);
 });
