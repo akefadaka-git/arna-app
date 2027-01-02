@@ -71,6 +71,10 @@ const roleReason = ref('');
 const selectedRoleToAssign = ref<number | null>(null);
 const selectedPermissionToAssign = ref<number | null>(null);
 const membershipFilter = ref<'all' | 'active' | 'suspended' | 'revoked'>('all');
+const membershipSearch = ref('');
+const membershipPage = ref(1);
+const membershipLastPage = ref(1);
+const membershipTotal = ref(0);
 const loading = ref(false);
 const saving = ref(false);
 const error = ref('');
@@ -83,18 +87,37 @@ const memberName = (row: MembershipRow) => {
   return am || en || row.username || row.email;
 };
 
+async function loadAllPages<T>(endpoint: string): Promise<T[]> {
+  const first = await api.get<Page<T>>(endpoint, { params: { page: 1 } });
+  const rows = [...first.data];
+  for (let page = 2; page <= first.last_page; page += 1) {
+    const next = await api.get<Page<T>>(endpoint, { params: { page } });
+    rows.push(...next.data);
+  }
+  return rows;
+}
+
 async function loadDirectories(): Promise<void> {
   loading.value = true;
   error.value = '';
   try {
-    const [memberPage, rolePage, permissionPage] = await Promise.all([
-      api.get<Page<MembershipRow>>('/api/admin/tenant-access/memberships', { params: { status: membershipFilter.value, per_page: 50 } }),
-      api.get<Page<RoleRow>>('/api/admin/tenant-access/roles', { params: { per_page: 50 } }),
-      api.get<Page<PermissionRow>>('/api/admin/tenant-access/permissions', { params: { per_page: 100 } }),
+    const [memberPage, roleRowsResult, permissionRowsResult] = await Promise.all([
+      api.get<Page<MembershipRow>>('/api/admin/tenant-access/memberships', {
+        params: {
+          status: membershipFilter.value,
+          search: membershipSearch.value.trim() || undefined,
+          page: membershipPage.value,
+        },
+      }),
+      loadAllPages<RoleRow>('/api/admin/tenant-access/roles'),
+      loadAllPages<PermissionRow>('/api/admin/tenant-access/permissions'),
     ]);
     memberships.value = memberPage.data;
-    roles.value = rolePage.data;
-    permissions.value = permissionPage.data;
+    membershipPage.value = memberPage.current_page;
+    membershipLastPage.value = memberPage.last_page;
+    membershipTotal.value = memberPage.total;
+    roles.value = roleRowsResult;
+    permissions.value = permissionRowsResult;
     if (selectedMemberId.value !== null && !memberships.value.some((row) => row.id === selectedMemberId.value)) {
       selectedMemberId.value = null;
       effectiveAccess.value = null;
@@ -223,15 +246,22 @@ onMounted(() => { void loadDirectories(); });
           <h2>{{ label('የቴናንት አባላት', 'Tenant memberships') }}</h2>
           <button type="button" :disabled="loading" @click="loadDirectories">{{ label('አድስ', 'Refresh') }}</button>
         </div>
-        <label class="field">
-          <span>{{ label('የአባልነት ሁኔታ', 'Membership status') }}</span>
-          <select v-model="membershipFilter" @change="loadDirectories">
-            <option value="all">{{ label('ሁሉም', 'All') }}</option>
-            <option value="active">{{ label('ንቁ', 'Active') }}</option>
-            <option value="suspended">{{ label('የታገደ', 'Suspended') }}</option>
-            <option value="revoked">{{ label('የተሰረዘ', 'Revoked') }}</option>
-          </select>
-        </label>
+        <form class="membership-filters" @submit.prevent="membershipPage = 1; loadDirectories()">
+          <label class="field">
+            <span>{{ label('በስም ወይም ኢሜይል ፈልግ', 'Search name or email') }}</span>
+            <input v-model="membershipSearch" type="search" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>{{ label('የአባልነት ሁኔታ', 'Membership status') }}</span>
+            <select v-model="membershipFilter" @change="membershipPage = 1; loadDirectories()">
+              <option value="all">{{ label('ሁሉም', 'All') }}</option>
+              <option value="active">{{ label('ንቁ', 'Active') }}</option>
+              <option value="suspended">{{ label('የታገደ', 'Suspended') }}</option>
+              <option value="revoked">{{ label('የተሰረዘ', 'Revoked') }}</option>
+            </select>
+          </label>
+          <button type="submit" :disabled="loading">{{ label('ፈልግ', 'Search') }}</button>
+        </form>
         <div class="member-list" role="list">
           <button
             v-for="member in memberships"
@@ -245,6 +275,13 @@ onMounted(() => { void loadDirectories(); });
             <span class="status" :data-status="member.membership_status">{{ member.membership_status }}</span>
           </button>
           <p v-if="!loading && memberships.length === 0" class="empty">{{ label('አባል አልተገኘም።', 'No memberships found.') }}</p>
+        </div>
+        <div class="membership-pagination">
+          <span>{{ membershipTotal.toLocaleString() }} · {{ membershipPage }} / {{ membershipLastPage }}</span>
+          <div>
+            <button type="button" :disabled="loading || membershipPage <= 1" @click="membershipPage -= 1; loadDirectories()">{{ label('ቀዳሚ', 'Previous') }}</button>
+            <button type="button" :disabled="loading || membershipPage >= membershipLastPage" @click="membershipPage += 1; loadDirectories()">{{ label('ቀጣይ', 'Next') }}</button>
+          </div>
         </div>
       </Card>
 
@@ -319,6 +356,11 @@ onMounted(() => { void loadDirectories(); });
 .field { display: grid; gap: .35rem; margin: .7rem 0; color: var(--arna-color-text-secondary); font-size: .88rem; }
 .field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
 .member-list { display: grid; max-height: 28rem; overflow: auto; }
+.membership-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.membership-filters .field { flex: 1 1 11rem; margin: .35rem 0; }
+.membership-filters button, .membership-pagination button { min-height: 42px; padding: .4rem .7rem; border: 1px solid var(--arna-color-border-default); border-radius: .45rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); }
+.membership-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .7rem; color: var(--arna-color-text-secondary); font-size: .8rem; }
+.membership-pagination > div { display: flex; gap: .4rem; }
 .member-row { display: flex; justify-content: space-between; align-items: center; gap: .7rem; padding: .7rem .5rem; border: 0; border-bottom: 1px solid var(--arna-color-border-subtle); background: transparent; color: var(--arna-color-text-primary); text-align: start; cursor: pointer; }
 .member-row[aria-pressed="true"] { background: var(--arna-color-surface-info); }
 .member-row span:first-child { display: grid; min-width: 0; gap: .15rem; overflow-wrap: anywhere; }
