@@ -296,8 +296,8 @@ async function revokeRoleAssignment(assignmentId: number): Promise<void> {
   saving.value = true;
   error.value = '';
   try {
-    await api.delete(`/api/admin/tenant-access/users/${selectedMemberId.value}/role-assignments/${assignmentId}`, {
-      data: { reason: assignmentReason.value.trim() },
+    await api.post(`/api/admin/tenant-access/users/${selectedMemberId.value}/role-assignments/${assignmentId}/revoke`, {
+      reason: assignmentReason.value.trim(),
     });
     assignmentReason.value = '';
     notice.value = label('ቀጥተኛ የሚና ፈቃድ ተሰርዟል።', 'Direct role assignment revoked.');
@@ -314,8 +314,8 @@ async function revokePermissionAssignment(assignmentId: number): Promise<void> {
   saving.value = true;
   error.value = '';
   try {
-    await api.delete(`/api/admin/tenant-access/users/${selectedMemberId.value}/permission-assignments/${assignmentId}`, {
-      data: { reason: assignmentReason.value.trim() },
+    await api.post(`/api/admin/tenant-access/users/${selectedMemberId.value}/permission-assignments/${assignmentId}/revoke`, {
+      reason: assignmentReason.value.trim(),
     });
     assignmentReason.value = '';
     notice.value = label('ቀጥተኛ ፈቃድ ተሰርዟል።', 'Direct permission assignment revoked.');
