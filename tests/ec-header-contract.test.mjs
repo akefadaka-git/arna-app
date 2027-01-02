@@ -14,14 +14,26 @@ test('header month names follow the selected UI language while retaining the E.C
   assert.match(shell, /localeStore\.locale === 'am' \? 'am-ET' : 'en-ET'/);
 });
 
-test('Amharic header time uses the Ethiopian 1-to-12 clock convention', () => {
-  assert.match(shell, /headerClockNow\.value\.getTime\(\) - 6 \* 60 \* 60 \* 1000/);
-  assert.match(shell, /hourCycle:\s*localeStore\.locale === 'am' \? 'h12' : 'h23'/);
-  const formatter = new Intl.DateTimeFormat('am-ET', {
-    timeZone: 'Africa/Addis_Ababa', hour: 'numeric', minute: '2-digit', hourCycle: 'h12',
-  });
-  const hour = Number(formatter.formatToParts(new Date('2027-01-01T06:00:00.000Z')).find((part) => part.type === 'hour')?.value);
-  assert.ok(hour >= 1 && hour <= 12);
+test('Amharic header time uses the Ethiopian clock and named local periods', () => {
+  assert.match(shell, /timeZone: 'Africa\\/Addis_Ababa'/);
+  assert.match(shell, /const ethiopianHour = \(\(civilHour \+ 5\) % 12\) \+ 1/);
+  assert.match(shell, /'ከማለዳው'/);
+  assert.match(shell, /'ከጠዋቱ'/);
+  assert.match(shell, /'ከረፋዱ'/);
+  assert.match(shell, /'እኩለ ቀን'/);
+  assert.match(shell, /'ከሰዓቱ'/);
+  assert.match(shell, /'ከማምሻው'/);
+  assert.match(shell, /'ከምሽቱ'/);
+  assert.match(shell, /'እኩለ ሌሊት'/);
+  assert.match(shell, /'ከሌሊቱ'/);
+
+  const toEthiopianHour = (civilHour) => ((civilHour + 5) % 12) + 1;
+  assert.equal(toEthiopianHour(6), 12, '06:00 civil time must be 12:00 Ethiopian time');
+  assert.equal(toEthiopianHour(7), 1, '07:00 civil time must be 1:00 Ethiopian time');
+  assert.equal(toEthiopianHour(12), 6, '12:00 noon must be 6:00 Ethiopian time');
+  assert.equal(toEthiopianHour(18), 12, '18:00 civil time must be 12:00 Ethiopian time');
+  assert.equal(toEthiopianHour(0), 6, 'midnight must be 6:00 Ethiopian time');
+  assert.match(shell, /localeStore\.locale !== 'am'/);
 });
 
 test('the profile trigger remains visible as an avatar-and-chevron control in the header', () => {
