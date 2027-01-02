@@ -70,6 +70,7 @@
     "test:calendar-workspace-contract": "node --test tests/calendar-workspace-contract.test.mjs",
     "test:task-workspace-contract": "node --test tests/task-workspace-contract.test.mjs",
     "test:calendar-browser": "playwright test tests/calendar-browser-contract.spec.mjs",
+    "test:documents-browser": "playwright test tests/documents-workspace-browser.spec.mjs",
     "test:task-workspace-browser": "playwright test tests/task-workspace-browser.spec.mjs",
     "test:appointment-workspace-contract": "node --test tests/appointment-workspace-contract.test.mjs",
     "test:appointment-workspace-browser": "playwright test tests/appointment-workspace-browser.spec.mjs",
