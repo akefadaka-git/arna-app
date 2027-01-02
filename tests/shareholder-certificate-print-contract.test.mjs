@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { qrcode } from '../src/vendor/qrcode-generator.mjs';
 
 const componentUrl = new URL('../src/features/shareholders/ShareholderCertificatePrint/ShareholderCertificatePrint.vue', import.meta.url);
 const routeUrl = new URL('../src/router/pages/ShareholderDetailRoute.vue', import.meta.url);
@@ -32,4 +33,14 @@ test('certificate is presented only after the successful issuance response and a
   assert.match(route, /getShareholder\(payload\.certificate\.shareholder_id\)/);
   assert.match(route, /getShareClass\(payload\.certificate\.share_class_id\)/);
   assert.match(route, /ShareholderCertificatePrint/);
+});
+
+test('QR encoder produces a local SVG for the public verification URL', () => {
+  const code = qrcode(0, 'M');
+  code.addData('https://api.maalearna.com.et/api/public/document-verifications/verify?reference=SHC-2027-01ABCDEF0123456789ABCDEFGH');
+  code.make();
+  const svg = code.createSvgTag(4, 0);
+  assert.match(svg, /<svg/);
+  assert.match(svg, /<path/);
+  assert.doesNotMatch(svg, /https?:\\/\\/api\\.qrserver|googleapis|chart\\.google/);
 });
