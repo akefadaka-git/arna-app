@@ -37,16 +37,16 @@ export interface DocumentTemplate {
 }
 
 export type DocumentBlock =
-  | { readonly type: 'paragraph'; readonly text: string }
-  | { readonly type: 'heading'; readonly level: number; readonly text: string }
-  | { readonly type: 'list'; readonly items: readonly string[] }
-  | { readonly type: 'table'; readonly rows: readonly (readonly string[])[] }
-  | { readonly type: 'page_break' };
+  | { type: 'paragraph'; text: string }
+  | { type: 'heading'; level: number; text: string }
+  | { type: 'list'; items: string[] }
+  | { type: 'table'; rows: string[][] }
+  | { type: 'page_break' };
 
 export interface DocumentWorkflow {
   readonly id: number;
   readonly uuid: string;
-  readonly title: string;
+  title: string;
   readonly author_name?: string | null;
   readonly document_type_number: string;
   readonly status: string;
