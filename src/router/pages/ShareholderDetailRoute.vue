@@ -48,6 +48,7 @@ import ShareholderDetailView from '@/features/shareholders/ShareholderDetailView
 import CertificateIssueForm from '@/features/shareholders/CertificateIssueForm';
 import CertificateCancelDialog from '@/features/shareholders/CertificateCancelDialog';
 import HoldingEntryForm from '@/features/shareholders/HoldingEntryForm';
+import ShareholderCertificatePrint from '@/features/shareholders/ShareholderCertificatePrint/ShareholderCertificatePrint.vue';
 
 import {
   shareholderDetailViewLabels,
@@ -56,7 +57,8 @@ import {
   holdingEntryFormLabels,
 } from '@/features/shareholders/labels';
 
-import type { ShareCertificate } from '@/features/shareholders/api';
+import type { ShareCertificate, Shareholder, ShareClass } from '@/features/shareholders/api';
+import { getShareholder, getShareClass } from '@/features/shareholders/service';
 
 const route = useRoute();
 const router = useRouter();
@@ -95,6 +97,9 @@ const issueOpen = ref<boolean>(false);
 const recordOpen = ref<boolean>(false);
 const cancelOpen = ref<boolean>(false);
 const cancelTarget = ref<ShareCertificate | null>(null);
+const issuedCertificate = ref<ShareCertificate | null>(null);
+const issuedShareholder = ref<Shareholder | null>(null);
+const issuedShareClass = ref<ShareClass | null>(null);
 
 // -----------------------------------------------------------------------------
 // Emit handlers
@@ -120,8 +125,25 @@ function onRecordEntry(): void {
 // -----------------------------------------------------------------------------
 // Dialog success handlers — refresh the detail view, close the dialog
 // -----------------------------------------------------------------------------
-function onCertificateIssued(): void {
+async function onCertificateIssued(payload: { certificate: ShareCertificate }): Promise<void> {
   reloadDetail();
+  issuedCertificate.value = payload.certificate;
+  try {
+    const [shareholder, shareClass] = await Promise.all([
+      getShareholder(payload.certificate.shareholder_id),
+      getShareClass(payload.certificate.share_class_id),
+    ]);
+    issuedShareholder.value = shareholder;
+    issuedShareClass.value = shareClass;
+  } catch {
+    issuedCertificate.value = null;
+  }
+}
+
+function closeCertificatePrint(): void {
+  issuedCertificate.value = null;
+  issuedShareholder.value = null;
+  issuedShareClass.value = null;
 }
 
 function onCertificateCancelled(): void {
@@ -155,6 +177,14 @@ function onEntryRecorded(): void {
         :shareholder-id="shareholderId"
         :labels="certificateIssueFormLabels"
         @submitted="onCertificateIssued"
+      />
+
+      <ShareholderCertificatePrint
+        v-if="issuedCertificate && issuedShareholder && issuedShareClass"
+        :certificate="issuedCertificate"
+        :shareholder="issuedShareholder"
+        :share-class="issuedShareClass"
+        @close="closeCertificatePrint"
       />
 
       <HoldingEntryForm

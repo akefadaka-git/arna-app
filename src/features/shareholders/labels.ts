@@ -475,7 +475,7 @@ export const certificateIssueFormLabels: CertificateIssueFormLabels = createLoca
   shareClassPlaceholder: 'አንድ ክፍል ይምረጡ…',
   certificateNumberLabel: 'የምስክር ወረቀት ቁጥር',
   certificateNumberHelper:
-    'አማራጭ። ቁጥሩ በኋላ የሚመደብ ከሆነ ባዶ ይተዉት።',
+    'አማራጭ። ባዶ ከተወው ስርዓቱ ልዩ ቁጥር በራስ-ሰር ይመድባል።',
   notesLabel: 'ማስታወሻዎች',
   notesHelper: 'አማራጭ። ከምስክር ወረቀቱ ጋር የሚመዘገብ ተጨማሪ መረጃ።',
   submitLabel: 'ምስክር ወረቀት ስጥ',

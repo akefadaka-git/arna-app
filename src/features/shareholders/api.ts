@@ -440,6 +440,8 @@ export interface ShareCertificate {
   readonly shareholder_id: number;
   readonly share_class_id: number;
   readonly share_holding_id: number | null;
+  /** Immutable decimal snapshot captured at issuance; null for legacy certificates. */
+  readonly certified_quantity: string | null;
   readonly certificate_number: string | null;
   readonly status: CertificateStatus;
   readonly status_label: string;
