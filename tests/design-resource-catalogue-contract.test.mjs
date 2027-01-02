@@ -37,7 +37,7 @@ test('visual catalogue preserves the existing chart, image and reduced-motion co
   const chart = source('src/components/visual/ChartPanel.vue');
   const image = source('src/components/visual/ImageFrame.vue');
   const motion = source('src/components/visual/MotionReveal.vue');
-  assert.match(chart, /'bar' \\| 'line' \\| 'donut'/);
+  assert.match(chart, /'bar'\s*\|\s*'line'\s*\|\s*'donut'/);
   assert.match(chart, /class="chart-panel__legend"/);
   assert.ok(image.includes('alt: string'));
   assert.match(image, /loading="lazy"/);
@@ -62,20 +62,24 @@ test('component source parser pattern accepts flat visual files and nested compo
 });
 
 test('OpenMoji multicolour family carries attribution and share-alike licensing', () => {
- const icons=source('src/icons/icon-catalogue.ts');
- const explorer=source('src/components/composites/IconExplorer/IconExplorer.vue');
- assert.ok(icons.includes('@iconify-json/openmoji/icons.json'));
- assert.ok(icons.includes('CC-BY-SA-4.0'));
- assert.ok(icons.includes('creativecommons.org/licenses/by-sa/4.0'));
- assert.match(explorer, /value="openmoji"/);
+  const icons = source('src/icons/icon-catalogue.ts');
+  const explorer = source('src/components/composites/IconExplorer/IconExplorer.vue');
+  assert.ok(icons.includes('@iconify-json/openmoji/icons.json'));
+  assert.ok(icons.includes('CC-BY-SA-4.0'));
+  assert.ok(icons.includes('creativecommons.org/licenses/by-sa/4.0'));
+  assert.match(explorer, /value="openmoji"/);
 });
+
 test('map and chart extensions validate values and expose accessible SVG labels', () => {
- const map=source('src/components/visual/MapPanel.vue');
- const spark=source('src/components/visual/SparklineChart.vue');
- const compare=source('src/components/visual/StatComparisonChart.vue');
- assert.match(map, /latitude >= -90/); assert.match(map, /longitude <= 180/);
- assert.match(map, /role="img"/); assert.match(map, /routePoints/);
- assert.match(spark, /role="img"/); assert.ok(compare.includes('Number.isFinite'));
+  const map = source('src/components/visual/MapPanel.vue');
+  const spark = source('src/components/visual/SparklineChart.vue');
+  const compare = source('src/components/visual/StatComparisonChart.vue');
+  assert.match(map, /latitude >= -90/);
+  assert.match(map, /longitude <= 180/);
+  assert.match(map, /role="img"/);
+  assert.match(map, /routePoints/);
+  assert.match(spark, /role="img"/);
+  assert.ok(compare.includes('Number.isFinite'));
 });
 
 test('incremental component batch adds real form, navigation, data and feedback components', () => {
@@ -90,7 +94,9 @@ test('incremental component batch adds real form, navigation, data and feedback 
     'src/components/composites/ToastNotice/ToastNotice.vue',
     'src/components/composites/InlineValidationMessage/InlineValidationMessage.vue',
   ];
-  for (const path of componentPaths) assert.ok(source(path).length > 500, 'missing substantive component ' + path);
+  for (const path of componentPaths) {
+    assert.ok(source(path).length > 500, 'missing substantive component ' + path);
+  }
   assert.match(source(componentPaths[0]), /update:modelValue/);
   assert.match(source(componentPaths[1]), /fieldset/);
   assert.match(source(componentPaths[2]), /aria-invalid/);
@@ -102,5 +108,8 @@ test('incremental component batch adds real form, navigation, data and feedback 
   assert.match(toast, /:role=/);
   assert.match(toast, /'status'/);
   assert.match(toast, /'alert'/);
-  const validation = source(componentPaths[8]);\n  assert.ok(validation.includes(':role='));\n  assert.ok(validation.includes("'alert'"));\n  assert.ok(validation.includes("'status'"));
+  const validation = source(componentPaths[8]);
+  assert.ok(validation.includes(':role='));
+  assert.ok(validation.includes("'alert'"));
+  assert.ok(validation.includes("'status'"));
 });
