@@ -24,6 +24,7 @@
           <option value="all">{{ allFamiliesLabel }}</option>
           <option value="fluent">Fluent UI</option>
           <option value="tabler">Tabler</option>
+          <option value="openmoji">OpenMoji · multicolour</option>
         </select>
       </label>
     </div>

@@ -9,6 +9,7 @@ test('ArnaIcon loads only the requested icon family and resolves aliases', async
   const component = await read('src/components/primitives/ArnaIcon/ArnaIcon.vue');
   assert.match(source, /import\('@iconify-json\/fluent\/icons\.json'\)/);
   assert.match(source, /import\('@iconify-json\/tabler\/icons\.json'\)/);
+  assert.ok(source.includes("import('@iconify-json/openmoji/icons.json')"));
   assert.match(source, /familyCache/);
   assert.match(source, /licenseUrl/);
   assert.match(source, /resolveIcon/);
@@ -20,7 +21,7 @@ test('ArnaIcon loads only the requested icon family and resolves aliases', async
 test('IconExplorer bounds initial DOM rendering and supports family/search filters', async () => {
   const source = await read('src/components/composites/IconExplorer/IconExplorer.vue');
   assert.match(source, /visibleLimit = ref\(96\)/);
-  assert.match(source, /iconCount \+ item\.aliasCount/);
+  assert.match(source, /const totalIcons = computed\(\(\) => entries\.value\.length\)/);
   assert.match(source, /icon-explorer__licensing/);
   assert.match(source, /slice\(0, visibleLimit\.value\)/);
   assert.match(source, /selectedFamily/);
