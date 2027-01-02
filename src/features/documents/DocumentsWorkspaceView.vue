@@ -38,12 +38,14 @@ const typeNumber = ref('');
 const templateId = ref('');
 const title = ref('');
 const currentContentRevision = ref(0);
+const lastSavedSnapshot = ref('');
+const paperSize = ref<'A4' | 'A3' | 'A5' | 'A6' | 'Letter'>('A4');
+const pageOrientation = ref<'portrait' | 'landscape'>('portrait');
 
 const availableUnits = computed(() => units.value.filter((unit) => String(unit.legal_entity_id) === legalEntityId.value));
-const selectedCategory = computed(() => categories.value.find((item) => item.numeric_code === typeNumber.value));
 const previewBlocks = computed(() => preview.value?.content ?? blocks.value);
 
-watch([blocks, title], () => {
+watch([blocks, title, () => active.value?.title], () => {
   previewConfirmed.value = false;
 }, { deep: true });
 
@@ -98,6 +100,7 @@ async function createDraft() {
     active.value = created;
     blocks.value = [{ type: 'paragraph', text: '' }];
     currentContentRevision.value = created.content_revision;
+    lastSavedSnapshot.value = JSON.stringify({ title: created.title, content: blocks.value });
     preview.value = null;
     previewOpen.value = false;
     previewConfirmed.value = false;
@@ -122,6 +125,7 @@ async function openWorkflow(workflow: DocumentWorkflow) {
     const result = await getDocumentPreview(workflow.id);
     blocks.value = result.content.map((block) => ({ ...block })) as DocumentBlock[];
     currentContentRevision.value = result.content_revision;
+    lastSavedSnapshot.value = JSON.stringify({ title: workflow.title, content: blocks.value });
     preview.value = null;
     previewOpen.value = false;
     previewConfirmed.value = false;
@@ -152,6 +156,8 @@ function updateTableCell(block: Extract<DocumentBlock, { type: 'table' }>, rowIn
 
 async function saveDraft() {
   if (!active.value || active.value.status !== 'draft') return;
+  const currentSnapshot = JSON.stringify({ title: active.value.title, content: blocks.value });
+  if (currentSnapshot === lastSavedSnapshot.value) return;
   saving.value = true;
   error.value = '';
   try {
@@ -162,6 +168,7 @@ async function saveDraft() {
     });
     active.value = result;
     currentContentRevision.value = result.content_revision;
+    lastSavedSnapshot.value = JSON.stringify({ title: result.title, content: blocks.value });
     preview.value = null;
     previewOpen.value = false;
     previewConfirmed.value = false;
@@ -191,7 +198,7 @@ function escapeHtml(value: string): string {
   })[character] ?? character);
 }
 
-function renderRendition(documentTitle: string, content: readonly DocumentBlock[]): string {
+function renderRendition(documentTitle: string, content: readonly DocumentBlock[], authorName: string | null | undefined): string {
   const body = content.map((block) => {
     if (block.type === 'heading') return `<h${Math.min(Math.max(block.level, 1), 3)}>${escapeHtml(block.text)}</h${Math.min(Math.max(block.level, 1), 3)}>`;
     if (block.type === 'paragraph') return `<p>${escapeHtml(block.text).replace(/\n/g, '<br>')}</p>`;
@@ -199,7 +206,10 @@ function renderRendition(documentTitle: string, content: readonly DocumentBlock[
     if (block.type === 'table') return `<table>${block.rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</table>`;
     return '<div class="page-break"></div>';
   }).join('');
-  return `<!doctype html><html lang="am"><head><meta charset="utf-8"><title>${escapeHtml(documentTitle)}</title><style>body{font-family:Arial,sans-serif;line-height:1.7;color:#111}.page{width:210mm;min-height:297mm;padding:20mm;margin:auto;box-sizing:border-box}h1{text-align:center}table{border-collapse:collapse;width:100%}td{border:1px solid #555;padding:8px}.page-break{break-after:page}</style></head><body><main class="page"><h1>${escapeHtml(documentTitle)}</h1>${body}<footer>ያዘጋጀው: ____________________</footer></main></body></html>`;
+  const allowedSizes = ['A4', 'A3', 'A5', 'A6', 'Letter'] as const;
+  const safeSize = allowedSizes.includes(paperSize.value) ? paperSize.value : 'A4';
+  const safeOrientation = pageOrientation.value === 'landscape' ? 'landscape' : 'portrait';
+  return `<!doctype html><html lang="am"><head><meta charset="utf-8"><title>${escapeHtml(documentTitle)}</title><style>@page{size:${safeSize} ${safeOrientation};margin:20mm}body{font-family:'Noto Sans Ethiopic','Nyala',sans-serif;line-height:1.7;color:#111}main{box-sizing:border-box}h1{text-align:center}table{border-collapse:collapse;width:100%}td{border:1px solid #555;padding:8px}.page-break{break-after:page}footer{margin-top:24mm;border-top:1px solid #888;padding-top:4mm}</style></head><body><main><h1>${escapeHtml(documentTitle)}</h1>${body}<footer>ያዘጋጀው: ${escapeHtml(authorName || '—')}</footer></main></body></html>`;
 }
 
 async function submitDraft() {
@@ -211,7 +221,7 @@ async function submitDraft() {
   saving.value = true;
   error.value = '';
   try {
-    const html = renderRendition(active.value.title, preview.value.content);
+    const html = renderRendition(active.value.title, preview.value.content, active.value.author_name);
     const safeName = active.value.title.replace(/[^\p{L}\p{N}-]+/gu, '-').slice(0, 70) || 'document';
     const file = new File([html], `${safeName}.html`, { type: 'text/html;charset=utf-8' });
     const uploaded = await uploadDocumentRendition(file);
@@ -319,6 +329,10 @@ onMounted(() => { void loadWorkspace(); });
             <button v-if="active.status === 'draft'" type="button" @click="addPageBreak">{{ labels.pageBreak }}</button>
           </div>
         </div>
+        <div class="page-format-controls">
+          <label>የወረቀት መጠን<select v-model="paperSize"><option>A4</option><option>A3</option><option>A5</option><option>A6</option><option>Letter</option></select></label>
+          <label>አቀማመጥ<select v-model="pageOrientation"><option value="portrait">ቁም</option><option value="landscape">አግድም</option></select></label>
+        </div>
         <label class="title-field">{{ labels.documentTitle }}
           <input v-model="active.title" :readonly="active.status !== 'draft'" maxlength="255" data-testid="document-editor-title" />
         </label>
@@ -357,7 +371,7 @@ onMounted(() => { void loadWorkspace(); });
             <h3>{{ labels.preview }} · {{ preview.preview_stage === 'submitted' ? labels.submitted : labels.draft }}</h3>
             <button type="button" @click="previewOpen = false">{{ labels.closePreview }}</button>
           </div>
-          <article class="preview-sheet">
+          <article :class="['preview-sheet', 'paper-' + paperSize.toLowerCase(), 'orientation-' + pageOrientation]">
             <header class="preview-header">MAALE ARNA</header>
             <h1>{{ active.title }}</h1>
             <template v-for="(block, index) in previewBlocks" :key="index">
@@ -368,7 +382,7 @@ onMounted(() => { void loadWorkspace(); });
               <div v-else class="preview-page-break">— የገጽ መቋረጫ —</div>
             </template>
             <footer class="preview-footer">
-              <span>{{ labels.preparedBy }}: {{ active.id }}</span>
+              <span>{{ labels.preparedBy }}: {{ active.author_name || '—' }}</span>
               <span>{{ labels.page }} 1</span>
             </footer>
           </article>
@@ -380,5 +394,5 @@ onMounted(() => { void loadWorkspace(); });
 </template>
 
 <style scoped>
-.documents-workspace{display:grid;gap:1.25rem;color:var(--color-text,inherit)}.workspace-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.workspace-header h1{margin:0}.workspace-header p,.muted{color:var(--color-text-muted,#64748b)}.create-panel,.editor-panel,.documents-sidebar{border:1px solid var(--color-border,#d7dce2);border-radius:1rem;padding:1rem;background:var(--color-surface,#fff)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.form-grid label,.title-field,.block-editor{display:grid;gap:.4rem;font-weight:600}.form-grid .wide{grid-column:1/-1}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--color-border,#cbd5e1);border-radius:.5rem;padding:.7rem;font:inherit;background:var(--color-input,#fff);color:inherit}button{border:1px solid var(--color-border,#cbd5e1);border-radius:.55rem;padding:.6rem .85rem;background:var(--color-surface,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.editor-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem}.documents-sidebar{align-self:start}.workflow-item{display:grid;text-align:left;width:100%;margin:.5rem 0;gap:.25rem}.workflow-item small{color:var(--color-text-muted,#64748b)}.workflow-item[aria-current=page]{border-color:var(--color-primary,#2563eb)}.back-button{margin-bottom:1rem}.editor-toolbar,.toolbar-actions,.document-actions,.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.toolbar-actions{justify-content:flex-start}.content-editor{display:grid;gap:1rem;margin:1rem 0}.block-editor{padding:.75rem;border:1px solid var(--color-border,#e2e8f0);border-radius:.75rem}.table-input-row{display:flex;gap:.5rem;margin:.35rem 0}.document-actions{justify-content:flex-start;margin:1rem 0}.preview-area{margin-top:1.5rem}.preview-sheet{width:min(210mm,100%);min-height:297mm;margin:1rem auto;padding:20mm;box-sizing:border-box;background:#fff;color:#111;box-shadow:0 4px 24px #0002;line-height:1.75;font-family:Arial,sans-serif}.preview-sheet h1{text-align:center;margin:2rem 0}.preview-sheet table{border-collapse:collapse;width:100%}.preview-sheet td{border:1px solid #555;padding:.5rem}.preview-header,.preview-footer{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;padding-bottom:.5rem}.preview-footer{border-top:1px solid #aaa;border-bottom:0;margin-top:3rem;padding-top:.5rem}.preview-page-break{border-top:2px dashed #aaa;margin:2rem 0}.status-pill{border-radius:99px;padding:.3rem .75rem;background:#e2e8f0;color:#334155}.error-message{color:#b91c1c;background:#fee2e2;padding:.75rem;border-radius:.5rem}@media(max-width:800px){.editor-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}@media print{.workspace-header,.documents-sidebar,.editor-toolbar,.title-field,.content-editor,.document-actions,.preview-heading,.create-panel,.error-message,.muted{display:none!important}.documents-workspace,.editor-layout,.editor-panel,.preview-area{display:block!important;border:0!important;padding:0!important;margin:0!important}.preview-sheet{width:auto;min-height:0;box-shadow:none;margin:0;padding:15mm;break-after:page}}
+.documents-workspace{display:grid;gap:1.25rem;color:var(--color-text,inherit)}.workspace-header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}.workspace-header h1{margin:0}.workspace-header p,.muted{color:var(--color-text-muted,#64748b)}.create-panel,.editor-panel,.documents-sidebar{border:1px solid var(--color-border,#d7dce2);border-radius:1rem;padding:1rem;background:var(--color-surface,#fff)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}.form-grid label,.title-field,.block-editor{display:grid;gap:.4rem;font-weight:600}.form-grid .wide{grid-column:1/-1}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid var(--color-border,#cbd5e1);border-radius:.5rem;padding:.7rem;font:inherit;background:var(--color-input,#fff);color:inherit}button{border:1px solid var(--color-border,#cbd5e1);border-radius:.55rem;padding:.6rem .85rem;background:var(--color-surface,#fff);color:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.editor-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:1rem}.documents-sidebar{align-self:start}.workflow-item{display:grid;text-align:left;width:100%;margin:.5rem 0;gap:.25rem}.workflow-item small{color:var(--color-text-muted,#64748b)}.workflow-item[aria-current=page]{border-color:var(--color-primary,#2563eb)}.back-button{margin-bottom:1rem}.editor-toolbar,.toolbar-actions,.document-actions,.preview-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}.toolbar-actions{justify-content:flex-start}.content-editor{display:grid;gap:1rem;margin:1rem 0}.page-format-controls{display:flex;gap:1rem;margin:1rem 0}.page-format-controls label{display:grid;gap:.35rem}.block-editor{padding:.75rem;border:1px solid var(--color-border,#e2e8f0);border-radius:.75rem}.table-input-row{display:flex;gap:.5rem;margin:.35rem 0}.document-actions{justify-content:flex-start;margin:1rem 0}.preview-area{margin-top:1.5rem}.preview-sheet{width:min(210mm,100%);min-height:297mm;margin:1rem auto;padding:20mm;box-sizing:border-box;background:#fff;color:#111;box-shadow:0 4px 24px #0002;line-height:1.75;font-family:Arial,sans-serif}.preview-sheet.paper-a3{width:min(297mm,100%);min-height:420mm}.preview-sheet.paper-a5{width:min(148mm,100%);min-height:210mm}.preview-sheet.paper-a6{width:min(105mm,100%);min-height:148mm}.preview-sheet.paper-letter{width:min(216mm,100%);min-height:279mm}.preview-sheet.orientation-landscape{min-height:210mm}.preview-sheet h1{text-align:center;margin:2rem 0}.preview-sheet table{border-collapse:collapse;width:100%}.preview-sheet td{border:1px solid #555;padding:.5rem}.preview-header,.preview-footer{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;padding-bottom:.5rem}.preview-footer{border-top:1px solid #aaa;border-bottom:0;margin-top:3rem;padding-top:.5rem}.preview-page-break{border-top:2px dashed #aaa;margin:2rem 0}.status-pill{border-radius:99px;padding:.3rem .75rem;background:#e2e8f0;color:#334155}.error-message{color:#b91c1c;background:#fee2e2;padding:.75rem;border-radius:.5rem}@media(max-width:800px){.editor-layout{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}@media print{.workspace-header,.documents-sidebar,.editor-toolbar,.title-field,.page-format-controls,.content-editor,.document-actions,.preview-heading,.create-panel,.error-message,.muted{display:none!important}.documents-workspace,.editor-layout,.editor-panel,.preview-area{display:block!important;border:0!important;padding:0!important;margin:0!important}.preview-sheet{width:auto;min-height:0;box-shadow:none;margin:0;padding:15mm;break-after:page}}
 </style>
