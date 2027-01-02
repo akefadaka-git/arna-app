@@ -93,10 +93,18 @@ export async function transitionGovernanceMeeting(
   expectedVersion: number,
   reason?: string,
 ): Promise<GovernanceMeeting> {
-  return api.post<GovernanceMeeting>(`/api/governance/meetings/${meetingId}/${action}`, {
-    expected_version: expectedVersion,
-    ...(reason?.trim() ? { reason: reason.trim() } : {}),
-  });
+  return api.post<GovernanceMeeting>(
+    `/api/governance/meetings/${meetingId}/${action}`,
+    {
+      expected_version: expectedVersion,
+      ...(reason?.trim() ? { reason: reason.trim() } : {}),
+    },
+    {
+      headers: {
+        'Idempotency-Key': `meeting:${meetingId}:${action}:${expectedVersion}`,
+      },
+    },
+  );
 }
 
 export async function createGovernanceMeeting(input: CreateMeetingInput): Promise<GovernanceMeeting> {
