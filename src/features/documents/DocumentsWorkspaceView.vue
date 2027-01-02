@@ -89,7 +89,15 @@ async function loadTemplates() {
   }
 }
 
-watch([typeNumber, legalEntityId], () => { void loadTemplates(); });
+watch(legalEntityId, () => { organizationUnitId.value = ''; });
+watch(typeNumber, () => { templateId.value = ''; void loadTemplates(); });
+watch(templateId, () => {
+  const selected = templates.value.find((item) => String(item.id) === templateId.value);
+  const size = selected?.layout?.page_size;
+  const orientation = selected?.layout?.orientation;
+  if (['A4', 'A3', 'A5', 'A6', 'Letter'].includes(String(size))) paperSize.value = size as typeof paperSize.value;
+  if (orientation === 'portrait' || orientation === 'landscape') pageOrientation.value = orientation;
+});
 
 function selectedTemplateContent(): DocumentBlock[] {
   const selected = templates.value.find((item) => String(item.id) === templateId.value);
@@ -419,7 +427,7 @@ onMounted(() => { void loadWorkspace(); });
         <div class="document-actions">
           <button v-if="active.status === 'draft'" type="button" :disabled="saving" data-testid="document-save" @click="saveDraft">{{ labels.save }}</button>
           <button type="button" :disabled="saving" data-testid="document-preview" @click="openPreview">{{ labels.preview }}</button>
-          <button v-if="active.status === 'draft'" type="button" :disabled="saving || !previewConfirmed || !previewOpen" data-testid="document-submit" @click="submitDraft">{{ labels.submit }}</button>
+          <button v-if="active.status === 'draft'" type="button" :disabled="saving || !previewConfirmed || !previewOpen || !auth.hasPermission('documents.submit') || !auth.hasPermission('file.upload')" data-testid="document-submit" @click="submitDraft">{{ labels.submit }}</button>
           <button type="button" :disabled="saving" data-testid="document-print" @click="printPreview">{{ labels.print }}</button>
         </div>
 
