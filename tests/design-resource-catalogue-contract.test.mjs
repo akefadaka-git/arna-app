@@ -14,12 +14,12 @@ test('runtime component catalogue discovers actual checked-in reusable Vue compo
   const actual = ['primitives', 'composites', 'patterns', 'visual']
     .flatMap((category) => walkVue(join('src/components', category)));
   assert.ok(actual.length >= 70, 'expected the existing component library to remain discoverable');
-  assert.match(catalogue, /import\\.meta\\.glob/);
-  assert.match(catalogue, /componentCatalogue\\.length/);
+  assert.ok(catalogue.includes('import.meta.glob'));
+  assert.ok(catalogue.includes('componentCatalogue.length'));
   assert.match(catalogue, /loadCatalogueComponent/);
   assert.match(catalogue, /target: 1000/);
-  assert.match(catalogue, /relativePath\\.replaceAll/);
-  assert.match(catalogue, /targetReached: componentCatalogue\\.length >= 1000/);
+  assert.ok(catalogue.includes('relativePath.replaceAll'));
+  assert.ok(catalogue.includes('targetReached: componentCatalogue.length >= 1000'));
 });
 
 test('resource catalogue distinguishes shipped resources from planned capabilities', () => {
@@ -39,14 +39,14 @@ test('visual catalogue preserves the existing chart, image and reduced-motion co
   const motion = source('src/components/visual/MotionReveal.vue');
   assert.match(chart, /'bar' \\| 'line' \\| 'donut'/);
   assert.match(chart, /class="chart-panel__legend"/);
-  assert.match(image, /alt:\\s*string/);
+  assert.ok(image.includes('alt: string'));
   assert.match(image, /loading="lazy"/);
-  assert.match(motion, /prefers-reduced-motion:\\s*reduce/);
+  assert.ok(motion.includes('prefers-reduced-motion: reduce'));
 });
 
 test('shared resource explorer exposes bilingual searchable resources and component counts', () => {
   const explorer = source('src/components/visual/DesignResourceExplorer.vue');
-  assert.match(explorer, /componentCatalogueCounts\\.available/);
+  assert.ok(explorer.includes('componentCatalogueCounts.available'));
   assert.match(explorer, /designResources/);
   assert.match(explorer, /type="search"/);
   assert.match(explorer, /aria-pressed/);
@@ -75,7 +75,7 @@ test('map and chart extensions validate values and expose accessible SVG labels'
  const compare=source('src/components/visual/StatComparisonChart.vue');
  assert.match(map, /latitude >= -90/); assert.match(map, /longitude <= 180/);
  assert.match(map, /role="img"/); assert.match(map, /routePoints/);
- assert.match(spark, /role="img"/); assert.match(compare, /Number\\.isFinite/);
+ assert.match(spark, /role="img"/); assert.ok(compare.includes('Number.isFinite'));
 });
 
 test('incremental component batch adds real form, navigation, data and feedback components', () => {
@@ -102,5 +102,5 @@ test('incremental component batch adds real form, navigation, data and feedback 
   assert.match(toast, /:role=/);
   assert.match(toast, /'status'/);
   assert.match(toast, /'alert'/);
-  assert.match(source(componentPaths[8]), /role="alert"/);
+  const validation = source(componentPaths[8]);\n  assert.ok(validation.includes(':role='));\n  assert.ok(validation.includes("'alert'"));\n  assert.ok(validation.includes("'status'"));
 });
