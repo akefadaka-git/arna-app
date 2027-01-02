@@ -30,6 +30,14 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
   assert.ok(page.includes('loadAllPages<PermissionRow>'));
   assert.ok(page.includes('membershipLastPage'));
   assert.ok(page.includes('membershipSearch'));
+  assert.ok(page.includes('/role-assignments/'));
+  assert.ok(page.includes('/permission-assignments/'));
+  assert.ok(page.includes('revokeRoleAssignment'));
+  assert.ok(page.includes('revokePermissionAssignment'));
+  assert.ok(page.includes("api.post<RoleDetail>('/api/admin/tenant-access/roles'"));
+  assert.ok(page.includes('api.patch<RoleDetail>'));
+  assert.ok(page.includes('roleMetadataReason'));
+  assert.ok(page.includes('Role slug'));
 });
 
 test('lifecycle and assignment reasons are required before the UI enables mutations', () => {

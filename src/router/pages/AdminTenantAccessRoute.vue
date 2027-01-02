@@ -29,6 +29,8 @@ interface RoleRow {
   readonly slug: string;
   readonly name_am: string | null;
   readonly name_en: string;
+  readonly description_am?: string | null;
+  readonly description_en?: string | null;
 }
 interface PermissionRow {
   readonly id: number;
@@ -43,8 +45,8 @@ interface RoleDetail extends RoleRow {
 interface EffectiveAccess {
   readonly user: { readonly id: number; readonly name: string; readonly email: string };
   readonly membership_status: string;
-  readonly role_assignments: Array<{ readonly source_type: string; readonly role: RoleRow }>;
-  readonly effective_permissions: Array<PermissionRow & { readonly sources: Array<{ readonly source_type: string; readonly role_id?: number }> }>;
+  readonly role_assignments: Array<{ readonly source_type: string; readonly assignment_id?: number; readonly role: RoleRow }>;
+  readonly effective_permissions: Array<PermissionRow & { readonly sources: Array<{ readonly source_type: string; readonly assignment_id?: number; readonly role_id?: number }> }>;
   readonly groups: Array<{ readonly id: number; readonly slug: string }>;
   readonly evaluated_at: string;
   readonly scope: { readonly type: 'tenant'; readonly tenant_id: number };
@@ -68,6 +70,12 @@ const selectedPermissionIds = ref<number[]>([]);
 const membershipReason = ref('');
 const assignmentReason = ref('');
 const roleReason = ref('');
+const roleNameEn = ref('');
+const roleNameAm = ref('');
+const roleSlug = ref('');
+const roleDescriptionEn = ref('');
+const roleDescriptionAm = ref('');
+const roleMetadataReason = ref('');
 const selectedRoleToAssign = ref<number | null>(null);
 const selectedPermissionToAssign = ref<number | null>(null);
 const membershipFilter = ref<'all' | 'active' | 'suspended' | 'revoked'>('all');
@@ -202,6 +210,11 @@ async function loadRoleDetail(roleId: number): Promise<void> {
   roleDetail.value = null;
   try {
     roleDetail.value = await api.get<RoleDetail>(`/api/admin/tenant-access/roles/${roleId}`);
+    roleNameEn.value = roleDetail.value.name_en;
+    roleNameAm.value = roleDetail.value.name_am || '';
+    roleSlug.value = roleDetail.value.slug;
+    roleDescriptionEn.value = roleDetail.value.description_en || '';
+    roleDescriptionAm.value = roleDetail.value.description_am || '';
     selectedPermissionIds.value = roleDetail.value.permissions.map((permission) => permission.id);
   } catch {
     error.value = label('የሚናውን ፈቃዶች መጫን አልተቻለም።', 'Could not load role permissions.');
@@ -222,6 +235,93 @@ async function saveRolePermissions(): Promise<void> {
     if (selectedMemberId.value !== null) await inspectMember(selectedMemberId.value);
   } catch {
     error.value = label('የሚና ፈቃዶችን ማዘመን አልተቻለም።', 'Role permission update failed.');
+  } finally {
+    saving.value = false;
+  }
+}
+
+function startNewRole(): void {
+  selectedRoleId.value = null;
+  roleDetail.value = null;
+  roleNameEn.value = '';
+  roleNameAm.value = '';
+  roleSlug.value = '';
+  roleDescriptionEn.value = '';
+  roleDescriptionAm.value = '';
+  roleMetadataReason.value = '';
+  selectedPermissionIds.value = [];
+}
+
+async function saveRoleMetadata(): Promise<void> {
+  if (!roleNameEn.value.trim() || !roleSlug.value.trim() || roleMetadataReason.value.trim().length < 3 || saving.value) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    const payload = {
+      name_en: roleNameEn.value.trim(),
+      name_am: roleNameAm.value.trim() || null,
+      slug: roleSlug.value.trim(),
+      description_en: roleDescriptionEn.value.trim() || null,
+      description_am: roleDescriptionAm.value.trim() || null,
+      reason: roleMetadataReason.value.trim(),
+    };
+    if (selectedRoleId.value === null) {
+      const created = await api.post<RoleDetail>('/api/admin/tenant-access/roles', payload);
+      notice.value = label('አዲስ ሚና ተፈጥሯል።', 'Tenant role created.');
+      roleMetadataReason.value = '';
+      await loadDirectories();
+      await loadRoleDetail(created.id);
+    } else {
+      const updated = await api.patch<RoleDetail>(`/api/admin/tenant-access/roles/${selectedRoleId.value}`, {
+        name_en: payload.name_en,
+        name_am: payload.name_am,
+        description_en: payload.description_en,
+        description_am: payload.description_am,
+        reason: payload.reason,
+      });
+      roleDetail.value = updated;
+      roleMetadataReason.value = '';
+      notice.value = label('የሚና መረጃ ተዘምኗል።', 'Role metadata updated.');
+      await loadDirectories();
+    }
+  } catch {
+    error.value = label('የሚና መረጃን ማስቀመጥ አልተቻለም።', 'Could not save role metadata.');
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function revokeRoleAssignment(assignmentId: number): Promise<void> {
+  if (!selectedMemberId.value || assignmentReason.value.trim().length < 3 || saving.value) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    await api.delete(`/api/admin/tenant-access/users/${selectedMemberId.value}/role-assignments/${assignmentId}`, {
+      data: { reason: assignmentReason.value.trim() },
+    });
+    assignmentReason.value = '';
+    notice.value = label('ቀጥተኛ የሚና ፈቃድ ተሰርዟል።', 'Direct role assignment revoked.');
+    await inspectMember(selectedMemberId.value);
+  } catch {
+    error.value = label('ቀጥተኛ የሚና ፈቃድን መሰረዝ አልተቻለም።', 'Could not revoke the direct role assignment.');
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function revokePermissionAssignment(assignmentId: number): Promise<void> {
+  if (!selectedMemberId.value || assignmentReason.value.trim().length < 3 || saving.value) return;
+  saving.value = true;
+  error.value = '';
+  try {
+    await api.delete(`/api/admin/tenant-access/users/${selectedMemberId.value}/permission-assignments/${assignmentId}`, {
+      data: { reason: assignmentReason.value.trim() },
+    });
+    assignmentReason.value = '';
+    notice.value = label('ቀጥተኛ ፈቃድ ተሰርዟል።', 'Direct permission assignment revoked.');
+    await inspectMember(selectedMemberId.value);
+  } catch {
+    error.value = label('ቀጥተኛ ፈቃድን መሰረዝ አልተቻለም።', 'Could not revoke the direct permission assignment.');
   } finally {
     saving.value = false;
   }
@@ -292,9 +392,18 @@ onMounted(() => { void loadDirectories(); });
           <p class="member-summary"><strong>{{ effectiveAccess.user.name }}</strong><span>{{ effectiveAccess.membership_status }}</span></p>
           <p class="scope-note">{{ label('የቴናንት ወሰን', 'Tenant scope') }} · {{ effectiveAccess.scope.tenant_id }} · {{ effectiveAccess.evaluated_at }}</p>
           <h3>{{ label('የተመደቡ ሚናዎች', 'Assigned roles') }}</h3>
-          <ul><li v-for="(assignment, index) in effectiveAccess.role_assignments" :key="index">{{ assignment.role.name_am || assignment.role.name_en }} <small>({{ assignment.source_type }})</small></li></ul>
+          <ul><li v-for="(assignment, index) in effectiveAccess.role_assignments" :key="index">
+            {{ assignment.role.name_am || assignment.role.name_en }} <small>({{ assignment.source_type }})</small>
+            <button v-if="canManageOverrides && assignment.source_type === 'user' && assignment.assignment_id" type="button" :disabled="saving || assignmentReason.trim().length < 3" @click="revokeRoleAssignment(assignment.assignment_id)">{{ label('ቀጥተኛ ሚና ሰርዝ', 'Revoke direct role') }}</button>
+          </li></ul>
           <h3>{{ label('ውጤታማ ፈቃዶች', 'Effective permissions') }}</h3>
-          <ul><li v-for="permission in effectiveAccess.effective_permissions" :key="permission.id"><strong>{{ permission.slug }}</strong> <small>· {{ permission.sources.map((source) => source.source_type).join(', ') }}</small></li></ul>
+          <ul><li v-for="permission in effectiveAccess.effective_permissions" :key="permission.id">
+            <strong>{{ permission.slug }}</strong>
+            <small>· {{ permission.sources.map((source) => source.source_type).join(', ') }}</small>
+            <span v-for="source in permission.sources" :key="${permission.id}-${source.source_type}-${source.assignment_id || source.role_id || 0}">
+              <button v-if="canManageOverrides && source.source_type === 'user' && source.assignment_id" type="button" :disabled="saving || assignmentReason.trim().length < 3" @click="revokePermissionAssignment(source.assignment_id)">{{ label('ቀጥተኛ ፈቃድ ሰርዝ', 'Revoke direct permission') }}</button>
+            </span>
+          </li></ul>
           <p v-if="effectiveAccess.effective_permissions.length === 0" class="empty">{{ label('ይህ አባልነት በአሁኑ ጊዜ ውጤታማ ፈቃድ የለውም።', 'This membership currently has no effective tenant permissions.') }}</p>
         </template>
       </Card>
@@ -329,10 +438,23 @@ onMounted(() => { void loadDirectories(); });
     </section>
 
     <Card v-if="canManageAssignments">
-      <h2>{{ label('የሚና ፈቃዶች አስተዳደር', 'Role permission administration') }}</h2>
-      <label class="field"><span>{{ label('ሚና ይምረጡ', 'Select role') }}</span>
-        <select :value="selectedRoleId ?? ''" @change="loadRoleDetail(Number(($event.target as HTMLSelectElement).value))"><option value="">{{ label('ሚና ይምረጡ', 'Select role') }}</option><option v-for="role in roles" :key="role.id" :value="role.id">{{ role.name_am || role.name_en }}</option></select>
+      <div class="section-heading">
+        <h2>{{ label('የሚና አስተዳደር', 'Role administration') }}</h2>
+        <button type="button" :disabled="saving" @click="startNewRole">{{ label('አዲስ ሚና', 'New role') }}</button>
+      </div>
+      <label class="field"><span>{{ label('የሚና መረጃ ይምረጡ', 'Select role metadata to edit') }}</span>
+        <select :value="selectedRoleId ?? ''" @change="($event.target as HTMLSelectElement).value ? loadRoleDetail(Number(($event.target as HTMLSelectElement).value)) : startNewRole()"><option value="">{{ label('አዲስ ሚና ይፍጠሩ', 'Create a new role') }}</option><option v-for="role in roles" :key="role.id" :value="role.id">{{ role.name_am || role.name_en }}</option></select>
       </label>
+      <div class="role-metadata-grid">
+        <label class="field"><span>{{ label('የሚና ስም (English)', 'Role name (English)') }}</span><input v-model="roleNameEn" maxlength="150" /></label>
+        <label class="field"><span>{{ label('የሚና ስም (Amharic)', 'Role name (Amharic)') }}</span><input v-model="roleNameAm" maxlength="150" /></label>
+        <label class="field"><span>{{ label('የሚና መለያ', 'Role slug') }}</span><input v-model="roleSlug" maxlength="100" :disabled="selectedRoleId !== null" /></label>
+        <label class="field"><span>{{ label('መግለጫ (English)', 'Description (English)') }}</span><textarea v-model="roleDescriptionEn" rows="2" maxlength="2000" /></label>
+        <label class="field"><span>{{ label('መግለጫ (Amharic)', 'Description (Amharic)') }}</span><textarea v-model="roleDescriptionAm" rows="2" maxlength="2000" /></label>
+        <label class="field"><span>{{ label('የለውጥ ምክንያት', 'Metadata change reason') }}</span><textarea v-model="roleMetadataReason" rows="2" minlength="3" maxlength="2000" /></label>
+      </div>
+      <button type="button" :disabled="saving || !roleNameEn.trim() || !roleSlug.trim() || roleMetadataReason.trim().length < 3" @click="saveRoleMetadata">{{ selectedRoleId === null ? label('ሚና ፍጠር', 'Create role') : label('የሚና መረጃ አዘምን', 'Update role metadata') }}</button>
+      <h3>{{ label('የሚና ፈቃዶች', 'Role permissions') }}</h3>
       <template v-if="roleDetail">
         <p>{{ roleDetail.slug }}</p>
         <div class="permission-grid">
@@ -377,6 +499,7 @@ onMounted(() => { void loadDirectories(); });
 .actions button, .section-heading button, .tenant-access-page > :deep(button) { min-height: 44px; padding: .45rem .8rem; border: 1px solid var(--arna-color-border-default); border-radius: .5rem; background: var(--arna-color-surface-raised); color: var(--arna-color-text-primary); cursor: pointer; }
 .actions button:disabled { opacity: .5; cursor: not-allowed; }
 .actions .danger { border-color: var(--arna-color-border-danger); color: var(--arna-color-text-danger); }
+.role-metadata-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .5rem; }
 .permission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .4rem; max-height: 22rem; overflow: auto; padding: .5rem 0; }
 .permission-option { display: flex; gap: .55rem; align-items: start; padding: .5rem; border: 1px solid var(--arna-color-border-subtle); border-radius: .4rem; }
 .permission-option input { margin-top: .25rem; }
