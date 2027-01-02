@@ -14,6 +14,9 @@ function printCertificate(): void {
 }
 
 const verificationReference = props.certificate.certificate_number ?? '';
+const verificationUrl = verificationReference
+  ? `https://api.maalearna.com.et/api/public/document-verifications/verify?reference=${encodeURIComponent(verificationReference)}`
+  : null;
 </script>
 
 <template>
@@ -31,8 +34,8 @@ const verificationReference = props.certificate.certificate_number ?? '';
       />
 
       <div class="share-certificate__content">
-        <p class="share-certificate__brand-am">{{ shareholder.tenant_id ? 'የተቋሙ ስም' : 'የተቋሙ ስም' }}</p>
-        <p class="share-certificate__brand-en">ORGANIZATION NAME</p>
+        <p class="share-certificate__brand-am">ማሌ አርና</p>
+        <p class="share-certificate__brand-en">MAALE ARNA</p>
 
         <h1 lang="am">የአክሲዮን ባለቤትነት ምስክር ወረቀት</h1>
         <h2 lang="en">SHAREHOLDING CERTIFICATE</h2>
@@ -81,7 +84,7 @@ const verificationReference = props.certificate.certificate_number ?? '';
 
         <footer>
           <span>ማረጋገጫ፦ {{ verificationReference || '—' }}</span>
-          <span>Verify status through ARNA's public document-verification service.</span>
+          <a v-if="verificationUrl" :href="verificationUrl" target="_blank" rel="noopener noreferrer">Verify certificate status / ማረጋገጫ</a>
         </footer>
       </div>
     </article>
