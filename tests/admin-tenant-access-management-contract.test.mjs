@@ -15,6 +15,7 @@ test('tenant access admin route and navigation are permission-gated by the API c
 test('tenant access UI consumes the immutable API candidate and existing tenant-access routes', () => {
   assert.equal(pin.api_repository, 'akefadaka-git/arna-api');
   assert.equal(pin.api_pull_request, 470);
+  assert.equal(pin.api_candidate_sha, 'df05ab7aee256431bbed79f77933d150c49e8af7');
   assert.ok(page.includes('membership/${action}'));
   assert.match(page, /\/effective-access/);
   assert.match(page, /membership\/(suspend|reactivate|revoke)/);
