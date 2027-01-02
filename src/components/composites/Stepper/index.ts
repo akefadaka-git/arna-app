@@ -8,7 +8,7 @@
  * Version:   1.0.0
  * Status:    FROZEN
  *
- * Re-exports the Stepper SFC and its two supporting types so consumers
+ * Re-exports the Stepper SFC and its supporting public types so consumers
  * can import all three from a stable path:
  *
  *     import Stepper from '@/components/composites/Stepper';
@@ -17,8 +17,6 @@
  *       StepperOrientation,
  *     } from '@/components/composites/Stepper';
  *
- * StepperStep is the item shape. StepperOrientation is the union of the
- * accepted orientation values.
  * =============================================================================
  */
 
@@ -26,6 +24,10 @@ import Stepper from './Stepper.vue';
 
 export default Stepper;
 
-export type { StepperStep } from './Stepper.vue';
+export type StepperStep = {
+  id: string;
+  label: string;
+  description?: string;
+};
 
 export type StepperOrientation = 'horizontal' | 'vertical';
