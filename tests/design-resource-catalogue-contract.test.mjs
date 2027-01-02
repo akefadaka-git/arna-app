@@ -55,7 +55,7 @@ test('shared resource explorer exposes bilingual searchable resources and compon
 });
 
 test('component source parser pattern accepts flat visual files and nested component files', () => {
-  const sourcePattern = /^\\.\\.\\/components\\/(primitives|composites|patterns|visual)\\/(.+)\\.vue$/;
+  const sourcePattern = /^\.\.\/components\/(primitives|composites|patterns|visual)\/(.+)\.vue$/;
   assert.deepEqual('../components/visual/AbstractBackdrop.vue'.match(sourcePattern)?.slice(1), ['visual', 'AbstractBackdrop']);
   assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton/BaseButton']);
   assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion/Accordion']);
