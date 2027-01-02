@@ -66,3 +66,8 @@ Use explicit evidence statuses: `VERIFIED`, `PARTIAL`, `MISSING`, `UNRESOLVED`, 
 ## Approval and release boundaries
 
 A passing CI run does not grant merge or deployment authorization. Specification approval, implementation authorization, verification acceptance, merge, and deployment are distinct decisions. The Owner retains authority over scope, architecture, approvals, risk acceptance, merges, and releases. Do not perform database operations, backend changes, production data changes, or deployment from this frontend contribution workflow without separate explicit authorization.
+
+
+## Source comment standard
+
+Apply [the source comment standard](docs/engineering/comment-policy.md) to all code changes. Use short numbered logical-section headers, remove redundant and commented-out code, and preserve essential API, security, business-rule, legal, and machine-readable documentation. The `Concise source comment policy` PR check must pass before merge.
