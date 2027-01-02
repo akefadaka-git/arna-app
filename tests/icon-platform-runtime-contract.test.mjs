@@ -20,7 +20,7 @@ test('ArnaIcon loads only the requested icon family and resolves aliases', async
 test('IconExplorer bounds initial DOM rendering and supports family/search filters', async () => {
   const source = await read('src/components/composites/IconExplorer/IconExplorer.vue');
   assert.match(source, /visibleLimit = ref\(96\)/);
-  assert.match(source, /iconCount \+ item\.aliasCount/);
+  assert.match(source, /entries\.value\.length/);
   assert.match(source, /icon-explorer__licensing/);
   assert.match(source, /slice\(0, visibleLimit\.value\)/);
   assert.match(source, /selectedFamily/);
