@@ -31,6 +31,8 @@ export interface DocumentTemplate {
   readonly document_type_number: string;
   readonly name_am: string;
   readonly name_en: string;
+  readonly field_schema: readonly Record<string, unknown>[];
+  readonly layout: Record<string, unknown> | null;
   readonly status: string;
   readonly field_schema: readonly Record<string, unknown>[];
   readonly layout: Record<string, unknown> | null;
@@ -47,6 +49,7 @@ export interface DocumentWorkflow {
   readonly id: number;
   readonly uuid: string;
   readonly title: string;
+  readonly author_name?: string | null;
   readonly document_type_number: string;
   readonly status: string;
   readonly workflow_revision: number;
@@ -90,6 +93,21 @@ export async function listDocumentCategories(): Promise<readonly DocumentCategor
 
 export async function listDocumentIssuers(): Promise<DocumentIssuers> {
   return api.get<DocumentIssuers>('/api/documents/issuers');
+}
+
+export async function createDocumentTemplate(input: {
+  readonly document_type_number: string;
+  readonly template_key: string;
+  readonly name_am: string;
+  readonly name_en: string;
+  readonly field_schema: readonly Record<string, unknown>[];
+  readonly layout: Record<string, unknown>;
+}): Promise<DocumentTemplate> {
+  return api.post<DocumentTemplate>('/api/documents/templates', input);
+}
+
+export async function publishDocumentTemplate(id: number): Promise<DocumentTemplate> {
+  return api.post<DocumentTemplate>(`/api/documents/templates/${id}/publish`, {});
 }
 
 export async function listDocumentTemplates(documentTypeNumber?: string, legalEntityId?: number): Promise<DocumentPage<DocumentTemplate>> {
