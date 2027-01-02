@@ -11,7 +11,8 @@ test('header month names follow the selected UI language while retaining the E.C
   assert.match(shell, /en-ET-u-ca-ethiopic/);
   assert.match(shell, /dateStyle:\s*'medium'/);
   assert.doesNotMatch(shell, /Addis Ababa ·|አዲስ አበባ ·|EAT · E\\.C\\./);
-  assert.match(shell, /localeStore\.locale === 'am' \? 'am-ET' : 'en-ET'/);
+  assert.match(shell, /new Intl\\.DateTimeFormat\\('en-GB'/);
+  assert.match(shell, /localeStore\\.locale !== 'am'/);
 });
 
 test('Amharic header time uses the Ethiopian clock and named local periods', () => {
