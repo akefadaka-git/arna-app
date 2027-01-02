@@ -54,6 +54,10 @@ jobs:
         run: node --test tests/executive-overview-route-contract.test.mjs
       - name: Verify workspace dashboard route integration
         run: npm run test:workspace-dashboard-route-contract
+      - name: Verify role-personalized dashboard catalogue route and API contract
+        run: npm run test:dashboard-catalogue-route-contract
+      - name: Verify versioned dashboard composition API and rendering contract
+        run: npm run test:dashboard-composition-contract
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Verify public browser and WCAG 2.2 contracts
