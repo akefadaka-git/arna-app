@@ -68,6 +68,7 @@ async function installApi(page) {
 
 test.describe('ARNA Documents workspace P1', () => {
   test('creates a draft, previews Amharic content, and requires preview before submission', async ({ page }) => {
+    await page.addInitScript(() => { window.__documentsPrintCalled = false; window.print = () => { window.__documentsPrintCalled = true; }; });
     const captured = await installApi(page);
     await page.goto(new URL('/tests/fixtures/documents-workspace-browser.html', baseUrl).toString());
     await expect(page.getByRole('heading', { name: 'ሰነዶች' })).toBeVisible();
@@ -85,6 +86,9 @@ test.describe('ARNA Documents workspace P1', () => {
     await expect(page.getByTestId('document-submit')).toBeEnabled();
     await page.getByTestId('document-submit').click();
     await expect.poll(() => captured.upload).toBe(true);
+    await expect.poll(() => captured.submit).not.toBeNull();
     expect(captured.submit).toMatchObject({ expected_content_revision: 2, file_id: 77, file_version: 1 });
+    await page.getByTestId('document-print').click();
+    await expect.poll(() => page.evaluate(() => window.__documentsPrintCalled)).toBe(true);
   });
 });
