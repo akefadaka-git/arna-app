@@ -1,7 +1,7 @@
 {
   "api_repository": "akefadaka-git/arna-api",
   "api_base_sha": "9c19a3802b276ba008077a214b38f173a6cd6cf9",
-  "api_candidate_sha": "139f06d9abd29169e4195655a05679fe4c9daea9",
+  "api_candidate_sha": "9d1de2d6c9936df19b2321829b1f77d2674afbf4",
   "api_pull_request": 471,
   "contract": "tenant-access-management-v1"
 }
