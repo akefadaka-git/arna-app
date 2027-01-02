@@ -25,7 +25,7 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
   assert.ok(page.includes("transitionMembership('reactivate')"));
   assert.ok(page.includes("transitionMembership('revoke')"));
   assert.ok(page.includes('/effective-access'));
-  assert.ok(page.includes('/roles/${selectedRoleId}/permissions'));
+  assert.ok(page.includes('/roles/${selectedRoleId.value}/permissions'));
   assert.ok(page.includes('permission_ids: selectedPermissionIds.value'));
   assert.ok(page.includes('loadAllPages<PermissionRow>'));
   assert.ok(page.includes('membershipLastPage'));
