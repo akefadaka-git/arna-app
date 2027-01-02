@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const props=withDefaults(defineProps<{id:string;label:string;modelValue:boolean;description?:string;disabled?:boolean;required?:boolean}>(),{description:'',disabled:false,required:false});
+const emit=defineEmits<{'update:modelValue':[value:boolean]}>();
+</script>
+<template><div class="checkbox-field"><label :for="id" class="checkbox-field__label"><input :id="id" type="checkbox" :checked="modelValue" :disabled="disabled" :required="required" @change="emit('update:modelValue',($event.target as HTMLInputElement).checked)"/><span>{{label}}</span></label><p v-if="description" :id="id+'-description'" class="checkbox-field__description">{{description}}</p></div></template>
+<style scoped>.checkbox-field{display:grid;gap:.3rem}.checkbox-field__label{display:flex;align-items:flex-start;gap:.65rem;color:var(--arna-color-text-primary);cursor:pointer}.checkbox-field input{width:1.1rem;height:1.1rem;margin:.1rem 0 0;accent-color:var(--arna-color-action-primary)}.checkbox-field input:focus-visible{outline:2px solid var(--arna-color-border-focus);outline-offset:3px}.checkbox-field__description{margin:0 0 0 1.75rem;color:var(--arna-color-text-secondary);font-size:.82rem}</style>

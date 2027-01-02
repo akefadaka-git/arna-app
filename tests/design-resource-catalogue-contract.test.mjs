@@ -55,18 +55,18 @@ test('shared resource explorer exposes bilingual searchable resources and compon
 });
 
 test('component source parser pattern accepts flat visual files and nested component files', () => {
-  const sourcePattern = /^\.\.\/components\/(primitives|composites|patterns|visual)\/([^/]+?)(?:\/[^/]+)?\.vue$/;
+  const sourcePattern = /^\.\.\/components\/(primitives|composites|patterns|visual)\/(.+)\.vue$/;
   assert.deepEqual('../components/visual/AbstractBackdrop.vue'.match(sourcePattern)?.slice(1), ['visual', 'AbstractBackdrop']);
-  assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton']);
-  assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion']);
+  assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton/BaseButton']);
+  assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion/Accordion']);
 });
 
 test('OpenMoji multicolour family carries attribution and share-alike licensing', () => {
  const icons=source('src/icons/icon-catalogue.ts');
  const explorer=source('src/components/composites/IconExplorer/IconExplorer.vue');
- assert.match(icons, /@iconify-json\\/openmoji\\/icons\\.json/);
- assert.match(icons, /CC-BY-SA-4\\.0/);
- assert.match(icons, /creativecommons.org\\/licenses\\/by-sa\\/4\\.0/);
+ assert.ok(icons.includes('@iconify-json/openmoji/icons.json'));
+ assert.ok(icons.includes('CC-BY-SA-4.0'));
+ assert.ok(icons.includes('creativecommons.org/licenses/by-sa/4.0'));
  assert.match(explorer, /value="openmoji"/);
 });
 test('map and chart extensions validate values and expose accessible SVG labels', () => {
@@ -76,4 +76,28 @@ test('map and chart extensions validate values and expose accessible SVG labels'
  assert.match(map, /latitude >= -90/); assert.match(map, /longitude <= 180/);
  assert.match(map, /role="img"/); assert.match(map, /routePoints/);
  assert.match(spark, /role="img"/); assert.match(compare, /Number\.isFinite/);
+});
+
+test('incremental component batch adds real form, navigation, data and feedback components', () => {
+  const componentPaths = [
+    'src/components/composites/CheckboxField/CheckboxField.vue',
+    'src/components/composites/RadioGroupField/RadioGroupField.vue',
+    'src/components/composites/TextareaField/TextareaField.vue',
+    'src/components/composites/Stepper/Stepper.vue',
+    'src/components/composites/SideNavigation/SideNavigation.vue',
+    'src/components/composites/MetricCard/MetricCard.vue',
+    'src/components/composites/DataTable/DataTable.vue',
+    'src/components/composites/ToastNotice/ToastNotice.vue',
+    'src/components/composites/InlineValidationMessage/InlineValidationMessage.vue',
+  ];
+  for (const path of componentPaths) assert.ok(source(path).length > 500, 'missing substantive component ' + path);
+  assert.match(source(componentPaths[0]), /update:modelValue/);
+  assert.match(source(componentPaths[1]), /fieldset/);
+  assert.match(source(componentPaths[2]), /aria-invalid/);
+  assert.match(source(componentPaths[3]), /aria-current/);
+  assert.match(source(componentPaths[4]), /aria-current/);
+  assert.match(source(componentPaths[5]), /data-trend/);
+  assert.match(source(componentPaths[6]), /scope="col"/);
+  assert.match(source(componentPaths[7]), /role="status"/);
+  assert.match(source(componentPaths[8]), /role="alert"/);
 });

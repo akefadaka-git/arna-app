@@ -1,0 +1,7 @@
+<script setup lang="ts">
+interface RadioOption{value:string;label:string;description?:string;disabled?:boolean}
+defineProps<{id:string;legend:string;modelValue:string;options:RadioOption[];orientation?:'horizontal'|'vertical';disabled?:boolean}>();
+const emit=defineEmits<{'update:modelValue':[value:string]}>();
+</script>
+<template><fieldset :id="id" class="radio-group" :disabled="disabled"><legend>{{legend}}</legend><div :class="['radio-group__options','radio-group__options--'+(orientation??'vertical')]"><label v-for="option in options" :key="option.value" class="radio-group__option"><input type="radio" :name="id" :value="option.value" :checked="modelValue===option.value" :disabled="option.disabled" @change="emit('update:modelValue',option.value)"/><span><strong>{{option.label}}</strong><small v-if="option.description">{{option.description}}</small></span></label></div></fieldset></template>
+<style scoped>.radio-group{display:grid;gap:.6rem;min-width:0;border:0;padding:0;margin:0;color:var(--arna-color-text-primary)}.radio-group legend{font-weight:600;margin-bottom:.35rem}.radio-group__options{display:flex;gap:.8rem}.radio-group__options--vertical{flex-direction:column}.radio-group__option{display:flex;align-items:flex-start;gap:.55rem;cursor:pointer}.radio-group input{margin:.2rem 0 0;accent-color:var(--arna-color-action-primary)}.radio-group__option span{display:grid;gap:.15rem}.radio-group small{color:var(--arna-color-text-secondary)}</style>
