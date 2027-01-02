@@ -32,6 +32,9 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
   assert.ok(page.includes('membershipSearch'));
   assert.ok(page.includes('/role-assignments/'));
   assert.ok(page.includes('/permission-assignments/'));
+  assert.ok(page.includes('/revoke'));
+  assert.ok(page.includes('api.post(`/api/admin/tenant-access/users/'));
+  assert.ok(!page.includes('api.delete(`/api/admin/tenant-access/users/'));
   assert.ok(page.includes('revokeRoleAssignment'));
   assert.ok(page.includes('revokePermissionAssignment'));
   assert.ok(page.includes("api.post<RoleDetail>('/api/admin/tenant-access/roles'"));
