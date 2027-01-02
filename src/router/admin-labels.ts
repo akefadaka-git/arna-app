@@ -274,6 +274,13 @@ export const adminNavItems: ReadonlyArray<NavItem> = [
     ],
     permissionMode: 'any',
   },
+  {
+    id: 'tenant-access-management',
+    label: 'የቴናንት አባልነትና ፈቃድ አስተዳደር',
+    to: '/admin/tenant-access',
+    icon: 'shield-check',
+    permission: ['platform.access.assignments.read', 'platform.access.audit.read'],
+  },
 {
     id: 'platform-applications',
     label: 'የመድረክ መተግበሪያዎች',
