@@ -79,6 +79,7 @@ test.describe('ARNA Documents workspace P1', () => {
     await page.getByTestId('document-create').click();
     expect(captured.create).toMatchObject({ legal_entity_id: 3, organization_unit_id: 8, document_type_number: '01' });
 
+    await expect(page.getByTestId('document-submit')).toBeDisabled();
     const paragraph = page.getByTestId('document-content-editor').locator('textarea').first();
     await paragraph.fill('ሰላም ዓለም');
     await page.getByTestId('document-preview').click();

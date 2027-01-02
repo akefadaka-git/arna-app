@@ -89,7 +89,7 @@ async function loadTemplates() {
   }
 }
 
-watch(legalEntityId, () => { organizationUnitId.value = ''; });
+watch(legalEntityId, () => { organizationUnitId.value = ''; void loadTemplates(); });
 watch(typeNumber, () => { templateId.value = ''; void loadTemplates(); });
 watch(templateId, () => {
   const selected = templates.value.find((item) => String(item.id) === templateId.value);
