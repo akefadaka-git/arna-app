@@ -400,7 +400,7 @@ onMounted(() => { void loadDirectories(); });
           <ul><li v-for="permission in effectiveAccess.effective_permissions" :key="permission.id">
             <strong>{{ permission.slug }}</strong>
             <small>· {{ permission.sources.map((source) => source.source_type).join(', ') }}</small>
-            <span v-for="source in permission.sources" :key="${permission.id}-${source.source_type}-${source.assignment_id || source.role_id || 0}">
+            <span v-for="source in permission.sources" :key="permission.id + '-' + source.source_type + '-' + (source.assignment_id || source.role_id || 0)">
               <button v-if="canManageOverrides && source.source_type === 'user' && source.assignment_id" type="button" :disabled="saving || assignmentReason.trim().length < 3" @click="revokePermissionAssignment(source.assignment_id)">{{ label('ቀጥተኛ ፈቃድ ሰርዝ', 'Revoke direct permission') }}</button>
             </span>
           </li></ul>
