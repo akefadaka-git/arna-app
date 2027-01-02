@@ -378,6 +378,20 @@ jobs:
           curl --fail --silent http://127.0.0.1:4181/tests/fixtures/governance-meetings-browser.html >/dev/null
           GOVERNANCE_MEETINGS_APP_URL=http://127.0.0.1:4181/ npm run test:governance-meetings-browser
 
+      - name: Verify Documents workspace preview, submission and print in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          VITE_API_BASE_URL=http://127.0.0.1:4184 npx vite --mode workspace --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/documents-workspace-vite.log" 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:4184/tests/fixtures/documents-workspace-browser.html >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:4184/tests/fixtures/documents-workspace-browser.html >/dev/null
+          DOCUMENTS_WORKSPACE_APP_URL=http://127.0.0.1:4184/ npm run test:documents-browser
+
       - name: Verify authority evidence, lifecycle transitions, bilingual UI and permission gates in Chromium
         shell: bash
         run: |
