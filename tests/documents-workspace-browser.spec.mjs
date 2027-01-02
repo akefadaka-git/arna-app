@@ -71,7 +71,7 @@ test.describe('ARNA Documents workspace P1', () => {
     await page.addInitScript(() => { window.__documentsPrintCalled = false; window.print = () => { window.__documentsPrintCalled = true; }; });
     const captured = await installApi(page);
     await page.goto(new URL('/tests/fixtures/documents-workspace-browser.html', baseUrl).toString());
-    await expect(page.getByRole('heading', { name: 'ሰነዶች' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'ሰነዶች', exact: true })).toBeVisible();
 
     await page.getByTestId('document-entity').selectOption('3');
     await page.getByTestId('document-unit').selectOption('8');
