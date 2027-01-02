@@ -15,7 +15,7 @@ test('header month names follow the selected UI language while retaining the E.C
 });
 
 test('Amharic header time uses the Ethiopian clock and named local periods', () => {
-  assert.match(shell, /timeZone: 'Africa\\/Addis_Ababa'/);
+  assert.ok(shell.includes("timeZone: 'Africa/Addis_Ababa'"));
   assert.match(shell, /const ethiopianHour = \(\(civilHour \+ 5\) % 12\) \+ 1/);
   assert.match(shell, /'ከማለዳው'/);
   assert.match(shell, /'ከጠዋቱ'/);
