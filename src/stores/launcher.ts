@@ -270,6 +270,9 @@ export interface LauncherApplication {
    * revision consumes it.
    */
   readonly display_order: number;
+
+  /** Server-derived entry authority; false means catalogue-only visibility. */
+  readonly can_access?: boolean;
 }
 
 // =============================================================================
