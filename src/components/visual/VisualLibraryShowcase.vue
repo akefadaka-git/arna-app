@@ -162,13 +162,13 @@ const sampleData = computed(() => [
       <section class="visual-library-showcase__section" aria-label="Map and chart component previews">
         <div class="visual-library-showcase__grid visual-library-showcase__grid--content">
           <VisualPanel mode="2d" variant="raised" title="Local map preview">
-            <MapPanel :points="sampleMapPoints" :route="['addis', 'hawassa', 'jimma']" aria-label="Illustrative Ethiopian locations and route" />
+            <MapPanel :points="sampleMapPoints" :route="['addis', 'hawassa', 'jimma']" ariaLabel="Illustrative Ethiopian locations and route" />
           </VisualPanel>
           <VisualPanel mode="2d" variant="raised" title="Trend sparkline">
-            <SparklineChart :values="[4, 7, 5, 11, 9, 14, 18]" aria-label="Illustrative trend sparkline" />
+            <SparklineChart :values="[4, 7, 5, 11, 9, 14, 18]" ariaLabel="Illustrative trend sparkline" />
           </VisualPanel>
           <VisualPanel mode="2d" variant="raised" title="Period comparison">
-            <StatComparisonChart :data="[{label: 'Alpha', current: 16, previous: 12}, {label: 'Beta', current: 9, previous: 13}]" aria-label="Illustrative period comparison" current-label="Current" previous-label="Previous" />
+            <StatComparisonChart :data="[{label: 'Alpha', current: 16, previous: 12}, {label: 'Beta', current: 9, previous: 13}]" ariaLabel="Illustrative period comparison" current-label="Current" previous-label="Previous" />
           </VisualPanel>
         </div>
       </section>
