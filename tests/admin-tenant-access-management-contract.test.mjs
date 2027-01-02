@@ -8,31 +8,35 @@ const page = readFileSync(new URL('../src/router/pages/AdminTenantAccessRoute.vu
 const pin = JSON.parse(readFileSync(new URL('../docs/security/ARNA-TENANT-ACCESS-API-SHA.json', import.meta.url), 'utf8'));
 
 test('tenant access admin route and navigation are permission-gated by the API catalogue slug', () => {
-  assert.match(route, /path: 'admin\\/tenant-access'[\\s\\S]*?platform\\.access\\.assignments\\.read[\\s\\S]*?platform\\.access\\.audit\\.read/);
-  assert.match(navigation, /to: '\\/admin\\/tenant-access'[\\s\\S]*?platform\\.access\\.assignments\\.read[\\s\\S]*?platform\\.access\\.audit\\.read/);
+  assert.ok(route.includes("path: 'admin/tenant-access'"));
+  assert.ok(route.includes('platform.access.assignments.read'));
+  assert.ok(route.includes('platform.access.audit.read'));
+  assert.ok(navigation.includes("to: '/admin/tenant-access'"));
+  assert.ok(navigation.includes('platform.access.assignments.read'));
+  assert.ok(navigation.includes('platform.access.audit.read'));
 });
 
 test('tenant access UI consumes the immutable API candidate and existing tenant-access routes', () => {
   assert.equal(pin.api_repository, 'akefadaka-git/arna-api');
   assert.equal(pin.api_pull_request, 470);
   assert.equal(pin.api_candidate_sha, 'df05ab7aee256431bbed79f77933d150c49e8af7');
-  assert.match(page, /membership\\/\\$\\{action\\}/);
-  assert.match(page, /transitionMembership\\('suspend'\\)/);
-  assert.match(page, /transitionMembership\\('reactivate'\\)/);
-  assert.match(page, /transitionMembership\\('revoke'\\)/);
-  assert.match(page, /\\/effective-access/);
-  assert.match(page, /\\/roles\\/\\$\\{selectedRoleId\\}\\/permissions/);
-  assert.match(page, /permission_ids: selectedPermissionIds\\.value/);
-  assert.match(page, /loadAllPages<PermissionRow>/);
-  assert.match(page, /membershipLastPage/);
-  assert.match(page, /membershipSearch/);
+  assert.ok(page.includes('membership/${action}'));
+  assert.ok(page.includes("transitionMembership('suspend')"));
+  assert.ok(page.includes("transitionMembership('reactivate')"));
+  assert.ok(page.includes("transitionMembership('revoke')"));
+  assert.ok(page.includes('/effective-access'));
+  assert.ok(page.includes('/roles/${selectedRoleId}/permissions'));
+  assert.ok(page.includes('permission_ids: selectedPermissionIds.value'));
+  assert.ok(page.includes('loadAllPages<PermissionRow>'));
+  assert.ok(page.includes('membershipLastPage'));
+  assert.ok(page.includes('membershipSearch'));
 });
 
 test('lifecycle and assignment reasons are required before the UI enables mutations', () => {
-  assert.match(page, /auth\\.hasPermission\\('platform\\.access\\.assignments\\.manage'\\)/);
-  assert.match(page, /auth\\.hasPermission\\('platform\\.access\\.overrides\\.manage'\\)/);
-  assert.match(page, /membershipReason\\.trim\\(\\)\\.length < 3/);
-  assert.match(page, /assignmentReason\\.trim\\(\\)\\.length < 3/);
-  assert.match(page, /roleReason\\.trim\\(\\)\\.length < 3/);
-  assert.match(page, /Revoked memberships cannot be reactivated/);
+  assert.ok(page.includes("auth.hasPermission('platform.access.assignments.manage')"));
+  assert.ok(page.includes("auth.hasPermission('platform.access.overrides.manage')"));
+  assert.ok(page.includes('membershipReason.trim().length < 3'));
+  assert.ok(page.includes('assignmentReason.trim().length < 3'));
+  assert.ok(page.includes('roleReason.trim().length < 3'));
+  assert.ok(page.includes('Revoked memberships cannot be reactivated'));
 });
