@@ -1204,7 +1204,7 @@ onUnmounted(() => {
             <p v-if="proxyOutcomeDate(row)">ቀን / Date: {{ formatProxyEventDate(proxyOutcomeDate(row)!) }}</p>
           </section>
           <p>Authority: {{ row.authority_scope }} · Target: {{ row.appointment_scope_type || 'legacy unscoped' }} #{{ row.appointment_scope_id || 'not recorded' }} · Permissions: {{ Array.isArray(row.permitted_activities) ? row.permitted_activities.join(', ') : row.permitted_activities || 'none' }} · Effective {{ row.effective_from }} to {{ row.effective_until || 'no expiry recorded' }}</p>
-          <p class="muted">Election vote activation is separate and remains blocked until proxy rules and the electorate have verified legal evidence.</p>
+          <p class="muted">Proxy authorization and technical entitlement reservation are managed here. Ballot activation is a separate control and remains disabled until authority, proxy rules and the electorate are independently verified.</p>
           <p v-if="row.restrictions">ገደቦች / Restrictions: {{ row.restrictions }}</p>
           <p v-if="row.decision_reason">Latest reason: {{ row.decision_reason }}</p>
           <section v-if="row.documents?.length" class="section-block" aria-label="Proxy evidence documents">
@@ -1237,15 +1237,19 @@ onUnmounted(() => {
             </div>
             <p v-if="!hasVotePermission(row)" class="muted">This appointment does not explicitly grant the vote permission.</p>
             <div v-if="electionEligibility" role="status">
-              <p>Eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p>Technical eligibility: <strong>{{ electionEligibility.status }}</strong> · Ballot activation: {{ electionEligibility.ballot_activation }}</p>
+              <p>Legal/electorate activation: <strong>{{ electionEligibility.activation_status || 'not evaluated' }}</strong></p>
               <p v-if="electionEligibility.status === 'conflict'" role="alert">Channel conflict: this shareholder already has a reserved or consumed entitlement. A second proxy, personal, or physical channel cannot be assigned.</p>
-              <ul v-if="electionEligibility.reasons.length">
+              <ul v-if="electionEligibility.reasons.length" aria-label="Technical eligibility reasons">
                 <li v-for="item in electionEligibility.reasons" :key="item">{{ item }}</li>
+              </ul>
+              <ul v-if="electionEligibility.activation_reasons?.length" aria-label="Ballot activation blockers">
+                <li v-for="item in electionEligibility.activation_reasons" :key="item">{{ item }}</li>
               </ul>
               <button v-if="electionEligibility.eligible && electionEligibility.status === 'eligible'" type="button" :disabled="saving"
                 @click="reserveElectionEntitlement(row.id)">Reserve single-channel proxy entitlement</button>
             </div>
-            <small>Eligibility is not a ballot. The ballot subsystem remains disabled until legal evidence and the electorate are verified and ballot controls are separately implemented.</small>
+            <small>Technical eligibility permits only a single-channel entitlement reservation. It does not activate a ballot or permit vote casting; legal/electorate activation remains a separate gate.</small>
             <section v-if="electionClaims.length" class="section-block" aria-label="Election entitlement channel claims">
               <h4>Election entitlement ledger · channel conflicts and revocation</h4>
               <ul class="event-list">
