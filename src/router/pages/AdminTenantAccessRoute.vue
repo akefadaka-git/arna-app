@@ -81,7 +81,7 @@ const memberName = (row: MembershipRow) => {
   const am = [row.first_name_am, row.father_name_am, row.grandfather_name_am].filter(Boolean).join(' ');
   const en = [row.first_name_en, row.father_name_en, row.grandfather_name_en].filter(Boolean).join(' ');
   return am || en || row.username || row.email;
-});
+};
 
 async function loadDirectories(): Promise<void> {
   loading.value = true;
