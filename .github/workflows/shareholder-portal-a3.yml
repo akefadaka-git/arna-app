@@ -19,6 +19,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/shareholder-portal-a3.yml"
+      - ".github/workflows/shareholder-self-service-api-runtime.yml"
       - "docs/WORKSPACE-DOMAIN-COVERAGE-AUDIT.md"
 
 permissions:

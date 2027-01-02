@@ -6,6 +6,7 @@ on:
     paths:
       - "tests/shareholder-portal-api-pair-contract.test.mjs"
       - ".github/workflows/shareholder-portal-api-integration.yml"
+      - ".github/workflows/shareholder-self-service-api-runtime.yml"
       - "docs/SHAREHOLDER-PORTAL-A3.0-API-PAIR-ACCEPTANCE.md"
   workflow_dispatch:
     inputs:
