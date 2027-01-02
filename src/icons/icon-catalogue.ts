@@ -1,4 +1,4 @@
-export type IconFamily = 'fluent' | 'tabler';
+export type IconFamily = 'fluent' | 'tabler' | 'openmoji';
 
 export interface IconDefinition {
   body: string;
@@ -36,6 +36,7 @@ export interface ResolvedIcon extends IconDefinition {
 const familyLoaders: Record<IconFamily, () => Promise<IconSet>> = {
   fluent: () => import('@iconify-json/fluent/icons.json').then((module) => module.default as IconSet),
   tabler: () => import('@iconify-json/tabler/icons.json').then((module) => module.default as IconSet),
+  openmoji: () => import('@iconify-json/openmoji/icons.json').then((module) => module.default as IconSet),
 };
 
 const familyCache = new Map<IconFamily, Promise<IconSet>>();
@@ -46,16 +47,17 @@ export const ICON_FAMILY_METADATA: ReadonlyArray<{
   version: string;
   iconCount: number;
   aliasCount: number;
-  license: 'MIT';
+  license: 'MIT' | 'CC-BY-SA-4.0';
   attribution: string;
   licenseUrl: string;
 }> = [
   { family: 'fluent', label: 'Fluent UI', version: '1.2.62', iconCount: 20404, aliasCount: 490, license: 'MIT', attribution: 'Fluent UI System Icons — Microsoft Corporation', licenseUrl: 'https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE' },
   { family: 'tabler', label: 'Tabler', version: '1.2.53', iconCount: 7059, aliasCount: 194, license: 'MIT', attribution: 'Tabler Icons — Paweł Kuna', licenseUrl: 'https://github.com/tabler/tabler-icons/blob/master/LICENSE' },
+  { family: 'openmoji', label: 'OpenMoji · multicolour', version: '1.2.29', iconCount: 0, aliasCount: 0, license: 'CC-BY-SA-4.0', attribution: 'OpenMoji — https://openmoji.org/; artwork licensed CC BY-SA 4.0. Adapted or redistributed artwork retains the same licence.', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
 ];
 
 export function isIconFamily(value: string): value is IconFamily {
-  return value === 'fluent' || value === 'tabler';
+  return value === 'fluent' || value === 'tabler' || value === 'openmoji';
 }
 
 /** Load one family on demand. Failed imports are evicted so a later attempt can retry. */

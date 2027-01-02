@@ -1,0 +1,9 @@
+<script lang="ts">export interface StatComparison { label:string; current:number; previous:number; }</script>
+<script setup lang="ts">
+import { computed } from 'vue';
+const props=defineProps<{data:StatComparison[];ariaLabel:string;currentLabel:string;previousLabel:string}>();
+const rows=computed(()=>props.data.map(r=>({...r,current:Number.isFinite(r.current)?Math.max(0,r.current):0,previous:Number.isFinite(r.previous)?Math.max(0,r.previous):0})));
+const max=computed(()=>Math.max(1,...rows.value.flatMap(r=>[r.current,r.previous])));
+</script>
+<template><section class="compare" :aria-label="ariaLabel" data-testid="stat-comparison"><div class="compare__legend"><span>{{currentLabel}}</span><span>{{previousLabel}}</span></div><div v-for="(r,i) in rows" :key="r.label+i" class="compare__row"><strong>{{r.label}}</strong><div class="compare__bars"><i class="compare__current" :style="{width:r.current/max*100+'%'}"/><i class="compare__previous" :style="{width:r.previous/max*100+'%'}"/></div><small>{{r.current}} / {{r.previous}}</small></div></section></template>
+<style scoped>.compare{display:grid;gap:.7rem;min-width:0;padding:1rem;border:1px solid var(--arna-color-border-subtle);border-radius:var(--arna-radius-md);background:var(--arna-color-surface-raised);color:var(--arna-color-text-primary)}.compare__legend{display:flex;gap:1rem;font-size:.8rem;color:var(--arna-color-text-secondary)}.compare__row{display:grid;grid-template-columns:minmax(5rem,auto) minmax(3rem,1fr) auto;align-items:center;gap:.6rem;font-size:.82rem}.compare__bars{display:grid;gap:3px}.compare__bars i{display:block;height:7px;min-width:2px;border-radius:8px}.compare__current{background:var(--arna-color-action-primary)}.compare__previous{background:var(--arna-color-text-brand)}.compare small{font-variant-numeric:tabular-nums;color:var(--arna-color-text-secondary)}</style>

@@ -3,6 +3,9 @@ import { computed } from 'vue';
 
 import AbstractBackdrop from './AbstractBackdrop.vue';
 import ChartPanel from './ChartPanel.vue';
+import MapPanel from './MapPanel.vue';
+import SparklineChart from './SparklineChart.vue';
+import StatComparisonChart from './StatComparisonChart.vue';
 import DesignResourceExplorer from './DesignResourceExplorer.vue';
 import ImageFrame from './ImageFrame.vue';
 import MetricWidget from './MetricWidget.vue';
@@ -69,6 +72,11 @@ const copy = computed(() => isEnglish.value ? {
   preview: 'የክፍል ቅድመ እይታ',
 });
 
+const sampleMapPoints = [
+  { id: 'addis', label: 'Addis Ababa', latitude: 8.9806, longitude: 38.7578, description: 'Illustrative location' },
+  { id: 'hawassa', label: 'Hawassa', latitude: 7.0621, longitude: 38.4760, description: 'Illustrative location' },
+  { id: 'jimma', label: 'Jimma', latitude: 7.6731, longitude: 36.8344, description: 'Illustrative location' },
+];
 const sampleData = computed(() => [
   { label: isEnglish.value ? 'Alpha' : 'አልፋ', value: 8 },
   { label: isEnglish.value ? 'Beta' : 'ቤታ', value: 14 },
@@ -147,6 +155,20 @@ const sampleData = computed(() => [
               aspect-ratio="16 / 9"
               fit="contain"
             />
+          </VisualPanel>
+        </div>
+      </section>
+
+      <section class="visual-library-showcase__section" aria-label="Map and chart component previews">
+        <div class="visual-library-showcase__grid visual-library-showcase__grid--content">
+          <VisualPanel mode="2d" variant="raised" title="Local map preview">
+            <MapPanel :points="sampleMapPoints" :route="['addis', 'hawassa', 'jimma']" aria-label="Illustrative Ethiopian locations and route" />
+          </VisualPanel>
+          <VisualPanel mode="2d" variant="raised" title="Trend sparkline">
+            <SparklineChart :values="[4, 7, 5, 11, 9, 14, 18]" aria-label="Illustrative trend sparkline" />
+          </VisualPanel>
+          <VisualPanel mode="2d" variant="raised" title="Period comparison">
+            <StatComparisonChart :data="[{label: 'Alpha', current: 16, previous: 12}, {label: 'Beta', current: 9, previous: 13}]" aria-label="Illustrative period comparison" current-label="Current" previous-label="Previous" />
           </VisualPanel>
         </div>
       </section>

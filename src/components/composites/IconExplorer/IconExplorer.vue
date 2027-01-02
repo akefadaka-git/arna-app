@@ -116,7 +116,7 @@ const error = ref(false);
 const visibleLimit = ref(96);
 const entries = ref<IconEntry[]>([]);
 
-const totalIcons = computed(() => ICON_FAMILY_METADATA.reduce((total, item) => total + item.iconCount + item.aliasCount, 0));
+const totalIcons = computed(() => entries.value.length);
 const filteredIcons = computed(() => {
   const needle = query.value.trim().toLocaleLowerCase();
   return entries.value.filter((entry) => {

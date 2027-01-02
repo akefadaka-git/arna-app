@@ -18,6 +18,7 @@ test('runtime component catalogue discovers actual checked-in reusable Vue compo
   assert.match(catalogue, /componentCatalogue\.length/);
   assert.match(catalogue, /loadCatalogueComponent/);
   assert.match(catalogue, /target: 1000/);
+  assert.match(catalogue, /relativePath\.replaceAll/);
   assert.match(catalogue, /targetReached: componentCatalogue\.length >= 1000/);
 });
 
@@ -27,7 +28,7 @@ test('resource catalogue distinguishes shipped resources from planned capabiliti
     assert.ok(catalogue.includes("category: '" + category + "'"), 'missing resource category ' + category);
   }
   assert.match(catalogue, /27,463 base icons plus 684 aliases/);
-  assert.match(catalogue, /title: 'Geographic maps and data layers'.*status: 'planned'/s);
+  assert.match(catalogue, /title: 'Local geographic map panel'.*status: 'available'/s);
   assert.match(catalogue, /target is not represented as already met/);
   assert.match(catalogue, /localFirst: true/);
 });
@@ -58,4 +59,21 @@ test('component source parser pattern accepts flat visual files and nested compo
   assert.deepEqual('../components/visual/AbstractBackdrop.vue'.match(sourcePattern)?.slice(1), ['visual', 'AbstractBackdrop']);
   assert.deepEqual('../components/primitives/BaseButton/BaseButton.vue'.match(sourcePattern)?.slice(1), ['primitives', 'BaseButton']);
   assert.deepEqual('../components/composites/Accordion/Accordion.vue'.match(sourcePattern)?.slice(1), ['composites', 'Accordion']);
+});
+
+test('OpenMoji multicolour family carries attribution and share-alike licensing', () => {
+ const icons=source('src/icons/icon-catalogue.ts');
+ const explorer=source('src/components/composites/IconExplorer/IconExplorer.vue');
+ assert.match(icons, /@iconify-json\\/openmoji\\/icons\\.json/);
+ assert.match(icons, /CC-BY-SA-4\\.0/);
+ assert.match(icons, /creativecommons.org\\/licenses\\/by-sa\\/4\\.0/);
+ assert.match(explorer, /value="openmoji"/);
+});
+test('map and chart extensions validate values and expose accessible SVG labels', () => {
+ const map=source('src/components/visual/MapPanel.vue');
+ const spark=source('src/components/visual/SparklineChart.vue');
+ const compare=source('src/components/visual/StatComparisonChart.vue');
+ assert.match(map, /latitude >= -90/); assert.match(map, /longitude <= 180/);
+ assert.match(map, /role="img"/); assert.match(map, /routePoints/);
+ assert.match(spark, /role="img"/); assert.match(compare, /Number\.isFinite/);
 });

@@ -20,12 +20,13 @@ const componentModules = import.meta.glob<{ default: Component }>(
 );
 
 function toEntry(source: string, loader: () => Promise<{ default: Component }>): ComponentCatalogueEntry {
-  const match = source.match(/^\.\.\/components\/(primitives|composites|patterns|visual)\/([^/]+?)(?:\/[^/]+)?\.vue$/);
+  const match = source.match(/^\.\.\/components\/(primitives|composites|patterns|visual)\/(.+)\.vue$/);
   if (!match) throw new Error('Unrecognized component catalogue source: ' + source);
   const category = match[1] as ComponentCategory;
-  const name = match[2];
+  const relativePath = match[2];
+  const name = relativePath.split('/').at(-1) ?? relativePath;
   return {
-    id: category + '/' + name.toLocaleLowerCase('en'),
+    id: category + '/' + relativePath.replaceAll('/', ':').toLocaleLowerCase('en'),
     name,
     category,
     source,
