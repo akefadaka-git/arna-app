@@ -8,8 +8,8 @@ const page = readFileSync(new URL('../src/router/pages/AdminTenantAccessRoute.vu
 const pin = JSON.parse(readFileSync(new URL('../docs/security/ARNA-TENANT-ACCESS-API-SHA.json', import.meta.url), 'utf8'));
 
 test('tenant access admin route and navigation are permission-gated by the API catalogue slug', () => {
-  assert.match(route, /path: 'admin\/tenant-access'[\s\S]*?meta: \{ permission: 'platform\.access\.assignments\.read' \}/);
-  assert.match(navigation, /to: '\/admin\/tenant-access'[\s\S]*?permission: 'platform\.access\.assignments\.read'/);
+  assert.match(route, /path: 'admin\/tenant-access'[\s\S]*?platform\.access\.assignments\.read[\s\S]*?platform\.access\.audit\.read/);
+  assert.match(navigation, /to: '\/admin\/tenant-access'[\s\S]*?platform\.access\.assignments\.read[\s\S]*?platform\.access\.audit\.read/);
 });
 
 test('tenant access UI consumes the immutable API candidate and existing tenant-access routes', () => {
@@ -23,6 +23,8 @@ test('tenant access UI consumes the immutable API candidate and existing tenant-
 });
 
 test('lifecycle and assignment reasons are required before the UI enables mutations', () => {
+  assert.match(page, /auth.hasPermission\('platform\.access\.assignments\.manage'\)/);
+  assert.match(page, /auth.hasPermission\('platform\.access\.overrides\.manage'\)/);
   assert.match(page, /membershipReason\.trim\(\)\.length < 3/);
   assert.match(page, /assignmentReason\.trim\(\)\.length < 3/);
   assert.match(page, /roleReason\.trim\(\)\.length < 3/);

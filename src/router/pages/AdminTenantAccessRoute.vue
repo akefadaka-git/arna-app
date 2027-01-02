@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { api } from '@/core/api/client';
 import { useLocaleStore } from '@/stores/locale';
+import { useAuthStore } from '@/stores/auth';
 import PageHeader from '@/components/patterns/PageHeader';
 import Card from '@/components/patterns/Card';
 
@@ -50,6 +51,9 @@ interface EffectiveAccess {
 }
 
 const locale = useLocaleStore();
+const auth = useAuthStore();
+const canManageAssignments = computed(() => auth.hasPermission('platform.access.assignments.manage'));
+const canManageOverrides = computed(() => auth.hasPermission('platform.access.overrides.manage'));
 const isAmharic = computed(() => locale.locale === 'am');
 const label = (am: string, en: string) => isAmharic.value ? am : en;
 
@@ -260,7 +264,7 @@ onMounted(() => { void loadDirectories(); });
     </section>
 
     <section class="access-grid">
-      <Card>
+      <Card v-if="canManageAssignments">
         <h2>{{ label('የአባልነት ሕይወት ዑደት', 'Membership lifecycle') }}</h2>
         <p>{{ label('እያንዳንዱ ለውጥ ምክንያትና የደህንነት ኦዲት ይፈልጋል። የተሰረዘ አባልነት እንደገና አይነቃም።', 'Each transition requires a reason and a durable security audit. Revoked memberships cannot be reactivated.') }}</p>
         <label class="field"><span>{{ label('ምክንያት', 'Reason') }}</span><textarea v-model="membershipReason" rows="2" minlength="3" maxlength="2000" /></label>
@@ -271,7 +275,7 @@ onMounted(() => { void loadDirectories(); });
         </div>
       </Card>
 
-      <Card>
+      <Card v-if="canManageOverrides">
         <h2>{{ label('ለአባል ሚናና ፈቃድ መመደብ', 'Assign a role or direct permission') }}</h2>
         <label class="field"><span>{{ label('ሚና', 'Role') }}</span>
           <select v-model.number="selectedRoleToAssign"><option :value="null">{{ label('ሚና ይምረጡ', 'Select role') }}</option><option v-for="role in roles" :key="role.id" :value="role.id">{{ role.name_am || role.name_en }}</option></select>
@@ -287,7 +291,7 @@ onMounted(() => { void loadDirectories(); });
       </Card>
     </section>
 
-    <Card>
+    <Card v-if="canManageAssignments">
       <h2>{{ label('የሚና ፈቃዶች አስተዳደር', 'Role permission administration') }}</h2>
       <label class="field"><span>{{ label('ሚና ይምረጡ', 'Select role') }}</span>
         <select :value="selectedRoleId ?? ''" @change="loadRoleDetail(Number(($event.target as HTMLSelectElement).value))"><option value="">{{ label('ሚና ይምረጡ', 'Select role') }}</option><option v-for="role in roles" :key="role.id" :value="role.id">{{ role.name_am || role.name_en }}</option></select>
