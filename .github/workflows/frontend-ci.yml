@@ -167,6 +167,8 @@ jobs:
         run: node --test tests/dashboard-family-manifest-contract.test.mjs
       - name: Verify W1.1 dashboard runtime response contract
         run: node --test tests/dashboard-family-runtime-contract.test.mjs
+      - name: Verify W1.2 dashboard runtime client contract
+        run: node --test tests/dashboard-family-runtime-client.test.mjs
       - name: Check out exact W1.1 App contract candidate
         uses: actions/checkout@v4
         env:
