@@ -396,11 +396,11 @@ onMounted(() => { void loadWorkspace(); });
         <div class="editor-toolbar">
           <h2>{{ labels.editor }}</h2>
           <div class="toolbar-actions">
-            <button v-if="active.status === 'draft'" type="button" @click="addHeading">{{ labels.addHeading }}</button>
-            <button v-if="active.status === 'draft'" type="button" @click="addParagraph">{{ labels.addParagraph }}</button>
-            <button v-if="active.status === 'draft'" type="button" @click="addList">{{ labels.addList }}</button>
-            <button v-if="active.status === 'draft'" type="button" @click="addTable">{{ labels.addTable }}</button>
-            <button v-if="active.status === 'draft'" type="button" @click="addPageBreak">{{ labels.pageBreak }}</button>
+            <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" @click="addHeading">{{ labels.addHeading }}</button>
+            <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" @click="addParagraph">{{ labels.addParagraph }}</button>
+            <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" @click="addList">{{ labels.addList }}</button>
+            <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" @click="addTable">{{ labels.addTable }}</button>
+            <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" @click="addPageBreak">{{ labels.pageBreak }}</button>
           </div>
         </div>
         <div class="page-format-controls">
@@ -408,25 +408,25 @@ onMounted(() => { void loadWorkspace(); });
           <label>አቀማመጥ<select v-model="pageOrientation"><option value="portrait">ቁም</option><option value="landscape">አግድም</option></select></label>
         </div>
         <label class="title-field">{{ labels.documentTitle }}
-          <input v-model="active.title" :readonly="active.status !== 'draft'" maxlength="255" data-testid="document-editor-title" />
+          <input v-model="active.title" :readonly="active.status !== 'draft' || !auth.hasPermission('documents.update')" maxlength="255" data-testid="document-editor-title" />
         </label>
 
         <div v-if="active.status === 'draft'" class="content-editor" data-testid="document-content-editor">
           <template v-for="(block, index) in blocks" :key="index">
             <label v-if="block.type === 'paragraph'" class="block-editor">አንቀጽ
-              <textarea v-model="block.text" rows="4" />
+              <textarea v-model="block.text" :readonly="!auth.hasPermission('documents.update')" rows="4" />
             </label>
             <label v-else-if="block.type === 'heading'" class="block-editor">ርዕስ
-              <input v-model="block.text" />
+              <input v-model="block.text" :readonly="!auth.hasPermission('documents.update')" />
             </label>
             <div v-else-if="block.type === 'list'" class="block-editor">
               <label>ዝርዝር</label>
-              <input v-for="(item, itemIndex) in block.items" :key="itemIndex" :value="item" @input="updateListItem(block, itemIndex, ($event.target as HTMLInputElement).value)" />
+              <input v-for="(item, itemIndex) in block.items" :key="itemIndex" :value="item" :readonly="!auth.hasPermission('documents.update')" @input="updateListItem(block, itemIndex, ($event.target as HTMLInputElement).value)" />
             </div>
             <div v-else-if="block.type === 'table'" class="block-editor">
               <label>ሰንጠረዥ</label>
               <div v-for="(row, rowIndex) in block.rows" :key="rowIndex" class="table-input-row">
-                <input v-for="(cell, cellIndex) in row" :key="cellIndex" :value="cell" @input="updateTableCell(block, rowIndex, cellIndex, ($event.target as HTMLInputElement).value)" />
+                <input v-for="(cell, cellIndex) in row" :key="cellIndex" :value="cell" :readonly="!auth.hasPermission('documents.update')" @input="updateTableCell(block, rowIndex, cellIndex, ($event.target as HTMLInputElement).value)" />
               </div>
             </div>
             <p v-else class="page-break-marker">— የገጽ መቋረጫ —</p>
@@ -434,7 +434,7 @@ onMounted(() => { void loadWorkspace(); });
         </div>
 
         <div class="document-actions">
-          <button v-if="active.status === 'draft'" type="button" :disabled="saving" data-testid="document-save" @click="saveDraft">{{ labels.save }}</button>
+          <button v-if="active.status === 'draft' && auth.hasPermission('documents.update')" type="button" :disabled="saving" data-testid="document-save" @click="saveDraft">{{ labels.save }}</button>
           <button type="button" :disabled="saving" data-testid="document-preview" @click="openPreview">{{ labels.preview }}</button>
           <button v-if="active.status === 'draft'" type="button" :disabled="saving || !previewConfirmed || !previewOpen || !auth.hasPermission('documents.submit') || !auth.hasPermission('file.upload')" data-testid="document-submit" @click="submitDraft">{{ labels.submit }}</button>
           <button type="button" :disabled="saving" data-testid="document-print" @click="printPreview">{{ labels.print }}</button>
