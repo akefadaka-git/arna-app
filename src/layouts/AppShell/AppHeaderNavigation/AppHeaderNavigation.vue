@@ -562,4 +562,14 @@ function navigate(item: SearchResult): void {
     color: CanvasText;
   }
 }
+
+@media (max-width: 359px) {
+  .app-header-navigation__search-trigger {
+    gap: var(--arna-space-2);
+    padding-inline: var(--arna-space-2);
+  }
+  .app-header-navigation__search-shortcut {
+    display: none;
+  }
+}
 </style>

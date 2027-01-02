@@ -43,7 +43,7 @@
             runtime behavior is unchanged.
 
  1.0.3  — brand slot fallback (CR-BRAND1):
-          · The `#brand` forwarding slot now renders <AranaBrand :locale="localeStore.locale" /> as
+          · The `#brand` forwarding slot now renders <AranaBrand :locale="localeStore.locale" mark-only /> as
             its fallback content when no consumer supplies the slot.
             Previously the region rendered empty for both current
             consumers (AuthenticatedLayout.vue v1.0.3, PortalLayout.vue
@@ -578,34 +578,68 @@ const applicationCatalogueState = computed<'loading' | 'ready' | 'error'>(() => 
   if (launcherError.value) return 'error';
   return launcherStore.hasFetched ? 'ready' : 'loading';
 });
-const addisClockNow = ref(new Date());
-let addisClockTimer: ReturnType<typeof setInterval> | undefined;
-const addisDateTime = computed(() => new Intl.DateTimeFormat(
+const headerClockNow = ref(new Date());
+let headerClockTimer: ReturnType<typeof setInterval> | undefined;
+const headerCalendarDate = computed(() => new Intl.DateTimeFormat(
   localeStore.locale === 'am' ? 'am-ET-u-ca-ethiopic' : 'en-ET-u-ca-ethiopic',
   {
     calendar: 'ethiopic',
     timeZone: 'Africa/Addis_Ababa',
     dateStyle: 'medium',
-    timeStyle: 'short',
-    hourCycle: 'h23',
   },
-).format(addisClockNow.value));
+).format(headerClockNow.value));
+const headerClockTime = computed(() => {
+  const formatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Addis_Ababa',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  const parts = formatter.formatToParts(headerClockNow.value);
+  const civilHour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
+  const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
 
-function refreshAddisClockOnVisibility(): void {
-  if (document.visibilityState === 'visible') addisClockNow.value = new Date();
+  if (localeStore.locale !== 'am') {
+    return `${String(civilHour).padStart(2, '0')}:${minute}`;
+  }
+
+  // Ethiopian clock: 06:00 civil time is 12:00; 07:00 is 1:00.
+  const ethiopianHour = ((civilHour + 5) % 12) + 1;
+  const period = civilHour === 0
+    ? 'እኩለ ሌሊት'
+    : civilHour <= 5 || civilHour === 23
+      ? 'ከሌሊቱ'
+      : civilHour <= 8
+        ? 'ከማለዳው'
+        : civilHour <= 10
+          ? 'ከጠዋቱ'
+          : civilHour === 11
+            ? 'ከረፋዱ'
+            : civilHour === 12
+              ? 'እኩለ ቀን'
+              : civilHour <= 16
+                ? 'ከሰዓቱ'
+                : civilHour <= 18
+                  ? 'ከማምሻው'
+                  : 'ከምሽቱ';
+  return `${ethiopianHour}:${minute} ${period}`;
+});
+
+function refreshHeaderClockOnVisibility(): void {
+  if (document.visibilityState === 'visible') headerClockNow.value = new Date();
 }
 
 onMounted(() => {
   void ensurePlatformApplicationsLoaded();
-  addisClockTimer = setInterval(() => {
-    addisClockNow.value = new Date();
+  headerClockTimer = setInterval(() => {
+    headerClockNow.value = new Date();
   }, 30_000);
-  document.addEventListener('visibilitychange', refreshAddisClockOnVisibility);
+  document.addEventListener('visibilitychange', refreshHeaderClockOnVisibility);
 });
 
 onBeforeUnmount(() => {
-  if (addisClockTimer !== undefined) clearInterval(addisClockTimer);
-  document.removeEventListener('visibilitychange', refreshAddisClockOnVisibility);
+  if (headerClockTimer !== undefined) clearInterval(headerClockTimer);
+  document.removeEventListener('visibilitychange', refreshHeaderClockOnVisibility);
 });
 watch(
   () => [authStore.user?.id ?? null, authStore.user?.roles.join('|') ?? '', authStore.user?.permissions.join('|') ?? ''],
@@ -729,20 +763,27 @@ function onMaintenanceDismiss(): void {
     >
       <template #brand>
         <slot name="brand">
-          <AranaBrand :locale="localeStore.locale" />
+          <AranaBrand :locale="localeStore.locale" mark-only />
         </slot>
       </template>
 
       <template #identity>
+        <span class="app-shell__application-name" data-testid="app-header-application-name">
+          <span class="app-shell__application-name-full">{{ localeStore.locale === 'am' ? aranaBrandLabels.applicationNameAm : aranaBrandLabels.applicationNameEn }}</span>
+          <span class="app-shell__application-name-short" aria-hidden="true">{{ localeStore.locale === 'am' ? aranaBrandLabels.applicationShortNameAm : aranaBrandLabels.applicationShortNameEn }}</span>
+        </span>
+      </template>
+
+      <template #meta>
         <span class="app-shell__company-name" data-testid="app-header-company-name">
           {{ localeStore.locale === 'am' ? aranaBrandLabels.companyNameAm : aranaBrandLabels.companyNameEn }}
         </span>
       </template>
 
-      <template #meta>
-        <div class="app-shell__clock" data-testid="app-header-addis-clock">
-          <time :datetime="addisClockNow.toISOString()">{{ addisDateTime }}</time>
-          <span>{{ localeStore.locale === 'am' ? 'አዲስ አበባ · ኢ.ካ.' : 'Addis Ababa · EAT · E.C.' }}</span>
+      <template #calendar>
+        <div class="app-shell__clock" data-testid="app-header-local-clock">
+          <time data-testid="app-header-local-date" :datetime="headerClockNow.toISOString()">{{ headerCalendarDate }}</time>
+          <span class="app-shell__clock-time" data-testid="app-header-local-time">{{ headerClockTime }}</span>
         </div>
       </template>
 
@@ -829,7 +870,7 @@ function onMaintenanceDismiss(): void {
           <UserMenu
             :items="userMenuItems"
             :labels="labels.userMenu"
-            :compact="false"
+            :compact="true"
             @select="onUserMenuSelect"
           />
         </span>
@@ -960,10 +1001,15 @@ function onMaintenanceDismiss(): void {
   font-variant-numeric: tabular-nums;
 }
 .app-shell__clock time {
+  display: block;
+  max-width: 100%;
   color: var(--arna-color-text-primary);
   font-size: var(--arna-font-size-body-sm);
   font-weight: var(--arna-font-weight-semibold);
-  white-space: nowrap;
+  line-height: 1.25;
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .app-shell__clock span {
   color: var(--arna-color-text-secondary);
@@ -1218,4 +1264,16 @@ function onMaintenanceDismiss(): void {
   }
 }
 
+
+@media (max-width: 639px) {
+  .app-shell__header-tooltip::after {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    transform: translateY(-2px);
+  }
+  .app-shell__header-tooltip:hover::after,
+  .app-shell__header-tooltip:focus-within::after {
+    transform: translateY(0);
+  }
+}
 </style>

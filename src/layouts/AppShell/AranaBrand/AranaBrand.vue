@@ -456,8 +456,9 @@
 import { computed } from 'vue';
 import { aranaBrandLabels } from '@/router/shell-labels';
 
-const props = withDefaults(defineProps<{ locale?: 'am' | 'en' }>(), {
+const props = withDefaults(defineProps<{ locale?: 'am' | 'en'; markOnly?: boolean }>(), {
   locale: 'am',
+  markOnly: false,
 });
 const shortName = computed(() => props.locale === 'en'
   ? aranaBrandLabels.applicationShortNameEn
@@ -470,6 +471,7 @@ const applicationName = computed(() => props.locale === 'en'
 <template>
   <span
     class="arna-brand"
+    :class="{ 'arna-brand--mark-only': markOnly }"
     data-testid="arna-brand-root"
   >
     <!-- ================================================================
@@ -517,7 +519,7 @@ const applicationName = computed(() => props.locale === 'en'
     <!-- ================================================================
          Text column — one locale's application identity
          ================================================================ -->
-    <span class="arna-brand__text">
+    <span v-if="!markOnly" class="arna-brand__text">
       <span class="arna-brand__application" data-testid="arna-brand-application">
         <strong>{{ shortName }}</strong>
       </span>
@@ -637,4 +639,6 @@ const applicationName = computed(() => props.locale === 'en'
     border-color: CanvasText;
   }
 }
+.arna-brand--mark-only { width:100%; height:100%; }
+.arna-brand--mark-only .arna-brand__symbol-image { width:100%; height:100%; max-width:8rem; max-height:100%; object-fit:contain; }
 </style>
