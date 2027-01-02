@@ -589,16 +589,40 @@ const headerCalendarDate = computed(() => new Intl.DateTimeFormat(
   },
 ).format(headerClockNow.value));
 const headerClockTime = computed(() => {
-  // Amharic uses the Ethiopian clock convention: 06:00 international time is 12:00 local time.
-  const displayInstant = localeStore.locale === 'am'
-    ? new Date(headerClockNow.value.getTime() - 6 * 60 * 60 * 1000)
-    : headerClockNow.value;
-  return new Intl.DateTimeFormat(localeStore.locale === 'am' ? 'am-ET' : 'en-ET', {
+  const formatter = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Africa/Addis_Ababa',
-    hour: 'numeric',
+    hour: '2-digit',
     minute: '2-digit',
-    hourCycle: localeStore.locale === 'am' ? 'h12' : 'h23',
-  }).format(displayInstant);
+    hourCycle: 'h23',
+  });
+  const parts = formatter.formatToParts(headerClockNow.value);
+  const civilHour = Number(parts.find((part) => part.type === 'hour')?.value ?? '0');
+  const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
+
+  if (localeStore.locale !== 'am') {
+    return `${String(civilHour).padStart(2, '0')}:${minute}`;
+  }
+
+  // Ethiopian clock: 06:00 civil time is 12:00; 07:00 is 1:00.
+  const ethiopianHour = ((civilHour + 5) % 12) + 1;
+  const period = civilHour === 0
+    ? 'እኩለ ሌሊት'
+    : civilHour <= 5 || civilHour === 23
+      ? 'ከሌሊቱ'
+      : civilHour <= 8
+        ? 'ከማለዳው'
+        : civilHour <= 10
+          ? 'ከጠዋቱ'
+          : civilHour === 11
+            ? 'ከረፋዱ'
+            : civilHour === 12
+              ? 'እኩለ ቀን'
+              : civilHour <= 16
+                ? 'ከሰዓቱ'
+                : civilHour <= 18
+                  ? 'ከማምሻው'
+                  : 'ከምሽቱ';
+  return `${ethiopianHour}:${minute} ${period}`;
 });
 
 function refreshHeaderClockOnVisibility(): void {
